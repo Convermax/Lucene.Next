@@ -9,7 +9,7 @@ public class OrdTermState : TermState
     /// <summary>
     /// Term ordinal, i.e. its position in the full list of sorted terms.
     /// </summary>
-    public long ord;
+    public long Ord;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -21,11 +21,11 @@ public class OrdTermState : TermState
     {
         if (Asserts.Enabled && !(other is OrdTermState))
             throw new InvalidOperationException("can not copy from " + other.GetType().GetName());
-        this.ord = ((OrdTermState)other).ord;
+        this.Ord = ((OrdTermState)other).Ord;
     }
 
     public override string ToString()
     {
-        return "OrdTermState ord=" + ord;
+        return "OrdTermState ord=" + Ord;
     }
 }

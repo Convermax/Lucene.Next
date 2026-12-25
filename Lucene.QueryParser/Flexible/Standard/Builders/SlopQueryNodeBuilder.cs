@@ -30,13 +30,13 @@ public class SlopQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         SlopQueryNode phraseSlopNode = (SlopQueryNode)(queryNode);
-        Query query = (Query)(phraseSlopNode.GetChild().GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
+        Query query = (Query)(phraseSlopNode.Child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
         if (query is PhraseQuery pq)
         {
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
-            builder.SetSlop(phraseSlopNode.GetValue());
-            org.apache.lucene.index.Term[] terms = pq.GetTerms();
-            int[] positions = pq.GetPositions();
+            builder.SetSlop(phraseSlopNode.Value);
+            org.apache.lucene.index.Term[] terms = pq.Terms;
+            int[] positions = pq.Positions;
             for (int i = 0; i < terms.Length; ++i)
             {
                 builder.Add(terms[i], positions[i]);
@@ -47,8 +47,8 @@ public class SlopQueryNodeBuilder : IStandardQueryBuilder
         else
         {
             MultiPhraseQuery mpq = (MultiPhraseQuery)(query);
-            int slop = phraseSlopNode.GetValue();
-            if (slop != mpq.GetSlop())
+            int slop = phraseSlopNode.Value;
+            if (slop != mpq.Slop)
             {
                 query = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
             }

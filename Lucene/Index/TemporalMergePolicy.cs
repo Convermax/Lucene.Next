@@ -126,10 +126,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current temporal field name.
     /// </summary>
     /// <seealso cref="SetTemporalField"/>
-    public virtual string GetTemporalField()
-    {
-        return temporalField;
-    }
+    public virtual string TemporalField => temporalField;
 
     /// <summary>
     /// <para>
@@ -163,10 +160,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current base time window size in seconds.
     /// </summary>
     /// <seealso cref="SetBaseTimeInSeconds"/>
-    public virtual long GetBaseTimeInSeconds()
-    {
-        return baseTimeSeconds;
-    }
+    public virtual long BaseTimeInSeconds => baseTimeSeconds;
 
     /// <summary>
     /// <para>
@@ -203,10 +197,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current minimum threshold for merging.
     /// </summary>
     /// <seealso cref="SetMinThreshold"/>
-    public virtual int GetMinThreshold()
-    {
-        return minThreshold;
-    }
+    public virtual int MinThreshold => minThreshold;
 
     /// <summary>
     /// <para>
@@ -233,10 +224,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns whether exponential bucketing is enabled.
     /// </summary>
     /// <seealso cref="DisableExponentialBuckets()"/>
-    public virtual bool GetUseExponentialBuckets()
-    {
-        return useExponentialBuckets;
-    }
+    public virtual bool UseExponentialBuckets => useExponentialBuckets;
 
     /// <summary>
     /// <para>
@@ -268,10 +256,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current maximum threshold for merging.
     /// </summary>
     /// <seealso cref="SetMaxThreshold"/>
-    public virtual int GetMaxThreshold()
-    {
-        return maxThreshold;
-    }
+    public virtual int MaxThreshold => maxThreshold;
 
     /// <summary>
     /// <para>
@@ -312,10 +297,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current compaction ratio.
     /// </summary>
     /// <seealso cref="SetCompactionRatio"/>
-    public virtual double GetCompactionRatio()
-    {
-        return compactionRatio;
-    }
+    public virtual double CompactionRatio => compactionRatio;
 
     /// <summary>
     /// <para>
@@ -346,10 +328,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current maximum window size in seconds.
     /// </summary>
     /// <seealso cref="SetMaxWindowSizeSeconds"/>
-    public virtual long GetMaxWindowSizeSeconds()
-    {
-        return maxWindowSizeSeconds;
-    }
+    public virtual long MaxWindowSizeSeconds => maxWindowSizeSeconds;
 
     /// <summary>
     /// <para>
@@ -380,10 +359,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current maximum age threshold in seconds.
     /// </summary>
     /// <seealso cref="SetMaxAgeSeconds"/>
-    public virtual long GetMaxAgeSeconds()
-    {
-        return maxAgeSeconds;
-    }
+    public virtual long MaxAgeSeconds => maxAgeSeconds;
 
     /// <summary>
     /// <para>
@@ -413,10 +389,7 @@ public class TemporalMergePolicy : MergePolicy
     /// Returns the current force merge deletes percentage threshold.
     /// </summary>
     /// <seealso cref="SetForceMergeDeletesPctAllowed"/>
-    public virtual double GetForceMergeDeletesPctAllowed()
-    {
-        return forceMergeDeletesPctAllowed;
-    }
+    public virtual double ForceMergeDeletesPctAllowed => forceMergeDeletesPctAllowed;
 
     // Visible for testing.
     internal virtual void SetSegmentDateRangeOverrides(Dictionary<SegmentCommitInfo, SegmentDateRange> overrides)
@@ -434,7 +407,7 @@ public class TemporalMergePolicy : MergePolicy
 
         // Identify which segments are already being processed by the MergeScheduler, to avoid already
         // merging errors
-        ISet<SegmentCommitInfo> alreadyMerging = context != null ? context.GetMergingSegments() : Collections.EmptySet<SegmentCommitInfo>();
+        ISet<SegmentCommitInfo> alreadyMerging = context != null ? context.MergingSegments : Collections.EmptySet<SegmentCommitInfo>();
         // Resolve date ranges for all segments (ideally this will be cached in the future)
         Dictionary<SegmentCommitInfo, SegmentDateRange> allRanges = ResolveSegmentDateRanges(segments);
         if (allRanges.IsEmpty())
@@ -483,7 +456,7 @@ public class TemporalMergePolicy : MergePolicy
         }
 
         bool mergeAll = segmentsToMerge == null || segmentsToMerge.IsEmpty();
-        ISet<SegmentCommitInfo> merging = mergeContext != null ? mergeContext.GetMergingSegments() : Collections.EmptySet<SegmentCommitInfo>();
+        ISet<SegmentCommitInfo> merging = mergeContext != null ? mergeContext.MergingSegments : Collections.EmptySet<SegmentCommitInfo>();
         Dictionary<SegmentCommitInfo, SegmentDateRange> eligibleRanges = new Dictionary<SegmentCommitInfo, SegmentDateRange>();
         bool forceMergeRunning = false;
         foreach (SegmentCommitInfo info in segmentInfos)
@@ -538,7 +511,7 @@ public class TemporalMergePolicy : MergePolicy
         // would result in segmentsPerWindow=32, causing no merges to be scheduled
         segmentsPerWindow = Math.Min(segmentsPerWindow, maxThreshold);
         // Second pass: schedule merges for all windows
-        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.EntrySet())
+        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.GetEntrySet())
         {
             long windowStart = entry.GetKey();
             IList<SegmentCommitInfo> bucketSegments = entry.GetValue();
@@ -564,7 +537,7 @@ public class TemporalMergePolicy : MergePolicy
                 spec = new MergePolicy.MergeSpecification();
             }
 
-            foreach (MergePolicy.OneMerge merge in bucketSpec.merges)
+            foreach (MergePolicy.OneMerge merge in bucketSpec.Merges)
             {
                 spec.Add(merge);
             }
@@ -586,7 +559,7 @@ public class TemporalMergePolicy : MergePolicy
             return null;
         }
 
-        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.MergingSegments;
         Dictionary<SegmentCommitInfo, SegmentDateRange> candidateRanges = new Dictionary<SegmentCommitInfo, SegmentDateRange>();
         Dictionary<SegmentCommitInfo, double> deleteRatios = new Dictionary<SegmentCommitInfo, double>();
         foreach (SegmentCommitInfo info in segmentInfos)
@@ -596,13 +569,13 @@ public class TemporalMergePolicy : MergePolicy
                 continue;
             }
 
-            int delCount = mergeContext.NumDeletesToMerge(info);
+            int delCount = mergeContext.GetNumDeletesToMerge(info);
             if (delCount <= 0)
             {
                 continue;
             }
 
-            int maxDoc = Math.Max(1, info.info.MaxDoc());
+            int maxDoc = Math.Max(1, info.Info.MaxDoc);
             double pctDeletes = (100.0D * delCount) / maxDoc;
             if (pctDeletes > forceMergeDeletesPctAllowed)
             {
@@ -622,7 +595,7 @@ public class TemporalMergePolicy : MergePolicy
 
         IDictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(candidateRanges);
         MergePolicy.MergeSpecification spec = null;
-        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.EntrySet())
+        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.GetEntrySet())
         {
             IList<SegmentCommitInfo> bucketSegments = entry.GetValue();
             if (bucketSegments.Count < 2)
@@ -642,7 +615,7 @@ public class TemporalMergePolicy : MergePolicy
                 spec = new MergePolicy.MergeSpecification();
             }
 
-            foreach (MergePolicy.OneMerge merge in bucketSpec.merges)
+            foreach (MergePolicy.OneMerge merge in bucketSpec.Merges)
             {
                 spec.Add(merge);
             }
@@ -704,7 +677,7 @@ public class TemporalMergePolicy : MergePolicy
             }
             catch (IOException e)
             {
-                log.Warning("Failed to read point values from segment " + segmentInfo.info.name + ": " + e.GetMessage());
+                log.Warning("Failed to read point values from segment " + segmentInfo.Info.Name + ": " + e.GetMessage());
             }
         }
 
@@ -719,29 +692,29 @@ public class TemporalMergePolicy : MergePolicy
     /// <exception cref = "IOException">if there's an error reading the segment</exception>
     private SegmentDateRange ExtractDateRangeFromSegment(SegmentCommitInfo segmentInfo)
     {
-        SegmentInfo si = segmentInfo.info;
+        SegmentInfo si = segmentInfo.Info;
         // Track compound directory separately to ensure we never close si.dir
         Directory compoundDir = null;
         try
         {
-            Directory readerDir = si.GetUseCompoundFile() ? (compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(si.dir, si)) : si.dir;
-            FieldInfos fieldInfos = si.GetCodec().FieldInfosFormat().Read(readerDir, si, "", IOContext.Readonce);
+            Directory readerDir = si.UseCompoundFile ? (compoundDir = si.Codec.CompoundFormat.GetCompoundReader(si.Dir, si)) : si.Dir;
+            FieldInfos fieldInfos = si.Codec.FieldInfosFormat.Read(readerDir, si, "", IOContext.Readonce);
             // Validate that the temporal field exists and is a point field
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(temporalField);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(temporalField);
             if (fieldInfo == null)
             {
                 return null;
             }
 
-            if (fieldInfo.GetPointDimensionCount() == 0)
+            if (fieldInfo.PointDimensionCount == 0)
             {
-                log.Warning("Segment " + si.name + ": temporal field '" + temporalField + "' is not indexed as a point field (found: " + fieldInfo + "). " + "Skipping this segment for date-tiered merging. This may occur with legacy segments " + "or after schema changes.");
+                log.Warning("Segment " + si.Name + ": temporal field '" + temporalField + "' is not indexed as a point field (found: " + fieldInfo + "). " + "Skipping this segment for date-tiered merging. This may occur with legacy segments " + "or after schema changes.");
                 return null;
             }
 
             // Read point values using the codec
-            PointsFormat pointsFormat = si.GetCodec().PointsFormat();
-            using (PointsReader pointsReader = pointsFormat.FieldsReader(new SegmentReadState(readerDir, si, fieldInfos, IOContext.Readonce)))
+            PointsFormat pointsFormat = si.Codec.PointsFormat;
+            using (PointsReader pointsReader = pointsFormat.GetFieldsReader(new SegmentReadState(readerDir, si, fieldInfos, IOContext.Readonce)))
             {
                 PointValues pointValues = pointsReader.GetValues(temporalField);
                 if (pointValues == null)
@@ -749,8 +722,8 @@ public class TemporalMergePolicy : MergePolicy
                     return null;
                 }
 
-                byte[] minPackedValue = pointValues.GetMinPackedValue();
-                byte[] maxPackedValue = pointValues.GetMaxPackedValue();
+                byte[] minPackedValue = pointValues.MinPackedValue;
+                byte[] maxPackedValue = pointValues.MaxPackedValue;
                 if (minPackedValue == null || maxPackedValue == null)
                 {
                     return null;
@@ -814,7 +787,7 @@ public class TemporalMergePolicy : MergePolicy
         // Map from window identifier (bucket start timestamp) to segments
         SortedDictionary<long, IList<SegmentCommitInfo>> buckets = new TreeMap<long, IList<SegmentCommitInfo>>();
         long now = JavaSystem.CurrentTimeMillis();
-        foreach (KeyValuePair<SegmentCommitInfo, SegmentDateRange> entry in segmentDateRanges.EntrySet())
+        foreach (KeyValuePair<SegmentCommitInfo, SegmentDateRange> entry in segmentDateRanges.GetEntrySet())
         {
             SegmentCommitInfo segment = entry.GetKey();
             SegmentDateRange dateRange = entry.GetValue();
@@ -826,7 +799,7 @@ public class TemporalMergePolicy : MergePolicy
 
     private void AssignToBucket(SortedDictionary<long, IList<SegmentCommitInfo>> buckets, long now, SegmentCommitInfo segment, SegmentDateRange dateRange)
     {
-        long maxDateSeconds = dateRange.maxDate / 1000;
+        long maxDateSeconds = dateRange.MaxDate / 1000;
         long bucket = GetBucketForTimestamp(maxDateSeconds, now / 1000);
         buckets.ComputeIfAbsent(bucket, (_) => new List<SegmentCommitInfo>()).Add(segment);
     }
@@ -874,7 +847,7 @@ public class TemporalMergePolicy : MergePolicy
     internal virtual MergePolicy.MergeSpecification FindMergeCandidates(IDictionary<long, IList<SegmentCommitInfo>> buckets, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
         MergePolicy.MergeSpecification spec = null;
-        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in buckets.EntrySet())
+        foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in buckets.GetEntrySet())
         {
             long windowStart = entry.GetKey();
             IList<SegmentCommitInfo> segmentsInWindow = entry.GetValue();
@@ -917,7 +890,7 @@ public class TemporalMergePolicy : MergePolicy
     private IList<IList<SegmentCommitInfo>> PlanWindowMerges(long windowStart, IList<SegmentCommitInfo> segmentsInWindow, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
         IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>(segmentsInWindow);
-        ordered.Sort(Comparator.ComparingLong<SegmentCommitInfo>((sci) => segmentDateRanges[sci].maxDate).Reversed());
+        ordered.Sort(Comparator.ComparingLong<SegmentCommitInfo>((sci) => segmentDateRanges[sci].MaxDate).Reversed());
         IList<IList<SegmentCommitInfo>> planned = new List<IList<SegmentCommitInfo>>();
         int cursor = 0;
         while (ordered.Count - cursor >= minThreshold)
@@ -929,7 +902,7 @@ public class TemporalMergePolicy : MergePolicy
             while (end < ordered.Count && end - cursor < maxThreshold)
             {
                 SegmentCommitInfo candidate = ordered[end];
-                long docCount = candidate.info.MaxDoc();
+                long docCount = candidate.Info.MaxDoc;
                 totalDocs += docCount;
                 largestDocs = Math.Max(largestDocs, docCount);
                 end++;
@@ -1056,7 +1029,7 @@ public class TemporalMergePolicy : MergePolicy
     /// <summary>
     /// Helper class to store min/max date range for a segment.
     /// </summary>
-    internal record SegmentDateRange(long minDate, long maxDate)
+    internal record SegmentDateRange(long MinDate, long MaxDate)
     {
     }
 }

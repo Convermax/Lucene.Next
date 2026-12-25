@@ -29,7 +29,7 @@ public class GroupQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         GroupQueryNode groupNode = (GroupQueryNode)(queryNode);
-        return (Query)((groupNode).GetChild().GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
+        return (Query)((groupNode).Child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
     }
 
     object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

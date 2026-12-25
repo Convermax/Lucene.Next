@@ -63,12 +63,12 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                         break;
                 }
 
-                AssertEquals(pos, bytes.GetPosition());
+                AssertEquals(pos, bytes.Position);
                 if (pos > 0 && Random().NextInt(50) == 17)
                 {
                     // truncate
                     int len = Tests.Util.TestUtil.NextInt(Random(), 1, Math.Min(pos, 100));
-                    bytes.SetPosition(pos - len);
+                    bytes.Position = pos - len;
                     pos -= len;
                     Arrays.Fill(expected, pos, pos + len, (byte)0);
                     if (Verbose)
@@ -126,7 +126,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
 
     private void Verify(GrowableByteArrayDataOutput bytes, byte[] expected, int totalLength)
     {
-        AssertEquals(totalLength, bytes.GetPosition());
+        AssertEquals(totalLength, bytes.Position);
         if (totalLength == 0)
         {
             return;

@@ -59,9 +59,9 @@ public class MultiFieldQueryNodeProcessor : QueryNodeProcessorImpl
         {
             this.processChildren = false;
             IFieldableNode fieldNode = (IFieldableNode)(node);
-            if (fieldNode.GetField() == null)
+            if (fieldNode.Field == null)
             {
-                ICharSequence[] fields = GetQueryConfigHandler()[ConfigurationKeys.MultiFields];
+                ICharSequence[] fields = QueryConfigHandler[ConfigurationKeys.MultiFields];
                 if (fields == null)
                 {
                     throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.MULTI_FIELDS should be set on the QueryConfigHandler");

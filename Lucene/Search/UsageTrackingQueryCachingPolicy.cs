@@ -64,7 +64,7 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
 
         if (query is BooleanQuery bq)
         {
-            if (bq.Clauses().IsEmpty())
+            if (bq.Clauses.IsEmpty())
             {
                 return true;
             }
@@ -72,7 +72,7 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
 
         if (query is DisjunctionMaxQuery dmq)
         {
-            if (dmq.GetDisjuncts().IsEmpty())
+            if (dmq.Disjuncts.IsEmpty())
             {
                 return true;
             }
@@ -89,9 +89,9 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
     /// <summary>
     /// <para>
     /// Expert: Create a new instance with a configurable history size. Beware of passing too large
-    /// values for the size of the history, either <see cref="MinFrequencyToCache"/> returns low values and
+    /// values for the size of the history, either <see cref="GetMinFrequencyToCache"/> returns low values and
     /// this means some filters that are rarely used will be cached, which would hurt performance. Or
-    /// <see cref="MinFrequencyToCache"/> returns high values that are function of the size of the history
+    /// <see cref="GetMinFrequencyToCache"/> returns high values that are function of the size of the history
     /// but then filters will be slow to make it to the cache.
     /// </para>
     /// <para>
@@ -119,7 +119,7 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
     /// The default implementation returns 2 for filters that need to evaluate against the entire index
     /// to build a <see cref="DocIdSetIterator"/>, like <see cref="MultiTermQuery"/>, point-based queries or <see cref="TermInSetQuery"/>, and 5 for other filters.
     /// </summary>
-    protected internal virtual int MinFrequencyToCache(Query query)
+    protected internal virtual int GetMinFrequencyToCache(Query query)
     {
         if (IsCostly(query))
         {
@@ -179,7 +179,7 @@ public class UsageTrackingQueryCachingPolicy : IQueryCachingPolicy
         }
 
         int frequency = Frequency(query);
-        int minFrequency = MinFrequencyToCache(query);
+        int minFrequency = GetMinFrequencyToCache(query);
         return frequency >= minFrequency;
     }
 }

@@ -58,8 +58,5 @@ public class LimitedFiniteStringsIterator : FiniteStringsIterator
     /// <summary>
     /// Number of iterated finite strings.
     /// </summary>
-    public virtual int Size()
-    {
-        return count;
-    }
+    public virtual int Count => count;
 }

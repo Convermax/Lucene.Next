@@ -14,7 +14,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     internal readonly long size;
     internal readonly int pageShift;
     internal readonly int pageMask;
-    public PackedInts.Mutable[] subMutables { get; internal set; }
+    public PackedInts.Mutable[] SubMutables { get; internal set; }
 
     internal readonly int bitsPerValue;
     internal AbstractPagedMutable(int bitsPerValue, long size, int pageSize)
@@ -24,7 +24,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
         pageShift = CheckBlockSize(pageSize, MinBlockSize, MaxBlockSize);
         pageMask = pageSize - 1;
         int numPages = NumBlocks(size, pageSize);
-        subMutables = new PackedInts.Mutable[numPages];
+        SubMutables = new PackedInts.Mutable[numPages];
     }
 
     protected void FillPages()
@@ -34,7 +34,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
         {
             // do not allocate for more entries than necessary on the last page
             int valueCount = i == numPages - 1 ? LastPageSize(size) : PageSize();
-            subMutables[i] = NewMutable(valueCount, bitsPerValue);
+            SubMutables[i] = NewMutable(valueCount, bitsPerValue);
         }
     }
 
@@ -53,10 +53,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     /// <summary>
     /// The number of values.
     /// </summary>
-    public long Size()
-    {
-        return size;
-    }
+    public long Count => size;
 
     internal int PageIndex(long index)
     {
@@ -74,7 +71,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
             throw new InvalidOperationException("index=" + index + " size=" + size);
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
-        return subMutables[pageIndex][indexInPage];
+        return SubMutables[pageIndex][indexInPage];
     }
 
     /// <summary>
@@ -86,24 +83,24 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
             throw new InvalidOperationException("index>=0&&index<size");
         int pageIndex = PageIndex(index);
         int indexInPage = IndexInPage(index);
-        subMutables[pageIndex][indexInPage] = value;
+        SubMutables[pageIndex][indexInPage] = value;
     }
 
-    public virtual long BaseRamBytesUsed()
-    {
-        return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + 3 * sizeof(int);
-    }
+    public virtual long BaseRamBytesUsed => RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + 3 * sizeof(int);
 
-    public virtual long RamBytesUsed()
+    public virtual long RamBytesUsed
     {
-        long bytesUsed = RamUsageEstimator.AlignObjectSize(BaseRamBytesUsed());
-        bytesUsed += RamUsageEstimator.AlignObjectSize(RamUsageEstimator.ShallowSizeOf(subMutables));
-        foreach (PackedInts.Mutable gw in subMutables)
+        get
         {
-            bytesUsed += gw.RamBytesUsed();
-        }
+            long bytesUsed = RamUsageEstimator.AlignObjectSize(BaseRamBytesUsed);
+            bytesUsed += RamUsageEstimator.AlignObjectSize(RamUsageEstimator.ShallowSizeOf(SubMutables));
+            foreach (PackedInts.Mutable gw in SubMutables)
+            {
+                bytesUsed += gw.RamBytesUsed;
+            }
 
-        return bytesUsed;
+            return bytesUsed;
+        }
     }
 
     protected abstract T NewUnfilledCopy(long newSize);
@@ -114,17 +111,17 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     public T Resize(long newSize)
     {
         T copy = NewUnfilledCopy(newSize);
-        int numCommonPages = Math.Min(copy.subMutables.Length, subMutables.Length);
+        int numCommonPages = Math.Min(copy.SubMutables.Length, SubMutables.Length);
         long[] copyBuffer = new long[1024];
-        for (int i = 0; i < copy.subMutables.Length; ++i)
+        for (int i = 0; i < copy.SubMutables.Length; ++i)
         {
-            int valueCount = i == copy.subMutables.Length - 1 ? LastPageSize(newSize) : PageSize();
-            int bpv = i < numCommonPages ? subMutables[i].GetBitsPerValue() : this.bitsPerValue;
-            copy.subMutables[i] = NewMutable(valueCount, bpv);
+            int valueCount = i == copy.SubMutables.Length - 1 ? LastPageSize(newSize) : PageSize();
+            int bpv = i < numCommonPages ? SubMutables[i].BitsPerValue : this.bitsPerValue;
+            copy.SubMutables[i] = NewMutable(valueCount, bpv);
             if (i < numCommonPages)
             {
-                int copyLength = Math.Min(valueCount, subMutables[i].Size());
-                PackedInts.Copy(subMutables[i], 0, copy.subMutables[i], 0, copyLength, copyBuffer);
+                int copyLength = Math.Min(valueCount, SubMutables[i].Count);
+                PackedInts.Copy(SubMutables[i], 0, copy.SubMutables[i], 0, copyLength, copyBuffer);
             }
         }
 
@@ -138,7 +135,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     {
         if (Asserts.Enabled && !(minSize >= 0))
             throw new InvalidOperationException("minSize>=0");
-        if (minSize <= Size())
+        if (minSize <= Count)
         {
             T result = (T)(object)this;
             return result;
@@ -159,12 +156,12 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
     /// </summary>
     public T Grow()
     {
-        return Grow(Size() + 1);
+        return Grow(Count + 1);
     }
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(size=" + Size() + ",pageSize=" + PageSize() + ")";
+        return GetType().GetSimpleName() + "(size=" + Count + ",pageSize=" + PageSize() + ")";
     }
 
     /// <summary>
@@ -208,7 +205,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, IAccountable, IWithS
 
 public interface IWithSubMutables
 {
-    PackedInts.Mutable[] subMutables { get; }
+    PackedInts.Mutable[] SubMutables { get; }
 }
 
 /// <summary>
@@ -231,6 +228,6 @@ public interface IAbstractPagedMutable
     /// is much more efficient than creating a new instance and copying values one by one.
     /// </summary>
     IAbstractPagedMutable Resize(long newSize);
-    long BaseRamBytesUsed();
-    long RamBytesUsed();
+    long BaseRamBytesUsed { get; }
+    long RamBytesUsed { get; }
 }

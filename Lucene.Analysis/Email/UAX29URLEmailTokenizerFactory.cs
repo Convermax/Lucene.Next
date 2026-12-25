@@ -48,7 +48,7 @@ public class UAX29URLEmailTokenizerFactory : TokenizerFactory
     public override UAX29URLEmailTokenizer Create(AttributeFactory factory)
     {
         UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(factory);
-        tokenizer.SetMaxTokenLength(maxTokenLength);
+        tokenizer.MaxTokenLength = maxTokenLength;
         return tokenizer;
     }
 }

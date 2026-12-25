@@ -72,14 +72,11 @@ public class EnumFieldSource : FieldCacheSource
         return DefaultValue;
     }
 
-    public override string Description()
-    {
-        return "enum(" + field + ')';
-    }
+    public override string Description => "enum(" + this.field + ')';
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        NumericDocValues arr = Index.DocValues.GetNumeric(readerContext.Reader(), field);
+        NumericDocValues arr = Index.DocValues.GetNumeric(readerContext.Reader, field);
         return new AnonymousIntDocValues(this, this, arr);
     }
 
@@ -111,7 +108,7 @@ public class EnumFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return (int)arr.LongValue();
+                return (int)arr.LongValue;
             }
             else
             {
@@ -133,7 +130,7 @@ public class EnumFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);

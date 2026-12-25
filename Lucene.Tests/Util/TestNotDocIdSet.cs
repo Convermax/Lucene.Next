@@ -37,7 +37,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
             JavaBitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
-            if (bs.IsEmpty())
+            if (bs.IsEmpty)
             {
                 continue;
             }
@@ -85,12 +85,12 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 
     private static void AssertDocIDRunEndMatches(JavaBitSet bs, int maxDoc, NotDocIdSet set)
     {
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         AssertNotNull(it);
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             AssertTrue(bs[doc]);
-            AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd());
+            AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd);
         }
     }
 }

@@ -18,7 +18,7 @@ public class TestRollingUpdates : LuceneTestCase
         LineFileDocs docs = new LineFileDocs(random);
         if (Random().NextBoolean())
         {
-            Codec.SetDefault(TestUtil.AlwaysPostingsFormat(new DirectPostingsFormat()));
+            Codec.Default = TestUtil.AlwaysPostingsFormat(new DirectPostingsFormat());
         }
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -60,8 +60,8 @@ public class TestRollingUpdates : LuceneTestCase
             if (s != null && updateCount < SIZE)
             {
                 TopDocs hits = s.Search(new TermQuery(idTerm), 1);
-                AssertEquals(1, hits.totalHits.value);
-                doUpdate = w.TryDeleteDocument(r, hits.scoreDocs[0].doc) == -1;
+                AssertEquals(1, hits.TotalHits.Value);
+                doUpdate = w.TryDeleteDocument(r, hits.ScoreDocs[0].Doc) == -1;
                 if (Verbose)
                 {
                     if (doUpdate)
@@ -125,7 +125,7 @@ public class TestRollingUpdates : LuceneTestCase
                     s = null;
                 }
 
-                AssertTrue("applyDeletions=" + applyDeletions + " r.numDocs()=" + r.NumDocs() + " vs SIZE=" + SIZE, !applyDeletions || r.NumDocs() == SIZE);
+                AssertTrue("applyDeletions=" + applyDeletions + " r.numDocs()=" + r.NumDocs + " vs SIZE=" + SIZE, !applyDeletions || r.NumDocs == SIZE);
                 updateCount = 0;
             }
         }
@@ -136,7 +136,7 @@ public class TestRollingUpdates : LuceneTestCase
         }
 
         w.Commit();
-        AssertEquals(SIZE, w.GetDocStats().numDocs);
+        AssertEquals(SIZE, w.GetDocStats().NumDocs);
         w.Dispose();
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "leftover files after rolling updates");
         docs.Dispose();
@@ -145,7 +145,7 @@ public class TestRollingUpdates : LuceneTestCase
         long totalBytes = 0;
         foreach (SegmentCommitInfo sipc in infos)
         {
-            totalBytes += sipc.SizeInBytes();
+            totalBytes += sipc.SizeInBytes;
         }
 
         long totalBytes2 = 0;
@@ -153,7 +153,7 @@ public class TestRollingUpdates : LuceneTestCase
         {
             if (IndexFileNames.CodecFilePattern.Matcher(fileName).Matches())
             {
-                totalBytes2 += dir.FileLength(fileName);
+                totalBytes2 += dir.GetFileLength(fileName);
             }
         }
 
@@ -186,7 +186,7 @@ public class TestRollingUpdates : LuceneTestCase
         }
 
         IndexReader open = DirectoryReader.Open(dir);
-        AssertEquals(1, open.NumDocs());
+        AssertEquals(1, open.NumDocs);
         open.Dispose();
         docs.Dispose();
         dir.Dispose();
@@ -230,7 +230,7 @@ public class TestRollingUpdates : LuceneTestCase
                             open = reader;
                         }
 
-                        AssertEquals("iter: " + i + " numDocs: " + open.NumDocs() + " del: " + open.NumDeletedDocs() + " max: " + open.MaxDoc(), 1, open.NumDocs());
+                        AssertEquals("iter: " + i + " numDocs: " + open.NumDocs + " del: " + open.NumDeletedDocs + " max: " + open.MaxDoc, 1, open.NumDocs);
                     }
                 }
 

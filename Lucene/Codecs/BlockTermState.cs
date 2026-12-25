@@ -11,20 +11,20 @@ public class BlockTermState : OrdTermState
     /// <summary>
     /// how many docs have this term
     /// </summary>
-    public int docFreq;
+    public int DocFreq;
     /// <summary>
     /// total number of occurrences of this term
     /// </summary>
-    public long totalTermFreq;
+    public long TotalTermFreq;
     /// <summary>
     /// the term's ord in the current block
     /// </summary>
-    public int termBlockOrd;
+    public int TermBlockOrd;
     // TODO: update BTR to nuke this
     /// <summary>
     /// fp into the terms dict primary file (_X.tim) that holds this term
     /// </summary>
-    public long blockFilePointer;
+    public long BlockFilePointer;
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
@@ -38,14 +38,14 @@ public class BlockTermState : OrdTermState
             throw new InvalidOperationException("can not copy from " + _other.GetType().GetName());
         BlockTermState other = (BlockTermState)_other;
         base.CopyFrom(_other);
-        docFreq = other.docFreq;
-        totalTermFreq = other.totalTermFreq;
-        termBlockOrd = other.termBlockOrd;
-        blockFilePointer = other.blockFilePointer;
+        DocFreq = other.DocFreq;
+        TotalTermFreq = other.TotalTermFreq;
+        TermBlockOrd = other.TermBlockOrd;
+        BlockFilePointer = other.BlockFilePointer;
     }
 
     public override string ToString()
     {
-        return "docFreq=" + docFreq + " totalTermFreq=" + totalTermFreq + " termBlockOrd=" + termBlockOrd + " blockFP=" + blockFilePointer;
+        return "docFreq=" + DocFreq + " totalTermFreq=" + TotalTermFreq + " termBlockOrd=" + TermBlockOrd + " blockFP=" + BlockFilePointer;
     }
 }

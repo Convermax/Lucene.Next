@@ -19,10 +19,7 @@ public class PrefixCodedTerms : IAccountable
         this.size = size;
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return content.Stream().MapToLong((buf) => buf.Capacity).Sum() + 2 * sizeof(long);
-    }
+    public virtual long RamBytesUsed => content.Stream().MapToLong((buf) => buf.Capacity).Sum() + 2 * sizeof(long);
 
     /// <summary>
     /// Builds a PrefixCodedTerms: call add repeatedly, then finish.
@@ -45,7 +42,7 @@ public class PrefixCodedTerms : IAccountable
         /// </summary>
         public virtual void Add(Term term)
         {
-            Add(term.Field(), term.Bytes());
+            Add(term.Field, term.Bytes);
         }
 
         /// <summary>
@@ -72,9 +69,9 @@ public class PrefixCodedTerms : IAccountable
                     output.WriteString(field);
                 }
 
-                int suffix = bytes.length - prefix;
+                int suffix = bytes.Length - prefix;
                 output.WriteVInt(suffix);
-                output.WriteBytes(bytes.bytes, bytes.offset + prefix, suffix);
+                output.WriteBytes(bytes.Bytes, bytes.Offset + prefix, suffix);
                 lastTermBytes.CopyBytes(bytes);
                 lastTerm.bytes = lastTermBytes.Get();
                 lastTerm.field = field;
@@ -109,12 +106,12 @@ public class PrefixCodedTerms : IAccountable
         {
             this.input = input;
             bytes = builder.Get();
-            end = input.Length();
+            end = input.Length;
         }
 
         public override BytesRef Next()
         {
-            if (input.Position() < end)
+            if (input.Position < end)
             {
                 try
                 {
@@ -146,8 +143,8 @@ public class PrefixCodedTerms : IAccountable
         private void ReadTermBytes(int prefix, int suffix)
         {
             builder.Grow(prefix + suffix);
-            input.ReadBytes(builder.Bytes(), prefix, suffix);
-            builder.SetLength(prefix + suffix);
+            input.ReadBytes(builder.Bytes, prefix, suffix);
+            builder.Length = prefix + suffix;
         }
 
         // Copied from parent-class because javadoc doesn't do it for some reason
@@ -155,16 +152,13 @@ public class PrefixCodedTerms : IAccountable
         /// Returns current field. This method should not be called after iteration is done. Note that
         /// you may use == to detect a change in field.
         /// </summary>
-        internal override string Field()
-        {
-            return field;
-        }
+        internal override string Field => this.field;
     }
 
     /// <summary>
     /// Return an iterator over the terms stored in this <see cref="PrefixCodedTerms"/>.
     /// </summary>
-    public virtual PrefixCodedTerms.TermIterator GetEnumerator()
+    public virtual PrefixCodedTerms.TermIterator GetIterator()
     {
         return new PrefixCodedTerms.TermIterator(new ByteBuffersDataInput(content));
     }
@@ -172,10 +166,7 @@ public class PrefixCodedTerms : IAccountable
     /// <summary>
     /// Return the number of terms stored in this <see cref="PrefixCodedTerms"/>.
     /// </summary>
-    public virtual long Size()
-    {
-        return size;
-    }
+    public virtual long Count => size;
 
     public override int GetHashCode()
     {
@@ -206,6 +197,6 @@ public class PrefixCodedTerms : IAccountable
         }
 
         PrefixCodedTerms other = (PrefixCodedTerms)obj;
-        return Size() == other.Size() && Enumerable.SequenceEqual(this.content, other.content);
+        return Count == other.Count && Enumerable.SequenceEqual(this.content, other.content);
     }
 }

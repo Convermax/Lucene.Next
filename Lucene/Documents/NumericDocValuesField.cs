@@ -24,16 +24,16 @@ public class NumericDocValuesField : Field
     private static readonly FieldType IndexedType;
     static NumericDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.Numeric);
+        Type.DocValuesType = DocValuesType.Numeric;
         Type.Freeze();
         IndexedType = new FieldType(Type);
-        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.DocValuesSkipIndexType = DocValuesSkipIndexType.Range;
         IndexedType.Freeze();
     }
 
     /// <summary>
     /// Creates a new <see cref="Lucene.Documents.NumericDocValuesField"/> with the specified 64-bit long value that also
-    /// creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType()">skip index</see>.
+    /// creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType">skip index</see>.
     /// </summary>
     /// <param name="name">field name</param>
     /// <param name="value">64-bit long value</param>

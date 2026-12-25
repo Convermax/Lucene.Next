@@ -11,7 +11,7 @@ public abstract class ColumnBatch
     /// Returns the number of documents in this batch. All column doc-ids must be in the range [0,
     /// numDocs()).
     /// </summary>
-    public abstract int NumDocs();
+    public abstract int NumDocs { get; }
     /// <summary>
     /// <para>
     /// Returns the columns in this batch. Each column covers one indexing feature (inversion, stored,
@@ -24,5 +24,5 @@ public abstract class ColumnBatch
     /// cursor emits multiple values per doc-id; a feature must not be split across columns.
     /// </para>
     /// </summary>
-    public abstract IEnumerable<Column> Columns();
+    public abstract IEnumerable<Column> Columns { get; }
 }

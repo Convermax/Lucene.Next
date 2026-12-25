@@ -9,10 +9,7 @@ public class SumFloatFunction : MultiFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "sum";
-    }
+    protected override string Name => "sum";
 
     protected override float Func(int doc, FunctionValues[] valsArr)
     {

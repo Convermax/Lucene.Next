@@ -13,9 +13,9 @@ internal class FixedFieldIntervalsSource : IntervalsSource
         this.source = source;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        return source.Intervals(this.field, ctx);
+        return source.GetIntervals(this.field, ctx);
     }
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
@@ -28,15 +28,9 @@ internal class FixedFieldIntervalsSource : IntervalsSource
         source.Visit(this.field, visitor);
     }
 
-    public override int MinExtent()
-    {
-        return source.MinExtent();
-    }
+    public override int MinExtent => source.MinExtent;
 
-    public override int MaxExtent()
-    {
-        return source.MaxExtent();
-    }
+    public override int MaxExtent => source.MaxExtent;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

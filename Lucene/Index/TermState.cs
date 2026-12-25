@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// <para>See <c>TermsEnum.SeekExact(BytesRef, TermState)</c></para>
 /// </remarks>
-/// <seealso cref="TermsEnum.TermState()"/>
+/// <seealso cref="TermsEnum.GetTermState()"/>
 public abstract class TermState : ICloneable
 {
     /// <summary>

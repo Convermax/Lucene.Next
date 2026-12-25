@@ -32,11 +32,11 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetIterator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {
-            string s = te.Term().Utf8ToString();
+            string s = te.Term.Utf8ToString();
             if (s.StartsWith(prefix))
             {
                 termsWithPrefix.Add(new Term("body", s));
@@ -54,9 +54,9 @@ public class TestMultiPhraseQuery : LuceneTestCase
         MultiPhraseQuery query2 = query2builder.Build();
         AssertEquals("body:\"strawberry (piccadilly pie pizza)\"", query2.ToString());
         ScoreDoc[] result;
-        result = searcher.Search(query1, 1000).scoreDocs;
+        result = searcher.Search(query1, 1000).ScoreDocs;
         AssertEquals(2, result.Length);
-        result = searcher.Search(query2, 1000).scoreDocs;
+        result = searcher.Search(query2, 1000).ScoreDocs;
         AssertEquals(0, result.Length);
         // search for "blue* pizza":
         MultiPhraseQuery.Builder query3builder = new MultiPhraseQuery.Builder();
@@ -65,23 +65,23 @@ public class TestMultiPhraseQuery : LuceneTestCase
         te.SeekCeil(new BytesRef(prefix));
         do
         {
-            if (te.Term().Utf8ToString().StartsWith(prefix))
+            if (te.Term.Utf8ToString().StartsWith(prefix))
             {
-                termsWithPrefix.Add(new Term("body", te.Term().Utf8ToString()));
+                termsWithPrefix.Add(new Term("body", te.Term.Utf8ToString()));
             }
         }
         while (te.Next() != null);
         query3builder.Add(termsWithPrefix.ToArray());
         query3builder.Add(new Term("body", "pizza"));
         MultiPhraseQuery query3 = query3builder.Build();
-        result = searcher.Search(query3, 1000).scoreDocs;
+        result = searcher.Search(query3, 1000).ScoreDocs;
         // blueberry pizza, bluebird pizza
         AssertEquals(2, result.Length);
         AssertEquals("body:\"(blueberry bluebird) pizza\"", query3.ToString());
         // test slop:
         query3builder.SetSlop(1);
         query3 = query3builder.Build();
-        result = searcher.Search(query3, 1000).scoreDocs;
+        result = searcher.Search(query3, 1000).ScoreDocs;
         // just make sure no exc:
         searcher.Explain(query3, 0);
         // blueberry pizza, bluebird pizza, bluebird
@@ -180,7 +180,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         troubleBuilder.Add(new Term[] { new Term("body", "blueberry"), new Term("body", "blue") });
         q.Add(troubleBuilder.Build(), Occur.Must);
         // exception will be thrown here without fix
-        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).ScoreDocs;
         AssertEquals("Wrong number of hits", 2, hits.Length);
         // just make sure no exc:
         searcher.Explain(q.Build(), 0);
@@ -205,7 +205,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         troubleBuilder.Add(new Term[] { new Term("body", "test"), new Term("body", "this") });
         q.Add(troubleBuilder.Build(), Occur.Must);
         // exception will be thrown here without fix for #35626:
-        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).ScoreDocs;
         AssertEquals("Wrong number of hits", 0, hits.Length);
         writer.Dispose();
         reader.Dispose();
@@ -277,13 +277,13 @@ public class TestMultiPhraseQuery : LuceneTestCase
         Token[] tokens = new Token[3];
         tokens[0] = new Token();
         tokens[0].Append("a");
-        tokens[0].SetPositionIncrement(1);
+        tokens[0].PositionIncrement = 1;
         tokens[1] = new Token();
         tokens[1].Append("b");
-        tokens[1].SetPositionIncrement(0);
+        tokens[1].PositionIncrement = 0;
         tokens[2] = new Token();
         tokens[2].Append("c");
-        tokens[2].SetPositionIncrement(0);
+        tokens[2].PositionIncrement = 0;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
@@ -314,8 +314,8 @@ public class TestMultiPhraseQuery : LuceneTestCase
         }
 
         TopDocs hits = s.Search(mpqb.Build(), 2);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals(hits.scoreDocs[0].score, hits.scoreDocs[1].score, 1E-05);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals(hits.ScoreDocs[0].Score, hits.ScoreDocs[1].Score, 1E-05);
         /*
          for(int hit=0;hit<hits.totalHits.value();hit++) {
          ScoreDoc sd = hits.scoreDocs[hit];
@@ -330,7 +330,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     {
         Token t = new Token();
         t.Append(text);
-        t.SetPositionIncrement(posIncr);
+        t.PositionIncrement = posIncr;
         return t;
     }
 
@@ -439,13 +439,13 @@ public class TestMultiPhraseQuery : LuceneTestCase
         }
 
         TopDocs hits = s.Search(q, 1);
-        AssertEquals("wrong number of results", nExpected, hits.totalHits.value);
+        AssertEquals("wrong number of results", nExpected, hits.TotalHits.Value);
         if (Verbose)
         {
-            for (int hit = 0; hit < hits.totalHits.value; hit++)
+            for (int hit = 0; hit < hits.TotalHits.Value; hit++)
             {
-                ScoreDoc sd = hits.scoreDocs[hit];
-                JavaSystem.Out.Println("  hit doc=" + sd.doc + " score=" + sd.score);
+                ScoreDoc sd = hits.ScoreDocs[hit];
+                JavaSystem.Out.Println("  hit doc=" + sd.Doc + " score=" + sd.Score);
             }
         }
 
@@ -462,7 +462,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         int pos = -1;
         foreach (Token tap in Incr0QueryTokensAnd)
         {
-            pos += tap.GetPositionIncrement();
+            pos += tap.PositionIncrement;
             builder.Add(new Term("field", tap.ToString()), pos);
         }
 
@@ -483,7 +483,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         int pos = -1;
         foreach (Token tap in Incr0QueryTokensAnd)
         {
-            pos += tap.GetPositionIncrement();
+            pos += tap.PositionIncrement;
             // AND logic
             mpqb.Add(new Term[] { new Term("field", tap.ToString()) }, pos);
         }
@@ -504,7 +504,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         foreach (Token[] tap in Incr0QueryTokensAndOrMatch)
         {
             Term[] terms = TapTerms(tap);
-            int pos = tap[0].GetPositionIncrement() - 1;
+            int pos = tap[0].PositionIncrement - 1;
             // AND logic in pos, OR across lines
             mpqb.Add(terms, pos);
         }
@@ -525,7 +525,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         foreach (Token[] tap in Incr0QueryTokensAndOrNoMatchn)
         {
             Term[] terms = TapTerms(tap);
-            int pos = tap[0].GetPositionIncrement() - 1;
+            int pos = tap[0].PositionIncrement - 1;
             // AND logic in pos, OR across lines
             mpqb.Add(terms, pos);
         }

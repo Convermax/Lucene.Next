@@ -42,18 +42,12 @@ public class FileSwitchDirectory : Directory
     /// <summary>
     /// Return the primary directory
     /// </summary>
-    public virtual Directory GetPrimaryDir()
-    {
-        return primaryDir;
-    }
+    public virtual Directory PrimaryDir => primaryDir;
 
     /// <summary>
     /// Return the secondary directory
     /// </summary>
-    public virtual Directory GetSecondaryDir()
-    {
-        return secondaryDir;
-    }
+    public virtual Directory SecondaryDir => secondaryDir;
 
     public override Lock ObtainLock(string name)
     {
@@ -188,9 +182,9 @@ public class FileSwitchDirectory : Directory
         }
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
-        return GetDirectory(name).FileLength(name);
+        return GetDirectory(name).GetFileLength(name);
     }
 
     public override IndexOutput CreateOutput(string name, IOContext context)

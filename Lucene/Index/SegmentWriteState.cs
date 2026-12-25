@@ -12,27 +12,27 @@ public class SegmentWriteState
     /// <summary>
     /// <see cref="InfoStream"/> used for debugging messages.
     /// </summary>
-    public readonly InfoStream infoStream;
+    public readonly InfoStream InfoStream;
     /// <summary>
     /// <see cref="Directory"/> where this segment will be written to.
     /// </summary>
-    public readonly Directory directory;
+    public readonly Directory Directory;
     /// <summary>
     /// <see cref="SegmentInfo"/> describing this segment.
     /// </summary>
-    public readonly SegmentInfo segmentInfo;
+    public readonly SegmentInfo SegmentInfo;
     /// <summary>
     /// <see cref="FieldInfos"/> describing all fields in this segment.
     /// </summary>
-    public readonly FieldInfos fieldInfos;
+    public readonly FieldInfos FieldInfos;
     /// <summary>
     /// Number of deleted documents set while flushing the segment.
     /// </summary>
-    public int delCountOnFlush;
+    public int DelCountOnFlush;
     /// <summary>
     /// Number of only soft deleted documents set while flushing the segment.
     /// </summary>
-    public int softDelCountOnFlush;
+    public int SoftDelCountOnFlush;
     /// <summary>
     /// Deletes and updates to apply while we are flushing the segment. A Term is enrolled in here if
     /// it was deleted/updated at one point, and it's mapped to the docIDUpto, meaning any docID &lt;
@@ -43,7 +43,7 @@ public class SegmentWriteState
     /// <see cref="FixedBitSet"/> recording live documents; this is only set if there is one or more deleted
     /// documents.
     /// </summary>
-    public FixedBitSet liveDocs;
+    public FixedBitSet LiveDocs;
     /// <summary>
     /// <para>
     /// Unique suffix for any postings files written for this segment. <see cref="Lucene.Codecs.PerField.PerFieldPostingsFormat"/>
@@ -55,11 +55,11 @@ public class SegmentWriteState
     /// (separated by underscore), or be a base36 generation.
     /// </para>
     /// </summary>
-    public readonly string segmentSuffix;
+    public readonly string SegmentSuffix;
     /// <summary>
     /// <see cref="IOContext"/> for all writes; you should pass this to <c>Directory.CreateOutput(string, IOContext)</c>.
     /// </summary>
-    public readonly IOContext context;
+    public readonly IOContext Context;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -73,15 +73,15 @@ public class SegmentWriteState
     /// <seealso cref="SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates, IOContext)"/>
     internal SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context, string segmentSuffix)
     {
-        this.infoStream = infoStream;
+        this.InfoStream = infoStream;
         this.segUpdates = segUpdates;
-        this.directory = directory;
-        this.segmentInfo = segmentInfo;
-        this.fieldInfos = fieldInfos;
+        this.Directory = directory;
+        this.SegmentInfo = segmentInfo;
+        this.FieldInfos = fieldInfos;
         if (Asserts.Enabled && !AssertSegmentSuffix(segmentSuffix))
             throw new InvalidOperationException("AssertSegmentSuffix(segmentSuffix)");
-        this.segmentSuffix = segmentSuffix;
-        this.context = context;
+        this.SegmentSuffix = segmentSuffix;
+        this.Context = context;
     }
 
     /// <summary>
@@ -89,15 +89,15 @@ public class SegmentWriteState
     /// </summary>
     public SegmentWriteState(SegmentWriteState state, IOContext context)
     {
-        infoStream = state.infoStream;
-        directory = state.directory;
-        segmentInfo = state.segmentInfo;
-        fieldInfos = state.fieldInfos;
-        this.context = context;
-        segmentSuffix = state.segmentSuffix;
+        InfoStream = state.InfoStream;
+        Directory = state.Directory;
+        SegmentInfo = state.SegmentInfo;
+        FieldInfos = state.FieldInfos;
+        this.Context = context;
+        SegmentSuffix = state.SegmentSuffix;
         segUpdates = state.segUpdates;
-        delCountOnFlush = state.delCountOnFlush;
-        liveDocs = state.liveDocs;
+        DelCountOnFlush = state.DelCountOnFlush;
+        LiveDocs = state.LiveDocs;
     }
 
     /// <summary>
@@ -105,15 +105,15 @@ public class SegmentWriteState
     /// </summary>
     public SegmentWriteState(SegmentWriteState state, string segmentSuffix)
     {
-        infoStream = state.infoStream;
-        directory = state.directory;
-        segmentInfo = state.segmentInfo;
-        fieldInfos = state.fieldInfos;
-        context = state.context;
-        this.segmentSuffix = segmentSuffix;
+        InfoStream = state.InfoStream;
+        Directory = state.Directory;
+        SegmentInfo = state.SegmentInfo;
+        FieldInfos = state.FieldInfos;
+        Context = state.Context;
+        this.SegmentSuffix = segmentSuffix;
         segUpdates = state.segUpdates;
-        delCountOnFlush = state.delCountOnFlush;
-        liveDocs = state.liveDocs;
+        DelCountOnFlush = state.DelCountOnFlush;
+        LiveDocs = state.LiveDocs;
     }
 
     // currently only used by assert? clean up and make real check?
@@ -149,6 +149,6 @@ public class SegmentWriteState
     /// </summary>
     public virtual SegmentWriteState WithHints(params object[] hints)
     {
-        return new SegmentWriteState(this, context.WithHints(hints));
+        return new SegmentWriteState(this, Context.WithHints(hints));
     }
 }

@@ -44,9 +44,9 @@ public class ParseException : QueryNodeParseException
     /// </summary>
     public ParseException(Token currentTokenVal, int[][] expectedTokenSequencesVal, string[] tokenImageVal) : base(new MessageImpl(QueryParserMessages.InvalidSyntax, Initialise(currentTokenVal, expectedTokenSequencesVal, tokenImageVal)))
     {
-        this.currentToken = currentTokenVal;
-        this.expectedTokenSequences = expectedTokenSequencesVal;
-        this.tokenImage = tokenImageVal;
+        this.CurrentToken = currentTokenVal;
+        this.ExpectedTokenSequences = expectedTokenSequencesVal;
+        this.TokenImage = tokenImageVal;
     }
 
     /// <summary>
@@ -71,17 +71,17 @@ public class ParseException : QueryNodeParseException
     /// This is the last token that has been consumed successfully. If this object has been created due
     /// to a parse error, the token following this token will (therefore) be the first error token.
     /// </summary>
-    public Token currentToken;
+    public Token CurrentToken;
     /// <summary>
     /// Each entry in this array is an array of integers. Each array of integers represents a sequence
     /// of tokens (by their ordinal values) that is expected at this point of the parse.
     /// </summary>
-    public int[][] expectedTokenSequences;
+    public int[][] ExpectedTokenSequences;
     /// <summary>
     /// This is a reference to the "tokenImage" array of the generated parser within which the parse
     /// error occurred. This array is defined in the generated ...Constants interface.
     /// </summary>
-    public string[] tokenImage;
+    public string[] TokenImage;
     /// <summary>
     /// It uses "currentToken" and "expectedTokenSequences" to generate a parse error message and
     /// returns it. If this object has been created due to a parse error, and you do not catch it (it
@@ -112,27 +112,27 @@ public class ParseException : QueryNodeParseException
         }
 
         string retval = "Encountered \"";
-        Token tok = currentToken.next;
+        Token tok = currentToken.Next;
         for (int i = 0; i < maxSize; i++)
         {
             if (i != 0)
                 retval += " ";
-            if (tok.kind == 0)
+            if (tok.Kind == 0)
             {
                 retval += tokenImage[0];
                 break;
             }
 
-            retval += " " + tokenImage[tok.kind];
+            retval += " " + tokenImage[tok.Kind];
             retval += " \"";
-            retval += AddEscapes(tok.image);
+            retval += AddEscapes(tok.Image);
             retval += " \"";
-            tok = tok.next;
+            tok = tok.Next;
         }
 
-        if (currentToken.next != null)
+        if (currentToken.Next != null)
         {
-            retval += "\" at line " + currentToken.next.beginLine + ", column " + currentToken.next.beginColumn;
+            retval += "\" at line " + currentToken.Next.BeginLine + ", column " + currentToken.Next.BeginColumn;
         }
 
         retval += "." + Eol;

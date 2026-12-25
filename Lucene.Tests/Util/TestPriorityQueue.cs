@@ -15,8 +15,8 @@ public class TestPriorityQueue : LuceneTestCase
 
         protected internal void CheckValidity()
         {
-            int?[] heapArray = GetHeapArray();
-            for (int i = 1; i <= Size(); i++)
+            int?[] heapArray = HeapArray;
+            for (int i = 1; i <= Count; i++)
             {
                 int parent = i >>> 1;
                 if (parent > 1)
@@ -34,7 +34,7 @@ public class TestPriorityQueue : LuceneTestCase
         AssertEquals(0, pq.Count());
         // should fail, but passes and modifies the top...
         pq.Add(1);
-        AssertEquals((object)1, pq.Top());
+        AssertEquals((object)1, pq.Top);
     }
 
     public virtual void TestNoExtraWorkOnEqualElements()
@@ -123,7 +123,7 @@ public class TestPriorityQueue : LuceneTestCase
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
         AssertEquals(3, pq.Count());
-        AssertEquals((int)3, pq.Top());
+        AssertEquals((int)3, pq.Top);
     }
 
     public virtual void TestInsertWithOverflow()
@@ -144,8 +144,8 @@ public class TestPriorityQueue : LuceneTestCase
         AssertEquals((object)i3, pq.InsertWithOverflow(i5));
         // i6 should not have been inserted
         AssertEquals((object)i6, pq.InsertWithOverflow(i6));
-        AssertThat(pq.Size(), EqualTo(size));
-        AssertEquals((object)2, pq.Top());
+        AssertThat(pq.Count, EqualTo(size));
+        AssertEquals((object)2, pq.Top);
     }
 
     public virtual void TestAddAllWithStream()
@@ -165,7 +165,7 @@ public class TestPriorityQueue : LuceneTestCase
         }
 
         pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode()));
-        AssertEquals("a".HashCode(), pq.Top());
+        AssertEquals("a".HashCode(), pq.Top);
     }
 
     public virtual void TestAddAllWithStreamNotFitIntoQueue()
@@ -186,13 +186,13 @@ public class TestPriorityQueue : LuceneTestCase
 
         AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), () => pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode())));
         // Partly added.
-        AssertEquals(10, pq.Size());
+        AssertEquals(10, pq.Count);
         AssertTrue(AssertHeap(pq));
     }
 
     private bool AssertHeap(PriorityQueue<int?> pq)
     {
-        int?[] heapArray = pq.GetHeapArray();
+        int?[] heapArray = pq.HeapArray;
         // The loop goes down to 1 as heap is 1-based not 0-based.
         for (int i = (heapArray.Length >>> 1); i >= 1; i--)
         {
@@ -270,10 +270,10 @@ public class TestPriorityQueue : LuceneTestCase
             pq.Add(random.NextInt());
         }
 
-        AssertEquals(11, pq.Size());
+        AssertEquals(11, pq.Count);
         AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfRangeException), () => pq.AddAll(list));
         // Partly added.
-        AssertEquals(20, pq.Size());
+        AssertEquals(20, pq.Count);
         AssertTrue(AssertHeap(pq));
     }
 
@@ -308,8 +308,8 @@ public class TestPriorityQueue : LuceneTestCase
             }
 
             AssertEquals("insertWithOverflow() difference.", dropped, droppedReference);
-            AssertEquals("insertWithOverflow() size difference?", reference.Count, pq.Size());
-            AssertEquals("top() difference?", (int?)reference.Peek(), pq.Top());
+            AssertEquals("insertWithOverflow() size difference?", reference.Count, pq.Count);
+            AssertEquals("top() difference?", (int?)reference.Peek(), pq.Top);
         }
 
         pq.CheckValidity();

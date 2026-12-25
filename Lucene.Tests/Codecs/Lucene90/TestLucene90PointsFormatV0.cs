@@ -12,9 +12,6 @@ public class TestLucene90PointsFormatV0 : BasePointsFormatTestCase
 
     private sealed class AnonymousAssertingCodec : AssertingCodec
     {
-        public override PointsFormat PointsFormat()
-        {
-            return new Lucene90PointsFormat(Lucene90PointsFormat.VersionStart);
-        }
+        public override PointsFormat PointsFormat => new Lucene90PointsFormat(Lucene90PointsFormat.VersionStart);
     }
 }

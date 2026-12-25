@@ -113,7 +113,7 @@ internal sealed class PForUtil
     /// </summary>
     internal void Decode(PostingDecodingUtil pdu, int[] ints)
     {
-        var @in = pdu.@in;
+        var @in = pdu.In;
         int token = unchecked((int)(uint)@in.ReadByte());
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)

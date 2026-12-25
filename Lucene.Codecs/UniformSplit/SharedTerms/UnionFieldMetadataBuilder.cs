@@ -21,14 +21,14 @@ public class UnionFieldMetadataBuilder
 
     public virtual UnionFieldMetadataBuilder AddFieldMetadata(FieldMetadata fieldMetadata)
     {
-        if (Asserts.Enabled && !(dictionaryStartFP == -1 || dictionaryStartFP == fieldMetadata.GetDictionaryStartFP()))
+        if (Asserts.Enabled && !(dictionaryStartFP == -1 || dictionaryStartFP == fieldMetadata.DictionaryStartFP))
             throw new InvalidOperationException("dictionaryStartFP==-1||dictionaryStartFP==fieldMetadata.GetDictionaryStartFP()");
-        dictionaryStartFP = fieldMetadata.GetDictionaryStartFP();
-        minStartBlockFP = Math.Min(minStartBlockFP, fieldMetadata.GetFirstBlockStartFP());
-        maxEndBlockFP = Math.Max(maxEndBlockFP, fieldMetadata.GetLastBlockStartFP());
-        if (maxLastTerm == null || maxLastTerm.CompareTo(fieldMetadata.GetLastTerm()) < 0)
+        dictionaryStartFP = fieldMetadata.DictionaryStartFP;
+        minStartBlockFP = Math.Min(minStartBlockFP, fieldMetadata.FirstBlockStartFP);
+        maxEndBlockFP = Math.Max(maxEndBlockFP, fieldMetadata.LastBlockStartFP);
+        if (maxLastTerm == null || maxLastTerm.CompareTo(fieldMetadata.LastTerm) < 0)
         {
-            maxLastTerm = fieldMetadata.GetLastTerm();
+            maxLastTerm = fieldMetadata.LastTerm;
         }
 
         return this;

@@ -27,18 +27,18 @@ public abstract class PointsWriter : IDisposable
     protected virtual void MergeOneField(MergeState mergeState, FieldInfo fieldInfo)
     {
         long maxPointCount = 0;
-        for (int i = 0; i < mergeState.pointsReaders.Length; i++)
+        for (int i = 0; i < mergeState.PointsReaders.Length; i++)
         {
-            PointsReader pointsReader = mergeState.pointsReaders[i];
+            PointsReader pointsReader = mergeState.PointsReaders[i];
             if (pointsReader != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetPointDimensionCount() > 0)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(fieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.PointDimensionCount > 0)
                 {
-                    PointValues values = pointsReader.GetValues(fieldInfo.name);
+                    PointValues values = pointsReader.GetValues(fieldInfo.Name);
                     if (values != null)
                     {
-                        maxPointCount += values.Size();
+                        maxPointCount += values.Count;
                     }
                 }
             }
@@ -121,20 +121,23 @@ public abstract class PointsWriter : IDisposable
             return false;
         }
 
-        public byte[] GetMinPackedValue()
+        public byte[] MinPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public byte[] GetMaxPackedValue()
+        public byte[] MaxPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public long Size()
-        {
-            return finalMaxPointCount;
-        }
+        public long Count => finalMaxPointCount;
 
         public void VisitDocIDs(PointValues.IntersectVisitor visitor)
         {
@@ -143,23 +146,23 @@ public abstract class PointsWriter : IDisposable
 
         public void VisitDocValues(PointValues.IntersectVisitor mergedVisitor)
         {
-            for (int i = 0; i < mergeState.pointsReaders.Length; i++)
+            for (int i = 0; i < mergeState.PointsReaders.Length; i++)
             {
-                PointsReader pointsReader = mergeState.pointsReaders[i];
+                PointsReader pointsReader = mergeState.PointsReaders[i];
                 if (pointsReader == null)
                 {
                     // This segment has no points
                     continue;
                 }
 
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldName);
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(fieldName);
                 if (readerFieldInfo == null)
                 {
                     // This segment never saw this field
                     continue;
                 }
 
-                if (readerFieldInfo.GetPointDimensionCount() == 0)
+                if (readerFieldInfo.PointDimensionCount == 0)
                 {
                     // This segment saw this field, but the field did not index points in it:
                     continue;
@@ -171,7 +174,7 @@ public abstract class PointsWriter : IDisposable
                     continue;
                 }
 
-                MergeState.DocMap docMap = mergeState.docMaps[i];
+                MergeState.DocMap docMap = mergeState.DocMaps[i];
                 values.GetPointTree().VisitDocValues(new AnonymousIntersectVisitor(docMap, mergedVisitor));
             }
         }
@@ -200,39 +203,54 @@ public abstract class PointsWriter : IDisposable
             return new AnonymousPointTree(mergeState, fieldName, finalMaxPointCount);
         }
 
-        public override byte[] GetMinPackedValue()
+        public override byte[] MinPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override byte[] GetMaxPackedValue()
+        public override byte[] MaxPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumDimensions()
+        public override int NumDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumIndexDimensions()
+        public override int NumIndexDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetBytesPerDimension()
+        public override int BytesPerDimension
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Size()
-        {
-            return finalMaxPointCount;
-        }
+        public override long Count => finalMaxPointCount;
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -255,7 +273,7 @@ public abstract class PointsWriter : IDisposable
 
         public override PointValues GetValues(string fieldName)
         {
-            if (fieldName.Equals(fieldInfo.name) == false)
+            if (fieldName.Equals(fieldInfo.Name) == false)
             {
                 throw new ArgumentException("field name must match the field being merged");
             }
@@ -276,19 +294,19 @@ public abstract class PointsWriter : IDisposable
     public virtual void Merge(MergeState mergeState)
     {
         // check each incoming reader
-        foreach (PointsReader reader in mergeState.pointsReaders)
+        foreach (PointsReader reader in mergeState.PointsReaders)
         {
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity(mergeState.oneMerge);
+                reader.CheckIntegrity(mergeState.OneMerge);
             }
         }
 
         // merge field at a time
-        foreach (FieldInfo fieldInfo in mergeState.mergeFieldInfos)
+        foreach (FieldInfo fieldInfo in mergeState.MergeFieldInfos)
         {
-            if (fieldInfo.GetPointDimensionCount() != 0)
+            if (fieldInfo.PointDimensionCount != 0)
             {
                 MergeOneField(mergeState, fieldInfo);
             }

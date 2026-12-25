@@ -6,5 +6,5 @@ namespace Lucene.Misc.Util;
 public interface IMemoryTracker
 {
     void UpdateBytes(long bytes);
-    long GetBytes();
+    long Bytes { get; }
 }

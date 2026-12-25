@@ -111,7 +111,7 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
         for (int i = 0; i < expectedFlags.Length; i++)
         {
             AssertTrue(tf.IncrementToken());
-            AssertEquals("flags " + i, expectedFlags[i], flagsAtt.GetFlags());
+            AssertEquals("flags " + i, expectedFlags[i], flagsAtt.Flags);
         }
 
         AssertFalse(tf.IncrementToken());

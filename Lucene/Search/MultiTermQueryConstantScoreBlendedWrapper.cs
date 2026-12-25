@@ -25,17 +25,17 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
     {
         protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
-            DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
-            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong<PostingsEnum>(v => v.Cost()));
+            DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader.MaxDoc, terms);
+            PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong<PostingsEnum>(v => v.Cost));
             // Handle the already-collected terms:
             PostingsEnum reuse = null;
             if (collectedTerms.IsEmpty() == false)
             {
-                TermsEnum termsEnum2 = terms.GetEnumerator();
+                TermsEnum termsEnum2 = terms.GetIterator();
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
-                    reuse = termsEnum2.Postings(reuse, PostingsEnum.None);
+                    reuse = termsEnum2.GetPostings(reuse, PostingsEnum.None);
                     if (t.docFreq <= PostingsPreProcessThreshold)
                     {
                         otherTerms.Add(reuse);
@@ -52,15 +52,15 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             // Then collect remaining terms:
             do
             {
-                reuse = termsEnum.Postings(reuse, PostingsEnum.None);
+                reuse = termsEnum.GetPostings(reuse, PostingsEnum.None);
                 // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
-                int docFreq = termsEnum.DocFreq();
+                int docFreq = termsEnum.DocFreq;
                 if (fieldDocCount == docFreq)
                 {
-                    TermStates termStates = new TermStates(searcher.GetTopReaderContext());
-                    termStates.Register(termsEnum.TermState(), context.ord, docFreq, termsEnum.TotalTermFreq());
-                    Query q = new ConstantScoreQuery(new TermQuery(new Term(this.pclass.query.field, termsEnum.Term()), termStates));
+                    TermStates termStates = new TermStates(searcher.TopReaderContext);
+                    termStates.Register(termsEnum.GetTermState(), context.Ord, docFreq, termsEnum.TotalTermFreq);
+                    Query q = new ConstantScoreQuery(new TermQuery(new Term(this.pclass.query.field, termsEnum.Term), termStates));
                     Weight weight = searcher.Rewrite(q).CreateWeight(searcher, scoreMode, Score());
                     return new WeightOrDocIdSetIterator(weight);
                 }
@@ -84,14 +84,14 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
                 }
             }
             while (termsEnum.Next() != null);
-            IList<DisiWrapper> subs = new List<DisiWrapper>(highFrequencyTerms.Size() + 1);
+            IList<DisiWrapper> subs = new List<DisiWrapper>(highFrequencyTerms.Count + 1);
             foreach (DocIdSetIterator disi in highFrequencyTerms)
             {
                 Scorer ds = WrapWithDummyScorer(this, disi);
                 subs.Add(new DisiWrapper(ds, false));
             }
 
-            Scorer s = WrapWithDummyScorer(this, otherTerms.Build().GetEnumerator());
+            Scorer s = WrapWithDummyScorer(this, otherTerms.Build().GetIterator());
             subs.Add(new DisiWrapper(s, false));
             return new WeightOrDocIdSetIterator(new DisjunctionDISIApproximation(subs, leadCost));
         }

@@ -11,136 +11,148 @@ public class Number : IComparable<Number>
         this.b = b;
     }
 
-    public float FloatValue()
+    public float FloatValue
     {
-        if (b is float f)
+        get
         {
-            return f;
+            if (b is float f)
+            {
+                return f;
+            }
+            if (b is long l)
+            {
+                return l;
+            }
+            if (b is double d)
+            {
+                return (float)d;
+            }
+            if (b is int i)
+            {
+                return i;
+            }
+            if (b is decimal m)
+            {
+                return (float)m;
+            }
+            if (b is BigInteger bi)
+            {
+                return (float)bi;
+            }
+            throw new NotImplementedException(b.GetType().Name);
         }
-        if (b is long l)
-        {
-            return l;
-        }
-        if (b is double d)
-        {
-            return (float)d;
-        }
-        if (b is int i)
-        {
-            return i;
-        }
-        if (b is decimal m)
-        {
-            return (float)m;
-        }
-        if (b is BigInteger bi)
-        {
-            return (float)bi;
-        }
-        throw new NotImplementedException(b.GetType().Name);
     }
 
-    public double DoubleValue()
+    public double DoubleValue
     {
-        if (b is double d)
+        get
         {
-            return d;
+            if (b is double d)
+            {
+                return d;
+            }
+            if (b is float f)
+            {
+                return f;
+            }
+            if (b is long l)
+            {
+                return l;
+            }
+            if (b is int i)
+            {
+                return i;
+            }
+            if (b is decimal m)
+            {
+                return (double)m;
+            }
+            if (b is BigInteger bi)
+            {
+                return (double)bi;
+            }
+            throw new NotImplementedException(b.GetType().Name);
         }
-        if (b is float f)
-        {
-            return f;
-        }
-        if (b is long l)
-        {
-            return l;
-        }
-        if (b is int i)
-        {
-            return i;
-        }
-        if (b is decimal m)
-        {
-            return (double)m;
-        }
-        if (b is BigInteger bi)
-        {
-            return (double)bi;
-        }
-        throw new NotImplementedException(b.GetType().Name);
     }
 
-    public long LongValue()
+    public long LongValue
     {
-        if (b is long l)
+        get
         {
-            return l;
+            if (b is long l)
+            {
+                return l;
+            }
+            if (b is int i)
+            {
+                return i;
+            }
+            if (b is float f)
+            {
+                if (float.IsNaN(f)) return 0L;
+                if (f >= long.MaxValue) return long.MaxValue;
+                if (f <= long.MinValue) return long.MinValue;
+                return (long)f;
+            }
+            if (b is double d)
+            {
+                if (double.IsNaN(d)) return 0L;
+                if (d >= long.MaxValue) return long.MaxValue;
+                if (d <= long.MinValue) return long.MinValue;
+                return (long)d;
+            }
+            if (b is decimal m)
+            {
+                return (long)m;
+            }
+            if (b is BigInteger bi)
+            {
+                return unchecked((long)(ulong)(bi & ulong.MaxValue));
+            }
+            throw new NotImplementedException(b.GetType().Name);
         }
-        if (b is int i)
-        {
-            return i;
-        }
-        if (b is float f)
-        {
-            if (float.IsNaN(f)) return 0L;
-            if (f >= long.MaxValue) return long.MaxValue;
-            if (f <= long.MinValue) return long.MinValue;
-            return (long)f;
-        }
-        if (b is double d)
-        {
-            if (double.IsNaN(d)) return 0L;
-            if (d >= long.MaxValue) return long.MaxValue;
-            if (d <= long.MinValue) return long.MinValue;
-            return (long)d;
-        }
-        if (b is decimal m)
-        {
-            return (long)m;
-        }
-        if (b is BigInteger bi)
-        {
-            return unchecked((long)(ulong)(bi & ulong.MaxValue));
-        }
-        throw new NotImplementedException(b.GetType().Name);
     }
 
-    public int IntValue()
+    public int IntValue
     {
-        if (b is int i)
+        get
         {
-            return i;
+            if (b is int i)
+            {
+                return i;
+            }
+            if (b is long l)
+            {
+                return unchecked((int)l);
+            }
+            if (b is float f)
+            {
+                if (float.IsNaN(f)) return 0;
+                if (f >= int.MaxValue) return int.MaxValue;
+                if (f <= int.MinValue) return int.MinValue;
+                return (int)f;
+            }
+            if (b is double d)
+            {
+                if (double.IsNaN(d)) return 0;
+                if (d >= int.MaxValue) return int.MaxValue;
+                if (d <= int.MinValue) return int.MinValue;
+                return (int)d;
+            }
+            if (b is decimal m)
+            {
+                return (int)m;
+            }
+            if (b is BigInteger bi)
+            {
+                return unchecked((int)(uint)(bi & uint.MaxValue));
+            }
+            throw new NotImplementedException();
         }
-        if (b is long l)
-        {
-            return unchecked((int)l);
-        }
-        if (b is float f)
-        {
-            if (float.IsNaN(f)) return 0;
-            if (f >= int.MaxValue) return int.MaxValue;
-            if (f <= int.MinValue) return int.MinValue;
-            return (int)f;
-        }
-        if (b is double d)
-        {
-            if (double.IsNaN(d)) return 0;
-            if (d >= int.MaxValue) return int.MaxValue;
-            if (d <= int.MinValue) return int.MinValue;
-            return (int)d;
-        }
-        if (b is decimal m)
-        {
-            return (int)m;
-        }
-        if (b is BigInteger bi)
-        {
-            return unchecked((int)(uint)(bi & uint.MaxValue));
-        }
-        throw new NotImplementedException();
     }
 
-    public static implicit operator int(Number f) => f.IntValue();
-    public static explicit operator float(Number f) => f.FloatValue();
+    public static implicit operator int(Number f) => f.IntValue;
+    public static explicit operator float(Number f) => f.FloatValue;
     public static implicit operator Number(int f) => new Number(f);
     public static implicit operator Number(long f) => new Number(f);
     public static implicit operator Number(float f) => new Number(f);
@@ -170,10 +182,7 @@ public class Number : IComparable<Number>
         return b.Equals(other.b);
     }
 
-    public Type GetUnderlyingType()
-    {
-        return b.GetType();
-    }
+    public Type UnderlyingType => b.GetType();
 
     public override int GetHashCode()
     {

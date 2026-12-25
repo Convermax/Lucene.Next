@@ -78,7 +78,7 @@ public class TestIndexOptions : LuceneTestCase
                 using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w1)))
                 {
                     IndexOptions expected = from == IndexOptions.None ? to : from;
-                    AssertEquals(expected, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
+                    AssertEquals(expected, r.FieldInfos.GetFieldInfo("foo").IndexOptions);
                 }
             }
             else
@@ -123,7 +123,7 @@ public class TestIndexOptions : LuceneTestCase
             using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w1)))
             {
                 IndexOptions expected = from == IndexOptions.None ? to : from;
-                AssertEquals(expected, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
+                AssertEquals(expected, r.FieldInfos.GetFieldInfo("foo").IndexOptions);
             }
         }
         else
@@ -162,8 +162,8 @@ public class TestIndexOptions : LuceneTestCase
         w.ForceMerge(1);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(numDocs, r.MaxDoc());
-            AssertEquals(IndexOptions.DocsAndFreqs, r.GetFieldInfos().FieldInfo("foo").GetIndexOptions());
+            AssertEquals(numDocs, r.MaxDoc);
+            AssertEquals(IndexOptions.DocsAndFreqs, r.FieldInfos.GetFieldInfo("foo").IndexOptions);
         }
 
         w.Dispose();
@@ -183,8 +183,8 @@ public class TestIndexOptions : LuceneTestCase
         w.AddDocument(doc);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(1, r.MaxDoc());
-            AssertEquals(3, r.StoredFields().Document(0).GetValues("foo").Length);
+            AssertEquals(1, r.MaxDoc);
+            AssertEquals(3, r.GetStoredFields().GetDocument(0).GetValues("foo").Length);
         }
 
         w.Dispose();
@@ -205,8 +205,8 @@ public class TestIndexOptions : LuceneTestCase
         w.AddDocument(doc);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(1, r.MaxDoc());
-            AssertEquals(2, r.StoredFields().Document(0).GetValues("foo").Length);
+            AssertEquals(1, r.MaxDoc);
+            AssertEquals(2, r.GetStoredFields().GetDocument(0).GetValues("foo").Length);
         }
 
         w.Dispose();
@@ -286,7 +286,7 @@ public class TestIndexOptions : LuceneTestCase
         w.ForceMerge(1);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(30, r.MaxDoc());
+            AssertEquals(30, r.MaxDoc);
         }
 
         w.Dispose();
@@ -316,7 +316,7 @@ public class TestIndexOptions : LuceneTestCase
         w.Commit();
         using (DirectoryReader r = DirectoryReader.Open(w))
         {
-            AssertEquals(20, r.NumDocs());
+            AssertEquals(20, r.NumDocs);
         }
 
         // Different frozen type in a third segment — must fail against global field infos
@@ -352,7 +352,7 @@ public class TestIndexOptions : LuceneTestCase
         w.ForceMerge(1);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(4, r.MaxDoc());
+            AssertEquals(4, r.MaxDoc);
         }
 
         // Doc 4: multi-valued with incompatible frozen type — must fail
@@ -390,7 +390,7 @@ public class TestIndexOptions : LuceneTestCase
         w.AddDocuments(block);
         using (LeafReader r = GetOnlyLeafReader(DirectoryReader.Open(w)))
         {
-            AssertEquals(6, r.MaxDoc());
+            AssertEquals(6, r.MaxDoc);
         }
 
         w.Dispose();

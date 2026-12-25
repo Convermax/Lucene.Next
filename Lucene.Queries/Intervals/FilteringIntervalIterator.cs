@@ -11,30 +11,33 @@ internal abstract class FilteringIntervalIterator : ConjunctionIntervalIterator
         this.b = b;
     }
 
-    public override int Start()
+    public override int Start
     {
-        if (bpos == false)
+        get
         {
-            return NoMoreIntervals;
-        }
+            if (bpos == false)
+            {
+                return NoMoreIntervals;
+            }
 
-        return a.Start();
+            return a.Start;
+        }
     }
 
-    public override int End()
+    public override int End
     {
-        if (bpos == false)
+        get
         {
-            return NoMoreIntervals;
+            if (bpos == false)
+            {
+                return NoMoreIntervals;
+            }
+
+            return a.End;
         }
-
-        return a.End();
     }
 
-    public override int Gaps()
-    {
-        return a.Gaps();
-    }
+    public override int Gaps => a.Gaps;
 
     protected override void Reset()
     {

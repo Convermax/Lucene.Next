@@ -89,185 +89,178 @@ public sealed class StoredValue
     }
 
     /// <summary>
-    /// Set an integer value.
+    /// Gets or sets an integer value.
     /// </summary>
-    public void SetIntValue(int value)
+    public int IntValue
     {
-        if (type != StoredValueType.Integer)
+        get
         {
-            throw new ArgumentException("Cannot set an integer on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.Integer)
+            {
+                throw new ArgumentException("Cannot get an integer on a " + type.Name() + " value");
+            }
 
-        intValue = value;
+            return intValue;
+        }
+        set
+        {
+            if (type != StoredValueType.Integer)
+            {
+                throw new ArgumentException("Cannot set an integer on a " + type.Name() + " value");
+            }
+
+            intValue = value;
+        }
     }
 
     /// <summary>
-    /// Set a long value.
+    /// Gets or sets a long value.
     /// </summary>
-    public void SetLongValue(long value)
+    public long LongValue
     {
-        if (type != StoredValueType.Long)
+        get
         {
-            throw new ArgumentException("Cannot set a long on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.Long)
+            {
+                throw new ArgumentException("Cannot get a long on a " + type.Name() + " value");
+            }
 
-        longValue = value;
+            return longValue;
+        }
+        set
+        {
+            if (type != StoredValueType.Long)
+            {
+                throw new ArgumentException("Cannot set a long on a " + type.Name() + " value");
+            }
+
+            longValue = value;
+        }
     }
 
     /// <summary>
-    /// Set a float value.
+    /// Gets or sets a float value.
     /// </summary>
-    public void SetFloatValue(float value)
+    public float FloatValue
     {
-        if (type != StoredValueType.Float)
+        get
         {
-            throw new ArgumentException("Cannot set a float on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.Float)
+            {
+                throw new ArgumentException("Cannot get a float on a " + type.Name() + " value");
+            }
 
-        floatValue = value;
+            return floatValue;
+        }
+        set
+        {
+            if (type != StoredValueType.Float)
+            {
+                throw new ArgumentException("Cannot set a float on a " + type.Name() + " value");
+            }
+
+            floatValue = value;
+        }
     }
 
     /// <summary>
-    /// Set a double value.
+    /// Gets or sets a double value.
     /// </summary>
-    public void SetDoubleValue(double value)
+    public double DoubleValue
     {
-        if (type != StoredValueType.Double)
+        get
         {
-            throw new ArgumentException("Cannot set a double on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.Double)
+            {
+                throw new ArgumentException("Cannot get a double on a " + type.Name() + " value");
+            }
 
-        doubleValue = value;
+            return doubleValue;
+        }
+        set
+        {
+            if (type != StoredValueType.Double)
+            {
+                throw new ArgumentException("Cannot set a double on a " + type.Name() + " value");
+            }
+
+            doubleValue = value;
+        }
     }
 
     /// <summary>
-    /// Set a binary value.
+    /// Gets or sets a binary value.
     /// </summary>
-    public void SetBinaryValue(BytesRef value)
+    public BytesRef BinaryValue
     {
-        if (type != StoredValueType.Binary)
+        get
         {
-            throw new ArgumentException("Cannot set a binary value on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.Binary)
+            {
+                throw new ArgumentException("Cannot get a binary value on a " + type.Name() + " value");
+            }
 
-        binaryValue = Objects.RequireNonNull(value);
+            return binaryValue;
+        }
+        set
+        {
+            if (type != StoredValueType.Binary)
+            {
+                throw new ArgumentException("Cannot set a binary value on a " + type.Name() + " value");
+            }
+
+            binaryValue = Objects.RequireNonNull(value);
+        }
     }
 
     /// <summary>
-    /// Set a data input value.
+    /// Gets or sets a data input value.
     /// </summary>
-    public void SetDataInputValue(StoredFieldDataInput value)
+    public StoredFieldDataInput DataInputValue
     {
-        if (type != StoredValueType.DataInput)
+        get
         {
-            throw new ArgumentException("Cannot set a data input value on a " + type.Name() + " value");
-        }
+            if (type != StoredValueType.DataInput)
+            {
+                throw new ArgumentException("Cannot get a data input value on a " + type.Name() + " value");
+            }
 
-        dataInput = Objects.RequireNonNull(value);
+            return dataInput;
+        }
+        set
+        {
+            if (type != StoredValueType.DataInput)
+            {
+                throw new ArgumentException("Cannot set a data input value on a " + type.Name() + " value");
+            }
+
+            dataInput = Objects.RequireNonNull(value);
+        }
     }
 
     /// <summary>
-    /// Set a string value.
+    /// Gets or sets a string value.
     /// </summary>
-    public void SetStringValue(string value)
+    public string StringValue
     {
-        if (type != StoredValueType.String)
+        get
         {
-            throw new ArgumentException("Cannot set a string value on a " + type.Name() + " value");
+            if (type != StoredValueType.String)
+            {
+                throw new ArgumentException("Cannot get a string value on a " + type.Name() + " value");
+            }
+
+            return stringValue;
         }
-
-        stringValue = Objects.RequireNonNull(value);
-    }
-
-    /// <summary>
-    /// Retrieve an integer value.
-    /// </summary>
-    public int GetIntValue()
-    {
-        if (type != StoredValueType.Integer)
+        set
         {
-            throw new ArgumentException("Cannot get an integer on a " + type.Name() + " value");
+            if (type != StoredValueType.String)
+            {
+                throw new ArgumentException("Cannot set a string value on a " + type.Name() + " value");
+            }
+
+            stringValue = Objects.RequireNonNull(value);
         }
-
-        return intValue;
-    }
-
-    /// <summary>
-    /// Retrieve a long value.
-    /// </summary>
-    public long GetLongValue()
-    {
-        if (type != StoredValueType.Long)
-        {
-            throw new ArgumentException("Cannot get a long on a " + type.Name() + " value");
-        }
-
-        return longValue;
-    }
-
-    /// <summary>
-    /// Retrieve a float value.
-    /// </summary>
-    public float GetFloatValue()
-    {
-        if (type != StoredValueType.Float)
-        {
-            throw new ArgumentException("Cannot get a float on a " + type.Name() + " value");
-        }
-
-        return floatValue;
-    }
-
-    /// <summary>
-    /// Retrieve a double value.
-    /// </summary>
-    public double GetDoubleValue()
-    {
-        if (type != StoredValueType.Double)
-        {
-            throw new ArgumentException("Cannot get a double on a " + type.Name() + " value");
-        }
-
-        return doubleValue;
-    }
-
-    /// <summary>
-    /// Retrieve a binary value.
-    /// </summary>
-    public BytesRef GetBinaryValue()
-    {
-        if (type != StoredValueType.Binary)
-        {
-            throw new ArgumentException("Cannot get a binary value on a " + type.Name() + " value");
-        }
-
-        return binaryValue;
-    }
-
-    /// <summary>
-    /// Retrieve a data input value.
-    /// </summary>
-    public StoredFieldDataInput GetDataInputValue()
-    {
-        if (type != StoredValueType.DataInput)
-        {
-            throw new ArgumentException("Cannot get a data input value on a " + type.Name() + " value");
-        }
-
-        return dataInput;
-    }
-
-    /// <summary>
-    /// Retrieve a string value.
-    /// </summary>
-    public string GetStringValue()
-    {
-        if (type != StoredValueType.String)
-        {
-            throw new ArgumentException("Cannot get a string value on a " + type.Name() + " value");
-        }
-
-        return stringValue;
     }
 }
 

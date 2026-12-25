@@ -10,10 +10,7 @@ public class AssertingSpanQuery : SpanQuery
         this.@in = @in;
     }
 
-    public override string GetField()
-    {
-        return @in.GetField();
-    }
+    public override string Field => @in.Field;
 
     public override string ToString(string field)
     {

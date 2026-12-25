@@ -12,20 +12,11 @@ internal abstract class ContainSpans : ConjunctionSpans
         this.sourceSpans = Objects.RequireNonNull(sourceSpans);
     }
 
-    public override int StartPosition()
-    {
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.StartPosition();
-    }
+    public override int StartPosition => atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.StartPosition;
 
-    public override int EndPosition()
-    {
-        return atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.EndPosition();
-    }
+    public override int EndPosition => atFirstInCurrentDoc ? -1 : oneExhaustedInCurrentDoc ? NoMorePositions : sourceSpans.EndPosition;
 
-    public override int Width()
-    {
-        return sourceSpans.Width();
-    }
+    public override int Width => sourceSpans.Width;
 
     public override void Collect(ISpanCollector collector)
     {

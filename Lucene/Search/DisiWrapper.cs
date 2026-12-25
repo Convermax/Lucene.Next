@@ -8,24 +8,24 @@ namespace Lucene.Search;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class DisiWrapper
 {
-    public readonly DocIdSetIterator iterator;
+    public readonly DocIdSetIterator Iterator;
     // Same as `iterator` if `iterator` is an instance of PostingsEnum, null otherwise
     internal readonly PostingsEnum postingsEnum;
-    public readonly Scorer scorer;
-    public readonly Scorable scorable;
-    public readonly long cost;
+    public readonly Scorer Scorer;
+    public readonly Scorable Scorable;
+    public readonly long Cost;
     // the match cost for two-phase iterators, 0 otherwise
-    public readonly float matchCost;
+    public readonly float MatchCost;
     // the current doc, used for comparison
-    public int doc;
+    public int Doc;
     // reference to a next element, see #topList
-    public DisiWrapper next;
+    public DisiWrapper Next;
     // An approximation of the iterator, or the iterator itself if it does not
     // support two-phase iteration
-    public readonly DocIdSetIterator approximation;
+    public readonly DocIdSetIterator Approximation;
     // A two-phase view of the iterator, or null if the iterator does not support
     // two-phase iteration
-    public readonly TwoPhaseIterator twoPhaseView;
+    public readonly TwoPhaseIterator TwoPhaseView;
     // For WANDScorer
     internal long scaledMaxScore;
     // for MaxScoreBulkScorer
@@ -38,30 +38,30 @@ public class DisiWrapper
 
     internal DisiWrapper(Scorer scorer, bool impacts, float weight)
     {
-        this.scorer = Objects.RequireNonNull(scorer);
-        this.scorable = ScorerUtil.LikelyTermScorer(scorer);
+        this.Scorer = Objects.RequireNonNull(scorer);
+        this.Scorable = ScorerUtil.LikelyTermScorer(scorer);
         if (impacts)
         {
-            this.iterator = ScorerUtil.LikelyImpactsEnum(scorer.GetEnumerator());
+            this.Iterator = ScorerUtil.LikelyImpactsEnum(scorer.GetIterator());
         }
         else
         {
-            this.iterator = scorer.GetEnumerator();
+            this.Iterator = scorer.GetIterator();
         }
 
-        this.postingsEnum = iterator is PostingsEnum pe ? pe : null;
-        this.cost = iterator.Cost();
-        this.doc = -1;
-        this.twoPhaseView = scorer.TwoPhaseIterator();
-        if (twoPhaseView != null)
+        this.postingsEnum = Iterator is PostingsEnum pe ? pe : null;
+        this.Cost = Iterator.Cost;
+        this.Doc = -1;
+        this.TwoPhaseView = scorer.GetTwoPhaseIterator();
+        if (TwoPhaseView != null)
         {
-            approximation = twoPhaseView.approximation;
-            matchCost = twoPhaseView.MatchCost();
+            Approximation = TwoPhaseView.approximation;
+            MatchCost = TwoPhaseView.MatchCost;
         }
         else
         {
-            approximation = iterator;
-            matchCost = 0F;
+            Approximation = Iterator;
+            MatchCost = 0F;
         }
 
         this.weight = weight;

@@ -41,8 +41,8 @@ public sealed class ThaiRepeatFilter : TokenFilter
         if (pendingRepeats > 0)
         {
             RestoreState(savedState);
-            termAtt.CopyBuffer(lastTerm.Chars(), 0, lastTerm.Length());
-            posIncAtt.SetPositionIncrement(1);
+            termAtt.CopyBuffer(lastTerm.Chars, 0, lastTerm.Length);
+            posIncAtt.PositionIncrement = 1;
             offsetAtt.SetOffset(repeatStarts[repeatIndex], repeatEnds[repeatIndex]);
             repeatIndex++;
             pendingRepeats--;
@@ -53,19 +53,19 @@ public sealed class ThaiRepeatFilter : TokenFilter
         {
             char[] buffer = termAtt.Buffer;
             int len = termAtt.Length;
-            int origStart = offsetAtt.StartOffset();
-            int origEnd = offsetAtt.EndOffset();
+            int origStart = offsetAtt.StartOffset;
+            int origEnd = offsetAtt.EndOffset;
 
             // Case 1: Token consists entirely of Maiyamok characters (e.g. "ๆ" or "ๆๆ")
             if (IsAllMaiyamok(buffer, len))
             {
-                if (lastTerm.Length() == 0)
+                if (lastTerm.Length == 0)
                 {
                     // No preceding token (dangling Maiyamok at stream start); discard
                     continue;
                 }
                 int count = len;
-                termAtt.CopyBuffer(lastTerm.Chars(), 0, lastTerm.Length());
+                termAtt.CopyBuffer(lastTerm.Chars, 0, lastTerm.Length);
                 if (count > 1)
                 {
                     int firstEnd = Math.Min(origEnd, origStart + 1);

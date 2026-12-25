@@ -52,14 +52,14 @@ public abstract class FieldsConsumer : IDisposable
         IList<Fields> fields = new List<Fields>();
         IList<ReaderSlice> slices = new List<ReaderSlice>();
         int docBase = 0;
-        for (int readerIndex = 0; readerIndex < mergeState.fieldsProducers.Length; readerIndex++)
+        for (int readerIndex = 0; readerIndex < mergeState.FieldsProducers.Length; readerIndex++)
         {
-            FieldsProducer f = mergeState.fieldsProducers[readerIndex];
-            int maxDoc = mergeState.maxDocs[readerIndex];
+            FieldsProducer f = mergeState.FieldsProducers[readerIndex];
+            int maxDoc = mergeState.MaxDocs[readerIndex];
             if (f != null)
             {
                 mergeState.CheckAborted();
-                f.CheckIntegrity(mergeState.oneMerge);
+                f.CheckIntegrity(mergeState.OneMerge);
                 slices.Add(new ReaderSlice(docBase, maxDoc, readerIndex));
                 fields.Add(f);
             }

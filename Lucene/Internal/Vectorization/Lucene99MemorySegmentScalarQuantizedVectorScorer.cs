@@ -30,7 +30,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
 
     public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is IMemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.Slice is IMemorySegmentAccessInput input)
         {
             return new RandomVectorScorerSupplierImpl(similarityFunction, quantized, input);
         }
@@ -40,7 +40,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
 
     public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, float[] target)
     {
-        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.GetSlice() is IMemorySegmentAccessInput input)
+        if (vectorValues is LegacyQuantizedByteVectorValues quantized && quantized.Slice is IMemorySegmentAccessInput input)
         {
             if (Constants.NativeDotProductEnabled)
             {
@@ -75,18 +75,18 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         private byte[] scratch;
         internal RandomVectorScorerBase(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : base(values)
         {
-            this.quantizer = values.GetScalarQuantizer();
-            this.constMultiplier = this.quantizer.GetConstantMultiplier();
+            this.quantizer = values.ScalarQuantizer;
+            this.constMultiplier = this.quantizer.ConstantMultiplier;
             this.input = input;
-            this.vectorByteSize = values.GetVectorByteLength();
+            this.vectorByteSize = values.VectorByteLength;
             this.nodeSize = this.vectorByteSize + sizeof(float);
             this.scorer = similarityFunction switch
             {
                 EUCLIDEAN => (Func<object>)(() =>
                 {
-                    if (this.quantizer.GetBits() <= 4)
+                    if (this.quantizer.Bits <= 4)
                     {
-                        if (this.vectorByteSize != values.Dimension())
+                        if (this.vectorByteSize != values.Dimension)
                         {
                             return this.CompressedInt4Euclidean();
                         }
@@ -98,9 +98,9 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
                 })(),
                 DOT_PRODUCT or COSINE or MAXIMUM_INNER_PRODUCT => (Func<object>)(() =>
                 {
-                    if (this.quantizer.GetBits() <= 4)
+                    if (this.quantizer.Bits <= 4)
                     {
-                        if (this.vectorByteSize != values.Dimension())
+                        if (this.vectorByteSize != values.Dimension)
                         {
                             return this.CompressedInt4DotProduct();
                         }
@@ -122,7 +122,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
 
         internal void CheckInvariants()
         {
-            if (input.Length() < (long)(nodeSize) * MaxOrd())
+            if (input.Length < (long)(nodeSize) * MaxOrd)
             {
                 throw new ArgumentException("input length is less than expected vector data");
             }
@@ -130,16 +130,13 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
 
         internal void CheckOrdinal(int ord)
         {
-            if (ord < 0 || ord >= MaxOrd())
+            if (ord < 0 || ord >= MaxOrd)
             {
                 throw new ArgumentException("illegal ordinal: " + ord);
             }
         }
 
-        internal virtual ScalarQuantizer GetQuantizer()
-        {
-            return quantizer;
-        }
+        internal virtual ScalarQuantizer Quantizer => quantizer;
 
         private static readonly ValueLayout.OfInt IntUnalignedLe = JAVA_INT_UNALIGNED.WithOrder(ByteOrder.LittleEndian);
         internal virtual Node GetNode(int ord)
@@ -165,7 +162,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         {
             CheckOrdinal(ord);
             Node node = GetNode(ord);
-            return scaler.Apply(scorer.Score(node.vector) * constMultiplier + node.offset + queryOffset);
+            return scaler.Apply(scorer.Score(node.Vector) * constMultiplier + node.Offset + queryOffset);
         }
 
         internal abstract int Euclidean(MemorySegment doc);
@@ -174,7 +171,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         internal abstract int DotProduct(MemorySegment doc);
         internal abstract int Int4DotProduct(MemorySegment doc);
         internal abstract int CompressedInt4DotProduct(MemorySegment doc);
-        public record Node(MemorySegment vector, float offset)
+        public record Node(MemorySegment Vector, float Offset)
         {
         }
 
@@ -191,7 +188,7 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         internal RandomVectorScorerImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input, float[] target) : base(similarityFunction, values, input)
         {
             this.targetBytes = new byte[target.Length];
-            this.queryOffset = QuantizeQuery(target, targetBytes, similarityFunction, GetQuantizer());
+            this.queryOffset = QuantizeQuery(target, targetBytes, similarityFunction, Quantizer);
         }
 
         public override float Score(int node)
@@ -267,21 +264,21 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         }
     }
 
-    private record RandomVectorScorerSupplierImpl(VectorSimilarityFunction similarityFunction, LegacyQuantizedByteVectorValues values, IMemorySegmentAccessInput input) : IRandomVectorScorerSupplier
+    private record RandomVectorScorerSupplierImpl(VectorSimilarityFunction SimilarityFunction, LegacyQuantizedByteVectorValues Values, IMemorySegmentAccessInput Input) : IRandomVectorScorerSupplier
     {
-        public virtual IUpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer GetScorer()
         {
             if (Constants.NativeDotProductEnabled)
             {
-                return new NativeUpdateableRandomVectorScorerImpl(similarityFunction, values, input);
+                return new NativeUpdateableRandomVectorScorerImpl(SimilarityFunction, Values, Input);
             }
 
-            return new UpdateableRandomVectorScorerImpl(similarityFunction, values, input);
+            return new UpdateableRandomVectorScorerImpl(SimilarityFunction, Values, Input);
         }
 
         public virtual IRandomVectorScorerSupplier Copy()
         {
-            return new RandomVectorScorerSupplierImpl(similarityFunction, values, input);
+            return new RandomVectorScorerSupplierImpl(SimilarityFunction, Values, Input);
         }
     }
 
@@ -297,8 +294,8 @@ internal class Lucene99MemorySegmentScalarQuantizedVectorScorer : IFlatVectorsSc
         {
             CheckOrdinal(ord);
             Node node = GetNode(ord);
-            query = node.vector;
-            queryOffset = node.offset;
+            query = node.Vector;
+            queryOffset = node.Offset;
         }
 
         public override float Score(int node)

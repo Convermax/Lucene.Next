@@ -39,8 +39,8 @@ namespace Lucene.Analysis.Custom;
 ///   .build();
 /// </code>
 /// <para>
-/// The list of names to be used for components can be looked up through: <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers()"/>, <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters()"/>, and
-/// <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters()"/>.
+/// The list of names to be used for components can be looked up through: <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers"/>, <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters"/>, and
+/// <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters"/>.
 /// </para>
 /// <para>
 /// You can create conditional branches in the analyzer by using <c>Builder.When(string, string[])</c> and <c>Builder.WhenTerm(Predicate)</c>:
@@ -62,9 +62,9 @@ public sealed class CustomAnalyzer : Analyzer
     /// Returns a builder for custom analyzers that loads all resources from Lucene's classloader. All
     /// path names given must be absolute with package prefixes.
     /// </summary>
-    public static BuilderClass Builder()
+    public static Builder CreateBuilder()
     {
-        return Builder(new ClasspathResourceLoader(typeof(CustomAnalyzer).GetClassLoader()));
+        return CreateBuilder(new ClasspathResourceLoader(typeof(CustomAnalyzer).GetClassLoader()));
     }
 
     /// <summary>
@@ -72,17 +72,17 @@ public sealed class CustomAnalyzer : Analyzer
     /// directory. Place, e.g., stop word files there. Files that are not in the given directory are
     /// loaded from Lucene's classloader.
     /// </summary>
-    public static BuilderClass Builder(DirectoryInfo configDir)
+    public static Builder CreateBuilder(DirectoryInfo configDir)
     {
-        return Builder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).GetClassLoader()));
+        return CreateBuilder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).GetClassLoader()));
     }
 
     /// <summary>
     /// Returns a builder for custom analyzers that loads all resources using the given <see cref="IResourceLoader"/>.
     /// </summary>
-    public static BuilderClass Builder(IResourceLoader loader)
+    public static Builder CreateBuilder(IResourceLoader loader)
     {
-        return new BuilderClass(loader);
+        return new Builder(loader);
     }
 
     private readonly CharFilterFactory[] charFilters;
@@ -120,7 +120,7 @@ public sealed class CustomAnalyzer : Analyzer
 
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
-        Tokenizer tk = tokenizer.Create(AttributeFactory(fieldName));
+        Tokenizer tk = tokenizer.Create(GetAttributeFactory(fieldName));
         TokenStream ts = tk;
         foreach (TokenFilterFactory filter in tokenFilters)
         {
@@ -156,26 +156,17 @@ public sealed class CustomAnalyzer : Analyzer
     /// <summary>
     /// Returns the list of char filters that are used in this analyzer.
     /// </summary>
-    public IList<CharFilterFactory> GetCharFilterFactories()
-    {
-        return Collections.UnmodifiableList(Arrays.AsList(charFilters));
-    }
+    public IList<CharFilterFactory> CharFilterFactories => Collections.UnmodifiableList(Arrays.AsList(charFilters));
 
     /// <summary>
     /// Returns the tokenizer that is used in this analyzer.
     /// </summary>
-    public TokenizerFactory GetTokenizerFactory()
-    {
-        return tokenizer;
-    }
+    public TokenizerFactory TokenizerFactory => tokenizer;
 
     /// <summary>
     /// Returns the list of token filters that are used in this analyzer.
     /// </summary>
-    public IList<TokenFilterFactory> GetTokenFilterFactories()
-    {
-        return Collections.UnmodifiableList(Arrays.AsList(tokenFilters));
-    }
+    public IList<TokenFilterFactory> TokenFilterFactories => Collections.UnmodifiableList(Arrays.AsList(tokenFilters));
 
     public override string ToString()
     {
@@ -197,10 +188,10 @@ public sealed class CustomAnalyzer : Analyzer
     /// <summary>
     /// Builder for <see cref="CustomAnalyzer"/>.
     /// </summary>
-    /// <seealso cref="CustomAnalyzer.Builder()"/>
-    /// <seealso cref="CustomAnalyzer.Builder()"/>
-    /// <seealso cref="CustomAnalyzer.Builder(IResourceLoader)"/>
-    public sealed class BuilderClass
+    /// <seealso cref="CustomAnalyzer.CreateBuilder()"/>
+    /// <seealso cref="CustomAnalyzer.CreateBuilder()"/>
+    /// <seealso cref="CustomAnalyzer.CreateBuilder(IResourceLoader)"/>
+    public sealed class Builder
     {
         private readonly IResourceLoader loader;
         private readonly SetOnce<Version> defaultMatchVersion = new SetOnce<Version>();
@@ -210,7 +201,7 @@ public sealed class CustomAnalyzer : Analyzer
         private readonly SetOnce<int> posIncGap = new SetOnce<int>();
         private readonly SetOnce<int> offsetGap = new SetOnce<int>();
         private bool componentsAdded = false;
-        internal BuilderClass(IResourceLoader loader)
+        internal Builder(IResourceLoader loader)
         {
             this.loader = loader;
         }
@@ -220,7 +211,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// pass the parameter {code luceneMatchVersion} explicitly. It defaults to undefined, so the
         /// underlying factory will (in most cases) use <c>Version.LATEST</c>.
         /// </summary>
-        public BuilderClass WithDefaultMatchVersion(Version version)
+        public Builder WithDefaultMatchVersion(Version version)
         {
             Objects.RequireNonNull(version, "version may not be null");
             if (componentsAdded)
@@ -237,7 +228,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// class.
         /// </summary>
         /// <seealso cref="Lucene.Analysis.Analyzer.GetPositionIncrementGap(string)"/>
-        public BuilderClass WithPositionIncrementGap(int posIncGap)
+        public Builder WithPositionIncrementGap(int posIncGap)
         {
             if (posIncGap < 0)
             {
@@ -252,7 +243,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// Sets the offset gap of the analyzer. The default is defined in the analyzer base class.
         /// </summary>
         /// <seealso cref="Lucene.Analysis.Analyzer.GetOffsetGap(string)"/>
-        public BuilderClass WithOffsetGap(int offsetGap)
+        public Builder WithOffsetGap(int offsetGap)
         {
             if (offsetGap < 0)
             {
@@ -269,7 +260,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the tokenizer.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass WithTokenizer(Type factory, params string[] @params)
+        public Builder WithTokenizer(Type factory, params string[] @params)
         {
             return WithTokenizer(factory, ParamsToMap(@params));
         }
@@ -279,7 +270,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the tokenizer.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass WithTokenizer(Type factory, Dictionary<string, string> @params)
+        public Builder WithTokenizer(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "Tokenizer factory may not be null");
             tokenizer.Set(ApplyResourceLoader(NewFactoryClassInstance<TokenizerFactory>(factory, ApplyDefaultParams(@params))));
@@ -290,10 +281,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Uses the given tokenizer.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenizerFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenizerFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers"/>.</param>
         /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass WithTokenizer(string name, params string[] @params)
+        public Builder WithTokenizer(string name, params string[] @params)
         {
             return WithTokenizer(name, ParamsToMap(@params));
         }
@@ -301,9 +292,9 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Uses the given tokenizer.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenizerFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenizerFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenizerFactory.AvailableTokenizers"/>.</param>
         /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass WithTokenizer(string name, Dictionary<string, string> @params)
+        public Builder WithTokenizer(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "Tokenizer name may not be null");
             tokenizer.Set(ApplyResourceLoader(TokenizerFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -311,7 +302,7 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
-        public BuilderClass WithTokenizer(string name, IDictionary<string, string> @params)
+        public Builder WithTokenizer(string name, IDictionary<string, string> @params)
         {
             if (@params is Dictionary<string, string> dict)
                 return WithTokenizer(name, dict);
@@ -334,7 +325,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the token filter.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass AddTokenFilter(Type factory, params string[] @params)
+        public Builder AddTokenFilter(Type factory, params string[] @params)
         {
             return AddTokenFilter(factory, ParamsToMap(@params));
         }
@@ -344,7 +335,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the token filter.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass AddTokenFilter(Type factory, Dictionary<string, string> @params)
+        public Builder AddTokenFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "TokenFilter name may not be null");
             tokenFilters.Add(ApplyResourceLoader(NewFactoryClassInstance<TokenFilterFactory>(factory, ApplyDefaultParams(@params))));
@@ -355,10 +346,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters"/>.</param>
         /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass AddTokenFilter(string name, params string[] @params)
+        public Builder AddTokenFilter(string name, params string[] @params)
         {
             return AddTokenFilter(name, ParamsToMap(@params));
         }
@@ -366,9 +357,9 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters"/>.</param>
         /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass AddTokenFilter(string name, Dictionary<string, string> @params)
+        public Builder AddTokenFilter(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "TokenFilter name may not be null");
             tokenFilters.Add(ApplyResourceLoader(TokenFilterFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -376,7 +367,7 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
-        public BuilderClass AddTokenFilter(string name, IDictionary<string, string> @params)
+        public Builder AddTokenFilter(string name, IDictionary<string, string> @params)
         {
             if (@params is Dictionary<string, string> dict)
                 return AddTokenFilter(name, dict);
@@ -393,7 +384,7 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
-        internal BuilderClass AddTokenFilter(TokenFilterFactory factory)
+        internal Builder AddTokenFilter(TokenFilterFactory factory)
         {
             Objects.RequireNonNull(factory, "TokenFilterFactory may not be null");
             tokenFilters.Add(factory);
@@ -407,7 +398,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <param name = "factory">class that is used to create the char filter.</param>
         /// <param name = "params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass AddCharFilter(Type factory, params string[] @params)
+        public Builder AddCharFilter(Type factory, params string[] @params)
         {
             return AddCharFilter(factory, ParamsToMap(@params));
         }
@@ -417,7 +408,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// </summary>
         /// <param name = "factory">class that is used to create the char filter.</param>
         /// <param name = "params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass AddCharFilter(Type factory, Dictionary<string, string> @params)
+        public Builder AddCharFilter(Type factory, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(factory, "CharFilter name may not be null");
             charFilters.Add(ApplyResourceLoader(NewFactoryClassInstance<CharFilterFactory>(factory, ApplyDefaultParams(@params))));
@@ -428,10 +419,10 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given char filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.CharFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.CharFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters"/>.</param>
         /// <param name="params">a list of factory string params as key/value pairs. The number of parameters
         ///     must be an even number, as they are pairs.</param>
-        public BuilderClass AddCharFilter(string name, params string[] @params)
+        public Builder AddCharFilter(string name, params string[] @params)
         {
             return AddCharFilter(name, ParamsToMap(@params));
         }
@@ -439,9 +430,9 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given char filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.CharFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.CharFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.CharFilterFactory.AvailableCharFilters"/>.</param>
         /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
-        public BuilderClass AddCharFilter(string name, Dictionary<string, string> @params)
+        public Builder AddCharFilter(string name, Dictionary<string, string> @params)
         {
             Objects.RequireNonNull(name, "CharFilter name may not be null");
             charFilters.Add(ApplyResourceLoader(CharFilterFactory.ForName(name, ApplyDefaultParams(@params))));
@@ -449,7 +440,7 @@ public sealed class CustomAnalyzer : Analyzer
             return this;
         }
 
-        public BuilderClass AddCharFilter(string name, IDictionary<string, string> @params)
+        public Builder AddCharFilter(string name, IDictionary<string, string> @params)
         {
             if (@params is Dictionary<string, string> dict)
                 return AddCharFilter(name, dict);
@@ -674,8 +665,8 @@ public sealed class CustomAnalyzer : Analyzer
     {
         private readonly IList<TokenFilterFactory> innerFilters = new List<TokenFilterFactory>();
         private readonly ConditionalTokenFilterFactory factory;
-        private readonly BuilderClass parent;
-        internal ConditionBuilder(ConditionalTokenFilterFactory factory, BuilderClass parent)
+        private readonly Builder parent;
+        internal ConditionBuilder(ConditionalTokenFilterFactory factory, Builder parent)
         {
             this.factory = factory;
             this.parent = parent;
@@ -684,7 +675,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters"/>.</param>
         /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public virtual ConditionBuilder AddTokenFilter(string name, Dictionary<string, string> @params)
         {
@@ -695,7 +686,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Adds the given token filter.
         /// </summary>
-        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters()"/>.</param>
+        /// <param name="name">is used to look up the factory with <see cref="Lucene.Analysis.TokenFilterFactory.ForName(string, Dictionary{string, string})"/>. The list of possible names can be looked up with <see cref="Lucene.Analysis.TokenFilterFactory.AvailableTokenFilters"/>.</param>
         /// <param name="params">the map of parameters to be passed to factory. The map must be modifiable.</param>
         public virtual ConditionBuilder AddTokenFilter(string name, params string[] @params)
         {
@@ -726,7 +717,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// <summary>
         /// Close the branch and return to the main analysis chain
         /// </summary>
-        public virtual BuilderClass Endwhen()
+        public virtual Builder Endwhen()
         {
             factory.SetInnerFilters(innerFilters);
             parent.ApplyResourceLoader(factory);

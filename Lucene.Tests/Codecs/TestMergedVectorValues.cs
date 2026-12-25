@@ -20,11 +20,11 @@ public class TestMergedVectorValues : LuceneTestCase
         ByteVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedByteVectorValues(ListUtils.Of(sub), state);
         // Skip doc 0 and load doc 1
         // doc 0
-        values.GetEnumerator().NextDoc();
+        values.GetIterator().NextDoc();
         // doc 1
-        values.GetEnumerator().NextDoc();
+        values.GetIterator().NextDoc();
         // Read vector for doc 1
-        AssertArrayEquals(vectors[1], values.VectorValue(1));
+        AssertArrayEquals(vectors[1], values.GetVectorValue(1));
     }
 
     /// <summary>
@@ -42,10 +42,10 @@ public class TestMergedVectorValues : LuceneTestCase
         FloatVectorValues values = new KnnVectorsWriter.MergedVectorValues.MergedFloat32VectorValues(ListUtils.Of(sub), state);
         // Skip doc 0 and load doc 1
         // doc 0
-        values.GetEnumerator().NextDoc();
+        values.GetIterator().NextDoc();
         // doc 1
-        values.GetEnumerator().NextDoc();
+        values.GetIterator().NextDoc();
         // Read vector for doc 1
-        AssertArrayEquals(vectors[1], values.VectorValue(1), 0.0F);
+        AssertArrayEquals(vectors[1], values.GetVectorValue(1), 0.0F);
     }
 }

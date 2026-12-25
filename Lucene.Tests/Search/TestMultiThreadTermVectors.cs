@@ -72,10 +72,10 @@ public class TestMultiThreadTermVectors : LuceneTestCase
     {
         foreach (string field in vectors)
         {
-            Terms terms = vectors.Terms(field);
+            Terms terms = vectors.GetTerms(field);
             if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
-            VerifyVector(terms.GetEnumerator(), num);
+            VerifyVector(terms.GetIterator(), num);
         }
     }
 
@@ -84,7 +84,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         StringBuilder temp = new StringBuilder();
         while (vector.Next() != null)
         {
-            temp.Append(vector.Term().Utf8ToString());
+            temp.Append(vector.Term.Utf8ToString());
         }
 
         AssertEquals(English.IntToEnglish(num).Trim(), temp.ToString().Trim());
@@ -122,15 +122,15 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         private void TestTermVectors()
         {
             // check:
-            int numDocs = reader.NumDocs();
-            TermVectors termVectors = reader.TermVectors();
+            int numDocs = reader.NumDocs;
+            TermVectors termVectors = reader.GetTermVectors();
             for (int docId = 0; docId < numDocs; docId++)
             {
                 Fields vectors = termVectors[docId];
                 // verify vectors result
                 VerifyVectors(vectors, docId);
-                Terms vector = termVectors[docId].Terms("field");
-                VerifyVector(vector.GetEnumerator(), docId);
+                Terms vector = termVectors[docId].GetTerms("field");
+                VerifyVector(vector.GetIterator(), docId);
             }
         }
 

@@ -270,16 +270,16 @@ public class GeoTestUtil
     /// </summary>
     public static double[] NextPointNear(Rectangle rectangle)
     {
-        if (rectangle.CrossesDateline())
+        if (rectangle.CrossesDateline)
         {
             // pick a "side" of the two boxes we really are
             if (Random().NextBoolean())
             {
-                return NextPointNear(new Rectangle(rectangle.minLat, rectangle.maxLat, -180, rectangle.maxLon));
+                return NextPointNear(new Rectangle(rectangle.MinLat, rectangle.MaxLat, -180, rectangle.MaxLon));
             }
             else
             {
-                return NextPointNear(new Rectangle(rectangle.minLat, rectangle.maxLat, rectangle.minLon, 180));
+                return NextPointNear(new Rectangle(rectangle.MinLat, rectangle.MaxLat, rectangle.MinLon, 180));
             }
         }
         else
@@ -295,9 +295,9 @@ public class GeoTestUtil
     // strategies
     public static double[] NextPointNear(Polygon polygon)
     {
-        double[] polyLats = polygon.GetPolyLats();
-        double[] polyLons = polygon.GetPolyLons();
-        Polygon[] holes = polygon.GetHoles();
+        double[] polyLats = polygon.PolyLats;
+        double[] polyLons = polygon.PolyLons;
+        Polygon[] holes = polygon.Holes;
         // if there are any holes, target them aggressively
         if (holes.Length > 0 && Random().NextInt(3) == 0)
         {
@@ -319,8 +319,8 @@ public class GeoTestUtil
             // purely random within bounding box
             return new double[]
             {
-                NextLatitudeBetween(polygon.minLat, polygon.maxLat),
-                NextLongitudeBetween(polygon.minLon, polygon.maxLon)
+                NextLatitudeBetween(polygon.MinLat, polygon.MaxLat),
+                NextLongitudeBetween(polygon.MinLon, polygon.MaxLon)
             };
         }
         else if (surpriseMe < 20)
@@ -336,9 +336,9 @@ public class GeoTestUtil
         else if (surpriseMe < 30)
         {
             // target points around the bounding box edges
-            Polygon container = BoxPolygon(new Rectangle(polygon.minLat, polygon.maxLat, polygon.minLon, polygon.maxLon));
-            double[] containerLats = container.GetPolyLats();
-            double[] containerLons = container.GetPolyLons();
+            Polygon container = BoxPolygon(new Rectangle(polygon.MinLat, polygon.MaxLat, polygon.MinLon, polygon.MaxLon));
+            double[] containerLats = container.PolyLats;
+            double[] containerLons = container.PolyLons;
             int startVertex = Random().NextInt(containerLats.Length - 1);
             return NextPointAroundLine(containerLats[startVertex], containerLons[startVertex], containerLats[startVertex + 1], containerLons[startVertex + 1]);
         }
@@ -360,7 +360,7 @@ public class GeoTestUtil
         double[] point1;
         double[] point2;
         // if there are any holes, target them aggressively
-        Polygon[] holes = polygon.GetHoles();
+        Polygon[] holes = polygon.Holes;
         if (holes.Length > 0 && Random().NextInt(3) == 0)
         {
             return NextBoxNear(holes[Random().NextInt(holes.Length)]);
@@ -379,8 +379,8 @@ public class GeoTestUtil
             point1 = NextPointNear(polygon);
             point2 = new double[2];
             // now figure out a good delta: we use a rough heuristic, up to the length of an edge
-            double[] polyLats = polygon.GetPolyLats();
-            double[] polyLons = polygon.GetPolyLons();
+            double[] polyLats = polygon.PolyLats;
+            double[] polyLons = polygon.PolyLons;
             int vertex = Random().NextInt(polyLats.Length - 1);
             double deltaX = polyLons[vertex + 1] - polyLons[vertex];
             double deltaY = polyLats[vertex + 1] - polyLats[vertex];
@@ -500,7 +500,7 @@ public class GeoTestUtil
     public static Line NextLine()
     {
         Polygon p = NextPolygon();
-        double[] lats = new double[p.NumPoints() - 1];
+        double[] lats = new double[p.NumPoints - 1];
         double[] lons = new double[lats.Length];
         for (int i = 0; i < lats.Length; ++i)
         {
@@ -596,37 +596,37 @@ public class GeoTestUtil
 
     private static Polygon BoxPolygon(Rectangle box)
     {
-        if (Asserts.Enabled && !(box.CrossesDateline() == false))
+        if (Asserts.Enabled && !(box.CrossesDateline == false))
             throw new InvalidOperationException("box.CrossesDateline()==false");
         double[] polyLats = new double[5];
         double[] polyLons = new double[5];
-        polyLats[0] = box.minLat;
-        polyLons[0] = box.minLon;
-        polyLats[1] = box.maxLat;
-        polyLons[1] = box.minLon;
-        polyLats[2] = box.maxLat;
-        polyLons[2] = box.maxLon;
-        polyLats[3] = box.minLat;
-        polyLons[3] = box.maxLon;
-        polyLats[4] = box.minLat;
-        polyLons[4] = box.minLon;
+        polyLats[0] = box.MinLat;
+        polyLons[0] = box.MinLon;
+        polyLats[1] = box.MaxLat;
+        polyLons[1] = box.MinLon;
+        polyLats[2] = box.MaxLat;
+        polyLons[2] = box.MaxLon;
+        polyLats[3] = box.MinLat;
+        polyLons[3] = box.MaxLon;
+        polyLats[4] = box.MinLat;
+        polyLons[4] = box.MinLon;
         return new Polygon(polyLats, polyLons);
     }
 
     private static Polygon TrianglePolygon(Rectangle box)
     {
-        if (Asserts.Enabled && !(box.CrossesDateline() == false))
+        if (Asserts.Enabled && !(box.CrossesDateline == false))
             throw new InvalidOperationException("box.CrossesDateline()==false");
         double[] polyLats = new double[4];
         double[] polyLons = new double[4];
-        polyLats[0] = box.minLat;
-        polyLons[0] = box.minLon;
-        polyLats[1] = box.maxLat;
-        polyLons[1] = box.minLon;
-        polyLats[2] = box.maxLat;
-        polyLons[2] = box.maxLon;
-        polyLats[3] = box.minLat;
-        polyLons[3] = box.minLon;
+        polyLats[0] = box.MinLat;
+        polyLons[0] = box.MinLon;
+        polyLats[1] = box.MaxLat;
+        polyLons[1] = box.MinLon;
+        polyLats[2] = box.MaxLat;
+        polyLons[2] = box.MaxLon;
+        polyLats[3] = box.MinLat;
+        polyLons[3] = box.MinLon;
         return new Polygon(polyLats, polyLons);
     }
 
@@ -729,10 +729,10 @@ public class GeoTestUtil
             if (o is Polygon)
             {
                 r = Rectangle.FromPolygon(new Polygon[] { (Polygon)o });
-                minLat = Math.Min(minLat, r.minLat);
-                maxLat = Math.Max(maxLat, r.maxLat);
-                minLon = Math.Min(minLon, r.minLon);
-                maxLon = Math.Max(maxLon, r.maxLon);
+                minLat = Math.Min(minLat, r.MinLat);
+                maxLat = Math.Max(maxLat, r.MaxLat);
+                minLon = Math.Min(minLon, r.MinLon);
+                maxLon = Math.Max(maxLon, r.MaxLon);
             }
         }
 
@@ -791,8 +791,8 @@ public class GeoTestUtil
             }
 
             // polygon
-            double[] polyLats = gon.GetPolyLats();
-            double[] polyLons = gon.GetPolyLons();
+            double[] polyLats = gon.PolyLats;
+            double[] polyLons = gon.PolyLons;
             sb.Append("<polygon fill-opacity=\"").Append(opacity).Append("\" points=\"");
             for (int i = 0; i < polyLats.Length; i++)
             {
@@ -805,10 +805,10 @@ public class GeoTestUtil
             }
 
             sb.Append("\" style=\"").Append(style).Append("\"/>\n");
-            foreach (Polygon hole in gon.GetHoles())
+            foreach (Polygon hole in gon.Holes)
             {
-                double[] holeLats = hole.GetPolyLats();
-                double[] holeLons = hole.GetPolyLons();
+                double[] holeLats = hole.PolyLats;
+                double[] holeLons = hole.PolyLons;
                 sb.Append("<polygon points=\"");
                 for (int i = 0; i < holeLats.Length; i++)
                 {
@@ -867,15 +867,15 @@ public class GeoTestUtil
     // IN THE SOFTWARE.
     public static bool ContainsSlowly(Polygon polygon, double latitude, double longitude)
     {
-        if (polygon.GetHoles().Length > 0)
+        if (polygon.Holes.Length > 0)
         {
             throw new NotSupportedException("this testing method does not support holes");
         }
 
-        double[] polyLats = polygon.GetPolyLats();
-        double[] polyLons = polygon.GetPolyLons();
+        double[] polyLats = polygon.PolyLats;
+        double[] polyLons = polygon.PolyLons;
         // bounding box check required due to rounding errors (we don't solve that problem)
-        if (latitude < polygon.minLat || latitude > polygon.maxLat || longitude < polygon.minLon || longitude > polygon.maxLon)
+        if (latitude < polygon.MinLat || latitude > polygon.MaxLat || longitude < polygon.MinLon || longitude > polygon.MaxLon)
         {
             return false;
         }

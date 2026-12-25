@@ -56,10 +56,10 @@ public class FieldInfos : IEnumerable<FieldInfo>
         bool fieldNumberStrictlyAscending = true;
         foreach (FieldInfo info in infos)
         {
-            int fieldNumber = info.number;
+            int fieldNumber = info.Number;
             if (fieldNumber < 0)
             {
-                throw new ArgumentException("illegal field number: " + info.number + " for field " + info.name);
+                throw new ArgumentException("illegal field number: " + info.Number + " for field " + info.Name);
             }
 
             if (maxFieldNumber < fieldNumber)
@@ -71,40 +71,40 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 fieldNumberStrictlyAscending = false;
             }
 
-            FieldInfo previous = byName.Put(info.name, info);
+            FieldInfo previous = byName.Put(info.Name, info);
             if (previous != null)
             {
-                throw new ArgumentException("duplicate field names: " + previous.number + " and " + info.number + " have: " + info.name);
+                throw new ArgumentException("duplicate field names: " + previous.Number + " and " + info.Number + " have: " + info.Name);
             }
 
-            hasTermVectors |= info.HasTermVectors();
-            hasPostings |= info.GetIndexOptions() != IndexOptions.None;
-            hasProx |= info.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-            hasFreq |= info.GetIndexOptions() != IndexOptions.Docs;
-            hasOffsets |= info.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-            hasNorms |= info.HasNorms();
-            hasDocValues |= info.GetDocValuesType() != DocValuesType.None;
-            hasPayloads |= info.HasPayloads();
-            hasPointValues |= (info.GetPointDimensionCount() != 0);
-            hasVectorValues |= (info.GetVectorDimension() != 0);
-            if (info.IsSoftDeletesField())
+            hasTermVectors |= info.HasTermVectors;
+            hasPostings |= info.IndexOptions != IndexOptions.None;
+            hasProx |= info.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+            hasFreq |= info.IndexOptions != IndexOptions.Docs;
+            hasOffsets |= info.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            hasNorms |= info.HasNorms;
+            hasDocValues |= info.DocValuesType != DocValuesType.None;
+            hasPayloads |= info.HasPayloads;
+            hasPointValues |= (info.PointDimensionCount != 0);
+            hasVectorValues |= (info.VectorDimension != 0);
+            if (info.IsSoftDeletesField)
             {
-                if (softDeletesField != null && softDeletesField.Equals(info.name) == false)
+                if (softDeletesField != null && softDeletesField.Equals(info.Name) == false)
                 {
-                    throw new ArgumentException("multiple soft-deletes fields [" + info.name + ", " + softDeletesField + "]");
+                    throw new ArgumentException("multiple soft-deletes fields [" + info.Name + ", " + softDeletesField + "]");
                 }
 
-                softDeletesField = info.name;
+                softDeletesField = info.Name;
             }
 
-            if (info.IsParentField())
+            if (info.IsParentField)
             {
-                if (parentField != null && parentField.Equals(info.name) == false)
+                if (parentField != null && parentField.Equals(info.Name) == false)
                 {
-                    throw new ArgumentException("multiple parent fields [" + info.name + ", " + parentField + "]");
+                    throw new ArgumentException("multiple parent fields [" + info.Name + ", " + parentField + "]");
                 }
 
-                parentField = info.name;
+                parentField = info.Name;
             }
         }
 
@@ -133,13 +133,13 @@ public class FieldInfos : IEnumerable<FieldInfo>
             byNumber = new FieldInfo[maxFieldNumber + 1];
             foreach (FieldInfo fieldInfo in infos)
             {
-                FieldInfo existing = byNumber[fieldInfo.number];
+                FieldInfo existing = byNumber[fieldInfo.Number];
                 if (existing != null)
                 {
-                    throw new ArgumentException("duplicate field numbers: " + existing.name + " and " + fieldInfo.name + " have: " + fieldInfo.number);
+                    throw new ArgumentException("duplicate field numbers: " + existing.Name + " and " + fieldInfo.Name + " have: " + fieldInfo.Number);
                 }
 
-                byNumber[fieldInfo.number] = fieldInfo;
+                byNumber[fieldInfo.Number] = fieldInfo;
             }
 
             if (maxFieldNumber == infos.Length - 1)
@@ -154,7 +154,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     // The below code is faster than
                     // Arrays.stream(byNumber).filter(Objects::nonNull).toList(),
                     // mainly when the input FieldInfo[] is small compared to maxFieldNumber.
-                    Arrays.Sort(infos, WrapperUtils.Create<FieldInfo>((fi1, fi2) => fi1.number.CompareTo(fi2.number)));
+                    Arrays.Sort(infos, WrapperUtils.Create<FieldInfo>((fi1, fi2) => fi1.Number.CompareTo(fi2.Number)));
                 }
 
                 values = Arrays.AsList(infos);
@@ -174,23 +174,23 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// </summary>
     public static FieldInfos GetMergedFieldInfos(IndexReader reader)
     {
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        IList<LeafReaderContext> leaves = reader.Leaves;
         if (leaves.IsEmpty())
         {
             return FieldInfos.Empty;
         }
         else if (leaves.Count == 1)
         {
-            return leaves[0].Reader().GetFieldInfos();
+            return leaves[0].Reader.FieldInfos;
         }
         else
         {
-            string softDeletesField = leaves.Stream().Map((l) => l.Reader().GetFieldInfos().GetSoftDeletesField()).Filter(Objects.NonNull).FindAny().OrElse(null);
+            string softDeletesField = leaves.Stream().Map((l) => l.Reader.FieldInfos.SoftDeletesField).Filter(Objects.NonNull).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
             Builder builder = new Builder(new FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
             {
-                foreach (FieldInfo fieldInfo in ctx.Reader().GetFieldInfos())
+                foreach (FieldInfo fieldInfo in ctx.Reader.FieldInfos)
                 {
                     builder.Add(fieldInfo);
                 }
@@ -206,7 +206,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         string theField = null;
         foreach (LeafReaderContext ctx in leaves)
         {
-            string field = ctx.Reader().GetFieldInfos().GetParentField();
+            string field = ctx.Reader.FieldInfos.ParentField;
             if (set && Objects.Equals(field, theField) == false)
             {
                 throw new InvalidOperationException("expected parent doc field to be \"" + theField + " \" across all segments but found a segment with different field \"" + field + "\"");
@@ -226,112 +226,73 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// </summary>
     public static ICollection<string> GetIndexedFields(IndexReader reader)
     {
-        return reader.Leaves().Stream().FlatMap((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter((fi) => fi.GetIndexOptions() != IndexOptions.None)).Map((fi) => fi.name).Collect(Collectors.ToSet<string>());
+        return reader.Leaves.Stream().FlatMap((l) => StreamSupport.Stream(l.Reader.FieldInfos.Spliterator(), false).Filter((fi) => fi.IndexOptions != IndexOptions.None)).Map((fi) => fi.Name).Collect(Collectors.ToSet<string>());
     }
 
     /// <summary>
     /// Returns true if any fields have freqs
     /// </summary>
-    public virtual bool HasFreq()
-    {
-        return hasFreq;
-    }
+    public virtual bool HasFreq => hasFreq;
 
     /// <summary>
     /// Returns true if any fields have postings
     /// </summary>
-    public virtual bool HasPostings()
-    {
-        return hasPostings;
-    }
+    public virtual bool HasPostings => hasPostings;
 
     /// <summary>
     /// Returns true if any fields have positions
     /// </summary>
-    public virtual bool HasProx()
-    {
-        return hasProx;
-    }
+    public virtual bool HasProx => hasProx;
 
     /// <summary>
     /// Returns true if any fields have payloads
     /// </summary>
-    public virtual bool HasPayloads()
-    {
-        return hasPayloads;
-    }
+    public virtual bool HasPayloads => hasPayloads;
 
     /// <summary>
     /// Returns true if any fields have offsets
     /// </summary>
-    public virtual bool HasOffsets()
-    {
-        return hasOffsets;
-    }
+    public virtual bool HasOffsets => hasOffsets;
 
     /// <summary>
     /// Returns true if any fields have term vectors
     /// </summary>
-    public virtual bool HasTermVectors()
-    {
-        return hasTermVectors;
-    }
+    public virtual bool HasTermVectors => hasTermVectors;
 
     /// <summary>
     /// Returns true if any fields have norms
     /// </summary>
-    public virtual bool HasNorms()
-    {
-        return hasNorms;
-    }
+    public virtual bool HasNorms => hasNorms;
 
     /// <summary>
     /// Returns true if any fields have DocValues
     /// </summary>
-    public virtual bool HasDocValues()
-    {
-        return hasDocValues;
-    }
+    public virtual bool HasDocValues => hasDocValues;
 
     /// <summary>
     /// Returns true if any fields have PointValues
     /// </summary>
-    public virtual bool HasPointValues()
-    {
-        return hasPointValues;
-    }
+    public virtual bool HasPointValues => hasPointValues;
 
     /// <summary>
     /// Returns true if any fields have vector values
     /// </summary>
-    public virtual bool HasVectorValues()
-    {
-        return hasVectorValues;
-    }
+    public virtual bool HasVectorValues => hasVectorValues;
 
     /// <summary>
     /// Returns the soft-deletes field name if exists; otherwise returns null
     /// </summary>
-    public virtual string GetSoftDeletesField()
-    {
-        return softDeletesField;
-    }
+    public virtual string SoftDeletesField => softDeletesField;
 
     /// <summary>
     /// Returns the parent document field name if exists; otherwise returns null
     /// </summary>
-    public virtual string GetParentField()
-    {
-        return parentField;
-    }
+    public virtual string ParentField => parentField;
 
     /// <summary>
     /// Returns the number of fields
     /// </summary>
-    public virtual int Size()
-    {
-        return byName.Count;
-    }
+    public virtual int Count => byName.Count;
 
     // TODO: what happens if in fact a different order is used?
     /// <summary>
@@ -346,7 +307,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// Return the fieldinfo object referenced by the field name
     /// </summary>
     /// <returns>the FieldInfo object or null when the given fieldName doesn't exist.</returns>
-    public virtual FieldInfo? FieldInfo(string fieldName)
+    public virtual FieldInfo? GetFieldInfo(string fieldName)
     {
         if (fieldName is null)
             return null;
@@ -359,7 +320,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// <param name="fieldNumber">field's number.</param>
     /// <returns>the FieldInfo object or null when the given fieldNumber doesn't exist.</returns>
     /// <exception cref="ArgumentException">if fieldNumber is negative</exception>
-    public virtual FieldInfo FieldInfo(int fieldNumber)
+    public virtual FieldInfo GetFieldInfo(int fieldNumber)
     {
         if (fieldNumber < 0)
         {
@@ -369,22 +330,22 @@ public class FieldInfos : IEnumerable<FieldInfo>
         return fieldNumber >= byNumber.Length ? null : byNumber[fieldNumber];
     }
 
-    private record FieldDimensions(int dimensionCount, int indexDimensionCount, int dimensionNumBytes)
+    private record FieldDimensions(int DimensionCount, int IndexDimensionCount, int DimensionNumBytes)
     {
     }
 
-    private record FieldVectorProperties(int numDimensions, VectorEncoding vectorEncoding, VectorSimilarityFunction similarityFunction)
+    private record FieldVectorProperties(int NumDimensions, VectorEncoding VectorEncoding, VectorSimilarityFunction SimilarityFunction)
     {
     }
 
-    private record IndexOptionsProperties(bool storeTermVectors, bool omitNorms)
+    private record IndexOptionsProperties(bool StoreTermVectors, bool OmitNorms)
     {
     }
 
     // We use this to enforce that a given field never
     // changes DV type, even across segments / IndexWriter
     // sessions:
-    private record FieldProperties(int number, IndexOptions indexOptions, IndexOptionsProperties indexOptionsProperties, DocValuesType docValuesType, DocValuesSkipIndexType docValuesSkipIndex, FieldDimensions fieldDimensions, FieldVectorProperties fieldVectorProperties)
+    private record FieldProperties(int Number, IndexOptions IndexOptions, IndexOptionsProperties IndexOptionsProperties, DocValuesType DocValuesType, DocValuesSkipIndexType DocValuesSkipIndex, FieldDimensions FieldDimensions, FieldVectorProperties FieldVectorProperties)
     {
     }
 
@@ -416,9 +377,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
         {
             lock (this)
             {
-                string fieldName = fi.GetName();
-                VerifySoftDeletedFieldName(fieldName, fi.IsSoftDeletesField());
-                VerifyParentFieldName(fieldName, fi.IsParentField());
+                string fieldName = fi.Name;
+                VerifySoftDeletedFieldName(fieldName, fi.IsSoftDeletesField);
+                VerifyParentFieldName(fieldName, fi.IsParentField);
                 if (fieldProperties.ContainsKey(fieldName))
                 {
                     VerifySameSchema(fi);
@@ -435,9 +396,9 @@ public class FieldInfos : IEnumerable<FieldInfo>
         {
             lock (this)
             {
-                string fieldName = fi.GetName();
-                VerifySoftDeletedFieldName(fieldName, fi.IsSoftDeletesField());
-                VerifyParentFieldName(fieldName, fi.IsParentField());
+                string fieldName = fi.Name;
+                VerifySoftDeletedFieldName(fieldName, fi.IsSoftDeletesField);
+                VerifyParentFieldName(fieldName, fi.IsParentField);
                 var fieldProperties = this.fieldProperties.GetValueOrDefault(fieldName);
                 if (fieldProperties != null)
                 {
@@ -447,10 +408,10 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 {
                     // first time we see this field in this index
                     int fieldNumber;
-                    if (fi.number != -1 && numberToName.ContainsKey(fi.number) == false)
+                    if (fi.Number != -1 && numberToName.ContainsKey(fi.Number) == false)
                     {
                         // cool - we can use this number globally
-                        fieldNumber = fi.number;
+                        fieldNumber = fi.Number;
                     }
                     else
                     {
@@ -465,11 +426,11 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     if (Asserts.Enabled && !(fieldNumber >= 0))
                         throw new InvalidOperationException("fieldNumber>=0");
                     numberToName.Put(fieldNumber, fieldName);
-                    fieldProperties = new FieldProperties(fieldNumber, fi.GetIndexOptions(), fi.GetIndexOptions() != IndexOptions.None ? new IndexOptionsProperties(fi.HasTermVectors(), fi.OmitsNorms()) : null, fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), new FieldDimensions(fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes()), new FieldVectorProperties(fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction()));
+                    fieldProperties = new FieldProperties(fieldNumber, fi.IndexOptions, fi.IndexOptions != IndexOptions.None ? new IndexOptionsProperties(fi.HasTermVectors, fi.OmitsNorms) : null, fi.DocValuesType, fi.DocValuesSkipIndexType, new FieldDimensions(fi.PointDimensionCount, fi.PointIndexDimensionCount, fi.PointNumBytes), new FieldVectorProperties(fi.VectorDimension, fi.VectorEncoding, fi.VectorSimilarityFunction));
                     this.fieldProperties.Put(fieldName, fieldProperties);
                 }
 
-                return fieldProperties.number;
+                return fieldProperties.Number;
             }
         }
 
@@ -516,26 +477,26 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
         private void VerifySameSchema(FieldInfo fi)
         {
-            string fieldName = fi.GetName();
+            string fieldName = fi.Name;
             FieldProperties fieldProperties = this.fieldProperties[fieldName];
-            IndexOptions currentOpts = fieldProperties.indexOptions;
-            VerifySameIndexOptions(fieldName, currentOpts, fi.GetIndexOptions());
+            IndexOptions currentOpts = fieldProperties.IndexOptions;
+            VerifySameIndexOptions(fieldName, currentOpts, fi.IndexOptions);
             if (currentOpts != IndexOptions.None)
             {
-                bool curStoreTermVector = fieldProperties.indexOptionsProperties.storeTermVectors;
-                VerifySameStoreTermVectors(fieldName, curStoreTermVector, fi.HasTermVectors());
-                bool curOmitNorms = fieldProperties.indexOptionsProperties.omitNorms;
-                VerifySameOmitNorms(fieldName, curOmitNorms, fi.OmitsNorms());
+                bool curStoreTermVector = fieldProperties.IndexOptionsProperties.StoreTermVectors;
+                VerifySameStoreTermVectors(fieldName, curStoreTermVector, fi.HasTermVectors);
+                bool curOmitNorms = fieldProperties.IndexOptionsProperties.OmitNorms;
+                VerifySameOmitNorms(fieldName, curOmitNorms, fi.OmitsNorms);
             }
 
-            DocValuesType currentDVType = fieldProperties.docValuesType;
-            VerifySameDocValuesType(fieldName, currentDVType, fi.GetDocValuesType());
-            DocValuesSkipIndexType currentDocValuesSkipIndex = fieldProperties.docValuesSkipIndex;
-            VerifySameDocValuesSkipIndex(fieldName, currentDocValuesSkipIndex, fi.DocValuesSkipIndexType());
-            FieldDimensions dims = fieldProperties.fieldDimensions;
-            VerifySamePointsOptions(fieldName, dims.dimensionCount, dims.indexDimensionCount, dims.dimensionNumBytes, fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes());
-            FieldVectorProperties props = fieldProperties.fieldVectorProperties;
-            VerifySameVectorOptions(fieldName, props.numDimensions, props.vectorEncoding, props.similarityFunction, fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction());
+            DocValuesType currentDVType = fieldProperties.DocValuesType;
+            VerifySameDocValuesType(fieldName, currentDVType, fi.DocValuesType);
+            DocValuesSkipIndexType currentDocValuesSkipIndex = fieldProperties.DocValuesSkipIndex;
+            VerifySameDocValuesSkipIndex(fieldName, currentDocValuesSkipIndex, fi.DocValuesSkipIndexType);
+            FieldDimensions dims = fieldProperties.FieldDimensions;
+            VerifySamePointsOptions(fieldName, dims.DimensionCount, dims.IndexDimensionCount, dims.DimensionNumBytes, fi.PointDimensionCount, fi.PointIndexDimensionCount, fi.PointNumBytes);
+            FieldVectorProperties props = fieldProperties.FieldVectorProperties;
+            VerifySameVectorOptions(fieldName, props.NumDimensions, props.VectorEncoding, props.SimilarityFunction, fi.VectorDimension, fi.VectorEncoding, fi.VectorSimilarityFunction);
         }
 
         /// <summary>
@@ -570,32 +531,32 @@ public class FieldInfos : IEnumerable<FieldInfo>
                 {
                     // verify that field is doc values only field with the give doc values type
                     FieldProperties fieldProperties = this.fieldProperties[fieldName];
-                    DocValuesType fieldDvType = fieldProperties.docValuesType;
+                    DocValuesType fieldDvType = fieldProperties.DocValuesType;
                     if (dvType != fieldDvType)
                     {
                         throw new ArgumentException("Can't update [" + dvType.Name() + "] doc values; the field [" + fieldName + "] has inconsistent doc values' type of [" + fieldDvType.Name() + "].");
                     }
 
-                    DocValuesSkipIndexType hasDocValuesSkipIndex = fieldProperties.docValuesSkipIndex;
+                    DocValuesSkipIndexType hasDocValuesSkipIndex = fieldProperties.DocValuesSkipIndex;
                     if (hasDocValuesSkipIndex != DocValuesSkipIndexType.None)
                     {
                         throw new ArgumentException("Can't update [" + dvType.Name() + "] doc values; the field [" + fieldName + "] must be doc values only field, bit it has doc values skip index");
                     }
 
-                    FieldDimensions fdimensions = fieldProperties.fieldDimensions;
-                    if (fdimensions != null && fdimensions.dimensionCount != 0)
+                    FieldDimensions fdimensions = fieldProperties.FieldDimensions;
+                    if (fdimensions != null && fdimensions.DimensionCount != 0)
                     {
                         throw new ArgumentException("Can't update [" + dvType.Name() + "] doc values; the field [" + fieldName + "] must be doc values only field, but is also indexed with points.");
                     }
 
-                    IndexOptions ioptions = fieldProperties.indexOptions;
+                    IndexOptions ioptions = fieldProperties.IndexOptions;
                     if (ioptions != IndexOptions.None)
                     {
                         throw new ArgumentException("Can't update [" + dvType.Name() + "] doc values; the field [" + fieldName + "] must be doc values only field, but is also indexed with postings.");
                     }
 
-                    FieldVectorProperties fvp = fieldProperties.fieldVectorProperties;
-                    if (fvp != null && fvp.numDimensions != 0)
+                    FieldVectorProperties fvp = fieldProperties.FieldVectorProperties;
+                    if (fvp != null && fvp.NumDimensions != 0)
                     {
                         throw new ArgumentException("Can't update [" + dvType.Name() + "] doc values; the field [" + fieldName + "] must be doc values only field, but is also indexed with vectors.");
                     }
@@ -622,7 +583,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
 
             if (fieldProperties == null)
                 return null;
-            DocValuesType dvType0 = fieldProperties.docValuesType;
+            DocValuesType dvType0 = fieldProperties.DocValuesType;
             if (dvType != dvType0)
                 return null;
             bool isSoftDeletesField = fieldName.Equals(softDeletesFieldName);
@@ -664,19 +625,13 @@ public class FieldInfos : IEnumerable<FieldInfo>
             this.globalFieldNumbers = globalFieldNumbers;
         }
 
-        public string GetSoftDeletesFieldName()
-        {
-            return globalFieldNumbers.softDeletesFieldName;
-        }
+        public string SoftDeletesFieldName => globalFieldNumbers.softDeletesFieldName;
 
         /// <summary>
         /// Returns the name of the parent document field or <c>null</c> if no parent field is
         /// configured
         /// </summary>
-        public string GetParentFieldName()
-        {
-            return globalFieldNumbers.parentFieldName;
-        }
+        public string ParentFieldName => globalFieldNumbers.parentFieldName;
 
         /// <summary>
         /// <para>
@@ -732,16 +687,16 @@ public class FieldInfos : IEnumerable<FieldInfo>
         ///     new fields.</exception>
         internal FieldInfo Add(FieldInfo fi, long dvGen)
         {
-            FieldInfo curFi = FieldInfo(fi.GetName());
+            FieldInfo curFi = GetFieldInfo(fi.Name);
             if (curFi != null)
             {
                 curFi.VerifySameSchema(fi);
-                if (fi.Attributes() != null)
+                if (fi.Attributes != null)
                 {
-                    curFi.PutAttributes(fi.Attributes());
+                    curFi.PutAttributes(fi.Attributes);
                 }
 
-                if (fi.HasPayloads())
+                if (fi.HasPayloads)
                 {
                     curFi.SetStorePayloads();
                 }
@@ -756,12 +711,12 @@ public class FieldInfos : IEnumerable<FieldInfo>
             if (Asserts.Enabled && !AssertNotFinished())
                 throw new InvalidOperationException("AssertNotFinished()");
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
-            FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
-            byName.Put(fiNew.GetName(), fiNew);
+            FieldInfo fiNew = new FieldInfo(fi.Name, fieldNumber, fi.HasTermVectors, fi.OmitsNorms, fi.HasPayloads, fi.IndexOptions, fi.DocValuesType, fi.DocValuesSkipIndexType, dvGen, new Dictionary<string, string>(fi.Attributes), fi.PointDimensionCount, fi.PointIndexDimensionCount, fi.PointNumBytes, fi.VectorDimension, fi.VectorEncoding, fi.VectorSimilarityFunction, fi.IsSoftDeletesField, fi.IsParentField);
+            byName.Put(fiNew.Name, fiNew);
             return fiNew;
         }
 
-        public FieldInfo? FieldInfo(string fieldName)
+        public FieldInfo? GetFieldInfo(string fieldName)
         {
             return byName.GetValueOrDefault(fieldName);
         }

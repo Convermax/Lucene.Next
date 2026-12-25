@@ -57,7 +57,7 @@ public sealed class DirectWriter
     /// </summary>
     public void Add(long l)
     {
-        if (Asserts.Enabled && !(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.MaxValue(bitsPerValue))))
+        if (Asserts.Enabled && !(bitsPerValue == 64 || (l >= 0 && l <= PackedInts.GetMaxValue(bitsPerValue))))
             throw new InvalidOperationException(Convert.ToString(bitsPerValue, CultureInfo.InvariantCulture));
         if (Asserts.Enabled && !(!finished))
             throw new InvalidOperationException("!finished");
@@ -85,7 +85,7 @@ public sealed class DirectWriter
         // Avoid writing bits from values that are outside of the range we need to encode
         Arrays.Fill(nextValues, off, nextValues.Length, 0L);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
-        int blockCount = (int)PackedInts.Format.Packed.ByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
+        int blockCount = (int)PackedInts.Format.Packed.GetByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
         output.WriteBytes(nextBlocks, blockCount);
         off = 0;
     }

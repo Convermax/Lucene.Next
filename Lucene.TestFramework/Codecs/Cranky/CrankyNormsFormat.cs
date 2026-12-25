@@ -13,19 +13,19 @@ internal class CrankyNormsFormat : NormsFormat
         this.random = random;
     }
 
-    public override NormsConsumer NormsConsumer(SegmentWriteState state)
+    public override NormsConsumer GetNormsConsumer(SegmentWriteState state)
     {
         if (random.NextInt(100) == 0)
         {
             throw new IOException("Fake IOException from NormsFormat.normsConsumer()");
         }
 
-        return new CrankyNormsConsumer(@delegate.NormsConsumer(state), random);
+        return new CrankyNormsConsumer(@delegate.GetNormsConsumer(state), random);
     }
 
-    public override NormsProducer NormsProducer(SegmentReadState state)
+    public override NormsProducer GetNormsProducer(SegmentReadState state)
     {
-        return @delegate.NormsProducer(state);
+        return @delegate.GetNormsProducer(state);
     }
 
     internal class CrankyNormsConsumer : NormsConsumer

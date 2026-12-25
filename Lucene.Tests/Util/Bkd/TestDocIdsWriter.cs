@@ -122,7 +122,7 @@ public class TestDocIdsWriter : LuceneTestCase
         using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.Default))
         {
             docIdsWriter.WriteDocIds(ints, 0, ints.Length, @out);
-            len = @out.GetFilePointer();
+            len = @out.FilePointer;
             if (Random().NextBoolean())
             {
                 // garbage
@@ -135,7 +135,7 @@ public class TestDocIdsWriter : LuceneTestCase
             int[] read = new int[ints.Length];
             docIdsWriter.ReadInts(@in, ints.Length, read);
             AssertArrayEquals(ints, read);
-            AssertEquals(len, @in.GetFilePointer());
+            AssertEquals(len, @in.FilePointer);
         }
 
         using (IndexInput @in = dir.OpenInput("tmp", IOContext.Readonce))
@@ -143,7 +143,7 @@ public class TestDocIdsWriter : LuceneTestCase
             int[] read = new int[ints.Length];
             docIdsWriter.ReadInts(@in, ints.Length, new AnonymousIntersectVisitor(read), new int[ints.Length]);
             AssertArrayEquals(ints, read);
-            AssertEquals(len, @in.GetFilePointer());
+            AssertEquals(len, @in.FilePointer);
         }
 
         dir.DeleteFile("tmp");

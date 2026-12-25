@@ -102,10 +102,10 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
         BytesRef payload = payloadAtt.GetPayload();
         if (payload != null)
         {
-            AssertTrue(payload.length + " does not equal: " + expectPay.Length, payload.length == expectPay.Length);
+            AssertTrue(payload.Length + " does not equal: " + expectPay.Length, payload.Length == expectPay.Length);
             for (int i = 0; i < expectPay.Length; i++)
             {
-                AssertTrue(expectPay[i] + " does not equal: " + payload.bytes[i + payload.offset], expectPay[i] == payload.bytes[i + payload.offset]);
+                AssertTrue(expectPay[i] + " does not equal: " + payload.Bytes[i + payload.Offset], expectPay[i] == payload.Bytes[i + payload.Offset]);
             }
         }
         else
@@ -121,10 +121,10 @@ public class TestDelimitedPayloadTokenFilter : BaseTokenStreamTestCase
         BytesRef payload = payAtt.GetPayload();
         if (payload != null)
         {
-            AssertTrue(payload.length + " does not equal: " + expectPay.Length, payload.length == expectPay.Length);
+            AssertTrue(payload.Length + " does not equal: " + expectPay.Length, payload.Length == expectPay.Length);
             for (int i = 0; i < expectPay.Length; i++)
             {
-                AssertTrue(expectPay[i] + " does not equal: " + payload.bytes[i + payload.offset], expectPay[i] == payload.bytes[i + payload.offset]);
+                AssertTrue(expectPay[i] + " does not equal: " + payload.Bytes[i + payload.Offset], expectPay[i] == payload.Bytes[i + payload.Offset]);
             }
         }
         else

@@ -157,8 +157,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         writer.ForceMerge(1);
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            NumericDocValues values = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
-            NumericDocValues singleValues = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
+            NumericDocValues values = reader.Leaves[0].Reader.GetNumericDocValues("numeric");
+            NumericDocValues singleValues = reader.Leaves[0].Reader.GetNumericDocValues("numeric");
             AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 0, 128, 1);
             AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 17, 128, 1);
             AssertBulkLongValues(bitsPerValue, values, singleValues, expected, 0, 128, 2);
@@ -180,13 +180,13 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         values.LongValues(size, docs, actual, 0);
         if (size != 0)
         {
-            AssertEquals(docs[size - 1], values.DocID());
+            AssertEquals(docs[size - 1], values.DocID);
         }
 
         for (int i = 0; i < size; i++)
         {
             AssertTrue(singleValues.AdvanceExact(docs[i]));
-            long singleValue = singleValues.LongValue();
+            long singleValue = singleValues.LongValue;
             AssertEquals("bitsPerValue=" + bitsPerValue + " doc=" + docs[i] + " startDoc=" + startDoc + " docStep=" + docStep + " indexedValue=" + expected[docs[i]], singleValue, actual[i]);
             AssertEquals("bitsPerValue=" + bitsPerValue + " doc=" + docs[i], expected[docs[i]], singleValue);
         }
@@ -272,7 +272,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             if (file.EndsWith("." + extension))
             {
-                total += dir.FileLength(file);
+                total += dir.GetFileLength(file);
             }
         }
 
@@ -335,58 +335,58 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         IndexReader indexReader = writer.GetReader();
         writer.Dispose();
-        foreach (LeafReaderContext context in indexReader.Leaves())
+        foreach (LeafReaderContext context in indexReader.Leaves)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             NumericDocValues numeric = DocValues.GetNumeric(reader, "numeric");
             SortedDocValues sorted = DocValues.GetSorted(reader, "sorted");
             BinaryDocValues binary = DocValues.GetBinary(reader, "binary");
             SortedNumericDocValues sortedNumeric = DocValues.GetSortedNumeric(reader, "sorted_numeric");
             SortedSetDocValues sortedSet = DocValues.GetSortedSet(reader, "sorted_set");
-            StoredFields storedFields = reader.StoredFields();
-            for (int i = 0; i < reader.MaxDoc(); ++i)
+            StoredFields storedFields = reader.GetStoredFields();
+            for (int i = 0; i < reader.MaxDoc; ++i)
             {
-                Document doc = storedFields.Document(i);
+                Document doc = storedFields.GetDocument(i);
                 IIndexableField valueField = doc.GetField("value");
-                long? value = valueField == null ? null : valueField.NumericValue().LongValue();
+                long? value = valueField == null ? null : valueField.NumericValue.LongValue;
                 if (value == null)
                 {
-                    AssertTrue(numeric.DocID() + " vs " + i, numeric.DocID() < i);
+                    AssertTrue(numeric.DocID + " vs " + i, numeric.DocID < i);
                 }
                 else
                 {
                     AssertEquals(i, numeric.NextDoc());
                     AssertEquals(i, binary.NextDoc());
                     AssertEquals(i, sorted.NextDoc());
-                    AssertEquals(value, numeric.LongValue());
-                    AssertTrue(sorted.OrdValue() >= 0);
-                    AssertEquals(new BytesRef(Convert.ToString(value)), sorted.LookupOrd(sorted.OrdValue()));
-                    AssertEquals(new BytesRef(Convert.ToString(value)), binary.BinaryValue());
+                    AssertEquals(value, numeric.LongValue);
+                    AssertTrue(sorted.OrdValue >= 0);
+                    AssertEquals(new BytesRef(Convert.ToString(value)), sorted.LookupOrd(sorted.OrdValue));
+                    AssertEquals(new BytesRef(Convert.ToString(value)), binary.BinaryValue);
                 }
 
                 IIndexableField[] valuesFields = doc.GetFields("values");
                 if (valuesFields.Length == 0)
                 {
-                    AssertTrue(sortedNumeric.DocID() + " vs " + i, sortedNumeric.DocID() < i);
+                    AssertTrue(sortedNumeric.DocID + " vs " + i, sortedNumeric.DocID < i);
                 }
                 else
                 {
                     HashSet<long> valueSet = new HashSet<long>();
                     foreach (IIndexableField sf in valuesFields)
                     {
-                        valueSet.Add(sf.NumericValue().LongValue());
+                        valueSet.Add(sf.NumericValue.LongValue);
                     }
 
                     AssertEquals(i, sortedNumeric.NextDoc());
-                    AssertEquals(valuesFields.Length, sortedNumeric.DocValueCount());
-                    for (int j = 0; j < sortedNumeric.DocValueCount(); ++j)
+                    AssertEquals(valuesFields.Length, sortedNumeric.DocValueCount);
+                    for (int j = 0; j < sortedNumeric.DocValueCount; ++j)
                     {
                         AssertTrue(valueSet.Contains(sortedNumeric.NextValue()));
                     }
 
                     AssertEquals(i, sortedSet.NextDoc());
-                    AssertEquals(valueSet.Count, sortedSet.DocValueCount());
-                    for (int j = 0; j < sortedSet.DocValueCount(); ++j)
+                    AssertEquals(valueSet.Count, sortedSet.DocValueCount);
+                    for (int j = 0; j < sortedSet.DocValueCount; ++j)
                     {
                         long ord = sortedSet.NextOrd();
                         AssertTrue(valueSet.Contains(long.Parse(sortedSet.LookupOrd(ord).Utf8ToString())));
@@ -409,7 +409,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.SetMergeScheduler(new SerialMergeScheduler());
         // set to duel against a codec which has ordinals:
         PostingsFormat pf = TestUtil.GetPostingsFormatWithOrds(Random());
-        DocValuesFormat dv = ((PerFieldDocValuesFormat)GetCodec().DocValuesFormat()).GetDocValuesFormatForField("random_field_name");
+        DocValuesFormat dv = ((PerFieldDocValuesFormat)GetCodec().DocValuesFormat).GetDocValuesFormatForField("random_field_name");
         conf.SetCodec(new AnonymousAssertingCodec(pf, dv));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
@@ -459,17 +459,17 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         // compare per-segment
         DirectoryReader ir = writer.GetReader();
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            Terms subterms = r.Terms("indexed");
+            LeafReader r = context.Reader;
+            Terms subterms = r.GetTerms("indexed");
             if (subterms != null)
             {
                 SortedSetDocValues ssdv = r.GetSortedSetDocValues("dv");
-                AssertEquals(subterms.Size(), ssdv.GetValueCount());
-                TermsEnum expected = subterms.GetEnumerator();
-                TermsEnum actual = r.GetSortedSetDocValues("dv").TermsEnum();
-                AssertEquals(subterms.Size(), expected, actual);
+                AssertEquals(subterms.Count, ssdv.ValueCount);
+                TermsEnum expected = subterms.GetIterator();
+                TermsEnum actual = r.GetSortedSetDocValues("dv").GetTermsEnum();
+                AssertEquals(subterms.Count, expected, actual);
                 DoTestSortedSetEnumAdvanceIndependently(ssdv);
             }
         }
@@ -479,13 +479,13 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // now compare again after the merge
         ir = writer.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
-        Terms terms = ar.Terms("indexed");
+        Terms terms = ar.GetTerms("indexed");
         if (terms != null)
         {
-            AssertEquals(terms.Size(), ar.GetSortedSetDocValues("dv").GetValueCount());
-            TermsEnum expected = terms.GetEnumerator();
-            TermsEnum actual = ar.GetSortedSetDocValues("dv").TermsEnum();
-            AssertEquals(terms.Size(), expected, actual);
+            AssertEquals(terms.Count, ar.GetSortedSetDocValues("dv").ValueCount);
+            TermsEnum expected = terms.GetIterator();
+            TermsEnum actual = ar.GetSortedSetDocValues("dv").GetTermsEnum();
+            AssertEquals(terms.Count, expected, actual);
         }
 
         ir.Dispose();
@@ -522,8 +522,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         while ((@ref = expected.Next()) != null)
         {
             AssertEquals(@ref, actual.Next());
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         AssertNull(actual.Next());
@@ -532,26 +532,26 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             expected.SeekExact(i);
             actual.SeekExact(i);
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         // sequential seekExact(BytesRef) through all terms
         for (long i = 0; i < numOrds; i++)
         {
             expected.SeekExact(i);
-            AssertTrue(actual.SeekExact(expected.Term()));
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            AssertTrue(actual.SeekExact(expected.Term));
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         // sequential seekCeil(BytesRef) through all terms
         for (long i = 0; i < numOrds; i++)
         {
             expected.SeekExact(i);
-            AssertEquals(SeekStatus.Found, actual.SeekCeil(expected.Term()));
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            AssertEquals(SeekStatus.Found, actual.SeekCeil(expected.Term));
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         // random seekExact(ord)
@@ -560,8 +560,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             long randomOrd = TestUtil.NextLong(Random(), 0, numOrds - 1);
             expected.SeekExact(randomOrd);
             actual.SeekExact(randomOrd);
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         // random seekExact(BytesRef)
@@ -569,9 +569,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             long randomOrd = TestUtil.NextLong(Random(), 0, numOrds - 1);
             expected.SeekExact(randomOrd);
-            actual.SeekExact(expected.Term());
-            AssertEquals(expected.Ord(), actual.Ord());
-            AssertEquals(expected.Term(), actual.Term());
+            actual.SeekExact(expected.Term);
+            AssertEquals(expected.Ord, actual.Ord);
+            AssertEquals(expected.Term, actual.Term);
         }
 
         // random seekCeil(BytesRef)
@@ -582,8 +582,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             AssertEquals(expectedStatus, actual.SeekCeil(target));
             if (expectedStatus != SeekStatus.End)
             {
-                AssertEquals(expected.Ord(), actual.Ord());
-                AssertEquals(expected.Term(), actual.Term());
+                AssertEquals(expected.Ord, actual.Ord);
+                AssertEquals(expected.Term, actual.Term);
             }
         }
     }
@@ -613,8 +613,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 @out.WriteVInt(set.Count);
                 foreach (BytesRef @ref in set)
                 {
-                    @out.WriteVInt(@ref.length);
-                    @out.WriteBytes(@ref.bytes, @ref.offset, @ref.length);
+                    @out.WriteVInt(@ref.Length);
+                    @out.WriteBytes(@ref.Bytes, @ref.Offset, @ref.Length);
                 }
             }
 
@@ -622,7 +622,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             DirectoryReader r = DirectoryReader.Open(w);
             w.Dispose();
             LeafReader sr = GetOnlyLeafReader(r);
-            AssertEquals(maxDoc, sr.MaxDoc());
+            AssertEquals(maxDoc, sr.MaxDoc);
             SortedSetDocValues values = sr.GetSortedSetDocValues("sset");
             AssertNotNull(values);
             ByteBuffersDataInput @in = @out.ToDataInput();
@@ -631,12 +631,12 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             {
                 AssertEquals(i, values.NextDoc());
                 int numValues = @in.ReadVInt();
-                AssertEquals(numValues, values.DocValueCount());
+                AssertEquals(numValues, values.DocValueCount);
                 for (int j = 0; j < numValues; ++j)
                 {
-                    b.SetLength(@in.ReadVInt());
-                    b.Grow(b.Length());
-                    @in.ReadBytes(b.Bytes(), 0, b.Length());
+                    b.Length = @in.ReadVInt();
+                    b.Grow(b.Length);
+                    @in.ReadBytes(b.Bytes, 0, b.Length);
                     AssertEquals(b.Get(), values.LookupOrd(values.NextOrd()));
                 }
             }
@@ -675,14 +675,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             DirectoryReader r = DirectoryReader.Open(w);
             w.Dispose();
             LeafReader sr = GetOnlyLeafReader(r);
-            AssertEquals(maxDoc, sr.MaxDoc());
+            AssertEquals(maxDoc, sr.MaxDoc);
             SortedNumericDocValues values = sr.GetSortedNumericDocValues("snum");
             AssertNotNull(values);
             ByteBuffersDataInput dataInput = buffer.ToDataInput();
             for (int i = 0; i < maxDoc; ++i)
             {
                 AssertEquals(i, values.NextDoc());
-                AssertEquals(2, values.DocValueCount());
+                AssertEquals(2, values.DocValueCount);
                 AssertEquals(dataInput.ReadVLong(), values.NextValue());
                 AssertEquals(dataInput.ReadVLong(), values.NextValue());
             }
@@ -764,7 +764,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.SetMaxBufferedDocs(maxBufferedDocs);
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         return new IndexWriter(dir, conf);
     }
 
@@ -812,7 +812,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NumericBlockSize));
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NumericBlockSize * 3);
         LongSupplier values = BlocksOfVariousBPV();
@@ -848,28 +848,28 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // compare
         DirectoryReader ir = DirectoryReader.Open(dir);
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             SortedNumericDocValues docValues = DocValues.GetSortedNumeric(r, "dv");
-            StoredFields storedFields = r.StoredFields();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            StoredFields storedFields = r.GetStoredFields();
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                if (i > docValues.DocID())
+                if (i > docValues.DocID)
                 {
                     docValues.NextDoc();
                 }
 
-                string[] expectedStored = storedFields.Document(i).GetValues("stored");
-                if (i < docValues.DocID())
+                string[] expectedStored = storedFields.GetDocument(i).GetValues("stored");
+                if (i < docValues.DocID)
                 {
                     AssertEquals(0, expectedStored.Length);
                 }
                 else
                 {
-                    long[] readValueArray = new long[docValues.DocValueCount()];
-                    string[] actualDocValue = new string[docValues.DocValueCount()];
-                    for (int j = 0; j < docValues.DocValueCount(); ++j)
+                    long[] readValueArray = new long[docValues.DocValueCount];
+                    string[] actualDocValue = new string[docValues.DocValueCount];
+                    for (int j = 0; j < docValues.DocValueCount; ++j)
                     {
                         long actualDV = docValues.NextValue();
                         readValueArray[j] = actualDV;
@@ -896,7 +896,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NumericBlockSize));
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         IndexWriter writer = new IndexWriter(dir, conf);
         Document doc = new Document();
         Field storedField = NewStringField("stored", "", Field.Store.Yes);
@@ -932,18 +932,18 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     {
         DirectoryReader ir = DirectoryReader.Open(dir);
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            StoredFields storedFields = r.StoredFields();
-            for (int jump = jumpStep; jump < r.MaxDoc(); jump += jumpStep)
+            LeafReader r = context.Reader;
+            StoredFields storedFields = r.GetStoredFields();
+            for (int jump = jumpStep; jump < r.MaxDoc; jump += jumpStep)
             {
                 // Create a new instance each time to ensure jumps from the beginning
                 NumericDocValues docValues = DocValues.GetNumeric(r, "dv");
-                for (int docID = 0; docID < r.MaxDoc(); docID += jump)
+                for (int docID = 0; docID < r.MaxDoc; docID += jump)
                 {
-                    string @base = "document #" + docID + "/" + r.MaxDoc() + ", jumping " + jump + " from #" + (docID - jump);
-                    string storedValue = storedFields.Document(docID)["stored"];
+                    string @base = "document #" + docID + "/" + r.MaxDoc + ", jumping " + jump + " from #" + (docID - jump);
+                    string storedValue = storedFields.GetDocument(docID)["stored"];
                     if (storedValue == null)
                     {
                         AssertFalse("There should be no DocValue for " + @base, docValues.AdvanceExact(docID));
@@ -951,7 +951,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                     else
                     {
                         AssertTrue("There should be a DocValue for " + @base, docValues.AdvanceExact(docID));
-                        AssertEquals("The doc value should be correct for " + @base, long.Parse(storedValue), docValues.LongValue());
+                        AssertEquals("The doc value should be correct for " + @base, long.Parse(storedValue), docValues.LongValue);
                     }
                 }
             }
@@ -996,7 +996,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             LeafReader reader = GetOnlyLeafReader(dReader);
             // Check values count.
             SortedDocValues ssdvMulti = reader.GetSortedDocValues("sdv");
-            AssertEquals(docValues, ssdvMulti.GetValueCount());
+            AssertEquals(docValues, ssdvMulti.ValueCount);
             // Seek to first block.
             int ord1 = ssdvMulti.LookupTerm(new BytesRef(values[0]));
             AssertTrue(ord1 >= 0);
@@ -1043,7 +1043,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             LeafReader reader = GetOnlyLeafReader(ireader);
             // Check values count.
             SortedDocValues ssdvMulti = reader.GetSortedDocValues("sdv");
-            AssertEquals(valuesCount, ssdvMulti.GetValueCount());
+            AssertEquals(valuesCount, ssdvMulti.ValueCount);
             ireader.Dispose();
         }
     }
@@ -1065,7 +1065,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         writer.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(writer);
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        DoTestTermsDictLookupOrd(leafReader.GetSortedDocValues("foo").TermsEnum());
+        DoTestTermsDictLookupOrd(leafReader.GetSortedDocValues("foo").GetTermsEnum());
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -1088,7 +1088,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         writer.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(writer);
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        DoTestTermsDictLookupOrd(leafReader.GetSortedSetDocValues("foo").TermsEnum());
+        DoTestTermsDictLookupOrd(leafReader.GetSortedSetDocValues("foo").GetTermsEnum());
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -1106,21 +1106,21 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int i = 0; i < terms.Count; ++i)
         {
             te.SeekExact(i);
-            AssertEquals(terms[i], te.Term());
+            AssertEquals(terms[i], te.Term);
         }
 
         // iterate in reverse order
         for (int i = terms.Count - 1; i >= 0; --i)
         {
             te.SeekExact(i);
-            AssertEquals(terms[i], te.Term());
+            AssertEquals(terms[i], te.Term);
         }
 
         // iterate in forward order with random gaps
         for (int i = Random().NextInt(5); i < terms.Count; i += Random().NextInt(5))
         {
             te.SeekExact(i);
-            AssertEquals(terms[i], te.Term());
+            AssertEquals(terms[i], te.Term);
         }
     }
 
@@ -1144,7 +1144,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         IndexReader reader = DirectoryReader.Open(directory);
         LeafReader leafReader = GetOnlyLeafReader(reader);
         SortedDocValues values = leafReader.GetSortedDocValues("field");
-        TermsEnum termsEnum = values.TermsEnum();
+        TermsEnum termsEnum = values.GetTermsEnum();
         AssertEquals(new BytesRef("abc0defghijkl"), termsEnum.Next());
         AssertEquals(new BytesRef("abc1defghijkl"), termsEnum.Next());
         AssertEquals(new BytesRef("abc2defghijkl"), termsEnum.Next());
@@ -1193,15 +1193,15 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         IndexReader reader = DirectoryReader.Open(directory);
         LeafReader leafReader = GetOnlyLeafReader(reader);
         SortedDocValues values = leafReader.GetSortedDocValues("field");
-        TermsEnum termsEnum = values.TermsEnum();
+        TermsEnum termsEnum = values.GetTermsEnum();
         // Position terms enum at 0
         termsEnum.SeekExact(0L);
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals(0, termsEnum.Ord);
         // seekCeil to a term which doesn't exist in the index
         AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(new BytesRef("A")));
         // ... and before any other term in the index
-        AssertEquals(0, termsEnum.Ord());
-        AssertEquals(new BytesRef(stringSupplier.Apply(0)), termsEnum.Term());
+        AssertEquals(0, termsEnum.Ord);
+        AssertEquals(new BytesRef(stringSupplier.Apply(0)), termsEnum.Term);
         // read more than one block of terms to trigger next block decompression
         for (int i = 1; i < numTerms; i++)
         {
@@ -1241,11 +1241,11 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 LeafReader leaf = GetOnlyLeafReader(reader);
                 DocValuesSkipper skipper = leaf.GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(100, skipper.DocCount());
+                AssertEquals(100, skipper.DocCount);
                 skipper.Advance(0);
-                AssertEquals(0, skipper.MinDocID(0));
-                AssertTrue(skipper.MaxDocID(0) >= 0);
-                AssertTrue(skipper.MinValue() <= skipper.MaxValue());
+                AssertEquals(0, skipper.GetMinDocID(0));
+                AssertTrue(skipper.GetMaxDocID(0) >= 0);
+                AssertTrue(skipper.MinValue <= skipper.MaxValue);
             }
         }
     }

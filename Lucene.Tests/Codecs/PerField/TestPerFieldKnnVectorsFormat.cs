@@ -40,11 +40,11 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
             using (IndexReader ireader = DirectoryReader.Open(directory))
             {
-                LeafReader reader = ireader.Leaves()[0].Reader();
-                TopDocs hits = reader.SearchNearestVectors("missing_field", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
-                AssertEquals(0, hits.scoreDocs.Length);
-                hits = reader.SearchNearestVectors("id", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
-                AssertEquals(0, hits.scoreDocs.Length);
+                LeafReader reader = ireader.Leaves[0].Reader;
+                TopDocs hits = reader.SearchNearestVectors("missing_field", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.LiveDocs, reader.MaxDoc), int.MaxValue);
+                AssertEquals(0, hits.ScoreDocs.Length);
+                hits = reader.SearchNearestVectors("id", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.LiveDocs, reader.MaxDoc), int.MaxValue);
+                AssertEquals(0, hits.ScoreDocs.Length);
             }
         }
     }
@@ -84,11 +84,11 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             // Double-check the vectors were written
             using (IndexReader ireader = DirectoryReader.Open(directory))
             {
-                LeafReader reader = ireader.Leaves()[0].Reader();
-                TopDocs hits1 = reader.SearchNearestVectors("field1", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
-                AssertEquals(1, hits1.scoreDocs.Length);
-                TopDocs hits2 = reader.SearchNearestVectors("field2", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.GetLiveDocs(), reader.MaxDoc()), int.MaxValue);
-                AssertEquals(1, hits2.scoreDocs.Length);
+                LeafReader reader = ireader.Leaves[0].Reader;
+                TopDocs hits1 = reader.SearchNearestVectors("field1", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.LiveDocs, reader.MaxDoc), int.MaxValue);
+                AssertEquals(1, hits1.ScoreDocs.Length);
+                TopDocs hits2 = reader.SearchNearestVectors("field2", new float[] { 1, 2, 3 }, 10, AcceptDocs.FromLiveDocs(reader.LiveDocs, reader.MaxDoc), int.MaxValue);
+                AssertEquals(1, hits2.ScoreDocs.Length);
             }
         }
     }
@@ -200,10 +200,10 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
                 IndexSearcher searcher = new IndexSearcher(reader);
                 Query query1 = new KnnFloatVectorQuery("field1", new float[32], 10);
                 TopDocs topDocs1 = searcher.Search(query1, 1);
-                AssertEquals(1, topDocs1.scoreDocs.Length);
+                AssertEquals(1, topDocs1.ScoreDocs.Length);
                 Query query2 = new KnnFloatVectorQuery("field2", new float[33], 10);
                 TopDocs topDocs2 = searcher.Search(query2, 1);
-                AssertEquals(1, topDocs2.scoreDocs.Length);
+                AssertEquals(1, topDocs2.ScoreDocs.Length);
             }
         }
     }
@@ -236,15 +236,15 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     {
         private readonly KnnVectorsFormat @delegate;
         internal readonly HashSet<string> fieldsWritten;
-        public WriteRecordingKnnVectorsFormat(KnnVectorsFormat @delegate) : base(@delegate.GetName())
+        public WriteRecordingKnnVectorsFormat(KnnVectorsFormat @delegate) : base(@delegate.Name)
         {
             this.@delegate = @delegate;
             this.fieldsWritten = new HashSet<string>();
         }
 
-        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
-            KnnVectorsWriter writer = @delegate.FieldsWriter(state);
+            KnnVectorsWriter writer = @delegate.GetFieldsWriter(state);
             return new AnonymousKnnVectorsWriter(this, writer);
         }
 
@@ -252,7 +252,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
         {
             public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
             {
-                this.pclass.fieldsWritten.Add(fieldInfo.name);
+                this.pclass.fieldsWritten.Add(fieldInfo.Name);
                 return writer.AddField(fieldInfo);
             }
 
@@ -263,7 +263,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
             public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
             {
-                this.pclass.fieldsWritten.Add(fieldInfo.name);
+                this.pclass.fieldsWritten.Add(fieldInfo.Name);
                 return writer.MergeOneField(fieldInfo, mergeState);
             }
 
@@ -277,10 +277,7 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
                 writer.Dispose();
             }
 
-            public override long RamBytesUsed()
-            {
-                return writer.RamBytesUsed();
-            }
+            public override long RamBytesUsed => writer.RamBytesUsed;
 
             private readonly WriteRecordingKnnVectorsFormat pclass;
             private readonly KnnVectorsWriter writer;
@@ -291,9 +288,9 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
             }
         }
 
-        public override KnnVectorsReader FieldsReader(SegmentReadState state)
+        public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
         {
-            return @delegate.FieldsReader(state);
+            return @delegate.GetFieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)
@@ -305,19 +302,19 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
     private class KnnVectorsFormatMaxDims32 : KnnVectorsFormat
     {
         private readonly KnnVectorsFormat @delegate;
-        public KnnVectorsFormatMaxDims32(KnnVectorsFormat @delegate) : base(@delegate.GetName())
+        public KnnVectorsFormatMaxDims32(KnnVectorsFormat @delegate) : base(@delegate.Name)
         {
             this.@delegate = @delegate;
         }
 
-        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
-            return @delegate.FieldsWriter(state);
+            return @delegate.GetFieldsWriter(state);
         }
 
-        public override KnnVectorsReader FieldsReader(SegmentReadState state)
+        public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
         {
-            return @delegate.FieldsReader(state);
+            return @delegate.GetFieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)

@@ -40,9 +40,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, ndv.NextDoc());
-            AssertEquals(numericValues[i], ndv.LongValue());
+            AssertEquals(numericValues[i], ndv.LongValue);
             AssertEquals(i, sdv.NextDoc());
-            AssertEquals(sortedValues[i], sdv.LookupOrd(sdv.OrdValue()));
+            AssertEquals(sortedValues[i], sdv.LookupOrd(sdv.OrdValue));
         }
 
         r.Dispose();
@@ -164,7 +164,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedNumericType = new FieldType();
         storedNumericType.SetStored(true);
-        storedNumericType.SetDocValuesType(DocValuesType.Numeric);
+        storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         int[] allDocs = new[]
         {
@@ -188,11 +188,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored field
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(storedValues[i], doc.GetField("stored_field").NumericValue().LongValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(storedValues[i], doc.GetField("stored_field").NumericValue.LongValue);
             // non-stored column should not appear
             AssertNull(doc.GetField("dv_only"));
         }
@@ -203,9 +203,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, storedDv.NextDoc());
-            AssertEquals(storedValues[i], storedDv.LongValue());
+            AssertEquals(storedValues[i], storedDv.LongValue);
             AssertEquals(i, dvOnly.NextDoc());
-            AssertEquals(dvOnlyValues[i], dvOnly.LongValue());
+            AssertEquals(dvOnlyValues[i], dvOnly.LongValue);
         }
 
         r.Dispose();
@@ -238,7 +238,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // The failed batch's doc was marked deleted; the successful batch's doc is still live
         int doc = dv.NextDoc();
         AssertTrue(doc != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(42, dv.LongValue());
+        AssertEquals(42, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -264,7 +264,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         AssertNotNull(dv);
         int doc = dv.NextDoc();
         AssertTrue(doc != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(42, dv.LongValue());
+        AssertEquals(42, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -292,7 +292,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         AssertNotNull(dv);
         int doc = dv.NextDoc();
         AssertTrue(doc != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(42, dv.LongValue());
+        AssertEquals(42, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -319,13 +319,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(5, new ArrayBinaryColumn("field", storedOnly, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(5, leaf.MaxDoc());
-        StoredFields storedFields = leaf.StoredFields();
-        AssertNull(storedFields.Document(0).GetField("field"));
-        AssertEquals(NewBytesRef("one"), storedFields.Document(1).GetField("field").BinaryValue());
-        AssertNull(storedFields.Document(2).GetField("field"));
-        AssertEquals(NewBytesRef("three"), storedFields.Document(3).GetField("field").BinaryValue());
-        AssertNull(storedFields.Document(4).GetField("field"));
+        AssertEquals(5, leaf.MaxDoc);
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertNull(storedFields.GetDocument(0).GetField("field"));
+        AssertEquals(NewBytesRef("one"), storedFields.GetDocument(1).GetField("field").BinaryValue);
+        AssertNull(storedFields.GetDocument(2).GetField("field"));
+        AssertEquals(NewBytesRef("three"), storedFields.GetDocument(3).GetField("field").BinaryValue);
+        AssertNull(storedFields.GetDocument(4).GetField("field"));
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -354,7 +354,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(6, new ArrayBinaryColumn("tag", indexedType, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(6, leaf.MaxDoc());
+        AssertEquals(6, leaf.MaxDoc);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("tag", "a"))));
         AssertEquals(1, searcher.Count(new TermQuery(new Term("tag", "b"))));
@@ -392,17 +392,17 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(4, new ArrayBinaryColumn("stored", storedOnly, storedDocIds, storedValues), new ArrayDenseLongColumn("dv", NumericDocValuesField.Type, dvValues)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(4, leaf.MaxDoc());
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals(NewBytesRef("first"), storedFields.Document(0).GetField("stored").BinaryValue());
-        AssertNull(storedFields.Document(1).GetField("stored"));
-        AssertNull(storedFields.Document(2).GetField("stored"));
-        AssertEquals(NewBytesRef("fourth"), storedFields.Document(3).GetField("stored").BinaryValue());
+        AssertEquals(4, leaf.MaxDoc);
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals(NewBytesRef("first"), storedFields.GetDocument(0).GetField("stored").BinaryValue);
+        AssertNull(storedFields.GetDocument(1).GetField("stored"));
+        AssertNull(storedFields.GetDocument(2).GetField("stored"));
+        AssertEquals(NewBytesRef("fourth"), storedFields.GetDocument(3).GetField("stored").BinaryValue);
         NumericDocValues dv = leaf.GetNumericDocValues("dv");
         for (int i = 0; i < dvValues.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(dvValues[i], dv.LongValue());
+            AssertEquals(dvValues[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -474,14 +474,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             LeafReader batchLeaf = GetOnlyLeafReader(batchR);
             LeafReader singleLeaf = GetOnlyLeafReader(singleR);
-            AssertEquals(singleLeaf.MaxDoc(), batchLeaf.MaxDoc());
-            AssertEquals(totalDocs, batchLeaf.MaxDoc());
-            StoredFields batchStored = batchLeaf.StoredFields();
-            StoredFields singleStored = singleLeaf.StoredFields();
+            AssertEquals(singleLeaf.MaxDoc, batchLeaf.MaxDoc);
+            AssertEquals(totalDocs, batchLeaf.MaxDoc);
+            StoredFields batchStored = batchLeaf.GetStoredFields();
+            StoredFields singleStored = singleLeaf.GetStoredFields();
             for (int d = 0; d < totalDocs; d++)
             {
-                IIndexableField bf = batchStored.Document(d).GetField("field");
-                IIndexableField sf = singleStored.Document(d).GetField("field");
+                IIndexableField bf = batchStored.GetDocument(d).GetField("field");
+                IIndexableField sf = singleStored.GetDocument(d).GetField("field");
                 if (sf == null)
                 {
                     AssertNull("doc " + d + " should have no stored field", bf);
@@ -489,7 +489,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 else
                 {
                     AssertNotNull("doc " + d + " should have a stored field", bf);
-                    AssertEquals(sf.StringValue(), bf.StringValue());
+                    AssertEquals(sf.StringValue, bf.StringValue);
                 }
             }
 
@@ -600,15 +600,15 @@ public class TestColumnBatchIndexing : LuceneTestCase
         NumericDocValues nums = leaf.GetNumericDocValues("num");
         BinaryDocValues binDv = leaf.GetBinaryDocValues("bin");
         FloatVectorValues vec = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = vec.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = vec.GetIterator();
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, nums.NextDoc());
-            AssertEquals(longs[i], nums.LongValue());
+            AssertEquals(longs[i], nums.LongValue);
             AssertEquals(i, binDv.NextDoc());
-            AssertEquals(bins[i], binDv.BinaryValue());
+            AssertEquals(bins[i], binDv.BinaryValue);
             AssertEquals(i, it.NextDoc());
-            AssertArrayEquals(vectors[i], vec.VectorValue(it.Index()), 0F);
+            AssertArrayEquals(vectors[i], vec.GetVectorValue(it.Index), 0F);
         }
 
         r.Dispose();
@@ -658,11 +658,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         IList<float[]> collected = new List<float[]>();
         while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            collected.Add((float[])values.VectorValue(it.Index()).Clone());
+            collected.Add((float[])values.GetVectorValue(it.Index).Clone());
         }
 
         // Merge order is not guaranteed when batches flush to separate segments,
@@ -713,7 +713,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         if (values != null)
         {
-            AssertEquals(DocIdSetIterator.NoMoreDocs, values.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, values.GetIterator().NextDoc());
         }
 
         r.Dispose();
@@ -757,11 +757,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
 
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, it.NextDoc());
-            AssertArrayEquals(vectors[i], values.VectorValue(it.Index()), 0F);
+            AssertArrayEquals(vectors[i], values.GetVectorValue(it.Index), 0F);
         }
 
         r.Dispose();
@@ -820,15 +820,15 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(2 + 1, leaf.MaxDoc());
-        AssertEquals(2 + 1, leaf.NumDocs());
+        AssertEquals(2 + 1, leaf.MaxDoc);
+        AssertEquals(2 + 1, leaf.NumDocs);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(100, dv.LongValue());
+        AssertEquals(100, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(200, dv.LongValue());
+        AssertEquals(200, dv.LongValue);
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(999, dv.LongValue());
+        AssertEquals(999, dv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -876,15 +876,15 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(1 + 2, leaf.MaxDoc());
-        AssertEquals(1 + 2, leaf.NumDocs());
+        AssertEquals(1 + 2, leaf.MaxDoc);
+        AssertEquals(1 + 2, leaf.NumDocs);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(777, dv.LongValue());
+        AssertEquals(777, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(111, dv.LongValue());
+        AssertEquals(111, dv.LongValue);
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(222, dv.LongValue());
+        AssertEquals(222, dv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -929,11 +929,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("b", BinaryDocValuesField.Type, recoveryIds, recoveryVals)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(1, leaf.MaxDoc());
-        AssertEquals(1, leaf.NumDocs());
+        AssertEquals(1, leaf.MaxDoc);
+        AssertEquals(1, leaf.NumDocs);
         BinaryDocValues dv = leaf.GetBinaryDocValues("b");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef("ok"), dv.BinaryValue());
+        AssertEquals(NewBytesRef("ok"), dv.BinaryValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -990,12 +990,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", vectorType, recovery)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(1, leaf.MaxDoc());
-        AssertEquals(1, leaf.NumDocs());
+        AssertEquals(1, leaf.MaxDoc);
+        AssertEquals(1, leaf.NumDocs);
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = vv.GetIterator();
         AssertEquals(0, it.NextDoc());
-        AssertArrayEquals(recovery[0], vv.VectorValue(it.Index()), 0F);
+        AssertArrayEquals(recovery[0], vv.GetVectorValue(it.Index), 0F);
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -1020,18 +1020,18 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(6, leaf.MaxDoc());
-        AssertEquals(2, leaf.NumDocs());
-        IBits liveDocs = leaf.GetLiveDocs();
+        AssertEquals(6, leaf.MaxDoc);
+        AssertEquals(2, leaf.NumDocs);
+        IBits liveDocs = leaf.LiveDocs;
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = vv.GetIterator();
         int live = 0;
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             if (liveDocs.Get(doc))
             {
                 AssertEquals(4 + live, doc);
-                AssertArrayEquals(recovery[live++], vv.VectorValue(it.Index()), 0F);
+                AssertArrayEquals(recovery[live++], vv.GetVectorValue(it.Index), 0F);
             }
         }
 
@@ -1051,10 +1051,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(1, new ArrayLongColumn("v", NumericDocValuesField.Type, new int[] { 0 }, new long[] { 42 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(1, leaf.MaxDoc());
+        AssertEquals(1, leaf.MaxDoc);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(42, dv.LongValue());
+        AssertEquals(42, dv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -1073,7 +1073,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(5, leaf.MaxDoc());
+        AssertEquals(5, leaf.MaxDoc);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         long[] expected = new long[]
         {
@@ -1086,7 +1086,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < expected.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(expected[i], dv.LongValue());
+            AssertEquals(expected[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -1117,7 +1117,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Batch B: 3 docs, one stored numeric column.
         FieldType storedNumericType = new FieldType();
         storedNumericType.SetStored(true);
-        storedNumericType.SetDocValuesType(DocValuesType.Numeric);
+        storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         long[] storedValues = new long[]
         {
@@ -1129,20 +1129,20 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(6, leaf.MaxDoc());
-        StoredFields storedFields = leaf.StoredFields();
+        AssertEquals(6, leaf.MaxDoc);
+        StoredFields storedFields = leaf.GetStoredFields();
         // Docs 0..2 (batch A) had no stored column — empty frames retroactively filled in.
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
+            Document doc = storedFields.GetDocument(i);
             AssertNull("doc " + i + " should have no stored 'v' field", doc.GetField("v"));
         }
 
         // Docs 3..5 (batch B) have the stored numeric value.
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(3 + i);
-            AssertEquals(storedValues[i], doc.GetField("v").NumericValue().LongValue());
+            Document doc = storedFields.GetDocument(3 + i);
+            AssertEquals(storedValues[i], doc.GetField("v").NumericValue.LongValue);
         }
 
         r.Dispose();
@@ -1175,17 +1175,17 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(5, leaf.MaxDoc());
+        AssertEquals(5, leaf.MaxDoc);
         // Indexed values are still searchable.
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("id", "a"))));
         AssertEquals(1, s.Count(new TermQuery(new Term("id", "e"))));
         // Stored reads return empty docs for every batch-local doc-id.
-        StoredFields storedFields = leaf.StoredFields();
-        for (int i = 0; i < leaf.MaxDoc(); i++)
+        StoredFields storedFields = leaf.GetStoredFields();
+        for (int i = 0; i < leaf.MaxDoc; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertTrue("doc " + i + " should have no stored fields", doc.GetFields().IsEmpty());
+            Document doc = storedFields.GetDocument(i);
+            AssertTrue("doc " + i + " should have no stored fields", doc.Fields.IsEmpty());
         }
 
         r.Dispose();
@@ -1215,7 +1215,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(7, leaf.MaxDoc());
+        AssertEquals(7, leaf.MaxDoc);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         long[] expected = new long[]
         {
@@ -1230,7 +1230,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < expected.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(expected[i], dv.LongValue());
+            AssertEquals(expected[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -1295,7 +1295,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("sort", NumericDocValuesField.Type, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues dv = leaf.GetNumericDocValues("sort");
         long[] sorted = new long[]
         {
@@ -1306,7 +1306,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < sorted.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(sorted[i], dv.LongValue());
+            AssertEquals(sorted[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -1342,7 +1342,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(6, leaf.MaxDoc());
+        AssertEquals(6, leaf.MaxDoc);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         long[] expected = new long[]
         {
@@ -1356,7 +1356,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int i = 0; i < expected.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(expected[i], dv.LongValue());
+            AssertEquals(expected[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -1419,7 +1419,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
         int totalDocs = numThreads * batchesPerThread * docsPerBatch;
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(totalDocs, r.NumDocs());
+        AssertEquals(totalDocs, r.NumDocs);
         IndexSearcher s = new IndexSearcher(r);
         for (int t = 0; t < numThreads; t++)
         {
@@ -1565,7 +1565,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
         // Field types used on the batch path.
         FieldType binStoredType = new FieldType();
-        binStoredType.SetDocValuesType(DocValuesType.Binary);
+        binStoredType.DocValuesType = DocValuesType.Binary;
         binStoredType.SetStored(true);
         binStoredType.Freeze();
         FieldType lpointType = new FieldType();
@@ -1595,7 +1595,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 // set: multi-valued SortedSet
                 AddBinaryMultiColumn(cols, "set", SortedSetDocValuesField.Type, docs, from, toExcl, (d) => d.set);
                 // lpoint: 1-D long point
-                AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKindEnum.Long, docs, from, toExcl, (d) => d.lpoint);
+                AddLongTupleColumn(cols, "lpoint", lpointType, NumericKind.Long, docs, from, toExcl, (d) => d.lpoint);
                 // tag: indexed StringField
                 AddBinaryTupleColumn(cols, "tag", tagType, docs, from, toExcl, (d) => d.tag);
                 // vec: float vectors (dense when every doc in the batch has one)
@@ -1618,25 +1618,19 @@ public class TestColumnBatchIndexing : LuceneTestCase
             this.cols = cols;
         }
 
-        public override int NumDocs()
-        {
-            return batchSize;
-        }
+        public override int NumDocs => batchSize;
 
-        public override IEnumerable<Column> Columns()
-        {
-            return cols;
-        }
+        public override IEnumerable<Column> Columns => cols;
     }
 
     private delegate T DocFn<T>(ParityDoc d);
 
     private static void AddLongTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
-        AddLongTupleColumn(cols, name, type, LongColumn.NumericKindEnum.Long, docs, from, toExcl, getter);
+        AddLongTupleColumn(cols, name, type, NumericKind.Long, docs, from, toExcl, getter);
     }
 
-    private static void AddLongTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, LongColumn.NumericKindEnum kind, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
+    private static void AddLongTupleColumn(IList<Column> cols, string name, IIndexableFieldType type, NumericKind kind, ParityDoc[] docs, int from, int toExcl, DocFn<long?> getter)
     {
         int n = 0;
         for (int i = from; i < toExcl; i++)
@@ -1817,9 +1811,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             LeafReader bL = GetOnlyLeafReader(bR);
             LeafReader dL = GetOnlyLeafReader(dR);
-            AssertEquals("maxDoc", dL.MaxDoc(), bL.MaxDoc());
-            AssertEquals("numDocs", dL.NumDocs(), bL.NumDocs());
-            AssertEquals(numDocs, bL.MaxDoc());
+            AssertEquals("maxDoc", dL.MaxDoc, bL.MaxDoc);
+            AssertEquals("numDocs", dL.NumDocs, bL.NumDocs);
+            AssertEquals(numDocs, bL.MaxDoc);
             // Numeric DV
             AssertNumericDocValuesEqual(dL.GetNumericDocValues("num"), bL.GetNumericDocValues("num"));
             // Sorted Numeric DV
@@ -1829,13 +1823,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
             // Sorted Set DV
             AssertSortedSetDocValuesEqual(dL.GetSortedSetDocValues("set"), bL.GetSortedSetDocValues("set"));
             // Stored fields per doc
-            StoredFields bSF = bL.StoredFields();
-            StoredFields dSF = dL.StoredFields();
+            StoredFields bSF = bL.GetStoredFields();
+            StoredFields dSF = dL.GetStoredFields();
             for (int i = 0; i < numDocs; i++)
             {
                 BytesRef expected = docs[i].binStored;
-                IIndexableField dF = dSF.Document(i).GetField("bin_stored");
-                IIndexableField bF = bSF.Document(i).GetField("bin_stored");
+                IIndexableField dF = dSF.GetDocument(i).GetField("bin_stored");
+                IIndexableField bF = bSF.GetDocument(i).GetField("bin_stored");
                 if (expected == null)
                 {
                     AssertNull("doc " + i + " bin_stored doc-path", dF);
@@ -1843,8 +1837,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 }
                 else
                 {
-                    AssertEquals(expected, dF.BinaryValue());
-                    AssertEquals(expected, bF.BinaryValue());
+                    AssertEquals(expected, dF.BinaryValue);
+                    AssertEquals(expected, bF.BinaryValue);
                 }
             }
 
@@ -1893,7 +1887,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             db = b.NextDoc();
             AssertEquals(da, db);
-            AssertEquals("num docID " + da, a.LongValue(), b.LongValue());
+            AssertEquals("num docID " + da, a.LongValue, b.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, b.NextDoc());
@@ -1910,8 +1904,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             db = b.NextDoc();
             AssertEquals(da, db);
-            int ca = a.DocValueCount();
-            AssertEquals("snum count docID " + da, ca, b.DocValueCount());
+            int ca = a.DocValueCount;
+            AssertEquals("snum count docID " + da, ca, b.DocValueCount);
             for (int i = 0; i < ca; i++)
             {
                 AssertEquals("snum value docID " + da, a.NextValue(), b.NextValue());
@@ -1932,7 +1926,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             db = b.NextDoc();
             AssertEquals(da, db);
-            AssertEquals("bin docID " + da, a.BinaryValue(), b.BinaryValue());
+            AssertEquals("bin docID " + da, a.BinaryValue, b.BinaryValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, b.NextDoc());
@@ -1949,8 +1943,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             db = b.NextDoc();
             AssertEquals(da, db);
-            int ca = a.DocValueCount();
-            AssertEquals("set count docID " + da, ca, b.DocValueCount());
+            int ca = a.DocValueCount;
+            AssertEquals("set count docID " + da, ca, b.DocValueCount);
             for (int i = 0; i < ca; i++)
             {
                 AssertEquals("set value docID " + da, a.LookupOrd(a.NextOrd()), b.LookupOrd(b.NextOrd()));
@@ -1966,16 +1960,16 @@ public class TestColumnBatchIndexing : LuceneTestCase
             return;
         AssertNotNull(dV);
         AssertNotNull(bV);
-        KnnVectorValues.DocIndexIterator dIt = dV.GetEnumerator();
-        KnnVectorValues.DocIndexIterator bIt = bV.GetEnumerator();
+        KnnVectorValues.DocIndexIterator dIt = dV.GetIterator();
+        KnnVectorValues.DocIndexIterator bIt = bV.GetIterator();
         int nDoc;
         while ((nDoc = dIt.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(nDoc, bIt.NextDoc());
             float[] expected = docs[nDoc].vec;
             AssertNotNull("expected vector at doc " + nDoc, expected);
-            AssertArrayEquals(expected, dV.VectorValue(dIt.Index()), 0F);
-            AssertArrayEquals(expected, bV.VectorValue(bIt.Index()), 0F);
+            AssertArrayEquals(expected, dV.GetVectorValue(dIt.Index), 0F);
+            AssertArrayEquals(expected, bV.GetVectorValue(bIt.Index), 0F);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, bIt.NextDoc());
@@ -2003,12 +1997,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             // After forceMerge, fully-deleted segments are pruned; only the recovery doc remains.
-            AssertEquals(1, r.NumDocs());
+            AssertEquals(1, r.NumDocs);
             LeafReader leaf = GetOnlyLeafReader(r);
             NumericDocValues dv = leaf.GetNumericDocValues("v");
             AssertNotNull(dv);
             AssertTrue(dv.NextDoc() != DocIdSetIterator.NoMoreDocs);
-            AssertEquals(7, dv.LongValue());
+            AssertEquals(7, dv.LongValue);
             r.Dispose();
         }
 
@@ -2034,9 +2028,9 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 NumericDocValues dv = leaf.GetNumericDocValues("f");
                 AssertNotNull(dv);
                 AssertEquals(0, dv.NextDoc());
-                AssertEquals(1L, dv.LongValue());
+                AssertEquals(1L, dv.LongValue);
                 AssertEquals(1, dv.NextDoc());
-                AssertEquals(2L, dv.LongValue());
+                AssertEquals(2L, dv.LongValue);
                 AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
             }
         }
@@ -2068,14 +2062,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 // Doc with id="2" should still exist
                 AssertEquals(1, s.Count(new TermQuery(new Term("id", "2"))));
                 // Should have 2 live docs: value=200 and value=300
-                AssertEquals(2, r.NumDocs());
+                AssertEquals(2, r.NumDocs);
                 LeafReader leaf = GetOnlyLeafReader(r);
                 NumericDocValues valueDv = leaf.GetNumericDocValues("value");
                 AssertNotNull(valueDv);
                 List<long> values = new List<long>();
                 while (valueDv.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    values.Add(valueDv.LongValue());
+                    values.Add(valueDv.LongValue);
                 }
 
                 values.Sort();
@@ -2111,7 +2105,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 AssertEquals(1, s.Count(new TermQuery(new Term("id", "3"))));
                 // Doc with id="1" should still exist
                 AssertEquals(1, s.Count(new TermQuery(new Term("id", "1"))));
-                AssertEquals(2, r.NumDocs());
+                AssertEquals(2, r.NumDocs);
             }
         }
 

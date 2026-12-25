@@ -124,14 +124,14 @@ public class DFRSimilarity : SimilarityBase
     {
         double tfn = normalization.Tfn(stats, freq, docLen);
         double aeTimes1pTfn = afterEffect.ScoreTimes1pTfn(stats);
-        return stats.GetBoost() * basicModel.Score(stats, tfn, aeTimes1pTfn);
+        return stats.Boost * basicModel.Score(stats, tfn, aeTimes1pTfn);
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1.0D)
+        if (stats.Boost != 1.0D)
         {
-            subs.Add(Explanation.Match((float)stats.GetBoost(), "boost, query boost"));
+            subs.Add(Explanation.Match((float)stats.Boost, "boost, query boost"));
         }
 
         Explanation normExpl = normalization.Explain(stats, freq, docLen);
@@ -145,8 +145,8 @@ public class DFRSimilarity : SimilarityBase
     protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
-        Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
-        return Explanation.Match((float)Score(stats, freq.GetValue().DoubleValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "basicModel.score(stats, tfn) * afterEffect.score(stats, tfn) from:", subs);
+        Explain(subs, stats, freq.Value.DoubleValue, docLen);
+        return Explanation.Match((float)Score(stats, freq.Value.DoubleValue, docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.Value + "), computed as boost * " + "basicModel.score(stats, tfn) * afterEffect.score(stats, tfn) from:", subs);
     }
 
     public override string ToString()
@@ -157,24 +157,15 @@ public class DFRSimilarity : SimilarityBase
     /// <summary>
     /// Returns the basic model of information content
     /// </summary>
-    public virtual BasicModel GetBasicModel()
-    {
-        return basicModel;
-    }
+    public virtual BasicModel BasicModel => basicModel;
 
     /// <summary>
     /// Returns the first normalization
     /// </summary>
-    public virtual AfterEffect GetAfterEffect()
-    {
-        return afterEffect;
-    }
+    public virtual AfterEffect AfterEffect => afterEffect;
 
     /// <summary>
     /// Returns the second normalization
     /// </summary>
-    public virtual Normalization GetNormalization()
-    {
-        return normalization;
-    }
+    public virtual Normalization Normalization => normalization;
 }

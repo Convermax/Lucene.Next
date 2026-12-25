@@ -159,7 +159,7 @@ public class NGramTokenizer : Tokenizer
         this.edgesOnly = edgesOnly;
         charBuffer = CharacterUtils.NewCharacterBuffer(2 * maxGram + 1024); // 2 * maxGram in case all code points require 2 chars and + 1024 for
         // buffering to not keep polling the Reader
-        buffer = new int[charBuffer.GetBuffer().Length];
+        buffer = new int[charBuffer.Buffer.Length];
         // Make the term att large enough
         termAtt.ResizeBuffer(2 * maxGram);
     }
@@ -182,7 +182,7 @@ public class NGramTokenizer : Tokenizer
                 // fill in remaining space
                 exhausted = !CharacterUtils.Fill(charBuffer, input, buffer.Length - bufferEnd);
                 // convert to code points
-                bufferEnd += CharacterUtils.ToCodePoints(charBuffer.GetBuffer(), 0, charBuffer.GetLength(), buffer, bufferEnd);
+                bufferEnd += CharacterUtils.ToCodePoints(charBuffer.Buffer, 0, charBuffer.Length, buffer, bufferEnd);
             }
 
             // should we go to the next offset?
@@ -212,8 +212,8 @@ public class NGramTokenizer : Tokenizer
 
             int length = CharacterUtils.ToChars(buffer, bufferStart, gramSize, termAtt.Buffer, 0);
             termAtt.SetLength(length);
-            posIncAtt.SetPositionIncrement(1);
-            posLenAtt.SetPositionLength(1);
+            posIncAtt.PositionIncrement = 1;
+            posLenAtt.PositionLength = 1;
             offsetAtt.SetOffset(CorrectOffset(offset), CorrectOffset(offset + length));
             ++gramSize;
             return true;

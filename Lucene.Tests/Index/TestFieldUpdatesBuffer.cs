@@ -11,18 +11,18 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
         DocValuesUpdate.NumericDocValuesUpdate update = new DocValuesUpdate.NumericDocValuesUpdate(new Term("id", "1"), "age", 6);
         FieldUpdatesBuffer buffer = new FieldUpdatesBuffer(counter, update, 15);
         buffer.AddUpdate(new Term("id", "10"), 6, 15);
-        AssertTrue(buffer.HasSingleValue());
+        AssertTrue(buffer.HasSingleValue);
         buffer.AddUpdate(new Term("id", "8"), 12, 15);
-        AssertFalse(buffer.HasSingleValue());
+        AssertFalse(buffer.HasSingleValue);
         buffer.AddUpdate(new Term("some_other_field", "8"), 13, 17);
-        AssertFalse(buffer.HasSingleValue());
+        AssertFalse(buffer.HasSingleValue);
         buffer.AddUpdate(new Term("id", "8"), 12, 16);
-        AssertFalse(buffer.HasSingleValue());
-        AssertTrue(buffer.IsNumeric());
-        AssertEquals(13, buffer.GetMaxNumeric());
-        AssertEquals(6, buffer.GetMinNumeric());
+        AssertFalse(buffer.HasSingleValue);
+        AssertTrue(buffer.IsNumeric);
+        AssertEquals(13, buffer.MaxNumeric);
+        AssertEquals(6, buffer.MinNumeric);
         buffer.Finish();
-        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();
+        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetIterator();
         FieldUpdatesBuffer.BufferedUpdate value = iterator.Next();
         AssertNotNull(value);
         AssertEquals("id", value.termField);
@@ -76,7 +76,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
         buffer.AddUpdate(new Term("id", "4"), intValue, int.MaxValue);
         buffer.Finish();
-        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();
+        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetIterator();
         FieldUpdatesBuffer.BufferedUpdate value;
         int count = 0;
         while ((value = iterator.Next()) != null)
@@ -97,7 +97,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             AssertEquals(int.MaxValue, value.docUpTo);
         }
 
-        AssertTrue(buffer.IsNumeric());
+        AssertTrue(buffer.IsNumeric);
     }
 
     public virtual void TestUpdateShareValuesBinary()
@@ -119,7 +119,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
         buffer.AddUpdate(new Term("id", "4"), new BytesRef(""), int.MaxValue);
         buffer.Finish();
-        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();
+        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetIterator();
         FieldUpdatesBuffer.BufferedUpdate value;
         int count = 0;
         while ((value = iterator.Next()) != null)
@@ -140,7 +140,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             AssertEquals(int.MaxValue, value.docUpTo);
         }
 
-        AssertFalse(buffer.IsNumeric());
+        AssertFalse(buffer.IsNumeric);
     }
 
     internal virtual DocValuesUpdate.BinaryDocValuesUpdate GetRandomBinaryUpdate(int docIdUpTo)
@@ -173,7 +173,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             updates.Add(randomUpdate);
             if (randomUpdate.hasValue)
             {
-                buffer.AddUpdate(randomUpdate.term, randomUpdate.GetValue(), randomUpdate.docIDUpTo);
+                buffer.AddUpdate(randomUpdate.term, randomUpdate.Value, randomUpdate.docIDUpTo);
             }
             else
             {
@@ -182,7 +182,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
         }
 
         buffer.Finish();
-        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();
+        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetIterator();
         FieldUpdatesBuffer.BufferedUpdate value;
         int count = 0;
         while ((value = iterator.Next()) != null)
@@ -193,7 +193,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             AssertEquals("count: " + count, randomUpdate.hasValue, value.hasValue);
             if (randomUpdate.hasValue)
             {
-                AssertEquals(randomUpdate.GetValue(), value.binaryValue);
+                AssertEquals(randomUpdate.Value, value.binaryValue);
             }
             else
             {
@@ -220,7 +220,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             updates.Add(randomUpdate);
             if (randomUpdate.hasValue)
             {
-                buffer.AddUpdate(randomUpdate.term, randomUpdate.GetValue(), randomUpdate.docIDUpTo);
+                buffer.AddUpdate(randomUpdate.term, randomUpdate.Value, randomUpdate.docIDUpTo);
             }
             else
             {
@@ -230,7 +230,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
         buffer.Finish();
         DocValuesUpdate.NumericDocValuesUpdate lastUpdate = randomUpdate;
-        bool termsSorted = lastUpdate.hasValue && updates.Stream().AllMatch((update) => update.field.Equals(lastUpdate.field) && update.hasValue && update.GetValue() == lastUpdate.GetValue());
+        bool termsSorted = lastUpdate.hasValue && updates.Stream().AllMatch((update) => update.field.Equals(lastUpdate.field) && update.hasValue && update.Value == lastUpdate.Value);
         AssertBufferUpdates(buffer, updates, termsSorted);
     }
 
@@ -238,8 +238,8 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
     {
         DocValuesUpdate.NumericDocValuesUpdate update = new DocValuesUpdate.NumericDocValuesUpdate(new Term("id", "1"), "age", null);
         FieldUpdatesBuffer buffer = new FieldUpdatesBuffer(Counter.NewCounter(), update, update.docIDUpTo);
-        AssertEquals(0, buffer.GetMinNumeric());
-        AssertEquals(0, buffer.GetMaxNumeric());
+        AssertEquals(0, buffer.MinNumeric);
+        AssertEquals(0, buffer.MaxNumeric);
     }
 
     public virtual void TestSortAndDedupNumericUpdatesByTerms()
@@ -258,7 +258,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             randomUpdate = new DocValuesUpdate.NumericDocValuesUpdate(new Term(termField, Convert.ToString(Random().NextInt(1000))), "numeric", docValue);
             randomUpdate = randomUpdate.PrepareForApply(i + 1);
             updates.Add(randomUpdate);
-            buffer.AddUpdate(randomUpdate.term, randomUpdate.GetValue(), randomUpdate.docIDUpTo);
+            buffer.AddUpdate(randomUpdate.term, randomUpdate.Value, randomUpdate.docIDUpTo);
         }
 
         buffer.Finish();
@@ -279,7 +279,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             updates = new List<DocValuesUpdate.NumericDocValuesUpdate>(byTerms.Values());
         }
 
-        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetEnumerator();
+        FieldUpdatesBuffer.BufferedUpdateIterator iterator = buffer.GetIterator();
         FieldUpdatesBuffer.BufferedUpdate value;
         int count = 0;
         long min = long.MaxValue;
@@ -295,7 +295,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
             AssertEquals(expectedUpdate.hasValue, value.hasValue);
             if (expectedUpdate.hasValue)
             {
-                AssertEquals(expectedUpdate.GetValue(), value.numericValue);
+                AssertEquals(expectedUpdate.Value, value.numericValue);
                 AssertEquals(v, value.numericValue);
                 min = Math.Min(min, v);
                 max = Math.Max(max, v);
@@ -312,13 +312,13 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
         if (hasAtLeastOneValue)
         {
-            AssertEquals(max, buffer.GetMaxNumeric());
-            AssertEquals(min, buffer.GetMinNumeric());
+            AssertEquals(max, buffer.MaxNumeric);
+            AssertEquals(min, buffer.MinNumeric);
         }
         else
         {
-            AssertEquals(0, buffer.GetMaxNumeric());
-            AssertEquals(0, buffer.GetMinNumeric());
+            AssertEquals(0, buffer.MaxNumeric);
+            AssertEquals(0, buffer.MinNumeric);
         }
 
         AssertEquals(count, updates.Count);

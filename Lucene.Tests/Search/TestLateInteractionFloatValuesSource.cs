@@ -81,22 +81,22 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
             LateInteractionFloatValuesSource source = new LateInteractionFloatValuesSource(LateIField, queryVector, vectorSimilarityFunction, (a, b, s) => scoreFunction.Compare(a, b, s));
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
                     DoubleValues values = source.GetValues(ctx, null);
-                    FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(LateIField);
+                    FieldInfo fi = ctx.Reader.FieldInfos.GetFieldInfo(LateIField);
                     if (fi == null)
                     {
                         AssertEquals(values, DoubleValues.Empty);
                         continue;
                     }
 
-                    BinaryDocValues disi = ctx.Reader().GetBinaryDocValues(LateIField);
-                    StoredFields storedFields = ctx.Reader().StoredFields();
+                    BinaryDocValues disi = ctx.Reader.GetBinaryDocValues(LateIField);
+                    StoredFields storedFields = ctx.Reader.GetStoredFields();
                     while (disi.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
-                        int doc = disi.DocID();
-                        int idValue = int.Parse(storedFields.Document(doc)["id"]);
+                        int doc = disi.DocID;
+                        int idValue = int.Parse(storedFields.GetDocument(doc)["id"]);
                         float[][] docVector = corpus[idValue];
                         float expected = scoreFunction.Compare(queryVector, docVector, vectorSimilarityFunction);
                         values.AdvanceExact(doc);

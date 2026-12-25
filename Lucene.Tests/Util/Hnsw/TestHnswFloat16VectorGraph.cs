@@ -53,10 +53,10 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
     internal override MockFloat16VectorValues VectorValues(LeafReader reader, string fieldName)
     {
         Float16VectorValues vectorValues = reader.GetFloat16VectorValues(fieldName);
-        short[][] vectors = new short[reader.MaxDoc()][];
-        for (int i = 0; i < vectorValues.Size(); i++)
+        short[][] vectors = new short[reader.MaxDoc][];
+        for (int i = 0; i < vectorValues.Count; i++)
         {
-            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
+            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.GetVectorValue(i), 0, vectorValues.Dimension);
         }
 
         return MockFloat16VectorValues.FromValues(vectors);
@@ -73,7 +73,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
             vectors[i] = randomVectors[i];
         }
 
-        for (int currentOrd = 0; currentOrd < pvv.Size(); currentOrd++)
+        for (int currentOrd = 0; currentOrd < pvv.Count; currentOrd++)
         {
             vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
@@ -108,7 +108,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
         Float16VectorValues vectors = CircularVectorValues(nDoc);
         IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
-        OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
+        OnHeapHnswGraph hnsw = builder.Build(vectors.Count);
 
         // Skip over half of the documents that are closest to the query vector
         FixedBitSet acceptOrds = new FixedBitSet(nDoc);
@@ -119,13 +119,13 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
 
         IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
 
-        TopDocs nodes = nn.TopDocs();
-        AssertEquals("Number of found results is not equal to [10].", 10, nodes.scoreDocs.Length);
+        TopDocs nodes = nn.GetTopDocs();
+        AssertEquals("Number of found results is not equal to [10].", 10, nodes.ScoreDocs.Length);
         int sum = 0;
-        foreach (ScoreDoc node in nodes.scoreDocs)
+        foreach (ScoreDoc node in nodes.ScoreDocs)
         {
-            AssertTrue("the results include a deleted document: " + node, acceptOrds.Get(node.doc));
-            sum += node.doc;
+            AssertTrue("the results include a deleted document: " + node, acceptOrds.Get(node.Doc));
+            sum += node.Doc;
         }
         // We still expect to get reasonable recall. The lowest non-skipped docIds
         // are closest to the query vector: sum(500,509) = 5045

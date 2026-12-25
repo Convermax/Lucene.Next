@@ -19,14 +19,14 @@ internal sealed class SegmentDocValues
         if (gen != -1)
         {
             // gen'd files are written outside CFS, so use SegInfo directory
-            dvDir = si.info.dir;
+            dvDir = si.Info.Dir;
             segmentSuffix = LongUtils.ToString(gen, Character.MaxRadix);
         }
 
         // set SegmentReadState to list only the fields that are relevant to that gen
-        SegmentReadState srs = new SegmentReadState(dvDir, si.info, infos, IOContext.Default, segmentSuffix);
-        DocValuesFormat dvFormat = si.info.GetCodec().DocValuesFormat();
-        return new AnonymousRefCount(dvFormat.FieldsProducer(srs), this, gen);
+        SegmentReadState srs = new SegmentReadState(dvDir, si.Info, infos, IOContext.Default, segmentSuffix);
+        DocValuesFormat dvFormat = si.Info.Codec.DocValuesFormat;
+        return new AnonymousRefCount(dvFormat.GetFieldsProducer(srs), this, gen);
     }
 
     private sealed class AnonymousRefCount : RefCount<DocValuesProducer>

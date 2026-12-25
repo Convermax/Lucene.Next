@@ -18,8 +18,8 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// </summary>
 public interface IRangeQueryNode<T> : IFieldableNode
 {
-    T GetLowerBound();
-    T GetUpperBound();
-    bool IsLowerInclusive();
-    bool IsUpperInclusive();
+    T LowerBound { get; }
+    T UpperBound { get; }
+    bool IsLowerInclusive { get; }
+    bool IsUpperInclusive { get; }
 }

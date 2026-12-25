@@ -32,14 +32,14 @@ public class DummyCompressingCodec : CompressingCodec
         {
             if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
-            if (bytes.bytes.Length < originalLength)
+            if (bytes.Bytes.Length < originalLength)
             {
-                bytes.bytes = new byte[ArrayUtil.Oversize(originalLength, 1)];
+                bytes.Bytes = new byte[ArrayUtil.Oversize(originalLength, 1)];
             }
 
-            @in.ReadBytes(bytes.bytes, 0, offset + length);
-            bytes.offset = offset;
-            bytes.length = length;
+            @in.ReadBytes(bytes.Bytes, 0, offset + length);
+            bytes.Offset = offset;
+            bytes.Length = length;
         }
 
         public override Decompressor Clone()
@@ -53,7 +53,7 @@ public class DummyCompressingCodec : CompressingCodec
     {
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            @out.CopyBytes(buffersInput, buffersInput.Length());
+            @out.CopyBytes(buffersInput, buffersInput.Length);
         }
 
         public override void Dispose()

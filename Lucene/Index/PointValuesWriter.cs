@@ -40,7 +40,7 @@ internal class PointValuesWriter
         bytesOut = bytes.GetDataOutput();
         docIDs = new int[16];
         iwBytesUsed.AddAndGet(16 * sizeof(int));
-        packedBytesLength = fieldInfo.GetPointDimensionCount() * fieldInfo.GetPointNumBytes();
+        packedBytesLength = fieldInfo.PointDimensionCount * fieldInfo.PointNumBytes;
     }
 
     // TODO: if exactly the same value is added to exactly the same doc, should we dedup?
@@ -48,12 +48,12 @@ internal class PointValuesWriter
     {
         if (value == null)
         {
-            throw new ArgumentException("field=" + fieldInfo.name + ": point value must not be null");
+            throw new ArgumentException("field=" + fieldInfo.Name + ": point value must not be null");
         }
 
-        if (value.length != packedBytesLength)
+        if (value.Length != packedBytesLength)
         {
-            throw new ArgumentException("field=" + fieldInfo.name + ": this field's value has length=" + value.length + " but should be " + (fieldInfo.GetPointDimensionCount() * fieldInfo.GetPointNumBytes()));
+            throw new ArgumentException("field=" + fieldInfo.Name + ": this field's value has length=" + value.Length + " but should be " + (fieldInfo.PointDimensionCount * fieldInfo.PointNumBytes));
         }
 
         if (docIDs.Length == numPoints)
@@ -62,9 +62,9 @@ internal class PointValuesWriter
             iwBytesUsed.AddAndGet((docIDs.Length - numPoints) * (long)sizeof(int));
         }
 
-        long bytesRamBytesUsedBefore = bytes.RamBytesUsed();
-        bytesOut.WriteBytes(value.bytes, value.offset, value.length);
-        iwBytesUsed.AddAndGet(bytes.RamBytesUsed() - bytesRamBytesUsedBefore);
+        long bytesRamBytesUsedBefore = bytes.RamBytesUsed;
+        bytesOut.WriteBytes(value.Bytes, value.Offset, value.Length);
+        iwBytesUsed.AddAndGet(bytes.RamBytesUsed - bytesRamBytesUsedBefore);
         docIDs[numPoints] = docID;
         if (docID != lastDocID)
         {
@@ -78,7 +78,7 @@ internal class PointValuesWriter
     internal virtual void AddDense1DIntValues(int firstDocID, LongValuesCursor cursor)
     {
         Validate1DPacked(sizeof(int));
-        int size = cursor.Size();
+        int size = cursor.Count;
         if (size == 0)
         {
             return;
@@ -101,7 +101,7 @@ internal class PointValuesWriter
     internal virtual void AddDense1DLongValues(int firstDocID, LongValuesCursor cursor)
     {
         Validate1DPacked(sizeof(long));
-        int size = cursor.Size();
+        int size = cursor.Count;
         if (size == 0)
         {
             return;
@@ -123,7 +123,7 @@ internal class PointValuesWriter
 
     internal virtual void AddDenseNDValues(int firstDocID, BytesRefValuesCursor cursor)
     {
-        int size = cursor.Size();
+        int size = cursor.Count;
         if (size == 0)
         {
             return;
@@ -147,9 +147,9 @@ internal class PointValuesWriter
 
     private void Validate1DPacked(int byteWidth)
     {
-        if (fieldInfo.GetPointDimensionCount() != 1 || fieldInfo.GetPointNumBytes() != byteWidth)
+        if (fieldInfo.PointDimensionCount != 1 || fieldInfo.PointNumBytes != byteWidth)
         {
-            throw new ArgumentException("field=" + fieldInfo.name + ": 1D dense path requires pointDimensionCount=1 and pointNumBytes=" + byteWidth + ", got pointDimensionCount=" + fieldInfo.GetPointDimensionCount() + " pointNumBytes=" + fieldInfo.GetPointNumBytes());
+            throw new ArgumentException("field=" + fieldInfo.Name + ": 1D dense path requires pointDimensionCount=1 and pointNumBytes=" + byteWidth + ", got pointDimensionCount=" + fieldInfo.PointDimensionCount + " pointNumBytes=" + fieldInfo.PointNumBytes);
         }
     }
 
@@ -169,12 +169,12 @@ internal class PointValuesWriter
             docIDs[numPoints + i] = firstDocID + i;
         }
 
-        return bytes.RamBytesUsed();
+        return bytes.RamBytesUsed;
     }
 
     private void CommitDenseRange(int firstDocID, int size, long ramBefore)
     {
-        iwBytesUsed.AddAndGet(bytes.RamBytesUsed() - ramBefore);
+        iwBytesUsed.AddAndGet(bytes.RamBytesUsed - ramBefore);
         numDocs += size;
         lastDocID = firstDocID + size - 1;
         numPoints += size;
@@ -184,10 +184,7 @@ internal class PointValuesWriter
     /// Get number of buffered documents
     /// </summary>
     /// <returns>number of buffered documents</returns>
-    public virtual int GetNumDocs()
-    {
-        return numDocs;
-    }
+    public virtual int NumDocs => numDocs;
 
     public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, PointsWriter writer)
     {
@@ -222,10 +219,7 @@ internal class PointValuesWriter
             }
         }
 
-        public override long Size()
-        {
-            return this.pclass.numPoints;
-        }
+        public override long Count => this.pclass.numPoints;
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
@@ -234,9 +228,9 @@ internal class PointValuesWriter
             for (int i = 0; i < this.pclass.numPoints; i++)
             {
                 GetValue(i, scratch);
-                if (Asserts.Enabled && !(scratch.length == packedValue.Length))
+                if (Asserts.Enabled && !(scratch.Length == packedValue.Length))
                     throw new InvalidOperationException("scratch.length==packedValue.length");
-                Array.Copy(scratch.bytes, scratch.offset, packedValue, 0, this.pclass.packedBytesLength);
+                Array.Copy(scratch.Bytes, scratch.Offset, packedValue, 0, this.pclass.packedBytesLength);
                 visitor.Visit(GetDocID(i), packedValue);
             }
         }
@@ -301,39 +295,60 @@ internal class PointValuesWriter
             return values;
         }
 
-        public override byte[] GetMinPackedValue()
+        public override byte[] MinPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override byte[] GetMaxPackedValue()
+        public override byte[] MaxPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumDimensions()
+        public override int NumDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumIndexDimensions()
+        public override int NumIndexDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetBytesPerDimension()
+        public override int BytesPerDimension
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -341,7 +356,7 @@ internal class PointValuesWriter
     {
         public override PointValues GetValues(string fieldName)
         {
-            if (fieldName.Equals(this.pclass.fieldInfo.name) == false)
+            if (fieldName.Equals(this.pclass.fieldInfo.Name) == false)
             {
                 throw new ArgumentException("fieldName must be the same");
             }
@@ -378,10 +393,7 @@ internal class PointValuesWriter
             this.docMap = docMap;
         }
 
-        public override long Size()
-        {
-            return @in.Size();
-        }
+        public override long Count => @in.Count;
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {

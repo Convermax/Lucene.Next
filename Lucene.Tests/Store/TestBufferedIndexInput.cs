@@ -81,8 +81,8 @@ public class TestBufferedIndexInput : LuceneTestCase
         // arbitrary
         int offset = size % 10;
         buffer = ArrayUtil.Grow(buffer, offset + size);
-        AssertEquals(pos, input.GetFilePointer());
-        long left = TestFileLength - input.GetFilePointer();
+        AssertEquals(pos, input.FilePointer);
+        long left = TestFileLength - input.FilePointer;
         if (left <= 0)
         {
             return;
@@ -93,7 +93,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         }
 
         input.ReadBytes(buffer, offset, size);
-        AssertEquals(pos + size, input.GetFilePointer());
+        AssertEquals(pos + size, input.FilePointer);
         for (int i = 0; i < size; i++)
         {
             AssertEquals("pos=" + i + " filepos=" + (pos + i), Byten(pos + i), buffer[offset + i]);
@@ -107,10 +107,10 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024);
         // see that we can read all the bytes at one go:
-        CheckReadBytes(input, (int)input.Length(), 0);
+        CheckReadBytes(input, (int)input.Length, 0);
         // go back and see that we can't read more than that, for small and
         // large overflows:
-        int pos = (int)input.Length() - 10;
+        int pos = (int)input.Length - 10;
         input.Seek(pos);
         CheckReadBytes(input, 10, pos);
         input.Seek(pos);
@@ -344,10 +344,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         {
         }
 
-        public override long Length()
-        {
-            return len;
-        }
+        public override long Length => len;
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {

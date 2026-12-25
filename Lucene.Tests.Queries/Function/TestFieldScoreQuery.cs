@@ -50,15 +50,15 @@ public class TestFieldScoreQuery : FunctionTestSetup
         IndexSearcher s = NewSearcher(r);
         Log("test: " + functionQuery);
         QueryUtils.Check(Random(), functionQuery, s);
-        ScoreDoc[] h = s.Search(functionQuery, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(functionQuery, 1000).ScoreDocs;
         AssertEquals("All docs should be matched!", NDocs, h.Length);
         // greater than all ids of docs in this test
         string prevID = "ID" + (NDocs + 1);
         for (int i = 0; i < h.Length; i++)
         {
-            string resID = s.StoredFields().Document(h[i].doc)[IdField];
-            Log(i + ".   score=" + h[i].score + "  -  " + resID);
-            Log(s.Explain(functionQuery, h[i].doc));
+            string resID = s.GetStoredFields().GetDocument(h[i].Doc)[IdField];
+            Log(i + ".   score=" + h[i].Score + "  -  " + resID);
+            Log(s.Explain(functionQuery, h[i].Doc));
             AssertTrue("res id " + resID + " should be < prev res id " + prevID, string.CompareOrdinal(resID, prevID) < 0);
             prevID = resID;
         }
@@ -103,13 +103,13 @@ public class TestFieldScoreQuery : FunctionTestSetup
         IndexReader r = DirectoryReader.Open(dir);
         IndexSearcher s = NewSearcher(r);
         TopDocs td = s.Search(functionQuery, 1000);
-        AssertEquals("All docs should be matched!", NDocs, td.totalHits.value);
-        ScoreDoc[] sd = td.scoreDocs;
+        AssertEquals("All docs should be matched!", NDocs, td.TotalHits.Value);
+        ScoreDoc[] sd = td.ScoreDocs;
         foreach (ScoreDoc aSd in sd)
         {
-            float score = aSd.score;
-            Log(s.Explain(functionQuery, aSd.doc));
-            string id = s.GetIndexReader().StoredFields().Document(aSd.doc)[IdField];
+            float score = aSd.Score;
+            Log(s.Explain(functionQuery, aSd.Doc));
+            string id = s.IndexReader.GetStoredFields().GetDocument(aSd.Doc)[IdField];
             // "ID7" --> 7.0
             float expectedScore = ExpectedFieldScore(id);
             AssertEquals("score of " + id + " should be " + expectedScore + " != " + score, expectedScore, score, TestScoreToleranceDelta);

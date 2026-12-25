@@ -69,7 +69,7 @@ public sealed class HunspellStemFilter : TokenFilter
         {
             CharsRef nextStem = buffer.Remove(0);
             RestoreState(savedState);
-            posIncAtt.SetPositionIncrement(0);
+            posIncAtt.PositionIncrement = 0;
             termAtt.SetEmpty().Append(nextStem);
             return true;
         }
@@ -79,7 +79,7 @@ public sealed class HunspellStemFilter : TokenFilter
             return false;
         }
 
-        if (keywordAtt.IsKeyword())
+        if (keywordAtt.IsKeyword)
         {
             return true;
         }
@@ -95,7 +95,7 @@ public sealed class HunspellStemFilter : TokenFilter
         {
             buffer.Sort(WrapperUtils.Create<CharsRef>((o1, o2) =>
             {
-                int cmp = o2.length.CompareTo(o1.length);
+                int cmp = o2.Length.CompareTo(o1.Length);
                 if (cmp == 0)
                 {
                     // tie break on text

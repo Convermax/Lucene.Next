@@ -66,11 +66,11 @@ public sealed class TestUtil
             byte[] buffer = new byte[8192];
             while ((entry = zipInput.GetNextEntry()) != null)
             {
-                FileSystemInfo targetFile = destDir.Resolve(entry.GetName());
+                FileSystemInfo targetFile = destDir.Resolve(entry.Name);
                 // be on the safe side: do not rely on that directories are always extracted
                 // before their children (although this makes sense, but is it guaranteed?)
                 Files.CreateDirectories(targetFile.GetParent());
-                if (!entry.IsDirectory())
+                if (!entry.IsDirectory)
                 {
                     Stream @out = Files.NewOutputStream(targetFile);
                     int len;
@@ -203,7 +203,7 @@ public sealed class TestUtil
 
     public static void SyncConcurrentMerges(IndexWriter writer)
     {
-        SyncConcurrentMerges(writer.GetConfig().GetMergeScheduler());
+        SyncConcurrentMerges(writer.Config.MergeScheduler);
     }
 
     public static void SyncConcurrentMerges(MergeScheduler ms)
@@ -241,8 +241,8 @@ public sealed class TestUtil
         // some tests e.g. exception tests become much more complicated if they have to close the writer
         using (CheckIndex checker = new CheckIndex(dir, NoLockFactory.Instance.ObtainLock(dir, "bogus")))
         {
-            checker.SetLevel(level);
-            checker.SetFailFast(failFast);
+            checker.Level = level;
+            checker.FailFast = failFast;
             checker.SetInfoStream(new StreamWriter(output, Encoding.UTF8).WithFlush(), false);
             if (concurrent)
             {
@@ -254,7 +254,7 @@ public sealed class TestUtil
             }
 
             CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
-            if (indexStatus == null || indexStatus.clean == false)
+            if (indexStatus == null || indexStatus.Clean == false)
             {
                 JavaSystem.Out.Println("CheckIndex failed");
                 JavaSystem.Out.Println(output.ToString(Encoding.UTF8));
@@ -278,9 +278,9 @@ public sealed class TestUtil
     /// </summary>
     public static void CheckReader(IndexReader reader)
     {
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            CheckReader(context.Reader(), Lucene.Index.CheckIndexLevel.MinLevelForSlowChecks);
+            CheckReader(context.Reader, Lucene.Index.CheckIndexLevel.MinLevelForSlowChecks);
         }
     }
 
@@ -315,7 +315,7 @@ public sealed class TestUtil
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
-        if (reader.GetFieldInfos() != reader.GetFieldInfos())
+        if (reader.FieldInfos != reader.FieldInfos)
         {
             throw new Exception("getFieldInfos() returned different instances for class: " + reader.GetType());
         }
@@ -325,60 +325,60 @@ public sealed class TestUtil
     // just looking for bugs in indexreader implementations.
     private static void CheckReaderSanity(LeafReader reader)
     {
-        foreach (FieldInfo info in reader.GetFieldInfos())
+        foreach (FieldInfo info in reader.FieldInfos)
         {
             // reader shouldn't return normValues if the field does not have them
-            if (!info.HasNorms())
+            if (!info.HasNorms)
             {
-                if (reader.GetNormValues(info.name) != null)
+                if (reader.GetNormValues(info.Name) != null)
                 {
-                    throw new Exception("field: " + info.name + " should omit norms but has them!");
+                    throw new Exception("field: " + info.Name + " should omit norms but has them!");
                 }
             }
 
             // reader shouldn't return docValues if the field does not have them
             // reader shouldn't return multiple docvalues types for the same field.
-            switch (info.GetDocValuesType())
+            switch (info.DocValuesType)
             {
                 case DocValuesType.None:
-                    if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
+                    if (reader.GetBinaryDocValues(info.Name) != null || reader.GetNumericDocValues(info.Name) != null || reader.GetSortedDocValues(info.Name) != null || reader.GetSortedSetDocValues(info.Name) != null)
                     {
-                        throw new Exception("field: " + info.name + " has docvalues but should omit them!");
+                        throw new Exception("field: " + info.Name + " has docvalues but should omit them!");
                     }
 
                     break;
                 case DocValuesType.Sorted:
-                    if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
+                    if (reader.GetBinaryDocValues(info.Name) != null || reader.GetNumericDocValues(info.Name) != null || reader.GetSortedNumericDocValues(info.Name) != null || reader.GetSortedSetDocValues(info.Name) != null)
                     {
-                        throw new Exception(info.name + " returns multiple docvalues types!");
+                        throw new Exception(info.Name + " returns multiple docvalues types!");
                     }
 
                     break;
                 case DocValuesType.SortedNumeric:
-                    if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
+                    if (reader.GetBinaryDocValues(info.Name) != null || reader.GetNumericDocValues(info.Name) != null || reader.GetSortedSetDocValues(info.Name) != null || reader.GetSortedDocValues(info.Name) != null)
                     {
-                        throw new Exception(info.name + " returns multiple docvalues types!");
+                        throw new Exception(info.Name + " returns multiple docvalues types!");
                     }
 
                     break;
                 case DocValuesType.SortedSet:
-                    if (reader.GetBinaryDocValues(info.name) != null || reader.GetNumericDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null)
+                    if (reader.GetBinaryDocValues(info.Name) != null || reader.GetNumericDocValues(info.Name) != null || reader.GetSortedNumericDocValues(info.Name) != null || reader.GetSortedDocValues(info.Name) != null)
                     {
-                        throw new Exception(info.name + " returns multiple docvalues types!");
+                        throw new Exception(info.Name + " returns multiple docvalues types!");
                     }
 
                     break;
                 case DocValuesType.Binary:
-                    if (reader.GetNumericDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
+                    if (reader.GetNumericDocValues(info.Name) != null || reader.GetSortedDocValues(info.Name) != null || reader.GetSortedNumericDocValues(info.Name) != null || reader.GetSortedSetDocValues(info.Name) != null)
                     {
-                        throw new Exception(info.name + " returns multiple docvalues types!");
+                        throw new Exception(info.Name + " returns multiple docvalues types!");
                     }
 
                     break;
                 case DocValuesType.Numeric:
-                    if (reader.GetBinaryDocValues(info.name) != null || reader.GetSortedDocValues(info.name) != null || reader.GetSortedNumericDocValues(info.name) != null || reader.GetSortedSetDocValues(info.name) != null)
+                    if (reader.GetBinaryDocValues(info.Name) != null || reader.GetSortedDocValues(info.Name) != null || reader.GetSortedNumericDocValues(info.Name) != null || reader.GetSortedSetDocValues(info.Name) != null)
                     {
-                        throw new Exception(info.name + " returns multiple docvalues types!");
+                        throw new Exception(info.Name + " returns multiple docvalues types!");
                     }
 
                     break;
@@ -1644,8 +1644,8 @@ public sealed class TestUtil
     public static BytesRef RandomBinaryTerm(Random r, int length)
     {
         BytesRef b = new BytesRef(length);
-        r.NextBytes(b.bytes);
-        b.length = length;
+        r.NextBytes(b.Bytes);
+        b.Length = length;
         return b;
     }
 
@@ -1758,7 +1758,7 @@ public sealed class TestUtil
     public static Codec GetDefaultCodec(bool shouldUseCfs)
     {
         Codec codec = GetDefaultCodec();
-        codec.CompoundFormat().SetShouldUseCompoundFile(shouldUseCfs);
+        codec.CompoundFormat.ShouldUseCompoundFile = shouldUseCfs;
         return codec;
     }
 
@@ -1810,37 +1810,37 @@ public sealed class TestUtil
     // annotations (LUCENE-3489)
     public static string GetPostingsFormat(string field)
     {
-        return GetPostingsFormat(Codec.GetDefault(), field);
+        return GetPostingsFormat(Codec.Default, field);
     }
 
     public static string GetPostingsFormat(Codec codec, string field)
     {
-        PostingsFormat p = codec.PostingsFormat();
+        PostingsFormat p = codec.PostingsFormat;
         if (p is PerFieldPostingsFormat)
         {
-            return ((PerFieldPostingsFormat)p).GetPostingsFormatForField(field).GetName();
+            return ((PerFieldPostingsFormat)p).GetPostingsFormatForField(field).Name;
         }
         else
         {
-            return p.GetName();
+            return p.Name;
         }
     }
 
     public static string GetDocValuesFormat(string field)
     {
-        return GetDocValuesFormat(Codec.GetDefault(), field);
+        return GetDocValuesFormat(Codec.Default, field);
     }
 
     public static string GetDocValuesFormat(Codec codec, string field)
     {
-        DocValuesFormat f = codec.DocValuesFormat();
+        DocValuesFormat f = codec.DocValuesFormat;
         if (f is PerFieldDocValuesFormat)
         {
-            return ((PerFieldDocValuesFormat)f).GetDocValuesFormatForField(field).GetName();
+            return ((PerFieldDocValuesFormat)f).GetDocValuesFormatForField(field).Name;
         }
         else
         {
-            return f.GetName();
+            return f.Name;
         }
     }
 
@@ -1883,9 +1883,9 @@ public sealed class TestUtil
         IList<CodecReader> leaves = new List<CodecReader>();
         foreach (DirectoryReader reader in readers)
         {
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                leaves.Add(SlowCodecReaderWrapper.Wrap(context.Reader()));
+                leaves.Add(SlowCodecReaderWrapper.Wrap(context.Reader));
             }
         }
 
@@ -1898,18 +1898,18 @@ public sealed class TestUtil
     public static void ReduceOpenFiles(IndexWriter w)
     {
         // keep number of open files lowish
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        MergePolicy mp = w.Config.MergePolicy;
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         if (mp is LogMergePolicy lmp)
         {
-            lmp.SetMergeFactor(Math.Min(5, lmp.GetMergeFactor()));
+            lmp.MergeFactor = Math.Min(5, lmp.MergeFactor);
         }
         else if (mp is TieredMergePolicy tmp)
         {
-            tmp.SetSegmentsPerTier(Math.Min(5, tmp.GetSegmentsPerTier()));
+            tmp.SetSegmentsPerTier(Math.Min(5, tmp.SegmentsPerTier));
         }
 
-        MergeScheduler ms = w.GetConfig().GetMergeScheduler();
+        MergeScheduler ms = w.Config.MergeScheduler;
         if (ms is ConcurrentMergeScheduler)
         {
             // wtf... shouldn't it be even lower since it's 1 by default?!?!
@@ -1944,34 +1944,34 @@ public sealed class TestUtil
     /// </summary>
     public static void AssertConsistent(TopDocs expected, TopDocs actual)
     {
-        JUnitAssert.AssertEquals("wrong total hits", expected.totalHits.value == 0, actual.totalHits.value == 0);
-        if (expected.totalHits.relation == TotalHitsRelation.EqualTo)
+        JUnitAssert.AssertEquals("wrong total hits", expected.TotalHits.Value == 0, actual.TotalHits.Value == 0);
+        if (expected.TotalHits.Relation == TotalHitsRelation.EqualTo)
         {
-            if (actual.totalHits.relation == TotalHitsRelation.EqualTo)
+            if (actual.TotalHits.Relation == TotalHitsRelation.EqualTo)
             {
-                AssertThat("wrong total hits", actual.totalHits.value, EqualTo(expected.totalHits.value));
+                AssertThat("wrong total hits", actual.TotalHits.Value, EqualTo(expected.TotalHits.Value));
             }
             else
             {
-                AssertThat("wrong total hits", actual.totalHits.value, LessThanOrEqualTo(expected.totalHits.value));
+                AssertThat("wrong total hits", actual.TotalHits.Value, LessThanOrEqualTo(expected.TotalHits.Value));
             }
         }
-        else if (actual.totalHits.relation == TotalHitsRelation.EqualTo)
+        else if (actual.TotalHits.Relation == TotalHitsRelation.EqualTo)
         {
-            AssertThat("wrong total hits", actual.totalHits.value, GreaterThanOrEqualTo(expected.totalHits.value));
+            AssertThat("wrong total hits", actual.TotalHits.Value, GreaterThanOrEqualTo(expected.TotalHits.Value));
         }
 
-        AssertThat("wrong hit count", actual.scoreDocs, ArrayWithSize<ScoreDoc>(expected.scoreDocs.Length));
-        for (int hitIDX = 0; hitIDX < expected.scoreDocs.Length; hitIDX++)
+        AssertThat("wrong hit count", actual.ScoreDocs, ArrayWithSize<ScoreDoc>(expected.ScoreDocs.Length));
+        for (int hitIDX = 0; hitIDX < expected.ScoreDocs.Length; hitIDX++)
         {
-            ScoreDoc expectedSD = expected.scoreDocs[hitIDX];
-            ScoreDoc actualSD = actual.scoreDocs[hitIDX];
-            AssertThat("wrong hit docID", actualSD.doc, EqualTo(expectedSD.doc));
-            JUnitAssert.AssertEquals("wrong hit score", expectedSD.score, actualSD.score, 0.0);
+            ScoreDoc expectedSD = expected.ScoreDocs[hitIDX];
+            ScoreDoc actualSD = actual.ScoreDocs[hitIDX];
+            AssertThat("wrong hit docID", actualSD.Doc, EqualTo(expectedSD.Doc));
+            JUnitAssert.AssertEquals("wrong hit score", expectedSD.Score, actualSD.Score, 0.0);
             if (expectedSD is FieldDoc)
             {
                 AssertThat(actualSD, InstanceOf(typeof(FieldDoc)));
-                JUnitAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)expectedSD).fields, ((FieldDoc)actualSD).fields);
+                JUnitAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)expectedSD).Fields, ((FieldDoc)actualSD).Fields);
             }
             else
             {
@@ -1986,32 +1986,32 @@ public sealed class TestUtil
     public static Document CloneDocument(Document doc1)
     {
         Document doc2 = new Document();
-        foreach (IIndexableField f in doc1.GetFields())
+        foreach (IIndexableField f in doc1.Fields)
         {
             Field field1 = (Field)f;
             Field field2;
-            DocValuesType dvType = field1.FieldType().DocValuesType();
-            int dimCount = field1.FieldType().PointDimensionCount();
+            DocValuesType dvType = field1.FieldType.DocValuesType;
+            int dimCount = field1.FieldType.PointDimensionCount;
             if (f is KeywordField)
             {
-                field2 = new KeywordField(f.Name(), f.StringValue(), f.FieldType().IsStored ? Field.Store.Yes : Field.Store.No);
+                field2 = new KeywordField(f.Name, f.StringValue, f.FieldType.IsStored ? Field.Store.Yes : Field.Store.No);
             }
             else if (f is IntField)
             {
-                field2 = new IntField(f.Name(), f.NumericValue().IntValue(), f.FieldType().IsStored ? Field.Store.Yes : Field.Store.No);
+                field2 = new IntField(f.Name, f.NumericValue.IntValue, f.FieldType.IsStored ? Field.Store.Yes : Field.Store.No);
             }
             else if (dvType != DocValuesType.None)
             {
                 switch (dvType)
                 {
                     case DocValuesType.Numeric:
-                        field2 = new NumericDocValuesField(field1.Name(), field1.NumericValue().LongValue());
+                        field2 = new NumericDocValuesField(field1.Name, field1.NumericValue.LongValue);
                         break;
                     case DocValuesType.Binary:
-                        field2 = new BinaryDocValuesField(field1.Name(), field1.BinaryValue());
+                        field2 = new BinaryDocValuesField(field1.Name, field1.BinaryValue);
                         break;
                     case DocValuesType.Sorted:
-                        field2 = new SortedDocValuesField(field1.Name(), field1.BinaryValue());
+                        field2 = new SortedDocValuesField(field1.Name, field1.BinaryValue);
                         break;
                     case DocValuesType.None:
                     case DocValuesType.SortedSet:
@@ -2022,14 +2022,14 @@ public sealed class TestUtil
             }
             else if (dimCount != 0)
             {
-                BytesRef br = field1.BinaryValue();
-                byte[] bytes = new byte[br.length];
-                Array.Copy(br.bytes, br.offset, bytes, 0, br.length);
-                field2 = new BinaryPoint(field1.Name(), bytes, field1.FieldType());
+                BytesRef br = field1.BinaryValue;
+                byte[] bytes = new byte[br.Length];
+                Array.Copy(br.Bytes, br.Offset, bytes, 0, br.Length);
+                field2 = new BinaryPoint(field1.Name, bytes, field1.FieldType);
             }
             else
             {
-                field2 = new Field(field1.Name(), field1.StringValue(), field1.FieldType());
+                field2 = new Field(field1.Name, field1.StringValue, field1.FieldType);
             }
 
             doc2.Add(field2);
@@ -2049,7 +2049,7 @@ public sealed class TestUtil
             return null;
         }
 
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         if (!termsEnum.SeekExact(term))
         {
             return null;
@@ -2085,13 +2085,13 @@ public sealed class TestUtil
                         break;
                 }
 
-                return termsEnum.Postings(null, posFlags);
+                return termsEnum.GetPostings(null, posFlags);
             }
 
             flags |= PostingsEnum.Freqs;
         }
 
-        return termsEnum.Postings(reuse, flags);
+        return termsEnum.GetPostings(reuse, flags);
     }
 
     public static ICharSequence StringToCharSequence(string @string, Random random)
@@ -2104,8 +2104,8 @@ public sealed class TestUtil
         switch (random.NextInt(5))
         {
             case 4:
-                char[] chars = new char[@ref.length];
-                int len = UnicodeUtil.UTF8toUTF16(@ref.bytes, @ref.offset, @ref.length, chars);
+                char[] chars = new char[@ref.Length];
+                int len = UnicodeUtil.UTF8toUTF16(@ref.Bytes, @ref.Offset, @ref.Length, chars);
                 return new CharsRef(chars, 0, len);
             case 3:
                 return CharBuffer.Wrap(@ref.Utf8ToString());
@@ -2331,12 +2331,12 @@ public sealed class TestUtil
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            FileSystemInfo path = ((FSDirectory)dir).GetDirectory();
+            FileSystemInfo path = ((FSDirectory)dir).Directory;
             FileSystem fs = path.GetFileSystem();
             while (fs is FilterFileSystem)
             {
                 FilterFileSystem ffs = (FilterFileSystem)fs;
-                if (ffs.Provider() is WindowsFS)
+                if (ffs.Provider is WindowsFS)
                 {
                     return true;
                 }
@@ -2354,7 +2354,7 @@ public sealed class TestUtil
         while (fs is FilterFileSystem)
         {
             FilterFileSystem ffs = (FilterFileSystem)fs;
-            if (ffs.Provider() is WindowsFS)
+            if (ffs.Provider is WindowsFS)
             {
                 return true;
             }
@@ -2370,7 +2370,7 @@ public sealed class TestUtil
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            return HasVirusChecker(((FSDirectory)dir).GetDirectory());
+            return HasVirusChecker(((FSDirectory)dir).Directory);
         }
         else
         {
@@ -2384,7 +2384,7 @@ public sealed class TestUtil
         while (fs is FilterFileSystem)
         {
             FilterFileSystem ffs = (FilterFileSystem)fs;
-            if (ffs.Provider() is VirusCheckingFS)
+            if (ffs.Provider is VirusCheckingFS)
             {
                 return true;
             }
@@ -2403,13 +2403,13 @@ public sealed class TestUtil
         Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
-            FileSystem fs = ((FSDirectory)dir).GetDirectory().GetFileSystem();
+            FileSystem fs = ((FSDirectory)dir).Directory.GetFileSystem();
             while (fs is FilterFileSystem)
             {
                 FilterFileSystem ffs = (FilterFileSystem)fs;
-                if (ffs.Provider() is VirusCheckingFS)
+                if (ffs.Provider is VirusCheckingFS)
                 {
-                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider();
+                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider;
                     bool isEnabled = vfs.IsEnabled();
                     vfs.Disable();
                     return isEnabled;
@@ -2427,13 +2427,13 @@ public sealed class TestUtil
         Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
-            FileSystem fs = ((FSDirectory)dir).GetDirectory().GetFileSystem();
+            FileSystem fs = ((FSDirectory)dir).Directory.GetFileSystem();
             while (fs is FilterFileSystem)
             {
                 FilterFileSystem ffs = (FilterFileSystem)fs;
-                if (ffs.Provider() is VirusCheckingFS)
+                if (ffs.Provider is VirusCheckingFS)
                 {
-                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider();
+                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider;
                     vfs.Enable();
                     return;
                 }

@@ -153,7 +153,7 @@ public class LevenshteinAutomata
         int range = 2 * n + 1;
         LevenshteinAutomata.ParametricDescription description = descriptions[n];
         // the number of states is based on the length of the word and n
-        int numStates = description.Size();
+        int numStates = description.Count;
         int numTransitions = numStates * Math.Min(1 + 2 * n, alphabet.Length);
         int prefixStates = prefix != null ? prefix.CodePointCount(0, prefix.Length) : 0;
         Automaton a = new Automaton(numStates + prefixStates, numTransitions);
@@ -221,7 +221,7 @@ public class LevenshteinAutomata
 
         a.FinishState();
         Automaton automaton = Operations.RemoveDeadStates(a);
-        if (Asserts.Enabled && !automaton.IsDeterministic())
+        if (Asserts.Enabled && !automaton.IsDeterministic)
             throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
@@ -272,10 +272,7 @@ public class LevenshteinAutomata
         /// <summary>
         /// Return the number of states needed to compute a Levenshtein DFA
         /// </summary>
-        internal virtual int Size()
-        {
-            return minErrors.Length * (w + 1);
-        }
+        internal virtual int Count => minErrors.Length * (w + 1);
 
         /// <summary>
         /// Returns true if the <c>state</c> in any Levenshtein DFA is an accept state (final

@@ -80,13 +80,13 @@ public class TestCharArrayMap : LuceneTestCase
         cm.PutAll(hm);
         AssertEquals(hm.Count, cs.Count);
         AssertEquals(cm.Count, cs.Count);
-        var iter1 = cm.EntrySet().GetEnumerator();
+        var iter1 = cm.GetEntrySet().GetEnumerator();
         n = 0;
         while (iter1.MoveNext())
         {
             var entry = iter1.Current;
-            object key = entry.GetKey();
-            int val = entry.GetValue();
+            object key = entry.Key;
+            int val = entry.Value;
             AssertEquals(cm.GetValueOrDefaultNullable(key, null), val);
             entry.SetValue(val * 100);
             AssertEquals(val * 100, (int)cm.GetValueOrDefaultNullable(key, null));
@@ -97,12 +97,12 @@ public class TestCharArrayMap : LuceneTestCase
         cm.Clear();
         cm.PutAll(hm);
         AssertEquals(cm.Count, n);
-        CharArrayMap<int>.EntryIterator iter2 = cm.EntrySet().GetEnumerator();
+        CharArrayMap<int>.EntryIterator iter2 = cm.GetEntrySet().GetEnumerator();
         n = 0;
         while (iter2.HasNext())
         {
             char[] keyc = iter2.NextKey();
-            int val = iter2.CurrentValue();
+            int val = iter2.CurrentValue;
             AssertEquals(hm[new string(keyc)], val);
             iter2.SetValue(val * 100);
             AssertEquals(val * 100, (int)cm.GetValueOrDefaultNullable(keyc, null));
@@ -110,10 +110,10 @@ public class TestCharArrayMap : LuceneTestCase
         }
 
         AssertEquals(hm.Count, n);
-        cm.EntrySet().Clear();
+        cm.GetEntrySet().Clear();
         AssertEquals(0, cm.Count);
-        AssertEquals(0, cm.EntrySet().Size());
-        AssertTrue(cm.IsEmpty());
+        AssertEquals(0, cm.GetEntrySet().Count);
+        AssertTrue(cm.IsEmpty);
     }
 
     // TODO: break this up into simpler test methods vs. "telling a story"
@@ -147,7 +147,7 @@ public class TestCharArrayMap : LuceneTestCase
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.EntrySet().Clear());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.GetEntrySet().Clear());
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.KeySet().Clear());
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
@@ -170,12 +170,12 @@ public class TestCharArrayMap : LuceneTestCase
         CharArrayMap<int> cm = new CharArrayMap<int>(Collections.SingletonMap((object)"test", 1), false);
         AssertEquals("[test]", JavaText.Format(cm.KeySet()));
         AssertEquals("[1]", cm.Values.ToString());
-        AssertEquals("[test=1]", cm.EntrySet().ToString());
+        AssertEquals("[test=1]", cm.GetEntrySet().ToString());
         AssertEquals("{test=1}", cm.ToString());
         cm.Put("test2", 2);
         AssertTrue(JavaText.Format(cm.KeySet()).Contains(", "));
         AssertTrue(cm.Values.ToString().Contains(", "));
-        AssertTrue(cm.EntrySet().ToString().Contains(", "));
+        AssertTrue(cm.GetEntrySet().ToString().Contains(", "));
         AssertTrue(cm.ToString().Contains(", "));
     }
 }

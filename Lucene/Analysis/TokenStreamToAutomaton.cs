@@ -105,7 +105,7 @@ public class TokenStreamToAutomaton
         int maxOffset = 0;
         while (@in.IncrementToken())
         {
-            int posInc = posIncAtt.GetPositionIncrement();
+            int posInc = posIncAtt.PositionIncrement;
             if (preservePositionIncrements == false && posInc > 1)
             {
                 posInc = 1;
@@ -162,8 +162,8 @@ public class TokenStreamToAutomaton
                 }
             }
 
-            int endPos = pos + posLengthAtt.GetPositionLength();
-            BytesRef termUTF8 = ChangeToken(termBytesAtt.GetBytesRef());
+            int endPos = pos + posLengthAtt.PositionLength;
+            BytesRef termUTF8 = ChangeToken(termBytesAtt.BytesRef);
             int[] termUnicode = null;
             Position endPosData = positions[endPos];
             if (endPosData.arriving == -1)
@@ -184,7 +184,7 @@ public class TokenStreamToAutomaton
             }
             else
             {
-                termLen = termUTF8.length;
+                termLen = termUTF8.Length;
             }
 
             int state = posData.leaving;
@@ -198,19 +198,19 @@ public class TokenStreamToAutomaton
                 }
                 else
                 {
-                    c = termUTF8.bytes[termUTF8.offset + byteIDX] & 0xff;
+                    c = termUTF8.Bytes[termUTF8.Offset + byteIDX] & 0xff;
                 }
 
                 builder.AddTransition(state, nextState, c);
                 state = nextState;
             }
 
-            maxOffset = Math.Max(maxOffset, offsetAtt.EndOffset());
+            maxOffset = Math.Max(maxOffset, offsetAtt.EndOffset);
         }
 
         @in.End();
-        int endPosInc = posIncAtt.GetPositionIncrement();
-        if (endPosInc == 0 && finalOffsetGapAsHole && offsetAtt.EndOffset() > maxOffset)
+        int endPosInc = posIncAtt.PositionIncrement;
+        if (endPosInc == 0 && finalOffsetGapAsHole && offsetAtt.EndOffset > maxOffset)
         {
             endPosInc = 1;
         }
@@ -248,7 +248,7 @@ public class TokenStreamToAutomaton
         }
 
         pos++;
-        while (pos <= positions.GetMaxPos())
+        while (pos <= positions.MaxPos)
         {
             posData = positions[pos];
             if (posData.arriving != -1)

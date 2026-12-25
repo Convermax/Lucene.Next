@@ -18,7 +18,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         LogDocMergePolicy logByteSizeMergePolicy = new LogDocMergePolicy();
         conf.SetMergePolicy(logByteSizeMergePolicy);
         // make sure we use plain
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter writer = new IndexWriter(dir, conf);
         return writer;
     }
@@ -68,10 +68,10 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         writer.Commit();
         AddDocs2(writer, 10);
         writer.Commit();
-        AssertEquals(30, writer.GetDocStats().maxDoc);
+        AssertEquals(30, writer.GetDocStats().MaxDoc);
         TestUtil.CheckIndex(dir);
         writer.ForceMerge(1);
-        AssertEquals(30, writer.GetDocStats().maxDoc);
+        AssertEquals(30, writer.GetDocStats().MaxDoc);
         writer.Dispose();
         dir.Dispose();
     }
@@ -91,7 +91,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
 
         IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetCodec(new MockCodec());
         iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
-        // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
+        // ((LogMergePolicy) iwconf.MergePolicy).setMergeFactor(10);
         IndexWriter writer = NewWriter(dir, iwconf);
         AddDocs(writer, 10);
         writer.Commit();
@@ -106,10 +106,10 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         writer.Dispose();
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "aaa"), dir, 10);
-        Codec codec = iwconf.GetCodec();
+        Codec codec = iwconf.Codec;
         iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetCodec(codec);
-        // ((LogMergePolicy) iwconf.getMergePolicy()).setNoCFSRatio(0.0);
-        // ((LogMergePolicy) iwconf.getMergePolicy()).setMergeFactor(10);
+        // ((LogMergePolicy) iwconf.MergePolicy).setNoCFSRatio(0.0);
+        // ((LogMergePolicy) iwconf.MergePolicy).setMergeFactor(10);
         iwconf.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         // uses standard for field content
         iwconf.SetCodec(new MockCodec());
@@ -122,8 +122,8 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
 
         AddDocs2(writer, 10);
         writer.Commit();
-        codec = iwconf.GetCodec();
-        AssertEquals(30, writer.GetDocStats().maxDoc);
+        codec = iwconf.Codec;
+        AssertEquals(30, writer.GetDocStats().MaxDoc);
         AssertQuery(new Term("content", "bbb"), dir, 10);
         // //
         AssertQuery(new Term("content", "ccc"), dir, 10);
@@ -138,14 +138,14 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "bbb"), dir, 20);
         AssertQuery(new Term("content", "aaa"), dir, 10);
-        AssertEquals(40, writer.GetDocStats().maxDoc);
+        AssertEquals(40, writer.GetDocStats().MaxDoc);
         if (Verbose)
         {
             JavaSystem.Out.Println("TEST: now optimize");
         }
 
         writer.ForceMerge(1);
-        AssertEquals(40, writer.GetDocStats().maxDoc);
+        AssertEquals(40, writer.GetDocStats().MaxDoc);
         writer.Dispose();
         AssertQuery(new Term("content", "ccc"), dir, 10);
         AssertQuery(new Term("content", "bbb"), dir, 20);
@@ -163,7 +163,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
         TopDocs search = searcher.Search(new TermQuery(t), num + 10);
-        AssertEquals(num, search.totalHits.value);
+        AssertEquals(num, search.TotalHits.Value);
         reader.Dispose();
     }
 
@@ -219,7 +219,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
             }
 
             writer.Commit();
-            AssertEquals((i + 1) * docsPerRound, writer.GetDocStats().maxDoc);
+            AssertEquals((i + 1) * docsPerRound, writer.GetDocStats().MaxDoc);
             writer.Dispose();
         }
 
@@ -286,7 +286,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         FieldType ft = new FieldType(TextField.TypeNotStored);
         // turn on vectors for the checkindex cross-check
         ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         ft.SetStoreTermVectorPositions(true);
         Field idField = new Field("id", "", ft);
         Field dateField = new Field("date", "", ft);
@@ -367,14 +367,14 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         private readonly PostingsFormat @delegate;
         internal readonly IList<string> fieldNames = new List<string>();
         internal int nbMergeCalls = 0;
-        internal MergeRecordingPostingsFormatWrapper(PostingsFormat @delegate) : base(@delegate.GetName())
+        internal MergeRecordingPostingsFormatWrapper(PostingsFormat @delegate) : base(@delegate.Name)
         {
             this.@delegate = @delegate;
         }
 
-        public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+        public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
         {
-            FieldsConsumer consumer = @delegate.FieldsConsumer(state);
+            FieldsConsumer consumer = @delegate.GetFieldsConsumer(state);
             return new AnonymousFieldsConsumer(this, consumer);
         }
 
@@ -388,9 +388,9 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
             public override void Merge(MergeState mergeState, NormsProducer norms)
             {
                 this.pclass.nbMergeCalls++;
-                foreach (FieldInfo fi in mergeState.mergeFieldInfos)
+                foreach (FieldInfo fi in mergeState.MergeFieldInfos)
                 {
-                    this.pclass.fieldNames.Add(fi.name);
+                    this.pclass.fieldNames.Add(fi.Name);
                 }
 
                 consumer.Merge(mergeState, norms);
@@ -410,9 +410,9 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
             }
         }
 
-        public override FieldsProducer FieldsProducer(SegmentReadState state)
+        public override FieldsProducer GetFieldsProducer(SegmentReadState state)
         {
-            return @delegate.FieldsProducer(state);
+            return @delegate.GetFieldsProducer(state);
         }
     }
 }

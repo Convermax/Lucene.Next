@@ -35,7 +35,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
         Directory dir = FSDirectory.Open(CreateTempDir());
         IndexOutput output = dir.CreateOutput("test", IOContext.Default);
         FilterIndexOutput filterIndexOutput = new FilterIndexOutput("wrapper of test", "FilterDirectory{test}", output);
-        AssertEquals(output, filterIndexOutput.GetDelegate());
+        AssertEquals(output, filterIndexOutput.Delegate);
         AssertEquals(output, FilterIndexOutput.Unwrap(filterIndexOutput));
         filterIndexOutput.Dispose();
         dir.Dispose();

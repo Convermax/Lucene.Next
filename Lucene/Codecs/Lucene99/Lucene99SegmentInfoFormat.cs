@@ -150,12 +150,12 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext ioContext)
     {
-        string fileName = IndexFileNames.SegmentFileName(si.name, "", SiExtension);
+        string fileName = IndexFileNames.SegmentFileName(si.Name, "", SiExtension);
         using (IndexOutput output = dir.CreateOutput(fileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(fileName);
-            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, si.GetId(), "");
+            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, si.Id, "");
             WriteSegmentInfo(output, si);
             CodecUtil.WriteFooter(output);
         }
@@ -163,48 +163,48 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
 
     private void WriteSegmentInfo(DataOutput output, SegmentInfo si)
     {
-        Version version = si.GetVersion();
-        if (version.major < 7)
+        Version version = si.Version;
+        if (version.Major < 7)
         {
-            throw new ArgumentException("invalid major version: should be >= 7 but got: " + version.major + " segment=" + si);
+            throw new ArgumentException("invalid major version: should be >= 7 but got: " + version.Major + " segment=" + si);
         }
 
         // Write the Lucene version that created this segment, since 3.1
-        output.WriteInt(version.major);
-        output.WriteInt(version.minor);
-        output.WriteInt(version.bugfix);
+        output.WriteInt(version.Major);
+        output.WriteInt(version.Minor);
+        output.WriteInt(version.Bugfix);
         // Write the min Lucene version that contributed docs to the segment, since 7.0
-        if (si.GetMinVersion() != null)
+        if (si.MinVersion != null)
         {
             output.WriteByte((byte)1);
-            Version minVersion = si.GetMinVersion();
-            output.WriteInt(minVersion.major);
-            output.WriteInt(minVersion.minor);
-            output.WriteInt(minVersion.bugfix);
+            Version minVersion = si.MinVersion;
+            output.WriteInt(minVersion.Major);
+            output.WriteInt(minVersion.Minor);
+            output.WriteInt(minVersion.Bugfix);
         }
         else
         {
             output.WriteByte((byte)0);
         }
 
-        if (Asserts.Enabled && !(version.prerelease == 0))
+        if (Asserts.Enabled && !(version.Prerelease == 0))
             throw new InvalidOperationException("version.prerelease==0");
-        output.WriteInt(si.MaxDoc());
-        output.WriteByte((byte)(si.GetUseCompoundFile() ? SegmentInfo.Yes : SegmentInfo.No));
-        output.WriteByte((byte)(si.GetHasBlocks() ? SegmentInfo.Yes : SegmentInfo.No));
-        output.WriteMapOfStrings(si.GetDiagnostics());
-        ISet<string> files = si.Files();
+        output.WriteInt(si.MaxDoc);
+        output.WriteByte((byte)(si.UseCompoundFile ? SegmentInfo.Yes : SegmentInfo.No));
+        output.WriteByte((byte)(si.HasBlocks ? SegmentInfo.Yes : SegmentInfo.No));
+        output.WriteMapOfStrings(si.Diagnostics);
+        ISet<string> files = si.GetFiles();
         foreach (string file in files)
         {
-            if (!IndexFileNames.ParseSegmentName(file).Equals(si.name))
+            if (!IndexFileNames.ParseSegmentName(file).Equals(si.Name))
             {
-                throw new ArgumentException("invalid files: expected segment=" + si.name + ", got=" + JavaText.Format(files));
+                throw new ArgumentException("invalid files: expected segment=" + si.Name + ", got=" + JavaText.Format(files));
             }
         }
 
         output.WriteSetOfStrings(files);
-        output.WriteMapOfStrings(si.GetAttributes());
-        Sort indexSort = si.GetIndexSort();
+        output.WriteMapOfStrings(si.Attributes);
+        Sort indexSort = si.IndexSort;
         int numSortFields = indexSort == null ? 0 : indexSort.GetSort().Length;
         output.WriteVInt(numSortFields);
         for (int i = 0; i < numSortFields; ++i)
@@ -216,7 +216,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
                 throw new ArgumentException("cannot serialize SortField " + sortField);
             }
 
-            output.WriteString(sorter.GetProviderName());
+            output.WriteString(sorter.ProviderName);
             SortFieldProvider.Write(sortField, output);
         }
     }

@@ -7,7 +7,7 @@ public abstract class AbstractExecutorService : ExecutorService
         throw new NotImplementedException();
     }
 
-    public abstract bool IsTerminated();
+    public abstract bool IsTerminated { get; }
 
-    public abstract bool IsShutdown();
+    public abstract bool IsShutdown { get; }
 }

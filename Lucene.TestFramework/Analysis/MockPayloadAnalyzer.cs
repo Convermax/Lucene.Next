@@ -47,7 +47,7 @@ internal sealed class MockPayloadFilter : TokenFilter
                 posIncr = 0;
             }
 
-            posIncrAttr.SetPositionIncrement(posIncr);
+            posIncrAttr.PositionIncrement = posIncr;
             pos += posIncr;
             i++;
             return true;

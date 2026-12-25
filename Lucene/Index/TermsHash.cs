@@ -58,9 +58,9 @@ internal abstract class TermsHash
         if (nextTermsHash != null)
         {
             Dictionary<string, TermsHashPerField> nextChildFields = new Dictionary<string, TermsHashPerField>();
-            foreach (KeyValuePair<string, TermsHashPerField> entry in fieldsToFlush.EntrySet())
+            foreach (KeyValuePair<string, TermsHashPerField> entry in fieldsToFlush.GetEntrySet())
             {
-                nextChildFields.Put(entry.GetKey(), entry.GetValue().GetNextPerField());
+                nextChildFields.Put(entry.GetKey(), entry.GetValue().NextPerField);
             }
 
             nextTermsHash.Flush(nextChildFields, state, sortMap, norms);

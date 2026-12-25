@@ -17,7 +17,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 {
-    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.IndexWriterAccess;
     // metadata or Directory-level objects
     private static readonly HashSet<Type> ExcludedClasses = Collections.NewSetFromMap(new IdentityHashMap<Type, Type>());
     static BaseIndexFileFormatTestCase()
@@ -113,7 +113,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// </summary>
     protected virtual int GetCreatedVersionMajor()
     {
-        return Version.Latest.major;
+        return Version.Latest.Major;
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             throw new ArgumentException("Cannot set the created version on a Directory that already has segments");
         }
 
-        if (GetCreatedVersionMajor() != Version.Latest.major || Random().NextBoolean())
+        if (GetCreatedVersionMajor() != Version.Latest.Major || Random().NextBoolean())
         {
             new SegmentInfos(GetCreatedVersionMajor()).Commit(d);
         }
@@ -139,14 +139,14 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     public BaseIndexFileFormatTestCase(ITestOutputHelper? helper = default) : base(helper)
     {
         // set the default codec, so adding test cases to this isn't fragile
-        savedCodec = Codec.GetDefault();
-        Codec.SetDefault(GetCodec());
+        savedCodec = Codec.Default;
+        Codec.Default = GetCodec();
     }
 
     public override void Dispose()
     {
         // restore
-        Codec.SetDefault(savedCodec);
+        Codec.Default = savedCodec;
         base.Dispose();
     }
 
@@ -163,7 +163,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             {
                 string ext = IndexFileNames.GetExtension(file);
                 long previousLength = bytesUsedByExtension.ContainsKey(ext) ? bytesUsedByExtension[ext] : 0;
-                bytesUsedByExtension.Put(ext, previousLength + d.FileLength(file));
+                bytesUsedByExtension.Put(ext, previousLength + d.GetFileLength(file));
             }
         }
 
@@ -192,7 +192,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // do not use RIW which will change things up!
         MergePolicy mp = NewTieredMergePolicy();
         IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
-        cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        cfg.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         if (Verbose)
         {
             cfg.SetInfoStream(JavaSystem.Out);
@@ -214,7 +214,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Directory dir2 = ApplyCreatedVersionMajor(NewDirectory());
         mp = NewTieredMergePolicy();
         cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(mp);
-        cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        cfg.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         w = new IndexWriter(dir2, cfg);
         TestUtil.AddIndexesSlowly(w, reader);
         w.Commit();
@@ -253,14 +253,14 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         Directory dir = NewFSDirectory(CreateTempDir("justSoYouGetSomeChannelErrors"));
         Codec codec = GetCodec();
         SegmentInfo segmentInfo = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
-        FieldInfo proto = oneDocReader.GetFieldInfos().FieldInfo("field");
-        FieldInfo field = new FieldInfo(proto.name, proto.number, proto.HasTermVectors(), proto.OmitsNorms(), proto.HasPayloads(), proto.GetIndexOptions(), proto.GetDocValuesType(), proto.DocValuesSkipIndexType(), proto.GetDocValuesGen(), new Dictionary<string, string>(), proto.GetPointDimensionCount(), proto.GetPointIndexDimensionCount(), proto.GetPointNumBytes(), proto.GetVectorDimension(), proto.GetVectorEncoding(), proto.GetVectorSimilarityFunction(), proto.IsSoftDeletesField(), proto.IsParentField());
+        FieldInfo proto = oneDocReader.FieldInfos.GetFieldInfo("field");
+        FieldInfo field = new FieldInfo(proto.Name, proto.Number, proto.HasTermVectors, proto.OmitsNorms, proto.HasPayloads, proto.IndexOptions, proto.DocValuesType, proto.DocValuesSkipIndexType, proto.DocValuesGen, new Dictionary<string, string>(), proto.PointDimensionCount, proto.PointIndexDimensionCount, proto.PointNumBytes, proto.VectorDimension, proto.VectorEncoding, proto.VectorSimilarityFunction, proto.IsSoftDeletesField, proto.IsParentField);
         FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { field });
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, fieldInfos, null, IOContext.Flush(new FlushInfo(1, 20)));
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, fieldInfos, IOContext.Default);
         // PostingsFormat
         NormsProducer fakeNorms = new AnonymousNormsProducer(oneDocReader);
-        using (FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState))
+        using (FieldsConsumer consumer = codec.PostingsFormat.GetFieldsConsumer(writeState))
         {
             Fields fields = new AnonymousFields(oneDocReader);
             consumer.Write(fields, fakeNorms);
@@ -268,42 +268,42 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             IOUtils.Dispose(consumer);
         }
 
-        using (FieldsProducer producer = codec.PostingsFormat().FieldsProducer(readState))
+        using (FieldsProducer producer = codec.PostingsFormat.GetFieldsProducer(readState))
         {
             IOUtils.Dispose(producer);
             IOUtils.Dispose(producer);
         }
 
         // DocValuesFormat
-        using (DocValuesConsumer consumer = codec.DocValuesFormat().FieldsConsumer(writeState))
+        using (DocValuesConsumer consumer = codec.DocValuesFormat.GetFieldsConsumer(writeState))
         {
             consumer.AddNumericField(field, new AnonymousEmptyDocValuesProducer());
             IOUtils.Dispose(consumer);
             IOUtils.Dispose(consumer);
         }
 
-        using (DocValuesProducer producer = codec.DocValuesFormat().FieldsProducer(readState))
+        using (DocValuesProducer producer = codec.DocValuesFormat.GetFieldsProducer(readState))
         {
             IOUtils.Dispose(producer);
             IOUtils.Dispose(producer);
         }
 
         // NormsFormat
-        using (NormsConsumer consumer = codec.NormsFormat().NormsConsumer(writeState))
+        using (NormsConsumer consumer = codec.NormsFormat.GetNormsConsumer(writeState))
         {
             consumer.AddNormsField(field, new AnonymousNormsProducer1());
             IOUtils.Dispose(consumer);
             IOUtils.Dispose(consumer);
         }
 
-        using (NormsProducer producer = codec.NormsFormat().NormsProducer(readState))
+        using (NormsProducer producer = codec.NormsFormat.GetNormsProducer(readState))
         {
             IOUtils.Dispose(producer);
             IOUtils.Dispose(producer);
         }
 
         // TermVectorsFormat
-        using (TermVectorsWriter consumer = codec.TermVectorsFormat().VectorsWriter(dir, segmentInfo, writeState.context))
+        using (TermVectorsWriter consumer = codec.TermVectorsFormat.GetVectorsWriter(dir, segmentInfo, writeState.Context))
         {
             consumer.StartDocument(1);
             consumer.StartField(field, 1, false, false, false);
@@ -316,39 +316,39 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             IOUtils.Dispose(consumer);
         }
 
-        using (TermVectorsReader producer = codec.TermVectorsFormat().VectorsReader(dir, segmentInfo, fieldInfos, readState.context))
+        using (TermVectorsReader producer = codec.TermVectorsFormat.GetVectorsReader(dir, segmentInfo, fieldInfos, readState.Context))
         {
             IOUtils.Dispose(producer);
             IOUtils.Dispose(producer);
         }
 
         // StoredFieldsFormat
-        using (StoredFieldsWriter consumer = codec.StoredFieldsFormat().FieldsWriter(dir, segmentInfo, writeState.context))
+        using (StoredFieldsWriter consumer = codec.StoredFieldsFormat.GetFieldsWriter(dir, segmentInfo, writeState.Context))
         {
             consumer.StartDocument();
-            StoredValue value = customField.StoredValue();
+            StoredValue value = customField.StoredValue;
             switch (value.GetType())
             {
                 case StoredValueType.Integer:
-                    consumer.WriteField(field, value.GetIntValue());
+                    consumer.WriteField(field, value.IntValue);
                     break;
                 case StoredValueType.Long:
-                    consumer.WriteField(field, value.GetLongValue());
+                    consumer.WriteField(field, value.LongValue);
                     break;
                 case StoredValueType.Float:
-                    consumer.WriteField(field, value.GetFloatValue());
+                    consumer.WriteField(field, value.FloatValue);
                     break;
                 case StoredValueType.Double:
-                    consumer.WriteField(field, value.GetDoubleValue());
+                    consumer.WriteField(field, value.DoubleValue);
                     break;
                 case StoredValueType.Binary:
-                    consumer.WriteField(field, value.GetBinaryValue());
+                    consumer.WriteField(field, value.BinaryValue);
                     break;
                 case StoredValueType.DataInput:
-                    consumer.WriteField(field, value.GetDataInputValue());
+                    consumer.WriteField(field, value.DataInputValue);
                     break;
                 case StoredValueType.String:
-                    consumer.WriteField(field, value.GetStringValue());
+                    consumer.WriteField(field, value.StringValue);
                     break;
                 default:
                     throw new InvalidOperationException();
@@ -360,7 +360,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             IOUtils.Dispose(consumer);
         }
 
-        using (StoredFieldsReader producer = codec.StoredFieldsFormat().FieldsReader(dir, segmentInfo, fieldInfos, readState.context))
+        using (StoredFieldsReader producer = codec.StoredFieldsFormat.GetFieldsReader(dir, segmentInfo, fieldInfos, readState.Context))
         {
             IOUtils.Dispose(producer);
             IOUtils.Dispose(producer);
@@ -377,12 +377,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            if (field.HasNorms() == false)
+            if (field.HasNorms == false)
             {
                 return null;
             }
 
-            return oneDocReader.GetNormValues(field.name);
+            return oneDocReader.GetNormValues(field.Name);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -404,15 +404,12 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return indexedFields.GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            return oneDocReader.Terms(field);
+            return oneDocReader.GetTerms(field);
         }
 
-        public override int Size()
-        {
-            return indexedFields.Count();
-        }
+        public override int Count => indexedFields.Count();
 
         private readonly LeafReader oneDocReader;
         public AnonymousFields(LeafReader oneDocReader)
@@ -425,10 +422,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
         internal int docID = -1;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -461,15 +455,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return target == 0;
         }
 
-        public override long Cost()
-        {
-            return 1;
-        }
+        public override long Cost => 1;
 
-        public override long LongValue()
-        {
-            return 5;
-        }
+        public override long LongValue => 5;
     }
 
     private sealed class AnonymousEmptyDocValuesProducer : EmptyDocValuesProducer
@@ -483,10 +471,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     private sealed class AnonymousNumericDocValues1 : NumericDocValues
     {
         internal int docID = -1;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -519,15 +504,9 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             return target == 0;
         }
 
-        public override long Cost()
-        {
-            return 1;
-        }
+        public override long Cost => 1;
 
-        public override long LongValue()
-        {
-            return 5;
-        }
+        public override long LongValue => 5;
     }
 
     private sealed class AnonymousNormsProducer1 : NormsProducer
@@ -794,13 +773,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
 
         public override byte ReadByte()
         {
-            readByte.Accept(checked((int)GetFilePointer()));
+            readByte.Accept(checked((int)FilePointer));
             return @in.ReadByte();
         }
 
         public override void ReadBytes(byte[] b, int offset, int len)
         {
-            int fp = checked((int)GetFilePointer());
+            int fp = checked((int)FilePointer);
             for (int i = 0; i < len; ++i)
             {
                 readByte.Accept(checked(fp + i));
@@ -834,8 +813,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput OpenInput(string name, IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length())));
-            if (set.Length() != @in.Length())
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length)));
+            if (set.Length != @in.Length)
             {
                 throw new InvalidOperationException();
             }
@@ -846,8 +825,8 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override ChecksumIndexInput OpenChecksumInput(string name)
         {
             ChecksumIndexInput @in = base.OpenChecksumInput(name);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length())));
-            if (set.Length() != @in.Length())
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length)));
+            if (set.Length != @in.Length)
             {
                 throw new InvalidOperationException();
             }
@@ -859,14 +838,14 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                int fp = checked((int)GetFilePointer());
+                int fp = checked((int)FilePointer);
                 set.Set(fp, checked(fp + len));
                 @in.ReadBytes(b, offset, len);
             }
 
             public override byte ReadByte()
             {
-                set.Set(checked((int)GetFilePointer()));
+                set.Set(checked((int)FilePointer));
                 return @in.ReadByte();
             }
 
@@ -875,25 +854,16 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 throw new NotSupportedException();
             }
 
-            public override long Length()
-            {
-                return @in.Length();
-            }
+            public override long Length => @in.Length;
 
-            public override long GetFilePointer()
-            {
-                return @in.GetFilePointer();
-            }
+            public override long FilePointer => @in.FilePointer;
 
             public override void Dispose()
             {
                 @in.Dispose();
             }
 
-            public override long GetChecksum()
-            {
-                return @in.GetChecksum();
-            }
+            public override long Checksum => @in.Checksum;
 
             private readonly FixedBitSet set;
             private readonly ChecksumIndexInput @in;
@@ -950,15 +920,15 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         unreadFiles.Remove(IndexWriter.WriteLockName);
         AssertTrue("Some files have not been open: " + JavaText.Format(unreadFiles), unreadFiles.IsEmpty());
         IList<string> messages = new List<string>();
-        foreach (KeyValuePair<string, FixedBitSet> entry in readBytesMap.EntrySet())
+        foreach (KeyValuePair<string, FixedBitSet> entry in readBytesMap.GetEntrySet())
         {
             string name = entry.GetKey();
             FixedBitSet unreadBytes = entry.GetValue().Clone();
-            unreadBytes.Flip(0, unreadBytes.Length());
+            unreadBytes.Flip(0, unreadBytes.Length);
             int unread = unreadBytes.NextSetBit(0);
             if (unread != int.MaxValue)
             {
-                messages.Add("Offset " + unread + " of file " + name + " (" + unreadBytes.Length() + " bytes) was not read.");
+                messages.Add("Offset " + unread + " of file " + name + " (" + unreadBytes.Length + " bytes) was not read.");
             }
         }
 

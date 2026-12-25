@@ -41,7 +41,7 @@ public interface IRandomVectorScorer
     /// <summary>
     /// </summary>
     /// <returns>the maximum possible ordinal for this scorer</returns>
-    int MaxOrd();
+    int MaxOrd { get; }
     /// <summary>
     /// Translates vector ordinal to the correct document ID. By default, this is an identity function.
     /// </summary>
@@ -77,10 +77,7 @@ public interface IRandomVectorScorer
             this.values = values;
         }
 
-        public virtual int MaxOrd()
-        {
-            return values.Size();
-        }
+        public virtual int MaxOrd => values.Count;
 
         public virtual int OrdToDoc(int ord)
         {
@@ -92,10 +89,7 @@ public interface IRandomVectorScorer
             return values.GetAcceptOrds(acceptDocs);
         }
 
-        public virtual KnnVectorValues Values()
-        {
-            return values;
-        }
+        public virtual KnnVectorValues Values => values;
 
         public abstract float Score(int node);
     }

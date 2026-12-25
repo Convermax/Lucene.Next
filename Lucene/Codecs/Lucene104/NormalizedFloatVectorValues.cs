@@ -14,27 +14,21 @@ internal sealed class NormalizedFloatVectorValues : FloatVectorValues
     internal NormalizedFloatVectorValues(FloatVectorValues values)
     {
         this.values = values;
-        this.normalizedVector = new float[values.Dimension()];
+        this.normalizedVector = new float[values.Dimension];
     }
 
-    public override int Dimension()
-    {
-        return values.Dimension();
-    }
+    public override int Dimension => values.Dimension;
 
-    public override int Size()
-    {
-        return values.Size();
-    }
+    public override int Count => values.Count;
 
     public override int OrdToDoc(int ord)
     {
         return values.OrdToDoc(ord);
     }
 
-    public override float[] VectorValue(int ord)
+    public override float[] GetVectorValue(int ord)
     {
-        Array.Copy(values.VectorValue(ord), 0, normalizedVector, 0, normalizedVector.Length);
+        Array.Copy(values.GetVectorValue(ord), 0, normalizedVector, 0, normalizedVector.Length);
         VectorUtil.L2normalize(normalizedVector);
         return normalizedVector;
     }
@@ -44,9 +38,9 @@ internal sealed class NormalizedFloatVectorValues : FloatVectorValues
         return values.Prefetch(ord, count);
     }
 
-    public override DocIndexIterator GetEnumerator()
+    public override DocIndexIterator GetIterator()
     {
-        return values.GetEnumerator();
+        return values.GetIterator();
     }
 
     public override NormalizedFloatVectorValues Copy()

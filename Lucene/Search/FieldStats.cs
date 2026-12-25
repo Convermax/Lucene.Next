@@ -9,7 +9,7 @@ namespace Lucene.Search;
 /// </para>
 /// <list type="bullet">
 /// <item><description><c>MaxDoc()</c>: number of documents.</description></item>
-/// <item><description><c>DocCount()</c>: number of documents that contain this field.</description></item>
+/// <item><description><c>DocCount</c>: number of documents that contain this field.</description></item>
 /// <item><description><c>SumDocFreq()</c>: number of postings-list entries.</description></item>
 /// <item><description><c>SumTotalTermFreq()</c>: number of tokens.</description></item>
 /// </list>
@@ -32,20 +32,20 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public record FieldStats
 {
-    public string field;
-    public long maxDoc;
-    public long docCount;
-    public long sumTotalTermFreq;
-    public long sumDocFreq;
+    public string Field;
+    public long MaxDoc;
+    public long DocCount;
+    public long SumTotalTermFreq;
+    public long SumDocFreq;
 
     /// <summary>
     /// Creates statistics instance for a field.
     /// </summary>
     /// <param name="field">Field's name. Never <c>null</c>.</param>
     /// <param name="maxDoc">The total number of documents in the range [1 .. <c>long.MaxValue</c>], regardless of whether they all contain values for this field. Always positive. See <c>IndexReader.MaxDoc()</c>.</param>
-    /// <param name="docCount">The total number of documents that have at least one term for this field, in the range [1 .. <c>maxDoc</c>]. Always positive and never exceeds <c>maxDoc</c>. See <c>Terms.GetDocCount()</c>.</param>
-    /// <param name="sumTotalTermFreq">The total number of tokens for this field, in the range [<c>sumDocFreq</c> .. <c>long.MaxValue</c>]. Always positive and at least <c>sumDocFreq</c>. See <c>Terms.GetSumTotalTermFreq()</c>.</param>
-    /// <param name="sumDocFreq">The total number of posting list entries for this field, in the range [<c>docCount</c> .. <c>sumTotalTermFreq</c>]. Always positive, at least <c>docCount</c>, and never exceeds <c>sumTotalTermFreq</c>. See <c>Terms.GetSumDocFreq()</c>.</param>
+    /// <param name="docCount">The total number of documents that have at least one term for this field, in the range [1 .. <c>maxDoc</c>]. Always positive and never exceeds <c>maxDoc</c>. See <c>Terms.DocCount</c>.</param>
+    /// <param name="sumTotalTermFreq">The total number of tokens for this field, in the range [<c>sumDocFreq</c> .. <c>long.MaxValue</c>]. Always positive and at least <c>sumDocFreq</c>. See <c>Terms.SumTotalTermFreq</c>.</param>
+    /// <param name="sumDocFreq">The total number of posting list entries for this field, in the range [<c>docCount</c> .. <c>sumTotalTermFreq</c>]. Always positive, at least <c>docCount</c>, and never exceeds <c>sumTotalTermFreq</c>. See <c>Terms.SumDocFreq</c>.</param>
     /// <exception cref="ArgumentException">if <c>maxDoc</c> is negative or zero.</exception>
     /// <exception cref="ArgumentException">if <c>docCount</c> is negative or zero.</exception>
     /// <exception cref="ArgumentException">if <c>docCount</c> is more than <c>maxDoc</c>.</exception>
@@ -89,10 +89,10 @@ public record FieldStats
             throw new ArgumentException("sumTotalTermFreq must be at least sumDocFreq, sumTotalTermFreq: " + sumTotalTermFreq + ", sumDocFreq: " + sumDocFreq);
         }
 
-        this.field = field;
-        this.maxDoc = maxDoc;
-        this.docCount = docCount;
-        this.sumTotalTermFreq = sumTotalTermFreq;
-        this.sumDocFreq = sumDocFreq;
+        this.Field = field;
+        this.MaxDoc = maxDoc;
+        this.DocCount = docCount;
+        this.SumTotalTermFreq = sumTotalTermFreq;
+        this.SumDocFreq = sumDocFreq;
     }
 }

@@ -79,7 +79,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
     public override void End()
     {
         base.End();
-        cachedStates.SetFinalState(CaptureState());
+        cachedStates.FinalState = CaptureState();
     }
 
     public override void Reset()
@@ -114,7 +114,7 @@ public sealed class TeeSinkTokenFilter : TokenFilter
 
         public override void End()
         {
-            State finalState = cachedStates.GetFinalState();
+            State finalState = cachedStates.FinalState;
             if (finalState != null)
             {
                 RestoreState(finalState);
@@ -138,14 +138,10 @@ public sealed class TeeSinkTokenFilter : TokenFilter
         {
         }
 
-        internal void SetFinalState(State finalState)
+        internal State FinalState
         {
-            this.finalState = finalState;
-        }
-
-        internal State GetFinalState()
-        {
-            return finalState;
+            get => finalState;
+            set => this.finalState = value;
         }
 
         internal void Add(State state)

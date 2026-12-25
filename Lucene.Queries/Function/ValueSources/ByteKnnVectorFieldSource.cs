@@ -16,7 +16,7 @@ public class ByteKnnVectorFieldSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        LeafReader reader = readerContext.Reader();
+        LeafReader reader = readerContext.Reader;
         ByteVectorValues vectorValues = reader.GetByteVectorValues(fieldName);
         if (vectorValues == null)
         {
@@ -53,7 +53,7 @@ public class ByteKnnVectorFieldSource : ValueSource
         {
             if (Exists(doc))
             {
-                return vectorValues.VectorValue(iterator.Index());
+                return vectorValues.GetVectorValue(iterator.Index);
             }
             else
             {
@@ -70,7 +70,7 @@ public class ByteKnnVectorFieldSource : ValueSource
         public AnonymousVectorFieldFunction1(ValueSource valueSource, ByteVectorValues vectorValues) : base(valueSource)
         {
             this.vectorValues = vectorValues;
-            iterator = vectorValues.GetEnumerator();
+            iterator = vectorValues.GetIterator();
         }
     }
 
@@ -89,8 +89,5 @@ public class ByteKnnVectorFieldSource : ValueSource
         return Objects.Hash(GetType().GetHashCode(), fieldName?.GetHashCode() ?? 0);
     }
 
-    public override string Description()
-    {
-        return "ByteKnnVectorFieldSource(" + fieldName + ")";
-    }
+    public override string Description => "ByteKnnVectorFieldSource(" + fieldName + ")";
 }

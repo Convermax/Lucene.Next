@@ -35,37 +35,31 @@ public class Word2VecModel : FloatVectorValues
     {
         modelEntry = modelEntry.NormalizeVector();
         this.termsAndVectors[loadedCount++] = modelEntry;
-        this.word2Vec.Add(modelEntry.term);
+        this.word2Vec.Add(modelEntry.Term);
     }
 
-    public override float[] VectorValue(int targetOrd)
+    public override float[] GetVectorValue(int targetOrd)
     {
-        return termsAndVectors[targetOrd].vector;
+        return termsAndVectors[targetOrd].Vector;
     }
 
-    public virtual float[] VectorValue(BytesRef term)
+    public virtual float[] GetVectorValue(BytesRef term)
     {
         int termOrd = this.word2Vec.Find(term);
         if (termOrd < 0)
             return null;
         TermAndVector entry = this.termsAndVectors[termOrd];
-        return (entry == null) ? null : entry.vector;
+        return (entry == null) ? null : entry.Vector;
     }
 
-    public virtual BytesRef TermValue(int targetOrd)
+    public virtual BytesRef GetTermValue(int targetOrd)
     {
-        return termsAndVectors[targetOrd].term;
+        return termsAndVectors[targetOrd].Term;
     }
 
-    public override int Dimension()
-    {
-        return vectorDimension;
-    }
+    public override int Dimension => vectorDimension;
 
-    public override int Size()
-    {
-        return dictionarySize;
-    }
+    public override int Count => dictionarySize;
 
     public override Word2VecModel Copy()
     {

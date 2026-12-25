@@ -31,7 +31,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -59,18 +59,18 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, pivotDistance);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, null, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(9)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(9)), 10, 10);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(8)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(8)), 10, 10);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(2, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(2, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.ScoreDocs);
         distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(9)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(9)), 9, 9);
         distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(8)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(8)), 9, 9);
         q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 9, 9, pivotDistance);
         collectorManager = new TopScoreDocCollectorManager(2, 1);
         topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(2, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(2, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -80,7 +80,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -108,10 +108,10 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 0, 179, pivotDistance);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-179)), 0, 179);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(176)), 0, 179);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(0, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(0, (float)(3F * (pivotDistance / (pivotDistance + distance1)))), new ScoreDoc(1, (float)(3F * (pivotDistance / (pivotDistance + distance2)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -123,14 +123,14 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, 5000);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.value);
+        AssertEquals(0, topHits.TotalHits.Value);
     }
 
     public virtual void TestMissingValue()
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0, 0);
         doc.Add(point);
@@ -148,10 +148,10 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 10, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(3, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(7)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(7)), 10, 10);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(3)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(3)), 10, 10);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + distance1)))), new ScoreDoc(0, (float)(3F * (5.0 / (5.0 + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + distance1)))), new ScoreDoc(0, (float)(3F * (5.0 / (5.0 + distance2)))) }, topHits.ScoreDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         reader.Dispose();
         w.Dispose();
@@ -162,7 +162,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         foreach (double[] point in new double[][]
         {
@@ -298,18 +298,18 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         Query q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, 0, 0, 200);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         double distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(0)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(0)), 0, 0);
         double distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(3)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(2)), 0, 0);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(0, (float)(3F * (200 / (200 + distance1)))), new ScoreDoc(3, (float)(3F * (200 / (200 + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(0, (float)(3F * (200 / (200 + distance1)))), new ScoreDoc(3, (float)(3F * (200 / (200 + distance2)))) }, topHits.ScoreDocs);
         q = LatLonPoint.NewDistanceFeatureQuery("foo", 3, -90, 0, 10000.0);
         collectorManager = new TopScoreDocCollectorManager(2, 1);
         topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
         distance1 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-90)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(0)), -90, 0);
         distance2 = SloppyMath.HaversinMeters(GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(-45)), GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(-45)), -90, 0);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (10000.0 / (10000.0 + distance1)))), new ScoreDoc(4, (float)(3F * (10000.0 / (10000.0 + distance2)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (10000.0 / (10000.0 + distance1)))), new ScoreDoc(4, (float)(3F * (10000.0 / (10000.0 + distance2)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -319,7 +319,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -357,7 +357,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LatLonPoint point = new LatLonPoint("foo", 0.0, 0.0);
         doc.Add(point);
@@ -387,7 +387,7 @@ public class TestLatLonPointDistanceFeatureQuery : LuceneTestCase
         TopDocs topDocs2 = searcher.Search(query2, 10, sort2);
         for (int i = 0; i < 10; i++)
         {
-            AssertTrue(topDocs1.scoreDocs[i].doc == topDocs2.scoreDocs[i].doc);
+            AssertTrue(topDocs1.ScoreDocs[i].Doc == topDocs2.ScoreDocs[i].Doc);
         }
 
         reader.Dispose();

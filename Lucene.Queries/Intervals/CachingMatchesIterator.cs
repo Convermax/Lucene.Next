@@ -19,11 +19,11 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesI
         if (mi == null)
         {
             count = 1;
-            posAndOffsets[0] = @in.StartPosition();
-            posAndOffsets[1] = @in.EndPosition();
-            posAndOffsets[2] = @in.StartOffset();
-            posAndOffsets[3] = @in.EndOffset();
-            matchingQueries[0] = @in.GetQuery();
+            posAndOffsets[0] = @in.StartPosition;
+            posAndOffsets[1] = @in.EndPosition;
+            posAndOffsets[2] = @in.StartOffset;
+            posAndOffsets[3] = @in.EndOffset;
+            matchingQueries[0] = @in.Query;
         }
         else
         {
@@ -35,11 +35,11 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesI
                     matchingQueries = ArrayUtil.Grow(matchingQueries, count + 1);
                 }
 
-                posAndOffsets[count * 4] = mi.StartPosition();
-                posAndOffsets[count * 4 + 1] = mi.EndPosition();
-                posAndOffsets[count * 4 + 2] = mi.StartOffset();
-                posAndOffsets[count * 4 + 3] = mi.EndOffset();
-                matchingQueries[count] = mi.GetQuery();
+                posAndOffsets[count * 4] = mi.StartPosition;
+                posAndOffsets[count * 4 + 1] = mi.EndPosition;
+                posAndOffsets[count * 4 + 2] = mi.StartOffset;
+                posAndOffsets[count * 4 + 3] = mi.EndOffset;
+                matchingQueries[count] = mi.Query;
                 count++;
             }
         }
@@ -50,15 +50,9 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesI
         return @in.Next();
     }
 
-    public override int StartOffset()
-    {
-        return posAndOffsets[2];
-    }
+    public override int StartOffset => posAndOffsets[2];
 
-    public override int EndOffset()
-    {
-        return posAndOffsets[(count - 1) * 4 + 3];
-    }
+    public override int EndOffset => posAndOffsets[(count - 1) * 4 + 3];
 
     public override IMatchesIterator GetSubMatches()
     {
@@ -78,35 +72,20 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesI
             return upto < this.pclass.count;
         }
 
-        public int StartPosition()
-        {
-            return this.pclass.posAndOffsets[upto * 4];
-        }
+        public int StartPosition => this.pclass.posAndOffsets[upto * 4];
 
-        public int EndPosition()
-        {
-            return this.pclass.posAndOffsets[upto * 4 + 1];
-        }
+        public int EndPosition => this.pclass.posAndOffsets[upto * 4 + 1];
 
-        public int StartOffset()
-        {
-            return this.pclass.posAndOffsets[upto * 4 + 2];
-        }
+        public int StartOffset => this.pclass.posAndOffsets[upto * 4 + 2];
 
-        public int EndOffset()
-        {
-            return this.pclass.posAndOffsets[upto * 4 + 3];
-        }
+        public int EndOffset => this.pclass.posAndOffsets[upto * 4 + 3];
 
         public IMatchesIterator GetSubMatches()
         {
             return null;
         }
 
-        public Query GetQuery()
-        {
-            return this.pclass.matchingQueries[upto];
-        }
+        public Query Query => this.pclass.matchingQueries[upto];
 
         private readonly CachingMatchesIterator pclass;
         public AnonymousMatchesIterator(CachingMatchesIterator pclass)
@@ -115,18 +94,9 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IIntervalMatchesI
         }
     }
 
-    public override Query GetQuery()
-    {
-        return matchingQueries[0];
-    }
+    public override Query Query => matchingQueries[0];
 
-    public virtual int Gaps()
-    {
-        return ((IIntervalMatchesIterator)@in).Gaps();
-    }
+    public virtual int Gaps => ((IIntervalMatchesIterator)@in).Gaps;
 
-    public virtual int Width()
-    {
-        return ((IIntervalMatchesIterator)@in).Width();
-    }
+    public virtual int Width => ((IIntervalMatchesIterator)@in).Width;
 }

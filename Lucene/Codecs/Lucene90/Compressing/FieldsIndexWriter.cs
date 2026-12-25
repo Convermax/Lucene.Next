@@ -86,8 +86,8 @@ public sealed class FieldsIndexWriter : IDisposable
             metaOut.WriteInt(numDocs);
             metaOut.WriteInt(blockShift);
             metaOut.WriteInt(totalChunks + 1);
-            metaOut.WriteLong(dataOut.GetFilePointer());
-            using (ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
+            metaOut.WriteLong(dataOut.FilePointer);
+            using (ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.Name))
             {
                 CodecUtil.CheckHeader(docsIn, codecName + "Docs", VersionCurrent, VersionCurrent);
                 Exception priorE = null;
@@ -118,10 +118,10 @@ public sealed class FieldsIndexWriter : IDisposable
                 }
             }
 
-            dir.DeleteFile(docsOut.GetName());
+            dir.DeleteFile(docsOut.Name);
             docsOut = null;
-            metaOut.WriteLong(dataOut.GetFilePointer());
-            using (ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
+            metaOut.WriteLong(dataOut.FilePointer);
+            using (ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.Name))
             {
                 CodecUtil.CheckHeader(filePointersIn, codecName + "FilePointers", VersionCurrent, VersionCurrent);
                 Exception priorE = null;
@@ -153,9 +153,9 @@ public sealed class FieldsIndexWriter : IDisposable
                 }
             }
 
-            dir.DeleteFile(filePointersOut.GetName());
+            dir.DeleteFile(filePointersOut.Name);
             filePointersOut = null;
-            metaOut.WriteLong(dataOut.GetFilePointer());
+            metaOut.WriteLong(dataOut.FilePointer);
             metaOut.WriteLong(maxPointer);
             CodecUtil.WriteFooter(dataOut);
         }
@@ -172,12 +172,12 @@ public sealed class FieldsIndexWriter : IDisposable
             IList<string> fileNames = new List<string>();
             if (docsOut != null)
             {
-                fileNames.Add(docsOut.GetName());
+                fileNames.Add(docsOut.Name);
             }
 
             if (filePointersOut != null)
             {
-                fileNames.Add(filePointersOut.GetName());
+                fileNames.Add(filePointersOut.Name);
             }
 
             try

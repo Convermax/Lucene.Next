@@ -17,6 +17,5 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 /// </summary>
 public interface ITextableQueryNode
 {
-    ICharSequence GetText();
-    void SetText(ICharSequence text);
+    ICharSequence Text { get; set; }
 }

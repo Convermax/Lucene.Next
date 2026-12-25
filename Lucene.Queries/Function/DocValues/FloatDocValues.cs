@@ -57,7 +57,7 @@ public abstract class FloatDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + '=' + StrVal(doc);
+        return vs.Description + '=' + StrVal(doc);
     }
 
     public override ValueFiller GetValueFiller()
@@ -68,15 +68,12 @@ public abstract class FloatDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueFloat mval = new MutableValueFloat();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.value = this.pclass.FloatVal(doc);
-            mval.exists = this.pclass.Exists(doc);
+            mval.Value = this.pclass.FloatVal(doc);
+            mval.Exists = this.pclass.Exists(doc);
         }
 
         private readonly FloatDocValues pclass;

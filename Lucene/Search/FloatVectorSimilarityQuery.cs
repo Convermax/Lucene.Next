@@ -83,20 +83,20 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context)
     {
-        FloatVectorValues vectorValues = context.Reader().GetFloatVectorValues(field);
+        FloatVectorValues vectorValues = context.Reader.GetFloatVectorValues(field);
         if (vectorValues == null)
         {
             return null;
         }
 
-        return vectorValues.Scorer(target);
+        return vectorValues.GetScorer(target);
     }
 
     protected override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitLimit, IKnnCollectorManager knnCollectorManager)
     {
         IKnnCollector collector = knnCollectorManager.NewCollector(visitLimit, null, context);
-        context.Reader().SearchNearestVectors(field, target, collector, acceptDocs);
-        return collector.TopDocs();
+        context.Reader.SearchNearestVectors(field, target, collector, acceptDocs);
+        return collector.GetTopDocs();
     }
 
     public override bool Equals(Query o)

@@ -27,19 +27,19 @@ public class TestGetVectorCountCodecWrappers : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(2, reader.Leaves().Count);
+                AssertEquals(2, reader.Leaves.Count);
                 IList<CodecReader> codecReaders = new List<CodecReader>(2);
                 int expected = 0;
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    codecReaders.Add((CodecReader)ctx.Reader());
-                    FloatVectorValues values = ctx.Reader().GetFloatVectorValues("f");
-                    expected += values.Size();
+                    codecReaders.Add((CodecReader)ctx.Reader);
+                    FloatVectorValues values = ctx.Reader.GetFloatVectorValues("f");
+                    expected += values.Count;
                 }
 
                 CodecReader composite = SlowCompositeCodecReaderWrapper.Wrap(codecReaders);
-                FieldInfo fieldInfo = composite.GetFieldInfos().FieldInfo("f");
-                AssertEquals(expected, composite.GetVectorReader().GetVectorCount(fieldInfo));
+                FieldInfo fieldInfo = composite.FieldInfos.GetFieldInfo("f");
+                AssertEquals(expected, composite.VectorReader.GetVectorCount(fieldInfo));
             }
         }
     }

@@ -10,7 +10,7 @@ public class TestAcceptDocs : LuceneTestCase
         // iterator supplier must be non-null
         ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(null, null, 1));
         // iterator supplier may not produce null iterators
-        ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(() => null, null, 1).GetEnumerator());
+        ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(() => null, null, 1).GetIterator());
         // Bits length != maxDoc
         ExpectThrows(typeof(ArgumentException), () => AcceptDocs.FromLiveDocs(new IBits.MatchNoBits(3), 4));
     }
@@ -20,21 +20,21 @@ public class TestAcceptDocs : LuceneTestCase
         int maxDoc = 5;
         int deletedDoc = 3;
         FixedBitSet liveDocs = new FixedBitSet(maxDoc);
-        liveDocs.Set(0, liveDocs.Length());
+        liveDocs.Set(0, liveDocs.Length);
         liveDocs.Clear(deletedDoc);
         IBits liveDocsBits = liveDocs.AsReadOnlyBits();
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(liveDocsBits, maxDoc);
         AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier(() => DocIdSetIterator.All(maxDoc), liveDocsBits, maxDoc);
         foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
-            IBits acceptBits = acceptDocs.Bits();
-            AssertEquals(maxDoc, acceptBits.Length());
+            IBits acceptBits = acceptDocs.GetBits();
+            AssertEquals(maxDoc, acceptBits.Length);
             for (int i = 0; i < maxDoc; ++i)
             {
                 AssertEquals(i != deletedDoc, acceptBits[i]);
             }
 
-            DocIdSetIterator iterator = acceptDocs.GetEnumerator();
+            DocIdSetIterator iterator = acceptDocs.GetIterator();
             for (int i = 0; i < maxDoc; ++i)
             {
                 if (i != deletedDoc)
@@ -54,18 +54,18 @@ public class TestAcceptDocs : LuceneTestCase
         AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier(() => DocIdSetIterator.All(maxDoc), null, maxDoc);
         foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
-            DocIdSetIterator iterator = acceptDocs.GetEnumerator();
-            AssertEquals(-1, iterator.DocID());
+            DocIdSetIterator iterator = acceptDocs.GetIterator();
+            AssertEquals(-1, iterator.DocID);
             iterator.NextDoc();
-            iterator = acceptDocs.GetEnumerator();
-            AssertEquals(-1, iterator.DocID());
+            iterator = acceptDocs.GetIterator();
+            AssertEquals(-1, iterator.DocID);
             // Triggers lazy loading of matches into a bit set when created from an iterator
-            acceptDocs.Bits();
-            iterator = acceptDocs.GetEnumerator();
-            AssertEquals(-1, iterator.DocID());
+            acceptDocs.GetBits();
+            iterator = acceptDocs.GetIterator();
+            AssertEquals(-1, iterator.DocID);
             iterator.NextDoc();
-            iterator = acceptDocs.GetEnumerator();
-            AssertEquals(-1, iterator.DocID());
+            iterator = acceptDocs.GetIterator();
+            AssertEquals(-1, iterator.DocID);
         }
     }
 
@@ -137,7 +137,7 @@ public class TestAcceptDocs : LuceneTestCase
                 return iterator;
             }, liveDocs.AsReadOnlyBits(), maxDoc);
 
-            IBits acceptBits = acceptDocs.Bits();
+            IBits acceptBits = acceptDocs.GetBits();
 
             // The bit set must be built from a single bulk pass over the source iterator.
             AssertEquals(1, iteratorsPulled[0]);
@@ -147,7 +147,7 @@ public class TestAcceptDocs : LuceneTestCase
             FixedBitSet expected = filter.Clone();
             expected.And(liveDocs);
             AssertEquals(expected, acceptBits);
-            AssertEquals(expected.Cardinality(), acceptDocs.Cost());
+            AssertEquals(expected.Cardinality(), acceptDocs.Cost);
         }
     }
 
@@ -223,21 +223,21 @@ public class TestAcceptDocs : LuceneTestCase
                 return opaque ? new FilterDocIdSetIterator(iterator) : iterator;
             }, liveDocsBits, maxDoc);
 
-            IBits acceptBits = acceptDocs.Bits();
-            AssertEquals(maxDoc, acceptBits.Length());
+            IBits acceptBits = acceptDocs.GetBits();
+            AssertEquals(maxDoc, acceptBits.Length);
             for (int doc = 0; doc < maxDoc; ++doc)
             {
                 AssertEquals("doc=" + doc + " maxDoc=" + maxDoc + " cardinality=" + cost, expected.Get(doc), acceptBits.Get(doc));
             }
 
-            AssertEquals(expected.Cardinality(), acceptDocs.Cost());
+            AssertEquals(expected.Cardinality(), acceptDocs.Cost);
             if (acceptBits is FixedBitSet fixedBitSet)
             {
                 AssertEquals(expected, fixedBitSet);
             }
 
             // The iterator must agree with the bits.
-            DocIdSetIterator iterator = acceptDocs.GetEnumerator();
+            DocIdSetIterator iterator = acceptDocs.GetIterator();
             for (int doc = expected.NextSetBit(0); doc != DocIdSetIterator.NoMoreDocs; doc = doc + 1 >= maxDoc ? DocIdSetIterator.NoMoreDocs : expected.NextSetBit(doc + 1))
             {
                 AssertEquals(doc, iterator.NextDoc());

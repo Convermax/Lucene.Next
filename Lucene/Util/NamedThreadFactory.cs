@@ -18,14 +18,11 @@ public class NamedThreadFactory : ThreadFactory
     /// <param name="threadNamePrefix">the name prefix assigned to each thread created.</param>
     public NamedThreadFactory(string threadNamePrefix)
     {
-        group = GetThreadGroup();
+        group = ThreadGroup;
         this.threadNamePrefix = String.Format(Locale.Root, NamePattern, CheckPrefix(threadNamePrefix), threadPoolNumber.GetAndIncrement());
     }
 
-    private static ThreadGroup GetThreadGroup()
-    {
-        return Thread.CurrentThread.GetThreadGroup();
-    }
+    private static ThreadGroup ThreadGroup => Thread.CurrentThread.GetThreadGroup();
 
     private static string CheckPrefix(string prefix)
     {

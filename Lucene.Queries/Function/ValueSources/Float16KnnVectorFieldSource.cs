@@ -17,7 +17,7 @@ public class Float16KnnVectorFieldSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        LeafReader reader = readerContext.Reader();
+        LeafReader reader = readerContext.Reader;
         Float16VectorValues vectorValues = reader.GetFloat16VectorValues(fieldName);
 
         if (vectorValues == null)
@@ -46,13 +46,13 @@ public class Float16KnnVectorFieldSource : ValueSource
 
     private sealed class AnonymousVectorFieldFunction1(Float16KnnVectorFieldSource pclass, Float16VectorValues vectorValues) : VectorFieldFunction(pclass)
     {
-        internal KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+        internal KnnVectorValues.DocIndexIterator iterator = vectorValues.GetIterator();
 
         public override short[] Float16VectorVal(int doc)
         {
             if (Exists(doc))
             {
-                return vectorValues.VectorValue(iterator.Index());
+                return vectorValues.GetVectorValue(iterator.Index);
             }
             else
             {
@@ -81,8 +81,5 @@ public class Float16KnnVectorFieldSource : ValueSource
         return Objects.Hash(GetType().GetHashCode(), fieldName);
     }
 
-    public override string Description()
-    {
-        return "Float16KnnVectorFieldSource(" + fieldName + ")";
-    }
+    public override string Description => "Float16KnnVectorFieldSource(" + fieldName + ")";
 }

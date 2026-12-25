@@ -26,9 +26,9 @@ public class TestStringSorter : LuceneTestCase
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             BytesRef @ref = refs[i];
-            result.offset = @ref.offset;
-            result.length = @ref.length;
-            result.bytes = @ref.bytes;
+            result.Offset = @ref.Offset;
+            result.Length = @ref.Length;
+            result.Bytes = @ref.Bytes;
         }
 
         protected override void Swap(int i, int j)
@@ -78,9 +78,9 @@ public class TestStringSorter : LuceneTestCase
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             BytesRef @ref = refs[ord[i]];
-            result.offset = @ref.offset;
-            result.length = @ref.length;
-            result.bytes = @ref.bytes;
+            result.Offset = @ref.Offset;
+            result.Length = @ref.Length;
+            result.Bytes = @ref.Bytes;
         }
 
         protected override void Swap(int i, int j)

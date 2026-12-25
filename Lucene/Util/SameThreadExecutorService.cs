@@ -24,21 +24,21 @@ public sealed class SameThreadExecutorService : AbstractExecutorService
         this.shutdown = true;
     }
 
-    public override bool IsTerminated()
+    public override bool IsTerminated
     {
-        // Simplified: we don't check for any threads hanging in execute (we could
-        // introduce an atomic counter, but there seems to be no point).
-        return shutdown == true;
+        get
+        {
+            // Simplified: we don't check for any threads hanging in execute (we could
+            // introduce an atomic counter, but there seems to be no point).
+            return shutdown == true;
+        }
     }
 
-    public override bool IsShutdown()
-    {
-        return shutdown == true;
-    }
+    public override bool IsShutdown => shutdown == true;
 
     public override bool AwaitTermination(long timeout, TimeUnit unit)
     {
-        // See comment in isTerminated();
+        // See comment in IsTerminated;
         return true;
     }
 

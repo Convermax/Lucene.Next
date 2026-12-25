@@ -21,10 +21,7 @@ public sealed class ConstantScoreQuery : Query
     /// <summary>
     /// Returns the encapsulated query.
     /// </summary>
-    public Query GetQuery()
-    {
-        return query;
-    }
+    public Query Query => query;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -33,11 +30,11 @@ public sealed class ConstantScoreQuery : Query
         // query.
         if (rewritten is BoostQuery bq)
         {
-            rewritten = bq.GetQuery();
+            rewritten = bq.Query;
         }
         else if (rewritten is ConstantScoreQuery csq)
         {
-            rewritten = csq.GetQuery();
+            rewritten = csq.Query;
         }
         else if (rewritten is BooleanQuery boolQ)
         {
@@ -62,7 +59,7 @@ public sealed class ConstantScoreQuery : Query
 
         if (rewritten.GetType() == typeof(BoostQuery))
         {
-            return new ConstantScoreQuery(((BoostQuery)rewritten).GetQuery());
+            return new ConstantScoreQuery(((BoostQuery)rewritten).Query);
         }
 
         return base.Rewrite(indexSearcher);
@@ -140,10 +137,7 @@ public sealed class ConstantScoreQuery : Query
             }
         }
 
-        public override long Cost()
-        {
-            return bulkScorer.Cost();
-        }
+        public override long Cost => bulkScorer.Cost;
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -177,10 +171,10 @@ public sealed class ConstantScoreQuery : Query
         public override Scorer Get(long leadCost)
         {
             Scorer innerScorer = innerScorerSupplier[leadCost];
-            TwoPhaseIterator twoPhaseIterator = innerScorer.TwoPhaseIterator();
+            TwoPhaseIterator twoPhaseIterator = innerScorer.GetTwoPhaseIterator();
             if (twoPhaseIterator == null)
             {
-                return new ConstantScoreScorer(this.pclass.Score(), scoreMode, innerScorer.GetEnumerator());
+                return new ConstantScoreScorer(this.pclass.Score(), scoreMode, innerScorer.GetIterator());
             }
             else
             {
@@ -188,14 +182,14 @@ public sealed class ConstantScoreQuery : Query
             }
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             if (scoreMode.IsExhaustive() == false)
             {
-                return base.BulkScorer();
+                return base.GetBulkScorer();
             }
 
-            BulkScorer innerScorer = innerScorerSupplier.BulkScorer();
+            BulkScorer innerScorer = innerScorerSupplier.GetBulkScorer();
             if (innerScorer == null)
             {
                 return null;
@@ -204,10 +198,7 @@ public sealed class ConstantScoreQuery : Query
             return new ConstantBulkScorer(innerScorer, innerWeight, this.pclass.Score());
         }
 
-        public override long Cost()
-        {
-            return innerScorerSupplier.Cost();
-        }
+        public override long Cost => innerScorerSupplier.Cost;
 
         private readonly ScorerSupplier innerScorerSupplier;
         private readonly AnonymousConstantScoreWeight pclass;
@@ -225,9 +216,9 @@ public sealed class ConstantScoreQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            ScorerSupplier innerScorerSupplier = innerWeight.ScorerSupplier(context);
+            ScorerSupplier innerScorerSupplier = innerWeight.GetScorerSupplier(context);
             if (innerScorerSupplier == null)
             {
                 return null;
@@ -236,9 +227,9 @@ public sealed class ConstantScoreQuery : Query
             return new AnonymousScorerSupplier(innerScorerSupplier, this, innerWeight, scoreMode);
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
-            return innerWeight.Matches(context, doc);
+            return innerWeight.GetMatches(context, doc);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -273,6 +264,6 @@ public sealed class ConstantScoreQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + query.GetHashCode();
+        return 31 * ClassHash + query.GetHashCode();
     }
 }

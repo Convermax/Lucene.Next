@@ -20,20 +20,17 @@ internal class ConjunctionScorer : Scorer
         this.required = required;
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return Search.TwoPhaseIterator.Unwrap(disi);
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return disi;
     }
 
-    public override int DocID()
-    {
-        return disi.DocID();
-    }
+    public override int DocID => disi.DocID;
 
     public override float Score()
     {
@@ -51,7 +48,7 @@ internal class ConjunctionScorer : Scorer
         double maxScore = 0;
         foreach (Scorer s in scorers)
         {
-            if (s.DocID() <= upTo)
+            if (s.DocID <= upTo)
             {
                 maxScore += s.GetMaxScore(upTo);
             }
@@ -103,7 +100,7 @@ internal class ConjunctionScorer : Scorer
         internal DocsAndFreqs(DocIdSetIterator iterator)
         {
             this.iterator = iterator;
-            this.cost = iterator.Cost();
+            this.cost = iterator.Cost;
         }
     }
 }

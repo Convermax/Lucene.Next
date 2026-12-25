@@ -36,7 +36,7 @@ public class TestEnglishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("books"), false);
-        Analyzer a = new EnglishAnalyzer(EnglishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new EnglishAnalyzer(EnglishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "books", "books");
         CheckOneTerm(a, "book", "book");
         a.Dispose();

@@ -23,16 +23,10 @@ public class Hyphenation
     /// <summary>
     /// </summary>
     /// <returns>the number of hyphenation points in the word</returns>
-    public virtual int Length()
-    {
-        return hyphenPoints.Length;
-    }
+    public virtual int Length => hyphenPoints.Length;
 
     /// <summary>
     /// </summary>
     /// <returns>the hyphenation points</returns>
-    public virtual int[] GetHyphenationPoints()
-    {
-        return hyphenPoints;
-    }
+    public virtual int[] HyphenationPoints => hyphenPoints;
 }

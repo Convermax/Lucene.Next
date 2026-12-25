@@ -16,7 +16,7 @@ public abstract class Scorer : Scorable
     /// <summary>
     /// Returns the doc ID that is currently being scored.
     /// </summary>
-    public abstract int DocID();
+    public abstract int DocID { get; }
     /// <summary>
     /// <para>
     /// Return a <see cref="DocIdSetIterator"/> over matching documents.
@@ -31,14 +31,14 @@ public abstract class Scorer : Scorable
     /// that have the same state.
     /// </para>
     /// </summary>
-    public abstract DocIdSetIterator GetEnumerator();
+    public abstract DocIdSetIterator GetIterator();
     /// <summary>
     /// <para>
     /// Optional method: Return a <see cref="Lucene.Search.TwoPhaseIterator"/> view of this <see cref="Scorer"/>. A return value
     /// of <c>null</c> indicates that two-phase iteration is not supported.
     /// </para>
     /// <para>
-    /// Note that the returned <see cref="Lucene.Search.TwoPhaseIterator"/>'s <see cref="Lucene.Search.TwoPhaseIterator.Approximation()">approximation</see> must advance synchronously with the <see cref="GetEnumerator()"/>: advancing the
+    /// Note that the returned <see cref="Lucene.Search.TwoPhaseIterator"/>'s <see cref="Lucene.Search.TwoPhaseIterator.Approximation">approximation</see> must advance synchronously with the <see cref="GetIterator()"/>: advancing the
     /// approximation must advance the iterator and vice-versa.
     /// </para>
     /// <para>
@@ -49,7 +49,7 @@ public abstract class Scorer : Scorable
     /// The default implementation returns <c>null</c>.
     /// </para>
     /// </summary>
-    public virtual TwoPhaseIterator TwoPhaseIterator()
+    public virtual TwoPhaseIterator GetTwoPhaseIterator()
     {
         return null;
     }
@@ -57,9 +57,9 @@ public abstract class Scorer : Scorable
     /// <summary>
     /// Advance to the block of documents that contains <c>target</c> in order to get scoring
     /// information about this block. This method is implicitly called by <see cref="DocIdSetIterator.Advance(int)"/> and <see cref="DocIdSetIterator.NextDoc()"/> on the returned doc ID.
-    /// Calling this method doesn't modify the current <see cref="DocIdSetIterator.DocID()"/>. It returns a
+    /// Calling this method doesn't modify the current <see cref="DocIdSetIterator.DocID"/>. It returns a
     /// number that is greater than or equal to all documents contained in the current block, but less
-    /// than any doc IDS of the next block. <c>target</c> must be &gt;= <see cref="DocID()"/> as well as
+    /// than any doc IDS of the next block. <c>target</c> must be &gt;= <see cref="DocID"/> as well as
     /// all targets that have been passed to <see cref="AdvanceShallow(int)"/> so far.
     /// </summary>
     public virtual int AdvanceShallow(int target)
@@ -76,7 +76,7 @@ public abstract class Scorer : Scorable
     /// <para>
     /// Return a new batch of doc IDs and scores, starting at the current doc ID, and ending before
     /// <c>upTo</c>. Because it starts on the current doc ID, it is illegal to call this method if the
-    /// <see cref="DocID()">current doc ID</see> is <c>-1</c>.
+    /// <see cref="DocID">current doc ID</see> is <c>-1</c>.
     /// </para>
     /// <para>
     /// An empty return value indicates that there are no postings left between the current doc ID
@@ -109,7 +109,7 @@ public abstract class Scorer : Scorable
     /// internal data structures.
     /// </para>
     /// <para>
-    /// <b>NOTE</b>: In case this <see cref="Scorer"/> exposes a <see cref="TwoPhaseIterator()">TwoPhaseIterator</see>, it should be positioned on a matching document before this method is called.
+    /// <b>NOTE</b>: In case this <see cref="Scorer"/> exposes a <see cref="GetTwoPhaseIterator()">TwoPhaseIterator</see>, it should be positioned on a matching document before this method is called.
     /// </para>
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
@@ -119,17 +119,17 @@ public abstract class Scorer : Scorable
         int batchSize = 64;
         buffer.GrowNoCopy(batchSize);
         int size = 0;
-        DocIdSetIterator iterator = GetEnumerator();
-        for (int doc = DocID(); doc < upTo && size < batchSize; doc = iterator.NextDoc())
+        DocIdSetIterator iterator = GetIterator();
+        for (int doc = DocID; doc < upTo && size < batchSize; doc = iterator.NextDoc())
         {
             if (liveDocs == null || liveDocs[doc])
             {
-                buffer.docs[size] = doc;
-                buffer.features[size] = Score();
+                buffer.Docs[size] = doc;
+                buffer.Features[size] = Score();
                 ++size;
             }
         }
 
-        buffer.size = size;
+        buffer.Size = size;
     }
 }

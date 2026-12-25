@@ -54,7 +54,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
         else
         {
-            reqExcl = new ReqExclBulkScorer(reqBulkScorer, excl.GetEnumerator(), maxDoc);
+            reqExcl = new ReqExclBulkScorer(reqBulkScorer, excl.GetIterator(), maxDoc);
         }
 
         FixedBitSet actualMatches = new FixedBitSet(maxDoc);
@@ -85,16 +85,16 @@ public class TestReqExclBulkScorer : LuceneTestCase
         }
 
         FixedBitSet expectedMatches = new FixedBitSet(maxDoc);
-        expectedMatches.Or(req.GetEnumerator());
+        expectedMatches.Or(req.GetIterator());
         FixedBitSet excludedSet = new FixedBitSet(maxDoc);
-        excludedSet.Or(excl.GetEnumerator());
+        excludedSet.Or(excl.GetIterator());
         expectedMatches.AndNot(excludedSet);
         if (acceptDocs != null)
         {
             expectedMatches.And(acceptedDocs);
         }
 
-        AssertArrayEquals(expectedMatches.GetBits(), actualMatches.GetBits());
+        AssertArrayEquals(expectedMatches.Bits, actualMatches.Bits);
     }
 
     private sealed class AnonymousBulkScorer : BulkScorer
@@ -102,8 +102,8 @@ public class TestReqExclBulkScorer : LuceneTestCase
         internal readonly DocIdSetIterator iterator;
         public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
-            int doc = iterator.DocID();
-            if (iterator.DocID() < min)
+            int doc = iterator.DocID;
+            if (iterator.DocID < min)
             {
                 doc = iterator.Advance(min);
             }
@@ -121,23 +121,17 @@ public class TestReqExclBulkScorer : LuceneTestCase
             return doc;
         }
 
-        public override long Cost()
-        {
-            return iterator.Cost();
-        }
+        public override long Cost => iterator.Cost;
 
         public AnonymousBulkScorer(DocIdSet req)
         {
-            iterator = req.GetEnumerator();
+            iterator = req.GetIterator();
         }
     }
 
-    private sealed class AnonymousRandomTwoPhaseView(float matchCost, DocIdSet excl) : RandomTwoPhaseView(Random(), excl.GetEnumerator())
+    private sealed class AnonymousRandomTwoPhaseView(float matchCost, DocIdSet excl) : RandomTwoPhaseView(Random(), excl.GetIterator())
     {
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
     }
 
     private sealed class AnonymousLeafCollector : ILeafCollector
@@ -229,7 +223,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         FixedBitSet actual = new FixedBitSet(maxDoc);
         AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new AnonymousLeafCollector2(actual), acceptDocs, 0, maxDoc));
 
-        AssertArrayEquals(expected.GetBits(), actual.GetBits());
+        AssertArrayEquals(expected.Bits, actual.Bits);
     }
 
     private sealed class AnonymousLeafCollector2(FixedBitSet actual) : ILeafCollector
@@ -274,7 +268,7 @@ public class TestReqExclBulkScorer : LuceneTestCase
         FixedBitSet collected = new FixedBitSet(maxDoc);
         AssertEquals(DocIdSetIterator.NoMoreDocs, scorer.Score(new AnonymousLeafCollector3(collected), accepted != null ? accepted.AsReadOnlyBits() : null, 0, maxDoc));
 
-        AssertArrayEquals(expected.GetBits(), collected.GetBits());
+        AssertArrayEquals(expected.Bits, collected.Bits);
     }
 
     private sealed class AnonymousLeafCollector3(FixedBitSet collected) : ILeafCollector
@@ -307,17 +301,17 @@ public class TestReqExclBulkScorer : LuceneTestCase
         // 100+6-98=8
         expected.Set(3);
         expected.Set(8);
-        AssertArrayEquals(expected.GetBits(), target.GetBits());
+        AssertArrayEquals(expected.Bits, target.Bits);
 
         // no intersection
         target = new FixedBitSet(4);
-        target.Set(0, target.Length());
+        target.Set(0, target.Length);
         windowBits.ApplyMask(target, 96);
         AssertEquals(0, target.Cardinality());
 
         // no intersection
         target = new FixedBitSet(4);
-        target.Set(0, target.Length());
+        target.Set(0, target.Length);
         windowBits.ApplyMask(target, 108);
         AssertEquals(0, target.Cardinality());
     }

@@ -77,7 +77,7 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                StoredFields storedFields = reader.StoredFields();
+                StoredFields storedFields = reader.GetStoredFields();
                 counter.Set(0);
                 AssertEquals(0, counter.Get());
                 storedFields.Prefetch(0);

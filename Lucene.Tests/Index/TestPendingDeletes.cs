@@ -15,7 +15,7 @@ public class TestPendingDeletes : LuceneTestCase
     public virtual void TestDeleteDoc()
     {
         Directory dir = new ByteBuffersDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 10, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertNull(deletes.GetLiveDocs());
@@ -47,7 +47,7 @@ public class TestPendingDeletes : LuceneTestCase
     public virtual void TestWriteLiveDocs()
     {
         Directory dir = new ByteBuffersDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 6, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 6, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         AssertFalse(deletes.WriteLiveDocs(dir));
@@ -60,12 +60,12 @@ public class TestPendingDeletes : LuceneTestCase
             deletes.Delete(2);
         }
 
-        AssertEquals(-1, commitInfo.GetDelGen());
-        AssertEquals(0, commitInfo.GetDelCount());
+        AssertEquals(-1, commitInfo.DelGen);
+        AssertEquals(0, commitInfo.DelCount);
         AssertEquals(secondDocDeletes ? 2 : 1, deletes.NumPendingDeletes());
         AssertTrue(deletes.WriteLiveDocs(dir));
         AssertEquals(1, dir.ListAll().Length);
-        IBits liveDocs = Codec.GetDefault().LiveDocsFormat().ReadLiveDocs(dir, commitInfo, IOContext.Default);
+        IBits liveDocs = Codec.Default.LiveDocsFormat.ReadLiveDocs(dir, commitInfo, IOContext.Default);
         AssertFalse(liveDocs[5]);
         if (secondDocDeletes)
         {
@@ -81,12 +81,12 @@ public class TestPendingDeletes : LuceneTestCase
         AssertTrue(liveDocs[3]);
         AssertTrue(liveDocs[4]);
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(secondDocDeletes ? 2 : 1, commitInfo.GetDelCount());
-        AssertEquals(1, commitInfo.GetDelGen());
+        AssertEquals(secondDocDeletes ? 2 : 1, commitInfo.DelCount);
+        AssertEquals(1, commitInfo.DelGen);
         deletes.Delete(0);
         AssertTrue(deletes.WriteLiveDocs(dir));
         AssertEquals(2, dir.ListAll().Length);
-        liveDocs = Codec.GetDefault().LiveDocsFormat().ReadLiveDocs(dir, commitInfo, IOContext.Default);
+        liveDocs = Codec.Default.LiveDocsFormat.ReadLiveDocs(dir, commitInfo, IOContext.Default);
         AssertFalse(liveDocs[5]);
         if (secondDocDeletes)
         {
@@ -102,18 +102,18 @@ public class TestPendingDeletes : LuceneTestCase
         AssertTrue(liveDocs[3]);
         AssertTrue(liveDocs[4]);
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(secondDocDeletes ? 3 : 2, commitInfo.GetDelCount());
-        AssertEquals(2, commitInfo.GetDelGen());
+        AssertEquals(secondDocDeletes ? 3 : 2, commitInfo.DelCount);
+        AssertEquals(2, commitInfo.DelGen);
         dir.Dispose();
     }
 
     public virtual void TestIsFullyDeleted()
     {
         Directory dir = new ByteBuffersDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 3, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 3, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         FieldInfos fieldInfos = FieldInfos.Empty;
-        si.GetCodec().FieldInfosFormat().Write(dir, si, "", fieldInfos, IOContext.Default);
+        si.Codec.FieldInfosFormat.Write(dir, si, "", fieldInfos, IOContext.Default);
         PendingDeletes deletes = NewPendingDeletes(commitInfo);
         for (int i = 0; i < 3; i++)
         {

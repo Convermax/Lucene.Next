@@ -22,7 +22,7 @@ public class TestWorstCaseTestBehavior : LuceneTestCase
     {
         ThreadWrapper t = new AnonymousThreadWrapper();
         t.Start();
-        while (!t.IsAlive())
+        while (!t.IsAlive)
         {
             Thread.Yield();
         } // once alive, leave it to run outside of the test scope.

@@ -30,30 +30,21 @@ public class MessageImpl : IMessage
         this.arguments = args;
     }
 
-    public virtual object[] GetArguments()
-    {
-        return this.arguments;
-    }
+    public virtual object[] Arguments => this.arguments;
 
-    public virtual string GetKey()
-    {
-        return this.key;
-    }
+    public virtual string Key => this.key;
 
-    public virtual string GetLocalizedMessage()
-    {
-        return GetLocalizedMessage(Locale.GetDefault());
-    }
+    public virtual string LocalizedMessage => GetLocalizedMessage(Locale.Default);
 
     public virtual string GetLocalizedMessage(Locale locale)
     {
-        return NLS.GetLocalizedMessage(GetKey(), locale, GetArguments());
+        return NLS.GetLocalizedMessage(Key, locale, Arguments);
     }
 
     public override string ToString()
     {
-        object[] args = GetArguments();
-        StringBuilder sb = new StringBuilder(GetKey());
+        object[] args = Arguments;
+        StringBuilder sb = new StringBuilder(Key);
         if (args != null)
         {
             for (int i = 0; i < args.Length; i++)

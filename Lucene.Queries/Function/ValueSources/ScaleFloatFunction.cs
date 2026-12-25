@@ -31,10 +31,7 @@ public class ScaleFloatFunction : ValueSource
         this.max = max;
     }
 
-    public override string Description()
-    {
-        return "scale(" + source.Description() + "," + JavaText.Format(min) + "," + JavaText.Format(max) + ")";
-    }
+    public override string Description => "scale(" + source.Description + "," + JavaText.Format(min) + "," + JavaText.Format(max) + ")";
 
     private class ScaleInfo
     {
@@ -44,12 +41,12 @@ public class ScaleFloatFunction : ValueSource
 
     private ScaleInfo CreateScaleInfo(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        IList<LeafReaderContext> leaves = ReaderUtil.GetTopLevelContext(readerContext).Leaves();
+        IList<LeafReaderContext> leaves = ReaderUtil.GetTopLevelContext(readerContext).Leaves;
         float minVal = float.PositiveInfinity;
         float maxVal = float.NegativeInfinity;
         foreach (LeafReaderContext leaf in leaves)
         {
-            int maxDoc = leaf.Reader().MaxDoc();
+            int maxDoc = leaf.Reader.MaxDoc;
             FunctionValues vals = source.GetValues(context, leaf);
             for (int i = 0; i < maxDoc; i++)
             {

@@ -80,10 +80,7 @@ public class ReciprocalFloatFunction : ValueSource
         source.CreateWeight(context, searcher);
     }
 
-    public override string Description()
-    {
-        return JavaText.Format(a) + "/(" + JavaText.Format(m) + "*float(" + source.Description() + ")" + "+" + JavaText.Format(b) + ')';
-    }
+    public override string Description => JavaText.Format(a) + "/(" + JavaText.Format(m) + "*float(" + source.Description + ")" + "+" + JavaText.Format(b) + ')';
 
     public override int GetHashCode()
     {

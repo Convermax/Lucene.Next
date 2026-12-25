@@ -171,7 +171,7 @@ public sealed class CharacterUtils
     /// </para>
     /// <para>
     /// A return value of <c>false</c> means that this method call exhausted the reader, but
-    /// there may be some bytes which have been read, which can be verified by checking whether <c>buffer.getLength() &gt; 0</c>.
+    /// there may be some bytes which have been read, which can be verified by checking whether <c>buffer.Length &gt; 0</c>.
     /// </para>
     /// </summary>
     /// <param name="buffer">the buffer to fill.</param>
@@ -269,28 +269,19 @@ public sealed class CharacterUtils
         /// Returns the internal buffer
         /// </summary>
         /// <returns>the buffer</returns>
-        public char[] GetBuffer()
-        {
-            return buffer;
-        }
+        public char[] Buffer => buffer;
 
         /// <summary>
         /// Returns the data offset in the internal buffer.
         /// </summary>
         /// <returns>the offset</returns>
-        public int GetOffset()
-        {
-            return offset;
-        }
+        public int Offset => offset;
 
         /// <summary>
-        /// Return the length of the data in the internal buffer starting at <see cref="GetOffset()"/>
+        /// Return the length of the data in the internal buffer starting at <see cref="Offset"/>
         /// </summary>
         /// <returns>the length</returns>
-        public int GetLength()
-        {
-            return length;
-        }
+        public int Length => length;
 
         /// <summary>
         /// Resets the CharacterBuffer. All internals are reset to its default values.

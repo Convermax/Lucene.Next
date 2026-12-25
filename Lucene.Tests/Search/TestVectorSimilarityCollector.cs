@@ -41,13 +41,13 @@ public class TestVectorSimilarityCollector : LuceneTestCase
             collector.Collect(nodes[i], scores[i]);
         }
 
-        ScoreDoc[] scoreDocs = collector.TopDocs().scoreDocs;
+        ScoreDoc[] scoreDocs = collector.GetTopDocs().ScoreDocs;
         int[] resultNodes = new int[scoreDocs.Length];
         float[] resultScores = new float[scoreDocs.Length];
         for (int i = 0; i < scoreDocs.Length; i++)
         {
-            resultNodes[i] = scoreDocs[i].doc;
-            resultScores[i] = scoreDocs[i].score;
+            resultNodes[i] = scoreDocs[i].Doc;
+            resultScores[i] = scoreDocs[i].Score;
         }
 
         // All nodes above resultSimilarity appear in order of collection
@@ -58,19 +58,19 @@ public class TestVectorSimilarityCollector : LuceneTestCase
     public virtual void TestDefaultConstructorUsesDefaultStrategy()
     {
         VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue);
-        AssertEquals(DefaultStrategy, collector.GetSearchStrategy());
+        AssertEquals(DefaultStrategy, collector.SearchStrategy);
     }
 
     public virtual void TestCustomStrategyIsPropagated()
     {
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(42);
         VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue, strategy);
-        AssertSame(strategy, collector.GetSearchStrategy());
+        AssertSame(strategy, collector.SearchStrategy);
     }
 
     public virtual void TestNullStrategyDefaultsToDefault()
     {
         VectorSimilarityCollector collector = new VectorSimilarityCollector(0.5F, DefaultDecay, int.MaxValue, null);
-        AssertSame(DefaultStrategy, collector.GetSearchStrategy());
+        AssertSame(DefaultStrategy, collector.SearchStrategy);
     }
 }

@@ -18,29 +18,21 @@ namespace Lucene.QueryParsers.Flexible.Standard.Config;
 /// </summary>
 public class FuzzyConfig
 {
-    private int prefixLength = FuzzyQuery.defaultPrefixLength;
-    private float minSimilarity = FuzzyQuery.defaultMaxEdits;
+    private int prefixLength = FuzzyQuery.DefaultPrefixLength;
+    private float minSimilarity = FuzzyQuery.DefaultMaxEdits;
     public FuzzyConfig()
     {
     }
 
-    public virtual int GetPrefixLength()
+    public virtual int PrefixLength
     {
-        return prefixLength;
+        get => prefixLength;
+        set => this.prefixLength = value;
     }
 
-    public virtual void SetPrefixLength(int prefixLength)
+    public virtual float MinSimilarity
     {
-        this.prefixLength = prefixLength;
-    }
-
-    public virtual float GetMinSimilarity()
-    {
-        return minSimilarity;
-    }
-
-    public virtual void SetMinSimilarity(float minSimilarity)
-    {
-        this.minSimilarity = minSimilarity;
+        get => minSimilarity;
+        set => this.minSimilarity = value;
     }
 }

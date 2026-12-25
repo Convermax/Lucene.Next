@@ -31,7 +31,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
         else
         {
             currentOrd = -ord - 1;
-            if (currentOrd == values.GetValueCount())
+            if (currentOrd == values.ValueCount)
             {
                 return SeekStatus.End;
             }
@@ -61,7 +61,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
 
     public override void SeekExact(long ord)
     {
-        if (Asserts.Enabled && !(ord >= 0 && ord < values.GetValueCount()))
+        if (Asserts.Enabled && !(ord >= 0 && ord < values.ValueCount))
             throw new InvalidOperationException("ord>=0&&ord<values.GetValueCount()");
         currentOrd = (int)ord;
         scratch.CopyBytes(values.LookupOrd(currentOrd));
@@ -70,7 +70,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
     public override BytesRef Next()
     {
         currentOrd++;
-        if (currentOrd >= values.GetValueCount())
+        if (currentOrd >= values.ValueCount)
         {
             return null;
         }
@@ -79,32 +79,32 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
         return scratch.Get();
     }
 
-    public override BytesRef Term()
+    public override BytesRef Term => scratch.Get();
+
+    public override long Ord => currentOrd;
+
+    public override int DocFreq
     {
-        return scratch.Get();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override long Ord()
+    public override long TotalTermFreq
     {
-        return currentOrd;
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override int DocFreq()
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
         throw new NotSupportedException();
     }
 
-    public override long TotalTermFreq()
-    {
-        throw new NotSupportedException();
-    }
-
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-    {
-        throw new NotSupportedException();
-    }
-
-    public override ImpactsEnum Impacts(int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
         throw new NotSupportedException();
     }
@@ -113,13 +113,13 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
     {
         if (Asserts.Enabled && !(state != null && state is OrdTermState))
             throw new InvalidOperationException("state!=null&&stateisOrdTermState");
-        this.SeekExact(((OrdTermState)state).ord);
+        this.SeekExact(((OrdTermState)state).Ord);
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         OrdTermState state = new OrdTermState();
-        state.ord = currentOrd;
+        state.Ord = currentOrd;
         return state;
     }
 }

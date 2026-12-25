@@ -23,7 +23,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, iwc);
         for (int x = 0; x < 5; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "1", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+            writer.AddDocument(DocHelper.CreateDocument(x, "1", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
         }
 
         // System.out.println("commit1");
@@ -31,7 +31,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         AssertEquals(1, writer.CloneSegmentInfos().Count());
         for (int x = 5; x < 10; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "2", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+            writer.AddDocument(DocHelper.CreateDocument(x, "2", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
         }
 
         // System.out.println("commit2");
@@ -39,7 +39,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         AssertEquals(2, writer.CloneSegmentInfos().Count());
         for (int x = 10; x < 15; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "3", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+            writer.AddDocument(DocHelper.CreateDocument(x, "3", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
         }
 
         writer.DeleteDocuments(new Term("id", "1"));
@@ -47,18 +47,18 @@ public class TestPerSegmentDeletes : LuceneTestCase
         writer.Flush(false, false);
         // deletes are now resolved on flush, so there shouldn't be
         // any deletes after flush
-        AssertFalse(writer.HasChangesInRam());
+        AssertFalse(writer.HasChangesInRam);
         // get reader flushes pending deletes
         // so there should not be anymore
         IndexReader r1 = DirectoryReader.Open(writer);
-        AssertFalse(writer.HasChangesInRam());
+        AssertFalse(writer.HasChangesInRam);
         r1.Dispose();
         // delete id:2 from the first segment
         // merge segments 0 and 1
         // which should apply the delete id:2
         writer.DeleteDocuments(new Term("id", "2"));
         writer.Flush(false, false);
-        fsmp = (RangeMergePolicy)writer.GetConfig().GetMergePolicy();
+        fsmp = (RangeMergePolicy)writer.Config.MergePolicy;
         fsmp.doMerge = true;
         fsmp.start = 0;
         fsmp.length = 2;
@@ -74,9 +74,9 @@ public class TestPerSegmentDeletes : LuceneTestCase
          // added docs are in the ram buffer
          for (int x = 15; x < 20; x++) {
          writer.addDocument(TestIndexWriterReader.createDocument(x, "4", 2));
-         System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+         System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
          }
-         assertTrue(writer.numRamDocs() > 0);
+         assertTrue(writer.NumRamDocs > 0);
          // delete from the ram buffer
          writer.deleteDocuments(new Term("id", Integer.toString(13)));
 
@@ -85,7 +85,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          // delete from the 1st segment
          writer.deleteDocuments(id3);
 
-         assertTrue(writer.numRamDocs() > 0);
+         assertTrue(writer.NumRamDocs > 0);
 
          //System.out
          //    .println("segdels1:" + writer.docWriter.deletesToString());
@@ -104,7 +104,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          writer.maybeMerge();
          System.out.println("maybeMerge after "+writer.segmentInfos);
          // there should be docs in RAM
-         assertTrue(writer.numRamDocs() > 0);
+         assertTrue(writer.NumRamDocs > 0);
 
          // assert we've merged the 1 and 2 segments
          // and still have a segment leftover == 2
@@ -117,7 +117,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
          //assertTrue(writer.docWriter.segmentDeletes.size() > 0);
 
          IndexReader r = writer.getReader();
-         IndexReader r1 = r.getSequentialSubReaders()[0];
+         IndexReader r1 = r.SequentialSubReaders[0];
          printDelDocs(r1.getLiveDocs());
          int[] docs = toDocsArray(id3, null, r);
          System.out.println("id3 docs:"+Arrays.toString(docs));
@@ -139,13 +139,13 @@ public class TestPerSegmentDeletes : LuceneTestCase
     {
         for (int x = 20; x < 25; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
         }
 
         writer.Flush(false, false);
         for (int x = 25; x < 30; x++)
         {
-            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
+            writer.AddDocument(DocHelper.CreateDocument(x, "5", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.NumRamDocs);
         }
 
         writer.Flush(false, false);
@@ -167,7 +167,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
     {
         foreach (SegmentCommitInfo si in infos)
         {
-            if (si.info.name.Equals(info.info.name))
+            if (si.Info.Name.Equals(info.Info.Name))
                 return true;
         }
 
@@ -178,7 +178,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
     {
         if (bits == null)
             return;
-        for (int x = 0; x < bits.Length(); x++)
+        for (int x = 0; x < bits.Length; x++)
         {
             JavaSystem.Out.Println(x + ":" + bits[x]);
         }
@@ -186,8 +186,8 @@ public class TestPerSegmentDeletes : LuceneTestCase
 
     public virtual int[] ToDocsArray(Term term, IBits bits, IndexReader reader)
     {
-        TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetEnumerator();
-        if (ctermsEnum.SeekExact(new BytesRef(term.Text())))
+        TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetIterator();
+        if (ctermsEnum.SeekExact(new BytesRef(term.Text)))
         {
             PostingsEnum postingsEnum = TestUtil.Docs(Random(), ctermsEnum, null, PostingsEnum.None);
             return ToArray(postingsEnum);
@@ -202,7 +202,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         int numDocs = 0;
         while (postingsEnum.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            int docID = postingsEnum.DocID();
+            int docID = postingsEnum.DocID;
             docs = ArrayUtil.Grow(docs, numDocs + 1);
             docs[numDocs + 1] = docID;
         }

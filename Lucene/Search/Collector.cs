@@ -36,7 +36,7 @@ public interface ICollector
     /// <summary>
     /// Indicates what features are required from the scorer.
     /// </summary>
-    ScoreMode ScoreMode();
+    ScoreMode ScoreMode { get; }
     /// <summary>
     /// Set the <see cref="Weight"/> that will be used to produce scorers that will feed <see cref="ILeafCollector"/>s. This is typically useful to have access to <see cref="Weight.Count"/> from <c>Collector.GetLeafCollector</c>.
     /// </summary>

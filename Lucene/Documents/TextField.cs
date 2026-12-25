@@ -77,12 +77,9 @@ public sealed class TextField : Field
         base.SetStringValue(value);
         if (storedValue != null)
         {
-            storedValue.SetStringValue(value);
+            storedValue.StringValue = value;
         }
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 }

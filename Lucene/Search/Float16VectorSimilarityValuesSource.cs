@@ -17,14 +17,14 @@ internal class Float16VectorSimilarityValuesSource : VectorSimilarityValuesSourc
 
     protected override IVectorScorer GetScorer(LeafReaderContext ctx)
     {
-        Float16VectorValues vectorValues = ctx.Reader().GetFloat16VectorValues(fieldName);
+        Float16VectorValues vectorValues = ctx.Reader.GetFloat16VectorValues(fieldName);
         if (vectorValues == null)
         {
-            Float16VectorValues.CheckField(ctx.Reader(), fieldName);
+            Float16VectorValues.CheckField(ctx.Reader, fieldName);
             return null;
         }
 
-        return vectorValues.Scorer(queryVector);
+        return vectorValues.GetScorer(queryVector);
     }
 
     public override int GetHashCode()

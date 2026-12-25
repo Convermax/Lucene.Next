@@ -13,10 +13,7 @@ public class PowFloatFunction : DualFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "pow";
-    }
+    protected override string Name => "pow";
 
     protected override float Func(int doc, FunctionValues aVals, FunctionValues bVals)
     {

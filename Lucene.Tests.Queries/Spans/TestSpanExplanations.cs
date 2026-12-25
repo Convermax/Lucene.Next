@@ -205,10 +205,10 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
             {
                 IndexSearcher indexSearcher = NewSearcher(reader);
                 SpanWeight spanWeight = query.CreateWeight(indexSearcher, ScoreMode.CompleteNoScores, 1F);
-                LeafReaderContext ctx = indexSearcher.GetIndexReader().Leaves()[0];
+                LeafReaderContext ctx = indexSearcher.IndexReader.Leaves[0];
                 Explanation explanation = spanWeight.Explain(ctx, 0);
-                AssertEquals(0F, explanation.GetValue());
-                AssertEquals("match spanNear([content:dolor, content:lorem], 0, true) in 0 without score", explanation.GetDescription());
+                AssertEquals(0F, explanation.Value);
+                AssertEquals("match spanNear([content:dolor, content:lorem], 0, true) in 0 without score", explanation.Description);
             }
         }
     }

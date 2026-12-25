@@ -103,9 +103,9 @@ public class TestUnicodeUtil : LuceneTestCase
             while (pos < utf8Len)
             {
                 reuse = UnicodeUtil.CodePointAt(utf8, pos, reuse);
-                AssertEquals(expected[expectedUpto], reuse.codePoint);
+                AssertEquals(expected[expectedUpto], reuse.CodePoint);
                 expectedUpto++;
-                pos += reuse.numBytes;
+                pos += reuse.NumBytes;
             }
 
             AssertEquals(utf8Len, pos);
@@ -129,7 +129,7 @@ public class TestUnicodeUtil : LuceneTestCase
         b.AddTransition(s1, s2, 0xFFFF, 0x10000);
         Lucene.Util.Automaton.Automaton a = b.Finish();
         CompiledAutomaton c = new CompiledAutomaton(a);
-        FiniteStringsIterator it = new FiniteStringsIterator(c.automaton);
+        FiniteStringsIterator it = new FiniteStringsIterator(c.Automaton);
         int termCount = 0;
         for (IntsRef r = it.Next(); r != null; r = it.Next())
         {

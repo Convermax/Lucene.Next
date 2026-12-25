@@ -76,6 +76,6 @@ public sealed class ReaderManager : ReferenceManager<DirectoryReader>
 
     protected override int GetRefCount(DirectoryReader reference)
     {
-        return reference.GetRefCount();
+        return reference.RefCount;
     }
 }

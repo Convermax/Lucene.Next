@@ -29,7 +29,7 @@ public abstract class StoredFields
     /// <para>
     /// NOTE: This API is expected to be called on a small enough set of doc IDs that they could all
     /// fit in the page cache. If you plan on retrieving a very large number of documents, it may be a
-    /// good idea to perform calls to <see cref="Prefetch"/> and <see cref="Document(int)"/> in batches instead of
+    /// good idea to perform calls to <see cref="Prefetch"/> and <see cref="GetDocument(int)"/> in batches instead of
     /// prefetching all documents up-front.
     /// </para>
     /// </summary>
@@ -58,27 +58,27 @@ public abstract class StoredFields
     /// </summary>
     /// <exception cref="CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public Document Document(int docID)
+    public Document GetDocument(int docID)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
-        Document(docID, visitor);
-        return visitor.GetDocument();
+        VisitDocument(docID, visitor);
+        return visitor.Document;
     }
 
     /// <summary>
     /// Expert: visits the fields of a stored document, for custom processing/loading of each field. If
-    /// you simply want to load all fields, use <see cref="Document(int)"/>. If you want to load a subset,
+    /// you simply want to load all fields, use <see cref="GetDocument(int)"/>. If you want to load a subset,
     /// use <see cref="DocumentStoredFieldVisitor"/>.
     /// </summary>
-    public abstract void Document(int docID, StoredFieldVisitor visitor);
+    public abstract void VisitDocument(int docID, StoredFieldVisitor visitor);
     /// <summary>
-    /// Like <see cref="Document(int)"/> but only loads the specified fields. Note that this is simply sugar
+    /// Like <see cref="GetDocument(int)"/> but only loads the specified fields. Note that this is simply sugar
     /// for <c>DocumentStoredFieldVisitor.DocumentStoredFieldVisitor(ISet)</c>.
     /// </summary>
-    public Document Document(int docID, ISet<string> fieldsToLoad)
+    public Document GetDocument(int docID, ISet<string> fieldsToLoad)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(fieldsToLoad);
-        Document(docID, visitor);
-        return visitor.GetDocument();
+        VisitDocument(docID, visitor);
+        return visitor.Document;
     }
 }

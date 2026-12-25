@@ -19,14 +19,17 @@ public class TestIndexSorting : LuceneTestCase
     {
         internal bool needsIndexSort;
         internal int numCalls;
-        internal AssertingNeedsIndexSortCodec() : base(TestUtil.GetDefaultCodec().GetName(), TestUtil.GetDefaultCodec())
+        internal AssertingNeedsIndexSortCodec() : base(TestUtil.GetDefaultCodec().Name, TestUtil.GetDefaultCodec())
         {
         }
 
-        public override PointsFormat PointsFormat()
+        public override PointsFormat PointsFormat
         {
-            PointsFormat pf = @delegate.PointsFormat();
-            return new AnonymousPointsFormat(this, pf);
+            get
+            {
+                PointsFormat pf = @delegate.PointsFormat;
+                return new AnonymousPointsFormat(this, pf);
+            }
         }
 
         private sealed class AnonymousPointsWriter : PointsWriter
@@ -34,9 +37,9 @@ public class TestIndexSorting : LuceneTestCase
             public override void Merge(MergeState mergeState)
             {
                 // For single segment merge we cannot infer if the segment is already sorted or not.
-                if (mergeState.docMaps.Length > 1)
+                if (mergeState.DocMaps.Length > 1)
                 {
-                    AssertEquals(this.pclass.needsIndexSort, mergeState.needsIndexSort);
+                    AssertEquals(this.pclass.needsIndexSort, mergeState.NeedsIndexSort);
                 }
 
                 ++this.pclass.numCalls;
@@ -69,15 +72,15 @@ public class TestIndexSorting : LuceneTestCase
 
         private sealed class AnonymousPointsFormat : PointsFormat
         {
-            public override PointsWriter FieldsWriter(SegmentWriteState state)
+            public override PointsWriter GetFieldsWriter(SegmentWriteState state)
             {
-                PointsWriter writer = pf.FieldsWriter(state);
+                PointsWriter writer = pf.GetFieldsWriter(state);
                 return new AnonymousPointsWriter(pclass, writer);
             }
 
-            public override PointsReader FieldsReader(SegmentReadState state)
+            public override PointsReader GetFieldsReader(SegmentReadState state)
             {
-                return pf.FieldsReader(state);
+                return pf.GetFieldsReader(state);
             }
 
             private readonly PointsFormat pf;
@@ -101,10 +104,10 @@ public class TestIndexSorting : LuceneTestCase
         LogMergePolicy policy = NewLogMergePolicy();
         // make sure that merge factor is always > 2 and target search concurrency is no more than 1 to
         // avoid creating merges that are accidentally sorted
-        policy.SetTargetSearchConcurrency(1);
-        if (policy.GetMergeFactor() <= 2)
+        policy.TargetSearchConcurrency = 1;
+        if (policy.MergeFactor <= 2)
         {
-            policy.SetMergeFactor(3);
+            policy.MergeFactor = 3;
         }
 
         iwc.SetMergePolicy(policy);
@@ -265,14 +268,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         SortedDocValues values = leaf.GetSortedDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals("aaa", values.LookupOrd(values.OrdValue()).Utf8ToString());
+        AssertEquals("aaa", values.LookupOrd(values.OrdValue).Utf8ToString());
         AssertEquals(1, values.NextDoc());
-        AssertEquals("mmm", values.LookupOrd(values.OrdValue()).Utf8ToString());
+        AssertEquals("mmm", values.LookupOrd(values.OrdValue).Utf8ToString());
         AssertEquals(2, values.NextDoc());
-        AssertEquals("zzz", values.LookupOrd(values.OrdValue()).Utf8ToString());
+        AssertEquals("zzz", values.LookupOrd(values.OrdValue).Utf8ToString());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -307,14 +310,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1L, values.LongValue());
+        AssertEquals(1L, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2L, values.LongValue());
+        AssertEquals(2L, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3L, values.LongValue());
+        AssertEquals(3L, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -351,22 +354,22 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             SortedDocValues values = leaf.GetSortedDocValues("foo");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals("zzz", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("zzz", values.LookupOrd(values.OrdValue).Utf8ToString());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals("mmm", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("mmm", values.LookupOrd(values.OrdValue).Utf8ToString());
             }
             else
             {
                 // docID 0 is missing:
                 AssertEquals(1, values.NextDoc());
-                AssertEquals("mmm", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("mmm", values.LookupOrd(values.OrdValue).Utf8ToString());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals("zzz", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("zzz", values.LookupOrd(values.OrdValue).Utf8ToString());
             }
 
             r.Dispose();
@@ -413,25 +416,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3L, values.LongValue());
+                AssertEquals(3L, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2L, values.LongValue());
+                AssertEquals(2L, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1L, values.LongValue());
+                AssertEquals(1L, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1L, values.LongValue());
+                AssertEquals(1L, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2L, values.LongValue());
+                AssertEquals(2L, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3L, values.LongValue());
+                AssertEquals(3L, values.LongValue);
             }
 
             r.Dispose();
@@ -471,21 +474,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             SortedDocValues values = leaf.GetSortedDocValues("foo");
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals("zzz", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("zzz", values.LookupOrd(values.OrdValue).Utf8ToString());
                 AssertEquals(2, values.NextDoc());
-                AssertEquals("mmm", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("mmm", values.LookupOrd(values.OrdValue).Utf8ToString());
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals("mmm", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("mmm", values.LookupOrd(values.OrdValue).Utf8ToString());
                 AssertEquals(1, values.NextDoc());
-                AssertEquals("zzz", values.LookupOrd(values.OrdValue()).Utf8ToString());
+                AssertEquals("zzz", values.LookupOrd(values.OrdValue).Utf8ToString());
             }
 
             AssertEquals(NoMoreDocs, values.NextDoc());
@@ -532,25 +535,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3L, values.LongValue());
+                AssertEquals(3L, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2L, values.LongValue());
+                AssertEquals(2L, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1L, values.LongValue());
+                AssertEquals(1L, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1L, values.LongValue());
+                AssertEquals(1L, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2L, values.LongValue());
+                AssertEquals(2L, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3L, values.LongValue());
+                AssertEquals(3L, values.LongValue);
             }
 
             r.Dispose();
@@ -582,14 +585,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1, values.LongValue());
+        AssertEquals(-1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7, values.LongValue());
+        AssertEquals(7, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18, values.LongValue());
+        AssertEquals(18, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -623,14 +626,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3, values.LongValue());
+        AssertEquals(3, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -667,22 +670,22 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
             }
             else
             {
                 // docID 0 has no value
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
             }
 
             r.Dispose();
@@ -728,25 +731,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -786,22 +789,22 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 // docID 0 is missing
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
             }
 
             AssertEquals(NoMoreDocs, values.NextDoc());
@@ -849,25 +852,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -899,14 +902,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1, values.LongValue());
+        AssertEquals(-1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7, values.LongValue());
+        AssertEquals(7, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18, values.LongValue());
+        AssertEquals(18, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -942,14 +945,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3, values.LongValue());
+        AssertEquals(3, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -986,21 +989,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
             }
 
             r.Dispose();
@@ -1046,25 +1049,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1104,22 +1107,22 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 // docID 0 is missing
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7, values.LongValue());
+                AssertEquals(7, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18, values.LongValue());
+                AssertEquals(18, values.LongValue);
             }
 
             AssertEquals(NoMoreDocs, values.NextDoc());
@@ -1166,25 +1169,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1216,14 +1219,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+        AssertEquals(-1.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+        AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+        AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1258,14 +1261,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3, values.LongValue());
+        AssertEquals(3, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1302,21 +1305,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
             }
 
             r.Dispose();
@@ -1362,25 +1365,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1420,21 +1423,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(7.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue()), 0.0);
+                AssertEquals(18.0, BitConverter.Int64BitsToDouble(values.LongValue), 0.0);
             }
 
             AssertEquals(NoMoreDocs, values.NextDoc());
@@ -1481,25 +1484,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1531,14 +1534,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+        AssertEquals(-1.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+        AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+        AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1572,14 +1575,14 @@ public class TestIndexSorting : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("id");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(3, values.LongValue());
+        AssertEquals(3, values.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1616,21 +1619,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
             }
 
             r.Dispose();
@@ -1676,25 +1679,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1734,21 +1737,21 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("foo");
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue), 0.0F);
             }
 
             AssertEquals(NoMoreDocs, values.NextDoc());
@@ -1795,25 +1798,25 @@ public class TestIndexSorting : LuceneTestCase
             w.ForceMerge(1);
             DirectoryReader r = DirectoryReader.Open(w);
             LeafReader leaf = GetOnlyLeafReader(r);
-            AssertEquals(3, leaf.MaxDoc());
+            AssertEquals(3, leaf.MaxDoc);
             NumericDocValues values = leaf.GetNumericDocValues("id");
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(1, values.LongValue());
+                AssertEquals(1, values.LongValue);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(2, values.LongValue());
+                AssertEquals(2, values.LongValue);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(3, values.LongValue());
+                AssertEquals(3, values.LongValue);
             }
 
             r.Dispose();
@@ -1856,21 +1859,21 @@ public class TestIndexSorting : LuceneTestCase
 
         // Check that segments are sorted
         DirectoryReader reader = DirectoryReader.Open(w);
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            SegmentReader leaf = (SegmentReader)ctx.Reader();
-            SegmentInfo info = leaf.GetSegmentInfo().info;
-            switch (info.GetDiagnostics()[IndexWriter.Source])
+            SegmentReader leaf = (SegmentReader)ctx.Reader;
+            SegmentInfo info = leaf.SegmentInfo.Info;
+            switch (info.Diagnostics[IndexWriter.Source])
             {
                 case IndexWriter.SourceFlush:
                 case IndexWriter.SourceMerge:
-                    AssertEquals(indexSort, info.GetIndexSort());
+                    AssertEquals(indexSort, info.IndexSort);
                     NumericDocValues values = leaf.GetNumericDocValues("foo");
                     long previous = long.MinValue;
-                    for (int i = 0; i < leaf.MaxDoc(); ++i)
+                    for (int i = 0; i < leaf.MaxDoc; ++i)
                     {
                         AssertEquals(i, values.NextDoc());
-                        long value = values.LongValue();
+                        long value = values.LongValue;
                         AssertTrue(value >= previous);
                         previous = value;
                     }
@@ -1884,22 +1887,22 @@ public class TestIndexSorting : LuceneTestCase
 
         // Now check that the index is consistent
         IndexSearcher searcher = NewSearcher(reader);
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         for (int i = 0; i < numDocs; ++i)
         {
             TermQuery termQuery = new TermQuery(new Term("id", Convert.ToString(i)));
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.TotalHits.Value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.TotalHits.Value);
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
-                AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
-                AssertEquals(i, values.LongValue());
-                Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
+                AssertEquals(topDocs.ScoreDocs[0].Doc, values.Advance(topDocs.ScoreDocs[0].Doc));
+                AssertEquals(i, values.LongValue);
+                Document document = storedFields.GetDocument(topDocs.ScoreDocs[0].Doc);
                 AssertEquals(Convert.ToString(i), document["id"]);
             }
         }
@@ -1949,22 +1952,22 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         // Now check that the index is consistent
         IndexSearcher searcher = NewSearcher(reader);
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         for (int i = 0; i < numDocs; ++i)
         {
             TermQuery termQuery = new TermQuery(new Term("id", Convert.ToString(i)));
             TopDocs topDocs = searcher.Search(termQuery, 1);
             if (deleted[i])
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.TotalHits.Value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.TotalHits.Value);
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
-                AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
-                AssertEquals(i, values.LongValue());
-                Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
+                AssertEquals(topDocs.ScoreDocs[0].Doc, values.Advance(topDocs.ScoreDocs[0].Doc));
+                AssertEquals(i, values.LongValue);
+                Document document = storedFields.GetDocument(topDocs.ScoreDocs[0].Doc);
                 AssertEquals(Convert.ToString(i), document["id"]);
             }
         }
@@ -2072,15 +2075,15 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
             if (values.ContainsKey(i) == false)
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.TotalHits.Value);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.TotalHits.Value);
                 NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "foo");
-                int docID = topDocs.scoreDocs[0].doc;
+                int docID = topDocs.ScoreDocs[0].Doc;
                 AssertEquals(docID, dvs.Advance(docID));
-                AssertEquals(values[i], dvs.LongValue());
+                AssertEquals(values[i], dvs.LongValue);
             }
         }
 
@@ -2267,11 +2270,11 @@ public class TestIndexSorting : LuceneTestCase
         for (int i = 0; i < numDocs; ++i)
         {
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", Convert.ToString(i))), 1);
-            AssertEquals(1, topDocs.totalHits.value);
+            AssertEquals(1, topDocs.TotalHits.Value);
             NumericDocValues dvs = MultiDocValues.GetNumericValues(reader, "bar");
-            int hitDoc = topDocs.scoreDocs[0].doc;
+            int hitDoc = topDocs.ScoreDocs[0].Doc;
             AssertEquals(hitDoc, dvs.Advance(hitDoc));
-            AssertEquals(values[i], dvs.LongValue());
+            AssertEquals(values[i], dvs.LongValue);
         }
 
         reader.Dispose();
@@ -2303,10 +2306,10 @@ public class TestIndexSorting : LuceneTestCase
             w2.Dispose();
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddIndexes(dir2));
             MatcherAssert.AssertThat(expected.GetMessage(), ContainsString("cannot change index sort"));
-            CodecReader[] codecReaders = new CodecReader[reader.Leaves().Count];
+            CodecReader[] codecReaders = new CodecReader[reader.Leaves.Count];
             for (int i = 0; i < codecReaders.Length; ++i)
             {
-                codecReaders[i] = (CodecReader)reader.Leaves()[i].Reader();
+                codecReaders[i] = (CodecReader)reader.Leaves[i].Reader;
             }
 
             expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddIndexes(codecReaders));
@@ -2377,10 +2380,10 @@ public class TestIndexSorting : LuceneTestCase
         IndexWriter w2 = new IndexWriter(dir2, iwc);
         if (useReaders)
         {
-            CodecReader[] codecReaders = new CodecReader[reader.Leaves().Count];
+            CodecReader[] codecReaders = new CodecReader[reader.Leaves.Count];
             for (int i = 0; i < codecReaders.Length; ++i)
             {
-                codecReaders[i] = (CodecReader)reader.Leaves()[i].Reader();
+                codecReaders[i] = (CodecReader)reader.Leaves[i].Reader;
             }
 
             w2.AddIndexes(codecReaders);
@@ -2398,17 +2401,17 @@ public class TestIndexSorting : LuceneTestCase
             Query query = new TermQuery(new Term("id", Convert.ToString(i)));
             TopDocs topDocs = searcher.Search(query, 1);
             TopDocs topDocs2 = searcher2.Search(query, 1);
-            AssertEquals(topDocs.totalHits.value, topDocs2.totalHits.value);
-            if (topDocs.totalHits.value == 1)
+            AssertEquals(topDocs.TotalHits.Value, topDocs2.TotalHits.Value);
+            if (topDocs.TotalHits.Value == 1)
             {
                 NumericDocValues dvs1 = MultiDocValues.GetNumericValues(reader, "foo");
-                int hitDoc1 = topDocs.scoreDocs[0].doc;
+                int hitDoc1 = topDocs.ScoreDocs[0].Doc;
                 AssertEquals(hitDoc1, dvs1.Advance(hitDoc1));
-                long value1 = dvs1.LongValue();
+                long value1 = dvs1.LongValue;
                 NumericDocValues dvs2 = MultiDocValues.GetNumericValues(reader2, "foo");
-                int hitDoc2 = topDocs2.scoreDocs[0].doc;
+                int hitDoc2 = topDocs2.ScoreDocs[0].Doc;
                 AssertEquals(hitDoc2, dvs2.Advance(hitDoc2));
-                long value2 = dvs2.LongValue();
+                long value2 = dvs2.LongValue;
                 AssertEquals(value1, value2);
             }
         }
@@ -2474,9 +2477,9 @@ public class TestIndexSorting : LuceneTestCase
 
         public override long ComputeNorm(FieldInvertState state)
         {
-            if (state.GetName().Equals("norms"))
+            if (state.Name.Equals("norms"))
             {
-                return state.GetLength();
+                return state.Length;
             }
             else
             {
@@ -2484,9 +2487,9 @@ public class TestIndexSorting : LuceneTestCase
             }
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params Lucene.Search.TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params Lucene.Search.TermStats[] termStats)
         {
-            return @in.Scorer(boost, fieldStats, termStats);
+            return @in.GetScorer(boost, fieldStats, termStats);
         }
     }
 
@@ -2570,7 +2573,7 @@ public class TestIndexSorting : LuceneTestCase
         Random random1 = new Random(seed);
         IndexWriterConfig iwc1 = NewIndexWriterConfig(random1, a);
         // for testing norms field
-        iwc1.SetSimilarity(new NormsSimilarity(iwc1.GetSimilarity()));
+        iwc1.SetSimilarity(new NormsSimilarity(iwc1.Similarity));
         // preserve docIDs
         iwc1.SetMergePolicy(NewLogMergePolicy());
         if (Verbose)
@@ -2581,7 +2584,7 @@ public class TestIndexSorting : LuceneTestCase
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
         foreach (Document doc in docs)
         {
-            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue()).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue).SetId(int.Parse(doc["id"]));
             w1.AddDocument(doc);
         }
 
@@ -2590,7 +2593,7 @@ public class TestIndexSorting : LuceneTestCase
         Random random2 = new Random(seed);
         IndexWriterConfig iwc2 = NewIndexWriterConfig(random2, a);
         // for testing norms field
-        iwc2.SetSimilarity(new NormsSimilarity(iwc2.GetSimilarity()));
+        iwc2.SetSimilarity(new NormsSimilarity(iwc2.Similarity));
         Sort sort = new Sort(new SortField("numeric", SortFieldType.Int));
         iwc2.SetIndexSort(sort);
         Collections.Shuffle(docs, Random());
@@ -2604,7 +2607,7 @@ public class TestIndexSorting : LuceneTestCase
         int commitAtCount = TestUtil.NextInt(Random(), 1, numDocs - 1);
         foreach (Document doc in docs)
         {
-            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue()).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue).SetId(int.Parse(doc["id"]));
             if (count++ == commitAtCount)
             {
                 // Ensure forceMerge really does merge
@@ -2627,7 +2630,7 @@ public class TestIndexSorting : LuceneTestCase
             JavaSystem.Out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
-        AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().sort);
+        AssertEquals(sort, GetOnlyLeafReader(r2).MetaData.Sort);
         AssertReaderEquals("left: sorted by hand; right: sorted by Lucene", r1, r2);
         IOUtils.Dispose(w1, w2, r1, r2, dir1, dir2);
     }
@@ -2829,28 +2832,28 @@ public class TestIndexSorting : LuceneTestCase
             TopDocs hits2 = s2.Search(MatchAllDocsQuery.Instance, new TopFieldCollectorManager(sort, numHits, 1));
             if (Verbose)
             {
-                JavaSystem.Out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
-                foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
+                JavaSystem.Out.Println("  topDocs query-time sort: totalHits=" + hits1.TotalHits.Value);
+                foreach (ScoreDoc scoreDoc in hits1.ScoreDocs)
                 {
-                    JavaSystem.Out.Println("    " + scoreDoc.doc);
+                    JavaSystem.Out.Println("    " + scoreDoc.Doc);
                 }
 
-                JavaSystem.Out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
-                foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
+                JavaSystem.Out.Println("  topDocs index-time sort: totalHits=" + hits2.TotalHits.Value);
+                foreach (ScoreDoc scoreDoc in hits2.ScoreDocs)
                 {
-                    JavaSystem.Out.Println("    " + scoreDoc.doc);
+                    JavaSystem.Out.Println("    " + scoreDoc.Doc);
                 }
             }
 
-            AssertEquals(hits2.scoreDocs.Length, hits1.scoreDocs.Length);
-            StoredFields storedFields1 = r1.StoredFields();
-            StoredFields storedFields2 = r2.StoredFields();
-            for (int i = 0; i < hits2.scoreDocs.Length; i++)
+            AssertEquals(hits2.ScoreDocs.Length, hits1.ScoreDocs.Length);
+            StoredFields storedFields1 = r1.GetStoredFields();
+            StoredFields storedFields2 = r2.GetStoredFields();
+            for (int i = 0; i < hits2.ScoreDocs.Length; i++)
             {
-                ScoreDoc hit1 = hits1.scoreDocs[i];
-                ScoreDoc hit2 = hits2.scoreDocs[i];
-                AssertEquals(storedFields1.Document(hit1.doc)["id"], storedFields2.Document(hit2.doc)["id"]);
-                AssertArrayEquals(((FieldDoc)hit1).fields, ((FieldDoc)hit2).fields);
+                ScoreDoc hit1 = hits1.ScoreDocs[i];
+                ScoreDoc hit2 = hits2.ScoreDocs[i];
+                AssertEquals(storedFields1.GetDocument(hit1.Doc)["id"], storedFields2.GetDocument(hit2.Doc)["id"]);
+                AssertArrayEquals(((FieldDoc)hit1).Fields, ((FieldDoc)hit2).Fields);
             }
         }
 
@@ -2888,7 +2891,7 @@ public class TestIndexSorting : LuceneTestCase
 
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        StoredFields storedFields = r.StoredFields();
+        StoredFields storedFields = r.GetStoredFields();
         for (int docID = 0; docID < 1000; docID++)
         {
             int expectedID;
@@ -2901,7 +2904,7 @@ public class TestIndexSorting : LuceneTestCase
                 expectedID = docID - 500;
             }
 
-            AssertEquals(expectedID, storedFields.Document(docID).GetField("id").NumericValue().IntValue());
+            AssertEquals(expectedID, storedFields.GetDocument(docID).GetField("id").NumericValue.IntValue);
         }
 
         IOUtils.Dispose(r, w, dir);
@@ -2934,8 +2937,8 @@ public class TestIndexSorting : LuceneTestCase
         w.Commit();
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.Leaves().Count);
-        LeafReader leafReader = r.Leaves()[0].Reader();
+        AssertEquals(1, r.Leaves.Count);
+        LeafReader leafReader = r.Leaves[0].Reader;
         NumericDocValues denseValues = leafReader.GetNumericDocValues("dense_int");
         NumericDocValues sparseValues = leafReader.GetNumericDocValues("sparse_int");
         BinaryDocValues sparseBinaryValues = leafReader.GetBinaryDocValues("sparse_binary");
@@ -2943,16 +2946,16 @@ public class TestIndexSorting : LuceneTestCase
         for (int docID = 0; docID < 128; docID++)
         {
             AssertTrue(denseValues.AdvanceExact(docID));
-            AssertEquals(127 - docID, (int)denseValues.LongValue());
+            AssertEquals(127 - docID, (int)denseValues.LongValue);
             if (docID >= 64)
             {
                 AssertTrue(denseValues.AdvanceExact(docID));
                 AssertTrue(sparseValues.AdvanceExact(docID));
                 AssertTrue(sparseBinaryValues.AdvanceExact(docID));
                 AssertTrue(normsValues.AdvanceExact(docID));
-                AssertEquals(1, normsValues.LongValue());
-                AssertEquals(127 - docID, (int)sparseValues.LongValue());
-                AssertEquals(NewBytesRef(Convert.ToString(127 - docID)), sparseBinaryValues.BinaryValue());
+                AssertEquals(1, normsValues.LongValue);
+                AssertEquals(127 - docID, (int)sparseValues.LongValue);
+                AssertEquals(NewBytesRef(Convert.ToString(127 - docID)), sparseBinaryValues.BinaryValue);
             }
             else
             {
@@ -2987,15 +2990,15 @@ public class TestIndexSorting : LuceneTestCase
         w.Commit();
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.Leaves().Count);
-        LeafReader leafReader = r.Leaves()[0].Reader();
+        AssertEquals(1, r.Leaves.Count);
+        LeafReader leafReader = r.Leaves[0].Reader;
         NumericDocValues sparseValues = leafReader.GetNumericDocValues("sparse");
         for (int docID = 0; docID < 128; docID++)
         {
             if (docID >= 64)
             {
                 AssertTrue(sparseValues.AdvanceExact(docID));
-                AssertEquals(docID - 64, (int)sparseValues.LongValue());
+                AssertEquals(docID - 64, (int)sparseValues.LongValue);
             }
             else
             {
@@ -3041,7 +3044,7 @@ public class TestIndexSorting : LuceneTestCase
                 w.AddDocument(doc);
                 doc.Add(dvs[j]);
                 exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
-                AssertEquals("Inconsistency of field data structures across documents for field [field] of doc [2]. doc values type: expected '" + dvs[i].FieldType().DocValuesType().Name() + "', but it has '" + dvs[j].FieldType().DocValuesType().Name() + "'.", exc.GetMessage());
+                AssertEquals("Inconsistency of field data structures across documents for field [field] of doc [2]. doc values type: expected '" + dvs[i].FieldType.DocValuesType.Name() + "', but it has '" + dvs[j].FieldType.DocValuesType.Name() + "'.", exc.GetMessage());
                 w.Rollback();
                 IOUtils.Dispose(w);
             }
@@ -3092,17 +3095,17 @@ public class TestIndexSorting : LuceneTestCase
         int docCount = 0;
         using (IndexReader reader = DirectoryReader.Open(w))
         {
-            foreach (LeafReaderContext leafCtx in reader.Leaves())
+            foreach (LeafReaderContext leafCtx in reader.Leaves)
             {
-                IBits liveDocs = leafCtx.Reader().GetLiveDocs();
-                NumericDocValues values = leafCtx.Reader().GetNumericDocValues("numeric");
+                IBits liveDocs = leafCtx.Reader.LiveDocs;
+                NumericDocValues values = leafCtx.Reader.GetNumericDocValues("numeric");
                 if (values == null)
                 {
                     continue;
                 }
 
-                StoredFields storedFields = leafCtx.Reader().StoredFields();
-                for (int id = 0; id < leafCtx.Reader().MaxDoc(); id++)
+                StoredFields storedFields = leafCtx.Reader.GetStoredFields();
+                for (int id = 0; id < leafCtx.Reader.MaxDoc; id++)
                 {
                     if (liveDocs != null && liveDocs[id] == false)
                     {
@@ -3114,9 +3117,9 @@ public class TestIndexSorting : LuceneTestCase
                         continue;
                     }
 
-                    int globalId = int.Parse(storedFields.Document(id).GetField("id").StringValue());
+                    int globalId = int.Parse(storedFields.GetDocument(id).GetField("id").StringValue);
                     AssertTrue(values.AdvanceExact(id));
-                    AssertEquals(expectedValues[globalId], values.LongValue());
+                    AssertEquals(expectedValues[globalId], values.LongValue);
                     docCount++;
                 }
             }
@@ -3156,15 +3159,15 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        TermsEnum fieldTerms = leafReader.Terms("field").GetEnumerator();
+        TermsEnum fieldTerms = leafReader.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("a"), fieldTerms.Next());
-        PostingsEnum postings = fieldTerms.Postings(null, PostingsEnum.All);
+        PostingsEnum postings = fieldTerms.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
         AssertEquals(1, postings.NextDoc());
         AssertEquals(3, postings.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertEquals(new BytesRef("b"), fieldTerms.Next());
-        postings = fieldTerms.Postings(postings, PostingsEnum.All);
+        postings = fieldTerms.GetPostings(postings, PostingsEnum.All);
         AssertEquals(2, postings.NextDoc());
         AssertEquals(4, postings.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
@@ -3212,22 +3215,22 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        TermsEnum fieldTerms = leafReader.Terms("field").GetEnumerator();
+        TermsEnum fieldTerms = leafReader.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("a"), fieldTerms.Next());
-        PostingsEnum postings = fieldTerms.Postings(null, PostingsEnum.All);
+        PostingsEnum postings = fieldTerms.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(3, postings.Freq());
+        AssertEquals(3, postings.Freq);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         AssertEquals(3, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertEquals(new BytesRef("b"), fieldTerms.Next());
-        postings = fieldTerms.Postings(postings, PostingsEnum.All);
+        postings = fieldTerms.GetPostings(postings, PostingsEnum.All);
         AssertEquals(2, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(4, postings.NextDoc());
-        AssertEquals(3, postings.Freq());
+        AssertEquals(3, postings.Freq);
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertNull(fieldTerms.Next());
         reader.Dispose();
@@ -3268,35 +3271,35 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        TermsEnum fieldTerms = leafReader.Terms("field").GetEnumerator();
+        TermsEnum fieldTerms = leafReader.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("a"), fieldTerms.Next());
-        PostingsEnum postings = fieldTerms.Postings(null, PostingsEnum.All);
+        PostingsEnum postings = fieldTerms.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(1, postings.NextPosition());
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         AssertEquals(0, postings.NextPosition());
         AssertEquals(1, postings.NextPosition());
         AssertEquals(3, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(0, postings.NextPosition());
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertEquals(new BytesRef("b"), fieldTerms.Next());
-        postings = fieldTerms.Postings(postings, PostingsEnum.All);
+        postings = fieldTerms.GetPostings(postings, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(3, postings.Freq());
+        AssertEquals(3, postings.Freq);
         AssertEquals(0, postings.NextPosition());
         AssertEquals(2, postings.NextPosition());
         AssertEquals(3, postings.NextPosition());
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(2, postings.NextPosition());
         AssertEquals(2, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(0, postings.NextPosition());
         AssertEquals(4, postings.NextDoc());
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         AssertEquals(0, postings.NextPosition());
         AssertEquals(1, postings.NextPosition());
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
@@ -3339,59 +3342,59 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        TermsEnum fieldTerms = leafReader.Terms("field").GetEnumerator();
+        TermsEnum fieldTerms = leafReader.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("a"), fieldTerms.Next());
-        PostingsEnum postings = fieldTerms.Postings(null, PostingsEnum.All);
+        PostingsEnum postings = fieldTerms.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(1, postings.NextPosition());
-        AssertEquals(2, postings.StartOffset());
-        AssertEquals(3, postings.EndOffset());
+        AssertEquals(2, postings.StartOffset);
+        AssertEquals(3, postings.EndOffset);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         AssertEquals(0, postings.NextPosition());
-        AssertEquals(0, postings.StartOffset());
-        AssertEquals(1, postings.EndOffset());
+        AssertEquals(0, postings.StartOffset);
+        AssertEquals(1, postings.EndOffset);
         AssertEquals(1, postings.NextPosition());
-        AssertEquals(2, postings.StartOffset());
-        AssertEquals(3, postings.EndOffset());
+        AssertEquals(2, postings.StartOffset);
+        AssertEquals(3, postings.EndOffset);
         AssertEquals(3, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(0, postings.NextPosition());
-        AssertEquals(0, postings.StartOffset());
-        AssertEquals(1, postings.EndOffset());
+        AssertEquals(0, postings.StartOffset);
+        AssertEquals(1, postings.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertEquals(new BytesRef("b"), fieldTerms.Next());
-        postings = fieldTerms.Postings(postings, PostingsEnum.All);
+        postings = fieldTerms.GetPostings(postings, PostingsEnum.All);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(3, postings.Freq());
+        AssertEquals(3, postings.Freq);
         AssertEquals(0, postings.NextPosition());
-        AssertEquals(0, postings.StartOffset());
-        AssertEquals(1, postings.EndOffset());
+        AssertEquals(0, postings.StartOffset);
+        AssertEquals(1, postings.EndOffset);
         AssertEquals(2, postings.NextPosition());
-        AssertEquals(4, postings.StartOffset());
-        AssertEquals(5, postings.EndOffset());
+        AssertEquals(4, postings.StartOffset);
+        AssertEquals(5, postings.EndOffset);
         AssertEquals(3, postings.NextPosition());
-        AssertEquals(6, postings.StartOffset());
-        AssertEquals(7, postings.EndOffset());
+        AssertEquals(6, postings.StartOffset);
+        AssertEquals(7, postings.EndOffset);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(2, postings.NextPosition());
-        AssertEquals(4, postings.StartOffset());
-        AssertEquals(5, postings.EndOffset());
+        AssertEquals(4, postings.StartOffset);
+        AssertEquals(5, postings.EndOffset);
         AssertEquals(2, postings.NextDoc());
-        AssertEquals(1, postings.Freq());
+        AssertEquals(1, postings.Freq);
         AssertEquals(0, postings.NextPosition());
-        AssertEquals(0, postings.StartOffset());
-        AssertEquals(1, postings.EndOffset());
+        AssertEquals(0, postings.StartOffset);
+        AssertEquals(1, postings.EndOffset);
         AssertEquals(4, postings.NextDoc());
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         AssertEquals(0, postings.NextPosition());
-        AssertEquals(0, postings.StartOffset());
-        AssertEquals(1, postings.EndOffset());
+        AssertEquals(0, postings.StartOffset);
+        AssertEquals(1, postings.EndOffset);
         AssertEquals(1, postings.NextPosition());
-        AssertEquals(2, postings.StartOffset());
-        AssertEquals(3, postings.EndOffset());
+        AssertEquals(2, postings.StartOffset);
+        AssertEquals(3, postings.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
         AssertNull(fieldTerms.Next());
         reader.Dispose();
@@ -3468,9 +3471,9 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetParentField(parentField);
             LogMergePolicy policy = NewLogMergePolicy();
             // make sure that merge factor is always > 2
-            if (policy.GetMergeFactor() <= 2)
+            if (policy.MergeFactor <= 2)
             {
-                policy.SetMergeFactor(3);
+                policy.MergeFactor = 3;
             }
 
             iwc.SetMergePolicy(policy);
@@ -3512,9 +3515,9 @@ public class TestIndexSorting : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
+                    LeafReader leaf = ctx.Reader;
                     NumericDocValues parentDISI = leaf.GetNumericDocValues(parentField);
                     NumericDocValues ids = leaf.GetNumericDocValues("id");
                     NumericDocValues children = leaf.GetNumericDocValues("child");
@@ -3522,21 +3525,21 @@ public class TestIndexSorting : LuceneTestCase
                     int expectedDocID = 2;
                     while ((doc = parentDISI.NextDoc()) != NoMoreDocs)
                     {
-                        AssertEquals(-1, parentDISI.LongValue());
+                        AssertEquals(-1, parentDISI.LongValue);
                         AssertEquals(expectedDocID, doc);
                         int id = ids.NextDoc();
-                        long child1ID = ids.LongValue();
+                        long child1ID = ids.LongValue;
                         AssertEquals(id, children.NextDoc());
-                        long child1 = children.LongValue();
+                        long child1 = children.LongValue;
                         AssertEquals(1, child1);
                         id = ids.NextDoc();
-                        long child2ID = ids.LongValue();
+                        long child2ID = ids.LongValue;
                         AssertEquals(id, children.NextDoc());
-                        long child2 = children.LongValue();
+                        long child2 = children.LongValue;
                         AssertEquals(2, child2);
                         int idParent = ids.NextDoc();
                         AssertEquals(id + 1, idParent);
-                        long parent = ids.LongValue();
+                        long parent = ids.LongValue;
                         AssertEquals(child1ID, parent);
                         AssertEquals(child2ID, parent);
                         expectedDocID += 3;
@@ -3622,9 +3625,9 @@ public class TestIndexSorting : LuceneTestCase
             randomIndexWriter.Dispose();
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
+                    LeafReader leaf = ctx.Reader;
                     NumericDocValues parentDISI = leaf.GetNumericDocValues(parentField);
                     AssertNotNull(parentDISI);
                     NumericDocValues type = leaf.GetNumericDocValues("type");
@@ -3633,12 +3636,12 @@ public class TestIndexSorting : LuceneTestCase
                     int numCurrentChildren = 0;
                     int totalPendingChildren = 0;
                     string childId = null;
-                    for (int i = 0; i < leaf.MaxDoc(); i++)
+                    for (int i = 0; i < leaf.MaxDoc; i++)
                     {
-                        if (leaf.GetLiveDocs() == null || leaf.GetLiveDocs()[i])
+                        if (leaf.LiveDocs == null || leaf.LiveDocs[i])
                         {
                             AssertTrue(type.AdvanceExact(i));
-                            int typeValue = (int)type.LongValue();
+                            int typeValue = (int)type.LongValue;
                             switch (typeValue)
                             {
                                 case 2:
@@ -3647,21 +3650,21 @@ public class TestIndexSorting : LuceneTestCase
                                     if (numCurrentChildren == 0)
                                     {
                                         // first child
-                                        childId = leaf.StoredFields().Document(i)["id"];
-                                        totalPendingChildren = (int)childOrd.LongValue() - 1;
+                                        childId = leaf.GetStoredFields().GetDocument(i)["id"];
+                                        totalPendingChildren = (int)childOrd.LongValue - 1;
                                     }
                                     else
                                     {
                                         AssertNotNull(childId);
-                                        AssertEquals(totalPendingChildren--, childOrd.LongValue());
-                                        AssertEquals(childId, leaf.StoredFields().Document(i)["id"]);
+                                        AssertEquals(totalPendingChildren--, childOrd.LongValue);
+                                        AssertEquals(childId, leaf.GetStoredFields().GetDocument(i)["id"]);
                                     }
 
                                     numCurrentChildren++;
                                     break;
                                 case 1:
                                     AssertTrue(parentDISI.AdvanceExact(i));
-                                    AssertEquals(-1, parentDISI.LongValue());
+                                    AssertEquals(-1, parentDISI.LongValue);
                                     if (childOrd != null)
                                     {
                                         AssertFalse(childOrd.AdvanceExact(i));
@@ -3669,10 +3672,10 @@ public class TestIndexSorting : LuceneTestCase
 
                                     AssertTrue(numChildren.AdvanceExact(i));
                                     AssertEquals(0, totalPendingChildren);
-                                    AssertEquals(numCurrentChildren, numChildren.LongValue());
+                                    AssertEquals(numCurrentChildren, numChildren.LongValue);
                                     if (numCurrentChildren > 0)
                                     {
-                                        AssertEquals(childId, leaf.StoredFields().Document(i)["id"]);
+                                        AssertEquals(childId, leaf.GetStoredFields().GetDocument(i)["id"]);
                                     }
                                     else
                                     {
@@ -3683,7 +3686,7 @@ public class TestIndexSorting : LuceneTestCase
                                     childId = null;
                                     break;
                                 case 0:
-                                    AssertEquals(-1, parentDISI.LongValue());
+                                    AssertEquals(-1, parentDISI.LongValue);
                                     AssertTrue(parentDISI.AdvanceExact(i));
                                     if (childOrd != null)
                                     {
@@ -3762,7 +3765,7 @@ public class TestIndexSorting : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(1, reader.NumDocs());
+                AssertEquals(1, reader.NumDocs);
             }
 
             // third segment
@@ -3777,7 +3780,7 @@ public class TestIndexSorting : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(2, reader.NumDocs());
+                AssertEquals(2, reader.NumDocs);
             }
         }
     }

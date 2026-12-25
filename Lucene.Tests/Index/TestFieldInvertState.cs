@@ -26,7 +26,7 @@ public class TestFieldInvertState : LuceneTestCase
             return 1;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -43,10 +43,10 @@ public class TestFieldInvertState : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.Instance.lastState;
-        AssertEquals(1, fis.GetMaxTermFrequency());
-        AssertEquals(3, fis.GetUniqueTermCount());
-        AssertEquals(0, fis.GetNumOverlap());
-        AssertEquals(3, fis.GetLength());
+        AssertEquals(1, fis.MaxTermFrequency);
+        AssertEquals(3, fis.UniqueTermCount);
+        AssertEquals(0, fis.NumOverlap);
+        AssertEquals(3, fis.Length);
         IOUtils.Dispose(w, dir);
     }
 
@@ -83,7 +83,7 @@ public class TestFieldInvertState : LuceneTestCase
             Token token = new Token(Convert.ToString(tokenChar), 2 * i, 2 * i + 1);
             if (i > 0 && Random().NextInt(7) == 3)
             {
-                token.SetPositionIncrement(0);
+                token.PositionIncrement = 0;
                 numStacked++;
             }
             else
@@ -98,11 +98,11 @@ public class TestFieldInvertState : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.Instance.lastState;
-        AssertEquals(maxTermFreq, fis.GetMaxTermFrequency());
-        AssertEquals(counts.Count, fis.GetUniqueTermCount());
-        AssertEquals(numStacked, fis.GetNumOverlap());
-        AssertEquals(numTokens, fis.GetLength());
-        AssertEquals(pos, fis.GetPosition());
+        AssertEquals(maxTermFreq, fis.MaxTermFrequency);
+        AssertEquals(counts.Count, fis.UniqueTermCount);
+        AssertEquals(numStacked, fis.NumOverlap);
+        AssertEquals(numTokens, fis.Length);
+        AssertEquals(pos, fis.Position);
         IOUtils.Dispose(w, dir);
     }
 }

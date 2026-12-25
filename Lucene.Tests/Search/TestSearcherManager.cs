@@ -179,7 +179,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         if (s == null)
         {
             s = mgr.Acquire();
-            if (s.GetIndexReader().NumDocs() != 0)
+            if (s.IndexReader.NumDocs != 0)
             {
                 long token = lifetimeMGR.Record(s);
                 lock (pastSearchers)
@@ -197,7 +197,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     protected override void ReleaseSearcher(IndexSearcher s)
     {
-        s.GetIndexReader().DecRef();
+        s.IndexReader.DecRef();
     }
 
     protected override void DoClose()
@@ -233,7 +233,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         IndexSearcher searcher = searcherManager.Acquire();
         try
         {
-            AssertEquals(1, searcher.GetIndexReader().NumDocs());
+            AssertEquals(1, searcher.IndexReader.NumDocs);
         }
         finally
         {
@@ -378,7 +378,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         sm.Release(acquire);
         sm.Release(acquire2);
         acquire = sm.Acquire();
-        acquire.GetIndexReader().DecRef();
+        acquire.IndexReader.DecRef();
         sm.Release(acquire);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
@@ -530,15 +530,9 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     private class MyFilterDirectoryReader : FilterDirectoryReader
@@ -552,7 +546,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             public override LeafReader Wrap(LeafReader reader)
             {
                 FilterLeafReader wrapped = new MyFilterLeafReader(reader);
-                AssertEquals(reader, wrapped.GetDelegate());
+                AssertEquals(reader, wrapped.Delegate);
                 return wrapped;
             }
         }
@@ -562,10 +556,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             return new MyFilterDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     // LUCENE-6087
@@ -575,7 +566,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         DirectoryReader nrtReader = w.GetReader();
         FilterDirectoryReader reader = new MyFilterDirectoryReader(nrtReader);
-        AssertEquals(nrtReader, reader.GetDelegate());
+        AssertEquals(nrtReader, reader.Delegate);
         AssertEquals(FilterDirectoryReader.Unwrap(nrtReader), FilterDirectoryReader.Unwrap(reader));
         SearcherManager mgr = new SearcherManager(reader, null);
         for (int i = 0; i < 10; i++)
@@ -585,10 +576,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             IndexSearcher s = mgr.Acquire();
             try
             {
-                AssertThat(s.GetIndexReader(), InstanceOf(typeof(MyFilterDirectoryReader)));
-                foreach (LeafReaderContext ctx in s.GetIndexReader().Leaves())
+                AssertThat(s.IndexReader, InstanceOf(typeof(MyFilterDirectoryReader)));
+                foreach (LeafReaderContext ctx in s.IndexReader.Leaves)
                 {
-                    AssertThat(ctx.Reader(), InstanceOf(typeof(MyFilterLeafReader)));
+                    AssertThat(ctx.Reader, InstanceOf(typeof(MyFilterLeafReader)));
                 }
             }
             finally
@@ -613,14 +604,14 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         AssertNull(factory.lastPreviousReader);
         AssertNotNull(factory.lastReader);
         IndexSearcher acquire = sm.Acquire();
-        AssertSame(factory.lastReader, acquire.GetIndexReader());
+        AssertSame(factory.lastReader, acquire.IndexReader);
         sm.Release(acquire);
         IndexReader lastReader = factory.lastReader;
         // refresh
         w.AddDocument(new Document());
         AssertTrue(sm.MaybeRefresh());
         acquire = sm.Acquire();
-        AssertSame(factory.lastReader, acquire.GetIndexReader());
+        AssertSame(factory.lastReader, acquire.IndexReader);
         sm.Release(acquire);
         AssertNotNull(factory.lastPreviousReader);
         AssertSame(lastReader, factory.lastPreviousReader);
@@ -702,7 +693,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
                 if (Verbose)
                 {
-                    JavaSystem.Out.Println("TEST: index count=" + writerRef.Get().GetDocStats().maxDoc);
+                    JavaSystem.Out.Println("TEST: index count=" + writerRef.Get().GetDocStats().MaxDoc);
                 }
             }
             catch (IOException ioe)
@@ -751,7 +742,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                             continue;
                         }
 
-                        totCount += searcher.GetIndexReader().MaxDoc();
+                        totCount += searcher.IndexReader.MaxDoc;
                         mgr.Release(searcher);
                     }
                 }
@@ -882,12 +873,12 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     {
         public virtual IndexCommit GetSearcherRefreshCommit(DirectoryReader reader)
         {
-            IList<IndexCommit> commits = DirectoryReader.ListCommits(reader.Directory());
-            IndexCommit current = reader.GetIndexCommit();
+            IList<IndexCommit> commits = DirectoryReader.ListCommits(reader.Directory);
+            IndexCommit current = reader.IndexCommit;
             for (int i = 0; i < commits.Count; i++)
             {
                 IndexCommit commit = commits[i];
-                if (commit.GetGeneration() > current.GetGeneration())
+                if (commit.Generation > current.Generation)
                 {
                     return commit;
                 }

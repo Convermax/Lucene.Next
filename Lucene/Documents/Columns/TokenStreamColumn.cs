@@ -23,7 +23,7 @@ public abstract class TokenStreamColumn : Column
     /// Creates a TokenStreamColumn with the given field name, type, and density.
     /// </summary>
     /// <exception cref="ArgumentException">if <c>fieldType</c> is not indexed or not tokenized</exception>
-    protected TokenStreamColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    protected TokenStreamColumn(string name, IIndexableFieldType fieldType, Density density) : base(name, fieldType, density)
     {
         if (fieldType.IndexOptions == IndexOptions.None || fieldType.IsTokenized == false)
         {
@@ -34,5 +34,5 @@ public abstract class TokenStreamColumn : Column
     /// <summary>
     /// Returns a fresh tuple cursor starting at the beginning of the batch.
     /// </summary>
-    public abstract ObjectTupleCursor<TokenStream> Tuples();
+    public abstract ObjectTupleCursor<TokenStream> GetTuples();
 }

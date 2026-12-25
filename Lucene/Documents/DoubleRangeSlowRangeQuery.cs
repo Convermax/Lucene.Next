@@ -28,7 +28,7 @@ internal class DoubleRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + field.GetHashCode();
         h = 31 * h + Arrays.GetHashCode(min);
         h = 31 * h + Arrays.GetHashCode(max);

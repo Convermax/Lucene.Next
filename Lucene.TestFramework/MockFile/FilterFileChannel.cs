@@ -37,21 +37,15 @@ public abstract class FilterFileChannel : FileChannel
         return @delegate.Write(srcs, offset, length);
     }
 
-    public override long Position()
-    {
-        return @delegate.Position();
-    }
+    public override long Position => @delegate.Position;
 
-    public override FileChannel Position(long newPosition)
+    public override FileChannel SetPosition(long newPosition)
     {
-        @delegate.Position(newPosition);
+        @delegate.SetPosition(newPosition);
         return this;
     }
 
-    public override long Count()
-    {
-        return @delegate.Count();
-    }
+    public override long Count => @delegate.Count;
 
     public override FileChannel Truncate(long size)
     {

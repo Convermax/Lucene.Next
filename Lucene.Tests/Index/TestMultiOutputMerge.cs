@@ -94,7 +94,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         text.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         text.SetStoreTermVectors(true);
         text.SetStoreTermVectorPositions(true);
-        text.SetStoreTermVectorOffsets(true);
+        text.StoreTermVectorOffsets = true;
         text.Freeze();
         d.Add(new Field("text", TextFor(ord), text));
 
@@ -128,14 +128,14 @@ public class TestMultiOutputMerge : LuceneTestCase
             return;
         }
 
-        AssertEquals("vector count", left.Size(), right.Size());
-        AssertEquals("vector dimension", left.Dimension(), right.Dimension());
-        KnnVectorValues.DocIndexIterator l = left.GetEnumerator();
-        KnnVectorValues.DocIndexIterator r = right.GetEnumerator();
+        AssertEquals("vector count", left.Count, right.Count);
+        AssertEquals("vector dimension", left.Dimension, right.Dimension);
+        KnnVectorValues.DocIndexIterator l = left.GetIterator();
+        KnnVectorValues.DocIndexIterator r = right.GetIterator();
         for (int doc = l.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NoMoreDocs; doc = l.NextDoc())
         {
             AssertEquals("vectors on different documents", doc, r.NextDoc());
-            AssertArrayEquals("vector on doc " + doc, left.VectorValue(l.Index()), right.VectorValue(r.Index()), 0F);
+            AssertArrayEquals("vector on doc " + doc, left.GetVectorValue(l.Index), right.GetVectorValue(r.Index), 0F);
         }
 
         AssertEquals("the other side has more vectors", KnnVectorValues.DocIndexIterator.NoMoreDocs, r.NextDoc());
@@ -181,15 +181,15 @@ public class TestMultiOutputMerge : LuceneTestCase
     private static IList<string> LiveIds(DirectoryReader r)
     {
         IList<string> @out = new List<string>();
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            StoredFields sf = ctx.Reader().StoredFields();
-            IBits live = ctx.Reader().GetLiveDocs();
-            for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
+            StoredFields sf = ctx.Reader.GetStoredFields();
+            IBits live = ctx.Reader.LiveDocs;
+            for (int d = 0; d < ctx.Reader.MaxDoc; d++)
             {
                 if (live == null || live.Get(d))
                 {
-                    @out.Add(sf.Document(d).Get("id"));
+                    @out.Add(sf.GetDocument(d).Get("id"));
                 }
             }
         }
@@ -199,13 +199,13 @@ public class TestMultiOutputMerge : LuceneTestCase
 
     private static void AssertEachOutputSorted(DirectoryReader r)
     {
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            StoredFields sf = ctx.Reader().StoredFields();
+            StoredFields sf = ctx.Reader.GetStoredFields();
             string prev = null;
-            for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
+            for (int d = 0; d < ctx.Reader.MaxDoc; d++)
             {
-                string v = sf.Document(d).Get("id");
+                string v = sf.GetDocument(d).Get("id");
                 if (prev != null)
                 {
                     AssertTrue("output not index-sorted: " + prev + " then " + v, string.CompareOrdinal(v, prev) >= 0);
@@ -245,7 +245,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
                 IList<string> live = LiveIds(r);
                 AssertEquals(expected.Count, live.Count);
                 AssertEquals(expected, new HashSet<string>(live));
@@ -308,7 +308,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertEquals(outputs, r.Leaves().Count);
+                AssertEquals(outputs, r.Leaves.Count);
                 IList<string> live = LiveIds(r);
                 AssertEquals(expected.Count, live.Count);
                 AssertEquals(expected, new HashSet<string>(live));
@@ -342,7 +342,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 proceed.CountDown();
                 using (DirectoryReader r = DirectoryReader.Open(w))
                 {
-                    AssertEquals(outputs, r.Leaves().Count);
+                    AssertEquals(outputs, r.Leaves.Count);
                     IList<string> live = LiveIds(r);
                     AssertEquals(expected.Count, live.Count);
                     AssertEquals(expected, new HashSet<string>(live));
@@ -376,10 +376,10 @@ public class TestMultiOutputMerge : LuceneTestCase
             using (IndexWriter w = new IndexWriter(dest, iwc))
             using (DirectoryReader r = DirectoryReader.Open(src))
             {
-                CodecReader[] readers = new CodecReader[r.Leaves().Count];
+                CodecReader[] readers = new CodecReader[r.Leaves.Count];
                 for (int i = 0; i < readers.Length; i++)
                 {
-                    readers[i] = SlowCodecReaderWrapper.Wrap(r.Leaves()[i].Reader());
+                    readers[i] = SlowCodecReaderWrapper.Wrap(r.Leaves[i].Reader);
                 }
 
                 ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => w.AddIndexes(readers));
@@ -398,17 +398,14 @@ public class TestMultiOutputMerge : LuceneTestCase
 
         private sealed class AnonymousOneMerge(params CodecReader[] readers) : OneMerge(readers)
         {
-            public override bool IsPartitioned()
-            {
-                return true;
-            }
+            public override bool IsPartitioned => true;
 
             public override DocRangePartitions GetDocRangePartitions(IList<CodecReader> rs)
             {
                 int[][] parts = new int[rs.Count][];
                 for (int i = 0; i < rs.Count; i++)
                 {
-                    int maxDoc = rs[i].MaxDoc();
+                    int maxDoc = rs[i].MaxDoc;
                     parts[i] = new int[] { 0, maxDoc / 2, maxDoc };
                 }
 
@@ -459,13 +456,13 @@ public class TestMultiOutputMerge : LuceneTestCase
                 // policy's even cut makes that its middle third.
                 using (DirectoryReader r = DirectoryReader.Open(w))
                 {
-                    foreach (LeafReaderContext ctx in r.Leaves())
+                    foreach (LeafReaderContext ctx in r.Leaves)
                     {
-                        StoredFields sf = ctx.Reader().StoredFields();
-                        int maxDoc = ctx.Reader().MaxDoc();
+                        StoredFields sf = ctx.Reader.GetStoredFields();
+                        int maxDoc = ctx.Reader.MaxDoc;
                         for (int d = maxDoc / outputs; d < 2 * maxDoc / outputs; d++)
                         {
-                            doomed.Add(sf.Document(d).Get("id"));
+                            doomed.Add(sf.GetDocument(d).Get("id"));
                         }
                     }
                 }
@@ -646,22 +643,22 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    StoredFields sf = ctx.Reader().StoredFields();
-                    NumericDocValues dv = ctx.Reader().GetNumericDocValues("val");
-                    IBits live = ctx.Reader().GetLiveDocs();
-                    for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
+                    StoredFields sf = ctx.Reader.GetStoredFields();
+                    NumericDocValues dv = ctx.Reader.GetNumericDocValues("val");
+                    IBits live = ctx.Reader.LiveDocs;
+                    for (int d = 0; d < ctx.Reader.MaxDoc; d++)
                     {
                         if (live != null && live.Get(d) == false)
                         {
                             continue;
                         }
 
-                        string id = sf.Document(d).Get("id");
+                        string id = sf.GetDocument(d).Get("id");
                         AssertNotNull(dv);
                         AssertTrue("no value for " + id, dv.AdvanceExact(d));
-                        AssertEquals("wrong value for " + id, (long)expected[id], dv.LongValue());
+                        AssertEquals("wrong value for " + id, (long)expected[id], dv.LongValue);
                     }
                 }
             }
@@ -710,7 +707,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue(r.Leaves().Count > 1);
+                AssertTrue(r.Leaves.Count > 1);
                 // Retention keeps tombstones, so ids may repeat; nothing may be lost.
                 AssertTrue(new HashSet<string>(LiveIds(r)).ContainsAll(originals));
             }
@@ -858,8 +855,8 @@ public class TestMultiOutputMerge : LuceneTestCase
         DocRangePartitions partitions = DocRangePartitions.Of(boundaries);
         // Taken by value, so a policy that keeps the array it passed cannot change the split.
         boundaries[0][1] = 9;
-        AssertEquals(2, partitions.InputCount());
-        AssertEquals(2, partitions.OutputCount());
+        AssertEquals(2, partitions.InputCount);
+        AssertEquals(2, partitions.OutputCount);
         AssertEquals(0, partitions.Start(0, 0));
         AssertEquals(5, partitions.End(0, 0));
         AssertEquals(5, partitions.Start(0, 1));
@@ -1028,7 +1025,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             IndexWriterConfig iwc = Config();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
-            iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), toWrap => /* Deliberately forgets to forward isPartitioned(). */ new AnonymousMergePolicy1(toWrap)));
+            iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), toWrap => /* Deliberately forgets to forward IsPartitioned. */ new AnonymousMergePolicy1(toWrap)));
             Exception caught = null;
             try
             {
@@ -1082,7 +1079,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousMergePolicy1(MergePolicy.OneMerge toWrap) : MergePolicy.OneMerge(toWrap.segments)
+    private sealed class AnonymousMergePolicy1(MergePolicy.OneMerge toWrap) : MergePolicy.OneMerge(toWrap.Segments)
     {
         public override CodecReader WrapForMerge(CodecReader reader)
         {
@@ -1121,7 +1118,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("wrapping through FilterOneMerge must keep several outputs", r.Leaves().Count > 1);
+                AssertTrue("wrapping through FilterOneMerge must keep several outputs", r.Leaves.Count > 1);
                 AssertEquals(expected, new HashSet<string>(LiveIds(r)));
             }
         }
@@ -1164,21 +1161,21 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
 
                 // Every vector is present exactly once, still attached to its own document.
                 Dictionary<string, float[]> found = new Dictionary<string, float[]>();
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    StoredFields sf = ctx.Reader().StoredFields();
-                    FloatVectorValues values = ctx.Reader().GetFloatVectorValues("vec");
+                    StoredFields sf = ctx.Reader.GetStoredFields();
+                    FloatVectorValues values = ctx.Reader.GetFloatVectorValues("vec");
                     AssertNotNull("output lost the vector field entirely", values);
-                    KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator it = values.GetIterator();
                     for (int doc = it.NextDoc(); doc != KnnVectorValues.DocIndexIterator.NoMoreDocs; doc = it.NextDoc())
                     {
-                        string id = sf.Document(doc).Get("id");
+                        string id = sf.GetDocument(doc).Get("id");
                         AssertNull("vector for " + id + " appeared in two outputs", found.Put(id, null));
-                        AssertArrayEquals("vector changed for " + id, expected.GetValueOrDefault(id), values.VectorValue(it.Index()), 0F);
+                        AssertArrayEquals("vector changed for " + id, expected.GetValueOrDefault(id), values.GetVectorValue(it.Index), 0F);
                     }
                 }
 
@@ -1192,13 +1189,13 @@ public class TestMultiOutputMerge : LuceneTestCase
                 float[] target = VectorFor(Segments - 1, PerSegment - 1);
                 int k = 10;
                 TopDocs hits = searcher.Search(new KnnFloatVectorQuery("vec", target, k), k);
-                AssertEquals("every output's graph should contribute", k, hits.scoreDocs.Length);
-                StoredFields hitFields = searcher.StoredFields();
-                foreach (ScoreDoc hit in hits.scoreDocs)
+                AssertEquals("every output's graph should contribute", k, hits.ScoreDocs.Length);
+                StoredFields hitFields = searcher.GetStoredFields();
+                foreach (ScoreDoc hit in hits.ScoreDocs)
                 {
-                    string id = hitFields.Document(hit.doc).Get("id");
+                    string id = hitFields.GetDocument(hit.Doc).Get("id");
                     AssertTrue("hit on an unknown document " + id, expected.ContainsKey(id));
-                    AssertTrue("hit with a non-finite score", float.IsFinite(hit.score));
+                    AssertTrue("hit with a non-finite score", float.IsFinite(hit.Score));
                 }
             }
         }
@@ -1242,14 +1239,14 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
                 HashSet<string> seen = new HashSet<string>();
 
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
-                    StoredFields stored = leaf.StoredFields();
-                    TermVectors termVectors = leaf.TermVectors();
+                    LeafReader leaf = ctx.Reader;
+                    StoredFields stored = leaf.GetStoredFields();
+                    TermVectors termVectors = leaf.GetTermVectors();
 
                     NumericDocValues num = leaf.GetNumericDocValues("num");
                     BinaryDocValues bin = leaf.GetBinaryDocValues("bin");
@@ -1267,24 +1264,24 @@ public class TestMultiOutputMerge : LuceneTestCase
                     AssertNotNull("lost byte vectors", bvecs);
                     AssertNotNull("lost the doc-values skipper", leaf.GetDocValuesSkipper("skip"));
 
-                    KnnVectorValues.DocIndexIterator vecIt = vecs.GetEnumerator();
-                    KnnVectorValues.DocIndexIterator bvecIt = bvecs.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator vecIt = vecs.GetIterator();
+                    KnnVectorValues.DocIndexIterator bvecIt = bvecs.GetIterator();
 
-                    for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+                    for (int doc = 0; doc < leaf.MaxDoc; doc++)
                     {
-                        string id = stored.Document(doc).Get("id");
+                        string id = stored.GetDocument(doc).Get("id");
                         AssertNotNull("document with no stored id", id);
                         AssertTrue("unknown document " + id, expected.TryGetValue(id, out int ord));
                         AssertTrue("document " + id + " appeared in two outputs", seen.Add(id));
 
                         AssertTrue(num.AdvanceExact(doc));
-                        AssertEquals("num", ord, num.LongValue());
+                        AssertEquals("num", ord, num.LongValue);
 
                         AssertTrue(bin.AdvanceExact(doc));
-                        AssertEquals("bin", new BytesRef(BinFor(ord)), bin.BinaryValue());
+                        AssertEquals("bin", new BytesRef(BinFor(ord)), bin.BinaryValue);
 
                         AssertTrue(sset.AdvanceExact(doc));
-                        AssertEquals("sset count", 2, sset.DocValueCount());
+                        AssertEquals("sset count", 2, sset.DocValueCount);
                         HashSet<string> setValues = new HashSet<string>();
                         for (int i = 0; i < 2; i++)
                         {
@@ -1294,25 +1291,25 @@ public class TestMultiOutputMerge : LuceneTestCase
                         AssertEquals("sset", Set.Of(BinFor(ord), "shared"), setValues);
 
                         AssertTrue(snum.AdvanceExact(doc));
-                        AssertEquals("snum count", 2, snum.DocValueCount());
+                        AssertEquals("snum count", 2, snum.DocValueCount);
                         AssertEquals("snum[0]", ord, snum.NextValue());
                         AssertEquals("snum[1]", ord + 1L, snum.NextValue());
 
                         AssertTrue(skip.AdvanceExact(doc));
-                        AssertEquals("skip", ord, skip.LongValue());
+                        AssertEquals("skip", ord, skip.LongValue);
 
                         AssertTrue(norms.AdvanceExact(doc));
-                        AssertTrue("norm should be non-zero", norms.LongValue() > 0);
+                        AssertTrue("norm should be non-zero", norms.LongValue > 0);
 
                         Terms tv = termVectors.Get(doc, "text");
                         AssertNotNull("lost term vectors for " + id, tv);
-                        TermsEnum tvTerms = tv.GetEnumerator();
+                        TermsEnum tvTerms = tv.GetIterator();
                         AssertTrue("term vector missing its unique term", tvTerms.SeekExact(new BytesRef("ord" + ord)));
 
                         AssertEquals("float vector doc", doc, vecIt.Advance(doc));
-                        AssertArrayEquals("float vector", FloatVecFor(ord), vecs.VectorValue(vecIt.Index()), 0F);
+                        AssertArrayEquals("float vector", FloatVecFor(ord), vecs.GetVectorValue(vecIt.Index), 0F);
                         AssertEquals("byte vector doc", doc, bvecIt.Advance(doc));
-                        AssertArrayEquals("byte vector", ByteVecFor(ord), bvecs.VectorValue(bvecIt.Index()));
+                        AssertArrayEquals("byte vector", ByteVecFor(ord), bvecs.GetVectorValue(bvecIt.Index));
                     }
                 }
 
@@ -1367,17 +1364,17 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
-                foreach (LeafReaderContext ctx in r.Leaves())
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    LeafReader output = ctx.Reader();
+                    LeafReader output = ctx.Reader;
 
                     // Rebuild exactly this output's documents, in the order it holds them.
-                    StoredFields stored = output.StoredFields();
+                    StoredFields stored = output.GetStoredFields();
                     IList<string> ids = new List<string>();
-                    for (int doc = 0; doc < output.MaxDoc(); doc++)
+                    for (int doc = 0; doc < output.MaxDoc; doc++)
                     {
-                        ids.Add(stored.Document(doc).Get("id"));
+                        ids.Add(stored.GetDocument(doc).Get("id"));
                     }
 
                     using (Directory reference = NewDirectory())
@@ -1396,10 +1393,10 @@ public class TestMultiOutputMerge : LuceneTestCase
 
                         using (DirectoryReader refReader = DirectoryReader.Open(reference))
                         {
-                            AssertEquals("reference should be one segment", 1, refReader.Leaves().Count);
+                            AssertEquals("reference should be one segment", 1, refReader.Leaves.Count);
                             AssertReaderEquals("output of a partitioned merge vs directly indexed", refReader, output);
                             // assertReaderEquals covers everything but the vectors, so compare those here.
-                            AssertVectorsEqual(refReader.Leaves()[0].Reader(), output);
+                            AssertVectorsEqual(refReader.Leaves[0].Reader, output);
                         }
                     }
                 }
@@ -1485,25 +1482,25 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
-                foreach (LeafReaderContext ctx in r.Leaves())
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
-                    StoredFields stored = leaf.StoredFields();
+                    LeafReader leaf = ctx.Reader;
+                    StoredFields stored = leaf.GetStoredFields();
                     Dictionary<string, int> perOutput = new Dictionary<string, int>();
-                    for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+                    for (int doc = 0; doc < leaf.MaxDoc; doc++)
                     {
-                        perOutput.Merge(stored.Document(doc).Get("parent"), 1, (a, b) => a + b);
+                        perOutput.Merge(stored.GetDocument(doc).Get("parent"), 1, (a, b) => a + b);
                     }
 
-                    foreach (KeyValuePair<string, int> e in perOutput.EntrySet())
+                    foreach (KeyValuePair<string, int> e in perOutput.GetEntrySet())
                     {
                         AssertEquals("block " + e.Key + " was split across outputs", blockSize, e.Value);
                     }
                     // The parent of each block is still its last document, which is what block-join needs.
                     NumericDocValues parents = leaf.GetNumericDocValues("_parent");
                     AssertNotNull("lost the parent field", parents);
-                    for (int doc = blockSize - 1; doc < leaf.MaxDoc(); doc += blockSize)
+                    for (int doc = blockSize - 1; doc < leaf.MaxDoc; doc += blockSize)
                     {
                         AssertTrue("document " + doc + " should be a parent", parents.AdvanceExact(doc));
                     }
@@ -1595,13 +1592,13 @@ public class TestMultiOutputMerge : LuceneTestCase
                     aligned[i] = b;
                     for (int o = 1; o < b.Length - 1; o++)
                     {
-                        if (b[o] == 0 || b[o] >= reader.MaxDoc())
+                        if (b[o] == 0 || b[o] >= reader.MaxDoc)
                         {
                             continue;
                         }
 
                         int blockEnd = parents.Advance(b[o] - 1);
-                        b[o] = blockEnd == NumericDocValues.NoMoreDocs ? reader.MaxDoc() : blockEnd + 1;
+                        b[o] = blockEnd == NumericDocValues.NoMoreDocs ? reader.MaxDoc : blockEnd + 1;
                         if (b[o] < b[o - 1])
                         {
                             b[o] = b[o - 1];
@@ -1648,7 +1645,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected several outputs, got " + r.Leaves().Count, r.Leaves().Count > 1);
+                AssertTrue("expected several outputs, got " + r.Leaves.Count, r.Leaves.Count > 1);
                 IList<string> live = LiveIds(r);
                 AssertEquals(expected.Count, live.Count);
                 AssertEquals(expected, new HashSet<string>(live));
@@ -1712,7 +1709,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             }
 
             IBits view = new DocRangeCodecReader.RangeLiveDocs(deletes, start, end, maxDoc);
-            AssertEquals(maxDoc, view.Length());
+            AssertEquals(maxDoc, view.Length);
             for (int doc = 0; doc < maxDoc; doc++)
             {
                 AssertEquals("doc " + doc + " of [" + start + "," + end + ")", expected.Get(doc), view.Get(doc));
@@ -1771,19 +1768,19 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                CodecReader leaf = (CodecReader)reader.Leaves()[0].Reader();
+                AssertEquals(1, reader.Leaves.Count);
+                CodecReader leaf = (CodecReader)reader.Leaves[0].Reader;
                 int start = PerSegment / 4;
                 int end = PerSegment / 2;
                 DocRangeCodecReader ranged = new DocRangeCodecReader(leaf, start, end);
-                FieldInfo field = ranged.GetFieldInfos().FieldInfo("val");
+                FieldInfo field = ranged.FieldInfos.GetFieldInfo("val");
 
-                NumericDocValues values = ranged.GetDocValuesReader().GetNumeric(field);
+                NumericDocValues values = ranged.DocValuesReader.GetNumeric(field);
                 AssertFalse("nothing is exposed past the range", values.AdvanceExact(end + 1));
                 AssertEquals(DocValuesIterator.NoMoreDocs, values.NextDoc());
 
                 // The same reader still iterates its range correctly from a fresh cursor.
-                NumericDocValues fresh = ranged.GetDocValuesReader().GetNumeric(field);
+                NumericDocValues fresh = ranged.DocValuesReader.GetNumeric(field);
                 int seen = 0;
                 for (int doc = fresh.NextDoc(); doc != DocValuesIterator.NoMoreDocs; doc = fresh.NextDoc())
                 {
@@ -1813,18 +1810,18 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                CodecReader leaf = (CodecReader)reader.Leaves()[0].Reader();
+                AssertEquals(1, reader.Leaves.Count);
+                CodecReader leaf = (CodecReader)reader.Leaves[0].Reader;
                 DocRangeCodecReader empty = new DocRangeCodecReader(leaf, 7, 7);
-                AssertEquals(0, empty.NumDocs());
-                AssertNull(empty.GetPostingsReader());
-                AssertNull(empty.GetPointsReader());
-                AssertFalse(empty.GetLiveDocs().Get(7));
+                AssertEquals(0, empty.NumDocs);
+                AssertNull(empty.PostingsReader);
+                AssertNull(empty.PointsReader);
+                AssertFalse(empty.LiveDocs.Get(7));
 
                 DocRangeCodecReader occupied = new DocRangeCodecReader(leaf, 7, 8);
-                AssertNotNull(occupied.GetPostingsReader());
-                AssertTrue(occupied.GetLiveDocs().Get(7));
-                AssertFalse(occupied.GetLiveDocs().Get(8));
+                AssertNotNull(occupied.PostingsReader);
+                AssertTrue(occupied.LiveDocs.Get(7));
+                AssertFalse(occupied.LiveDocs.Get(8));
             }
         }
     }
@@ -1868,18 +1865,18 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(outputs, reader.Leaves().Count);
-                AssertEquals(expected, reader.NumDocs());
+                AssertEquals(outputs, reader.Leaves.Count);
+                AssertEquals(expected, reader.NumDocs);
                 string previousMax = null;
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    SortedDocValues tenants = ctx.Reader().GetSortedDocValues("tenant");
+                    SortedDocValues tenants = ctx.Reader.GetSortedDocValues("tenant");
                     string min = null;
                     string max = null;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(tenants.AdvanceExact(doc));
-                        string value = tenants.LookupOrd(tenants.OrdValue()).Utf8ToString();
+                        string value = tenants.LookupOrd(tenants.OrdValue).Utf8ToString();
                         if (min == null)
                         {
                             min = value;
@@ -1937,16 +1934,16 @@ public class TestMultiOutputMerge : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(outputs, reader.Leaves().Count);
-                AssertEquals(expected, reader.NumDocs());
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                AssertEquals(outputs, reader.Leaves.Count);
+                AssertEquals(expected, reader.NumDocs);
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    SortedDocValues tenants = ctx.Reader().GetSortedDocValues("tenant");
+                    SortedDocValues tenants = ctx.Reader.GetSortedDocValues("tenant");
                     string max = null;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(tenants.AdvanceExact(doc));
-                        string value = tenants.LookupOrd(tenants.OrdValue()).Utf8ToString();
+                        string value = tenants.LookupOrd(tenants.OrdValue).Utf8ToString();
                         AssertTrue("segment is not sorted at doc " + doc, max == null || string.CompareOrdinal(value, max) >= 0);
                         max = value;
                     }
@@ -1973,7 +1970,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             IList<SegmentCommitInfo> segs = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo si in infos)
             {
-                if (ctx.GetMergingSegments().Contains(si))
+                if (ctx.MergingSegments.Contains(si))
                 {
                     return null;
                 }
@@ -1997,10 +1994,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
         private sealed class AnonymousMergePolicy2(KeyPartitioningMergePolicy pclass, IList<SegmentCommitInfo> segs) : MergePolicy.OneMerge(segs)
         {
-            public override bool IsPartitioned()
-            {
-                return true;
-            }
+            public override bool IsPartitioned => true;
 
             public override DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
             {
@@ -2016,10 +2010,10 @@ public class TestMultiOutputMerge : LuceneTestCase
                     CodecReader reader = readers[i];
                     SortedDocValues tenants = reader.GetSortedDocValues("tenant");
                     int next = 1;
-                    for (int doc = 0; doc < reader.MaxDoc() && next <= pclass.cuts.Length; doc++)
+                    for (int doc = 0; doc < reader.MaxDoc && next <= pclass.cuts.Length; doc++)
                     {
                         AssertTrue(tenants.AdvanceExact(doc));
-                        string value = tenants.LookupOrd(tenants.OrdValue()).Utf8ToString();
+                        string value = tenants.LookupOrd(tenants.OrdValue).Utf8ToString();
                         while (next <= pclass.cuts.Length && string.CompareOrdinal(value, pclass.cuts[next - 1]) >= 0)
                         {
                             boundaries[i][next++] = doc;
@@ -2027,10 +2021,10 @@ public class TestMultiOutputMerge : LuceneTestCase
                     }
                     while (next <= pclass.cuts.Length)
                     {
-                        boundaries[i][next++] = reader.MaxDoc();
+                        boundaries[i][next++] = reader.MaxDoc;
                     }
 
-                    boundaries[i][pclass.cuts.Length + 1] = reader.MaxDoc();
+                    boundaries[i][pclass.cuts.Length + 1] = reader.MaxDoc;
                 }
 
                 return DocRangePartitions.Of(boundaries);
@@ -2060,7 +2054,7 @@ public class TestMultiOutputMerge : LuceneTestCase
 
         public override MergeSpecification FindMerges(MergeTrigger? t, SegmentInfos infos, IMergeContext ctx)
         {
-            if (pclass.enabled == false || infos.Size() < 2)
+            if (pclass.enabled == false || infos.Count < 2)
             {
                 return null;
             }
@@ -2068,7 +2062,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             IList<SegmentCommitInfo> segs = new List<SegmentCommitInfo>();
             foreach (SegmentCommitInfo si in infos)
             {
-                if (ctx.GetMergingSegments().Contains(si))
+                if (ctx.MergingSegments.Contains(si))
                 {
                     return null;
                 }
@@ -2079,7 +2073,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             int[][] parts = new int[segs.Count][];
             for (int i = 0; i < segs.Count; i++)
             {
-                int maxDoc = segs[i].info.MaxDoc();
+                int maxDoc = segs[i].Info.MaxDoc;
                 int[] b = new int[outputs + 1];
                 for (int o = 0; o <= outputs; o++)
                 {
@@ -2126,11 +2120,11 @@ public class TestMultiOutputMerge : LuceneTestCase
             }
 
             MergeSpecification bad = new MergeSpecification();
-            foreach (OneMerge m in spec.merges)
+            foreach (OneMerge m in spec.Merges)
             {
                 int[][] parts = ((Partitioned)m).parts;
                 parts[0][parts[0].Length - 1] -= 1; // last boundary no longer maxDoc
-                bad.Add(new Partitioned(pclass, m.segments, parts));
+                bad.Add(new Partitioned(pclass, m.Segments, parts));
             }
 
             return bad;
@@ -2149,10 +2143,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             this.parts = parts;
         }
 
-        public override bool IsPartitioned()
-        {
-            return true;
-        }
+        public override bool IsPartitioned => true;
 
         public override DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
         {

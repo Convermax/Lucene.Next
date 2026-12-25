@@ -29,7 +29,7 @@ public interface IClassLoaderUtils
                     return true;
                 }
 
-                cl = cl.GetParent();
+                cl = cl.Parent;
             }
 
             return false;

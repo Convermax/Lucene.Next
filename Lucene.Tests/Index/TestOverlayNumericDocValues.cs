@@ -19,15 +19,9 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         internal int i = -1;
         internal int doc = -1;
 
-        public override long LongValue()
-        {
-            return values[i];
-        }
+        public override long LongValue => values[i];
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int Advance(int target)
         {
@@ -59,10 +53,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
             return i < docs.Length && docs[i] == target;
         }
 
-        public override long Cost()
-        {
-            return docs.Length;
-        }
+        public override long Cost => docs.Length;
     }
 
     /// <summary>
@@ -79,7 +70,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         for (int doc = 0; doc < 10; doc++)
         {
             AssertTrue("doc " + doc, overlay.AdvanceExact(doc));
-            AssertEquals("doc " + doc, expected[doc], overlay.LongValue());
+            AssertEquals("doc " + doc, expected[doc], overlay.LongValue);
         }
     }
 
@@ -95,7 +86,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
-            AssertEquals("doc " + doc, expected[doc], overlay.LongValue());
+            AssertEquals("doc " + doc, expected[doc], overlay.LongValue);
         }
 
         AssertEquals(ListUtils.Of(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), seen);
@@ -120,13 +111,13 @@ public class TestOverlayNumericDocValues : LuceneTestCase
 
         OverlayNumericDocValues ra = new OverlayNumericDocValues(new NumericDocValues[] { Sparse(new int[] { 4, 6 }, new long[] { 204, 206 }), Sparse(new int[] { 0, 4 }, new long[] { 100, 104 }) });
         AssertTrue(ra.AdvanceExact(0));
-        AssertEquals(100, ra.LongValue());
+        AssertEquals(100, ra.LongValue);
         AssertFalse("doc 1 has no value", ra.AdvanceExact(1));
         AssertTrue(ra.AdvanceExact(4));
-        AssertEquals(204, ra.LongValue()); // newest layer wins
+        AssertEquals(204, ra.LongValue); // newest layer wins
         AssertFalse("doc 5 has no value", ra.AdvanceExact(5));
         AssertTrue(ra.AdvanceExact(6));
-        AssertEquals(206, ra.LongValue());
+        AssertEquals(206, ra.LongValue);
     }
 
     public virtual void TestAdvanceSkips()
@@ -135,11 +126,11 @@ public class TestOverlayNumericDocValues : LuceneTestCase
         NumericDocValues d1 = Sparse(new int[] { 5 }, new long[] { 205 });
         OverlayNumericDocValues overlay = new OverlayNumericDocValues(new NumericDocValues[] { d1, @base });
         AssertEquals(5, overlay.Advance(5));
-        AssertEquals(205, overlay.LongValue());
+        AssertEquals(205, overlay.LongValue);
         AssertEquals(6, overlay.NextDoc());
-        AssertEquals(106, overlay.LongValue());
+        AssertEquals(106, overlay.LongValue);
         AssertEquals(9, overlay.Advance(9));
-        AssertEquals(109, overlay.LongValue());
+        AssertEquals(109, overlay.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, overlay.NextDoc());
     }
 
@@ -164,20 +155,20 @@ public class TestOverlayNumericDocValues : LuceneTestCase
             return i >= 0 ? i : -i - 1;
         }
 
-        public override long LongValue()
+        public override long LongValue
         {
-            if (onValue == false)
+            get
             {
-                throw new InvalidOperationException("longValue() without a value on doc " + doc);
+                if (onValue == false)
+                {
+                    throw new InvalidOperationException("longValue() without a value on doc " + doc);
+                }
+
+                return values[idx];
             }
-
-            return values[idx];
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -210,26 +201,26 @@ public class TestOverlayNumericDocValues : LuceneTestCase
             return onValue;
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (onValue == false)
+            get
             {
-                throw new InvalidOperationException("docIDRunEnd() without a value on doc " + doc);
-            }
+                if (onValue == false)
+                {
+                    throw new InvalidOperationException("docIDRunEnd() without a value on doc " + doc);
+                }
 
-            int i = idx;
-            while (i + 1 < docs.Length && docs[i + 1] == docs[i] + 1)
-            {
-                i++;
-            }
+                int i = idx;
+                while (i + 1 < docs.Length && docs[i + 1] == docs[i] + 1)
+                {
+                    i++;
+                }
 
-            return docs[i] + 1;
+                return docs[i] + 1;
+            }
         }
 
-        public override long Cost()
-        {
-            return docs.Length;
-        }
+        public override long Cost => docs.Length;
     }
 
     /// <summary>
@@ -285,11 +276,11 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                     int target = TestUtil.NextInt(Random(), Math.Max(doc, 0), maxDoc - 1);
                     bool has = overlay.AdvanceExact(target);
                     doc = target;
-                    AssertEquals(target, overlay.DocID());
+                    AssertEquals(target, overlay.DocID);
                     AssertEquals("doc " + target, expected[target] != null, has);
                     if (has)
                     {
-                        AssertEquals("doc " + target, (long)expected[target], overlay.LongValue());
+                        AssertEquals("doc " + target, (long)expected[target], overlay.LongValue);
                     }
                 }
                 else if (op == 1 || op == 2)
@@ -313,7 +304,7 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                     }
 
                     doc = got;
-                    AssertEquals("doc " + got, (long)expected[got], overlay.LongValue());
+                    AssertEquals("doc " + got, (long)expected[got], overlay.LongValue);
                 }
                 else if (op == 3)
                 { // longValues over a sorted random sample from the current doc on
@@ -349,18 +340,18 @@ public class TestOverlayNumericDocValues : LuceneTestCase
                     }
 
                     doc = sample[sample.Count - 1];
-                    AssertEquals(doc, overlay.DocID());
+                    AssertEquals(doc, overlay.DocID);
                 }
                 else if (doc >= 0 && expected[doc] != null && overlay.AdvanceExact(doc))
                 { // run end
-                    int runEnd = overlay.DocIDRunEnd();
+                    int runEnd = overlay.DocIDRunEnd;
                     AssertTrue("run end " + runEnd + " on doc " + doc, runEnd > doc && runEnd <= maxDoc);
                     for (int d = doc; d < runEnd; d++)
                     {
                         AssertNotNull("doc " + d + " in the run of " + doc, expected[d]);
                     }
 
-                    AssertEquals((long)expected[doc], overlay.LongValue());
+                    AssertEquals((long)expected[doc], overlay.LongValue);
                 }
 
                 if (doc >= maxDoc - 1 && Random().NextInt(4) == 0)

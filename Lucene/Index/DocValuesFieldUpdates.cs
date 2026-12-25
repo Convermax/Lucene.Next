@@ -32,20 +32,23 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public abstract override int NextDoc(); // no IOException
         /// <summary>
         /// Returns a long value for the current document if this iterator is a long iterator.
         /// </summary>
-        internal abstract long LongValue();
+        internal abstract long LongValue { get; }
         /// <summary>
         /// Returns a binary value for the current document if this iterator is a binary value iterator.
         /// </summary>
-        internal abstract BytesRef BinaryValue();
+        internal abstract BytesRef BinaryValue { get; }
         /// <summary>
         /// Returns delGen for this packet.
         /// </summary>
@@ -53,7 +56,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         /// <summary>
         /// Returns true if this doc has a value
         /// </summary>
-        internal abstract bool HasValue();
+        internal abstract bool HasValue { get; }
         /// <summary>
         /// Wraps the given iterator as a BinaryDocValues instance.
         /// </summary>
@@ -64,15 +67,9 @@ internal abstract class DocValuesFieldUpdates : IAccountable
 
         private sealed class AnonymousBinaryDocValues : BinaryDocValues
         {
-            public override int DocID()
-            {
-                return iterator.DocID();
-            }
+            public override int DocID => iterator.DocID;
 
-            public override BytesRef BinaryValue()
-            {
-                return iterator.BinaryValue();
-            }
+            public override BytesRef BinaryValue => iterator.BinaryValue;
 
             public override bool AdvanceExact(int target)
             {
@@ -89,10 +86,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                 return iterator.Advance(target);
             }
 
-            public override long Cost()
-            {
-                return iterator.Cost();
-            }
+            public override long Cost => iterator.Cost;
 
             private readonly Iterator iterator;
             public AnonymousBinaryDocValues(Iterator iterator)
@@ -111,20 +105,14 @@ internal abstract class DocValuesFieldUpdates : IAccountable
 
         private sealed class AnonymousNumericDocValues : NumericDocValues
         {
-            public override long LongValue()
-            {
-                return iterator.LongValue();
-            }
+            public override long LongValue => iterator.LongValue;
 
             public override bool AdvanceExact(int target)
             {
                 throw new NotSupportedException();
             }
 
-            public override int DocID()
-            {
-                return iterator.DocID();
-            }
+            public override int DocID => iterator.DocID;
 
             public override int NextDoc()
             {
@@ -136,10 +124,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                 return iterator.Advance(target);
             }
 
-            public override long Cost()
-            {
-                return iterator.Cost();
-            }
+            public override long Cost => iterator.Cost;
 
             private readonly Iterator iterator;
             public AnonymousNumericDocValues(Iterator iterator)
@@ -161,7 +146,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         }
 
         // sort by smaller docID, then larger delGen
-        PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt<Iterator>(v => v.DocID()).ThenComparing(Comparator.ComparingLong<Iterator>(v => v.DelGen()).Reversed()));
+        PriorityQueue<Iterator> queue = PriorityQueue<Iterator>.UsingComparator(subs.Length, Comparator.ComparingInt<Iterator>(v => v.DocID).ThenComparing(Comparator.ComparingLong<Iterator>(v => v.DelGen()).Reversed()));
         foreach (Iterator sub in subs)
         {
             if (sub.NextDoc() != NoMoreDocs)
@@ -170,7 +155,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             }
         }
 
-        if (queue.Size() == 0)
+        if (queue.Count == 0)
         {
             return null;
         }
@@ -186,13 +171,13 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             // Advance all sub iterators past current doc
             while (true)
             {
-                if (queue.Size() == 0)
+                if (queue.Count == 0)
                 {
                     doc = NoMoreDocs;
                     break;
                 }
 
-                int newDoc = queue.Top().DocID();
+                int newDoc = queue.Top.DocID;
                 if (newDoc != doc)
                 {
                     if (Asserts.Enabled && !(newDoc > doc))
@@ -201,7 +186,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
                     break;
                 }
 
-                if (queue.Top().NextDoc() == NoMoreDocs)
+                if (queue.Top.NextDoc() == NoMoreDocs)
                 {
                     queue.Pop();
                 }
@@ -214,30 +199,18 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             return doc;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        internal override long LongValue()
-        {
-            return queue.Top().LongValue();
-        }
+        internal override long LongValue => queue.Top.LongValue;
 
-        internal override BytesRef BinaryValue()
-        {
-            return queue.Top().BinaryValue();
-        }
+        internal override BytesRef BinaryValue => queue.Top.BinaryValue;
 
         internal override long DelGen()
         {
             throw new NotSupportedException();
         }
 
-        internal override bool HasValue()
-        {
-            return queue.Top().HasValue();
-        }
+        internal override bool HasValue => queue.Top.HasValue;
 
         private readonly // sort by smaller docID, then larger delGen
         PriorityQueue<Iterator> queue;
@@ -271,15 +244,12 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         docs = new PagedMutable(1, PageSize, bitsPerValue, PackedInts.Default);
     }
 
-    internal bool GetFinished()
-    {
-        return finished;
-    }
+    internal bool Finished => finished;
 
     internal abstract void Add(int doc, long value);
     internal abstract void Add(int doc, BytesRef value);
     /// <summary>
-    /// Adds the value for the given docID. This method prevents conditional calls to <c>IEnumerator.LongValue()</c> or <c>IEnumerator.BinaryValue()</c> since the implementation knows if it's
+    /// Adds the value for the given docID. This method prevents conditional calls to <c>IEnumerator.LongValue()</c> or <c>IEnumerator.BinaryValue</c> since the implementation knows if it's
     /// a long value iterator or binary value
     /// </summary>
     internal abstract void Add(int docId, Iterator iterator);
@@ -287,7 +257,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
     /// <summary>
     /// Returns an <see cref="IEnumerator{T}"/> over the updated documents and their values.
     /// </summary>
-    internal abstract Iterator GetEnumerator();
+    internal abstract Iterator GetIterator();
     /// <summary>
     /// Freezes internal data structures and sorts updates by docID for efficient iteration.
     /// </summary>
@@ -302,7 +272,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
 
             finished = true;
             // shrink wrap
-            if (size < docs.Size())
+            if (size < docs.Count)
             {
                 Resize(size);
             }
@@ -399,11 +369,14 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         }
     }
 
-    internal int Size()
+    internal int Count
     {
-        lock (this)
+        get
         {
-            return size;
+            lock (this)
+            {
+                return size;
+            }
         }
     }
 
@@ -457,7 +430,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
             }
 
             // grow the structures to have room for more elements
-            if (docs.Size() == size)
+            if (docs.Count == size)
             {
                 Grow(size + 1);
             }
@@ -493,10 +466,7 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         }
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return docs.RamBytesUsed() + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 2 + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
-    }
+    public virtual long RamBytesUsed => docs.RamBytesUsed + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 2 + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
 
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
     internal abstract class AbstractIterator : DocValuesFieldUpdates.Iterator
@@ -551,19 +521,13 @@ internal abstract class DocValuesFieldUpdates : IAccountable
         /// </summary>
         /// <param name = "idx">the internal index to set the value to</param>
         protected abstract void Set(long idx);
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         internal override long DelGen()
         {
             return delGen;
         }
 
-        internal override bool HasValue()
-        {
-            return hasValue;
-        }
+        internal override bool HasValue => hasValue;
     }
 }

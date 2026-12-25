@@ -74,7 +74,7 @@ public class StopFilter : FilteringTokenFilter
     }
 
     /// <summary>
-    /// Returns the next input Token whose term() is not a stop word.
+    /// Returns the next input Token whose Term is not a stop word.
     /// </summary>
     protected override bool Accept()
     {

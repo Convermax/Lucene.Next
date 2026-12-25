@@ -35,29 +35,20 @@ public class SpanTermQuery : SpanQuery
     /// <summary>
     /// Return the term whose spans are matched.
     /// </summary>
-    public virtual Term GetTerm()
-    {
-        return term;
-    }
+    public virtual Term Term => term;
 
     /// <summary>
     /// Returns the <see cref="TermStates"/> passed to the constructor, or null if it was not passed.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual TermStates GetTermStates()
-    {
-        return termStates;
-    }
+    public virtual TermStates TermStates => termStates;
 
-    public override string GetField()
-    {
-        return term.Field();
-    }
+    public override string Field => term.Field;
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
         TermStates context;
-        IndexReaderContext topContext = searcher.GetTopReaderContext();
+        IndexReaderContext topContext = searcher.TopReaderContext;
         if (termStates == null || termStates.WasBuiltFor(topContext) == false)
         {
             context = TermStates.Build(searcher, term, scoreMode.NeedsScores());
@@ -72,7 +63,7 @@ public class SpanTermQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(term.Field()))
+        if (visitor.AcceptField(term.Field))
         {
             visitor.ConsumeTerms(this, term);
         }
@@ -112,20 +103,20 @@ public class SpanTermQuery : SpanQuery
             if (state == null)
             {
                 // term is not present in that reader
-                if (Asserts.Enabled && !(context.Reader().DocFreq(this.pclass.term) == 0))
+                if (Asserts.Enabled && !(context.Reader.GetDocFreq(this.pclass.term) == 0))
                     throw new InvalidOperationException("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
 
-            Terms terms = context.Reader().Terms(this.pclass.term.Field());
+            Terms terms = context.Reader.GetTerms(this.pclass.term.Field);
             if (terms == null)
                 return null;
-            if (terms.HasPositions() == false)
-                throw new InvalidOperationException("field \"" + this.pclass.term.Field() + "\" was indexed without position data; cannot run SpanTermQuery (term=" + this.pclass.term.Text() + ")");
-            TermsEnum termsEnum = terms.GetEnumerator();
-            termsEnum.SeekExact(this.pclass.term.Bytes(), state);
-            PostingsEnum postings = termsEnum.Postings(null, requiredPostings.GetRequiredPostings());
-            float positionsCost = TermPositionsCost(termsEnum) * PhraseToSpanTermPositionsCost;
+            if (terms.HasPositions == false)
+                throw new InvalidOperationException("field \"" + this.pclass.term.Field + "\" was indexed without position data; cannot run SpanTermQuery (term=" + this.pclass.term.Text + ")");
+            TermsEnum termsEnum = terms.GetIterator();
+            termsEnum.SeekExact(this.pclass.term.Bytes, state);
+            PostingsEnum postings = termsEnum.GetPostings(null, requiredPostings.GetRequiredPostings());
+            float positionsCost = GetTermPositionsCost(termsEnum) * PhraseToSpanTermPositionsCost;
             return new TermSpans(postings, this.pclass.term, positionsCost);
         }
 
@@ -151,12 +142,12 @@ public class SpanTermQuery : SpanQuery
     ///     TODO: keep only a single copy of this method and the constants used in it when
     ///     SpanTermQuery moves to the o.a.l.search package.
     /// </para></param>
-    internal static float TermPositionsCost(TermsEnum termsEnum)
+    internal static float GetTermPositionsCost(TermsEnum termsEnum)
     {
-        int docFreq = termsEnum.DocFreq();
+        int docFreq = termsEnum.DocFreq;
         if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
-        long totalTermFreq = termsEnum.TotalTermFreq();
+        long totalTermFreq = termsEnum.TotalTermFreq;
         if (Asserts.Enabled && !(totalTermFreq > 0))
             throw new InvalidOperationException("totalTermFreq>0");
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
@@ -166,8 +157,8 @@ public class SpanTermQuery : SpanQuery
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (term.Field().Equals(field))
-            buffer.Append(term.Text());
+        if (term.Field.Equals(field))
+            buffer.Append(term.Text);
         else
             buffer.Append(term.ToString());
         return buffer.ToString();
@@ -175,7 +166,7 @@ public class SpanTermQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ term.GetHashCode();
+        return ClassHash ^ term.GetHashCode();
     }
 
     public override bool Equals(Query other)

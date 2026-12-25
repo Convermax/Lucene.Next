@@ -135,7 +135,7 @@ public class HyphenationCompoundWordTokenFilter : CompoundWordTokenFilterBase
         int maxSubwordSize = Math.Min(this.maxSubwordSize, termAtt.Length - 1);
         // hyp of the longest token added (for noSub)
         int consumed = -1;
-        int[] hyp = hyphens.GetHyphenationPoints();
+        int[] hyp = hyphens.HyphenationPoints;
         for (int i = 0; i < hyp.Length; ++i)
         {
             if (noOverlappingMatches)

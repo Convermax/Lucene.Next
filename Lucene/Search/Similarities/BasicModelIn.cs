@@ -17,15 +17,15 @@ public class BasicModelIn : BasicModel
 
     public override double Score(BasicStats stats, double tfn, double aeTimes1pTfn)
     {
-        long N = stats.GetNumberOfDocuments();
-        long n = stats.GetDocFreq();
+        long N = stats.NumberOfDocuments;
+        long n = stats.DocFreq;
         double A = Log2((N + 1) / (n + 0.5));
         return A * aeTimes1pTfn * (1 - 1 / (1 + tfn));
     }
 
     public override Explanation Explain(BasicStats stats, double tfn, double aeTimes1pTfn)
     {
-        return Explanation.Match((float)(Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn), GetType().GetSimpleName() + ", computed as tfn * log2((N + 1) / (n + 0.5)) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"), Explanation.Match(stats.GetDocFreq(), "n, number of documents containing term"));
+        return Explanation.Match((float)(Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn), GetType().GetSimpleName() + ", computed as tfn * log2((N + 1) / (n + 0.5)) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"), Explanation.Match(stats.NumberOfDocuments, "N, total number of documents with field"), Explanation.Match(stats.DocFreq, "n, number of documents containing term"));
     }
 
     public override string ToString()

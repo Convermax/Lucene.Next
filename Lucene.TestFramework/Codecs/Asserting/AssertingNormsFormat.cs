@@ -9,7 +9,7 @@ namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingNormsFormat : NormsFormat
 {
     private readonly NormsFormat @delegate;
-    public AssertingNormsFormat() : this(TestUtil.GetDefaultCodec().NormsFormat())
+    public AssertingNormsFormat() : this(TestUtil.GetDefaultCodec().NormsFormat)
     {
     }
 
@@ -18,22 +18,22 @@ public class AssertingNormsFormat : NormsFormat
         this.@delegate = @delegate;
     }
 
-    public override NormsConsumer NormsConsumer(SegmentWriteState state)
+    public override NormsConsumer GetNormsConsumer(SegmentWriteState state)
     {
-        NormsConsumer consumer = @delegate.NormsConsumer(state);
+        NormsConsumer consumer = @delegate.GetNormsConsumer(state);
         if (Asserts.Enabled && !(consumer != null))
             throw new InvalidOperationException("consumer!=null");
-        return new AssertingNormsConsumer(consumer, state.segmentInfo.MaxDoc());
+        return new AssertingNormsConsumer(consumer, state.SegmentInfo.MaxDoc);
     }
 
-    public override NormsProducer NormsProducer(SegmentReadState state)
+    public override NormsProducer GetNormsProducer(SegmentReadState state)
     {
-        if (Asserts.Enabled && !state.fieldInfos.HasNorms())
+        if (Asserts.Enabled && !state.FieldInfos.HasNorms)
             throw new InvalidOperationException("state.fieldInfos.HasNorms()");
-        NormsProducer producer = @delegate.NormsProducer(state);
+        NormsProducer producer = @delegate.GetNormsProducer(state);
         if (Asserts.Enabled && !(producer != null))
             throw new InvalidOperationException("producer!=null");
-        return new AssertingNormsProducer(producer, state.segmentInfo.MaxDoc(), false);
+        return new AssertingNormsProducer(producer, state.SegmentInfo.MaxDoc, false);
     }
 
     public override string ToString()
@@ -63,7 +63,7 @@ public class AssertingNormsFormat : NormsFormat
                 if (Asserts.Enabled && !(docID > lastDocID))
                     throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
-                values.LongValue();
+                _ = values.LongValue;
             }
 
             @in.AddNormsField(field, valuesProducer);
@@ -71,12 +71,12 @@ public class AssertingNormsFormat : NormsFormat
 
         public override void Merge(MergeState mergeState)
         {
-            NormsProducer[] producers = mergeState.normsProducers;
+            NormsProducer[] producers = mergeState.NormsProducers;
             for (int i = 0; i < producers.Length; i++)
             {
                 if (producers[i] != null && producers[i] is AssertingNormsProducer == false)
                 {
-                    producers[i] = new AssertingNormsProducer(producers[i], mergeState.maxDocs[i], true);
+                    producers[i] = new AssertingNormsProducer(producers[i], mergeState.MaxDocs[i], true);
                 }
             }
 
@@ -115,7 +115,7 @@ public class AssertingNormsFormat : NormsFormat
                 AssertingCodec.AssertThread("NormsProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !field.HasNorms())
+            if (Asserts.Enabled && !field.HasNorms)
                 throw new InvalidOperationException("field.HasNorms()");
             NumericDocValues values = @in.GetNorms(field);
             if (Asserts.Enabled && !(values != null))

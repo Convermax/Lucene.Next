@@ -54,7 +54,7 @@ public class TestSumDocFreq : LuceneTestCase
         foreach (string f in fields)
         {
             Terms terms = MultiTerms.GetTerms(ir, f);
-            long sumDocFreq = terms.GetSumDocFreq();
+            long sumDocFreq = terms.SumDocFreq;
             if (sumDocFreq == -1)
             {
                 if (Verbose)
@@ -66,10 +66,10 @@ public class TestSumDocFreq : LuceneTestCase
             }
 
             long computedSumDocFreq = 0;
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             while (termsEnum.Next() != null)
             {
-                computedSumDocFreq += termsEnum.DocFreq();
+                computedSumDocFreq += termsEnum.DocFreq;
             }
 
             AssertEquals(computedSumDocFreq, sumDocFreq);

@@ -193,7 +193,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergeScheduler(new SerialMergeScheduler());
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < shapes.Length / 100)
         {
             iwc.SetMaxBufferedDocs(shapes.Length / 100);
@@ -272,8 +272,8 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -296,7 +296,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 double minX = RectMinX(rect);
                 double maxX = RectMaxX(rect);
@@ -379,8 +379,8 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -404,7 +404,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -471,8 +471,8 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -496,7 +496,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -563,8 +563,8 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -598,7 +598,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -665,8 +665,8 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
     {
         IndexSearcher s = NewSearcher(reader);
         int iters = ScaledIterationCount(shapes.Length);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -690,7 +690,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -812,13 +812,13 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             {
                 bool intersects;
                 bool contains;
-                ShapeField.DecodeTriangle(field.BinaryValue().bytes, decodedTriangle);
-                switch (decodedTriangle.type)
+                ShapeField.DecodeTriangle(field.BinaryValue.Bytes, decodedTriangle);
+                switch (decodedTriangle.Type)
                 {
                     case DecodedTriangle.TYPE.Point:
                         {
-                            double y = encoder.DecodeY(decodedTriangle.aY);
-                            double x = encoder.DecodeX(decodedTriangle.aX);
+                            double y = encoder.DecodeY(decodedTriangle.AY);
+                            double x = encoder.DecodeX(decodedTriangle.AX);
                             intersects = query.Contains(x, y);
                             contains = intersects;
                             break;
@@ -826,10 +826,10 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
                     case DecodedTriangle.TYPE.Line:
                         {
-                            double aY = encoder.DecodeY(decodedTriangle.aY);
-                            double aX = encoder.DecodeX(decodedTriangle.aX);
-                            double bY = encoder.DecodeY(decodedTriangle.bY);
-                            double bX = encoder.DecodeX(decodedTriangle.bX);
+                            double aY = encoder.DecodeY(decodedTriangle.AY);
+                            double aX = encoder.DecodeX(decodedTriangle.AX);
+                            double bY = encoder.DecodeY(decodedTriangle.BY);
+                            double bX = encoder.DecodeX(decodedTriangle.BX);
                             intersects = query.IntersectsLine(aX, aY, bX, bY);
                             contains = query.ContainsLine(aX, aY, bX, bY);
                             break;
@@ -837,19 +837,19 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
                     case DecodedTriangle.TYPE.Triangle:
                         {
-                            double aY = encoder.DecodeY(decodedTriangle.aY);
-                            double aX = encoder.DecodeX(decodedTriangle.aX);
-                            double bY = encoder.DecodeY(decodedTriangle.bY);
-                            double bX = encoder.DecodeX(decodedTriangle.bX);
-                            double cY = encoder.DecodeY(decodedTriangle.cY);
-                            double cX = encoder.DecodeX(decodedTriangle.cX);
+                            double aY = encoder.DecodeY(decodedTriangle.AY);
+                            double aX = encoder.DecodeX(decodedTriangle.AX);
+                            double bY = encoder.DecodeY(decodedTriangle.BY);
+                            double bX = encoder.DecodeX(decodedTriangle.BX);
+                            double cY = encoder.DecodeY(decodedTriangle.CY);
+                            double cX = encoder.DecodeX(decodedTriangle.CX);
                             intersects = query.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
                             contains = query.ContainsTriangle(aX, aY, bX, bY, cX, cY);
                             break;
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type.Name() + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.Type.Name() + "]");
                 }
 
                 AssertTrue((contains == intersects) || (contains == false && intersects == true));
@@ -876,42 +876,42 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             ShapeField.DecodedTriangle decodedTriangle = new ShapeField.DecodedTriangle();
             foreach (Field field in fields)
             {
-                ShapeField.DecodeTriangle(field.BinaryValue().bytes, decodedTriangle);
+                ShapeField.DecodeTriangle(field.BinaryValue.Bytes, decodedTriangle);
                 IComponent2D.WithinRelation relation;
-                switch (decodedTriangle.type)
+                switch (decodedTriangle.Type)
                 {
                     case DecodedTriangle.TYPE.Point:
                         {
-                            double y = encoder.DecodeY(decodedTriangle.aY);
-                            double x = encoder.DecodeX(decodedTriangle.aX);
+                            double y = encoder.DecodeY(decodedTriangle.AY);
+                            double x = encoder.DecodeX(decodedTriangle.AX);
                             relation = query.WithinPoint(x, y);
                             break;
                         }
 
                     case DecodedTriangle.TYPE.Line:
                         {
-                            double aY = encoder.DecodeY(decodedTriangle.aY);
-                            double aX = encoder.DecodeX(decodedTriangle.aX);
-                            double bY = encoder.DecodeY(decodedTriangle.bY);
-                            double bX = encoder.DecodeX(decodedTriangle.bX);
-                            relation = query.WithinLine(aX, aY, decodedTriangle.ab, bX, bY);
+                            double aY = encoder.DecodeY(decodedTriangle.AY);
+                            double aX = encoder.DecodeX(decodedTriangle.AX);
+                            double bY = encoder.DecodeY(decodedTriangle.BY);
+                            double bX = encoder.DecodeX(decodedTriangle.BX);
+                            relation = query.WithinLine(aX, aY, decodedTriangle.Ab, bX, bY);
                             break;
                         }
 
                     case DecodedTriangle.TYPE.Triangle:
                         {
-                            double aY = encoder.DecodeY(decodedTriangle.aY);
-                            double aX = encoder.DecodeX(decodedTriangle.aX);
-                            double bY = encoder.DecodeY(decodedTriangle.bY);
-                            double bX = encoder.DecodeX(decodedTriangle.bX);
-                            double cY = encoder.DecodeY(decodedTriangle.cY);
-                            double cX = encoder.DecodeX(decodedTriangle.cX);
-                            relation = query.WithinTriangle(aX, aY, decodedTriangle.ab, bX, bY, decodedTriangle.bc, cX, cY, decodedTriangle.ca);
+                            double aY = encoder.DecodeY(decodedTriangle.AY);
+                            double aX = encoder.DecodeX(decodedTriangle.AX);
+                            double bY = encoder.DecodeY(decodedTriangle.BY);
+                            double bX = encoder.DecodeX(decodedTriangle.BX);
+                            double cY = encoder.DecodeY(decodedTriangle.CY);
+                            double cX = encoder.DecodeX(decodedTriangle.CX);
+                            relation = query.WithinTriangle(aX, aY, decodedTriangle.Ab, bX, bY, decodedTriangle.Bc, cX, cY, decodedTriangle.Ca);
                             break;
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type.Name() + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.Type.Name() + "]");
                 }
 
                 if (relation == IComponent2D.WithinRelation.Notwithin)

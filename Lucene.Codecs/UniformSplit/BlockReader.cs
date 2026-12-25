@@ -45,7 +45,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// <summary>
     /// Holds the <c>IndexDictionary.Browser</c> once loaded.
     /// </summary>
-    protected IIndexDictionary.BrowserInterface dictionaryBrowser;
+    protected IIndexDictionary.IBrowserInterface dictionaryBrowser;
     /// <summary>
     /// Current block start file pointer, absolute in the <see cref="UniformSplitPostingsFormat.TermsBlocksExtension">block file</see>.
     /// </summary>
@@ -81,7 +81,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// Set when <see cref="SeekExact(BytesRef, TermState)"/> is called.
     /// </para>
     /// <para>
-    /// This optimizes the use-case when the caller calls first <see cref="SeekExact(BytesRef, TermState)"/> and then <see cref="Postings(PostingsEnum, int)"/>. In this case we don't access the
+    /// This optimizes the use-case when the caller calls first <see cref="SeekExact(BytesRef, TermState)"/> and then <see cref="GetPostings(PostingsEnum, int)"/>. In this case we don't access the
     /// terms block file (we don't seek) but directly the postings file because we already have the
     /// <see cref="Lucene.Index.TermState"/> with the file pointers to the postings file.
     /// </para>
@@ -114,7 +114,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
         ClearTermState();
         long blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(searchedTerm);
-        blockStartFP = Math.Max(blockStartFP, fieldMetadata.GetFirstBlockStartFP());
+        blockStartFP = Math.Max(blockStartFP, fieldMetadata.FirstBlockStartFP);
         if (IsBeyondLastTerm(searchedTerm, blockStartFP))
         {
             return SeekStatus.End;
@@ -139,7 +139,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
         ClearTermState();
         long blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(searchedTerm);
-        if (blockStartFP < fieldMetadata.GetFirstBlockStartFP() || IsBeyondLastTerm(searchedTerm, blockStartFP))
+        if (blockStartFP < fieldMetadata.FirstBlockStartFP || IsBeyondLastTerm(searchedTerm, blockStartFP))
         {
             return false;
         }
@@ -152,7 +152,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
         // Optimization and also required to not search with the same BytesRef
         // instance as the BytesRef used to read the block line (BlockLine.Serializer).
         // Indeed getCurrentTerm() is allowed to return the same BytesRef instance.
-        return searchedTerm.Equals(Term());
+        return searchedTerm.Equals(Term);
     }
 
     /// <summary>
@@ -161,7 +161,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// <param name = "blockStartFP">The current block start file pointer.</param>
     protected virtual bool IsBeyondLastTerm(BytesRef searchedTerm, long blockStartFP)
     {
-        return blockStartFP == fieldMetadata.GetLastBlockStartFP() && searchedTerm.CompareTo(fieldMetadata.GetLastTerm()) > 0;
+        return blockStartFP == fieldMetadata.LastBlockStartFP && searchedTerm.CompareTo(fieldMetadata.LastTerm) > 0;
     }
 
     /// <summary>
@@ -211,20 +211,20 @@ public class BlockReader : BaseTermsEnum, IAccountable
                 return SeekStatus.End;
             }
 
-            TermBytes lineTermBytes = blockLine.GetTermBytes();
-            BytesRef lineTerm = lineTermBytes.GetTerm();
-            if (Asserts.Enabled && !(lineTerm.offset == 0))
+            TermBytes lineTermBytes = blockLine.TermBytes;
+            BytesRef lineTerm = lineTermBytes.Term;
+            if (Asserts.Enabled && !(lineTerm.Offset == 0))
                 throw new InvalidOperationException("lineTerm.offset==0");
             // Equivalent to comparing with BytesRef.compareTo(),
             // but faster since we start comparing from min(comparisonOffset, suffixOffset).
-            int suffixOffset = lineTermBytes.GetSuffixOffset();
+            int suffixOffset = lineTermBytes.SuffixOffset;
             int start = Math.Min(comparisonOffset, suffixOffset);
-            int end = Math.Min(searchedTerm.length, lineTerm.length);
-            int comparison = searchedTerm.length - lineTerm.length;
+            int end = Math.Min(searchedTerm.Length, lineTerm.Length);
+            int comparison = searchedTerm.Length - lineTerm.Length;
             for (int i = start; i < end; i++)
             {
                 // Compare unsigned bytes.
-                int byteDiff = (searchedTerm.bytes[i + searchedTerm.offset] & 0xFF) - (lineTerm.bytes[i] & 0xFF);
+                int byteDiff = (searchedTerm.Bytes[i + searchedTerm.Offset] & 0xFF) - (lineTerm.Bytes[i] & 0xFF);
                 if (byteDiff != 0)
                 {
                     comparison = byteDiff;
@@ -261,18 +261,18 @@ public class BlockReader : BaseTermsEnum, IAccountable
             return -1;
         }
 
-        blockReadBuffer.SkipBytes(blockHeader.GetMiddleLineOffset());
-        lineIndexInBlock = blockHeader.GetMiddleLineIndex();
+        blockReadBuffer.SkipBytes(blockHeader.MiddleLineOffset);
+        lineIndexInBlock = blockHeader.MiddleLineIndex;
         ReadLineInBlock();
         if (blockLine == null)
         {
             throw NewCorruptIndexException("Illegal absence of line at the middle of the block", null);
         }
 
-        int compare = searchedTerm.CompareTo(Term());
+        int compare = searchedTerm.CompareTo(Term);
         if (compare < 0)
         {
-            blockReadBuffer.SetPosition(blockFirstLineStart);
+            blockReadBuffer.Position = blockFirstLineStart;
             lineIndexInBlock = 0;
         }
 
@@ -285,12 +285,12 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// <returns>The <see cref="BlockLine"/>; or null if there no more line in the block.</returns>
     protected virtual BlockLine ReadLineInBlock()
     {
-        if (lineIndexInBlock >= blockHeader.GetLinesCount())
+        if (lineIndexInBlock >= blockHeader.LinesCount)
         {
             return blockLine = null;
         }
 
-        bool isIncrementalEncodingSeed = lineIndexInBlock == 0 || lineIndexInBlock == blockHeader.GetMiddleLineIndex();
+        bool isIncrementalEncodingSeed = lineIndexInBlock == 0 || lineIndexInBlock == blockHeader.MiddleLineIndex;
         lineIndexInBlock++;
         return blockLine = blockLineReader.ReadLine(blockReadBuffer, isIncrementalEncodingSeed, scratchBlockLine);
     }
@@ -301,7 +301,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// </para>
     /// <para>
     /// The block containing the term is not read by this method. It will be read lazily only if
-    /// needed, for example if <see cref="Next()"/> is called. Calling <see cref="Postings"/> after this method
+    /// needed, for example if <see cref="Next()"/> is called. Calling <see cref="GetPostings"/> after this method
     /// does require the block to be read.
     /// </para>
     /// </summary>
@@ -330,18 +330,18 @@ public class BlockReader : BaseTermsEnum, IAccountable
     {
         if (termStateForced)
         {
-            InitializeHeader(forcedTerm.Get(), termState.blockFilePointer);
+            InitializeHeader(forcedTerm.Get(), termState.BlockFilePointer);
             if (blockHeader == null)
             {
-                throw NewCorruptIndexException("Illegal absence of block for TermState", termState.blockFilePointer);
+                throw NewCorruptIndexException("Illegal absence of block for TermState", termState.BlockFilePointer);
             }
 
-            for (int i = lineIndexInBlock; i < termState.termBlockOrd; i++)
+            for (int i = lineIndexInBlock; i < termState.TermBlockOrd; i++)
             {
                 ReadLineInBlock();
             }
 
-            if (Asserts.Enabled && !blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get()))
+            if (Asserts.Enabled && !blockLine.TermBytes.Term.Equals(forcedTerm.Get()))
                 throw new InvalidOperationException("blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())");
         }
 
@@ -359,10 +359,10 @@ public class BlockReader : BaseTermsEnum, IAccountable
         if (blockHeader == null)
         {
             // Read the first block for the field.
-            InitializeHeader(null, fieldMetadata.GetFirstBlockStartFP());
+            InitializeHeader(null, fieldMetadata.FirstBlockStartFP);
             if (blockHeader == null)
             {
-                throw NewCorruptIndexException("Illegal absence of first block", fieldMetadata.GetFirstBlockStartFP());
+                throw NewCorruptIndexException("Illegal absence of first block", fieldMetadata.FirstBlockStartFP);
             }
         }
 
@@ -370,7 +370,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
         {
             // No more line in the current block.
             // Read the next block starting at the current file pointer in the block file.
-            InitializeHeader(null, blockInput.GetFilePointer());
+            InitializeHeader(null, blockInput.FilePointer);
             if (blockHeader == null)
             {
                 // No more block for the field.
@@ -380,7 +380,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
             ReadLineInBlock();
         }
 
-        return Term();
+        return Term;
     }
 
     /// <summary>
@@ -400,13 +400,13 @@ public class BlockReader : BaseTermsEnum, IAccountable
                 throw NewCorruptIndexException("Illegal absence of block", blockStartFP);
             }
 
-            if (searchedTerm == null || blockLine == null || searchedTerm.CompareTo(blockLine.GetTermBytes().GetTerm()) <= 0)
+            if (searchedTerm == null || blockLine == null || searchedTerm.CompareTo(blockLine.TermBytes.Term) <= 0)
             {
                 // If the searched term precedes lexicographically the current term,
                 // then reset the position to the first term line of the block.
                 // If the searched term equals the current term, we also need to reset
                 // to scan again the current line.
-                blockReadBuffer.SetPosition(blockFirstLineStart);
+                blockReadBuffer.Position = blockFirstLineStart;
                 lineIndexInBlock = 0;
             }
         }
@@ -415,7 +415,7 @@ public class BlockReader : BaseTermsEnum, IAccountable
             blockInput.Seek(targetBlockStartFP);
             blockStartFP = targetBlockStartFP;
             ReadHeader();
-            blockFirstLineStart = blockReadBuffer.GetPosition();
+            blockFirstLineStart = blockReadBuffer.Position;
             lineIndexInBlock = 0;
         }
     }
@@ -456,34 +456,34 @@ public class BlockReader : BaseTermsEnum, IAccountable
     /// <returns>The block header; or null if there is no block for the field anymore.</returns>
     protected virtual BlockHeader ReadHeader()
     {
-        if (blockInput.GetFilePointer() > fieldMetadata.GetLastBlockStartFP())
+        if (blockInput.FilePointer > fieldMetadata.LastBlockStartFP)
         {
             return blockHeader = null;
         }
 
         int numBlockBytes = blockInput.ReadVInt();
         BytesRef blockBytesRef = DecodeBlockBytesIfNeeded(numBlockBytes);
-        blockReadBuffer.Reset(blockBytesRef.bytes, blockBytesRef.offset, blockBytesRef.length);
-        termStatesReadBuffer.Reset(blockBytesRef.bytes, blockBytesRef.offset, blockBytesRef.length);
+        blockReadBuffer.Reset(blockBytesRef.Bytes, blockBytesRef.Offset, blockBytesRef.Length);
+        termStatesReadBuffer.Reset(blockBytesRef.Bytes, blockBytesRef.Offset, blockBytesRef.Length);
         return blockHeader = blockHeaderReader.Read(blockReadBuffer, blockHeader);
     }
 
     protected virtual BytesRef DecodeBlockBytesIfNeeded(int numBlockBytes)
     {
-        scratchBlockBytes.bytes = ArrayUtil.Grow(scratchBlockBytes.bytes, numBlockBytes);
-        blockInput.ReadBytes(scratchBlockBytes.bytes, 0, numBlockBytes);
-        scratchBlockBytes.length = numBlockBytes;
+        scratchBlockBytes.Bytes = ArrayUtil.Grow(scratchBlockBytes.Bytes, numBlockBytes);
+        blockInput.ReadBytes(scratchBlockBytes.Bytes, 0, numBlockBytes);
+        scratchBlockBytes.Length = numBlockBytes;
         if (blockDecoder == null)
         {
             return scratchBlockBytes;
         }
 
-        blockReadBuffer.Reset(scratchBlockBytes.bytes, 0, numBlockBytes);
+        blockReadBuffer.Reset(scratchBlockBytes.Bytes, 0, numBlockBytes);
         return blockDecoder(blockReadBuffer, numBlockBytes);
     }
 
     /// <summary>
-    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> if it is not already set. Sets <see cref="TermState"/>.
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> if it is not already set. Sets <see cref="GetTermState"/>.
     /// </summary>
     protected virtual BlockTermState ReadTermStateIfNotRead()
     {
@@ -492,8 +492,8 @@ public class BlockReader : BaseTermsEnum, IAccountable
             termState = ReadTermState();
             if (termState != null)
             {
-                termState.termBlockOrd = lineIndexInBlock;
-                termState.blockFilePointer = blockStartFP;
+                termState.TermBlockOrd = lineIndexInBlock;
+                termState.BlockFilePointer = blockStartFP;
             }
         }
 
@@ -502,72 +502,81 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
     /// <summary>
     /// <para>
-    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> on the current line. Sets <see cref="TermState"/>.
+    /// Reads the <see cref="Lucene.Codecs.BlockTermState"/> on the current line. Sets <see cref="GetTermState"/>.
     /// </para>
     /// <para>
     /// Overriding method may return null if there is no <see cref="Lucene.Codecs.BlockTermState"/> (in this case the
-    /// extending class must support a null <see cref="TermState"/>).
+    /// extending class must support a null <see cref="GetTermState"/>).
     /// </para>
     /// </summary>
     /// <returns>The <see cref="Lucene.Codecs.BlockTermState"/>; or null if none.</returns>
     protected virtual BlockTermState ReadTermState()
     {
-        // We reuse scratchTermState safely as the read TermState is cloned in the termState() method.
-        termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());
-        return termState = termStateSerializer.ReadTermState(blockHeader.GetBaseDocsFP(), blockHeader.GetBasePositionsFP(), blockHeader.GetBasePayloadsFP(), termStatesReadBuffer, fieldMetadata.GetFieldInfo(), scratchTermState);
+        // We reuse scratchTermState safely as the read TermState is cloned in the GetTermState() method.
+        termStatesReadBuffer.Position = blockFirstLineStart + blockHeader.TermStatesBaseOffset + blockLine.TermStateRelativeOffset;
+        return termState = termStateSerializer.ReadTermState(blockHeader.BaseDocsFP, blockHeader.BasePositionsFP, blockHeader.BasePayloadsFP, termStatesReadBuffer, fieldMetadata.FieldInfo, scratchTermState);
     }
 
-    public override BytesRef Term()
+    public override BytesRef Term
     {
-        if (termStateForced)
+        get
         {
-            return forcedTerm.Get();
+            if (termStateForced)
+            {
+                return forcedTerm.Get();
+            }
+
+            return blockLine == null ? null : blockLine.TermBytes.Term;
         }
-
-        return blockLine == null ? null : blockLine.GetTermBytes().GetTerm();
     }
 
-    public override long Ord()
+    public override long Ord
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override int DocFreq()
+    public override int DocFreq
     {
-        ReadTermStateIfNotRead();
-        return termState.docFreq;
+        get
+        {
+            ReadTermStateIfNotRead();
+            return termState.DocFreq;
+        }
     }
 
-    public override long TotalTermFreq()
+    public override long TotalTermFreq
     {
-        ReadTermStateIfNotRead();
-        return termState.totalTermFreq;
+        get
+        {
+            ReadTermStateIfNotRead();
+            return termState.TotalTermFreq;
+        }
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         ReadTermStateIfNotRead();
         return termState.Clone();
     }
 
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
         ReadTermStateIfNotRead();
-        return postingsReader.Postings(fieldMetadata.GetFieldInfo(), termState, reuse, flags);
+        return postingsReader.GetPostings(fieldMetadata.FieldInfo, termState, reuse, flags);
     }
 
-    public override ImpactsEnum Impacts(int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
         ReadTermStateIfNotRead();
-        return postingsReader.Impacts(fieldMetadata.GetFieldInfo(), termState, flags);
+        return postingsReader.GetImpacts(fieldMetadata.FieldInfo, termState, flags);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamUsage + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed()) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length())) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed()) + (forcedTerm == null ? 0 : RamUsageUtil.RamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed()) + (blockLine == null ? 0 : blockLine.RamBytesUsed()) + (termState == null ? 0 : RamUsageUtil.RamBytesUsed(termState));
-    }
+    public virtual long RamBytesUsed => BaseRamUsage + (blockLineReader == null ? 0 : blockLineReader.RamBytesUsed) + (blockReadBuffer == null ? 0 : RamUsageUtil.RamBytesUsedByByteArrayOfLength(blockReadBuffer.Length)) + (termStateSerializer == null ? 0 : termStateSerializer.RamBytesUsed) + (forcedTerm == null ? 0 : RamUsageUtil.GetRamBytesUsed(forcedTerm)) + (blockHeader == null ? 0 : blockHeader.RamBytesUsed) + (blockLine == null ? 0 : blockLine.RamBytesUsed) + (termState == null ? 0 : RamUsageUtil.GetRamBytesUsed(termState));
 
-    protected virtual IIndexDictionary.BrowserInterface GetOrCreateDictionaryBrowser()
+    protected virtual IIndexDictionary.IBrowserInterface GetOrCreateDictionaryBrowser()
     {
         if (dictionaryBrowser == null)
         {
@@ -588,6 +597,6 @@ public class BlockReader : BaseTermsEnum, IAccountable
 
     protected virtual CorruptIndexException NewCorruptIndexException(string msg, long? fp)
     {
-        return new CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
+        return new CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.FieldInfo.Name + "\"", blockInput);
     }
 }

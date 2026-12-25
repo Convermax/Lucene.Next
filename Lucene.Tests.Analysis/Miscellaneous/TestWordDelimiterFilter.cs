@@ -129,7 +129,7 @@ public class TestWordDelimiterFilter : BaseTokenStreamTestCase
             if (input.IncrementToken())
             {
                 if (termAtt.ToString().Equals("largegap") || termAtt.ToString().Equals("/"))
-                    posIncAtt.SetPositionIncrement(10);
+                    posIncAtt.PositionIncrement = 10;
                 return true;
             }
             else

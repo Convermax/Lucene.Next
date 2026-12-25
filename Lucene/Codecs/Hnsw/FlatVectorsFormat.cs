@@ -18,11 +18,11 @@ public abstract class FlatVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// Returns a <see cref="FlatVectorsWriter"/> to write the vectors to the index.
     /// </summary>
-    public abstract override FlatVectorsWriter FieldsWriter(SegmentWriteState state);
+    public abstract override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state);
     /// <summary>
     /// Returns a <see cref="Lucene.Codecs.KnnVectorsReader"/> to read the vectors from the index.
     /// </summary>
-    public abstract override FlatVectorsReader FieldsReader(SegmentReadState state);
+    public abstract override FlatVectorsReader GetFieldsReader(SegmentReadState state);
     public override int GetMaxDimensions(string fieldName)
     {
         return 1024;

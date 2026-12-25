@@ -34,19 +34,13 @@ internal class TrieReader
         internal long outputFp;
         internal bool hasTerms;
         internal long floorDataFp;
-        internal virtual bool HasOutput()
-        {
-            return outputFp != NoOutput;
-        }
+        internal virtual bool HasOutput => outputFp != NoOutput;
 
-        internal virtual bool IsFloor()
-        {
-            return floorDataFp != NoFloorData;
-        }
+        internal virtual bool IsFloor => floorDataFp != NoFloorData;
 
         internal virtual IndexInput FloorData(TrieReader r)
         {
-            if (Asserts.Enabled && !IsFloor())
+            if (Asserts.Enabled && !IsFloor)
                 throw new InvalidOperationException("IsFloor()");
             r.input.Seek(floorDataFp);
             return r.input;
@@ -58,7 +52,7 @@ internal class TrieReader
     internal readonly Node root;
     internal TrieReader(IndexInput input, long rootFP)
     {
-        this.access = input.RandomAccessSlice(0, input.Length());
+        this.access = input.GetRandomAccessSlice(0, input.Length);
         this.input = input;
         this.root = new Node();
         Load(root, rootFP);

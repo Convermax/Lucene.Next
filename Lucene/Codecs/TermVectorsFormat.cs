@@ -18,9 +18,9 @@ public abstract class TermVectorsFormat
     /// <summary>
     /// Returns a <see cref="TermVectorsReader"/> to read term vectors.
     /// </summary>
-    public abstract TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context);
+    public abstract TermVectorsReader GetVectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context);
     /// <summary>
     /// Returns a <see cref="TermVectorsWriter"/> to write term vectors.
     /// </summary>
-    public abstract TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context);
+    public abstract TermVectorsWriter GetVectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context);
 }

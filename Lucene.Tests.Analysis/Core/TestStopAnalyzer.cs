@@ -29,7 +29,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
     public virtual void TestDefaults()
     {
         AssertTrue(stop != null);
-        using (TokenStream stream = stop.TokenStream("test", "This is a test of the english stop analyzer"))
+        using (TokenStream stream = stop.GetTokenStream("test", "This is a test of the english stop analyzer"))
         {
             AssertTrue(stream != null);
             ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
@@ -47,7 +47,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet stopWordsSet = new CharArraySet(AsSet("good", "test", "analyzer"), false);
         StopAnalyzer newStop = new StopAnalyzer(stopWordsSet);
-        using (TokenStream stream = newStop.TokenStream("test", "This is a good test of the english stop analyzer"))
+        using (TokenStream stream = newStop.GetTokenStream("test", "This is a good test of the english stop analyzer"))
         {
             AssertNotNull(stream);
             ICharTermAttribute termAtt = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
@@ -81,7 +81,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
             2,
             1
         };
-        using (TokenStream stream = newStop.TokenStream("test", s))
+        using (TokenStream stream = newStop.GetTokenStream("test", s))
         {
             AssertNotNull(stream);
             int i = 0;
@@ -92,7 +92,7 @@ public class TestStopAnalyzer : BaseTokenStreamTestCase
             {
                 string text = termAtt.ToString();
                 AssertFalse(stopWordsSet.Contains(text));
-                AssertEquals(expectedIncr[i++], posIncrAtt.GetPositionIncrement());
+                AssertEquals(expectedIncr[i++], posIncrAtt.PositionIncrement);
             }
 
             stream.End();

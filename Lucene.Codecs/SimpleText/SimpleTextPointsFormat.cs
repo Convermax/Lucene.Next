@@ -14,12 +14,12 @@ namespace Lucene.Codecs.SimpleText;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SimpleTextPointsFormat : PointsFormat
 {
-    public override PointsWriter FieldsWriter(SegmentWriteState state)
+    public override PointsWriter GetFieldsWriter(SegmentWriteState state)
     {
         return new SimpleTextPointsWriter(state);
     }
 
-    public override PointsReader FieldsReader(SegmentReadState state)
+    public override PointsReader GetFieldsReader(SegmentReadState state)
     {
         return new SimpleTextPointsReader(state);
     }

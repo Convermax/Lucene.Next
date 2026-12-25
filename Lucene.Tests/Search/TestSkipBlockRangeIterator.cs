@@ -11,20 +11,20 @@ public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
         SkipBlockRangeIterator it = new SkipBlockRangeIterator(skipper, 10, 20);
         AssertEquals(0, it.NextDoc());
         // Level-1 block [0,127] is dense and in range: docIDRunEnd expands
-        AssertEquals(128, it.DocIDRunEnd());
+        AssertEquals(128, it.DocIDRunEnd);
         AssertEquals(100, it.Advance(100));
         AssertEquals(512, it.Advance(300));
         AssertEquals(SkipBlockRangeIterator.Match.Maybe, it.GetMatch());
-        AssertEquals(576, it.DocIDRunEnd());
+        AssertEquals(576, it.DocIDRunEnd);
         // Block [1024,1087] is dense YES, but level-1 [1024,1151] is sparse: can't expand
         AssertEquals(1024, it.Advance(1024));
-        AssertEquals(1088, it.DocIDRunEnd());
+        AssertEquals(1088, it.DocIDRunEnd);
         AssertEquals(1100, it.Advance(1100));
         AssertEquals(SkipBlockRangeIterator.Match.YesIfPresent, it.GetMatch());
-        AssertEquals(1152, it.DocIDRunEnd());
+        AssertEquals(1152, it.DocIDRunEnd);
         AssertEquals(1536, it.Advance(1500));
         AssertEquals(SkipBlockRangeIterator.Match.Maybe, it.GetMatch());
-        AssertEquals(1600, it.DocIDRunEnd());
+        AssertEquals(1600, it.DocIDRunEnd);
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(2050));
     }
 
@@ -44,6 +44,6 @@ public class TestSkipBlockRangeIterator : BaseDocValuesSkipperTests
     {
         DocValuesSkipper skipper = DocValuesSkipper(1, 30, Random().NextBoolean());
         SkipBlockRangeIterator it = new SkipBlockRangeIterator(skipper, 1, 30);
-        AssertEquals(DenseEnd + (MaxDoc - DenseEnd) / 2, it.Cost());
+        AssertEquals(DenseEnd + (MaxDoc - DenseEnd) / 2, it.Cost);
     }
 }

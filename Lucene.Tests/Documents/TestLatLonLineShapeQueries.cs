@@ -30,7 +30,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
                 Line l = (Line)shapes[i];
                 if (Random().NextBoolean() && l != null)
                 {
-                    int v = Random().NextInt(l.NumPoints() - 1);
+                    int v = Random().NextInt(l.NumPoints - 1);
                     lats[j] = l.GetLat(v);
                     lons[j] = l.GetLon(v);
                 }

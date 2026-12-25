@@ -57,7 +57,7 @@ public abstract class Directory : IDisposable
     /// </summary>
     /// <param name="name">the name of an existing file.</param>
     /// <exception cref="IOException">in case of I/O error</exception>
-    public abstract long FileLength(string name);
+    public abstract long GetFileLength(string name);
     /// <summary>
     /// <para>
     /// Creates a new, empty file in the directory and returns an <see cref="IndexOutput"/> instance for
@@ -77,7 +77,7 @@ public abstract class Directory : IDisposable
     /// instance for appending data to this file.
     /// </para>
     /// <para>
-    /// The temporary file name (accessible via <see cref="IndexOutput.GetName()"/>) will start with
+    /// The temporary file name (accessible via <see cref="IndexOutput.Name"/>) will start with
     /// <c>prefix</c>, end with <c>suffix</c> and have a reserved file extension <c>.tmp</c>.
     /// </para>
     /// </summary>
@@ -176,7 +176,7 @@ public abstract class Directory : IDisposable
             using (IndexInput @is = from.OpenInput(src, IOContext.Readonce))
             using (IndexOutput os = CreateOutput(dest, context))
             {
-                os.CopyBytes(@is, @is.Length());
+                os.CopyBytes(@is, @is.Length);
             }
         }
         catch (Exception t)

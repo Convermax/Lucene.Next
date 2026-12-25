@@ -32,7 +32,7 @@ public class PrecedenceQueryNodeProcessorPipeline : StandardQueryNodeProcessorPi
     /// <seealso cref="Lucene.QueryParsers.Flexible.Standard.Processors.StandardQueryNodeProcessorPipeline.StandardQueryNodeProcessorPipeline(QueryConfigHandler)"/>
     public PrecedenceQueryNodeProcessorPipeline(QueryConfigHandler queryConfig) : base(queryConfig)
     {
-        for (int i = 0; i < Size(); i++)
+        for (int i = 0; i < Count; i++)
         {
             if (Get(i).GetType().Equals(typeof(BooleanQuery2ModifierNodeProcessor)))
             {

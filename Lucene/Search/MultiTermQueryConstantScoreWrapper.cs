@@ -24,16 +24,16 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
     {
         protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
-            DocIdSetBuilder builder = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
+            DocIdSetBuilder builder = new DocIdSetBuilder(context.Reader.MaxDoc, terms);
             PostingsEnum docs = null;
             // Handle the already-collected terms:
             if (collectedTerms.IsEmpty() == false)
             {
-                TermsEnum termsEnum2 = terms.GetEnumerator();
+                TermsEnum termsEnum2 = terms.GetIterator();
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
-                    docs = termsEnum2.Postings(docs, PostingsEnum.None);
+                    docs = termsEnum2.GetPostings(docs, PostingsEnum.None);
                     builder.Add(docs);
                 }
             }
@@ -41,15 +41,15 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
             // Then keep filling the bit set with remaining terms:
             do
             {
-                docs = termsEnum.Postings(docs, PostingsEnum.None);
+                docs = termsEnum.GetPostings(docs, PostingsEnum.None);
                 // If a term contains all docs with a value for the specified field, we can discard the
                 // other terms and just use the dense term's postings:
-                int docFreq = termsEnum.DocFreq();
+                int docFreq = termsEnum.DocFreq;
                 if (fieldDocCount == docFreq)
                 {
-                    TermStates termStates = new TermStates(searcher.GetTopReaderContext());
-                    termStates.Register(termsEnum.TermState(), context.ord, docFreq, termsEnum.TotalTermFreq());
-                    Query q = new ConstantScoreQuery(new TermQuery(new Term(this.pclass.query.field, termsEnum.Term()), termStates));
+                    TermStates termStates = new TermStates(searcher.TopReaderContext);
+                    termStates.Register(termsEnum.GetTermState(), context.Ord, docFreq, termsEnum.TotalTermFreq);
+                    Query q = new ConstantScoreQuery(new TermQuery(new Term(this.pclass.query.field, termsEnum.Term), termStates));
                     Weight weight = searcher.Rewrite(q).CreateWeight(searcher, scoreMode, Score());
                     return new WeightOrDocIdSetIterator(weight);
                 }
@@ -57,7 +57,7 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
                 builder.Add(docs);
             }
             while (termsEnum.Next() != null);
-            return new WeightOrDocIdSetIterator(builder.Build().GetEnumerator());
+            return new WeightOrDocIdSetIterator(builder.Build().GetIterator());
         }
 
         private readonly ScoreMode scoreMode;

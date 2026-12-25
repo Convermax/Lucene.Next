@@ -19,10 +19,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         abortingException = throwable;
     }
 
-    internal bool IsAborted()
-    {
-        return aborted;
-    }
+    internal bool IsAborted => aborted;
 
     internal sealed class FlushedSegment
     {
@@ -110,15 +107,15 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         this.directory = new TrackingDirectoryWrapper(directory);
         this.fieldInfos = fieldInfos;
         this.indexWriterConfig = indexWriterConfig;
-        this.infoStream = indexWriterConfig.GetInfoStream();
-        this.codec = indexWriterConfig.GetCodec();
+        this.infoStream = indexWriterConfig.InfoStream;
+        this.codec = indexWriterConfig.Codec;
         this.pendingNumDocs = pendingNumDocs;
         pendingUpdates = new BufferedUpdates(segmentName);
         this.deleteQueue = Objects.RequireNonNull(deleteQueue);
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
-        segmentInfo = new SegmentInfo(directoryOrig, Version.Latest, Version.Latest, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
+        segmentInfo = new SegmentInfo(directoryOrig, Version.Latest, Version.Latest, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.IndexSort);
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("numDocsInRAM==0");
         if (InfoVerbose && infoStream.IsEnabled("DWPT"))
@@ -128,7 +125,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
 
         this.enableTestPoints = enableTestPoints;
         indexingChain = new IndexingChain(indexMajorVersionCreated, segmentInfo, this.directory, fieldInfos, indexWriterConfig, this.OnAbortingException);
-        this.hasParentField = indexWriterConfig.GetParentField() != null;
+        this.hasParentField = indexWriterConfig.ParentField != null;
     }
 
     internal void TestPoint(string message)
@@ -147,11 +144,11 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// </summary>
     private void ReserveOneDoc()
     {
-        if (pendingNumDocs.IncrementAndGet() > IndexWriter.GetActualMaxDocs())
+        if (pendingNumDocs.IncrementAndGet() > IndexWriter.ActualMaxDocs)
         {
             // Reserve failed: put the one doc back and throw exc:
             pendingNumDocs.DecrementAndGet();
-            throw new ArgumentException("number of documents in the index cannot exceed " + IndexWriter.GetActualMaxDocs());
+            throw new ArgumentException("number of documents in the index cannot exceed " + IndexWriter.ActualMaxDocs);
         }
     }
 
@@ -169,7 +166,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             return;
         }
 
-        int maxDocs = IndexWriter.GetActualMaxDocs();
+        int maxDocs = IndexWriter.ActualMaxDocs;
         while (true)
         {
             long current = pendingNumDocs.Get();
@@ -195,7 +192,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                 throw new InvalidOperationException("DWPT has hit aborting exception but is still indexing");
             if (InfoVerbose && infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
+                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update delTerm=" + deleteNode + " docID=" + numDocsInRAM + " seg=" + segmentInfo.Name);
             }
 
             int docsInRamBefore = numDocsInRAM;
@@ -207,7 +204,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                 {
                     IEnumerable<IIndexableField> doc = iterator.Next();
                     bool isLastDoc = iterator.HasNext() == false;
-                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.Lucene10_0_0.major)
+                    if (hasParentField == false && segmentInfo.IndexSort != null && isLastDoc == false && indexMajorVersionCreated >= Version.Lucene10_0_0.Major)
                     {
                         // sort is configured but parent field is missing, yet we have a doc-block
                         // yet we must not fail if this index was created in an earlier version where this
@@ -266,11 +263,11 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                 throw new InvalidOperationException("DWPT has hit aborting exception but is still indexing");
             if (InfoVerbose && infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update batch" + " docID=" + numDocsInRAM + " seg=" + segmentInfo.name);
+                infoStream.Message("DWPT", Thread.CurrentThread.GetName() + " update batch" + " docID=" + numDocsInRAM + " seg=" + segmentInfo.Name);
             }
 
             int docsInRamBefore = numDocsInRAM;
-            int numDocs = columnBatch.NumDocs();
+            int numDocs = columnBatch.NumDocs;
             bool allDocsIndexed = false;
             // Atomically reserve all doc IDs up front. On failure reserveDocs fully rolls back, so
             // pendingNumDocs is never left holding orphaned reservations. Done before the try/finally
@@ -370,10 +367,13 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// <summary>
     /// Returns the number of RAM resident documents in this <see cref="DocumentsWriterPerThread"/>
     /// </summary>
-    public int GetNumDocsInRAM()
+    public int NumDocsInRAM
     {
-        // public for FlushPolicy
-        return numDocsInRAM;
+        get
+        {
+            // public for FlushPolicy
+            return numDocsInRAM;
+        }
     }
 
     /// <summary>
@@ -390,7 +390,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         {
             // apply all deletes before we flush and release the delete slice
             deleteSlice.Apply(pendingUpdates, numDocsInRAM);
-            if (Asserts.Enabled && !deleteSlice.IsEmpty())
+            if (Asserts.Enabled && !deleteSlice.IsEmpty)
                 throw new InvalidOperationException("deleteSlice.IsEmpty()");
             deleteSlice.Reset();
         }
@@ -407,9 +407,9 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             throw new InvalidOperationException("flushPending.Get()==true");
         if (Asserts.Enabled && !(numDocsInRAM > 0))
             throw new InvalidOperationException("numDocsInRAM>0");
-        if (Asserts.Enabled && !deleteSlice.IsEmpty())
+        if (Asserts.Enabled && !deleteSlice.IsEmpty)
             throw new InvalidOperationException("all deletes must be applied in prepareFlush");
-        segmentInfo.SetMaxDoc(numDocsInRAM);
+        segmentInfo.MaxDoc = numDocsInRAM;
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, IOContext.Flush(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
         double startMBUsed = Interlocked.Read(ref lastCommittedBytesUsed) / 1024.0 / 1024.0;
         // Apply delete-by-docID now (delete-byDocID only
@@ -417,14 +417,14 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         // doc, eg if analyzer has some problem w/ the text):
         if (numDeletedDocIds > 0)
         {
-            flushState.liveDocs = new FixedBitSet(numDocsInRAM);
-            flushState.liveDocs.Set(0, numDocsInRAM);
+            flushState.LiveDocs = new FixedBitSet(numDocsInRAM);
+            flushState.LiveDocs.Set(0, numDocsInRAM);
             for (int i = 0; i < numDeletedDocIds; i++)
             {
-                flushState.liveDocs.Clear(deleteDocIDs[i]);
+                flushState.LiveDocs.Clear(deleteDocIDs[i]);
             }
 
-            flushState.delCountOnFlush = numDeletedDocIds;
+            flushState.DelCountOnFlush = numDeletedDocIds;
             deleteDocIDs = new int[0];
         }
 
@@ -441,16 +441,16 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         long t0 = JavaSystem.NanoTime();
         if (infoStream.IsEnabled("DWPT"))
         {
-            infoStream.Message("DWPT", "flush postings as segment " + flushState.segmentInfo.name + " numDocs=" + numDocsInRAM);
+            infoStream.Message("DWPT", "flush postings as segment " + flushState.SegmentInfo.Name + " numDocs=" + numDocsInRAM);
         }
 
         Sorter.PackableDocMap packableSortMap;
         try
         {
             DocIdSetIterator softDeletedDocs;
-            if (indexWriterConfig.GetSoftDeletesField() != null)
+            if (indexWriterConfig.SoftDeletesField != null)
             {
-                softDeletedDocs = indexingChain.GetHasDocValues(indexWriterConfig.GetSoftDeletesField());
+                softDeletedDocs = indexingChain.GetHasDocValues(indexWriterConfig.SoftDeletesField);
             }
             else
             {
@@ -460,12 +460,12 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             packableSortMap = indexingChain.Flush(flushState);
             if (softDeletedDocs == null)
             {
-                flushState.softDelCountOnFlush = 0;
+                flushState.SoftDelCountOnFlush = 0;
             }
             else
             {
-                flushState.softDelCountOnFlush = PendingSoftDeletes.CountSoftDeletes(softDeletedDocs, flushState.liveDocs);
-                if (Asserts.Enabled && !(flushState.segmentInfo.MaxDoc() >= flushState.softDelCountOnFlush + flushState.delCountOnFlush))
+                flushState.SoftDelCountOnFlush = PendingSoftDeletes.CountSoftDeletes(softDeletedDocs, flushState.LiveDocs);
+                if (Asserts.Enabled && !(flushState.SegmentInfo.MaxDoc >= flushState.SoftDelCountOnFlush + flushState.DelCountOnFlush))
                     throw new InvalidOperationException("flushState.segmentInfo.MaxDoc()>=flushState.softDelCountOnFlush+flushState.delCountOnFlush");
             }
 
@@ -473,13 +473,13 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
             // postings:
             pendingUpdates.ClearDeleteTerms();
             segmentInfo.SetFiles(new HashSet<string>(directory.GetCreatedFiles()));
-            SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.softDelCountOnFlush, -1L, -1L, -1L, StringHelper.RandomId());
+            SegmentCommitInfo segmentInfoPerCommit = new SegmentCommitInfo(segmentInfo, 0, flushState.SoftDelCountOnFlush, -1L, -1L, -1L, StringHelper.RandomId());
             if (infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", "new segment has " + (flushState.liveDocs == null ? 0 : flushState.delCountOnFlush) + " deleted docs");
-                infoStream.Message("DWPT", "new segment has " + flushState.softDelCountOnFlush + " soft-deleted docs");
-                infoStream.Message("DWPT", "new segment has " + (flushState.fieldInfos.HasTermVectors() ? "vectors" : "no vectors") + "; " + (flushState.fieldInfos.HasNorms() ? "norms" : "no norms") + "; " + (flushState.fieldInfos.HasDocValues() ? "docValues" : "no docValues") + "; " + (flushState.fieldInfos.HasProx() ? "prox" : "no prox") + "; " + (flushState.fieldInfos.HasFreq() ? "freqs" : "no freqs"));
-                infoStream.Message("DWPT", "flushedFiles=" + JavaText.Format(segmentInfoPerCommit.Files()));
+                infoStream.Message("DWPT", "new segment has " + (flushState.LiveDocs == null ? 0 : flushState.DelCountOnFlush) + " deleted docs");
+                infoStream.Message("DWPT", "new segment has " + flushState.SoftDelCountOnFlush + " soft-deleted docs");
+                infoStream.Message("DWPT", "new segment has " + (flushState.FieldInfos.HasTermVectors ? "vectors" : "no vectors") + "; " + (flushState.FieldInfos.HasNorms ? "norms" : "no norms") + "; " + (flushState.FieldInfos.HasDocValues ? "docValues" : "no docValues") + "; " + (flushState.FieldInfos.HasProx ? "prox" : "no prox") + "; " + (flushState.FieldInfos.HasFreq ? "freqs" : "no freqs"));
+                infoStream.Message("DWPT", "flushedFiles=" + JavaText.Format(segmentInfoPerCommit.GetFiles()));
                 infoStream.Message("DWPT", "flushed codec=" + codec);
             }
 
@@ -496,13 +496,13 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
 
             if (infoStream.IsEnabled("DWPT"))
             {
-                double newSegmentSize = segmentInfoPerCommit.SizeInBytes() / 1024.0 / 1024.0;
-                infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.segmentInfo.MaxDoc() / newSegmentSize));
+                double newSegmentSize = segmentInfoPerCommit.SizeInBytes / 1024.0 / 1024.0;
+                infoStream.Message("DWPT", "flushed: segment=" + segmentInfo.Name + " ramUsed=" + nf.Format(startMBUsed) + " MB" + " newFlushedSize=" + nf.Format(newSegmentSize) + " MB" + " docs/MB=" + nf.Format(flushState.SegmentInfo.MaxDoc / newSegmentSize));
             }
 
             if (Asserts.Enabled && !(segmentInfo != null))
                 throw new InvalidOperationException("segmentInfo!=null");
-            DocumentsWriterPerThread.FlushedSegment fs = new DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, packableSortMap != null ? packableSortMap.Pack() : null); // Use a packed version as the lifetime of FlushedSegment is long.
+            DocumentsWriterPerThread.FlushedSegment fs = new DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.FieldInfos, segmentDeletes, flushState.LiveDocs, flushState.DelCountOnFlush, packableSortMap != null ? packableSortMap.Pack() : null); // Use a packed version as the lifetime of FlushedSegment is long.
             SealFlushedSegment(fs, packableSortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
@@ -550,9 +550,9 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     {
         if (Asserts.Enabled && !(liveDocs != null && sortMap != null))
             throw new InvalidOperationException("liveDocs!=null&&sortMap!=null");
-        FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length());
-        sortedLiveDocs.Set(0, liveDocs.Length());
-        for (int i = 0; i < liveDocs.Length(); i++)
+        FixedBitSet sortedLiveDocs = new FixedBitSet(liveDocs.Length);
+        sortedLiveDocs.Set(0, liveDocs.Length);
+        for (int i = 0; i < liveDocs.Length; i++)
         {
             if (liveDocs[i] == false)
             {
@@ -572,24 +572,24 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         if (Asserts.Enabled && !(flushedSegment != null))
             throw new InvalidOperationException("flushedSegment!=null");
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
-        IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SourceFlush);
-        IOContext context = IOContext.Flush(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
+        IndexWriter.SetDiagnostics(newSegment.Info, IndexWriter.SourceFlush);
+        IOContext context = IOContext.Flush(new FlushInfo(newSegment.Info.MaxDoc, newSegment.SizeInBytes));
         try
         {
-            if (indexWriterConfig.GetUseCompoundFile())
+            if (indexWriterConfig.UseCompoundFile)
             {
-                ISet<string> originalFiles = newSegment.info.Files();
+                ISet<string> originalFiles = newSegment.Info.GetFiles();
                 // TODO: like addIndexes, we are relying on createCompoundFile to successfully cleanup...
-                IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.info, context, flushNotifications.DeleteUnusedFiles);
+                IndexWriter.CreateCompoundFile(infoStream, new TrackingDirectoryWrapper(directory), newSegment.Info, context, flushNotifications.DeleteUnusedFiles);
                 filesToDelete.AddAll(originalFiles);
-                newSegment.info.SetUseCompoundFile(true);
+                newSegment.Info.UseCompoundFile = true;
             }
 
             // Have codec write SegmentInfo.  Must do this after
             // creating CFS so that 1) .si isn't slurped into CFS,
             // and 2) .si reflects useCompoundFile=true change
             // above:
-            codec.SegmentInfoFormat().Write(directory, newSegment.info, context);
+            codec.SegmentInfoFormat.Write(directory, newSegment.Info, context);
             // TODO: ideally we would freeze newSegment here!!
             // because any changes after writing the .si will be
             // lost...
@@ -602,11 +602,11 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                     throw new InvalidOperationException("delCount>0");
                 if (infoStream.IsEnabled("DWPT"))
                 {
-                    infoStream.Message("DWPT", "flush: write " + delCount + " deletes gen=" + flushedSegment.segmentInfo.GetDelGen());
+                    infoStream.Message("DWPT", "flush: write " + delCount + " deletes gen=" + flushedSegment.segmentInfo.DelGen);
                 }
 
                 SegmentCommitInfo info = flushedSegment.segmentInfo;
-                Codec codec = info.info.GetCodec();
+                Codec codec = info.Info.Codec;
                 FixedBitSet bits;
                 if (sortMap == null)
                 {
@@ -617,8 +617,8 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
                     bits = SortLiveDocs(flushedSegment.liveDocs, sortMap);
                 }
 
-                codec.LiveDocsFormat().WriteLiveDocs(bits, directory, info, delCount, context);
-                newSegment.SetDelCount(delCount);
+                codec.LiveDocsFormat.WriteLiveDocs(bits, directory, info, delCount, context);
+                newSegment.DelCount = delCount;
                 newSegment.AdvanceDelGen();
             }
         }
@@ -626,7 +626,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         {
             if (infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", "hit exception creating compound file for newly flushed segment " + newSegment.info.name);
+                infoStream.Message("DWPT", "hit exception creating compound file for newly flushed segment " + newSegment.Info.Name);
             }
 
             throw;
@@ -636,16 +636,16 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// <summary>
     /// Get current segment info we are writing.
     /// </summary>
-    internal SegmentInfo GetSegmentInfo()
-    {
-        return segmentInfo;
-    }
+    internal SegmentInfo SegmentInfo => segmentInfo;
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        if (Asserts.Enabled && !@lock.IsHeldByCurrentThread())
-            throw new InvalidOperationException("@lock.IsHeldByCurrentThread()");
-        return (deleteDocIDs.Length * (long)sizeof(int)) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
+        get
+        {
+            if (Asserts.Enabled && !@lock.IsHeldByCurrentThread())
+                throw new InvalidOperationException("@lock.IsHeldByCurrentThread()");
+            return (deleteDocIDs.Length * (long)sizeof(int)) + pendingUpdates.RamBytesUsed + indexingChain.RamBytesUsed;
+        }
     }
 
     public ICollection<IAccountable> GetChildResources()
@@ -657,7 +657,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
 
     public override string ToString()
     {
-        return "DocumentsWriterPerThread [pendingDeletes=" + pendingUpdates + ", segment=" + segmentInfo.name + ", aborted=" + JavaText.Format(aborted) + ", numDocsInRAM=" + numDocsInRAM + ", deleteQueue=" + deleteQueue + ", " + numDeletedDocIds + " deleted docIds" + "]";
+        return "DocumentsWriterPerThread [pendingDeletes=" + pendingUpdates + ", segment=" + segmentInfo.Name + ", aborted=" + JavaText.Format(aborted) + ", numDocsInRAM=" + numDocsInRAM + ", deleteQueue=" + deleteQueue + ", " + numDeletedDocIds + " deleted docIds" + "]";
     }
 
     /// <summary>
@@ -668,10 +668,7 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
         return flushPending.TryGet(out bool? dummy) == true;
     }
 
-    internal bool IsQueueAdvanced()
-    {
-        return deleteQueue.IsAdvanced();
-    }
+    internal bool IsQueueAdvanced => deleteQueue.IsAdvanced;
 
     /// <summary>
     /// Sets this DWPT as flush pending. This can only be set once.
@@ -685,20 +682,17 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// Returns the last committed bytes for this DWPT. This method can be called without acquiring the
     /// DWPTs lock.
     /// </summary>
-    internal long GetLastCommittedBytesUsed()
-    {
-        return Interlocked.Read(ref lastCommittedBytesUsed);
-    }
+    internal long LastCommittedBytesUsed => Interlocked.Read(ref lastCommittedBytesUsed);
 
     /// <summary>
-    /// Commits the current <see cref="RamBytesUsed()"/> and stores its value for later reuse. The last
-    /// committed bytes used can be retrieved via <see cref="GetLastCommittedBytesUsed()"/>
+    /// Commits the current <see cref="RamBytesUsed"/> and stores its value for later reuse. The last
+    /// committed bytes used can be retrieved via <see cref="LastCommittedBytesUsed"/>
     /// </summary>
     internal void CommitLastBytesUsed(long delta)
     {
-        if (Asserts.Enabled && !IsHeldByCurrentThread())
+        if (Asserts.Enabled && !IsHeldByCurrentThread)
             throw new InvalidOperationException("IsHeldByCurrentThread()");
-        if (Asserts.Enabled && !(GetCommitLastBytesUsedDelta() == delta))
+        if (Asserts.Enabled && !(CommitLastBytesUsedDelta == delta))
             throw new InvalidOperationException("delta has changed");
         Interlocked.Add(ref lastCommittedBytesUsed, delta);
     }
@@ -706,14 +700,17 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// <summary>
     /// Calculates the delta between the last committed bytes used and the currently used ram.
     /// </summary>
-    /// <returns>the delta between the current <see cref="RamBytesUsed()"/> and the current <see cref="GetLastCommittedBytesUsed()"/></returns>
+    /// <returns>the delta between the current <see cref="RamBytesUsed"/> and the current <see cref="LastCommittedBytesUsed"/></returns>
     /// <seealso cref="CommitLastBytesUsed(long)"/>
-    internal long GetCommitLastBytesUsedDelta()
+    internal long CommitLastBytesUsedDelta
     {
-        if (Asserts.Enabled && !IsHeldByCurrentThread())
-            throw new InvalidOperationException("IsHeldByCurrentThread()");
-        long delta = RamBytesUsed() - Interlocked.Read(ref lastCommittedBytesUsed);
-        return delta;
+        get
+        {
+            if (Asserts.Enabled && !IsHeldByCurrentThread)
+                throw new InvalidOperationException("IsHeldByCurrentThread()");
+            long delta = RamBytesUsed - Interlocked.Read(ref lastCommittedBytesUsed);
+            return delta;
+        }
     }
 
     public void Lock()
@@ -739,11 +736,8 @@ internal sealed class DocumentsWriterPerThread : IAccountable, IDummyLockLike
     /// <summary>
     /// Returns true if the DWPT's lock is held by the current thread
     /// </summary>
-    /// <remarks>See <c>ReentrantLock.IsHeldByCurrentThread()</c></remarks>
-    internal bool IsHeldByCurrentThread()
-    {
-        return @lock.IsHeldByCurrentThread();
-    }
+    /// <remarks>See <c>ReentrantLock.IsHeldByCurrentThread</c></remarks>
+    internal bool IsHeldByCurrentThread => @lock.IsHeldByCurrentThread();
 
     public void Unlock()
     {

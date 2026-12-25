@@ -30,19 +30,19 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates2.Finish();
         updates3.Finish();
         updates4.Finish();
-        IList<DocValuesFieldUpdates.Iterator> iterators = Arrays.AsList<DocValuesFieldUpdates.Iterator>(updates1.GetEnumerator(), updates2.GetEnumerator(), updates3.GetEnumerator(), updates4.GetEnumerator());
+        IList<DocValuesFieldUpdates.Iterator> iterators = Arrays.AsList<DocValuesFieldUpdates.Iterator>(updates1.GetIterator(), updates2.GetIterator(), updates3.GetIterator(), updates4.GetIterator());
         Collections.Shuffle(iterators, Random());
         DocValuesFieldUpdates.Iterator iterator = DocValuesFieldUpdates.MergedIterator(iterators.ToArray());
         AssertEquals(0, iterator.NextDoc());
-        AssertEquals(18, iterator.LongValue());
+        AssertEquals(18, iterator.LongValue);
         AssertEquals(1, iterator.NextDoc());
-        AssertEquals(7, iterator.LongValue());
+        AssertEquals(7, iterator.LongValue);
         AssertEquals(2, iterator.NextDoc());
-        AssertEquals(42, iterator.LongValue());
+        AssertEquals(42, iterator.LongValue);
         AssertEquals(4, iterator.NextDoc());
-        AssertEquals(9, iterator.LongValue());
+        AssertEquals(9, iterator.LongValue);
         AssertEquals(5, iterator.NextDoc());
-        AssertEquals(24, iterator.LongValue());
+        AssertEquals(24, iterator.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
@@ -52,9 +52,9 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates.Add(0, 1);
         updates.Reset(0);
         updates.Finish();
-        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetEnumerator();
+        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetIterator();
         AssertEquals(0, iterator.NextDoc());
-        AssertFalse(iterator.HasValue());
+        AssertFalse(iterator.HasValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
@@ -65,10 +65,10 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         updates.Add(0);
         updates.Add(0, 2);
         updates.Finish();
-        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetEnumerator();
+        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetIterator();
         AssertEquals(0, iterator.NextDoc());
-        AssertTrue(iterator.HasValue());
-        AssertEquals(2, iterator.LongValue());
+        AssertTrue(iterator.HasValue);
+        AssertEquals(2, iterator.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
     }
 
@@ -105,19 +105,19 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         }
 
         updates.Finish();
-        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetEnumerator();
+        NumericDocValuesFieldUpdates.Iterator iterator = updates.GetIterator();
         int idx = 0;
         while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            AssertEquals(idx, iterator.DocID());
+            AssertEquals(idx, iterator.DocID);
             if (values[idx] == null)
             {
-                AssertFalse(iterator.HasValue());
+                AssertFalse(iterator.HasValue);
             }
             else
             {
-                AssertTrue(iterator.HasValue());
-                AssertEquals(values[idx], iterator.LongValue());
+                AssertTrue(iterator.HasValue);
+                AssertEquals(values[idx], iterator.LongValue);
             }
 
             idx++;
@@ -130,7 +130,7 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         int maxDoc = 1 + Random().NextInt(1000);
         long value = Random().NextLong();
         SingleValueNumericDocValuesFieldUpdates update = new SingleValueNumericDocValuesFieldUpdates(delGen, "foo", maxDoc, value);
-        AssertEquals(value, update.LongValue());
+        AssertEquals(value, update.LongValue);
         bool?[] values = new bool?[maxDoc];
         bool any = false;
         // sometimes don't reset
@@ -176,14 +176,14 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
         }
 
         update.Finish();
-        DocValuesFieldUpdates.Iterator iterator = update.GetEnumerator();
+        DocValuesFieldUpdates.Iterator iterator = update.GetIterator();
         AssertEquals(any, update.Any());
         AssertEquals(delGen, iterator.DelGen());
         int index = 0;
         while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            int doc = iterator.DocID();
-            if (index < iterator.DocID())
+            int doc = iterator.DocID;
+            if (index < iterator.DocID)
             {
                 for (; index < doc; index++)
                 {
@@ -195,12 +195,12 @@ public class TestDocValuesFieldUpdates : LuceneTestCase
             {
                 if (values[index++] == null)
                 {
-                    AssertFalse(iterator.HasValue());
+                    AssertFalse(iterator.HasValue);
                 }
                 else
                 {
-                    AssertTrue(iterator.HasValue());
-                    AssertEquals(value, iterator.LongValue());
+                    AssertTrue(iterator.HasValue);
+                    AssertEquals(value, iterator.LongValue);
                 }
             }
         }

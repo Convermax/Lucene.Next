@@ -9,10 +9,7 @@ public class MaxFloatFunction : MultiFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "max";
-    }
+    protected override string Name => "max";
 
     protected override float Func(int doc, FunctionValues[] valsArr)
     {

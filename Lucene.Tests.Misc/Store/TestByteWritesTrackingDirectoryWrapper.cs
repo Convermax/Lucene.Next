@@ -8,8 +8,8 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestEmptyDir()
     {
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
-        AssertEquals(0, dir.GetFlushedBytes());
-        AssertEquals(0, dir.GetMergedBytes());
+        AssertEquals(0, dir.FlushedBytes);
+        AssertEquals(0, dir.MergedBytes);
     }
 
     public virtual void TestRandomOutput()
@@ -25,8 +25,8 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         }
 
         output.WriteBytes(flushBytesArr, flushBytesArr.Length);
-        AssertEquals(0, dir.GetFlushedBytes());
-        AssertEquals(0, dir.GetMergedBytes());
+        AssertEquals(0, dir.FlushedBytes);
+        AssertEquals(0, dir.MergedBytes);
         output.Dispose();
         // now merge bytes
         output = dir.CreateOutput("merge", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
@@ -37,11 +37,11 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         }
 
         output.WriteBytes(mergeBytesArr, mergeBytesArr.Length);
-        AssertEquals(expectedFlushBytes, dir.GetFlushedBytes());
-        AssertEquals(0, dir.GetMergedBytes());
+        AssertEquals(expectedFlushBytes, dir.FlushedBytes);
+        AssertEquals(0, dir.MergedBytes);
         output.Dispose();
-        AssertEquals(expectedFlushBytes, dir.GetFlushedBytes());
-        AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
+        AssertEquals(expectedFlushBytes, dir.FlushedBytes);
+        AssertEquals(expectedMergeBytes, dir.MergedBytes);
     }
 
     public virtual void TestRandomTempOutput()
@@ -57,8 +57,8 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         }
 
         output.WriteBytes(flushBytesArr, flushBytesArr.Length);
-        AssertEquals(0, dir.GetFlushedBytes());
-        AssertEquals(0, dir.GetMergedBytes());
+        AssertEquals(0, dir.FlushedBytes);
+        AssertEquals(0, dir.MergedBytes);
         output.Dispose();
         // now merge bytes
         output = dir.CreateTempOutput("temp", "merge", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
@@ -69,11 +69,11 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         }
 
         output.WriteBytes(mergeBytesArr, mergeBytesArr.Length);
-        AssertEquals(expectedFlushBytes, dir.GetFlushedBytes());
-        AssertEquals(0, dir.GetMergedBytes());
+        AssertEquals(expectedFlushBytes, dir.FlushedBytes);
+        AssertEquals(0, dir.MergedBytes);
         output.Dispose();
-        AssertEquals(expectedFlushBytes, dir.GetFlushedBytes());
-        AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
+        AssertEquals(expectedFlushBytes, dir.FlushedBytes);
+        AssertEquals(expectedMergeBytes, dir.MergedBytes);
     }
 
     public virtual void TestCopyFromTracksBytes()
@@ -88,7 +88,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
             }
 
             dir.CopyFrom(srcDir, "src", "dest", IOContext.Merge(new MergeInfo(10, expectedMergeBytes, false, 2)));
-            AssertEquals(expectedMergeBytes, dir.GetMergedBytes());
+            AssertEquals(expectedMergeBytes, dir.MergedBytes);
         }
     }
 

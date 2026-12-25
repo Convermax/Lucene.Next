@@ -172,7 +172,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
     /// </summary>
     public static int GetRandomDecimalDigit(Random r)
     {
-        int approx = TestUtil.NextInt(r, 0, DecimalDigitCodepoints.Length() - 1);
+        int approx = TestUtil.NextInt(r, 0, DecimalDigitCodepoints.Length - 1);
         if (DecimalDigitCodepoints[approx])
         {
             // lucky guess

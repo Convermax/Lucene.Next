@@ -110,10 +110,13 @@ public class BufferedChecksum : Checksum
         }
     }
 
-    public override long GetValue()
+    public override long Value
     {
-        Flush();
-        return @in.GetValue();
+        get
+        {
+            Flush();
+            return @in.Value;
+        }
     }
 
     public override void Reset()

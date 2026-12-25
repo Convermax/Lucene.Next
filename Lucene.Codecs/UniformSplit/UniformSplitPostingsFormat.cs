@@ -65,7 +65,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
         this.dictionaryOnHeap = dictionaryOnHeap;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         try
@@ -79,7 +79,7 @@ public class UniformSplitPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try

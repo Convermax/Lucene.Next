@@ -25,13 +25,16 @@ public class TestConjunctionDISI : LuceneTestCase
     {
         public override bool Matches()
         {
-            return confirmed[approximation.DocID()];
+            return confirmed[approximation.DocID];
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // #operations in FixedBitSet#get()
-            return 5;
+            get
+            {
+                // #operations in FixedBitSet#get()
+                return 5;
+            }
         }
 
         private new readonly DocIdSetIterator approximation;
@@ -59,15 +62,9 @@ public class TestConjunctionDISI : LuceneTestCase
             return it.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return it.DocID();
-        }
+        public override int DocID => it.DocID;
 
-        public override long Cost()
-        {
-            return it.DocID();
-        }
+        public override long Cost => it.DocID;
 
         public override int Advance(int target)
         {
@@ -109,10 +106,7 @@ public class TestConjunctionDISI : LuceneTestCase
             this.it = it;
         }
 
-        public override int DocID()
-        {
-            return it.DocID();
-        }
+        public override int DocID => it.DocID;
 
         public override int NextDoc()
         {
@@ -134,37 +128,43 @@ public class TestConjunctionDISI : LuceneTestCase
             return it.Advance(target);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (twoPhaseIterator != null)
+            get
             {
-                throw new NotSupportedException("ConjunctionDISI should call the two-phase iterator");
-            }
+                if (twoPhaseIterator != null)
+                {
+                    throw new NotSupportedException("ConjunctionDISI should call the two-phase iterator");
+                }
 
-            return it.Cost();
+                return it.Cost;
+            }
         }
     }
 
     private sealed class AnonymousScorer : Scorer
     {
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator1(twoPhaseIterator, it);
         }
 
-        public override TwoPhaseIterator TwoPhaseIterator()
+        public override TwoPhaseIterator GetTwoPhaseIterator()
         {
             return twoPhaseIterator;
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            if (twoPhaseIterator != null)
+            get
             {
-                throw new NotSupportedException("ConjunctionDISI should call the two-phase iterator");
-            }
+                if (twoPhaseIterator != null)
+                {
+                    throw new NotSupportedException("ConjunctionDISI should call the two-phase iterator");
+                }
 
-            return it.DocID();
+                return it.DocID;
+            }
         }
 
         public override float Score()
@@ -202,9 +202,9 @@ public class TestConjunctionDISI : LuceneTestCase
     private static FixedBitSet ClearRandomBits(FixedBitSet other)
     {
         var random = NonAssertingRandom(Random());
-        FixedBitSet set = new FixedBitSet(other.Length());
+        FixedBitSet set = new FixedBitSet(other.Length);
         set.Or(other);
-        for (int i = 0; i < set.Length(); ++i)
+        for (int i = 0; i < set.Length; ++i)
         {
             if (random.NextBoolean())
             {
@@ -217,7 +217,7 @@ public class TestConjunctionDISI : LuceneTestCase
 
     private static FixedBitSet Intersect(FixedBitSet[] bitSets)
     {
-        FixedBitSet intersection = new FixedBitSet(bitSets[0].Length());
+        FixedBitSet intersection = new FixedBitSet(bitSets[0].Length);
         intersection.Or(bitSets[0]);
         for (int i = 1; i < bitSets.Length; ++i)
         {
@@ -241,10 +241,10 @@ public class TestConjunctionDISI : LuceneTestCase
     private static DocIdSetIterator BitSetConjunction(FixedBitSet lead, params FixedBitSet[] bitSetFilters)
     {
         List<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
-        iterators.Add(AnonymizeIterator(new BitDocIdSet(lead).GetEnumerator()));
+        iterators.Add(AnonymizeIterator(new BitDocIdSet(lead).GetIterator()));
         foreach (FixedBitSet filter in bitSetFilters)
         {
-            iterators.Add(new BitDocIdSet(filter).GetEnumerator());
+            iterators.Add(new BitDocIdSet(filter).GetIterator());
         }
 
         return ConjunctionUtils.IntersectIterators(iterators);
@@ -268,18 +268,18 @@ public class TestConjunctionDISI : LuceneTestCase
                     case 0:
                         // simple iterator
                         sets[i] = set;
-                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
+                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetIterator()));
                         break;
                     case 1:
                         // bitSet iterator
                         sets[i] = set;
-                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator());
+                        iterators[i] = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetIterator());
                         break;
                     default:
                         // scorer with approximation
                         FixedBitSet confirmed = ClearRandomBits(set);
                         sets[i] = confirmed;
-                        TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetEnumerator(), confirmed);
+                        TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetIterator(), confirmed);
                         iterators[i] = Scorer(approximation);
                         break;
                 }
@@ -308,14 +308,14 @@ public class TestConjunctionDISI : LuceneTestCase
                 {
                     // simple iterator
                     sets[i] = set;
-                    iterators[i] = new ConstantScoreScorer(0F, ScoreMode.CompleteNoScores, new BitDocIdSet(set).GetEnumerator());
+                    iterators[i] = new ConstantScoreScorer(0F, ScoreMode.CompleteNoScores, new BitDocIdSet(set).GetIterator());
                 }
                 else
                 {
                     // scorer with approximation
                     FixedBitSet confirmed = ClearRandomBits(set);
                     sets[i] = confirmed;
-                    TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetEnumerator(), confirmed);
+                    TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetIterator(), confirmed);
                     iterators[i] = Scorer(approximation);
                     hasApproximation = true;
                 }
@@ -352,18 +352,18 @@ public class TestConjunctionDISI : LuceneTestCase
                     case 0:
                         // simple iterator
                         sets[i] = set;
-                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetEnumerator()));
+                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, AnonymizeIterator(new BitDocIdSet(set).GetIterator()));
                         break;
                     case 1:
                         // bitSet iterator
                         sets[i] = set;
-                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator());
+                        newIterator = new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetIterator());
                         break;
                     default:
                         // scorer with approximation
                         FixedBitSet confirmed = ClearRandomBits(set);
                         sets[i] = confirmed;
-                        TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetEnumerator(), confirmed);
+                        TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetIterator(), confirmed);
                         newIterator = Scorer(approximation);
                         hasApproximation = true;
                         break;
@@ -380,7 +380,7 @@ public class TestConjunctionDISI : LuceneTestCase
                 }
             }
 
-            TwoPhaseIterator twoPhaseIterator = conjunction.TwoPhaseIterator();
+            TwoPhaseIterator twoPhaseIterator = conjunction.GetTwoPhaseIterator();
             AssertEquals(hasApproximation, twoPhaseIterator != null);
             if (hasApproximation)
             {
@@ -388,7 +388,7 @@ public class TestConjunctionDISI : LuceneTestCase
             }
             else
             {
-                AssertEquals(Intersect(sets), ToBitSet(maxDoc, conjunction.GetEnumerator()));
+                AssertEquals(Intersect(sets), ToBitSet(maxDoc, conjunction.GetIterator()));
             }
         }
     }
@@ -409,14 +409,14 @@ public class TestConjunctionDISI : LuceneTestCase
                 {
                     // simple iterator
                     sets[i] = set;
-                    scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetEnumerator()));
+                    scorers.Add(new ConstantScoreScorer(0F, ScoreMode.TopScores, new BitDocIdSet(set).GetIterator()));
                 }
                 else
                 {
                     // scorer with approximation
                     FixedBitSet confirmed = ClearRandomBits(set);
                     sets[i] = confirmed;
-                    TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetEnumerator(), confirmed);
+                    TwoPhaseIterator approximation = Approximation(new BitDocIdSet(set).GetIterator(), confirmed);
                     scorers.Add(Scorer(approximation));
                 }
             }
@@ -476,7 +476,7 @@ public class TestConjunctionDISI : LuceneTestCase
         DocIdSetIterator[] iterators = new DocIdSetIterator[numIterators];
         for (int i = 0; i < iterators.Length; ++i)
         {
-            iterators[i] = new BitDocIdSet(set).GetEnumerator();
+            iterators[i] = new BitDocIdSet(set).GetIterator();
         }
 
         DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
@@ -502,12 +502,12 @@ public class TestConjunctionDISI : LuceneTestCase
             int bitSetLength = TestUtil.NextInt(Random(), minBitSetLength, maxBitSetLength);
             FixedBitSet bitSet = new FixedBitSet(bitSetLength);
             bitSet.Set(0, bitSetLength - 1);
-            iterators[i] = new BitDocIdSet(bitSet).GetEnumerator();
+            iterators[i] = new BitDocIdSet(bitSet).GetIterator();
         }
 
         DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(Arrays.AsList(iterators));
         AssertEquals(NoMoreDocs, conjunction.NextDoc());
-        AssertEquals(NoMoreDocs, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.DocID);
     }
 
     public virtual void TestBitSetConjunctionIntoBitSet()
@@ -541,7 +541,7 @@ public class TestConjunctionDISI : LuceneTestCase
         expected.Set(1234);
         expected.Set(4100);
         AssertEquals(expected, actual);
-        AssertEquals(8190, conjunction.DocID());
+        AssertEquals(8190, conjunction.DocID);
         AssertEquals(NoMoreDocs, conjunction.NextDoc());
     }
 
@@ -562,13 +562,13 @@ public class TestConjunctionDISI : LuceneTestCase
         conjunction.IntoBitSet(4096, firstWindow, 0);
         AssertTrue(firstWindow[2]);
         AssertEquals(1, firstWindow.Cardinality());
-        AssertEquals(4100, conjunction.DocID());
+        AssertEquals(4100, conjunction.DocID);
         FixedBitSet secondWindow = new FixedBitSet(4096);
         conjunction.IntoBitSet(8192, secondWindow, 4096);
         AssertTrue(secondWindow[4]);
         AssertTrue(secondWindow[4094]);
         AssertEquals(2, secondWindow.Cardinality());
-        AssertEquals(NoMoreDocs, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.DocID);
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetIgnoresLeadOnlyDocsPastDestination()
@@ -584,7 +584,7 @@ public class TestConjunctionDISI : LuceneTestCase
         conjunction.IntoBitSet(20, actual, 0);
         AssertTrue(actual[2]);
         AssertEquals(1, actual.Cardinality());
-        AssertEquals(NoMoreDocs, conjunction.DocID());
+        AssertEquals(NoMoreDocs, conjunction.DocID);
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetUsesBulkPathWhenLeadCostIsHigh()
@@ -594,7 +594,7 @@ public class TestConjunctionDISI : LuceneTestCase
         CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs, 4096);
         FixedBitSet filter = new FixedBitSet(maxDoc);
         filter.Set(0, maxDoc);
-        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetEnumerator() });
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetIterator() });
         AssertEquals(2, conjunction.NextDoc());
         FixedBitSet actual = new FixedBitSet(4096);
         conjunction.IntoBitSet(4096, actual, 0);
@@ -602,7 +602,7 @@ public class TestConjunctionDISI : LuceneTestCase
         AssertTrue(actual[4]);
         AssertEquals(2, actual.Cardinality());
         AssertEquals(1, lead.intoBitSetCalls);
-        AssertEquals(4100, conjunction.DocID());
+        AssertEquals(4100, conjunction.DocID);
     }
 
     public virtual void TestBitSetConjunctionIntoBitSetUsesPerDocPathWhenLeadCostIsLow()
@@ -612,7 +612,7 @@ public class TestConjunctionDISI : LuceneTestCase
         CountingDocIdSetIterator lead = new CountingDocIdSetIterator(docs, 4);
         FixedBitSet filter = new FixedBitSet(maxDoc);
         filter.Set(0, maxDoc);
-        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetEnumerator() });
+        DocIdSetIterator conjunction = ConjunctionUtils.IntersectIterators(new List<DocIdSetIterator> { lead, new BitDocIdSet(filter).GetIterator() });
         AssertEquals(2, conjunction.NextDoc());
         FixedBitSet actual = new FixedBitSet(4096);
         conjunction.IntoBitSet(4096, actual, 0);
@@ -620,7 +620,7 @@ public class TestConjunctionDISI : LuceneTestCase
         AssertTrue(actual[4]);
         AssertEquals(2, actual.Cardinality());
         AssertEquals(0, lead.intoBitSetCalls);
-        AssertEquals(4100, conjunction.DocID());
+        AssertEquals(4100, conjunction.DocID);
     }
 
     private class CountingDocIdSetIterator : DocIdSetIterator
@@ -636,10 +636,7 @@ public class TestConjunctionDISI : LuceneTestCase
             this.cost = cost;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -661,10 +658,7 @@ public class TestConjunctionDISI : LuceneTestCase
             return doc;
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {

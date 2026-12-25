@@ -277,7 +277,7 @@ public sealed class Version
     /// </summary>
     /// <remarks>Since: 11.0.0</remarks>
     public static readonly int MinSupportedMajor = 9;
-    /// <seealso cref="GetPackageImplementationVersion()"/>
+    /// <seealso cref="PackageImplementationVersion"/>
     private static string implementationVersion;
     /// <summary>
     /// <para>
@@ -424,19 +424,19 @@ public sealed class Version
     /// <summary>
     /// Major version, the difference between stable and trunk
     /// </summary>
-    public readonly int major;
+    public readonly int Major;
     /// <summary>
     /// Minor version, incremented within the stable branch
     /// </summary>
-    public readonly int minor;
+    public readonly int Minor;
     /// <summary>
     /// Bugfix number, incremented on release branches
     /// </summary>
-    public readonly int bugfix;
+    public readonly int Bugfix;
     /// <summary>
     /// Prerelease version, currently 0 (alpha), 1 (beta), or 2 (final)
     /// </summary>
-    public readonly int prerelease;
+    public readonly int Prerelease;
     // stores the version pieces, with most significant pieces in high bits
     // ie:  | 1 byte | 1 byte | 1 byte |   2 bits   |
     //         major   minor    bugfix   prerelease
@@ -447,10 +447,10 @@ public sealed class Version
 
     private Version(int major, int minor, int bugfix, int prerelease)
     {
-        this.major = major;
-        this.minor = minor;
-        this.bugfix = bugfix;
-        this.prerelease = prerelease;
+        this.Major = major;
+        this.Minor = minor;
+        this.Bugfix = bugfix;
+        this.Prerelease = prerelease;
         // NOTE: do not enforce major version so we remain future proof, except to
         // make sure it fits in the 8 bits we encode it into:
         if (major > 255 || major < 0)
@@ -493,12 +493,12 @@ public sealed class Version
 
     public override string ToString()
     {
-        if (prerelease == 0)
+        if (Prerelease == 0)
         {
-            return "" + major + "." + minor + "." + bugfix;
+            return "" + Major + "." + Minor + "." + Bugfix;
         }
 
-        return "" + major + "." + minor + "." + bugfix + "." + prerelease;
+        return "" + Major + "." + Minor + "." + Bugfix + "." + Prerelease;
     }
 
     public override bool Equals(object o)
@@ -509,13 +509,13 @@ public sealed class Version
     // Used only by assert:
     private bool EncodedIsValid()
     {
-        if (Asserts.Enabled && !(major == ((encodedValue >>> 18) & 0xFF)))
+        if (Asserts.Enabled && !(Major == ((encodedValue >>> 18) & 0xFF)))
             throw new InvalidOperationException("major==((encodedValue>>>18)&0xFF)");
-        if (Asserts.Enabled && !(minor == ((encodedValue >>> 10) & 0xFF)))
+        if (Asserts.Enabled && !(Minor == ((encodedValue >>> 10) & 0xFF)))
             throw new InvalidOperationException("minor==((encodedValue>>>10)&0xFF)");
-        if (Asserts.Enabled && !(bugfix == ((encodedValue >>> 2) & 0xFF)))
+        if (Asserts.Enabled && !(Bugfix == ((encodedValue >>> 2) & 0xFF)))
             throw new InvalidOperationException("bugfix==((encodedValue>>>2)&0xFF)");
-        if (Asserts.Enabled && !(prerelease == (encodedValue & 0x03)))
+        if (Asserts.Enabled && !(Prerelease == (encodedValue & 0x03)))
             throw new InvalidOperationException("prerelease==(encodedValue&0x03)");
         return true;
     }
@@ -531,49 +531,52 @@ public sealed class Version
     /// implementation version is returned.
     /// </summary>
     /// <returns>Lucene implementation version string, never <c>null</c>.</returns>
-    public static string GetPackageImplementationVersion()
+    public static string PackageImplementationVersion
     {
-        // Initialize the lazy value.
-        lock (typeof(Version))
+        get
         {
-            if (implementationVersion == null)
+            // Initialize the lazy value.
+            lock (typeof(Version))
             {
-                string version;
-                Assembly p = typeof(Version).Assembly;
-                version = p.GetImplementationVersion();
-                if (version == null)
+                if (implementationVersion == null)
                 {
-                    var module = typeof(Version).GetModule();
-                    if (module.IsNamed())
+                    string version;
+                    Assembly p = typeof(Version).Assembly;
+                    version = p.GetImplementationVersion();
+                    if (version == null)
                     {
-                        // Running as a module? Try parsing the manifest manually.
-                        try
+                        var module = typeof(Version).GetModule();
+                        if (module.IsNamed)
                         {
-                            using (var @is = module.GetResourceAsStream("/META-INF/MANIFEST.MF"))
+                            // Running as a module? Try parsing the manifest manually.
+                            try
                             {
-                                if (@is != null)
+                                using (var @is = module.GetResourceAsStream("/META-INF/MANIFEST.MF"))
                                 {
-                                    Manifest m = new Manifest(@is);
-                                    version = m.GetMainAttributes().GetValueOrDefault("Implementation-Version");
+                                    if (@is != null)
+                                    {
+                                        Manifest m = new Manifest(@is);
+                                        version = m.MainAttributes.GetValueOrDefault("Implementation-Version");
+                                    }
                                 }
                             }
-                        }
-                        catch (IOException e)
-                        {
-                            throw new IOException(nameof(IOException), e);
+                            catch (IOException e)
+                            {
+                                throw new IOException(nameof(IOException), e);
+                            }
                         }
                     }
+
+                    if (version == null)
+                    {
+                        version = "unknown";
+                    }
+
+                    implementationVersion = version;
                 }
 
-                if (version == null)
-                {
-                    version = "unknown";
-                }
-
-                implementationVersion = version;
+                return implementationVersion;
             }
-
-            return implementationVersion;
         }
     }
 }

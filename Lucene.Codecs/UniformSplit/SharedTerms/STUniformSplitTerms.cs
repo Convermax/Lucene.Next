@@ -26,7 +26,7 @@ public class STUniformSplitTerms : UniformSplitTerms
         return new STIntersectBlockReader(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }
 
-    public override TermsEnum GetEnumerator()
+    public override TermsEnum GetIterator()
     {
         return new STBlockReader(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }

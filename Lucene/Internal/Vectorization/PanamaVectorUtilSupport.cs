@@ -306,52 +306,46 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
 
     private interface IByteVectorLoader
     {
-        int Length();
+        int Length { get; }
         ByteVector Load(VectorSpecies<byte> species, int index);
         byte Tail(int index);
     }
 
-    private record ArrayLoader(byte[] arr) : IByteVectorLoader
+    private record ArrayLoader(byte[] Arr) : IByteVectorLoader
     {
-        public virtual int Length()
-        {
-            return arr.Length;
-        }
+        public virtual int Length => Arr.Length;
 
         public virtual ByteVector Load(VectorSpecies<byte> species, int index)
         {
-            if (!(index + species.Length <= Length()))
+            if (!(index + species.Length <= Length))
                 throw new InvalidOperationException("index+species.Length()<=Length()");
-            return ByteVector.FromArray(species, arr, index);
+            return ByteVector.FromArray(species, Arr, index);
         }
 
         public virtual byte Tail(int index)
         {
-            if (!(index <= Length()))
+            if (!(index <= Length))
                 throw new InvalidOperationException("index<=Length()");
-            return arr[index];
+            return Arr[index];
         }
     }
 
-    private record MemorySegmentLoader(MemorySegment segment) : IByteVectorLoader
+    private record MemorySegmentLoader(MemorySegment Segment) : IByteVectorLoader
     {
-        public virtual int Length()
-        {
-            return Math.ToIntExact(segment.ByteSize());
-        }
+        public virtual int Length => Math.ToIntExact(Segment.ByteSize);
 
         public virtual ByteVector Load(VectorSpecies<byte> species, int index)
         {
-            if (!(index + species.Length <= Length()))
+            if (!(index + species.Length <= Length))
                 throw new InvalidOperationException("index+species.Length()<=Length()");
-            return ByteVector.FromMemorySegment(species, segment, index, LITTLE_ENDIAN);
+            return ByteVector.FromMemorySegment(species, Segment, index, LITTLE_ENDIAN);
         }
 
         public virtual byte Tail(int index)
         {
-            if (!(index <= Length()))
+            if (!(index <= Length))
                 throw new InvalidOperationException("index<=Length()");
-            return segment.Get(JAVA_BYTE, index);
+            return Segment.Get(JAVA_BYTE, index);
         }
     }
 
@@ -390,28 +384,28 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     /// </summary>
     private static int DotProductBody(IByteVectorLoader a, IByteVectorLoader b, bool signed)
     {
-        if (!(a.Length() == b.Length()))
+        if (!(a.Length == b.Length))
             throw new InvalidOperationException("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
         // only vectorize if we'll at least enter the loop a single time
-        if (a.Length() >= 16)
+        if (a.Length >= 16)
         {
             // compute vectorized dot product consistent with VPDPBUSD instruction
             if (VectorBitsize >= 512)
             {
-                i += ByteSpecies.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length);
                 res += DotProductBody512(a, b, i, signed);
             }
             else if (VectorBitsize == 256)
             {
-                i += ByteSpecies.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length);
                 res += DotProductBody256(a, b, i, signed);
             }
             else
             {
                 // tricky: we don't have SPECIES_32, so we workaround with "overlapping read"
-                i += ByteVector.SPECIES_64.LoopBound(a.Length() - ByteVector.SPECIES_64.Length);
+                i += ByteVector.SPECIES_64.LoopBound(a.Length - ByteVector.SPECIES_64.Length);
                 res += DotProductBody128(a, b, i, signed);
             }
         }
@@ -419,14 +413,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         // scalar tail
         if (signed)
         {
-            for (; i < a.Length(); i++)
+            for (; i < a.Length; i++)
             {
                 res += a.Tail(i) * b.Tail(i);
             }
         }
         else
         {
-            for (; i < a.Length(); i++)
+            for (; i < a.Length; i++)
             {
                 res += (uint)(a.Tail(i)) * (uint)(b.Tail(i));
             }
@@ -554,14 +548,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (a.Length() >= 32)
+        if (a.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length);
             res += Int4DotProductBody(a, b, i);
         }
 
         // scalar tail
-        for (; i < a.Length(); i++)
+        for (; i < a.Length; i++)
         {
             res += a.Tail(i) * b.Tail(i);
         }
@@ -611,18 +605,18 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (packed.Length() >= 32)
+        if (packed.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(packed.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(packed.Length);
             res += Int4DotProductSinglePackedBody(unpacked, packed, i);
         }
 
         // scalar tail
-        for (; i < packed.Length(); i++)
+        for (; i < packed.Length; i++)
         {
             byte packedByte = packed.Tail(i);
             byte unpacked1 = unpacked.Tail(i);
-            byte unpacked2 = unpacked.Tail(i + packed.Length());
+            byte unpacked2 = unpacked.Tail(i + packed.Length);
             res += (packedByte & 0x0F) * unpacked2;
             res += ((packedByte & 0xFF) >> 4) * unpacked1;
         }
@@ -646,7 +640,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
                 // lower
                 ByteVector vc8 = unpacked.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
-                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length());
+                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length);
                 ShortVector prod16 = vb8.And((byte)(0x0F)).Mul(va8).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.Lanewise(LSHR, 8).Add(prod16.And((short)(0xFF))));
                 ShortVector prod16a = vb8.Lanewise(LSHR, 4).Mul(vc8).ReinterpretAsShorts();
@@ -675,14 +669,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (a.Length() >= 32)
+        if (a.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length);
             res += Int4DotProductBothPackedBody(a, b, i);
         }
 
         // scalar tail
-        for (; i < a.Length(); i++)
+        for (; i < a.Length; i++)
         {
             byte aByte = a.Tail(i);
             byte bByte = b.Tail(i);
@@ -746,23 +740,23 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         int norm1 = 0;
         int norm2 = 0;
         // only vectorize if we'll at least enter the loop a single time
-        if (a.Length() >= 16)
+        if (a.Length >= 16)
         {
             int[] ret;
             if (VectorBitsize >= 512)
             {
-                i += ByteSpecies.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length);
                 ret = CosineBody512(a, b, i);
             }
             else if (VectorBitsize == 256)
             {
-                i += ByteSpecies.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length);
                 ret = CosineBody256(a, b, i);
             }
             else
             {
                 // tricky: we don't have SPECIES_32, so we workaround with "overlapping read"
-                i += ByteVector.SPECIES_64.LoopBound(a.Length() - ByteVector.SPECIES_64.Length);
+                i += ByteVector.SPECIES_64.LoopBound(a.Length - ByteVector.SPECIES_64.Length);
                 ret = CosineBody128(a, b, i);
             }
 
@@ -772,7 +766,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         }
 
         // scalar tail
-        for (; i < a.Length(); i++)
+        for (; i < a.Length; i++)
         {
             byte elem1 = a.Tail(i);
             byte elem2 = b.Tail(i);
@@ -920,21 +914,21 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     /// </summary>
     private static int SquareDistanceBody(IByteVectorLoader a, IByteVectorLoader b, bool signed)
     {
-        if (!(a.Length() == b.Length()))
+        if (!(a.Length == b.Length))
             throw new InvalidOperationException("a.Length()==b.Length()");
         int i = 0;
         int res = 0;
         // only vectorize if we'll at least enter the loop a single time
-        if (a.Length() >= 16)
+        if (a.Length >= 16)
         {
             if (VectorBitsize >= 256)
             {
-                i += ByteSpecies.LoopBound(a.Length());
+                i += ByteSpecies.LoopBound(a.Length);
                 res += SquareDistanceBody256(a, b, i, signed);
             }
             else
             {
-                i += ByteVector.SPECIES_64.LoopBound(a.Length());
+                i += ByteVector.SPECIES_64.LoopBound(a.Length);
                 res += SquareDistanceBody128(a, b, i, signed);
             }
         }
@@ -942,7 +936,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         // scalar tail
         if (signed)
         {
-            for (; i < a.Length(); i++)
+            for (; i < a.Length; i++)
             {
                 int diff = a.Tail(i) - b.Tail(i);
                 res += diff * diff;
@@ -950,7 +944,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
         }
         else
         {
-            for (; i < a.Length(); i++)
+            for (; i < a.Length; i++)
             {
                 int diff = (uint)(a.Tail(i)) - (uint)(b.Tail(i));
                 res += diff * diff;
@@ -1031,14 +1025,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (a.Length() >= 32)
+        if (a.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length);
             res += Int4SquareDistanceBody(a, b, i);
         }
 
         // scalar tail
-        for (; i < a.Length(); i++)
+        for (; i < a.Length; i++)
         {
             int diff = a.Tail(i) - b.Tail(i);
             res += diff * diff;
@@ -1091,18 +1085,18 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (packed.Length() >= 32)
+        if (packed.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(packed.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(packed.Length);
             res += Int4SquareDistanceSinglePackedBody(unpacked, packed, i);
         }
 
         // scalar tail
-        for (; i < packed.Length(); i++)
+        for (; i < packed.Length; i++)
         {
             byte packedByte = packed.Tail(i);
             byte unpacked1 = unpacked.Tail(i);
-            byte unpacked2 = unpacked.Tail(i + packed.Length());
+            byte unpacked2 = unpacked.Tail(i + packed.Length);
             int diff1 = (packedByte & 0x0F) - unpacked2;
             int diff2 = ((packedByte & 0xFF) >> 4) - unpacked1;
             res += diff1 * diff1 + diff2 * diff2;
@@ -1127,7 +1121,7 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
                 // lower
                 ByteVector vc8 = unpacked.Load(Int4Constants.ByteSpecies, i + j);
                 // upper
-                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length());
+                ByteVector va8 = unpacked.Load(Int4Constants.ByteSpecies, i + j + packed.Length);
                 ByteVector diff8 = vb8.And((byte)(0x0F)).Sub(va8);
                 ShortVector prod16 = diff8.Mul(diff8).ReinterpretAsShorts();
                 acc0 = acc0.Add(prod16.And((short)(0xFF)).Add(prod16.Lanewise(LSHR, 8)));
@@ -1158,14 +1152,14 @@ internal sealed class PanamaVectorUtilSupport : IVectorUtilSupport
     {
         int i = 0;
         int res = 0;
-        if (a.Length() >= 32)
+        if (a.Length >= 32)
         {
-            i += Int4Constants.ByteSpecies.LoopBound(a.Length());
+            i += Int4Constants.ByteSpecies.LoopBound(a.Length);
             res += Int4SquareDistanceBothPackedBody(a, b, i);
         }
 
         // scalar tail
-        for (; i < a.Length(); i++)
+        for (; i < a.Length; i++)
         {
             byte aByte = a.Tail(i);
             byte bByte = b.Tail(i);

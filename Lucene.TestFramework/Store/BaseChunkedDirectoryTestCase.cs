@@ -316,12 +316,12 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
         IndexReader reader = writer.GetReader();
         writer.Dispose();
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         int numAsserts = AtLeast(100);
         for (int i = 0; i < numAsserts; i++)
         {
             int docID = random.NextInt(numDocs);
-            AssertEquals("" + docID, storedFields.Document(docID)["docid"]);
+            AssertEquals("" + docID, storedFields.GetDocument(docID)["docid"]);
         }
 
         reader.Dispose();
@@ -342,14 +342,14 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
             using (IndexInput input = dir.OpenInput("bytesCrossBoundary", NewIOContext(Random())))
             {
-                IRandomAccessInput slice = input.RandomAccessSlice(0, input.Length());
-                AssertEquals(input.Length(), slice.Length());
+                IRandomAccessInput slice = input.GetRandomAccessSlice(0, input.Length);
+                AssertEquals(input.Length, slice.Length);
                 AssertBytes(slice, bytes, 0);
                 // subslices
                 for (int offset = 1; offset < bytes.Length; offset++)
                 {
-                    IRandomAccessInput subslice = input.RandomAccessSlice(offset, input.Length() - offset);
-                    AssertEquals(input.Length() - offset, subslice.Length());
+                    IRandomAccessInput subslice = input.GetRandomAccessSlice(offset, input.Length - offset);
+                    AssertEquals(input.Length - offset, subslice.Length);
                     AssertBytes(subslice, bytes, offset);
                 }
 
@@ -362,11 +362,11 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
                     Random().NextBytes(junk);
                     o.WriteBytes(junk, junk.Length);
                     input.Seek(0);
-                    o.CopyBytes(input, input.Length());
+                    o.CopyBytes(input, input.Length);
                     o.Dispose();
                     IndexInput padded = dir.OpenInput(name, NewIOContext(Random()));
-                    IRandomAccessInput whole = padded.RandomAccessSlice(i, padded.Length() - i);
-                    AssertEquals(padded.Length() - i, whole.Length());
+                    IRandomAccessInput whole = padded.GetRandomAccessSlice(i, padded.Length - i);
+                    AssertEquals(padded.Length - i, whole.Length);
                     AssertBytes(whole, bytes, 0);
                     padded.Dispose();
                 }
@@ -388,12 +388,12 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
             using (IndexInput input = dir.OpenInput("littleEndianLongs", NewIOContext(Random())))
             {
-                AssertEquals(25, input.Length());
+                AssertEquals(25, input.Length);
                 AssertEquals(2, input.ReadByte());
                 long[] l = new long[4];
                 input.ReadLongs(l, 1, 3);
                 AssertArrayEquals(new long[] { 0L, 3L, long.MaxValue, -3L }, l);
-                AssertEquals(25, input.GetFilePointer());
+                AssertEquals(25, input.FilePointer);
             }
         }
     }
@@ -412,12 +412,12 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
             using (IndexInput input = dir.OpenInput("Floats", NewIOContext(Random())))
             {
-                AssertEquals(13, input.Length());
+                AssertEquals(13, input.Length);
                 AssertEquals(2, input.ReadByte());
                 float[] ff = new float[4];
                 input.ReadFloats(ff, 1, 3);
                 AssertArrayEquals(new float[] { 0, 3F, float.MaxValue, -3F }, ff, 0);
-                AssertEquals(13, input.GetFilePointer());
+                AssertEquals(13, input.FilePointer);
             }
         }
     }

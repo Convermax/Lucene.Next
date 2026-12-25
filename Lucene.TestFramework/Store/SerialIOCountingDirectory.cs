@@ -43,7 +43,7 @@ public class SerialIOCountingDirectory : FilterDirectory
     /// </summary>
     public virtual long Count()
     {
-        return counter.Sum();
+        return counter.Sum;
     }
 
     public override ChecksumIndexInput OpenChecksumInput(string name)
@@ -55,7 +55,7 @@ public class SerialIOCountingDirectory : FilterDirectory
 
     public override IndexInput OpenInput(string name, IOContext context)
     {
-        if (context.Hints().Contains(FileTypeHint.Index))
+        if (context.Hints.Contains(FileTypeHint.Index))
         {
             // expected to be small and fit in the page cache, only count 1 at open time
             counter.Increment();
@@ -72,7 +72,7 @@ public class SerialIOCountingDirectory : FilterDirectory
         private readonly IOContext context;
         private readonly LongHashSet pendingPages = new LongHashSet();
         private long currentPage = long.MinValue;
-        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, IOContext context) : this(pclass, @in, context, 0L, @in.Length())
+        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, IOContext context) : this(pclass, @in, context, 0L, @in.Length)
         {
         }
 
@@ -97,7 +97,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             for (long page = firstPage; page <= lastPage; ++page)
             {
                 long readAheadUpto;
-                if (context.Hints().Contains(DataAccessHint.Random))
+                if (context.Hints.Contains(DataAccessHint.Random))
                 {
                     readAheadUpto = currentPage;
                 }
@@ -124,7 +124,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             long firstPage = (sliceOffset + offset) >> PageShift;
             long lastPage = (sliceOffset + offset + length - 1) >> PageShift;
             long readAheadUpto;
-            if (context.Hints().Contains(DataAccessHint.Random))
+            if (context.Hints.Contains(DataAccessHint.Random))
             {
                 readAheadUpto = currentPage;
             }
@@ -157,13 +157,13 @@ public class SerialIOCountingDirectory : FilterDirectory
 
         public override byte ReadByte()
         {
-            OnRead(GetFilePointer(), sizeof(byte));
+            OnRead(FilePointer, sizeof(byte));
             return @in.ReadByte();
         }
 
         public override void ReadBytes(byte[] b, int offset, int len)
         {
-            OnRead(GetFilePointer(), len);
+            OnRead(FilePointer, len);
             @in.ReadBytes(b, offset, len);
         }
 
@@ -172,20 +172,14 @@ public class SerialIOCountingDirectory : FilterDirectory
             @in.Dispose();
         }
 
-        public override long GetFilePointer()
-        {
-            return @in.GetFilePointer() - sliceOffset;
-        }
+        public override long FilePointer => @in.FilePointer - sliceOffset;
 
         public override void Seek(long pos)
         {
             @in.Seek(sliceOffset + pos);
         }
 
-        public override long Length()
-        {
-            return sliceLength;
-        }
+        public override long Length => sliceLength;
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
@@ -210,10 +204,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             return new SerializedIOCountingIndexInput(pclass, clone, context, sliceOffset, sliceLength);
         }
 
-        public override Optional<bool> IsLoaded()
-        {
-            return @in.IsLoaded();
-        }
+        public override Optional<bool> IsLoaded => @in.IsLoaded;
 
         private readonly SerialIOCountingDirectory pclass;
     }

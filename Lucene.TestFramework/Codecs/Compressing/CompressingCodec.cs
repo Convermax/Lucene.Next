@@ -84,18 +84,12 @@ public abstract class CompressingCodec : FilterCodec
     {
     }
 
-    public override StoredFieldsFormat StoredFieldsFormat()
-    {
-        return storedFieldsFormat;
-    }
+    public override StoredFieldsFormat StoredFieldsFormat => storedFieldsFormat;
 
-    public override TermVectorsFormat TermVectorsFormat()
-    {
-        return termVectorsFormat;
-    }
+    public override TermVectorsFormat TermVectorsFormat => termVectorsFormat;
 
     public override string ToString()
     {
-        return GetName() + "(storedFieldsFormat=" + storedFieldsFormat + ", termVectorsFormat=" + termVectorsFormat + ")";
+        return Name + "(storedFieldsFormat=" + storedFieldsFormat + ", termVectorsFormat=" + termVectorsFormat + ")";
     }
 }

@@ -25,11 +25,11 @@ public class BlockTermsWriter : FieldsConsumer
     internal FieldInfo currentField;
     private readonly TermsIndexWriterBase termsIndexWriter;
     private readonly int maxDoc;
-    private record FieldMetaData(FieldInfo fieldInfo, long numTerms, long termsStartPointer, long sumTotalTermFreq, long sumDocFreq, int docCount) : ValidatedRecord
+    private record FieldMetaData(FieldInfo FieldInfo, long NumTerms, long TermsStartPointer, long SumTotalTermFreq, long SumDocFreq, int DocCount) : ValidatedRecord
     {
         protected override void Validate()
         {
-            if (Asserts.Enabled && !(numTerms > 0))
+            if (Asserts.Enabled && !(NumTerms > 0))
                 throw new InvalidOperationException("numTerms>0");
         }
     }
@@ -37,14 +37,14 @@ public class BlockTermsWriter : FieldsConsumer
     private readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public BlockTermsWriter(TermsIndexWriterBase termsIndexWriter, SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsExtension);
+        string termsFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, TermsExtension);
         this.termsIndexWriter = termsIndexWriter;
-        maxDoc = state.segmentInfo.MaxDoc();
-        @out = state.directory.CreateOutput(termsFileName, state.context);
+        maxDoc = state.SegmentInfo.MaxDoc;
+        @out = state.Directory.CreateOutput(termsFileName, state.Context);
         try
         {
-            fieldInfos = state.fieldInfos;
-            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            fieldInfos = state.FieldInfos;
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             currentField = null;
             this.postingsWriter = postingsWriter;
             // segment = state.segmentName;
@@ -63,14 +63,14 @@ public class BlockTermsWriter : FieldsConsumer
     {
         foreach (string field in fields)
         {
-            Terms terms = fields.Terms(field);
+            Terms terms = fields.GetTerms(field);
             if (terms == null)
             {
                 continue;
             }
 
-            TermsEnum termsEnum = terms.GetEnumerator();
-            TermsWriter termsWriter = AddField(fieldInfos.FieldInfo(field));
+            TermsEnum termsEnum = terms.GetIterator();
+            TermsWriter termsWriter = AddField(fieldInfos.GetFieldInfo(field));
             while (true)
             {
                 BytesRef term = termsEnum.Next();
@@ -89,10 +89,10 @@ public class BlockTermsWriter : FieldsConsumer
     private TermsWriter AddField(FieldInfo field)
     {
         // System.out.println("\nBTW.addField seg=" + segment + " field=" + field.name);
-        if (Asserts.Enabled && !(currentField == null || string.CompareOrdinal(currentField.name, field.name) < 0))
+        if (Asserts.Enabled && !(currentField == null || string.CompareOrdinal(currentField.Name, field.Name) < 0))
             throw new InvalidOperationException("currentField==null||currentField.name.CompareTo(field.name)<0");
         currentField = field;
-        TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.GetFilePointer());
+        TermsIndexWriterBase.FieldWriter fieldIndexWriter = termsIndexWriter.AddField(field, @out.FilePointer);
         return new TermsWriter(fieldIndexWriter, field, postingsWriter, this);
     }
 
@@ -102,20 +102,20 @@ public class BlockTermsWriter : FieldsConsumer
         {
             try
             {
-                long dirStart = @out.GetFilePointer();
+                long dirStart = @out.FilePointer;
                 @out.WriteVInt(fields.Count);
                 foreach (FieldMetaData field in fields)
                 {
-                    @out.WriteVInt(field.fieldInfo.number);
-                    @out.WriteVLong(field.numTerms);
-                    @out.WriteVLong(field.termsStartPointer);
-                    if (field.fieldInfo.GetIndexOptions() != IndexOptions.Docs)
+                    @out.WriteVInt(field.FieldInfo.Number);
+                    @out.WriteVLong(field.NumTerms);
+                    @out.WriteVLong(field.TermsStartPointer);
+                    if (field.FieldInfo.IndexOptions != IndexOptions.Docs)
                     {
-                        @out.WriteVLong(field.sumTotalTermFreq);
+                        @out.WriteVLong(field.SumTotalTermFreq);
                     }
 
-                    @out.WriteVLong(field.sumDocFreq);
-                    @out.WriteVInt(field.docCount);
+                    @out.WriteVLong(field.SumDocFreq);
+                    @out.WriteVInt(field.DocCount);
                 }
 
                 WriteTrailer(dirStart);
@@ -136,8 +136,8 @@ public class BlockTermsWriter : FieldsConsumer
 
     private class TermEntry
     {
-        public readonly BytesRefBuilder term = new BytesRefBuilder();
-        public BlockTermState state;
+        public readonly BytesRefBuilder Term = new BytesRefBuilder();
+        public BlockTermState State;
     }
 
     internal class TermsWriter
@@ -165,7 +165,7 @@ public class BlockTermsWriter : FieldsConsumer
                 pendingTerms[i] = new TermEntry();
             }
 
-            termsStartPointer = this.pclass.@out.GetFilePointer();
+            termsStartPointer = this.pclass.@out.FilePointer;
             this.postingsWriter = postingsWriter;
             postingsWriter.SetField(fieldInfo);
         }
@@ -180,11 +180,11 @@ public class BlockTermsWriter : FieldsConsumer
                 return;
             }
 
-            sumDocFreq += state.docFreq;
-            sumTotalTermFreq += state.totalTermFreq;
-            if (Asserts.Enabled && !(state.docFreq > 0))
+            sumDocFreq += state.DocFreq;
+            sumTotalTermFreq += state.TotalTermFreq;
+            if (Asserts.Enabled && !(state.DocFreq > 0))
                 throw new InvalidOperationException("state.docFreq>0");
-            TermStats stats = new TermStats(state.docFreq, state.totalTermFreq);
+            TermStats stats = new TermStats(state.DocFreq, state.TotalTermFreq);
             bool isIndexTerm = fieldIndexWriter.CheckIndexTerm(text, stats);
             if (isIndexTerm)
             {
@@ -196,7 +196,7 @@ public class BlockTermsWriter : FieldsConsumer
                     FlushBlock();
                 }
 
-                fieldIndexWriter.Add(text, stats, this.pclass.@out.GetFilePointer()); // System.out.println("  index term!");
+                fieldIndexWriter.Add(text, stats, this.pclass.@out.FilePointer); // System.out.println("  index term!");
             }
 
             pendingTerms = ArrayUtil.Grow(pendingTerms, pendingCount + 1);
@@ -206,8 +206,8 @@ public class BlockTermsWriter : FieldsConsumer
             }
 
             TermEntry te = pendingTerms[pendingCount];
-            te.term.CopyBytes(text);
-            te.state = state;
+            te.Term.CopyBytes(text);
+            te.State = state;
             pendingCount++;
             numTerms++;
         }
@@ -222,25 +222,25 @@ public class BlockTermsWriter : FieldsConsumer
 
             this.pclass.// EOF marker:
             @out.WriteVInt(0);
-            fieldIndexWriter.Finish(this.pclass.@out.GetFilePointer());
+            fieldIndexWriter.Finish(this.pclass.@out.FilePointer);
             if (numTerms > 0)
             {
-                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs) ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
+                this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, termsStartPointer, fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs) ? sumTotalTermFreq : -1, sumDocFreq, docsSeen.Cardinality()));
             }
         }
 
         private int SharedPrefix(BytesRef term1, BytesRef term2)
         {
-            if (Asserts.Enabled && !(term1.offset == 0))
+            if (Asserts.Enabled && !(term1.Offset == 0))
                 throw new InvalidOperationException("term1.offset==0");
-            if (Asserts.Enabled && !(term2.offset == 0))
+            if (Asserts.Enabled && !(term2.Offset == 0))
                 throw new InvalidOperationException("term2.offset==0");
             int pos1 = 0;
-            int pos1End = pos1 + Math.Min(term1.length, term2.length);
+            int pos1End = pos1 + Math.Min(term1.Length, term2.Length);
             int pos2 = 0;
             while (pos1 < pos1End)
             {
-                if (term1.bytes[pos1] != term2.bytes[pos2])
+                if (term1.Bytes[pos1] != term2.Bytes[pos2])
                 {
                     return pos1;
                 }
@@ -256,14 +256,14 @@ public class BlockTermsWriter : FieldsConsumer
         private void FlushBlock()
         {
             // System.out.println("BTW.flushBlock seg=" + segment + " pendingCount=" + pendingCount + "
-            // fp=" + out.getFilePointer());
+            // fp=" + out.FilePointer);
             // First pass: compute common prefix for all terms
             // in the block, against term before first term in
             // this block:
-            int commonPrefix = SharedPrefix(lastPrevTerm.Get(), pendingTerms[0].term.Get());
+            int commonPrefix = SharedPrefix(lastPrevTerm.Get(), pendingTerms[0].Term.Get());
             for (int termCount = 1; termCount < pendingCount; termCount++)
             {
-                commonPrefix = Math.Min(commonPrefix, SharedPrefix(lastPrevTerm.Get(), pendingTerms[termCount].term.Get()));
+                commonPrefix = Math.Min(commonPrefix, SharedPrefix(lastPrevTerm.Get(), pendingTerms[termCount].Term.Get()));
             }
 
             this.pclass.@out.WriteVInt(pendingCount);
@@ -271,14 +271,14 @@ public class BlockTermsWriter : FieldsConsumer
             // 2nd pass: write suffixes, as separate byte[] blob
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
-                int suffix = pendingTerms[termCount].term.Length() - commonPrefix;
+                int suffix = pendingTerms[termCount].Term.Length - commonPrefix;
                 // TODO: cutover to better intblock codec, instead
                 // of interleaving here:
                 bytesWriter.WriteVInt(suffix);
-                bytesWriter.WriteBytes(pendingTerms[termCount].term.Bytes(), commonPrefix, suffix);
+                bytesWriter.WriteBytes(pendingTerms[termCount].Term.Bytes, commonPrefix, suffix);
             }
 
-            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Count));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
             // 3rd pass: write the freqs as byte[] blob
@@ -286,32 +286,32 @@ public class BlockTermsWriter : FieldsConsumer
             // write prefix, suffix first:
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
-                BlockTermState state = pendingTerms[termCount].state;
+                BlockTermState state = pendingTerms[termCount].State;
                 if (Asserts.Enabled && !(state != null))
                     throw new InvalidOperationException("state!=null");
-                bytesWriter.WriteVInt(state.docFreq);
-                if (fieldInfo.GetIndexOptions() != IndexOptions.Docs)
+                bytesWriter.WriteVInt(state.DocFreq);
+                if (fieldInfo.IndexOptions != IndexOptions.Docs)
                 {
-                    bytesWriter.WriteVLong(state.totalTermFreq - state.docFreq);
+                    bytesWriter.WriteVLong(state.TotalTermFreq - state.DocFreq);
                 }
             }
 
-            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Count));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
             // 4th pass: write the metadata
             bool absolute = true;
             for (int termCount = 0; termCount < pendingCount; termCount++)
             {
-                BlockTermState state = pendingTerms[termCount].state;
+                BlockTermState state = pendingTerms[termCount].State;
                 postingsWriter.EncodeTerm(bytesWriter, fieldInfo, state, absolute);
                 absolute = false;
             }
 
-            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Size()));
+            this.pclass.@out.WriteVInt(checked((int)bytesWriter.Count));
             bytesWriter.CopyTo(this.pclass.@out);
             bytesWriter.Reset();
-            lastPrevTerm.CopyBytes(pendingTerms[pendingCount - 1].term);
+            lastPrevTerm.CopyBytes(pendingTerms[pendingCount - 1].Term);
             pendingCount = 0;
         }
 

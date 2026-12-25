@@ -92,8 +92,8 @@ public class TestVersion : LuceneTestCase
         AssertEquals(Version.Lucene10_0_0, Version.Parse("10.0.0"));
         AssertEquals(Version.Lucene11_0_0, Version.Parse("11.0.0"));
         // Version does not pass judgement on the major version:
-        AssertEquals(1, Version.Parse("1.0").major);
-        AssertEquals(7, Version.Parse("7.0.0").major);
+        AssertEquals(1, Version.Parse("1.0").Major);
+        AssertEquals(7, Version.Parse("7.0.0").Major);
     }
 
     public virtual void TestForwardsCompatibility()

@@ -91,7 +91,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         while (fieldInfos.MoveNext())
         {
             FieldMetadata fieldMetadata = new FieldMetadata(fieldInfos.Current, maxDoc);
-            fieldMetadata.SetDictionaryStartFP(dictionaryOutput.GetFilePointer());
+            fieldMetadata.DictionaryStartFP = dictionaryOutput.FilePointer;
             fieldMetadataList.Add(fieldMetadata);
         }
 
@@ -103,10 +103,10 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         PriorityQueue<TermIterator<FieldTerms>> fieldQueue = PriorityQueue.UsingComparator(fieldMetadataList.Count, Comparator.NaturalOrder<TermIterator<FieldTerms>>());
         foreach (FieldMetadata fieldMetadata in fieldMetadataList)
         {
-            Terms terms = fields.Terms(fieldMetadata.GetFieldInfo().name);
+            Terms terms = fields.GetTerms(fieldMetadata.FieldInfo.Name);
             if (terms != null)
             {
-                FieldTerms fieldTerms = new FieldTerms(fieldMetadata, terms.GetEnumerator());
+                FieldTerms fieldTerms = new FieldTerms(fieldMetadata, terms.GetIterator());
                 if (fieldTerms.NextTerm())
                 {
                     // There is at least one term for the field.
@@ -124,7 +124,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         groupedTermIterators.Add(topTermIterator);
         while (termIteratorQueue.Count() != 0)
         {
-            TermIterator<T> termIterator = termIteratorQueue.Top();
+            TermIterator<T> termIterator = termIteratorQueue.Top;
             if (topTermIterator.term.CompareTo(termIterator.term) != 0)
             {
                 return;
@@ -142,11 +142,11 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         foreach (TermIterator<FieldTerms> fieldTermIterator in groupedFieldTerms)
         {
             FieldTerms fieldTerms = (FieldTerms)fieldTermIterator;
-            postingsWriter.SetField(fieldTerms.fieldMetadata.GetFieldInfo());
+            postingsWriter.SetField(fieldTerms.fieldMetadata.FieldInfo);
             BlockTermState blockTermState = WritePostingLine(fieldTerms.termsEnum, fieldTerms.fieldMetadata, normsProducer);
             if (blockTermState != null)
             {
-                fieldTerms.fieldMetadata.SetLastTerm(term);
+                fieldTerms.fieldMetadata.LastTerm = term;
                 termStates.Add(new FieldMetadataTermState(fieldTerms.fieldMetadata, blockTermState));
             }
         }
@@ -170,7 +170,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         int fieldsNumber = 0;
         foreach (FieldMetadata fieldMetadata in fieldMetadataList)
         {
-            if (fieldMetadata.GetNumTerms() > 0)
+            if (fieldMetadata.NumTerms > 0)
             {
                 fieldMetadataWriter.Write(fieldsOutput, fieldMetadata);
                 fieldsNumber++;
@@ -193,7 +193,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
     public override void Merge(MergeState mergeState, NormsProducer normsProducer)
     {
-        if (mergeState.needsIndexSort)
+        if (mergeState.NeedsIndexSort)
         {
             // This custom merging does not support sorted index.
             // Fall back to the default merge, which is inefficient for this postings format.
@@ -201,18 +201,18 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
             return;
         }
 
-        FieldsProducer[] fieldsProducers = mergeState.fieldsProducers;
+        FieldsProducer[] fieldsProducers = mergeState.FieldsProducers;
         IList<TermIterator<SegmentTerms>> segmentTermsList = new List<TermIterator<SegmentTerms>>(fieldsProducers.Length);
         for (int segmentIndex = 0; segmentIndex < fieldsProducers.Length; segmentIndex++)
         {
             FieldsProducer fieldsProducer = fieldsProducers[segmentIndex];
             // Iterate the FieldInfo provided by mergeState.fieldInfos because they may be
             // filtered by PerFieldMergeState.
-            foreach (FieldInfo fieldInfo in mergeState.fieldInfos[segmentIndex])
+            foreach (FieldInfo fieldInfo in mergeState.FieldInfos[segmentIndex])
             {
                 // Iterate all fields only the get the *first* Terms instanceof STUniformSplitTerms.
                 // See the break below.
-                Terms terms = fieldsProducer.Terms(fieldInfo.name);
+                Terms terms = fieldsProducer.GetTerms(fieldInfo.Name);
                 if (terms != null)
                 {
                     if (!(terms is STUniformSplitTerms))
@@ -224,7 +224,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
                     }
 
                     STUniformSplitTerms sharedTerms = (STUniformSplitTerms)terms;
-                    segmentTermsList.Add(new SegmentTerms(segmentIndex, sharedTerms.CreateMergingBlockReader(), mergeState.docMaps[segmentIndex]));
+                    segmentTermsList.Add(new SegmentTerms(segmentIndex, sharedTerms.CreateMergingBlockReader(), mergeState.DocMaps[segmentIndex]));
                     // We have the STUniformSplitTerms for the segment. Break the field
                     // loop to iterate the next segment.
                     break;
@@ -237,13 +237,13 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
     private ICollection<FieldMetadata> MergeSegments(MergeState mergeState, NormsProducer normsProducer, IList<TermIterator<SegmentTerms>> segmentTermsList, STBlockWriter blockWriter, IIndexDictionary.IBuilder dictionaryBuilder)
     {
-        IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(mergeState.mergeFieldInfos.GetEnumerator(), mergeState.segmentInfo.MaxDoc());
-        Dictionary<string, MergingFieldTerms> fieldTermsMap = CreateMergingFieldTermsMap(fieldMetadataList, mergeState.fieldsProducers.Length);
+        IList<FieldMetadata> fieldMetadataList = CreateFieldMetadataList(mergeState.MergeFieldInfos.GetEnumerator(), mergeState.SegmentInfo.MaxDoc);
+        Dictionary<string, MergingFieldTerms> fieldTermsMap = CreateMergingFieldTermsMap(fieldMetadataList, mergeState.FieldsProducers.Length);
         PriorityQueue<TermIterator<SegmentTerms>> segmentTermsQueue = CreateSegmentTermsQueue(segmentTermsList);
         IList<TermIterator<SegmentTerms>> groupedSegmentTerms = new List<TermIterator<SegmentTerms>>(segmentTermsList.Count);
-        Dictionary<string, IList<SegmentPostings>> fieldPostingsMap = new Dictionary<string, IList<SegmentPostings>>(mergeState.fieldInfos.Length);
-        IList<MergingFieldTerms> groupedFieldTerms = new List<MergingFieldTerms>(mergeState.fieldInfos.Length);
-        IList<FieldMetadataTermState> termStates = new List<FieldMetadataTermState>(mergeState.fieldInfos.Length);
+        Dictionary<string, IList<SegmentPostings>> fieldPostingsMap = new Dictionary<string, IList<SegmentPostings>>(mergeState.FieldInfos.Length);
+        IList<MergingFieldTerms> groupedFieldTerms = new List<MergingFieldTerms>(mergeState.FieldInfos.Length);
+        IList<FieldMetadataTermState> termStates = new List<FieldMetadataTermState>(mergeState.FieldInfos.Length);
         while (segmentTermsQueue.Count() != 0)
         {
             TermIterator<SegmentTerms> topSegmentTerms = segmentTermsQueue.Pop();
@@ -266,8 +266,8 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         Dictionary<string, MergingFieldTerms> fieldTermsMap = new Dictionary<string, MergingFieldTerms>(fieldMetadataList.Count);
         foreach (FieldMetadata fieldMetadata in fieldMetadataList)
         {
-            FieldInfo fieldInfo = fieldMetadata.GetFieldInfo();
-            fieldTermsMap.Put(fieldInfo.name, new MergingFieldTerms(fieldMetadata, new STMergingTermsEnum(fieldInfo.name, numSegments)));
+            FieldInfo fieldInfo = fieldMetadata.FieldInfo;
+            fieldTermsMap.Put(fieldInfo.Name, new MergingFieldTerms(fieldMetadata, new STMergingTermsEnum(fieldInfo.Name, numSegments)));
         }
 
         return fieldTermsMap;
@@ -294,7 +294,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         foreach (TermIterator<SegmentTerms> segmentTermIterator in groupedSegmentTerms)
         {
             SegmentTerms segmentTerms = (SegmentTerms)segmentTermIterator;
-            foreach (KeyValuePair<string, BlockTermState> fieldTermState in segmentTerms.fieldTermStatesMap.EntrySet())
+            foreach (KeyValuePair<string, BlockTermState> fieldTermState in segmentTerms.fieldTermStatesMap.GetEntrySet())
             {
                 IList<SegmentPostings> segmentPostingsList = fieldPostingsMap.ComputeIfAbsent(fieldTermState.GetKey(), (_) => new List<SegmentPostings>(groupedSegmentTerms.Count));
                 segmentPostingsList.Add(new SegmentPostings(segmentTerms.segmentIndex, fieldTermState.GetValue(), segmentTerms.mergingBlockReader, segmentTerms.docMap));
@@ -305,7 +305,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     private void CombinePostingsPerField(BytesRef term, Dictionary<string, MergingFieldTerms> fieldTermsMap, Dictionary<string, IList<SegmentPostings>> fieldPostingsMap, IList<MergingFieldTerms> groupedFieldTerms)
     {
         groupedFieldTerms.Clear();
-        foreach (KeyValuePair<string, IList<SegmentPostings>> fieldPostingsEntry in fieldPostingsMap.EntrySet())
+        foreach (KeyValuePair<string, IList<SegmentPostings>> fieldPostingsEntry in fieldPostingsMap.GetEntrySet())
         {
             // The field defined in fieldPostingsMap comes from the FieldInfos of the SegmentReadState.
             // The fieldTermsMap contains entries for fields coming from the SegmentMergeSate.
@@ -319,7 +319,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
         }
 
         // Keep the fields ordered by their number in the target merge segment.
-        groupedFieldTerms.Sort(Comparator.ComparingInt<MergingFieldTerms>((fieldTerms) => fieldTerms.fieldMetadata.GetFieldInfo().number));
+        groupedFieldTerms.Sort(Comparator.ComparingInt<MergingFieldTerms>((fieldTerms) => fieldTerms.fieldMetadata.FieldInfo.Number));
     }
 
     private delegate ICollection<FieldMetadata> SharedTermsWriter(STBlockWriter blockWriter, IIndexDictionary.IBuilder dictionaryBuilder);
@@ -340,7 +340,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
         internal PostingsEnum GetPostings(string fieldName, PostingsEnum reuse, int flags)
         {
-            return mergingBlockReader.Postings(fieldName, termState, reuse, flags);
+            return mergingBlockReader.GetPostings(fieldName, termState, reuse, flags);
         }
     }
 
@@ -382,7 +382,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
         internal override int CompareSecondary(TermIterator<FieldTerms> other)
         {
-            return fieldMetadata.GetFieldInfo().number.CompareTo(((FieldTerms)other).fieldMetadata.GetFieldInfo().number);
+            return fieldMetadata.FieldInfo.Number.CompareTo(((FieldTerms)other).fieldMetadata.FieldInfo.Number);
         }
     }
 
@@ -447,7 +447,7 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
 
         public override FieldInfo Next()
         {
-            return fieldInfos.FieldInfo(fieldNames.Next());
+            return fieldInfos.GetFieldInfo(fieldNames.Next());
         }
     }
 }

@@ -46,7 +46,7 @@ public sealed class DirectMonotonicWriter
         int blockSize = 1 << blockShift;
         this.buffer = new long[(int)Math.Min(numValues, blockSize)];
         this.bufferSize = 0;
-        this.baseDataPointer = dataOut.GetFilePointer();
+        this.baseDataPointer = dataOut.FilePointer;
     }
 
     private void Flush()
@@ -74,7 +74,7 @@ public sealed class DirectMonotonicWriter
 
         meta.WriteLong(min);
         meta.WriteInt(FloatUtils.FloatToIntBits(avgInc));
-        meta.WriteLong(data.GetFilePointer() - baseDataPointer);
+        meta.WriteLong(data.FilePointer - baseDataPointer);
         if (maxDelta == 0)
         {
             meta.WriteByte((byte)0);

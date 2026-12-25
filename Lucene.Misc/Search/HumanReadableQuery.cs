@@ -24,18 +24,12 @@ public sealed class HumanReadableQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the wrapped Query</returns>
-    public Query GetWrappedQuery()
-    {
-        return @in;
-    }
+    public Query WrappedQuery => @in;
 
     /// <summary>
     /// </summary>
     /// <returns>the query description</returns>
-    public string GetDescription()
-    {
-        return description;
-    }
+    public string Description => description;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -44,7 +38,7 @@ public sealed class HumanReadableQuery : Query
 
     public override string ToString(string field)
     {
-        return this.GetDescription() + ":" + @in.ToString(field);
+        return this.Description + ":" + @in.ToString(field);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -64,6 +58,6 @@ public sealed class HumanReadableQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + @in.GetHashCode();
+        return 31 * ClassHash + @in.GetHashCode();
     }
 }

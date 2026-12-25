@@ -21,7 +21,7 @@ public class NGramFragmentChecker : IFragmentChecker
             throw new ArgumentException("N should be between 2 and 4: " + n);
         this.n = n;
         this.hashes = hashes;
-        if (hashes.Cardinality() > hashes.Count() * 2 / 3)
+        if (hashes.Cardinality() > hashes.Count * 2 / 3)
         {
             throw new ArgumentException("Too many collisions, please report this to dev@lucene.apache.org");
         }
@@ -43,7 +43,7 @@ public class NGramFragmentChecker : IFragmentChecker
         int lastIntersectingStart = Math.Min(end - 1, word.Length - n);
         for (int i = firstIntersectingStart; i <= lastIntersectingStart; i++)
         {
-            if (!hashes[Math.Abs(LowCollisionHash(word, i, i + n) % hashes.Count())])
+            if (!hashes[Math.Abs(LowCollisionHash(word, i, i + n) % hashes.Count)])
             {
                 return true;
             }
@@ -84,7 +84,7 @@ public class NGramFragmentChecker : IFragmentChecker
 
     private static NGramConsumer CollectHashes(JavaBitSet hashes)
     {
-        return (word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count()));
+        return (word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count));
     }
 
     /// <summary>
@@ -150,9 +150,9 @@ public class NGramFragmentChecker : IFragmentChecker
 
         public void Accept(AffixedWord aw)
         {
-            string word = aw.GetWord();
+            string word = aw.Word;
             consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word));
-            if (ShouldVaryCase(aw.GetDictEntry()))
+            if (ShouldVaryCase(aw.DictEntry))
             {
                 consumer.ProcessNGrams(this.n, CharBuffer.Wrap(word.ToUpperCase(Locale.Root)));
                 if (word.Length > 1)
@@ -168,7 +168,7 @@ public class NGramFragmentChecker : IFragmentChecker
             if (entry != lastEntry)
             {
                 lastEntry = entry;
-                lastEntryCase = WordCaseUtils.CaseOf(entry.GetStem());
+                lastEntryCase = WordCaseUtils.CaseOf(entry.Stem);
             }
 
             return lastEntryCase != WordCase.Mixed && lastEntryCase != WordCase.Neutral;

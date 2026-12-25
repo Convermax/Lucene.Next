@@ -90,7 +90,7 @@ public class MultiCollector : ICollector
         int numNeedsScores = 0;
         foreach (ICollector collector in collectors)
         {
-            if (collector.ScoreMode().NeedsScores())
+            if (collector.ScoreMode.NeedsScores())
             {
                 numNeedsScores += 1;
             }
@@ -99,31 +99,34 @@ public class MultiCollector : ICollector
         this.cacheScores = numNeedsScores >= 2;
     }
 
-    public virtual ScoreMode ScoreMode()
+    public virtual ScoreMode ScoreMode
     {
-        ScoreMode? scoreMode = null;
-        foreach (ICollector collector in collectors)
+        get
         {
-            if (scoreMode == null)
+            ScoreMode? scoreMode = null;
+            foreach (ICollector collector in collectors)
             {
-                scoreMode = collector.ScoreMode();
-            }
-            else if (scoreMode != collector.ScoreMode())
-            {
-                // If score modes disagree, we don't try to be smart and just use one of the COMPLETE score
-                // modes depending on whether scores are needed or not.
-                if (scoreMode.Value.NeedsScores() || collector.ScoreMode().NeedsScores())
+                if (scoreMode == null)
                 {
-                    scoreMode = Search.ScoreMode.Complete;
+                    scoreMode = collector.ScoreMode;
                 }
-                else
+                else if (scoreMode != collector.ScoreMode)
                 {
-                    scoreMode = Search.ScoreMode.CompleteNoScores;
+                    // If score modes disagree, we don't try to be smart and just use one of the COMPLETE score
+                    // modes depending on whether scores are needed or not.
+                    if (scoreMode.Value.NeedsScores() || collector.ScoreMode.NeedsScores())
+                    {
+                        scoreMode = Search.ScoreMode.Complete;
+                    }
+                    else
+                    {
+                        scoreMode = Search.ScoreMode.CompleteNoScores;
+                    }
                 }
             }
-        }
 
-        return scoreMode.Value;
+            return scoreMode.Value;
+        }
     }
 
     public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
@@ -145,9 +148,9 @@ public class MultiCollector : ICollector
 
             if (leafScoreMode == null)
             {
-                leafScoreMode = collector.ScoreMode();
+                leafScoreMode = collector.ScoreMode;
             }
-            else if (leafScoreMode != collector.ScoreMode())
+            else if (leafScoreMode != collector.ScoreMode)
             {
                 leafScoreMode = Search.ScoreMode.Complete;
             }
@@ -163,12 +166,12 @@ public class MultiCollector : ICollector
         {
             // Wraps single leaf collector that wants to skip low-scoring hits (ScoreMode.TopScores)
             // but the global score mode doesn't allow it.
-            if (leafCollectors.Count == 1 && (ScoreMode() == Search.ScoreMode.TopScores || leafScoreMode != Search.ScoreMode.TopScores))
+            if (leafCollectors.Count == 1 && (ScoreMode == Search.ScoreMode.TopScores || leafScoreMode != Search.ScoreMode.TopScores))
             {
                 return leafCollectors[0];
             }
 
-            ILeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode() == Search.ScoreMode.TopScores);
+            ILeafCollector collector = new MultiLeafCollector(leafCollectors, ScoreMode == Search.ScoreMode.TopScores);
             if (cacheScores)
             {
                 collector = ScoreCachingWrappingScorer.Wrap(collector);
@@ -189,10 +192,7 @@ public class MultiCollector : ICollector
     /// <summary>
     /// Provides access to the wrapped <c>Collector</c>s for advanced use-cases
     /// </summary>
-    public virtual ICollector[] GetCollectors()
-    {
-        return collectors;
-    }
+    public virtual ICollector[] Collectors => collectors;
 
     private class MultiLeafCollector : ILeafCollector
     {

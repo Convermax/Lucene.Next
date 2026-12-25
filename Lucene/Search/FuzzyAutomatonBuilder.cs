@@ -67,10 +67,7 @@ internal class FuzzyAutomatonBuilder
         }
     }
 
-    internal virtual int GetTermLength()
-    {
-        return this.termLength;
-    }
+    internal virtual int TermLength => this.termLength;
 
     private static int[] StringToUTF32(string text)
     {

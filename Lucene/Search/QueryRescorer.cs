@@ -26,9 +26,9 @@ public abstract class QueryRescorer : Rescorer
     protected abstract float Combine(float firstPassScore, bool secondPassMatches, float secondPassScore);
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
-        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
-        IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
+        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.ScoreDocs.Clone();
+        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.Doc - b.Doc));
+        IList<LeafReaderContext> leaves = searcher.IndexReader.Leaves;
         Query rewritten = searcher.Rewrite(query);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
         // Now merge sort docIDs from hits, with reader's leaves:
@@ -40,48 +40,48 @@ public abstract class QueryRescorer : Rescorer
         while (hitUpto < hits.Length)
         {
             ScoreDoc hit = hits[hitUpto];
-            int docID = hit.doc;
+            int docID = hit.Doc;
             LeafReaderContext readerContext = null;
             while (docID >= endDoc)
             {
                 readerUpto++;
                 readerContext = leaves[readerUpto];
-                endDoc = readerContext.docBase + readerContext.Reader().MaxDoc();
+                endDoc = readerContext.DocBase + readerContext.Reader.MaxDoc;
             }
 
             if (readerContext != null)
             {
                 // We advanced to another segment:
-                docBase = readerContext.docBase;
-                scorer = weight.Scorer(readerContext);
+                docBase = readerContext.DocBase;
+                scorer = weight.GetScorer(readerContext);
             }
 
             if (scorer != null)
             {
                 int targetDoc = docID - docBase;
-                int actualDoc = scorer.DocID();
+                int actualDoc = scorer.DocID;
                 if (actualDoc < targetDoc)
                 {
-                    actualDoc = scorer.GetEnumerator().Advance(targetDoc);
+                    actualDoc = scorer.GetIterator().Advance(targetDoc);
                 }
 
                 if (actualDoc == targetDoc)
                 {
                     // Query did match this doc:
-                    hit.score = Combine(hit.score, true, scorer.Score());
+                    hit.Score = Combine(hit.Score, true, scorer.Score());
                 }
                 else
                 {
                     // Query did not match this doc:
                     if (Asserts.Enabled && !(actualDoc > targetDoc))
                         throw new InvalidOperationException("actualDoc>targetDoc");
-                    hit.score = Combine(hit.score, false, 0.0F);
+                    hit.Score = Combine(hit.Score, false, 0.0F);
                 }
             }
             else
             {
                 // Query did not match this doc:
-                hit.score = Combine(hit.score, false, 0.0F);
+                hit.Score = Combine(hit.Score, false, 0.0F);
             }
 
             hitUpto++;
@@ -90,11 +90,11 @@ public abstract class QueryRescorer : Rescorer
         IComparer<ScoreDoc> sortDocComparator = WrapperUtils.Create<ScoreDoc>((a, b) =>
         {
             // Sort by score descending, then docID ascending:
-            if (a.score > b.score)
+            if (a.Score > b.Score)
             {
                 return -1;
             }
-            else if (a.score < b.score)
+            else if (a.Score < b.Score)
             {
                 return 1;
             }
@@ -102,7 +102,7 @@ public abstract class QueryRescorer : Rescorer
             {
                 // This subtraction can't overflow int
                 // because docIDs are >= 0:
-                return a.doc - b.doc;
+                return a.Doc - b.Doc;
             }
         });
         if (topN < hits.Length)
@@ -112,24 +112,24 @@ public abstract class QueryRescorer : Rescorer
         }
 
         Arrays.Sort(hits, sortDocComparator);
-        return new TopDocs(firstPassTopDocs.totalHits, hits);
+        return new TopDocs(firstPassTopDocs.TotalHits, hits);
     }
 
     public override Explanation Explain(IndexSearcher searcher, Explanation firstPassExplanation, int docID)
     {
         Explanation secondPassExplanation = searcher.Explain(query, docID);
-        Number secondPassScore = secondPassExplanation.IsMatch() ? secondPassExplanation.GetValue() : null;
+        Number secondPassScore = secondPassExplanation.IsMatch ? secondPassExplanation.Value : null;
         float score;
         if (secondPassScore == null)
         {
-            score = Combine(firstPassExplanation.GetValue().FloatValue(), false, 0.0F);
+            score = Combine(firstPassExplanation.Value.FloatValue, false, 0.0F);
         }
         else
         {
-            score = Combine(firstPassExplanation.GetValue().FloatValue(), true, secondPassScore.FloatValue());
+            score = Combine(firstPassExplanation.Value.FloatValue, true, secondPassScore.FloatValue);
         }
 
-        Explanation first = Explanation.Match(firstPassExplanation.GetValue(), "first pass score", firstPassExplanation);
+        Explanation first = Explanation.Match(firstPassExplanation.Value, "first pass score", firstPassExplanation);
         Explanation second;
         if (secondPassScore == null)
         {

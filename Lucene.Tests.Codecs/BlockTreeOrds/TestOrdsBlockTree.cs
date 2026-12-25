@@ -23,29 +23,29 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         doc.Add(NewTextField("field", "a b c", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         // Test next()
         AssertEquals(new BytesRef("a"), te.Next());
-        AssertEquals(0L, te.Ord());
+        AssertEquals(0L, te.Ord);
         AssertEquals(new BytesRef("b"), te.Next());
-        AssertEquals(1L, te.Ord());
+        AssertEquals(1L, te.Ord);
         AssertEquals(new BytesRef("c"), te.Next());
-        AssertEquals(2L, te.Ord());
+        AssertEquals(2L, te.Ord);
         AssertNull(te.Next());
         // Test seekExact by term
         AssertTrue(te.SeekExact(new BytesRef("b")));
-        AssertEquals(1, te.Ord());
+        AssertEquals(1, te.Ord);
         AssertTrue(te.SeekExact(new BytesRef("a")));
-        AssertEquals(0, te.Ord());
+        AssertEquals(0, te.Ord);
         AssertTrue(te.SeekExact(new BytesRef("c")));
-        AssertEquals(2, te.Ord());
+        AssertEquals(2, te.Ord);
         // Test seekExact by ord
         te.SeekExact(1);
-        AssertEquals(new BytesRef("b"), te.Term());
+        AssertEquals(new BytesRef("b"), te.Term);
         te.SeekExact(0);
-        AssertEquals(new BytesRef("a"), te.Term());
+        AssertEquals(new BytesRef("a"), te.Term);
         te.SeekExact(2);
-        AssertEquals(new BytesRef("c"), te.Term());
+        AssertEquals(new BytesRef("c"), te.Term);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -91,17 +91,17 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         AssertTrue(te.SeekExact(new BytesRef("mo")));
-        AssertEquals(27, te.Ord());
+        AssertEquals(27, te.Ord);
         te.SeekExact(54);
-        AssertEquals(new BytesRef("s"), te.Term());
+        AssertEquals(new BytesRef("s"), te.Term);
         Collections.Sort(terms);
         for (int i = terms.Count - 1; i >= 0; i--)
         {
             te.SeekExact(i);
-            AssertEquals(i, te.Ord());
-            AssertEquals(terms[i], te.Term().Utf8ToString());
+            AssertEquals(i, te.Ord);
+            AssertEquals(terms[i], te.Term.Utf8ToString());
         }
 
         int iters = AtLeast(1000);
@@ -128,8 +128,8 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 te.SeekExact(term);
             }
 
-            AssertEquals(ord, te.Ord());
-            AssertEquals(term, te.Term());
+            AssertEquals(ord, te.Ord);
+            AssertEquals(term, te.Term);
         }
 
         r.Dispose();
@@ -186,19 +186,19 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         if (Verbose)
         {
             while (te.Next() != null)
             {
-                JavaSystem.Out.Println("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
+                JavaSystem.Out.Println("TERM: " + te.Ord + " " + te.Term.Utf8ToString());
             }
         }
 
         AssertTrue(te.SeekExact(new BytesRef("mo")));
-        AssertEquals(27, te.Ord());
+        AssertEquals(27, te.Ord);
         te.SeekExact(90);
-        AssertEquals(new BytesRef("s"), te.Term());
+        AssertEquals(new BytesRef("s"), te.Term);
         TestEnum(te, terms);
         r.Dispose();
         w.Dispose();
@@ -216,8 +216,8 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             }
 
             te.SeekExact(i);
-            AssertEquals(i, te.Ord());
-            AssertEquals(terms[i], te.Term().Utf8ToString());
+            AssertEquals(i, te.Ord);
+            AssertEquals(terms[i], te.Term.Utf8ToString());
         }
 
         int iters = AtLeast(1000);
@@ -227,12 +227,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             if (Random().NextBoolean())
             {
                 te.SeekExact(ord);
-                AssertEquals(terms[ord], te.Term().Utf8ToString());
+                AssertEquals(terms[ord], te.Term.Utf8ToString());
             }
             else
             {
                 te.SeekExact(new BytesRef(terms[ord]));
-                AssertEquals(ord, te.Ord());
+                AssertEquals(ord, te.Ord);
             }
         }
     }
@@ -257,22 +257,22 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         if (Verbose)
         {
             BytesRef term;
             while ((term = te.Next()) != null)
             {
-                JavaSystem.Out.Println("  " + te.Ord() + ": " + term.Utf8ToString());
+                JavaSystem.Out.Println("  " + te.Ord + ": " + term.Utf8ToString());
             }
         }
 
         AssertTrue(te.SeekExact(new BytesRef("a")));
-        AssertEquals(97, te.Ord());
+        AssertEquals(97, te.Ord);
         te.SeekExact(98);
-        AssertEquals(new BytesRef("b"), te.Term());
+        AssertEquals(new BytesRef("b"), te.Term);
         AssertTrue(te.SeekExact(new BytesRef("z")));
-        AssertEquals(122, te.Ord());
+        AssertEquals(122, te.Ord);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -314,17 +314,17 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         BytesRef term;
         int ord = 0;
         while ((term = te.Next()) != null)
         {
             if (Verbose)
             {
-                JavaSystem.Out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
+                JavaSystem.Out.Println("TEST: " + te.Ord + ": " + term.Utf8ToString());
             }
 
-            AssertEquals(ord, te.Ord());
+            AssertEquals(ord, te.Ord);
             ord++;
         }
 
@@ -359,7 +359,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        TermsEnum te = MultiTerms.GetTerms(r, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "body").GetIterator();
         for (int i = 0; i < 30; i++)
         {
             for (int j = 0; j < 30; j++)
@@ -371,13 +371,13 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 }
 
                 AssertEquals(term, te.Next().Utf8ToString());
-                AssertEquals(30 * i + j, te.Ord());
+                AssertEquals(30 * i + j, te.Ord);
             }
         }
 
         TestEnum(te, terms);
         te.SeekExact(0);
-        AssertEquals("aa", te.Term().Utf8ToString());
+        AssertEquals("aa", te.Term.Utf8ToString());
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -403,10 +403,10 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetIterator();
         AssertEquals(TermsEnum.SeekStatus.NotFound, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
-        AssertEquals("a", te.Term().Utf8ToString());
-        AssertEquals(1L, te.Ord());
+        AssertEquals("a", te.Term.Utf8ToString());
+        AssertEquals(1L, te.Ord);
         r.Dispose();
         w.Dispose();
         dir.Dispose();

@@ -14,10 +14,7 @@ public abstract class IntervalFilter : IntervalIterator
         this.@in = Objects.RequireNonNull(@in);
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -29,30 +26,15 @@ public abstract class IntervalFilter : IntervalIterator
         return @in.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
-    public override int Start()
-    {
-        return @in.Start();
-    }
+    public override int Start => @in.Start;
 
-    public override int End()
-    {
-        return @in.End();
-    }
+    public override int End => @in.End;
 
-    public override int Gaps()
-    {
-        return @in.Gaps();
-    }
+    public override int Gaps => @in.Gaps;
 
-    public override float MatchCost()
-    {
-        return @in.MatchCost();
-    }
+    public override float MatchCost => @in.MatchCost;
 
     /// <returns><c>true</c> if the wrapped iterator's interval should be passed on</returns>
     protected abstract bool Accept();

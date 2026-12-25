@@ -64,7 +64,7 @@ public class TestManyKnnDocs : LuceneTestCase
             iw.Commit();
             IndexSearcher searcher = new IndexSearcher(DirectoryReader.Open(dir));
             TopDocs docs = searcher.Search(new KnnFloatVectorQuery("field", new float[] { 120 }, 10), 5);
-            AssertEquals(5, docs.scoreDocs.Length);
+            AssertEquals(5, docs.ScoreDocs.Length);
         }
     }
 }

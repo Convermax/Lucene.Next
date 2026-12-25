@@ -38,10 +38,7 @@ public class Arena
         Interlocked.Exchange(ref OnDispose, null)?.Invoke(this, EventArgs.Empty);
     }
 
-    public MemorySegment.SegmentScope Scope()
-    {
-        return scope;
-    }
+    public MemorySegment.SegmentScope Scope => scope;
 
     public event EventHandler? OnDispose;
 }

@@ -25,42 +25,38 @@ public class MergeRateLimiter : RateLimiter
     {
         // Initially no IO limit; use setter here so minPauseCheckBytes is set:
         this.mergeProgress = mergeProgress;
-        SetMBPerSec(double.PositiveInfinity);
+        MBPerSec = double.PositiveInfinity;
     }
 
-    public override void SetMBPerSec(double mbPerSec)
+    public override double MBPerSec
     {
-        // Synchronized to make updates to mbPerSec and minPauseCheckBytes atomic.
-        lock (this)
+        get => Volatile.Read(ref mbPerSec);
+        set
         {
-            // 0.0 is allowed: it means the merge is paused
-            if (mbPerSec < 0.0)
+            // Synchronized to make updates to mbPerSec and minPauseCheckBytes atomic.
+            lock (this)
             {
-                throw new ArgumentException("mbPerSec must be positive; got: " + mbPerSec);
+                // 0.0 is allowed: it means the merge is paused
+                if (value < 0.0)
+                {
+                    throw new ArgumentException("mbPerSec must be positive; got: " + value);
+                }
+
+                Volatile.Write(ref this.mbPerSec, value);
+                // NOTE: double.PositiveInfinity casts to long.MaxValue
+                Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)((MinPauseCheckMsec / 1000.0) * value * 1024 * 1024)));
+                if (Asserts.Enabled && !(Volatile.Read(ref minPauseCheckBytes) >= 0))
+                    throw new InvalidOperationException("minPauseCheckBytes>=0");
             }
 
-            Volatile.Write(ref this.mbPerSec, mbPerSec);
-            // NOTE: double.PositiveInfinity casts to long.MaxValue
-            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)((MinPauseCheckMsec / 1000.0) * mbPerSec * 1024 * 1024)));
-            if (Asserts.Enabled && !(Volatile.Read(ref minPauseCheckBytes) >= 0))
-                throw new InvalidOperationException("minPauseCheckBytes>=0");
+            mergeProgress.Wakeup();
         }
-
-        mergeProgress.Wakeup();
-    }
-
-    public override double GetMBPerSec()
-    {
-        return Volatile.Read(ref mbPerSec);
     }
 
     /// <summary>
     /// Returns total bytes written by this merge.
     /// </summary>
-    public virtual long GetTotalBytesWritten()
-    {
-        return totalBytesWritten.Get();
-    }
+    public virtual long TotalBytesWritten => totalBytesWritten.Get();
 
     public override long Pause(long bytes)
     {
@@ -81,18 +77,12 @@ public class MergeRateLimiter : RateLimiter
     /// <summary>
     /// Total NS merge was stopped.
     /// </summary>
-    public virtual long GetTotalStoppedNS()
-    {
-        return mergeProgress.GetPauseTimes()[PauseReason.Stopped];
-    }
+    public virtual long TotalStoppedNS => mergeProgress.GetPauseTimes()[PauseReason.Stopped];
 
     /// <summary>
     /// Total NS merge was paused to rate limit IO.
     /// </summary>
-    public virtual long GetTotalPausedNS()
-    {
-        return mergeProgress.GetPauseTimes()[PauseReason.Paused];
-    }
+    public virtual long TotalPausedNS => mergeProgress.GetPauseTimes()[PauseReason.Paused];
 
     /// <summary>
     /// Returns the number of nanoseconds spent in a paused state or <c>-1</c> if no pause was
@@ -101,7 +91,7 @@ public class MergeRateLimiter : RateLimiter
     private long MaybePause(long bytes)
     {
         // Now is a good time to abort the merge:
-        if (mergeProgress.IsAborted())
+        if (mergeProgress.IsAborted)
         {
             throw new MergePolicy.MergeAbortedException("Merge aborted.");
         }
@@ -162,8 +152,5 @@ public class MergeRateLimiter : RateLimiter
         return JavaSystem.NanoTime() - start;
     }
 
-    public override long GetMinPauseCheckBytes()
-    {
-        return Volatile.Read(ref minPauseCheckBytes);
-    }
+    public override long MinPauseCheckBytes => Volatile.Read(ref minPauseCheckBytes);
 }

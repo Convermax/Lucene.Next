@@ -26,31 +26,31 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
     {
         DoubleValuesSource source = valuesSource.Rewrite(searcher);
         // this will still alter scores, we clone to retain hits ordering in firstPassTopDocs
-        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.doc - b.doc));
-        IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
+        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.ScoreDocs.Clone();
+        Arrays.Sort(hits, WrapperUtils.Create<ScoreDoc>((a, b) => a.Doc - b.Doc));
+        IList<LeafReaderContext> leaves = searcher.IndexReader.Leaves;
         LeafReaderContext ctx = leaves[0];
         int currLeaf = 0;
-        int leafEnd = ctx.docBase + ctx.Reader().MaxDoc();
+        int leafEnd = ctx.DocBase + ctx.Reader.MaxDoc;
         // find leaf holding this doc
         foreach (ScoreDoc hit in hits)
         {
-            while (hit.doc >= leafEnd)
+            while (hit.Doc >= leafEnd)
             {
                 if (currLeaf == leaves.Count - 1)
                 {
-                    throw new InvalidOperationException("hit docId=" + hit.doc + "greater than last searcher leaf maxDoc=" + leafEnd + " Ensure firstPassTopDocs were produced by the searcher provided to rescore.");
+                    throw new InvalidOperationException("hit docId=" + hit.Doc + "greater than last searcher leaf maxDoc=" + leafEnd + " Ensure firstPassTopDocs were produced by the searcher provided to rescore.");
                 }
 
                 ctx = leaves[++currLeaf];
-                leafEnd = ctx.docBase + ctx.Reader().MaxDoc();
+                leafEnd = ctx.DocBase + ctx.Reader.MaxDoc;
             }
 
-            int targetDoc = hit.doc - ctx.docBase;
+            int targetDoc = hit.Doc - ctx.DocBase;
             DoubleValues values = source.GetValues(ctx, null);
             bool scorePresent = values.AdvanceExact(targetDoc);
             double secondPassScore = scorePresent ? values.DoubleValue() : 0.0F;
-            hit.score = Combine(hit.score, scorePresent, secondPassScore);
+            hit.Score = Combine(hit.Score, scorePresent, secondPassScore);
         }
 
         if (topN < hits.Length)
@@ -60,16 +60,16 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
         }
 
         Arrays.Sort(hits, ScoreDoc.Comparator);
-        return new TopDocs(firstPassTopDocs.totalHits, hits);
+        return new TopDocs(firstPassTopDocs.TotalHits, hits);
     }
 
     public override Explanation Explain(IndexSearcher searcher, Explanation firstPassExplanation, int docID)
     {
-        Explanation first = Explanation.Match(firstPassExplanation.GetValue(), "first pass score", firstPassExplanation);
+        Explanation first = Explanation.Match(firstPassExplanation.Value, "first pass score", firstPassExplanation);
         LeafReaderContext leafWithDoc = null;
-        foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
         {
-            if (docID >= ctx.docBase && docID < (ctx.docBase + ctx.Reader().MaxDoc()))
+            if (docID >= ctx.DocBase && docID < (ctx.DocBase + ctx.Reader.MaxDoc))
             {
                 leafWithDoc = ctx;
                 break;
@@ -82,9 +82,9 @@ public abstract class DoubleValuesSourceRescorer : Rescorer
         }
 
         DoubleValuesSource source = valuesSource.Rewrite(searcher);
-        Explanation doubleValuesMatch = source.Explain(leafWithDoc, docID - leafWithDoc.docBase, Explanation.NoMatch("DoubleValuesSource was not initialized with query scores"));
-        Explanation second = doubleValuesMatch.IsMatch() ? Explanation.Match(doubleValuesMatch.GetValue(), "value from DoubleValuesSource", doubleValuesMatch) : Explanation.NoMatch("no value in DoubleValuesSource");
-        float score = Combine(first.GetValue().FloatValue(), doubleValuesMatch.IsMatch(), doubleValuesMatch.GetValue().DoubleValue());
+        Explanation doubleValuesMatch = source.Explain(leafWithDoc, docID - leafWithDoc.DocBase, Explanation.NoMatch("DoubleValuesSource was not initialized with query scores"));
+        Explanation second = doubleValuesMatch.IsMatch ? Explanation.Match(doubleValuesMatch.Value, "value from DoubleValuesSource", doubleValuesMatch) : Explanation.NoMatch("no value in DoubleValuesSource");
+        float score = Combine(first.Value.FloatValue, doubleValuesMatch.IsMatch, doubleValuesMatch.Value.DoubleValue);
         string desc = "combined score from firstPass and DoubleValuesSource=" + source.GetType() + " using " + GetType();
         return Explanation.Match(score, desc, first, second);
     }

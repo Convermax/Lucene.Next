@@ -54,15 +54,15 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         long lastOrd = -1;
         for (int i = 0; i < segNum; i++)
         {
-            LeafReader leafReader = reader.Leaves()[i].Reader();
+            LeafReader leafReader = reader.Leaves[i].Reader;
             NumericDocValues numericDocValues = leafReader.GetNumericDocValues("ord");
-            IBits liveDocs = leafReader.GetLiveDocs();
+            IBits liveDocs = leafReader.LiveDocs;
             AssertNotNull(liveDocs);
-            for (int doc = 0; doc < leafReader.MaxDoc(); doc++)
+            for (int doc = 0; doc < leafReader.MaxDoc; doc++)
             {
                 AssertTrue(numericDocValues.AdvanceExact(doc));
-                AssertEquals(numericDocValues.LongValue(), lastOrd + 1);
-                lastOrd = numericDocValues.LongValue();
+                AssertEquals(numericDocValues.LongValue, lastOrd + 1);
+                lastOrd = numericDocValues.LongValue;
                 AssertEquals(liveDocs[doc], lastOrd % 2 != 0);
             }
         }
@@ -99,7 +99,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         }
 
         IndexReader reader = DirectoryReader.Open(w);
-        AssertEquals(segNum, reader.Leaves().Count);
+        AssertEquals(segNum, reader.Leaves.Count);
         reader.Dispose();
         w.Dispose();
     }

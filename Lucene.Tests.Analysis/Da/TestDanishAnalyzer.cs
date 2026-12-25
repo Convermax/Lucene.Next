@@ -32,7 +32,7 @@ public class TestDanishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("undersøgelse"), false);
-        Analyzer a = new DanishAnalyzer(DanishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new DanishAnalyzer(DanishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "undersøgelse", "undersøgelse");
         CheckOneTerm(a, "undersøg", "undersøg");
         a.Dispose();

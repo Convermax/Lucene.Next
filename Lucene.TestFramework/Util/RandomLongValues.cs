@@ -143,8 +143,8 @@ public sealed class RandomLongValues
     /// </summary>
     public sealed record Bounds
     {
-        public long min { get; init; }
-        public long max { get; init; }
+        public long Min { get; init; }
+        public long Max { get; init; }
 
         public Bounds(long min, long max)
         {
@@ -153,26 +153,23 @@ public sealed class RandomLongValues
                 throw new ArgumentException("min " + min + " is greater than max " + max);
             }
 
-            this.min = min;
-            this.max = max;
+            this.Min = min;
+            this.Max = max;
         }
-
-        public long Min() => min;
-        public long Max() => max;
 
         public bool Contains(long value)
         {
-            return min <= value && value <= max;
+            return Min <= value && value <= Max;
         }
 
         public bool Contains(Bounds other)
         {
-            return min <= other.min && other.max <= max;
+            return Min <= other.Min && other.Max <= Max;
         }
 
         public bool Overlaps(Bounds other)
         {
-            return min <= other.max && other.min <= max;
+            return Min <= other.Max && other.Min <= Max;
         }
     }
 
@@ -265,7 +262,7 @@ public sealed class RandomLongValues
     /// </summary>
     public Bounds NextContainingBound()
     {
-        return new Bounds(NextAtOrBelow(bounds.Min()), NextAtOrAbove(bounds.Max()));
+        return new Bounds(NextAtOrBelow(bounds.Min), NextAtOrAbove(bounds.Max));
     }
 
     /// <summary>
@@ -292,17 +289,17 @@ public sealed class RandomLongValues
     /// </summary>
     private Bounds NextDisjointBound()
     {
-        bool roomBelow = bounds.Min() != long.MinValue;
-        bool roomAbove = bounds.Max() != long.MaxValue;
+        bool roomBelow = bounds.Min != long.MinValue;
+        bool roomAbove = bounds.Max != long.MaxValue;
         if (roomBelow && (roomAbove == false || random.NextBoolean()))
         {
-            long upper = bounds.Min() - 1;
+            long upper = bounds.Min - 1;
             return new Bounds(NextAtOrBelow(upper), upper);
         }
 
         if (roomAbove)
         {
-            long lower = bounds.Max() + 1;
+            long lower = bounds.Max + 1;
             return new Bounds(lower, NextAtOrAbove(lower));
         }
 
@@ -313,10 +310,10 @@ public sealed class RandomLongValues
     {
         return random.NextInt(5) switch
         {
-            0 => bounds.Min(),
-            1 => bounds.Max(),
+            0 => bounds.Min,
+            1 => bounds.Max,
             2 or 3 => NextValue(),
-            _ => TestUtil.NextLong(random, bounds.Min(), bounds.Max())
+            _ => TestUtil.NextLong(random, bounds.Min, bounds.Max)
         };
     }
 

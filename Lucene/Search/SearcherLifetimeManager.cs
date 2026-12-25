@@ -69,30 +69,30 @@ public class SearcherLifetimeManager : IDisposable
     internal static readonly double NanosPerSec = 1000000000.0;
     private class SearcherTracker : IComparable<SearcherTracker>, IDisposable
     {
-        public readonly IndexSearcher searcher;
-        public readonly double recordTimeSec;
-        public readonly long version;
+        public readonly IndexSearcher Searcher;
+        public readonly double RecordTimeSec;
+        public readonly long Version;
         public SearcherTracker(IndexSearcher searcher)
         {
-            this.searcher = searcher;
-            version = ((DirectoryReader)searcher.GetIndexReader()).GetVersion();
-            searcher.GetIndexReader().IncRef();
+            this.Searcher = searcher;
+            Version = ((DirectoryReader)searcher.IndexReader).Version;
+            searcher.IndexReader.IncRef();
             // Use nanoTime not currentTimeMillis since it [in
             // theory] reduces risk from clock shift
-            recordTimeSec = JavaSystem.NanoTime() / NanosPerSec;
+            RecordTimeSec = JavaSystem.NanoTime() / NanosPerSec;
         }
 
         // Newer searchers are sort before older ones:
         public virtual int CompareTo(SearcherTracker other)
         {
-            return DoubleUtils.Compare(other.recordTimeSec, recordTimeSec);
+            return DoubleUtils.Compare(other.RecordTimeSec, RecordTimeSec);
         }
 
         public virtual void Dispose()
         {
             lock (this)
             {
-                searcher.GetIndexReader().DecRef();
+                Searcher.IndexReader.DecRef();
             }
         }
     }
@@ -129,7 +129,7 @@ public class SearcherLifetimeManager : IDisposable
         // TODO: we don't have to use IR.getVersion to track;
         // could be risky (if it's buggy); we could get better
         // bug isolation if we assign our own private ID:
-        long version = ((DirectoryReader)searcher.GetIndexReader()).GetVersion();
+        long version = ((DirectoryReader)searcher.IndexReader).Version;
         SearcherTracker tracker = searchers.GetValueOrDefault(version);
         if (tracker == null)
         {
@@ -142,9 +142,9 @@ public class SearcherLifetimeManager : IDisposable
                 tracker.Dispose();
             }
         }
-        else if (tracker.searcher != searcher)
+        else if (tracker.Searcher != searcher)
         {
-            throw new ArgumentException("the provided searcher has the same underlying reader version yet the searcher instance differs from before (new=" + searcher + " vs old=" + tracker.searcher);
+            throw new ArgumentException("the provided searcher has the same underlying reader version yet the searcher instance differs from before (new=" + searcher + " vs old=" + tracker.Searcher);
         }
 
         return version;
@@ -168,9 +168,9 @@ public class SearcherLifetimeManager : IDisposable
     {
         EnsureOpen();
         SearcherTracker tracker = searchers.GetValueOrDefault(version);
-        if (tracker != null && tracker.searcher.GetIndexReader().TryIncRef())
+        if (tracker != null && tracker.Searcher.IndexReader.TryIncRef())
         {
-            return tracker.searcher;
+            return tracker.Searcher;
         }
 
         return null;
@@ -186,7 +186,7 @@ public class SearcherLifetimeManager : IDisposable
     /// </summary>
     public virtual void Release(IndexSearcher s)
     {
-        s.GetIndexReader().DecRef();
+        s.IndexReader.DecRef();
     }
 
     /// <summary>
@@ -239,7 +239,7 @@ public class SearcherLifetimeManager : IDisposable
     {
         lock (this)
         {
-            // Cannot just pass searchers.values() to ArrayList ctor
+            // Cannot just pass searchers.Values to ArrayList ctor
             // (not thread-safe since the values can change while
             // ArrayList is init'ing itself); must instead iterate
             // ourselves:
@@ -268,15 +268,15 @@ public class SearcherLifetimeManager : IDisposable
                 // still "live"; second tracker's age (= seconds since
                 // it was "live") is now minus first tracker's
                 // recordTime, etc:
-                if (pruner.DoPrune(ageSec, tracker.searcher))
+                if (pruner.DoPrune(ageSec, tracker.Searcher))
                 {
                     // System.out.println("PRUNE version=" + tracker.version + " age=" + ageSec + " ms=" +
                     // System.currentTimeMillis());
-                    searchers.RemoveAt(tracker.version);
+                    searchers.RemoveAt(tracker.Version);
                     tracker.Dispose();
                 }
 
-                lastRecordTimeSec = tracker.recordTimeSec;
+                lastRecordTimeSec = tracker.RecordTimeSec;
             }
         }
     }
@@ -301,7 +301,7 @@ public class SearcherLifetimeManager : IDisposable
             // over-decRef on double-close:
             foreach (SearcherTracker tracker in toClose)
             {
-                searchers.RemoveAt(tracker.version);
+                searchers.RemoveAt(tracker.Version);
             }
 
             IOUtils.Dispose(toClose);

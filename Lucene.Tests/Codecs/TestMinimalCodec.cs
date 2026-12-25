@@ -27,8 +27,8 @@ public class TestMinimalCodec : LuceneTestCase
             {
                 // Avoid using MockMP as it randomly enables compound file creation
                 writerConfig.SetMergePolicy(NewMergePolicy(Random(), false));
-                writerConfig.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-                writerConfig.GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+                writerConfig.Codec.CompoundFormat.ShouldUseCompoundFile = false;
+                writerConfig.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
             }
 
             using (IndexWriter writer = new IndexWriter(dir, writerConfig))
@@ -46,7 +46,7 @@ public class TestMinimalCodec : LuceneTestCase
 
                 using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
-                    AssertEquals(2, reader.NumDocs());
+                    AssertEquals(2, reader.NumDocs);
                 }
             }
         }
@@ -74,60 +74,75 @@ public class TestMinimalCodec : LuceneTestCase
         {
         }
 
-        public override FieldInfosFormat FieldInfosFormat()
+        public override FieldInfosFormat FieldInfosFormat => wrappedCodec.FieldInfosFormat;
+
+        public override SegmentInfoFormat SegmentInfoFormat => wrappedCodec.SegmentInfoFormat;
+
+        public override CompoundFormat CompoundFormat => wrappedCodec.CompoundFormat;
+
+        public override LiveDocsFormat LiveDocsFormat
         {
-            return wrappedCodec.FieldInfosFormat();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override SegmentInfoFormat SegmentInfoFormat()
+        public override StoredFieldsFormat StoredFieldsFormat
         {
-            return wrappedCodec.SegmentInfoFormat();
+            get
+            {
+                // TODO: avoid calling this when no stored fields are written or read
+                return wrappedCodec.StoredFieldsFormat;
+            }
         }
 
-        public override CompoundFormat CompoundFormat()
+        public override PostingsFormat PostingsFormat
         {
-            return wrappedCodec.CompoundFormat();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override LiveDocsFormat LiveDocsFormat()
+        public override DocValuesFormat DocValuesFormat
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override StoredFieldsFormat StoredFieldsFormat()
+        public override TermVectorsFormat TermVectorsFormat
         {
-            // TODO: avoid calling this when no stored fields are written or read
-            return wrappedCodec.StoredFieldsFormat();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override PostingsFormat PostingsFormat()
+        public override NormsFormat NormsFormat
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override DocValuesFormat DocValuesFormat()
+        public override PointsFormat PointsFormat
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override TermVectorsFormat TermVectorsFormat()
+        public override KnnVectorsFormat KnnVectorsFormat
         {
-            throw new NotSupportedException();
-        }
-
-        public override NormsFormat NormsFormat()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override PointsFormat PointsFormat()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -141,9 +156,6 @@ public class TestMinimalCodec : LuceneTestCase
         {
         }
 
-        public override CompoundFormat CompoundFormat()
-        {
-            return wrappedCodec.CompoundFormat();
-        }
+        public override CompoundFormat CompoundFormat => wrappedCodec.CompoundFormat;
     }
 }

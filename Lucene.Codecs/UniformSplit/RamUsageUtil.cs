@@ -19,23 +19,23 @@ public class RamUsageUtil
     {
         Dictionary<object, object> map = new Dictionary<object, object>();
         map.Put(map, map);
-        HashMapEntryBaseRamUsage = RamUsageEstimator.ShallowSizeOf(map.EntrySet().GetEnumerator().Next());
+        HashMapEntryBaseRamUsage = RamUsageEstimator.ShallowSizeOf(map.GetEntrySet().GetEnumerator().Next());
         UnmodifiableArrayListBaseRamUsage = RamUsageEstimator.ShallowSizeOf(Collections.UnmodifiableList(new List<object>())) + RamUsageEstimator.ShallowSizeOfInstance(typeof(List<object>));
     }
 
-    public static long RamBytesUsed(BytesRef bytesRef)
+    public static long GetRamBytesUsed(BytesRef bytesRef)
     {
-        return BytesRefBaseRamUsage + RamUsageEstimator.SizeOf(bytesRef.bytes);
+        return BytesRefBaseRamUsage + RamUsageEstimator.SizeOf(bytesRef.Bytes);
     }
 
-    public static long RamBytesUsed(BytesRefBuilder bytesRefBuilder)
+    public static long GetRamBytesUsed(BytesRefBuilder bytesRefBuilder)
     {
-        return BytesRefBuilderBaseRamUsage + RamBytesUsed(bytesRefBuilder.Get());
+        return BytesRefBuilderBaseRamUsage + GetRamBytesUsed(bytesRefBuilder.Get());
     }
 
-    public static long RamBytesUsed(TermState termState)
+    public static long GetRamBytesUsed(TermState termState)
     {
-        return DeltaBaseTermStateSerializer.RamBytesUsed(termState);
+        return DeltaBaseTermStateSerializer.GetRamBytesUsed(termState);
     }
 
     public static long RamBytesUsedByByteArrayOfLength(int length)

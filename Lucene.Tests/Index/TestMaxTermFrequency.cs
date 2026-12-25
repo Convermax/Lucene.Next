@@ -43,10 +43,10 @@ public class TestMaxTermFrequency : LuceneTestCase
     public virtual void Test()
     {
         NumericDocValues fooNorms = MultiDocValues.GetNormValues(reader, "foo");
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, fooNorms.NextDoc());
-            AssertEquals(expected[i], fooNorms.LongValue() & 0xff);
+            AssertEquals(expected[i], fooNorms.LongValue & 0xff);
         }
     }
 
@@ -80,10 +80,10 @@ public class TestMaxTermFrequency : LuceneTestCase
     {
         public override long ComputeNorm(FieldInvertState state)
         {
-            return state.GetMaxTermFrequency();
+            return state.MaxTermFrequency;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousSimScorer();
         }

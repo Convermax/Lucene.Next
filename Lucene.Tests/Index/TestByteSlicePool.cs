@@ -28,19 +28,19 @@ public class TestByteSlicePool : LuceneTestCase
             int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
             for (int offset = 0; offset < size;)
             {
-                if ((blockPool.buffer[upto] & 16) == 0)
+                if ((blockPool.Buffer[upto] & 16) == 0)
                 {
-                    blockPool.buffer[upto++] = randomData[offset++];
+                    blockPool.Buffer[upto++] = randomData[offset++];
                 }
                 else
                 {
-                    int offsetAndLength = slicePool.AllocKnownSizeSlice(blockPool.buffer, upto);
+                    int offsetAndLength = slicePool.AllocKnownSizeSlice(blockPool.Buffer, upto);
                     int sliceLength = offsetAndLength & 0xff;
                     upto = offsetAndLength >> 8;
-                    AssertNotEquals(0, blockPool.buffer[upto + sliceLength - 1]);
-                    AssertEquals(0, blockPool.buffer[upto]);
+                    AssertNotEquals(0, blockPool.Buffer[upto + sliceLength - 1]);
+                    AssertEquals(0, blockPool.Buffer[upto]);
                     int writeLength = Math.Min(sliceLength - 1, size - offset);
-                    Array.Copy(randomData, offset, blockPool.buffer, upto, writeLength);
+                    Array.Copy(randomData, offset, blockPool.Buffer, upto, writeLength);
                     offset += writeLength;
                     upto += writeLength;
                 }
@@ -53,7 +53,7 @@ public class TestByteSlicePool : LuceneTestCase
         ByteBlockPool blockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
         ByteSlicePool slicePool = new ByteSlicePool(blockPool);
         AssertEquals(0, slicePool.NewSlice(ByteBlockPool.ByteBlockSize));
-        AssertArrayEquals(blockPool.buffer, blockPool.GetBuffer(0));
+        AssertArrayEquals(blockPool.Buffer, blockPool.GetBuffer(0));
         blockPool.NextBuffer();
         AssertThrows(typeof(ArgumentException), () => slicePool.NewSlice(ByteBlockPool.ByteBlockSize + 1));
     }
@@ -77,7 +77,7 @@ public class TestByteSlicePool : LuceneTestCase
         internal SliceWriter(ByteSlicePool slicePool)
         {
             this.slicePool = slicePool;
-            this.blockPool = slicePool.pool;
+            this.blockPool = slicePool.Pool;
             if (Random().NextBoolean())
             {
                 // size < ByteBlockPool.ByteBlockSize
@@ -109,10 +109,10 @@ public class TestByteSlicePool : LuceneTestCase
                 // We will need this later
                 firstSliceOffset = sliceOffset;
                 // We will need this later
-                firstSlice = blockPool.buffer;
+                firstSlice = blockPool.Buffer;
                 slice = firstSlice;
                 int writeLengthInitial = Math.Min(size, sliceLength - 1);
-                Array.Copy(randomData, dataOffset, blockPool.buffer, sliceOffset, writeLengthInitial);
+                Array.Copy(randomData, dataOffset, blockPool.Buffer, sliceOffset, writeLengthInitial);
                 dataOffset += writeLengthInitial;
                 hasStarted = true;
                 return true;
@@ -126,7 +126,7 @@ public class TestByteSlicePool : LuceneTestCase
 
             // No, write more
             int offsetAndLength = slicePool.AllocKnownSizeSlice(slice, sliceOffset + sliceLength - 1);
-            slice = blockPool.buffer;
+            slice = blockPool.Buffer;
             sliceLength = offsetAndLength & 0xff;
             sliceOffset = offsetAndLength >> 8;
             int writeLength = Math.Min(size - dataOffset, sliceLength - 1);
@@ -154,7 +154,7 @@ public class TestByteSlicePool : LuceneTestCase
         internal SliceReader(ByteSlicePool slicePool, int size, int firstSliceOffset, byte[] firstSlice)
         {
             this.slicePool = slicePool;
-            this.blockPool = slicePool.pool;
+            this.blockPool = slicePool.Pool;
             this.size = size;
             this.sliceOffset = firstSliceOffset;
             this.slice = firstSlice;

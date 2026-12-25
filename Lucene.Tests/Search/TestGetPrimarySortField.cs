@@ -24,7 +24,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         AssertNull(Sort.GetPrimarySortField(leafReader));
         reader.Dispose();
         dir.Dispose();
@@ -49,10 +49,10 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field", result.GetField());
+        AssertEquals("field", result.Field);
         reader.Dispose();
         dir.Dispose();
     }
@@ -76,10 +76,10 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field", result.GetField());
+        AssertEquals("field", result.Field);
         reader.Dispose();
         dir.Dispose();
     }
@@ -110,10 +110,10 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field1", result.GetField());
+        AssertEquals("field1", result.Field);
         reader.Dispose();
         dir.Dispose();
     }
@@ -139,10 +139,10 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field2", result.GetField());
+        AssertEquals("field2", result.Field);
         reader.Dispose();
         dir.Dispose();
     }
@@ -168,10 +168,10 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field2", result.GetField());
+        AssertEquals("field2", result.Field);
         reader.Dispose();
         dir.Dispose();
     }
@@ -197,7 +197,7 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         AssertNull(Sort.GetPrimarySortField(leafReader));
         reader.Dispose();
         dir.Dispose();
@@ -250,25 +250,25 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.Dispose();
 
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(3, reader.Leaves().Count);
+        AssertEquals(3, reader.Leaves.Count);
 
         // Segment 0: field1 has multiple distinct values → effective primary is field1
-        LeafReader leaf0 = reader.Leaves()[0].Reader();
+        LeafReader leaf0 = reader.Leaves[0].Reader;
         SortField sf0 = Sort.GetPrimarySortField(leaf0);
         AssertNotNull(sf0);
-        AssertEquals("field1", sf0.GetField());
+        AssertEquals("field1", sf0.Field);
 
         // Segment 1: field1 absent → effective primary is field2
-        LeafReader leaf1 = reader.Leaves()[1].Reader();
+        LeafReader leaf1 = reader.Leaves[1].Reader;
         SortField sf1 = Sort.GetPrimarySortField(leaf1);
         AssertNotNull(sf1);
-        AssertEquals("field2", sf1.GetField());
+        AssertEquals("field2", sf1.Field);
 
         // Segment 2: field1 constant → no-op, effective primary is field2
-        LeafReader leaf2 = reader.Leaves()[2].Reader();
+        LeafReader leaf2 = reader.Leaves[2].Reader;
         SortField sf2 = Sort.GetPrimarySortField(leaf2);
         AssertNotNull(sf2);
-        AssertEquals("field2", sf2.GetField());
+        AssertEquals("field2", sf2.Field);
 
         reader.Dispose();
         dir.Dispose();
@@ -295,11 +295,11 @@ public class TestGetPrimarySortField : LuceneTestCase
         iw.ForceMerge(1);
         iw.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader leafReader = reader.Leaves()[0].Reader();
+        LeafReader leafReader = reader.Leaves[0].Reader;
         SortField result = Sort.GetPrimarySortField(leafReader);
         AssertNotNull(result);
-        AssertEquals("field2", result.GetField());
-        AssertTrue("secondary sort field should be reversed", result.GetReverse());
+        AssertEquals("field2", result.Field);
+        AssertTrue("secondary sort field should be reversed", result.Reverse);
         reader.Dispose();
         dir.Dispose();
     }

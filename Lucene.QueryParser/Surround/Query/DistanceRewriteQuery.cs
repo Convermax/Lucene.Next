@@ -10,7 +10,7 @@ internal class DistanceRewriteQuery : RewriteQuery<DistanceQuery>
 
     public override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher)
     {
-        return srndQuery.GetSpanNearQuery(indexSearcher.GetIndexReader(), fieldName, qf);
+        return srndQuery.GetSpanNearQuery(indexSearcher.IndexReader, fieldName, qf);
     }
 
     public override void Visit(QueryVisitor visitor)

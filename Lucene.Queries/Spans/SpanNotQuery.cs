@@ -44,30 +44,21 @@ public sealed class SpanNotQuery : SpanQuery
         this.exclude = Objects.RequireNonNull(exclude);
         this.pre = pre;
         this.post = post;
-        if (include.GetField() != null && exclude.GetField() != null && !include.GetField().Equals(exclude.GetField()))
+        if (include.Field != null && exclude.Field != null && !include.Field.Equals(exclude.Field))
             throw new ArgumentException("Clauses must have same field.");
     }
 
     /// <summary>
     /// Return the SpanQuery whose matches are filtered.
     /// </summary>
-    public SpanQuery GetInclude()
-    {
-        return include;
-    }
+    public SpanQuery Include => include;
 
     /// <summary>
     /// Return the SpanQuery whose matches must not overlap those returned.
     /// </summary>
-    public SpanQuery GetExclude()
-    {
-        return exclude;
-    }
+    public SpanQuery Exclude => exclude;
 
-    public override string GetField()
-    {
-        return include.GetField();
-    }
+    public override string Field => include.Field;
 
     public override string ToString(string field)
     {
@@ -126,7 +117,7 @@ public sealed class SpanNotQuery : SpanQuery
             }
 
             TwoPhaseIterator excludeTwoPhase = excludeSpans.AsTwoPhaseIterator();
-            DocIdSetIterator excludeApproximation = excludeTwoPhase == null ? null : excludeTwoPhase.Approximation();
+            DocIdSetIterator excludeApproximation = excludeTwoPhase == null ? null : excludeTwoPhase.Approximation;
             return new AnonymousFilterSpans(includeSpans, this, excludeSpans, excludeTwoPhase, excludeApproximation);
         }
 
@@ -139,8 +130,8 @@ public sealed class SpanNotQuery : SpanQuery
             protected override AcceptStatus Accept(Spans candidate)
             {
                 // TODO: this logic is ugly and sneaky, can we clean it up?
-                int doc = candidate.DocID();
-                if (doc > excludeSpans.DocID())
+                int doc = candidate.DocID;
+                if (doc > excludeSpans.DocID)
                 {
                     // catch up 'exclude' to the current doc
                     if (excludeTwoPhase != null)
@@ -156,25 +147,25 @@ public sealed class SpanNotQuery : SpanQuery
                         excludeSpans.Advance(doc);
                     }
                 }
-                else if (excludeTwoPhase != null && doc == excludeSpans.DocID() && doc != lastApproxDoc)
+                else if (excludeTwoPhase != null && doc == excludeSpans.DocID && doc != lastApproxDoc)
                 {
                     // excludeSpans already sitting on our candidate doc, but matches not called yet.
                     lastApproxDoc = doc;
                     lastApproxResult = excludeTwoPhase.Matches();
                 }
 
-                if (doc != excludeSpans.DocID() || (doc == lastApproxDoc && lastApproxResult == false))
+                if (doc != excludeSpans.DocID || (doc == lastApproxDoc && lastApproxResult == false))
                 {
                     return AcceptStatus.Yes;
                 }
 
-                if (excludeSpans.StartPosition() == -1)
+                if (excludeSpans.StartPosition == -1)
                 {
                     // init exclude start position if needed
                     excludeSpans.NextStartPosition();
                 }
 
-                while (excludeSpans.EndPosition() <= candidate.StartPosition() - this.pclass.pclass.pre)
+                while (excludeSpans.EndPosition <= candidate.StartPosition - this.pclass.pclass.pre)
                 {
                     // exclude end position is before a possible exclusion
                     if (excludeSpans.NextStartPosition() == NoMorePositions)
@@ -185,7 +176,7 @@ public sealed class SpanNotQuery : SpanQuery
                 }
 
                 // exclude end position far enough in current doc, check start position:
-                if (excludeSpans.StartPosition() - this.pclass.pclass.post >= candidate.EndPosition())
+                if (excludeSpans.StartPosition - this.pclass.pclass.post >= candidate.EndPosition)
                 {
                     return AcceptStatus.Yes;
                 }
@@ -230,7 +221,7 @@ public sealed class SpanNotQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()))
+        if (visitor.AcceptField(Field))
         {
             include.Visit(visitor.GetSubVisitor(Occur.Must, this));
             exclude.Visit(visitor.GetSubVisitor(Occur.MustNot, this));
@@ -252,7 +243,7 @@ public sealed class SpanNotQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = Integer.RotateLeft(h, 1);
         h ^= include.GetHashCode();
         h = Integer.RotateLeft(h, 1);

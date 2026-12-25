@@ -32,7 +32,7 @@ public class TestSwedishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("jaktkarlarne"), false);
-        Analyzer a = new SwedishAnalyzer(SwedishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new SwedishAnalyzer(SwedishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "jaktkarlarne", "jaktkarlarne");
         CheckOneTerm(a, "jaktkarlens", "jaktkarl");
         a.Dispose();

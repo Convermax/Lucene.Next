@@ -812,9 +812,9 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     private void CheckNormsVsDocValues(IndexReader ir)
     {
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             NumericDocValues expected = r.GetNumericDocValues("dv");
             NumericDocValues actual = r.GetNormValues("indexed");
             AssertEquals(expected == null, actual == null);
@@ -823,7 +823,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                 for (int d = expected.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = expected.NextDoc())
                 {
                     AssertEquals(d, actual.NextDoc());
-                    AssertEquals("doc " + d, expected.LongValue(), actual.LongValue());
+                    AssertEquals("doc " + d, expected.LongValue, actual.LongValue);
                 }
 
                 AssertEquals(NoMoreDocs, actual.NextDoc());
@@ -833,13 +833,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                 int[] docs = new int[16];
                 long[] expectedValues = new long[16];
                 long[] actualValues = new long[16];
-                for (int doc = -1; doc < r.MaxDoc();)
+                for (int doc = -1; doc < r.MaxDoc;)
                 {
                     int size = 0;
                     for (int j = 0; j < docs.Length; ++j)
                     {
                         doc += 1 + (j & 0x03);
-                        if (doc >= r.MaxDoc())
+                        if (doc >= r.MaxDoc)
                         {
                             break;
                         }
@@ -866,7 +866,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         public override long ComputeNorm(FieldInvertState state)
         {
-            if (Asserts.Enabled && !(state.GetLength() > 0))
+            if (Asserts.Enabled && !(state.Length > 0))
                 throw new InvalidOperationException("state.GetLength()>0");
             while (true)
             {
@@ -878,7 +878,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -949,7 +949,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
-        AssertFalse(r.HasDeletions());
+        AssertFalse(r.HasDeletions);
         // Confusingly, norms should exist, and should all be 0, even though we deleted all docs that
         // had the field "content".  They should not
         // be undead:
@@ -961,10 +961,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
         else
         {
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
                 AssertEquals(i, norms.NextDoc());
-                AssertEquals(0, norms.LongValue());
+                AssertEquals(0, norms.LongValue);
             }
         }
 
@@ -1110,17 +1110,17 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         NumericDocValues n1 = r.GetNormValues("indexed");
         NumericDocValues n2 = r.GetNormValues("indexed");
         AssertEquals(0, n1.NextDoc());
-        AssertEquals(42, n1.LongValue());
+        AssertEquals(42, n1.LongValue);
         AssertEquals(1, n1.NextDoc());
-        AssertEquals(10, n1.LongValue());
+        AssertEquals(10, n1.LongValue);
         AssertEquals(0, n2.NextDoc());
-        AssertEquals(42, n2.LongValue());
+        AssertEquals(42, n2.LongValue);
         AssertEquals(1, n2.NextDoc());
-        AssertEquals(10, n2.LongValue());
+        AssertEquals(10, n2.LongValue);
         AssertEquals(2, n2.NextDoc());
-        AssertEquals(20, n2.LongValue());
+        AssertEquals(20, n2.LongValue);
         AssertEquals(2, n1.NextDoc());
-        AssertEquals(20, n1.LongValue());
+        AssertEquals(20, n1.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, n1.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, n2.NextDoc());
         IOUtils.Dispose(r, writer, dir);
@@ -1148,17 +1148,17 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         NumericDocValues n1 = r.GetNormValues("indexed");
         NumericDocValues n2 = r.GetNormValues("indexed");
         AssertEquals(0, n1.NextDoc());
-        AssertEquals(42, n1.LongValue());
+        AssertEquals(42, n1.LongValue);
         AssertEquals(2, n1.NextDoc());
-        AssertEquals(10, n1.LongValue());
+        AssertEquals(10, n1.LongValue);
         AssertEquals(0, n2.NextDoc());
-        AssertEquals(42, n2.LongValue());
+        AssertEquals(42, n2.LongValue);
         AssertEquals(2, n2.NextDoc());
-        AssertEquals(10, n2.LongValue());
+        AssertEquals(10, n2.LongValue);
         AssertEquals(4, n2.NextDoc());
-        AssertEquals(20, n2.LongValue());
+        AssertEquals(20, n2.LongValue);
         AssertEquals(4, n1.NextDoc());
-        AssertEquals(20, n1.LongValue());
+        AssertEquals(20, n1.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, n1.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, n2.NextDoc());
         IOUtils.Dispose(r, writer, dir);

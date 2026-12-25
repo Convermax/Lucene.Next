@@ -76,7 +76,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 throw new IOException(e.Message, e);
             }
 
-            leftCentroid = new float[vectors.Dimension()];
+            leftCentroid = new float[vectors.Dimension];
             rightCentroid = new float[leftCentroid.Length];
             scratch = new float[leftCentroid.Length];
         }
@@ -96,10 +96,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             }
         }
 
-        public override int Size()
-        {
-            return newToOld.Length;
-        }
+        public override int Count => newToOld.Length;
 
         public override int OldToNew(int docID)
         {
@@ -135,7 +132,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 return false;
             }
 
-            if (GetSurplusQueuedTaskCount() > 3)
+            if (SurplusQueuedTaskCount > 3)
             {
                 // Fork tasks if this worker doesn't have more queued work than other workers
                 // See javadocs of #getSurplusQueuedTaskCount for more details
@@ -174,7 +171,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             if (depth > 0)
             {
-                Arrays.Sort(ids.ints, ids.offset, ids.offset + ids.length);
+                Arrays.Sort(ids.Ints, ids.Offset, ids.Offset + ids.Length);
             }
             else
             {
@@ -182,15 +179,15 @@ public class BpVectorReorderer : AbstractBPReorderer
                     throw new InvalidOperationException("Sorted(ids)");
             }
 
-            int halfLength = ids.length >>> 1;
+            int halfLength = ids.Length >>> 1;
             if (halfLength < this.pclass.minPartitionSize)
             {
                 return;
             }
 
             // split the ids in half
-            IntsRef left = new IntsRef(ids.ints, ids.offset, halfLength);
-            IntsRef right = new IntsRef(ids.ints, ids.offset + halfLength, ids.length - halfLength);
+            IntsRef left = new IntsRef(ids.Ints, ids.Offset, halfLength);
+            IntsRef right = new IntsRef(ids.Ints, ids.Offset + halfLength, ids.Length - halfLength);
             PerThreadState state = threadLocal.Get();
             FloatVectorValues vectors = state.vectors;
             float[] leftCentroid = state.leftCentroid;
@@ -211,7 +208,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 int moved;
                 try
                 {
-                    moved = Shuffle(vectors, ids, right.offset, leftCentroid, rightCentroid, scratch, biases);
+                    moved = Shuffle(vectors, ids, right.Offset, leftCentroid, rightCentroid, scratch, biases);
                 }
                 catch (IOException e)
                 {
@@ -243,7 +240,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             // different slices of the array at a given point in time.
             ReorderTask leftTask = new ReorderTask(this.pclass, left, biases, threadLocal, executor, depth + 1, vectorScore);
             ReorderTask rightTask = new ReorderTask(this.pclass, right, biases, threadLocal, executor, depth + 1, vectorScore);
-            if (ShouldFork(ids.length, ids.ints.Length))
+            if (ShouldFork(ids.Length, ids.Ints.Length))
             {
                 InvokeAll(leftTask, rightTask);
             }
@@ -257,16 +254,16 @@ public class BpVectorReorderer : AbstractBPReorderer
         internal static void ComputeCentroid(IntsRef ids, FloatVectorValues vectors, float[] centroid, VectorSimilarityFunction vectorSimilarity)
         {
             Arrays.Fill(centroid, 0);
-            for (int i = ids.offset; i < ids.offset + ids.length; i++)
+            for (int i = ids.Offset; i < ids.Offset + ids.Length; i++)
             {
-                VectorUtil.Add(centroid, vectors.VectorValue(ids.ints[i]));
+                VectorUtil.Add(centroid, vectors.GetVectorValue(ids.Ints[i]));
             }
 
             switch (vectorSimilarity)
             {
                 case VectorSimilarityFunction.Euclidean:
                 case VectorSimilarityFunction.MaximumInnerProduct:
-                    VectorScalarMul(1 / (float)ids.length, centroid);
+                    VectorScalarMul(1 / (float)ids.Length, centroid);
                     break;
                 case VectorSimilarityFunction.DotProduct:
                 case VectorSimilarityFunction.Cosine:
@@ -286,17 +283,17 @@ public class BpVectorReorderer : AbstractBPReorderer
              * the new centroid, which can be less costly, but introduces incremental numeric error, and
              * needs tuning to be usable. It is disabled by default (see MaxCentroidUpdates).
              */
-            new ComputeBiasTask(ids.ints, biases, ids.offset, ids.offset + ids.length, leftCentroid, rightCentroid, threadLocal, executor, depth, vectorScore).Compute();
+            new ComputeBiasTask(ids.Ints, biases, ids.Offset, ids.Offset + ids.Length, leftCentroid, rightCentroid, threadLocal, executor, depth, vectorScore).Compute();
             VectorSubtract(leftCentroid, rightCentroid, scratch);
             float scale = (float)Math.Sqrt(VectorUtil.DotProduct(scratch, scratch));
             float maxLeftBias = float.NegativeInfinity;
-            for (int i = ids.offset; i < midPoint; ++i)
+            for (int i = ids.Offset; i < midPoint; ++i)
             {
                 maxLeftBias = Math.Max(maxLeftBias, biases[i]);
             }
 
             float minRightBias = float.PositiveInfinity;
-            for (int i = midPoint, end = ids.offset + ids.length; i < end; ++i)
+            for (int i = midPoint, end = ids.Offset + ids.Length; i < end; ++i)
             {
                 minRightBias = Math.Min(minRightBias, biases[i]);
             }
@@ -318,7 +315,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             }
 
             Selector selector = new Selector(this, vectors, midPoint, leftCentroid, rightCentroid, scratch);
-            selector.Select(ids.offset, ids.offset + ids.length, midPoint);
+            selector.Select(ids.Offset, ids.Offset + ids.Length, midPoint);
             // System.out.printf("swapped %d / %d\n", selector.count, ids.length);
             return selector.count;
         }
@@ -346,7 +343,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
             public override void SetPivot(int i)
             {
-                pivotDoc = this.pclass.ids.ints[i];
+                pivotDoc = this.pclass.ids.Ints[i];
                 pivotBias = this.pclass.biases[i];
             }
 
@@ -356,7 +353,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 if (cmp == 0)
                 {
                     // Tie break on the ID to preserve ID ordering as much as possible
-                    cmp = pivotDoc - this.pclass.ids.ints[j];
+                    cmp = pivotDoc - this.pclass.ids.Ints[j];
                 }
 
                 return cmp;
@@ -369,9 +366,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                 this.pclass.biases[j] = tmpBias;
                 if (i < midPoint == j < midPoint)
                 {
-                    int tmpDoc = this.pclass.ids.ints[i];
-                    this.pclass.ids.ints[i] = this.pclass.ids.ints[j];
-                    this.pclass.ids.ints[j] = tmpDoc;
+                    int tmpDoc = this.pclass.ids.Ints[i];
+                    this.pclass.ids.Ints[i] = this.pclass.ids.Ints[j];
+                    this.pclass.ids.Ints[j] = tmpDoc;
                 }
                 else
                 {
@@ -413,7 +410,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             if (Asserts.Enabled && !(from < to))
                 throw new InvalidOperationException("from<to");
-            int[] idArr = ids.ints;
+            int[] idArr = ids.Ints;
             int fromId = idArr[from];
             int toId = idArr[to];
             // Now update the centroids, this makes things much faster than invalidating it and having to
@@ -423,15 +420,15 @@ public class BpVectorReorderer : AbstractBPReorderer
             // (1) scratch = to - from
             if (count <= MaxCentroidUpdates && vectorScore == VectorSimilarityFunction.Euclidean)
             {
-                int relativeMidpoint = midPoint - ids.offset;
-                VectorSubtract(vectors.VectorValue(toId), vectors.VectorValue(fromId), scratch);
+                int relativeMidpoint = midPoint - ids.Offset;
+                VectorSubtract(vectors.GetVectorValue(toId), vectors.GetVectorValue(fromId), scratch);
                 // we must normalize to the proper scale by accounting for the number of points contributing
                 // to each centroid
                 // left += scratch / size(left)
                 VectorScalarMul(1 / (float)relativeMidpoint, scratch);
                 VectorUtil.Add(leftCentroid, scratch);
                 // right -= scratch / size(right)
-                VectorScalarMul(-relativeMidpoint / (float)(ids.length - relativeMidpoint), scratch);
+                VectorScalarMul(-relativeMidpoint / (float)(ids.Length - relativeMidpoint), scratch);
                 VectorUtil.Add(rightCentroid, scratch);
             }
 
@@ -439,9 +436,9 @@ public class BpVectorReorderer : AbstractBPReorderer
             idArr[to] = fromId;
             if (count <= MaxCentroidUpdates)
             {
-                if (Asserts.Enabled && !CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count))
+                if (Asserts.Enabled && !CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.Offset, midPoint - ids.Offset), count))
                     throw new InvalidOperationException("CentroidValid(leftCentroid,vectors,newIntsRef(idArr,ids.offset,midPoint-ids.offset),count)");
-                if (Asserts.Enabled && !CentroidValid(rightCentroid, vectors, new IntsRef(ids.ints, midPoint, ids.length - midPoint + ids.offset), count))
+                if (Asserts.Enabled && !CentroidValid(rightCentroid, vectors, new IntsRef(ids.Ints, midPoint, ids.Length - midPoint + ids.Offset), count))
                     throw new InvalidOperationException("CentroidValid(rightCentroid,vectors,newIntsRef(ids.ints,midPoint,ids.length-midPoint+ids.offset),count)");
             }
         }
@@ -507,7 +504,7 @@ public class BpVectorReorderer : AbstractBPReorderer
                 {
                     for (int i = start; i < end; ++i)
                     {
-                        biases[i] = ComputeBias(vectors.VectorValue(ids[i]), leftCentroid, rightCentroid);
+                        biases[i] = ComputeBias(vectors.GetVectorValue(ids[i]), leftCentroid, rightCentroid);
                     }
                 }
                 catch (IOException e)
@@ -552,7 +549,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
         FloatVectorValues floats = reader.GetFloatVectorValues(partitionField);
         Lucene.Index.Sorter.DocMap valueMap = ComputeValueMap(floats, vectorScore.Value, taskExecutor);
-        return ValueMapToDocMap(valueMap, floats, reader.MaxDoc());
+        return ValueMapToDocMap(valueMap, floats, reader.MaxDoc);
     }
 
     /// <summary>
@@ -560,9 +557,9 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// </summary>
     internal virtual Lucene.Index.Sorter.DocMap ComputeValueMap(FloatVectorValues vectors, VectorSimilarityFunction vectorScore, TaskExecutor executor)
     {
-        if (DocRAMRequirements(vectors.Size()) >= ramBudgetMB * 1024 * 1024)
+        if (DocRAMRequirements(vectors.Count) >= ramBudgetMB * 1024 * 1024)
         {
-            throw new NotEnoughRAMException("At least " + Math.Ceiling(DocRAMRequirements(vectors.Size()) / 1024.0 / 1024.0) + "MB of RAM are required to hold metadata about documents in RAM, but current RAM budget is " + ramBudgetMB + "MB");
+            throw new NotEnoughRAMException("At least " + Math.Ceiling(DocRAMRequirements(vectors.Count) / 1024.0 / 1024.0) + "MB of RAM are required to hold metadata about documents in RAM, but current RAM budget is " + ramBudgetMB + "MB");
         }
 
         return new DocMap(ComputePermutation(vectors, vectorScore, executor));
@@ -573,7 +570,7 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// </summary>
     private int[] ComputePermutation(FloatVectorValues vectors, VectorSimilarityFunction vectorScore, TaskExecutor executor)
     {
-        int size = vectors.Size();
+        int size = vectors.Count;
         int[] sortedIds = new int[size];
         for (int i = 0; i < size; ++i)
         {
@@ -608,9 +605,9 @@ public class BpVectorReorderer : AbstractBPReorderer
     /// </summary>
     private static bool Sorted(IntsRef intsRef)
     {
-        for (int i = 1; i < intsRef.length; ++i)
+        for (int i = 1; i < intsRef.Length; ++i)
         {
-            if (intsRef.ints[intsRef.offset + i - 1] > intsRef.ints[intsRef.offset + i])
+            if (intsRef.Ints[intsRef.Offset + i - 1] > intsRef.Ints[intsRef.Offset + i])
             {
                 return false;
             }
@@ -694,9 +691,9 @@ public class BpVectorReorderer : AbstractBPReorderer
             iwc.SetOpenMode(OpenMode.Create);
             using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    CodecReader codecReader = (CodecReader)ctx.Reader();
+                    CodecReader codecReader = (CodecReader)ctx.Reader;
                     writer.AddIndexes(SortingCodecReader.Wrap(codecReader, ComputeDocMap(codecReader, null, executor), null));
                 }
             }
@@ -705,7 +702,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
     private static VectorSimilarityFunction? CheckField(CodecReader reader, string field)
     {
-        FieldInfo finfo = reader.GetFieldInfos().FieldInfo(field);
+        FieldInfo finfo = reader.FieldInfos.GetFieldInfo(field);
         if (finfo == null)
         {
             return null; /*
@@ -714,7 +711,7 @@ public class BpVectorReorderer : AbstractBPReorderer
       */
         }
 
-        if (finfo.HasVectorValues() == false)
+        if (finfo.HasVectorValues == false)
         {
             return null; /*
       throw new IllegalStateException(
@@ -722,7 +719,7 @@ public class BpVectorReorderer : AbstractBPReorderer
       */
         }
 
-        if (finfo.GetVectorEncoding() != VectorEncoding.Float32)
+        if (finfo.VectorEncoding != VectorEncoding.Float32)
         {
             return null; /*
       throw new IllegalStateException(
@@ -730,7 +727,7 @@ public class BpVectorReorderer : AbstractBPReorderer
       */
         }
 
-        return finfo.GetVectorSimilarityFunction();
+        return finfo.VectorSimilarityFunction;
     }
 
     private static void Usage()
@@ -740,7 +737,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
     private static Lucene.Index.Sorter.DocMap ValueMapToDocMap(Lucene.Index.Sorter.DocMap valueMap, FloatVectorValues values, int maxDoc)
     {
-        if (maxDoc == values.Size())
+        if (maxDoc == values.Count)
         {
             return valueMap;
         }
@@ -753,8 +750,8 @@ public class BpVectorReorderer : AbstractBPReorderer
         int[] oldToNew = new int[newToOld.Length];
         int docid = 0;
         int ord = 0;
-        int nextNullDoc = values.Size();
-        DocIdSetIterator it = values.GetEnumerator();
+        int nextNullDoc = values.Count;
+        DocIdSetIterator it = values.GetIterator();
         for (int nextDoc = it.NextDoc(); nextDoc != NoMoreDocs; nextDoc = it.NextDoc())
         {
             while (docid < nextDoc)
@@ -788,10 +785,7 @@ public class BpVectorReorderer : AbstractBPReorderer
 
     private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
     {
-        public override int Size()
-        {
-            return newToOld.Length;
-        }
+        public override int Count => newToOld.Length;
 
         public override int OldToNew(int docID)
         {

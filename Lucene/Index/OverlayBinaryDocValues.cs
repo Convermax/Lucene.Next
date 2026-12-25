@@ -18,20 +18,14 @@ internal sealed class OverlayBinaryDocValues : BinaryDocValues
         this.merger = new DocValuesOverlayMerger(layers);
     }
 
-    public override BytesRef BinaryValue()
-    {
-        return layers[merger.ValueLayer()].BinaryValue();
-    }
+    public override BytesRef BinaryValue => layers[merger.ValueLayer()].BinaryValue;
 
     public override bool AdvanceExact(int target)
     {
         return merger.AdvanceExact(target);
     }
 
-    public override int DocID()
-    {
-        return merger.DocID();
-    }
+    public override int DocID => merger.DocID;
 
     public override int NextDoc()
     {
@@ -43,8 +37,5 @@ internal sealed class OverlayBinaryDocValues : BinaryDocValues
         return merger.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return merger.Cost();
-    }
+    public override long Cost => merger.Cost;
 }

@@ -22,7 +22,7 @@ internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ fieldName.GetHashCode() ^ qf.GetHashCode() ^ srndQuery.GetHashCode();
+        return ClassHash ^ fieldName.GetHashCode() ^ qf.GetHashCode() ^ srndQuery.GetHashCode();
     }
 
     public override bool Equals(Lucene.Search.Query other)

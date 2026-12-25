@@ -122,7 +122,7 @@ public sealed class WordDelimiterIterator
             return "DONE";
         }
 
-        return new string(text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.Root, "0x{0:x}", Type());
+        return new string(text, current, end - current) + " [" + current + "-" + end + "]" + " type=" + String.Format(Locale.Root, "0x{0:x}", Type);
     }
 
     /// <summary>
@@ -178,21 +178,24 @@ public sealed class WordDelimiterIterator
     /// the subword.
     /// </summary>
     /// <returns>type of the current word</returns>
-    internal int Type()
+    internal int Type
     {
-        if (end == Done)
+        get
         {
-            return 0;
-        }
+            if (end == Done)
+            {
+                return 0;
+            }
 
-        int type = CharType(text[current]);
-        switch (type)
-        {
-            case Lower:
-            case Upper:
-                return Alpha;
-            default:
-                return type;
+            int type = CharType(text[current]);
+            switch (type)
+            {
+                case Lower:
+                case Upper:
+                    return Alpha;
+                default:
+                    return type;
+            }
         }
     }
 
@@ -247,15 +250,18 @@ public sealed class WordDelimiterIterator
     /// surrounded by delimiters
     /// </summary>
     /// <returns><c>true</c> if the current word contains only one subword, <c>false</c> otherwise</returns>
-    internal bool IsSingleWord()
+    internal bool IsSingleWord
     {
-        if (hasFinalPossessive)
+        get
         {
-            return current == startBounds && end == endBounds - 2;
-        }
-        else
-        {
-            return current == startBounds && end == endBounds;
+            if (hasFinalPossessive)
+            {
+                return current == startBounds && end == endBounds - 2;
+            }
+            else
+            {
+                return current == startBounds && end == endBounds;
+            }
         }
     }
 

@@ -17,25 +17,25 @@ internal class AssertingWeight : FilterWeight
     public override int Count(LeafReaderContext context)
     {
         int count = @in.Count(context);
-        if (count < -1 || count > context.Reader().NumDocs())
+        if (count < -1 || count > context.Reader.NumDocs)
         {
-            throw new InvalidOperationException("count=" + count + ", numDocs=" + context.Reader().NumDocs());
+            throw new InvalidOperationException("count=" + count + ", numDocs=" + context.Reader.NumDocs);
         }
 
         return count;
     }
 
-    public override IMatches Matches(LeafReaderContext context, int doc)
+    public override IMatches GetMatches(LeafReaderContext context, int doc)
     {
-        IMatches matches = @in.Matches(context, doc);
+        IMatches matches = @in.GetMatches(context, doc);
         if (matches == null)
             return null;
         return new AssertingMatches(matches);
     }
 
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
-        ScorerSupplier inScorerSupplier = @in.ScorerSupplier(context);
+        ScorerSupplier inScorerSupplier = @in.GetScorerSupplier(context);
         if (inScorerSupplier == null)
         {
             return null;
@@ -60,7 +60,7 @@ internal class AssertingWeight : FilterWeight
             return AssertingScorer.Wrap(inScorerSupplier[leadCost], canScore, canSetMinCompetitiveScore);
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             if (Asserts.Enabled && !(getCalled == false))
                 throw new InvalidOperationException("getCalled==false");
@@ -70,25 +70,28 @@ internal class AssertingWeight : FilterWeight
             if (LuceneTestCase.Usually(this.pclass.random))
             {
                 getCalled = true;
-                inScorer = inScorerSupplier.BulkScorer();
+                inScorer = inScorerSupplier.GetBulkScorer();
             }
             else
             {
                 // Don't set getCalled = true, since this calls #get under the hood
-                inScorer = base.BulkScorer();
+                inScorer = base.GetBulkScorer();
                 if (Asserts.Enabled && !getCalled)
                     throw new InvalidOperationException("getCalled");
             }
 
-            return AssertingBulkScorer.Wrap(new Random((int)this.pclass.random.NextLong()), inScorer, context.Reader().MaxDoc());
+            return AssertingBulkScorer.Wrap(new Random((int)this.pclass.random.NextLong()), inScorer, context.Reader.MaxDoc);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            long cost = inScorerSupplier.Cost();
-            if (Asserts.Enabled && !(cost >= 0))
-                throw new InvalidOperationException("cost>=0");
-            return cost;
+            get
+            {
+                long cost = inScorerSupplier.Cost;
+                if (Asserts.Enabled && !(cost >= 0))
+                    throw new InvalidOperationException("cost>=0");
+                return cost;
+            }
         }
 
         public override void SetTopLevelScoringClause()

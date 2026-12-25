@@ -106,17 +106,17 @@ public class TestStringsToAutomaton : LuceneTestCase
     private void CheckAutomaton(IList<BytesRef> expected, Automaton a, bool isBinary)
     {
         CompiledAutomaton c = new CompiledAutomaton(a, true, false, isBinary);
-        ByteRunAutomaton runAutomaton = c.runAutomaton;
+        ByteRunAutomaton runAutomaton = c.RunAutomaton;
         // Make sure every expected term is accepted
         foreach (BytesRef t in expected)
         {
             string readable = isBinary ? t.ToString() : t.Utf8ToString();
-            AssertTrue(readable + " should be found but wasn't", ((IByteRunnable)runAutomaton).Run(t.bytes, t.offset, t.length));
+            AssertTrue(readable + " should be found but wasn't", ((IByteRunnable)runAutomaton).Run(t.Bytes, t.Offset, t.Length));
         }
 
         // Make sure every term produced by the automaton is expected
         BytesRefBuilder scratch = new BytesRefBuilder();
-        FiniteStringsIterator it = new FiniteStringsIterator(c.automaton);
+        FiniteStringsIterator it = new FiniteStringsIterator(c.Automaton);
         for (IntsRef r = it.Next(); r != null; r = it.Next())
         {
             BytesRef t = Fst.Util.ToBytesRef(r, scratch);
@@ -132,8 +132,8 @@ public class TestStringsToAutomaton : LuceneTestCase
 
     private static void AssertSameAutomaton(Automaton a, Automaton b)
     {
-        AssertEquals(a.GetNumStates(), b.GetNumStates());
-        AssertEquals(a.GetNumTransitions(), b.GetNumTransitions());
+        AssertEquals(a.NumStates, b.NumStates);
+        AssertEquals(a.NumTransitions, b.NumTransitions);
         AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
     }
 

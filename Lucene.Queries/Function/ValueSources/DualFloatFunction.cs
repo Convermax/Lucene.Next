@@ -22,12 +22,9 @@ public abstract class DualFloatFunction : ValueSource
         this.b = b;
     }
 
-    protected abstract string Name();
+    protected abstract string Name { get; }
     protected abstract float Func(int doc, FunctionValues aVals, FunctionValues bVals);
-    public override string Description()
-    {
-        return Name() + "(" + a.Description() + "," + b.Description() + ")";
-    }
+    public override string Description => Name + "(" + a.Description + "," + b.Description + ")";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -54,7 +51,7 @@ public abstract class DualFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Name() + '(' + aVals.ToString(doc) + ',' + bVals.ToString(doc) + ')';
+            return this.pclass.Name + '(' + aVals.ToString(doc) + ',' + bVals.ToString(doc) + ')';
         }
 
         private readonly DualFloatFunction pclass;
@@ -80,7 +77,7 @@ public abstract class DualFloatFunction : ValueSource
         h ^= (h << 13) | (h >>> 20);
         h += b.GetHashCode();
         h ^= (h << 23) | (h >>> 10);
-        h += Name().GetHashCode();
+        h += Name.GetHashCode();
         return h;
     }
 

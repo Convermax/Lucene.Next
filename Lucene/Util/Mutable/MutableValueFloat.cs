@@ -7,54 +7,54 @@ namespace Lucene.Util.Mutable;
 /// </summary>
 public class MutableValueFloat : MutableValue
 {
-    public float value;
+    public float Value;
     public override object ToObject()
     {
-        if (Asserts.Enabled && !(exists || 0.0F == value))
+        if (Asserts.Enabled && !(Exists || 0.0F == Value))
             throw new InvalidOperationException("exists||0.0F==value");
-        return exists ? value : null;
+        return Exists ? Value : null;
     }
 
     public override void Copy(MutableValue source)
     {
         MutableValueFloat s = (MutableValueFloat)source;
-        value = s.value;
-        exists = s.exists;
+        Value = s.Value;
+        Exists = s.Exists;
     }
 
     public override MutableValue Duplicate()
     {
         MutableValueFloat v = new MutableValueFloat();
-        v.value = this.value;
-        v.exists = this.exists;
+        v.Value = this.Value;
+        v.Exists = this.Exists;
         return v;
     }
 
     public override bool EqualsSameType(object other)
     {
-        if (Asserts.Enabled && !(exists || 0.0F == value))
+        if (Asserts.Enabled && !(Exists || 0.0F == Value))
             throw new InvalidOperationException("exists||0.0F==value");
         MutableValueFloat b = (MutableValueFloat)other;
-        return value == b.value && exists == b.exists;
+        return Value == b.Value && Exists == b.Exists;
     }
 
     public override int CompareSameType(object other)
     {
-        if (Asserts.Enabled && !(exists || 0.0F == value))
+        if (Asserts.Enabled && !(Exists || 0.0F == Value))
             throw new InvalidOperationException("exists||0.0F==value");
         MutableValueFloat b = (MutableValueFloat)other;
-        int c = FloatUtils.Compare(value, b.value);
+        int c = FloatUtils.Compare(Value, b.Value);
         if (c != 0)
             return c;
-        if (exists == b.exists)
+        if (Exists == b.Exists)
             return 0;
-        return exists ? 1 : -1;
+        return Exists ? 1 : -1;
     }
 
     public override int GetHashCode()
     {
-        if (Asserts.Enabled && !(exists || 0.0F == value))
+        if (Asserts.Enabled && !(Exists || 0.0F == Value))
             throw new InvalidOperationException("exists||0.0F==value");
-        return FloatUtils.FloatToIntBits(value);
+        return FloatUtils.FloatToIntBits(Value);
     }
 }

@@ -33,7 +33,7 @@ public class TestFlex : LuceneTestCase
             }
 
             IndexReader r = DirectoryReader.Open(w);
-            TermsEnum terms = MultiTerms.GetTerms(r, "field3").GetEnumerator();
+            TermsEnum terms = MultiTerms.GetTerms(r, "field3").GetIterator();
             AssertEquals(TermsEnum.SeekStatus.End, terms.SeekCeil(new BytesRef("abc")));
             r.Dispose();
         }
@@ -51,11 +51,11 @@ public class TestFlex : LuceneTestCase
         w.AddDocument(doc);
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        TermsEnum terms = GetOnlyLeafReader(r).Terms("f").GetEnumerator();
+        TermsEnum terms = GetOnlyLeafReader(r).GetTerms("f").GetIterator();
         AssertTrue(terms.Next() != null);
         try
         {
-            AssertEquals(0, terms.Ord());
+            AssertEquals(0, terms.Ord);
         }
         catch (NotSupportedException)
         {

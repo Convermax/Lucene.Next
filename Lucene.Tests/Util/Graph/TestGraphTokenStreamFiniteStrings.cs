@@ -11,8 +11,8 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
     private static Token Token(string term, int posInc, int posLength)
     {
         Token t = new Token(term, 0, term.Length);
-        t.SetPositionIncrement(posInc);
-        t.SetPositionLength(posLength);
+        t.PositionIncrement = posInc;
+        t.PositionLength = posLength;
         return t;
     }
 
@@ -33,9 +33,9 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
             if (Asserts.Enabled && !(offset < terms.Length))
                 throw new InvalidOperationException("offset<terms.length");
             AssertEquals(terms[offset], termAtt.ToString());
-            AssertEquals(increments[offset], incrAtt.GetPositionIncrement());
+            AssertEquals(increments[offset], incrAtt.PositionIncrement);
             // we always output linear token streams
-            AssertEquals(1, lenAtt.GetPositionLength());
+            AssertEquals(1, lenAtt.PositionLength);
             offset++;
         }
 

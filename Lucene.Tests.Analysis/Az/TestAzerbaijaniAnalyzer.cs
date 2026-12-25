@@ -60,7 +60,7 @@ public class TestAzerbaijaniAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("kitablarda"), false);
-        Analyzer a = new AzerbaijaniAnalyzer(AzerbaijaniAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new AzerbaijaniAnalyzer(AzerbaijaniAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "kitablarda", "kitablarda");
         CheckOneTerm(a, "kitablar", "kitab");
         a.Dispose();

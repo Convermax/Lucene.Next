@@ -90,7 +90,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     private void MatchHits(IndexSearcher searcher, Sort sort)
     {
         // make a query without sorting first
-        ScoreDoc[] hitsByRank = searcher.Search(query, int.MaxValue).scoreDocs;
+        ScoreDoc[] hitsByRank = searcher.Search(query, int.MaxValue).ScoreDocs;
         // check for duplicates
         CheckHits(hitsByRank, "Sort by rank: ");
         IDictionary<int, int> resultMap = new TreeMap<int, int>();
@@ -98,18 +98,18 @@ public class TestCustomSearcherSort : LuceneTestCase
         // entries are silently overwritten
         for (int hitid = 0; hitid < hitsByRank.Length; ++hitid)
         {
-            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].doc), Integer.ValueOf(hitid)); // Value: Hits-Object Index
+            resultMap.Put(Integer.ValueOf(hitsByRank[hitid].Doc), Integer.ValueOf(hitid)); // Value: Hits-Object Index
         }
 
         // now make a query using the sort criteria
-        ScoreDoc[] resultSort = searcher.Search(query, int.MaxValue, sort).scoreDocs;
+        ScoreDoc[] resultSort = searcher.Search(query, int.MaxValue, sort).ScoreDocs;
         // check for duplicates
         CheckHits(resultSort, "Sort by custom criteria: ");
         // besides the sorting both sets of hits must be identical
         for (int hitid = 0; hitid < resultSort.Length; ++hitid)
         {
             // document ID
-            int idHitDate = resultSort[hitid].doc;
+            int idHitDate = resultSort[hitid].Doc;
             // from sorted
             // search
             if (!resultMap.ContainsKey(idHitDate))
@@ -149,7 +149,7 @@ public class TestCustomSearcherSort : LuceneTestCase
             for (int docnum = 0; docnum < hits.Length; ++docnum)
             {
                 int? luceneId = null;
-                luceneId = hits[docnum].doc;
+                luceneId = hits[docnum].Doc;
                 if (idMap.ContainsKey(luceneId))
                 {
                     StringBuilder message = new StringBuilder(prefix);
@@ -211,11 +211,11 @@ public class TestCustomSearcherSort : LuceneTestCase
 
         private Random random;
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        private Support.Calendar @base = new Support.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.GetDefault());
+        private Support.Calendar @base = new Support.GregorianCalendar(CultureInfo.DefaultThreadCurrentCulture, Locale.Default);
         // Just to generate some different Lucene Date strings
         public string GetLuceneDate()
         {
-            return DateTools.TimeToString(@base.GetTimeInMillis() + random.NextInt() - int.MinValue, DateTools.Resolution.Day);
+            return DateTools.TimeToString(@base.TimeInMillis + random.NextInt() - int.MinValue, DateTools.Resolution.Day);
         }
     }
 }

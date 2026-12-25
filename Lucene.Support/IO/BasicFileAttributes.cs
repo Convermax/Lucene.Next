@@ -12,43 +12,43 @@ public class BasicFileAttributes
         this.fileInfo = fileInfo;
     }
 
-    public FileTime CreationTime()
+    public FileTime CreationTime => new FileTime(fileInfo.CreationTimeUtc);
+
+    public object? FileKey
     {
-        return new FileTime(fileInfo.CreationTimeUtc);
-    }
-
-    public object? FileKey()
-    {
-        if (OperatingSystem.IsWindows())
+        get
         {
-            using SafeFileHandle handle = CreateFileW(
-                fileInfo.FullName,
-                0,
-                FileShare.ReadWrite | FileShare.Delete,
-                IntPtr.Zero,
-                FileMode.Open,
-                FileFlagBackupSemantics,
-                IntPtr.Zero);
-            if (handle.IsInvalid)
-                return null;
-            if (!GetFileInformationByHandle(handle, out BY_HANDLE_FILE_INFORMATION info))
-                return null;
-            ulong index = ((ulong)info.nFileIndexHigh << 32) | info.nFileIndexLow;
-            return new FileKeyId(info.dwVolumeSerialNumber, index);
-        }
+            if (OperatingSystem.IsWindows())
+            {
+                using SafeFileHandle handle = CreateFileW(
+                    fileInfo.FullName,
+                    0,
+                    FileShare.ReadWrite | FileShare.Delete,
+                    IntPtr.Zero,
+                    FileMode.Open,
+                    FileFlagBackupSemantics,
+                    IntPtr.Zero);
+                if (handle.IsInvalid)
+                    return null;
+                if (!GetFileInformationByHandle(handle, out BY_HANDLE_FILE_INFORMATION info))
+                    return null;
+                ulong index = ((ulong)info.NFileIndexHigh << 32) | info.NFileIndexLow;
+                return new FileKeyId(info.DwVolumeSerialNumber, index);
+            }
 
-        if (OperatingSystem.IsLinux())
-        {
-            byte[] buf = new byte[256];
-            if (Statx(AtFdcwd, fileInfo.FullName, 0, StatxIno, buf) != 0)
-                return null;
-            ulong ino = BitConverter.ToUInt64(buf, 32);
-            uint devMajor = BitConverter.ToUInt32(buf, 136);
-            uint devMinor = BitConverter.ToUInt32(buf, 140);
-            return new LinuxFileKeyId(devMajor, devMinor, ino);
-        }
+            if (OperatingSystem.IsLinux())
+            {
+                byte[] buf = new byte[256];
+                if (Statx(AtFdcwd, fileInfo.FullName, 0, StatxIno, buf) != 0)
+                    return null;
+                ulong ino = BitConverter.ToUInt64(buf, 32);
+                uint devMajor = BitConverter.ToUInt32(buf, 136);
+                uint devMinor = BitConverter.ToUInt32(buf, 140);
+                return new LinuxFileKeyId(devMajor, devMinor, ino);
+            }
 
-        return null;
+            return null;
+        }
     }
 
     private const uint FileFlagBackupSemantics = 0x02000000;
@@ -61,19 +61,19 @@ public class BasicFileAttributes
     [StructLayout(LayoutKind.Sequential)]
     private struct BY_HANDLE_FILE_INFORMATION
     {
-        public uint dwFileAttributes;
-        public uint ftCreationTimeLow;
-        public uint ftCreationTimeHigh;
-        public uint ftLastAccessTimeLow;
-        public uint ftLastAccessTimeHigh;
-        public uint ftLastWriteTimeLow;
-        public uint ftLastWriteTimeHigh;
-        public uint dwVolumeSerialNumber;
-        public uint nFileSizeHigh;
-        public uint nFileSizeLow;
-        public uint nNumberOfLinks;
-        public uint nFileIndexHigh;
-        public uint nFileIndexLow;
+        public uint DwFileAttributes;
+        public uint FtCreationTimeLow;
+        public uint FtCreationTimeHigh;
+        public uint FtLastAccessTimeLow;
+        public uint FtLastAccessTimeHigh;
+        public uint FtLastWriteTimeLow;
+        public uint FtLastWriteTimeHigh;
+        public uint DwVolumeSerialNumber;
+        public uint NFileSizeHigh;
+        public uint NFileSizeLow;
+        public uint NNumberOfLinks;
+        public uint NFileIndexHigh;
+        public uint NFileIndexLow;
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

@@ -79,7 +79,7 @@ public class TestLucene90TermVectorsFormat : BaseTermVectorsFormatTestCase
 
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                TermVectors termVectors = reader.TermVectors();
+                TermVectors termVectors = reader.GetTermVectors();
                 counter.Set(0);
                 AssertEquals(0, counter.Get());
                 termVectors.Prefetch(0);

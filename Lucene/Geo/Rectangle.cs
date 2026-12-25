@@ -44,20 +44,20 @@ public class Rectangle : LatLonGeometry
     /// <summary>
     /// Minimum latitude in degrees (-90 to 90)
     /// </summary>
-    public readonly double minLat;
+    public readonly double MinLat;
     /// <summary>
     /// Maximum latitude in degrees (-90 to 90)
     /// </summary>
-    public readonly double maxLat;
+    public readonly double MaxLat;
     /// <summary>
     /// Minimum longitude in degrees (-180 to 180). May be greater than maxLon when crossing the
     /// dateline.
     /// </summary>
-    public readonly double minLon;
+    public readonly double MinLon;
     /// <summary>
     /// Maximum longitude in degrees (-180 to 180)
     /// </summary>
-    public readonly double maxLon;
+    public readonly double MaxLon;
     /// <summary>
     /// Constructs a bounding box by first validating the provided latitude and longitude coordinates
     /// </summary>
@@ -67,10 +67,10 @@ public class Rectangle : LatLonGeometry
         GeoUtils.CheckLatitude(maxLat);
         GeoUtils.CheckLongitude(minLon);
         GeoUtils.CheckLongitude(maxLon);
-        this.minLon = minLon;
-        this.maxLon = maxLon;
-        this.minLat = minLat;
-        this.maxLat = maxLat;
+        this.MinLon = minLon;
+        this.MaxLon = maxLon;
+        this.MinLat = minLat;
+        this.MaxLat = maxLat;
         if (Asserts.Enabled && !(maxLat >= minLat))
             throw new InvalidOperationException("maxLat>=minLat"); // NOTE: cannot assert maxLon >= minLon since this rect could cross the dateline
     }
@@ -84,14 +84,14 @@ public class Rectangle : LatLonGeometry
     {
         StringBuilder b = new StringBuilder();
         b.Append("Rectangle(lat=");
-        b.Append(JavaText.Format(minLat));
+        b.Append(JavaText.Format(MinLat));
         b.Append(" TO ");
-        b.Append(JavaText.Format(maxLat));
+        b.Append(JavaText.Format(MaxLat));
         b.Append(" lon=");
-        b.Append(JavaText.Format(minLon));
+        b.Append(JavaText.Format(MinLon));
         b.Append(" TO ");
-        b.Append(JavaText.Format(maxLon));
-        if (maxLon < minLon)
+        b.Append(JavaText.Format(MaxLon));
+        if (MaxLon < MinLon)
         {
             b.Append(" [crosses dateline!]");
         }
@@ -103,10 +103,7 @@ public class Rectangle : LatLonGeometry
     /// <summary>
     /// Returns true if this bounding box crosses the dateline
     /// </summary>
-    public virtual bool CrossesDateline()
-    {
-        return maxLon < minLon;
-    }
+    public virtual bool CrossesDateline => MaxLon < MinLon;
 
     /// <summary>
     /// returns true if rectangle (defined by minLat, maxLat, minLon, maxLon) contains the lat lon
@@ -222,10 +219,10 @@ public class Rectangle : LatLonGeometry
         double maxLon = double.NegativeInfinity;
         for (int i = 0; i < polygons.Length; i++)
         {
-            minLat = Math.Min(polygons[i].minLat, minLat);
-            maxLat = Math.Max(polygons[i].maxLat, maxLat);
-            minLon = Math.Min(polygons[i].minLon, minLon);
-            maxLon = Math.Max(polygons[i].maxLon, maxLon);
+            minLat = Math.Min(polygons[i].MinLat, minLat);
+            maxLat = Math.Max(polygons[i].MaxLat, maxLat);
+            minLon = Math.Min(polygons[i].MinLon, minLon);
+            maxLon = Math.Max(polygons[i].MaxLon, maxLon);
         }
 
         return new Rectangle(minLat, maxLat, minLon, maxLon);
@@ -238,26 +235,26 @@ public class Rectangle : LatLonGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         Rectangle rectangle = (Rectangle)o;
-        if (DoubleUtils.Compare(rectangle.minLat, minLat) != 0)
+        if (DoubleUtils.Compare(rectangle.MinLat, MinLat) != 0)
             return false;
-        if (DoubleUtils.Compare(rectangle.minLon, minLon) != 0)
+        if (DoubleUtils.Compare(rectangle.MinLon, MinLon) != 0)
             return false;
-        if (DoubleUtils.Compare(rectangle.maxLat, maxLat) != 0)
+        if (DoubleUtils.Compare(rectangle.MaxLat, MaxLat) != 0)
             return false;
-        return DoubleUtils.Compare(rectangle.maxLon, maxLon) == 0;
+        return DoubleUtils.Compare(rectangle.MaxLon, MaxLon) == 0;
     }
 
     public override int GetHashCode()
     {
         int result;
         long temp;
-        temp = DoubleUtils.DoubleToInt64Bits(minLat);
+        temp = DoubleUtils.DoubleToInt64Bits(MinLat);
         result = (int)(temp ^ (temp >>> 32));
-        temp = DoubleUtils.DoubleToInt64Bits(minLon);
+        temp = DoubleUtils.DoubleToInt64Bits(MinLon);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
-        temp = DoubleUtils.DoubleToInt64Bits(maxLat);
+        temp = DoubleUtils.DoubleToInt64Bits(MaxLat);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
-        temp = DoubleUtils.DoubleToInt64Bits(maxLon);
+        temp = DoubleUtils.DoubleToInt64Bits(MaxLon);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
         return result;
     }

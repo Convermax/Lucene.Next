@@ -30,16 +30,16 @@ public class TestSortingCodecReader : LuceneTestCase
         Sort indexSort = new Sort(new SortedSetSortField("foo", false, SortedSetSelector.Type.Min));
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
-            foreach (LeafReaderContext ctx in reader.Leaves())
+            foreach (LeafReaderContext ctx in reader.Leaves)
             {
-                CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);
+                CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader), indexSort);
                 AssertTrue(wrap.ToString(), wrap.ToString().StartsWith("SortingCodecReader("));
                 SortingCodecReader sortingCodecReader = (SortingCodecReader)wrap;
-                SortedSetDocValues sortedSetDocValues = sortingCodecReader.GetDocValuesReader().GetSortedSet(ctx.Reader().GetFieldInfos().FieldInfo("foo"));
+                SortedSetDocValues sortedSetDocValues = sortingCodecReader.DocValuesReader.GetSortedSet(ctx.Reader.FieldInfos.GetFieldInfo("foo"));
                 sortedSetDocValues.NextDoc();
-                AssertEquals(sortedSetDocValues.DocValueCount(), 2);
+                AssertEquals(sortedSetDocValues.DocValueCount, 2);
                 sortedSetDocValues.NextDoc();
-                AssertEquals(sortedSetDocValues.DocValueCount(), 1);
+                AssertEquals(sortedSetDocValues.DocValueCount, 1);
                 AssertEquals(sortedSetDocValues.NextDoc(), DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -71,9 +71,9 @@ public class TestSortingCodecReader : LuceneTestCase
         using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             IList<CodecReader> readers = new List<CodecReader>();
-            foreach (LeafReaderContext ctx in reader.Leaves())
+            foreach (LeafReaderContext ctx in reader.Leaves)
             {
-                CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);
+                CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader), indexSort);
                 AssertTrue(wrap.ToString(), wrap.ToString().StartsWith("SortingCodecReader("));
                 readers.Add(wrap);
             }
@@ -83,15 +83,15 @@ public class TestSortingCodecReader : LuceneTestCase
 
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(3, leaf.MaxDoc());
+        AssertEquals(3, leaf.MaxDoc);
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1, values.LongValue());
+        AssertEquals(-1, values.LongValue);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7, values.LongValue());
+        AssertEquals(7, values.LongValue);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18, values.LongValue());
-        AssertNotNull(leaf.GetMetaData().sort);
+        AssertEquals(18, values.LongValue);
+        AssertNotNull(leaf.MetaData.Sort);
         IOUtils.Dispose(r, w, dir, tmpDir);
     }
 
@@ -124,7 +124,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     CodecReader sorted = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(reader)), new Sort(new SortField("foo", SortFieldType.Int)));
-                    KnnVectorsReader vectors = sorted.GetVectorReader();
+                    KnnVectorsReader vectors = sorted.VectorReader;
                     foreach (KnnVectorValues values in ListUtils.Of<KnnVectorValues>(vectors.GetFloatVectorValues("float"), vectors.GetByteVectorValues("byte"), vectors.GetFloat16VectorValues("float16")))
                     {
                         object[] expected = ReadAll(values);
@@ -156,15 +156,15 @@ public class TestSortingCodecReader : LuceneTestCase
     /// </summary>
     private static object[] ReadAll(KnnVectorValues values)
     {
-        object[] vectors = new object[values.Size()];
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        object[] vectors = new object[values.Count];
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             vectors[doc] = values switch
             {
-                FloatVectorValues f => f.VectorValue(it.Index()).Clone(),
-                ByteVectorValues b => b.VectorValue(it.Index()).Clone(),
-                Float16VectorValues h => h.VectorValue(it.Index()).Clone(),
+                FloatVectorValues f => f.GetVectorValue(it.Index).Clone(),
+                ByteVectorValues b => b.GetVectorValue(it.Index).Clone(),
+                Float16VectorValues h => h.GetVectorValue(it.Index).Clone(),
                 _ => throw new InvalidOperationException("" + values)
             };
         }
@@ -238,7 +238,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 }
 
                 iw.Commit();
-                actualNumDocs = iw.GetDocStats().numDocs;
+                actualNumDocs = iw.GetDocStats().NumDocs;
             }
 
             Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortFieldType.Int), new SortField("alt_id", SortFieldType.Int)), new Sort(new SortField("sorted_binary_sort_field", SortFieldType.String, false), new SortField("alt_id", SortFieldType.Int))));
@@ -249,11 +249,11 @@ public class TestSortingCodecReader : LuceneTestCase
                     using (DirectoryReader reader = DirectoryReader.Open(dir))
                     {
                         IList<CodecReader> readers = new List<CodecReader>();
-                        foreach (LeafReaderContext ctx in reader.Leaves())
+                        foreach (LeafReaderContext ctx in reader.Leaves)
                         {
-                            CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);
+                            CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader), indexSort);
                             readers.Add(wrap);
-                            TermVectorsReader termVectorsReader = wrap.GetTermVectorsReader();
+                            TermVectorsReader termVectorsReader = wrap.TermVectorsReader;
                             TermVectorsReader clone = termVectorsReader.Clone();
                             AssertNotSame(termVectorsReader, clone);
                             clone.Dispose();
@@ -266,13 +266,13 @@ public class TestSortingCodecReader : LuceneTestCase
                     using (DirectoryReader r = DirectoryReader.Open(writer))
                     {
                         LeafReader leaf = GetOnlyLeafReader(r);
-                        AssertEquals(actualNumDocs, leaf.MaxDoc());
+                        AssertEquals(actualNumDocs, leaf.MaxDoc);
                         BinaryDocValues binary_dv = leaf.GetBinaryDocValues("binary_dv");
                         SortedNumericDocValues sorted_numeric_dv = leaf.GetSortedNumericDocValues("sorted_numeric_dv");
                         SortedSetDocValues sorted_set_dv = leaf.GetSortedSetDocValues("sorted_set_dv");
                         SortedDocValues binary_sorted_dv = leaf.GetSortedDocValues("binary_sorted_dv");
                         FloatVectorValues vectorValues = leaf.GetFloatVectorValues("vector");
-                        KnnVectorsReader vectorsReader = ((CodecReader)leaf).GetVectorReader();
+                        KnnVectorsReader vectorsReader = ((CodecReader)leaf).VectorReader;
                         HnswGraph graph;
                         if (vectorsReader is IHnswGraphProvider hnswGraphProvider)
                         {
@@ -286,7 +286,7 @@ public class TestSortingCodecReader : LuceneTestCase
                         NumericDocValues ids = leaf.GetNumericDocValues("id");
                         long prevValue = -1;
                         bool usingAltIds = false;
-                        KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetEnumerator();
+                        KnnVectorValues.DocIndexIterator valuesIterator = vectorValues.GetIterator();
                         for (int i = 0; i < actualNumDocs; i++)
                         {
                             int idNext = ids.NextDoc();
@@ -301,12 +301,12 @@ public class TestSortingCodecReader : LuceneTestCase
                                 sorted_set_dv = leaf.GetSortedSetDocValues("sorted_set_dv");
                                 binary_sorted_dv = leaf.GetSortedDocValues("binary_sorted_dv");
                                 vectorValues = leaf.GetFloatVectorValues("vector");
-                                valuesIterator = vectorValues.GetEnumerator();
+                                valuesIterator = vectorValues.GetIterator();
                                 prevValue = -1;
                             }
 
-                            AssertTrue(prevValue + " < " + ids.LongValue(), prevValue < ids.LongValue());
-                            prevValue = ids.LongValue();
+                            AssertTrue(prevValue + " < " + ids.LongValue, prevValue < ids.LongValue);
+                            prevValue = ids.LongValue;
                             AssertTrue(binary_dv.AdvanceExact(idNext));
                             AssertTrue(sorted_numeric_dv.AdvanceExact(idNext));
                             AssertTrue(sorted_set_dv.AdvanceExact(idNext));
@@ -314,44 +314,44 @@ public class TestSortingCodecReader : LuceneTestCase
                             if (dense || prevValue % 2 == 0)
                             {
                                 AssertEquals(idNext, valuesIterator.Advance(idNext));
-                                if (graph != null && graph.Size() > 0)
+                                if (graph != null && graph.Count > 0)
                                 {
-                                    graph.Seek(0, valuesIterator.Index());
+                                    graph.Seek(0, valuesIterator.Index);
                                     AssertNotEquals(DocIdSetIterator.NoMoreDocs, graph.NextNeighbor());
                                 }
                             }
 
-                            AssertEquals(new BytesRef(ids.LongValue() + ""), binary_dv.BinaryValue());
-                            AssertEquals(new BytesRef(ids.LongValue() + ""), binary_sorted_dv.LookupOrd(binary_sorted_dv.OrdValue()));
-                            AssertEquals(new BytesRef(ids.LongValue() + ""), sorted_set_dv.LookupOrd(sorted_set_dv.NextOrd()));
-                            AssertEquals(1, sorted_set_dv.DocValueCount());
-                            AssertEquals(1, sorted_numeric_dv.DocValueCount());
-                            AssertEquals(ids.LongValue(), sorted_numeric_dv.NextValue());
+                            AssertEquals(new BytesRef(ids.LongValue + ""), binary_dv.BinaryValue);
+                            AssertEquals(new BytesRef(ids.LongValue + ""), binary_sorted_dv.LookupOrd(binary_sorted_dv.OrdValue));
+                            AssertEquals(new BytesRef(ids.LongValue + ""), sorted_set_dv.LookupOrd(sorted_set_dv.NextOrd()));
+                            AssertEquals(1, sorted_set_dv.DocValueCount);
+                            AssertEquals(1, sorted_numeric_dv.DocValueCount);
+                            AssertEquals(ids.LongValue, sorted_numeric_dv.NextValue());
                             if (dense || prevValue % 2 == 0)
                             {
-                                float[] vectorValue = vectorValues.VectorValue(valuesIterator.Index());
+                                float[] vectorValue = vectorValues.GetVectorValue(valuesIterator.Index);
                                 AssertEquals(1, vectorValue.Length);
-                                AssertEquals((float)ids.LongValue(), vectorValue[0], 0.001F);
+                                AssertEquals((float)ids.LongValue, vectorValue[0], 0.001F);
                             }
 
-                            Fields termVectors = leaf.TermVectors()[idNext];
-                            AssertTrue(termVectors.Terms("term_vectors").GetEnumerator().SeekExact(new BytesRef("test" + ids.LongValue())));
-                            AssertEquals(Convert.ToString(ids.LongValue()), leaf.StoredFields().Document(idNext)["string_id"]);
+                            Fields termVectors = leaf.GetTermVectors()[idNext];
+                            AssertTrue(termVectors.GetTerms("term_vectors").GetIterator().SeekExact(new BytesRef("test" + ids.LongValue)));
+                            AssertEquals(Convert.ToString(ids.LongValue), leaf.GetStoredFields().GetDocument(idNext)["string_id"]);
                             IndexSearcher searcher = new IndexSearcher(r);
-                            TopDocs result = searcher.Search(LongPoint.NewExactQuery("point_id", ids.LongValue()), 10);
-                            if (dense || ids.LongValue() % 3 == 0)
+                            TopDocs result = searcher.Search(LongPoint.NewExactQuery("point_id", ids.LongValue), 10);
+                            if (dense || ids.LongValue % 3 == 0)
                             {
-                                AssertEquals(1, result.totalHits.value);
-                                AssertEquals(idNext, result.scoreDocs[0].doc);
+                                AssertEquals(1, result.TotalHits.Value);
+                                AssertEquals(idNext, result.ScoreDocs[0].Doc);
                             }
                             else
                             {
-                                AssertEquals(0, result.totalHits.value);
+                                AssertEquals(0, result.TotalHits.Value);
                             }
 
-                            result = searcher.Search(new TermQuery(new Term("string_id", "" + ids.LongValue())), 1);
-                            AssertEquals(1, result.totalHits.value);
-                            AssertEquals(idNext, result.scoreDocs[0].doc);
+                            result = searcher.Search(new TermQuery(new Term("string_id", "" + ids.LongValue)), 1);
+                            AssertEquals(1, result.TotalHits.Value);
+                            AssertEquals(idNext, result.ScoreDocs[0].Doc);
                         }
 
                         AssertEquals(DocIdSetIterator.NoMoreDocs, ids.NextDoc());

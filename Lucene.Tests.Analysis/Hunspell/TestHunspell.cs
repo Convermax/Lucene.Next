@@ -44,7 +44,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         AssertEquals(expected, hunspell.Suggest("apac", TimeUnit.Days.ToMillis(1)));
         counter.Set(0);
         var e = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled));
-        AssertEquals(expected, e.GetPartialResult());
+        AssertEquals(expected, e.PartialResult);
         AssertEquals("msg", e.GetMessage());
     }
 
@@ -63,7 +63,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         });
         AssertFalse(throwing.Spell(word));
         SuggestionTimeoutException exception = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => throwing.Suggest(word, timeLimitMs));
-        AssertEquals(Collections.EmptyList<string>(), exception.GetPartialResult());
+        AssertEquals(Collections.EmptyList<string>(), exception.PartialResult);
         Hunspell noLimit = new Hunspell(dictionary, TimeoutPolicy.NoTimeout, () =>
         {
         });
@@ -108,23 +108,23 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     {
         IList<AffixedWord> words = LoadNoTimeout("morphdata").AnalyzeSimpleWord("works");
         AssertEquals(2, words.Count);
-        AffixedWord verb = words[words[0].GetDictEntry().GetMorphologicalData().Contains("verb") ? 0 : 1];
+        AffixedWord verb = words[words[0].DictEntry.MorphologicalData.Contains("verb") ? 0 : 1];
         AffixedWord noun = words[words[0] != verb ? 0 : 1];
         AssertNotNull(verb);
         AssertNotNull(noun);
         CheckAffixedWord(verb, "work", new List<string> { }, new List<string> { "A" });
         CheckAffixedWord(noun, "work", new List<string> { }, new List<string> { "B" });
-        AssertEquals(new List<string> { "worknoun" }, noun.GetDictEntry().GetMorphologicalValues("st:"));
-        AssertEquals(new List<string> { "workverb" }, verb.GetDictEntry().GetMorphologicalValues("st:"));
-        AssertEquals("st:worknoun", noun.GetDictEntry().GetMorphologicalData());
-        AssertEquals("st:workverb", verb.GetDictEntry().GetMorphologicalData());
+        AssertEquals(new List<string> { "worknoun" }, noun.DictEntry.GetMorphologicalValues("st:"));
+        AssertEquals(new List<string> { "workverb" }, verb.DictEntry.GetMorphologicalValues("st:"));
+        AssertEquals("st:worknoun", noun.DictEntry.MorphologicalData);
+        AssertEquals("st:workverb", verb.DictEntry.MorphologicalData);
     }
 
     private void CheckAffixedWord(AffixedWord word, string stem, IList<string> prefixFlags, IList<string> suffixFlags)
     {
-        AssertEquals(stem, word.GetDictEntry().GetStem());
-        AssertEquals(prefixFlags, word.GetPrefixes().Stream().Map(v => v.GetFlag()).ToList());
-        AssertEquals(suffixFlags, word.GetSuffixes().Stream().Map(v => v.GetFlag()).ToList());
+        AssertEquals(stem, word.DictEntry.Stem);
+        AssertEquals(prefixFlags, word.Prefixes.Stream().Map(v => v.Flag).ToList());
+        AssertEquals(suffixFlags, word.Suffixes.Stream().Map(v => v.Flag).ToList());
     }
 
     private Hunspell LoadNoTimeout(string name)
@@ -152,7 +152,7 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
             "creations"
         };
         IList<string> expected = Stream<string>.Concat(Stream<string>.Of(createFormsBase).FlatMap((s) => Stream<string>.Of(s, "pro" + s, "re" + s)), new Stream<string>(new List<string> { "creative" })).Sorted().ToList();
-        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap((AffixedWord w) => w.GetWord(), (w) => w));
+        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap((AffixedWord w) => w.Word, (w) => w));
         AssertEquals(expected, expanded.KeySet().Stream().Sorted().ToList());
         CheckAffixedWord(expanded["created"], "create", new List<string> { }, new List<string> { "D" });
         CheckAffixedWord(expanded["recreated"], "create", new List<string> { "A" }, new List<string> { "D" });
@@ -160,11 +160,11 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         IList<AffixedWord> overrideFlag = generator.GetAllWordForms("create", "U", () =>
         {
         });
-        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map((w) => w.GetWord()).Collect(Collectors.ToSet<string>()));
+        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map((w) => w.Word).Collect(Collectors.ToSet<string>()));
         IList<AffixedWord> nonExistentRoot = generator.GetAllWordForms("form", "S", () =>
         {
         });
-        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map((w) => w.GetWord()).Collect(Collectors.ToSet<string>()));
+        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map((w) => w.Word).Collect(Collectors.ToSet<string>()));
     }
 
     public virtual void TestCompressingApi()

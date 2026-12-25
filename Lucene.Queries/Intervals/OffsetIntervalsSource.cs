@@ -17,9 +17,9 @@ internal class OffsetIntervalsSource : IntervalsSource
         this.before = before;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        IntervalIterator it = @in.Intervals(field, ctx);
+        IntervalIterator it = @in.GetIntervals(field, ctx);
         if (it == null)
         {
             return null;
@@ -46,20 +46,23 @@ internal class OffsetIntervalsSource : IntervalsSource
         {
         }
 
-        public override int Start()
+        public override int Start
         {
-            int pos = @in.Start();
-            if (pos == -1)
+            get
             {
-                return -1;
-            }
+                int pos = @in.Start;
+                if (pos == -1)
+                {
+                    return -1;
+                }
 
-            if (pos == NoMoreIntervals)
-            {
-                return NoMoreIntervals;
-            }
+                if (pos == NoMoreIntervals)
+                {
+                    return NoMoreIntervals;
+                }
 
-            return Math.Max(0, pos - 1);
+                return Math.Max(0, pos - 1);
+            }
         }
     }
 
@@ -69,26 +72,29 @@ internal class OffsetIntervalsSource : IntervalsSource
         {
         }
 
-        public override int Start()
+        public override int Start
         {
-            int pos = @in.End() + 1;
-            if (pos == 0)
+            get
             {
-                return -1;
-            }
+                int pos = @in.End + 1;
+                if (pos == 0)
+                {
+                    return -1;
+                }
 
-            if (pos < 0)
-            {
-                // overflow
-                return int.MaxValue;
-            }
+                if (pos < 0)
+                {
+                    // overflow
+                    return int.MaxValue;
+                }
 
-            if (pos == int.MaxValue)
-            {
-                return int.MaxValue - 1;
-            }
+                if (pos == int.MaxValue)
+                {
+                    return int.MaxValue - 1;
+                }
 
-            return pos;
+                return pos;
+            }
         }
     }
 
@@ -100,31 +106,19 @@ internal class OffsetIntervalsSource : IntervalsSource
             this.@in = @in;
         }
 
-        public override int End()
-        {
-            return Start();
-        }
+        public override int End => Start;
 
-        public override int Gaps()
-        {
-            return 0;
-        }
+        public override int Gaps => 0;
 
         public override int NextInterval()
         {
             @in.NextInterval();
-            return Start();
+            return Start;
         }
 
-        public override float MatchCost()
-        {
-            return @in.MatchCost();
-        }
+        public override float MatchCost => @in.MatchCost;
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
@@ -136,10 +130,7 @@ internal class OffsetIntervalsSource : IntervalsSource
             return @in.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
     }
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
@@ -158,15 +149,9 @@ internal class OffsetIntervalsSource : IntervalsSource
         @in.Visit(field, visitor.GetSubVisitor(Occur.Must, new IntervalQuery(field, this)));
     }
 
-    public override int MinExtent()
-    {
-        return 1;
-    }
+    public override int MinExtent => 1;
 
-    public override int MaxExtent()
-    {
-        return 1;
-    }
+    public override int MaxExtent => 1;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

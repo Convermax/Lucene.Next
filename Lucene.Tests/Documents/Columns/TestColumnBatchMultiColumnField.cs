@@ -66,9 +66,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         // The upper-cased original is not indexed.
         AssertEquals(0, s.Count(new TermQuery(new Term("body", "Hello"))));
         // Stored values come from the stored column.
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals(stored[0], storedFields.Document(0).GetField("body").BinaryValue());
-        AssertEquals(stored[1], storedFields.Document(1).GetField("body").BinaryValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals(stored[0], storedFields.GetDocument(0).GetField("body").BinaryValue);
+        AssertEquals(stored[1], storedFields.GetDocument(1).GetField("body").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -94,9 +94,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         NumericDocValues dv = leaf.GetNumericDocValues("x");
         AssertNotNull(dv);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(42L, dv.LongValue());
+        AssertEquals(42L, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(99L, dv.LongValue());
+        AssertEquals(99L, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -121,7 +121,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
             IndexSearcher s = new IndexSearcher(r);
             AssertEquals(1, s.Count(new TermQuery(new Term("body", "hello"))));
             AssertEquals(0, s.Count(new TermQuery(new Term("body", "Hello"))));
-            AssertEquals(stored, leaf.StoredFields().Document(0).GetField("body").BinaryValue());
+            AssertEquals(stored, leaf.GetStoredFields().GetDocument(0).GetField("body").BinaryValue);
             r.Dispose();
             d.Dispose();
         }
@@ -145,7 +145,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0, 1 }, new long[] { 7L, 8L })));
+        w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.Type, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, NumericKind.Int, new int[] { 0, 1 }, new long[] { 7L, 8L })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
@@ -156,9 +156,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         NumericDocValues dv = leaf.GetNumericDocValues("n");
         AssertNotNull(dv);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(7L, dv.LongValue());
+        AssertEquals(7L, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(8L, dv.LongValue());
+        AssertEquals(8L, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -188,16 +188,16 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         AssertNotNull(dv);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(11L, dv.LongValue());
+        AssertEquals(11L, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(22L, dv.LongValue());
+        AssertEquals(22L, dv.LongValue);
         FloatVectorValues fvv = leaf.GetFloatVectorValues("v");
         AssertNotNull(fvv);
-        KnnVectorValues.DocIndexIterator it = fvv.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = fvv.GetIterator();
         for (int i = 0; i < 2; i++)
         {
             AssertEquals(i, it.NextDoc());
-            AssertArrayEquals(vectors[i], fvv.VectorValue(it.Index()), 0F);
+            AssertArrayEquals(vectors[i], fvv.GetVectorValue(it.Index), 0F);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -216,10 +216,10 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         // The token is indexed on doc 1 only.
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "token"))));
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         // doc 0 carries the stored value; doc 1 has no stored "body".
-        AssertEquals(NewBytesRef("kept"), storedFields.Document(0).GetField("body").BinaryValue());
-        AssertNull(storedFields.Document(1).GetField("body"));
+        AssertEquals(NewBytesRef("kept"), storedFields.GetDocument(0).GetField("body").BinaryValue);
+        AssertNull(storedFields.GetDocument(1).GetField("body"));
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -236,9 +236,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "hello"))));
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "world"))));
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals(NewBytesRef("Hello"), storedFields.Document(0).GetField("body").BinaryValue());
-        AssertEquals(NewBytesRef("World"), storedFields.Document(1).GetField("body").BinaryValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals(NewBytesRef("Hello"), storedFields.GetDocument(0).GetField("body").BinaryValue);
+        AssertEquals(NewBytesRef("World"), storedFields.GetDocument(1).GetField("body").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -267,9 +267,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "alpha"))));
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "beta"))));
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals("alpha", storedFields.Document(0).GetField("body").StringValue());
-        AssertEquals(NewBytesRef("Beta"), storedFields.Document(1).GetField("body").BinaryValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals("alpha", storedFields.GetDocument(0).GetField("body").StringValue);
+        AssertEquals(NewBytesRef("Beta"), storedFields.GetDocument(1).GetField("body").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -309,7 +309,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.Int, new int[] { 0 }, new long[] { 2L }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, NumericKind.Int, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, NumericKind.Int, new int[] { 0 }, new long[] { 2L }))));
         w.Dispose();
         dir.Dispose();
     }

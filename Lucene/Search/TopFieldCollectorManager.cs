@@ -59,14 +59,14 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
 
         if (after != null)
         {
-            if (after.fields == null)
+            if (after.Fields == null)
             {
                 throw new ArgumentException("after.fields wasn't set; you must pass fillFields=true for the previous search");
             }
 
-            if (after.fields.Length != sort.GetSort().Length)
+            if (after.Fields.Length != sort.GetSort().Length)
             {
-                throw new ArgumentException("after.fields has " + after.fields.Length + " values but sort has " + sort.GetSort().Length);
+                throw new ArgumentException("after.fields has " + after.Fields.Length + " values but sort has " + sort.GetSort().Length);
             }
         }
 
@@ -107,14 +107,14 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
         }
         else
         {
-            if (after.fields == null)
+            if (after.Fields == null)
             {
                 throw new ArgumentException("after.fields wasn't set; you must pass fillFields=true for the previous search");
             }
 
-            if (after.fields.Length != sort.GetSort().Length)
+            if (after.Fields.Length != sort.GetSort().Length)
             {
-                throw new ArgumentException("after.fields has " + after.fields.Length + " values but sort has " + sort.GetSort().Length);
+                throw new ArgumentException("after.fields has " + after.Fields.Length + " values but sort has " + sort.GetSort().Length);
             }
 
             collector = new TopFieldCollector.PagingFieldCollector(sort, queue, after, numHits, totalHitsThreshold, minScoreAcc);
@@ -129,7 +129,7 @@ public class TopFieldCollectorManager : ICollectorManager<TopFieldCollector, Top
         int i = 0;
         foreach (TopFieldCollector collector in collectors)
         {
-            topDocs[i++] = collector.TopDocs();
+            topDocs[i++] = collector.GetTopDocs();
         }
 
         return TopDocs.Merge(sort, 0, numHits, topDocs);

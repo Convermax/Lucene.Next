@@ -25,14 +25,14 @@ public class TestDirectMonotonic : LuceneTestCase
         {
             DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, 0, blockShift);
             w.Finish();
-            dataLength = dataOut.GetFilePointer();
+            dataLength = dataOut.FilePointer;
         }
 
         using (IndexInput metaIn = dir.OpenInput("meta", IOContext.Readonce))
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, 0, blockShift);
-            DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength)); // no exception
+            DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0, dataLength)); // no exception
         }
 
         dir.Dispose();
@@ -55,14 +55,14 @@ public class TestDirectMonotonic : LuceneTestCase
             }
 
             w.Finish();
-            dataLength = dataOut.GetFilePointer();
+            dataLength = dataOut.FilePointer;
         }
 
         using (IndexInput metaIn = dir.OpenInput("meta", IOContext.Readonce))
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 long v = values[i];
@@ -97,20 +97,20 @@ public class TestDirectMonotonic : LuceneTestCase
             }
 
             w.Finish();
-            dataLength = dataOut.GetFilePointer();
+            dataLength = dataOut.FilePointer;
         }
 
         using (IndexInput metaIn = dir.OpenInput("meta", IOContext.Readonce))
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(actualValues[i], values[i]);
             }
 
-            AssertEquals(0, dataIn.GetFilePointer());
+            AssertEquals(0, dataIn.FilePointer);
         }
 
         dir.Dispose();
@@ -133,24 +133,24 @@ public class TestDirectMonotonic : LuceneTestCase
             }
 
             w.Finish();
-            dataLength = dataOut.GetFilePointer();
+            dataLength = dataOut.FilePointer;
         }
 
         using (IndexInput metaIn = dir.OpenInput("meta", IOContext.Readonce))
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            AssertEquals(metaIn.Length(), metaIn.GetFilePointer());
+            AssertEquals(metaIn.Length, metaIn.FilePointer);
             // read meta again and assert singleton Meta#SingleZeroBlock instance is read every time
             metaIn.Seek(0L);
             AssertSame(meta, DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift));
-            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(0, values[i]);
             }
 
-            AssertEquals(0, dataIn.GetFilePointer());
+            AssertEquals(0, dataIn.FilePointer);
         }
 
         dir.Dispose();
@@ -212,14 +212,14 @@ public class TestDirectMonotonic : LuceneTestCase
                 }
 
                 w.Finish();
-                dataLength = dataOut.GetFilePointer();
+                dataLength = dataOut.FilePointer;
             }
 
             using (IndexInput metaIn = dir.OpenInput("meta", IOContext.Readonce))
             using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
             {
                 DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-                LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
+                LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0, dataLength), merging);
                 for (int i = 0; i < numValues; ++i)
                 {
                     AssertEquals(actualValues[i], values[i]);
@@ -278,7 +278,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.Default))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, array.Length, blockShift);
-            DirectMonotonicReader reader = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0L, dir.FileLength("data")));
+            DirectMonotonicReader reader = DirectMonotonicReader.GetInstance(meta, dataIn.GetRandomAccessSlice(0L, dir.GetFileLength("data")));
             if (array.Length == 0)
             {
                 AssertEquals(-1, reader.BinarySearch(0, array.Length, 42L));

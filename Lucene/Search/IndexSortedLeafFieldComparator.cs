@@ -67,9 +67,9 @@ internal sealed class IndexSortedLeafFieldComparator : ILeafFieldComparator
         @delegate.SetScorer(scorer);
     }
 
-    public DocIdSetIterator CompetitiveIterator()
+    public DocIdSetIterator GetCompetitiveIterator()
     {
-        return paging ? @delegate.CompetitiveIterator() : null;
+        return paging ? @delegate.GetCompetitiveIterator() : null;
     }
 
     public void SetHitsThresholdReached()

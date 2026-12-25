@@ -24,10 +24,7 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
 
     private sealed class AnonymousConstantScoreScorerSupplier : ConstantScoreScorerSupplier
     {
-        public override long Cost()
-        {
-            return iterator.Cost();
-        }
+        public override long Cost => iterator.Cost;
 
         public override DocIdSetIterator GetEnumerator(long leadCost)
         {
@@ -72,11 +69,11 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
         }
     }
 
-    public override BulkScorer BulkScorer()
+    public override BulkScorer GetBulkScorer()
     {
         DocIdSetIterator iterator = GetEnumerator(long.MaxValue);
         TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
-        if (maxDoc >= DenseConjunctionBulkScorer.WindowSize / 2 && iterator.Cost() >= maxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse)
+        if (maxDoc >= DenseConjunctionBulkScorer.WindowSize / 2 && iterator.Cost >= maxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse)
         {
             IList<DocIdSetIterator> iterators;
             IList<TwoPhaseIterator> twoPhases;
@@ -93,7 +90,7 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
 
             return new DenseConjunctionBulkScorer(iterators, twoPhases, maxDoc, score);
         }
-        else if (scoreMode.NeedsScores() == false && (twoPhase != null || iterator.Cost() >= maxDoc / ConstantScoreBulkScorer.SparseThresholdInverse))
+        else if (scoreMode.NeedsScores() == false && (twoPhase != null || iterator.Cost >= maxDoc / ConstantScoreBulkScorer.SparseThresholdInverse))
         {
             // Collect window-by-window via intoBitSet. For a two-phase iterator this confirms matches in
             // its (possibly bulk) intoBitSet; the only overhead over a plain leap-frog is the reusable

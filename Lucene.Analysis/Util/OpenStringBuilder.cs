@@ -24,11 +24,6 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         Set(arr, len);
     }
 
-    public virtual void SetLength(int len)
-    {
-        this.len = len;
-    }
-
     public virtual void Set(char[] arr, int end)
     {
         this.buf = arr;
@@ -40,20 +35,15 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return buf;
     }
 
-    public virtual int Size()
+    public virtual int Count => len;
+
+    public virtual int Length
     {
-        return len;
+        get => len;
+        set => this.len = value;
     }
 
-    public virtual int Length()
-    {
-        return len;
-    }
-
-    public virtual int Capacity()
-    {
-        return buf.Length;
-    }
+    public virtual int Capacity => buf.Length;
 
     public virtual IAppendable Append(ICharSequence csq)
     {
@@ -112,7 +102,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
     protected virtual void Resize(int len)
     {
         char[] newbuf = new char[Math.Max(buf.Length << 1, len)];
-        Array.Copy(buf, 0, newbuf, 0, Size());
+        Array.Copy(buf, 0, newbuf, 0, Count);
         buf = newbuf;
     }
 
@@ -171,14 +161,14 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual char[] ToCharArray()
     {
-        char[] newbuf = new char[Size()];
-        Array.Copy(buf, 0, newbuf, 0, Size());
+        char[] newbuf = new char[Count];
+        Array.Copy(buf, 0, newbuf, 0, Count);
         return newbuf;
     }
 
     public override string ToString()
     {
-        return new string(buf, 0, Size());
+        return new string(buf, 0, Count);
     }
 
     public IAppendable Append(string? value)

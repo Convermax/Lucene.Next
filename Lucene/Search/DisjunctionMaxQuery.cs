@@ -52,24 +52,18 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <returns>An <c>Iterator&lt;Query&gt;</c> over the disjuncts</returns>
     public IEnumerator<Query> GetEnumerator()
     {
-        return GetDisjuncts().GetEnumerator();
+        return Disjuncts.GetEnumerator();
     }
 
     /// <summary>
     /// </summary>
     /// <returns>the disjuncts.</returns>
-    public ICollection<Query> GetDisjuncts()
-    {
-        return Collections.UnmodifiableCollection(orderedQueries);
-    }
+    public ICollection<Query> Disjuncts => Collections.UnmodifiableCollection(orderedQueries);
 
     /// <summary>
     /// </summary>
     /// <returns>tie breaker value for multiple matches.</returns>
-    public float GetTieBreakerMultiplier()
-    {
-        return tieBreakerMultiplier;
-    }
+    public float TieBreakerMultiplier => tieBreakerMultiplier;
 
     /// <summary>
     /// <para>
@@ -101,12 +95,12 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             this.scoreMode = scoreMode;
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
             IList<IMatches> mis = new List<IMatches>();
             foreach (Weight weight in weights)
             {
-                IMatches mi = weight.Matches(context, doc);
+                IMatches mi = weight.GetMatches(context, doc);
                 if (mi != null)
                 {
                     mis.Add(mi);
@@ -116,12 +110,12 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             return MatchesUtils.FromSubMatches(mis);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             IList<ScorerSupplier> scorerSuppliers = new List<ScorerSupplier>();
             foreach (Weight w in weights)
             {
-                ScorerSupplier ss = w.ScorerSupplier(context);
+                ScorerSupplier ss = w.GetScorerSupplier(context);
                 if (ss != null)
                 {
                     scorerSuppliers.Add(ss);
@@ -156,36 +150,39 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
                 return new DisjunctionMaxScorer(this.pclass.pclass.tieBreakerMultiplier, scorers, this.pclass.scoreMode, leadCost);
             }
 
-            public override BulkScorer BulkScorer()
+            public override BulkScorer GetBulkScorer()
             {
                 if (this.pclass.pclass.tieBreakerMultiplier == 0F && this.pclass.scoreMode == ScoreMode.TopScores)
                 {
                     IList<BulkScorer> scorers = new List<BulkScorer>();
                     foreach (ScorerSupplier ss in scorerSuppliers)
                     {
-                        scorers.Add(ss.BulkScorer());
+                        scorers.Add(ss.GetBulkScorer());
                     }
 
                     return new DisjunctionMaxBulkScorer(scorers);
                 }
 
-                return base.BulkScorer();
+                return base.GetBulkScorer();
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                if (cost == -1)
+                get
                 {
-                    long cost = 0;
-                    foreach (ScorerSupplier ss in scorerSuppliers)
+                    if (cost == -1)
                     {
-                        cost += ss.Cost();
+                        long cost = 0;
+                        foreach (ScorerSupplier ss in scorerSuppliers)
+                        {
+                            cost += ss.Cost;
+                        }
+
+                        this.cost = cost;
                     }
 
-                    this.cost = cost;
+                    return cost;
                 }
-
-                return cost;
             }
 
             public override void SetTopLevelScoringClause()
@@ -242,11 +239,11 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             foreach (Weight wt in weights)
             {
                 Explanation e = wt.Explain(context, doc);
-                if (e.IsMatch())
+                if (e.IsMatch)
                 {
                     match = true;
                     subsOnMatch.Add(e);
-                    double score = e.GetValue().DoubleValue();
+                    double score = e.Value.DoubleValue;
                     if (score >= max)
                     {
                         otherSum += max;
@@ -293,12 +290,12 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <returns>an optimized copy of us (which may not be a copy if there is nothing to optimize)</returns>
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        if (disjuncts.IsEmpty())
+        if (disjuncts.IsEmpty)
         {
             return new MatchNoDocsQuery("empty DisjunctionMaxQuery");
         }
 
-        if (disjuncts.Size() == 1)
+        if (disjuncts.Count == 1)
         {
             return disjuncts.GetEnumerator().Next();
         }
@@ -399,7 +396,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     /// <returns>the hash code</returns>
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + FloatUtils.FloatToIntBits(tieBreakerMultiplier);
         h = 31 * h + disjuncts.GetHashCode();
         return h;

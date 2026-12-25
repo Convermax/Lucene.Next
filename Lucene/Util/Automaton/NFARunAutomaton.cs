@@ -71,10 +71,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     /// <summary>
     /// Returns the wrapped NFA automaton.
     /// </summary>
-    internal virtual Automaton GetAutomaton()
-    {
-        return automaton;
-    }
+    internal virtual Automaton Automaton => automaton;
 
     /// <summary>
     /// For a given state and an incoming character (codepoint), return the next state
@@ -104,11 +101,14 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
         return false;
     }
 
-    public virtual int GetSize()
+    public virtual int Size
     {
-        lock (stateRegistryLock)
+        get
         {
-            return dStates.Length;
+            lock (stateRegistryLock)
+            {
+                return dStates.Length;
+            }
         }
     }
 
@@ -217,14 +217,14 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
     {
         DState dState = GetDState(state);
         dState.Determinize();
-        t.source = state;
+        t.Source = state;
         t.transitionUpto = -1;
         return dState.outgoingTransitions;
     }
 
     public virtual void GetNextTransition(Transition t)
     {
-        DState dState = GetDState(t.source);
+        DState dState = GetDState(t.Source);
         lock (dState)
         {
             dState.Determinize();
@@ -242,15 +242,15 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
 
     private void SetTransitionAccordingly(Transition t, DState dState)
     {
-        t.dest = dState.transitions[t.transitionUpto];
-        t.min = points[t.transitionUpto];
+        t.Dest = dState.transitions[t.transitionUpto];
+        t.Min = points[t.transitionUpto];
         if (t.transitionUpto == points.Length - 1)
         {
-            t.max = alphabetSize - 1;
+            t.Max = alphabetSize - 1;
         }
         else
         {
-            t.max = points[t.transitionUpto + 1] - 1;
+            t.Max = points[t.transitionUpto + 1] - 1;
         }
     }
 
@@ -269,7 +269,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
             dState.Determinize();
             int outgoingTransitions = -1;
             t.transitionUpto = -1;
-            t.source = state;
+            t.Source = state;
             while (outgoingTransitions < index && t.transitionUpto < points.Length - 1)
             {
                 if (dState.transitions[++t.transitionUpto] != Missing)
@@ -284,10 +284,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
         }
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfMap(dStateToOrd) + RamUsageEstimator.SizeOfObject(dStates) + RamUsageEstimator.SizeOfObject(classmap);
-    }
+    public virtual long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfMap(dStateToOrd) + RamUsageEstimator.SizeOfObject(dStates) + RamUsageEstimator.SizeOfObject(classmap);
 
     public override int GetHashCode()
     {
@@ -351,7 +348,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                     {
                         // to the left
                         int cls = charClass;
-                        while (cls > 0 && this.pclass.points[--cls] >= minimalTransition.min)
+                        while (cls > 0 && this.pclass.points[--cls] >= minimalTransition.Min)
                         {
                             if (Asserts.Enabled && !(transitions[cls] == NotComputed || transitions[cls] == transitions[charClass]))
                                 throw new InvalidOperationException("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
@@ -360,7 +357,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
 
                         // to the right
                         cls = charClass;
-                        while (cls < this.pclass.points.Length - 1 && this.pclass.points[++cls] <= minimalTransition.max)
+                        while (cls < this.pclass.points.Length - 1 && this.pclass.points[++cls] <= minimalTransition.Max)
                         {
                             if (Asserts.Enabled && !(transitions[cls] == NotComputed || transitions[cls] == transitions[charClass]))
                                 throw new InvalidOperationException("transitions[cls]==NOT_COMPUTED||transitions[cls]==transitions[charClass]");
@@ -404,35 +401,35 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                 for (int i = 0; i < numTransitions; i++)
                 {
                     this.pclass.automaton.GetNextTransition(stepTransition);
-                    if (stepTransition.min <= c && stepTransition.max >= c)
+                    if (stepTransition.Min <= c && stepTransition.Max >= c)
                     {
-                        statesSet.Incr(stepTransition.dest);
-                        left = Math.Max(stepTransition.min, left);
-                        right = Math.Min(stepTransition.max, right);
+                        statesSet.Incr(stepTransition.Dest);
+                        left = Math.Max(stepTransition.Min, left);
+                        right = Math.Min(stepTransition.Max, right);
                     }
 
-                    if (stepTransition.max < c)
+                    if (stepTransition.Max < c)
                     {
-                        left = Math.Max(stepTransition.max + 1, left);
+                        left = Math.Max(stepTransition.Max + 1, left);
                     }
 
-                    if (stepTransition.min > c)
+                    if (stepTransition.Min > c)
                     {
-                        right = Math.Min(stepTransition.min - 1, right);
+                        right = Math.Min(stepTransition.Min - 1, right);
                         // transitions in automaton are sorted
                         break;
                     }
                 }
             }
 
-            if (statesSet.Size() == 0)
+            if (statesSet.Count == 0)
             {
                 return null;
             }
 
             minimalTransition = new Transition();
-            minimalTransition.min = left;
-            minimalTransition.max = right;
+            minimalTransition.Min = left;
+            minimalTransition.Max = right;
             return new DState(statesSet.GetArray(), this.pclass);
         }
 
@@ -478,7 +475,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                 for (int i = 0; i < transitionSet.count; i++)
                 {
                     int point = transitionSet.points[i].point;
-                    if (statesSet.Size() > 0)
+                    if (statesSet.Count > 0)
                     {
                         if (Asserts.Enabled && !(lastPoint != -1))
                             throw new InvalidOperationException("lastPoint!=-1");
@@ -527,7 +524,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
                     }
                 }
 
-                if (Asserts.Enabled && !(statesSet.Size() == 0))
+                if (Asserts.Enabled && !(statesSet.Count == 0))
                     throw new InvalidOperationException("statesSet.Count==0");
                 if (Asserts.Enabled && !(computedTransitions >= charClass))
                     throw new InvalidOperationException("computedTransitions>=charClass"); // it's also possible that some transitions after the charClass has already
@@ -564,10 +561,7 @@ public class NFARunAutomaton : IByteRunnable, ITransitionAccessor, IAccountable
             return hashCode == dState.hashCode && Arrays.Equals(nfaStates, dState.nfaStates);
         }
 
-        public virtual long RamBytesUsed()
-        {
-            return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + 1 + Transition.BytesUsed * 2 + RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef * 4L) + RamUsageEstimator.SizeOfObject(nfaStates) + RamUsageEstimator.SizeOfObject(transitions);
-        }
+        public virtual long RamBytesUsed => RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + 1 + Transition.BytesUsed * 2 + RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef * 4L) + RamUsageEstimator.SizeOfObject(nfaStates) + RamUsageEstimator.SizeOfObject(transitions);
 
         private readonly NFARunAutomaton pclass;
     }

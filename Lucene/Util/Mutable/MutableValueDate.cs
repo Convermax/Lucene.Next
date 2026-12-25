@@ -8,14 +8,14 @@ public class MutableValueDate : MutableValueLong
 {
     public override object ToObject()
     {
-        return exists ? value.AsMsDateTime() : null;
+        return Exists ? Value.AsMsDateTime() : null;
     }
 
     public override MutableValue Duplicate()
     {
         MutableValueDate v = new MutableValueDate();
-        v.value = this.value;
-        v.exists = this.exists;
+        v.Value = this.Value;
+        v.Exists = this.Exists;
         return v;
     }
 }

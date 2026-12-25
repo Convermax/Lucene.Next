@@ -42,20 +42,17 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + query.GetHashCode();
+            return 31 * ClassHash + query.GetHashCode();
         }
 
         /// <summary>
         /// Returns the field name for this query
         /// </summary>
-        public string GetField()
-        {
-            return query.GetField();
-        }
+        public string Field => query.Field;
 
         public override void Visit(QueryVisitor visitor)
         {
-            if (visitor.AcceptField(query.GetField()))
+            if (visitor.AcceptField(query.Field))
             {
                 // Ahead of Java: #13140, which asks for the visitor and does not send it anywhere
                 query.Visit(visitor.GetSubVisitor(Occur.Filter, this));
@@ -76,50 +73,44 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
                 this.values = values;
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return values.TermsEnum();
+                return values.GetTermsEnum();
             }
 
-            public override long GetSumTotalTermFreq()
+            public override long SumTotalTermFreq
             {
-                throw new NotSupportedException();
+                get
+                {
+                    throw new NotSupportedException();
+                }
             }
 
-            public override long GetSumDocFreq()
+            public override long SumDocFreq
             {
-                throw new NotSupportedException();
+                get
+                {
+                    throw new NotSupportedException();
+                }
             }
 
-            public override int GetDocCount()
+            public override int DocCount
             {
-                throw new NotSupportedException();
+                get
+                {
+                    throw new NotSupportedException();
+                }
             }
 
-            public override long Size()
-            {
-                return -1;
-            }
+            public override long Count => -1;
 
-            public override bool HasFreqs()
-            {
-                return false;
-            }
+            public override bool HasFreqs => false;
 
-            public override bool HasOffsets()
-            {
-                return false;
-            }
+            public override bool HasOffsets => false;
 
-            public override bool HasPositions()
-            {
-                return false;
-            }
+            public override bool HasPositions => false;
 
-            public override bool HasPayloads()
-            {
-                return false;
-            }
+            public override bool HasPayloads => false;
         }
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
@@ -132,16 +123,19 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
                 if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
-                DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.query.field);
+                DocValuesSkipper skipper = context.Reader.GetDocValuesSkipper(this.pclass.query.field);
                 SortedDocValues singleton = DocValues.UnwrapSingleton(values);
                 return singleton == null ? new ConstantScoreScorer(this.aclass.Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(values, skipper, termsEnum)) : new ConstantScoreScorer(this.aclass.Score(), scoreMode, DocValuesRangeIterator.ForOrdinalSet(singleton, skipper, termsEnum));
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                // We have no prior knowledge of how many docs might match for any given query term,
-                // so we assume that all docs with a value could be a match:
-                return values.Cost();
+                get
+                {
+                    // We have no prior knowledge of how many docs might match for any given query term,
+                    // so we assume that all docs with a value could be a match:
+                    return values.Cost;
+                }
             }
 
             private readonly AnonymousConstantScoreWeight aclass;
@@ -161,9 +155,9 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override IMatches Matches(LeafReaderContext context, int doc)
+            public override IMatches GetMatches(LeafReaderContext context, int doc)
             {
-                SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.query.field);
+                SortedSetDocValues values = DocValues.GetSortedSet(context.Reader, this.pclass.query.field);
                 return MatchesUtils.ForField(this.pclass.query.field, () => DisjunctionMatchesIterator.FromTermsEnum(context, doc, this.pclass.query, this.pclass.query.field, GetTermsEnum(values)));
             }
 
@@ -176,10 +170,10 @@ public sealed class DocValuesRewriteMethod : RewriteMethod
                 return this.pclass.query.GetTermsEnum(new AnonymousTerms(values));
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.query.field);
-                if (values.GetValueCount() == 0)
+                SortedSetDocValues values = DocValues.GetSortedSet(context.Reader, this.pclass.query.field);
+                if (values.ValueCount == 0)
                 {
                     // no values/docs so nothing can match
                     return null;

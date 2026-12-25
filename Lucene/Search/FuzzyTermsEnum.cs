@@ -56,7 +56,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// <param name="prefixLength">the length of the required common prefix</param>
     /// <param name="transpositions">whether transpositions should count as a single edit</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    public FuzzyTermsEnum(Terms terms, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, new AttributeSource(), term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
+    public FuzzyTermsEnum(Terms terms, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, new AttributeSource(), term, () => new FuzzyAutomatonBuilder(term.Text, maxEdits, prefixLength, transpositions))
     {
     }
 
@@ -77,7 +77,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// <param name="prefixLength">the length of the required common prefix</param>
     /// <param name="transpositions">whether transpositions should count as a single edit</param>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
-    internal FuzzyTermsEnum(Terms terms, AttributeSource atts, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, atts, term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
+    internal FuzzyTermsEnum(Terms terms, AttributeSource atts, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, atts, term, () => new FuzzyAutomatonBuilder(term.Text, maxEdits, prefixLength, transpositions))
     {
     }
 
@@ -92,10 +92,10 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         IAutomatonAttribute aa = atts.AddAttribute<IAutomatonAttribute>(typeof(IAutomatonAttribute));
         aa.Init(automatonBuilder);
         this.automata = aa.GetAutomata();
-        this.termLength = aa.GetTermLength();
+        this.termLength = aa.TermLength;
         this.maxEdits = this.automata.Length - 1;
-        bottom = maxBoostAtt.GetMaxNonCompetitiveBoost();
-        bottomTerm = maxBoostAtt.GetCompetitiveTerm();
+        bottom = maxBoostAtt.MaxNonCompetitiveBoost;
+        bottomTerm = maxBoostAtt.CompetitiveTerm;
         BottomChanged(null);
     }
 
@@ -105,16 +105,13 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     public void SetMaxNonCompetitiveBoost(float boost)
     {
-        this.maxBoostAtt.SetMaxNonCompetitiveBoost(boost);
+        this.maxBoostAtt.MaxNonCompetitiveBoost = boost;
     }
 
     /// <summary>
     /// Gets the boost of the current term
     /// </summary>
-    public float GetBoost()
-    {
-        return boostAtt.GetBoost();
-    }
+    public float Boost => boostAtt.Boost;
 
     /// <summary>
     /// return an automata-based enum for matching up to editDistance from lastTerm, if possible
@@ -207,25 +204,25 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         if (ed == 0)
         {
             // exact match
-            boostAtt.SetBoost(1.0F);
+            boostAtt.Boost = 1.0F;
         }
         else
         {
             int codePointCount = UnicodeUtil.CodePointCount(term);
             int minTermLength = Math.Min(codePointCount, termLength);
             float similarity = 1.0F - (float)ed / (float)minTermLength;
-            boostAtt.SetBoost(similarity);
+            boostAtt.Boost = similarity;
         }
 
-        float bottom = maxBoostAtt.GetMaxNonCompetitiveBoost();
-        BytesRef bottomTerm = maxBoostAtt.GetCompetitiveTerm();
+        float bottom = maxBoostAtt.MaxNonCompetitiveBoost;
+        BytesRef bottomTerm = maxBoostAtt.CompetitiveTerm;
         if (bottom != this.bottom || bottomTerm != this.bottomTerm)
         {
             this.bottom = bottom;
             this.bottomTerm = bottomTerm;
             // clone the term before potentially doing something with it
             // this is a rare but wonderful occurrence anyway
-            // We must delay bottomChanged until the next next() call otherwise we mess up docFreq(),
+            // We must delay bottomChanged until the next next() call otherwise we mess up DocFreq,
             // etc., for the current term:
             queuedBottom = BytesRef.DeepCopyOf(term);
         }
@@ -238,28 +235,22 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// </summary>
     private bool Matches(BytesRef termIn, int k)
     {
-        return k == 0 ? termIn.Equals(term.Bytes()) : ((IByteRunnable)automata[k].runAutomaton).Run(termIn.bytes, termIn.offset, termIn.length);
+        return k == 0 ? termIn.Equals(term.Bytes) : ((IByteRunnable)automata[k].RunAutomaton).Run(termIn.Bytes, termIn.Offset, termIn.Length);
     }
 
     // proxy all other enum calls to the actual enum
-    public override int DocFreq()
+    public override int DocFreq => actualEnum.DocFreq;
+
+    public override long TotalTermFreq => actualEnum.TotalTermFreq;
+
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
-        return actualEnum.DocFreq();
+        return actualEnum.GetPostings(reuse, flags);
     }
 
-    public override long TotalTermFreq()
+    public override ImpactsEnum GetImpacts(int flags)
     {
-        return actualEnum.TotalTermFreq();
-    }
-
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-    {
-        return actualEnum.Postings(reuse, flags);
-    }
-
-    public override ImpactsEnum Impacts(int flags)
-    {
-        return actualEnum.Impacts(flags);
+        return actualEnum.GetImpacts(flags);
     }
 
     public override void SeekExact(BytesRef term, TermState state)
@@ -267,20 +258,14 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         actualEnum.SeekExact(term, state);
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
-        return actualEnum.TermState();
+        return actualEnum.GetTermState();
     }
 
-    public override long Ord()
-    {
-        return actualEnum.Ord();
-    }
+    public override long Ord => actualEnum.Ord;
 
-    public override AttributeSource Attributes()
-    {
-        return atts;
-    }
+    public override AttributeSource Attributes => atts;
 
     public override bool SeekExact(BytesRef text)
     {
@@ -302,10 +287,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         actualEnum.SeekExact(ord);
     }
 
-    public override BytesRef Term()
-    {
-        return actualEnum.Term();
-    }
+    public override BytesRef Term => actualEnum.Term;
 
     /// <summary>
     /// Thrown to indicate that there was an issue creating a fuzzy query for a given term. Typically
@@ -333,7 +315,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     private interface IAutomatonAttribute : Lucene.Util.IAttribute
     {
         CompiledAutomaton[] GetAutomata();
-        int GetTermLength();
+        int TermLength { get; }
         void Init(Func<FuzzyAutomatonBuilder> builder);
     }
 
@@ -346,10 +328,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
             return automata;
         }
 
-        public virtual int GetTermLength()
-        {
-            return termLength;
-        }
+        public virtual int TermLength => termLength;
 
         public virtual void Init(Func<FuzzyAutomatonBuilder> supplier)
         {
@@ -359,7 +338,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
             }
 
             FuzzyAutomatonBuilder builder = supplier.Get();
-            this.termLength = builder.GetTermLength();
+            this.termLength = builder.TermLength;
             this.automata = builder.BuildAutomatonSet();
         }
 

@@ -12,7 +12,7 @@ public class TestCollectorManager : LuceneTestCase
     {
         Directory dir = NewDirectory();
         DirectoryReader reader = Reader(dir);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         // Setup two collectors, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
@@ -91,11 +91,11 @@ public class TestCollectorManager : LuceneTestCase
         return generated;
     }
 
-    private record CompositeCollectorManager(IList<Predicate<int>> predicates) : ICollectorManager<ICollector, IList<int>>
+    private record CompositeCollectorManager(IList<Predicate<int>> Predicates) : ICollectorManager<ICollector, IList<int>>
     {
         public virtual ICollector NewCollector()
         {
-            return MultiCollector.Wrap(predicates.Stream().Map(v => new SimpleListCollector(v)).ToArray());
+            return MultiCollector.Wrap(Predicates.Stream().Map(v => new SimpleListCollector(v)).ToArray());
         }
 
         public virtual IList<int> Reduce(ICollection<ICollector> collectors)
@@ -103,7 +103,7 @@ public class TestCollectorManager : LuceneTestCase
             IList<int> all = new List<int>();
             foreach (ICollector m in collectors)
             {
-                foreach (ICollector c in ((MultiCollector)m).GetCollectors())
+                foreach (ICollector c in ((MultiCollector)m).Collectors)
                 {
                     all.AddAll(((SimpleListCollector)c).collected);
                 }
@@ -148,9 +148,6 @@ public class TestCollectorManager : LuceneTestCase
             }
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 }

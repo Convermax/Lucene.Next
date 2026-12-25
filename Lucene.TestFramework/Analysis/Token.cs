@@ -39,7 +39,7 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     {
         Append(text);
         SetOffset(start, end);
-        SetPositionIncrement(posInc);
+        PositionIncrement = posInc;
     }
 
     public Token(string text, int posInc, int start, int end) : this(CharBuffer.Wrap(text), posInc, start, end)
@@ -50,8 +50,8 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     {
         Append(text);
         SetOffset(start, end);
-        SetPositionIncrement(posInc);
-        SetPositionLength(posLength);
+        PositionIncrement = posInc;
+        PositionLength = posLength;
     }
 
     public Token(string text, int posInc, int start, int end, int posLength) : this(CharBuffer.Wrap(text), posInc, start, end, posLength)
@@ -60,20 +60,13 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
 
     /// <summary>
     /// {@inheritDoc}
+    /// <para>{@inheritDoc}</para>
     /// </summary>
     /// <remarks>@seeFlagsAttribute</remarks>
-    public virtual int GetFlags()
+    public virtual int Flags
     {
-        return flags;
-    }
-
-    /// <summary>
-    /// {@inheritDoc}
-    /// </summary>
-    /// <remarks>@seeFlagsAttribute</remarks>
-    public virtual void SetFlags(int flags)
-    {
-        this.flags = flags;
+        get => flags;
+        set => this.flags = value;
     }
 
     /// <summary>
@@ -153,14 +146,14 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.I
     private void CopyToWithoutPayloadClone(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).SetFlags(flags);
+        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).Flags = flags;
         ((IPayloadAttribute)target).SetPayload(payload);
     }
 
     public override void CopyTo(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).SetFlags(flags);
+        ((Lucene.Analysis.TokenAttributes.IFlagsAttribute)target).Flags = flags;
         ((IPayloadAttribute)target).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
     }
 

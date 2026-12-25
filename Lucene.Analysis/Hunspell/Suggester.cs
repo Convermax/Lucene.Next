@@ -101,7 +101,7 @@ public class Suggester
             }
             catch (SuggestionTimeoutException e)
             {
-                if (e.GetPartialResult() != null)
+                if (e.PartialResult != null)
                 {
                     throw;
                 }
@@ -116,7 +116,7 @@ public class Suggester
     ///     interrupted by an exception</param>
     /// <param name="checkCanceled">an object that's periodically called, allowing to interrupt or suggestion
     ///     generation by throwing an exception</param>
-    /// <exception cref="SuggestionTimeoutException">if the computation takes too long. Use <see cref="SuggestionTimeoutException.GetPartialResult()"/> to get the suggestions computed up to that
+    /// <exception cref="SuggestionTimeoutException">if the computation takes too long. Use <see cref="SuggestionTimeoutException.PartialResult"/> to get the suggestions computed up to that
     ///     point</exception>
     public virtual IList<string> SuggestWithTimeout(string word, long timeLimitMs, Runnable checkCanceled)
     {

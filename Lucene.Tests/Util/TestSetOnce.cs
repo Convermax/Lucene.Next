@@ -22,7 +22,7 @@ public class TestSetOnce : LuceneTestCase
             {
                 // sleep for a short time
                 base.Sleep(Rand.NextInt(10));
-                set.Set(int.Parse(GetName().Substring(2)));
+                set.Set(int.Parse(Name.Substring(2)));
                 success = true;
             }
             catch (System.Threading.ThreadInterruptedException)
@@ -74,7 +74,7 @@ public class TestSetOnce : LuceneTestCase
         for (int i = 0; i < threads.Length; i++)
         {
             threads[i] = new SetOnceThread(Random());
-            threads[i].SetName("t-" + (i + 1));
+            threads[i].Name = "t-" + (i + 1);
             threads[i].set = set;
         }
 
@@ -92,8 +92,8 @@ public class TestSetOnce : LuceneTestCase
         {
             if (t.success)
             {
-                int expectedVal = int.Parse(t.GetName().Substring(2));
-                AssertEquals("thread " + t.GetName(), expectedVal, t.set.TryGet(out int? dummy));
+                int expectedVal = int.Parse(t.Name.Substring(2));
+                AssertEquals("thread " + t.Name, expectedVal, t.set.TryGet(out int? dummy));
             }
         }
     }

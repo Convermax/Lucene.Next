@@ -21,19 +21,19 @@ public abstract class SegmentOrder
     public static SegmentOrder FromSort(Sort sort)
     {
         SortField primarySort = sort.GetSort()[0];
-        object missingValue = primarySort.GetMissingValue();
+        object missingValue = primarySort.MissingValue;
         SortFieldType type = primarySort.GetType();
         if (primarySort is SortedNumericSortField snsf)
         {
-            type = snsf.GetNumericType();
+            type = snsf.NumericType;
         }
 
         return type switch
         {
-            SortFieldType.Int => NumericSorter(primarySort.GetField(), missingValue == null ? null : ((int)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToInt(b, 0)),
-            SortFieldType.Long => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)missingValue, primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToLong(b, 0)),
-            SortFieldType.Float => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)NumericUtils.FloatToSortableInt((float)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToInt(b, 0)),
-            SortFieldType.Double => NumericSorter(primarySort.GetField(), missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToLong(b, 0)),
+            SortFieldType.Int => NumericSorter(primarySort.Field, missingValue == null ? null : ((int)missingValue), primarySort.Reverse, (b) => NumericUtils.SortableBytesToInt(b, 0)),
+            SortFieldType.Long => NumericSorter(primarySort.Field, missingValue == null ? null : (long)missingValue, primarySort.Reverse, (b) => NumericUtils.SortableBytesToLong(b, 0)),
+            SortFieldType.Float => NumericSorter(primarySort.Field, missingValue == null ? null : (long)NumericUtils.FloatToSortableInt((float)missingValue), primarySort.Reverse, (b) => NumericUtils.SortableBytesToInt(b, 0)),
+            SortFieldType.Double => NumericSorter(primarySort.Field, missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)missingValue), primarySort.Reverse, (b) => NumericUtils.SortableBytesToLong(b, 0)),
             _ => new AnonymousSegmentOrder()
         };
     }
@@ -58,10 +58,7 @@ public abstract class SegmentOrder
         {
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return reader.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => reader.ReaderCacheHelper;
 
         private readonly IndexReader reader;
         public AnonymousBaseCompositeReader(LeafReader[] arg1, NumericFieldReaderContextComparator comparator, IndexReader reader) : base(arg1, comparator)
@@ -74,7 +71,7 @@ public abstract class SegmentOrder
     {
         public override IndexReader Reorder(IndexReader reader)
         {
-            return new AnonymousBaseCompositeReader(reader.Leaves().Stream().Map(v => v.Reader()).ToArray(), comparator, reader);
+            return new AnonymousBaseCompositeReader(reader.Leaves.Stream().Map(v => v.Reader).ToArray(), comparator, reader);
         }
 
         private readonly NumericFieldReaderContextComparator comparator;
@@ -106,7 +103,7 @@ public abstract class SegmentOrder
 
         private long GetSortValue(LeafReader reader)
         {
-            IndexReader.CacheKey key = reader.GetCoreCacheHelper().GetKey();
+            IndexReader.CacheKey key = reader.CoreCacheHelper.Key;
             if (cachedSortValues.ContainsKey(key) == false)
             {
                 cachedSortValues.Put(key, LoadSortValue(reader));
@@ -120,43 +117,43 @@ public abstract class SegmentOrder
             DocValuesSkipper skipper = reader.GetDocValuesSkipper(field);
             if (skipper != null)
             {
-                if (skipper.DocCount() == reader.MaxDoc() || missingValue == null)
+                if (skipper.DocCount == reader.MaxDoc || missingValue == null)
                 {
-                    return reverse ? skipper.MaxValue() : skipper.MinValue();
+                    return reverse ? skipper.MaxValue : skipper.MinValue;
                 }
 
                 if (reverse)
                 {
-                    return Math.Max(skipper.MaxValue(), missingValue.Value);
+                    return Math.Max(skipper.MaxValue, missingValue.Value);
                 }
                 else
                 {
-                    return Math.Min(skipper.MinValue(), missingValue.Value);
+                    return Math.Min(skipper.MinValue, missingValue.Value);
                 }
             }
 
             PointValues pointValues = reader.GetPointValues(field);
             if (pointValues != null)
             {
-                if (pointValues.GetDocCount() == reader.MaxDoc() || missingValue == null)
+                if (pointValues.DocCount == reader.MaxDoc || missingValue == null)
                 {
                     if (reverse)
                     {
-                        return pointDecoder(pointValues.GetMaxPackedValue());
+                        return pointDecoder(pointValues.MaxPackedValue);
                     }
                     else
                     {
-                        return pointDecoder(pointValues.GetMinPackedValue());
+                        return pointDecoder(pointValues.MinPackedValue);
                     }
                 }
 
                 if (reverse)
                 {
-                    return Math.Max(pointDecoder(pointValues.GetMaxPackedValue()), missingValue.Value);
+                    return Math.Max(pointDecoder(pointValues.MaxPackedValue), missingValue.Value);
                 }
                 else
                 {
-                    return Math.Min(pointDecoder(pointValues.GetMinPackedValue()), missingValue.Value);
+                    return Math.Min(pointDecoder(pointValues.MinPackedValue), missingValue.Value);
                 }
             }
 

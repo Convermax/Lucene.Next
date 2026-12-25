@@ -8,15 +8,15 @@ public class TestTotalHits : LuceneTestCase
     {
         TotalHits totalHits1 = RandomTotalHits();
         AssertFalse(totalHits1.Equals(null));
-        AssertFalse(totalHits1.Equals(totalHits1.value));
+        AssertFalse(totalHits1.Equals(totalHits1.Value));
         AssertEquals(totalHits1, totalHits1);
         AssertEquals(totalHits1.GetHashCode(), totalHits1.GetHashCode());
-        TotalHits totalHits2 = new TotalHits(totalHits1.value, totalHits1.relation);
+        TotalHits totalHits2 = new TotalHits(totalHits1.Value, totalHits1.Relation);
         AssertEquals(totalHits1, totalHits2);
         AssertEquals(totalHits2, totalHits1);
         AssertEquals(totalHits1.GetHashCode(), totalHits2.GetHashCode());
         TotalHits totalHits4 = RandomTotalHits();
-        if (totalHits4.value == totalHits1.value && totalHits4.relation == totalHits1.relation)
+        if (totalHits4.Value == totalHits1.Value && totalHits4.Relation == totalHits1.Relation)
         {
             AssertEquals(totalHits1, totalHits4);
             AssertEquals(totalHits2, totalHits4);

@@ -41,7 +41,7 @@ public class TestStoredFieldsInt : LuceneTestCase
         using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.Default))
         {
             StoredFieldsInts.WriteInts(ints, 0, ints.Length, @out);
-            len = @out.GetFilePointer();
+            len = @out.FilePointer;
             if (Random().NextBoolean())
             {
                 // garbage
@@ -61,7 +61,7 @@ public class TestStoredFieldsInt : LuceneTestCase
             }
 
             AssertArrayEquals(ints, readInts);
-            AssertEquals(len, @in.GetFilePointer());
+            AssertEquals(len, @in.FilePointer);
         }
 
         dir.DeleteFile("tmp");

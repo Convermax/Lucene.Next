@@ -32,7 +32,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         Terms terms = MultiTerms.GetTerms(r, "body");
         int termCount = 0;
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         while (termsEnum.Next() != null)
         {
             termCount++;
@@ -41,13 +41,13 @@ public class TestSameScoresWithThreads : LuceneTestCase
         AssertTrue(termCount > 0);
         // Target ~10 terms to search:
         double chance = 10.0 / termCount;
-        termsEnum = terms.GetEnumerator();
+        termsEnum = terms.GetIterator();
         Dictionary<BytesRef, TopDocs> answers = new Dictionary<BytesRef, TopDocs>();
         while (termsEnum.Next() != null)
         {
             if (Random().NextDouble() <= chance)
             {
-                BytesRef term = BytesRef.DeepCopyOf(termsEnum.Term());
+                BytesRef term = BytesRef.DeepCopyOf(termsEnum.Term);
                 answers.Put(term, s.Search(new TermQuery(new Term("body", term)), 100));
             }
         }
@@ -85,19 +85,19 @@ public class TestSameScoresWithThreads : LuceneTestCase
                 startingGun.Await();
                 for (int i = 0; i < 20; i++)
                 {
-                    IList<KeyValuePair<BytesRef, TopDocs>> shuffled = new List<KeyValuePair<BytesRef, TopDocs>>(answers.EntrySet());
+                    IList<KeyValuePair<BytesRef, TopDocs>> shuffled = new List<KeyValuePair<BytesRef, TopDocs>>(answers.GetEntrySet());
                     Collections.Shuffle(shuffled, Random());
                     foreach (KeyValuePair<BytesRef, TopDocs> ent in shuffled)
                     {
                         TopDocs actual = s.Search(new TermQuery(new Term("body", ent.GetKey())), 100);
                         TopDocs expected = ent.GetValue();
-                        AssertEquals(expected.totalHits.value, actual.totalHits.value);
-                        AssertEquals("query=" + ent.GetKey().Utf8ToString(), expected.scoreDocs.Length, actual.scoreDocs.Length);
-                        for (int hit = 0; hit < expected.scoreDocs.Length; hit++)
+                        AssertEquals(expected.TotalHits.Value, actual.TotalHits.Value);
+                        AssertEquals("query=" + ent.GetKey().Utf8ToString(), expected.ScoreDocs.Length, actual.ScoreDocs.Length);
+                        for (int hit = 0; hit < expected.ScoreDocs.Length; hit++)
                         {
-                            AssertEquals(expected.scoreDocs[hit].doc, actual.scoreDocs[hit].doc);
+                            AssertEquals(expected.ScoreDocs[hit].Doc, actual.ScoreDocs[hit].Doc);
                             // Floats really should be identical:
-                            AssertTrue(expected.scoreDocs[hit].score == actual.scoreDocs[hit].score);
+                            AssertTrue(expected.ScoreDocs[hit].Score == actual.ScoreDocs[hit].Score);
                         }
                     }
                 }

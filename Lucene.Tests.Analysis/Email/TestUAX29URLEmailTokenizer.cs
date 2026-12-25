@@ -37,7 +37,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         AssertTrue(tokenCount > 0);
         tokenCount = 0;
         int newBufferSize = TestUtil.NextInt(Random(), 200, 8192);
-        ts.SetMaxTokenLength(newBufferSize);
+        ts.MaxTokenLength = newBufferSize;
         ts.SetReader(new StringReader(text));
         ts.Reset();
         while (ts.IncrementToken())
@@ -93,7 +93,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
-            tokenizer.SetMaxTokenLength(UAX29URLEmailTokenizer.MaxTokenLengthLimit); // Tokenize arbitrary length URLs
+            tokenizer.MaxTokenLength = UAX29URLEmailTokenizer.MaxTokenLengthLimit; // Tokenize arbitrary length URLs
             TokenFilter filter = new URLFilter(tokenizer);
             return new TokenStreamComponents(tokenizer, filter);
         }
@@ -131,7 +131,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             bool isTokenAvailable = false;
             while (input.IncrementToken())
             {
-                if (typeAtt.Type() == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Url])
+                if (typeAtt.Type == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Url])
                 {
                     isTokenAvailable = true;
                     break;
@@ -158,7 +158,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
             bool isTokenAvailable = false;
             while (input.IncrementToken())
             {
-                if (typeAtt.Type() == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Email])
+                if (typeAtt.Type == UAX29URLEmailTokenizer.TokenTypes[UAX29URLEmailTokenizer.Email])
                 {
                     isTokenAvailable = true;
                     break;

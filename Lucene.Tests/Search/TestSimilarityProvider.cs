@@ -33,7 +33,7 @@ public class TestSimilarityProvider : LuceneTestCase
         reader = iw.GetReader();
         iw.Dispose();
         searcher = NewSearcher(reader);
-        searcher.SetSimilarity(sim);
+        searcher.Similarity = sim;
     }
 
     public override void Dispose()
@@ -49,19 +49,19 @@ public class TestSimilarityProvider : LuceneTestCase
         // TODO: generalize
         NumericDocValues fooNorms = MultiDocValues.GetNormValues(reader, "foo");
         NumericDocValues barNorms = MultiDocValues.GetNormValues(reader, "bar");
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, fooNorms.NextDoc());
             AssertEquals(i, barNorms.NextDoc());
-            AssertNotEquals(fooNorms.LongValue(), barNorms.LongValue());
+            AssertNotEquals(fooNorms.LongValue, barNorms.LongValue);
         }
 
         // sanity check of searching
         TopDocs foodocs = searcher.Search(new TermQuery(new Term("foo", "brown")), 10);
-        AssertTrue(foodocs.totalHits.value > 0);
+        AssertTrue(foodocs.TotalHits.Value > 0);
         TopDocs bardocs = searcher.Search(new TermQuery(new Term("bar", "brown")), 10);
-        AssertTrue(bardocs.totalHits.value > 0);
-        AssertTrue(foodocs.scoreDocs[0].score < bardocs.scoreDocs[0].score);
+        AssertTrue(bardocs.TotalHits.Value > 0);
+        AssertTrue(foodocs.ScoreDocs[0].Score < bardocs.ScoreDocs[0].Score);
     }
 
     private class ExampleSimilarityProvider : PerFieldSimilarityWrapper
@@ -88,7 +88,7 @@ public class TestSimilarityProvider : LuceneTestCase
             return 1;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousSimScorer();
         }
@@ -109,7 +109,7 @@ public class TestSimilarityProvider : LuceneTestCase
             return 10;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousSimScorer1();
         }

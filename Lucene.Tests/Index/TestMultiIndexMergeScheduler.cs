@@ -80,7 +80,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
             IndexWriterConfig iwc = new IndexWriterConfig();
             iwc.SetMergeScheduler(scheduler);
             iwc.SetMaxBufferedDocs(2);
-            IndexWriter writer = new IndexWriter(scheduler.GetDirectory(), iwc);
+            IndexWriter writer = new IndexWriter(scheduler.Directory, iwc);
             writers.Add(writer);
             documentCounts[directoryIndex] = 0;
             ++directoryIndex;
@@ -115,7 +115,7 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         {
             int threadID = schedulerIndex;
             ThreadWrapper thread = new AnonymousThreadWrapper(writers, threadID, stop, @lock, nextDirectoryToWrite, documentCounts);
-            thread.SetName("TestMultiIndexMergeScheduler thread-" + threadID);
+            thread.Name = "TestMultiIndexMergeScheduler thread-" + threadID;
             thread.Start();
             threads.Add(thread);
         }

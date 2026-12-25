@@ -47,13 +47,13 @@ public class KeepWordFilterFactory : AbstractWordsFileFilterFactory
     public override TokenStream Create(TokenStream input)
     {
         // if the set is null, it means it was empty
-        if (GetWords() == null)
+        if (Words == null)
         {
             return input;
         }
         else
         {
-            TokenStream filter = new KeepWordFilter(input, GetWords());
+            TokenStream filter = new KeepWordFilter(input, Words);
             return filter;
         }
     }

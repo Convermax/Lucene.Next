@@ -32,7 +32,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 comparator.SetHitsThresholdReached();
             }
 
-            int[] reverseMuls = queue.GetReverseMul();
+            int[] reverseMuls = queue.ReverseMul;
             this.reverseMul = reverseMuls.Length == 1 ? reverseMuls[0] : 1;
         }
 
@@ -75,9 +75,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         internal virtual void CollectCompetitiveHit(int doc)
         {
             // This hit is competitive - replace bottom element in queue & adjustTop
-            comparator.Copy(this.pclass.bottom.slot, doc);
+            comparator.Copy(this.pclass.bottom.Slot, doc);
             this.pclass.UpdateBottom(doc);
-            comparator.SetBottom(this.pclass.bottom.slot);
+            comparator.SetBottom(this.pclass.bottom.Slot);
             this.pclass.UpdateMinCompetitiveScore(scorer);
         }
 
@@ -90,7 +90,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             this.pclass.Add(slot, doc);
             if (this.pclass.queueFull)
             {
-                comparator.SetBottom(this.pclass.bottom.slot);
+                comparator.SetBottom(this.pclass.bottom.Slot);
                 this.pclass.UpdateMinCompetitiveScore(scorer);
             }
         }
@@ -109,9 +109,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             }
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
-            return comparator.CompetitiveIterator();
+            return comparator.GetCompetitiveIterator();
         }
 
         public abstract void Collect(int doc);
@@ -126,7 +126,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         internal readonly Sort sort;
         internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
-        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
+        public SimpleFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores, minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
@@ -136,7 +136,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         {
             // reset the minimum competitive score
             minCompetitiveScore = 0F;
-            docBase = context.docBase;
+            docBase = context.DocBase;
             ILeafCollector collector = new AnonymousTopFieldLeafCollector(queue, context, this);
             if (needsScores)
             {
@@ -185,17 +185,17 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         internal int collectedHits;
         internal readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
         internal readonly FieldDoc after;
-        public PagingFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores(), minScoreAcc)
+        public PagingFieldCollector(Sort sort, FieldValueHitQueue<FieldValueHitQueue.Entry> queue, FieldDoc after, int numHits, int totalHitsThreshold, MaxScoreAccumulator minScoreAcc) : base(queue, numHits, totalHitsThreshold, sort.NeedsScores, minScoreAcc)
         {
             this.sort = sort;
             this.queue = queue;
             this.after = after;
-            FieldComparator[] comparators = queue.GetComparators();
+            FieldComparator[] comparators = queue.Comparators;
             // Tell all comparators their top value:
             for (int i = 0; i < comparators.Length; i++)
             {
                 FieldComparator comparator = (FieldComparator)comparators[i];
-                comparator.SetTopValue(after.fields.GetValue(i));
+                comparator.SetTopValue(after.Fields.GetValue(i));
             }
         }
 
@@ -203,8 +203,8 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         {
             // reset the minimum competitive score
             minCompetitiveScore = 0F;
-            docBase = context.docBase;
-            int afterDoc = after.doc - docBase;
+            docBase = context.DocBase;
+            int afterDoc = after.Doc - docBase;
             ILeafCollector collector = new AnonymousTopFieldLeafCollector1(queue, context, this, afterDoc);
             if (needsScores)
             {
@@ -289,9 +289,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         this.needsScores = needsScores;
         this.numHits = numHits;
         this.totalHitsThreshold = Math.Max(totalHitsThreshold, numHits);
-        this.numComparators = pq.GetComparators().Length;
-        this.firstComparator = pq.GetComparators()[0];
-        int reverseMul = pq.GetReverseMul()[0];
+        this.numComparators = pq.Comparators.Length;
+        this.firstComparator = pq.Comparators[0];
+        int reverseMul = pq.ReverseMul[0];
         if (firstComparator.GetType().Equals(typeof(FieldComparator.RelevanceComparator)) && reverseMul == 1 && totalHitsThreshold != int.MaxValue)
         {
             scoreMode = Search.ScoreMode.TopScores;
@@ -313,10 +313,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         this.minScoreAcc = minScoreAcc;
     }
 
-    public override ScoreMode ScoreMode()
-    {
-        return scoreMode;
-    }
+    public override ScoreMode ScoreMode => scoreMode;
 
     protected virtual void UpdateGlobalMinCompetitiveScore(Scorable scorer)
     {
@@ -327,7 +324,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // we can start checking the global maximum score even if the local queue is not full or if
             // the threshold is not reached on the local competitor: the fact that there is a shared min
             // competitive score implies that one of the collectors hit its totalHitsThreshold already
-            long maxMinScore = minScoreAcc.GetRaw();
+            long maxMinScore = minScoreAcc.Raw;
             float score;
             if (maxMinScore != long.MinValue && (score = DocScoreEncoder.ToScore(maxMinScore)) > minCompetitiveScore)
             {
@@ -344,7 +341,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         {
             if (Asserts.Enabled && !(bottom != null))
                 throw new InvalidOperationException("bottom!=null");
-            float minScore = (float)firstComparator.ObjValue(bottom.slot);
+            float minScore = (float)firstComparator.GetObjectValue(bottom.Slot);
             if (minScore > minCompetitiveScore)
             {
                 scorer.SetMinCompetitiveScore(minScore);
@@ -371,38 +368,38 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         // Get the score docs sorted in doc id order
         topDocs = (ScoreDoc[])topDocs.Clone();
-        Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
+        Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.Doc));
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.Complete, 1);
-        IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
+        IList<LeafReaderContext> contexts = searcher.IndexReader.Leaves;
         LeafReaderContext currentContext = null;
         Scorer currentScorer = null;
         foreach (ScoreDoc scoreDoc in topDocs)
         {
-            if (currentContext == null || scoreDoc.doc >= currentContext.docBase + currentContext.Reader().MaxDoc())
+            if (currentContext == null || scoreDoc.Doc >= currentContext.DocBase + currentContext.Reader.MaxDoc)
             {
-                Objects.CheckIndex(scoreDoc.doc, searcher.GetIndexReader().MaxDoc());
-                int newContextIndex = ReaderUtil.SubIndex(scoreDoc.doc, contexts);
+                Objects.CheckIndex(scoreDoc.Doc, searcher.IndexReader.MaxDoc);
+                int newContextIndex = ReaderUtil.GetSubIndex(scoreDoc.Doc, contexts);
                 currentContext = contexts[newContextIndex];
-                ScorerSupplier scorerSupplier = weight.ScorerSupplier(currentContext);
+                ScorerSupplier scorerSupplier = weight.GetScorerSupplier(currentContext);
                 if (scorerSupplier == null)
                 {
-                    throw new ArgumentException("Doc id " + scoreDoc.doc + " doesn't match the query");
+                    throw new ArgumentException("Doc id " + scoreDoc.Doc + " doesn't match the query");
                 }
 
                 // random-access
                 currentScorer = scorerSupplier[1];
             }
 
-            int leafDoc = scoreDoc.doc - currentContext.docBase;
+            int leafDoc = scoreDoc.Doc - currentContext.DocBase;
             if (Asserts.Enabled && !(leafDoc >= 0))
                 throw new InvalidOperationException("leafDoc>=0");
-            int advanced = currentScorer.GetEnumerator().Advance(leafDoc);
+            int advanced = currentScorer.GetIterator().Advance(leafDoc);
             if (leafDoc != advanced)
             {
-                throw new ArgumentException("Doc id " + scoreDoc.doc + " doesn't match the query");
+                throw new ArgumentException("Doc id " + scoreDoc.Doc + " doesn't match the query");
             }
 
-            scoreDoc.score = currentScorer.Score();
+            scoreDoc.Score = currentScorer.Score();
         }
     }
 
@@ -420,7 +417,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     internal void UpdateBottom(int doc)
     {
         // bottom.score is already set to float.NaN in add().
-        bottom.doc = docBase + doc;
+        bottom.Doc = docBase + doc;
         bottom = pq.UpdateTop();
     }
 
@@ -442,19 +439,16 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         }
 
         // If this is a maxScoring tracking collector and there were no results,
-        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<FieldValueHitQueue.Entry>)pq).GetFields());
+        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<FieldValueHitQueue.Entry>)pq).Fields);
     }
 
-    public override TopFieldDocs TopDocs()
+    public override TopFieldDocs GetTopDocs()
     {
-        return (TopFieldDocs)base.TopDocs();
+        return (TopFieldDocs)base.GetTopDocs();
     }
 
     /// <summary>
     /// Return whether collection terminated early.
     /// </summary>
-    public virtual bool IsEarlyTerminated()
-    {
-        return totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo;
-    }
+    public virtual bool IsEarlyTerminated => totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo;
 }

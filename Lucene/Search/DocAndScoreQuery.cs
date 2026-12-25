@@ -83,21 +83,21 @@ public class DocAndScoreQuery : Query
     /// <c>topK</c>; may be null</param>
     public static Query CreateDocAndScoreQuery(IndexReader reader, TopDocs topK, int reentryCount, NoMatchExplainer noMatchExplainer)
     {
-        int len = topK.scoreDocs.Length;
+        int len = topK.ScoreDocs.Length;
         if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
-        float maxScore = topK.scoreDocs[0].score;
-        Arrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.doc));
+        float maxScore = topK.ScoreDocs[0].Score;
+        Arrays.Sort(topK.ScoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.Doc));
         int[] docs = new int[len];
         float[] scores = new float[len];
         for (int i = 0; i < len; i++)
         {
-            docs[i] = topK.scoreDocs[i].doc;
-            scores[i] = topK.scoreDocs[i].score;
+            docs[i] = topK.ScoreDocs[i].Doc;
+            scores[i] = topK.ScoreDocs[i].Score;
         }
 
-        int[] segmentStarts = FindSegmentStarts(reader.Leaves(), docs);
-        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.totalHits.value, reader.GetContext().Id(), reentryCount, noMatchExplainer);
+        int[] segmentStarts = FindSegmentStarts(reader.Leaves, docs);
+        return new DocAndScoreQuery(docs, scores, maxScore, segmentStarts, topK.TotalHits.Value, reader.Context.Id, reentryCount, noMatchExplainer);
     }
 
     internal static int[] FindSegmentStarts(IList<LeafReaderContext> leaves, int[] docs)
@@ -112,7 +112,7 @@ public class DocAndScoreQuery : Query
         int resultIndex = 0;
         for (int i = 1; i < starts.Length - 1; i++)
         {
-            int upper = leaves[i].docBase;
+            int upper = leaves[i].DocBase;
             resultIndex = Arrays.BinarySearch(docs, resultIndex, docs.Length, upper);
             if (resultIndex < 0)
             {
@@ -132,7 +132,7 @@ public class DocAndScoreQuery : Query
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        if (searcher.GetIndexReader().GetContext().Id() != contextIdentity)
+        if (searcher.IndexReader.Context.Id != contextIdentity)
         {
             throw new InvalidOperationException("This DocAndScore query was created by a different reader");
         }
@@ -149,10 +149,7 @@ public class DocAndScoreQuery : Query
             this.aclass = aclass;
         }
 
-        public override int DocID()
-        {
-            return this.aclass.DocIdNoShadow();
-        }
+        public override int DocID => this.aclass.DocIdNoShadow();
 
         public override int NextDoc()
         {
@@ -173,10 +170,7 @@ public class DocAndScoreQuery : Query
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return this.aclass.upper - this.aclass.lower;
-        }
+        public override long Cost => this.aclass.upper - this.aclass.lower;
     }
 
     private sealed class AnonymousScorer : Scorer
@@ -184,7 +178,7 @@ public class DocAndScoreQuery : Query
         internal readonly int lower;
         internal readonly int upper;
         internal int upTo = -1;
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator(this);
         }
@@ -216,13 +210,10 @@ public class DocAndScoreQuery : Query
                 return NoMoreDocs;
             }
 
-            return this.pclass.docs[upTo] - context.docBase;
+            return this.pclass.docs[upTo] - context.DocBase;
         }
 
-        public override int DocID()
-        {
-            return DocIdNoShadow();
-        }
+        public override int DocID => DocIdNoShadow();
 
         private readonly DocAndScoreQuery pclass;
         private readonly LeafReaderContext context;
@@ -233,8 +224,8 @@ public class DocAndScoreQuery : Query
             this.pclass = pclass;
             this.context = context;
             this.boost = boost;
-            lower = this.pclass.segmentStarts[context.ord];
-            upper = this.pclass.segmentStarts[context.ord + 1];
+            lower = this.pclass.segmentStarts[context.Ord];
+            upper = this.pclass.segmentStarts[context.Ord + 1];
         }
     }
 
@@ -242,12 +233,12 @@ public class DocAndScoreQuery : Query
     {
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            int found = Arrays.BinarySearch(this.pclass.docs, doc + context.docBase);
+            int found = Arrays.BinarySearch(this.pclass.docs, doc + context.DocBase);
             if (found < 0)
             {
                 // Defer to the originating query for a richer reason, but only when this leaf belongs
                 // to the reader this query was built against.
-                if (this.pclass.noMatchExplainer != null && ReaderUtil.GetTopLevelContext(context).Id() == this.pclass.contextIdentity)
+                if (this.pclass.noMatchExplainer != null && ReaderUtil.GetTopLevelContext(context).Id == this.pclass.contextIdentity)
                 {
                     Explanation enriched = this.pclass.noMatchExplainer(context, doc, this.pclass.docs.Length);
                     if (enriched != null)
@@ -264,12 +255,12 @@ public class DocAndScoreQuery : Query
 
         public override int Count(LeafReaderContext context)
         {
-            return this.pclass.segmentStarts[context.ord + 1] - this.pclass.segmentStarts[context.ord];
+            return this.pclass.segmentStarts[context.Ord + 1] - this.pclass.segmentStarts[context.Ord];
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            if (this.pclass.segmentStarts[context.ord] == this.pclass.segmentStarts[context.ord + 1])
+            if (this.pclass.segmentStarts[context.Ord] == this.pclass.segmentStarts[context.Ord + 1])
             {
                 return null;
             }
@@ -302,10 +293,7 @@ public class DocAndScoreQuery : Query
         visitor.VisitLeaf(this);
     }
 
-    public virtual long Visited()
-    {
-        return visited;
-    }
+    public virtual long Visited => visited;
 
     public override bool Equals(Query obj)
     {
@@ -319,6 +307,6 @@ public class DocAndScoreQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), contextIdentity, Arrays.GetHashCode(docs), Arrays.GetHashCode(scores));
+        return Objects.Hash(ClassHash, contextIdentity, Arrays.GetHashCode(docs), Arrays.GetHashCode(scores));
     }
 }

@@ -63,11 +63,11 @@ public sealed class SpanWithinQuery : SpanContainQuery
             internal override bool TwoPhaseCurrentDocMatches()
             {
                 oneExhaustedInCurrentDoc = false;
-                if (Asserts.Enabled && !(littleSpans.StartPosition() == -1))
+                if (Asserts.Enabled && !(littleSpans.StartPosition == -1))
                     throw new InvalidOperationException("littleSpans.StartPosition()==-1");
                 while (littleSpans.NextStartPosition() != NoMorePositions)
                 {
-                    while (bigSpans.EndPosition() < littleSpans.EndPosition())
+                    while (bigSpans.EndPosition < littleSpans.EndPosition)
                     {
                         if (bigSpans.NextStartPosition() == NoMorePositions)
                         {
@@ -76,7 +76,7 @@ public sealed class SpanWithinQuery : SpanContainQuery
                         }
                     }
 
-                    if (bigSpans.StartPosition() <= littleSpans.StartPosition())
+                    if (bigSpans.StartPosition <= littleSpans.StartPosition)
                     {
                         atFirstInCurrentDoc = true;
                         return true;
@@ -92,12 +92,12 @@ public sealed class SpanWithinQuery : SpanContainQuery
                 if (atFirstInCurrentDoc)
                 {
                     atFirstInCurrentDoc = false;
-                    return littleSpans.StartPosition();
+                    return littleSpans.StartPosition;
                 }
 
                 while (littleSpans.NextStartPosition() != NoMorePositions)
                 {
-                    while (bigSpans.EndPosition() < littleSpans.EndPosition())
+                    while (bigSpans.EndPosition < littleSpans.EndPosition)
                     {
                         if (bigSpans.NextStartPosition() == NoMorePositions)
                         {
@@ -106,9 +106,9 @@ public sealed class SpanWithinQuery : SpanContainQuery
                         }
                     }
 
-                    if (bigSpans.StartPosition() <= littleSpans.StartPosition())
+                    if (bigSpans.StartPosition <= littleSpans.StartPosition)
                     {
-                        return littleSpans.StartPosition();
+                        return littleSpans.StartPosition;
                     }
                 }
 

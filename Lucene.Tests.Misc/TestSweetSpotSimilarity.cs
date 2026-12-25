@@ -18,24 +18,24 @@ public class TestSweetSpotSimilarity : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetSimilarity(sim);
+        searcher.Similarity = sim;
         Explanation expl = searcher.Explain(new TermQuery(new Term(field, "a")), 0);
         reader.Dispose();
         dir.Dispose();
         Explanation norm = FindExplanation(expl, "fieldNorm");
         AssertNotNull(norm);
-        return norm.GetValue().FloatValue();
+        return norm.Value.FloatValue;
     }
 
     private static Explanation FindExplanation(Explanation expl, string text)
     {
-        if (expl.GetDescription().StartsWith(text))
+        if (expl.Description.StartsWith(text))
         {
             return expl;
         }
         else
         {
-            foreach (Explanation sub in expl.GetDetails())
+            foreach (Explanation sub in expl.Details)
             {
                 Explanation match = FindExplanation(sub, text);
                 if (match != null)

@@ -47,7 +47,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + field.GetHashCode();
         h = 31 * h + originLat.GetHashCode();
         h = 31 * h + originLon.GetHashCode();
@@ -68,10 +68,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
         internal long value;
-        public override long LongValue()
-        {
-            return value;
-        }
+        public override long LongValue => value;
 
         public override bool AdvanceExact(int target)
         {
@@ -86,10 +83,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             }
         }
 
-        public override int DocID()
-        {
-            return multiDocValues.DocID();
-        }
+        public override int DocID => multiDocValues.DocID;
 
         public override int NextDoc()
         {
@@ -101,10 +95,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return multiDocValues.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return multiDocValues.Cost();
-        }
+        public override long Cost => multiDocValues.Cost;
 
         private readonly AnonymousWeight pclass;
         private readonly SortedNumericDocValues multiDocValues;
@@ -119,13 +110,10 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new DistanceScorer(pclass, context.Reader().MaxDoc(), leadCost, boost, pointValues, docValues);
+            return new DistanceScorer(pclass, context.Reader.MaxDoc, leadCost, boost, pointValues, docValues);
         }
 
-        public override long Cost()
-        {
-            return docValues.Cost();
-        }
+        public override long Cost => docValues.Cost;
 
         private readonly LeafReaderContext context;
         private readonly PointValues pointValues;
@@ -152,7 +140,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
+            SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader, this.pclass.field);
             if (multiDocValues.AdvanceExact(doc) == false)
             {
                 return Explanation.NoMatch("Document " + doc + " doesn't have a value for field " + this.pclass.field);
@@ -170,7 +158,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
         internal long SelectValue(SortedNumericDocValues multiDocValues)
         {
-            int count = multiDocValues.DocValueCount();
+            int count = multiDocValues.DocValueCount;
             long value = multiDocValues.NextValue();
             if (count == 1)
             {
@@ -204,16 +192,16 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return new AnonymousNumericDocValues(this, multiDocValues);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            PointValues pointValues = context.Reader().GetPointValues(this.pclass.field);
+            PointValues pointValues = context.Reader.GetPointValues(this.pclass.field);
             if (pointValues == null)
             {
                 // No data on this segment
                 return null;
             }
 
-            SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
+            SortedNumericDocValues multiDocValues = DocValues.GetSortedNumeric(context.Reader, this.pclass.field);
             NumericDocValues docValues = SelectValues(multiDocValues);
             return new AnonymousScorerSupplier(this.pclass, context, pointValues, docValues, boost);
         }
@@ -265,10 +253,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             this.pclass = pclass;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         private float Score(double distance)
         {
@@ -316,15 +301,15 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
         public override float Score()
         {
-            if (docValues.AdvanceExact(DocID()) == false)
+            if (docValues.AdvanceExact(DocID) == false)
             {
                 return 0;
             }
 
-            return Score(this.pclass.GetDistanceFromEncoded(docValues.LongValue()));
+            return Score(this.pclass.GetDistanceFromEncoded(docValues.LongValue));
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             // add indirection so that if 'it' is updated then it will
             // be taken into account
@@ -338,15 +323,9 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 return this.pclass.doc = this.pclass.it.NextDoc();
             }
 
-            public override int DocID()
-            {
-                return this.pclass.doc;
-            }
+            public override int DocID => this.pclass.doc;
 
-            public override long Cost()
-            {
-                return this.pclass.it.Cost();
-            }
+            public override long Cost => this.pclass.it.Cost;
 
             public override int Advance(int target)
             {
@@ -392,15 +371,15 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             // Ideally we would be doing a distance query but that is too expensive so we approximate
             // with a box query which performs better.
             Rectangle box = Rectangle.FromPointDistance(this.pclass.originLat, this.pclass.originLon, maxDistance);
-            int minLat = GeoEncodingUtils.EncodeLatitude(box.minLat);
-            int maxLat = GeoEncodingUtils.EncodeLatitude(box.maxLat);
-            int minLon = GeoEncodingUtils.EncodeLongitude(box.minLon);
-            int maxLon = GeoEncodingUtils.EncodeLongitude(box.maxLon);
-            bool crossDateLine = box.CrossesDateline();
+            int minLat = GeoEncodingUtils.EncodeLatitude(box.MinLat);
+            int maxLat = GeoEncodingUtils.EncodeLatitude(box.MaxLat);
+            int minLon = GeoEncodingUtils.EncodeLongitude(box.MinLon);
+            int maxLon = GeoEncodingUtils.EncodeLongitude(box.MaxLon);
+            bool crossDateLine = box.CrossesDateline;
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
-            int doc = DocID();
+            int doc = DocID;
             PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
-            long currentQueryCost = Math.Min(leadCost, it.Cost());
+            long currentQueryCost = Math.Min(leadCost, it.Cost);
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
             if (PointValues.IsEstimatedPointCountGreaterThanOrEqualTo(visitor, pointValues.GetPointTree(), threshold))
@@ -410,7 +389,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             }
 
             pointValues.Intersect(visitor);
-            it = result.Build().GetEnumerator();
+            it = result.Build().GetIterator();
         }
 
         private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor

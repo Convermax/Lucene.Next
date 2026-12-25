@@ -51,7 +51,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
                 Files.CreateLink(tempDir.Resolve("test"), dir_1.Resolve("foo.bar"));
                 BasicFileAttributes trydestAttr = Files.ReadAttributes(tempDir.Resolve("test"), typeof(BasicFileAttributes));
                 BasicFileAttributes trysourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
-                AssumeTrue("hardlinks are not supported", trydestAttr.FileKey() != null && trydestAttr.FileKey().Equals(trysourceAttr.FileKey()));
+                AssumeTrue("hardlinks are not supported", trydestAttr.FileKey != null && trydestAttr.FileKey.Equals(trysourceAttr.FileKey));
             }
             catch (NotSupportedException)
             {
@@ -63,7 +63,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
             AssertTrue(Files.Exists(dir_2.Resolve("bar.foo")));
             BasicFileAttributes destAttr = Files.ReadAttributes(dir_2.Resolve("bar.foo"), typeof(BasicFileAttributes));
             BasicFileAttributes sourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
-            AssertEquals(destAttr.FileKey(), sourceAttr.FileKey());
+            AssertEquals(destAttr.FileKey, sourceAttr.FileKey);
             using (ChecksumIndexInput indexInput = wrapper.OpenChecksumInput("bar.foo"))
             {
                 CodecUtil.CheckHeader(indexInput, "foo", 0, 0);

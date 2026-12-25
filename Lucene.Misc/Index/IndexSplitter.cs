@@ -19,7 +19,7 @@ namespace Lucene.Misc.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class IndexSplitter
 {
-    public readonly SegmentInfos infos;
+    public readonly SegmentInfos Infos;
     internal FSDirectory fsDir;
     internal FileSystemInfo dir;
     [SuppressForbidden(reason: "System.err required: command line tool")]
@@ -59,27 +59,27 @@ public class IndexSplitter
     {
         this.dir = dir;
         fsDir = FSDirectory.Open(dir);
-        infos = SegmentInfos.ReadLatestCommit(fsDir);
+        Infos = SegmentInfos.ReadLatestCommit(fsDir);
     }
 
     [SuppressForbidden(reason: "System.out required: command line tool")]
     public virtual void ListSegments()
     {
         DecimalFormat formatter = new DecimalFormat("###,###.###", DecimalFormatSymbols.GetInstance(Locale.Root));
-        for (int x = 0; x < infos.Count(); x++)
+        for (int x = 0; x < Infos.Count(); x++)
         {
-            SegmentCommitInfo info = infos.Info(x);
-            string sizeStr = formatter.Format(info.SizeInBytes());
-            JavaSystem.Out.Println(info.info.name + " " + sizeStr);
+            SegmentCommitInfo info = Infos.GetInfo(x);
+            string sizeStr = formatter.Format(info.SizeInBytes);
+            JavaSystem.Out.Println(info.Info.Name + " " + sizeStr);
         }
     }
 
     private SegmentCommitInfo GetInfo(string name)
     {
-        for (int x = 0; x < infos.Count(); x++)
+        for (int x = 0; x < Infos.Count(); x++)
         {
-            if (name.Equals(infos.Info(x).info.name))
-                return infos.Info(x);
+            if (name.Equals(Infos.GetInfo(x).Info.Name))
+                return Infos.GetInfo(x);
         }
 
         return null;
@@ -90,28 +90,28 @@ public class IndexSplitter
         foreach (string n in segs)
         {
             SegmentCommitInfo info = GetInfo(n);
-            infos.Remove(info);
+            Infos.Remove(info);
         }
 
-        infos.Changed();
-        infos.Commit(fsDir);
+        Infos.Changed();
+        Infos.Commit(fsDir);
     }
 
     public virtual void Split(FileSystemInfo destDir, string[] segs)
     {
         Files.CreateDirectories(destDir);
         FSDirectory destFSDir = FSDirectory.Open(destDir);
-        SegmentInfos destInfos = new SegmentInfos(infos.GetIndexCreatedVersionMajor());
-        destInfos.counter = infos.counter;
+        SegmentInfos destInfos = new SegmentInfos(Infos.IndexCreatedVersionMajor);
+        destInfos.Counter = Infos.Counter;
         foreach (string n in segs)
         {
             SegmentCommitInfo infoPerCommit = GetInfo(n);
-            SegmentInfo info = infoPerCommit.info;
+            SegmentInfo info = infoPerCommit.Info;
             // Same info just changing the dir:
-            SegmentInfo newInfo = new SegmentInfo(destFSDir, info.GetVersion(), info.GetMinVersion(), info.name, info.MaxDoc(), info.GetUseCompoundFile(), info.GetHasBlocks(), info.GetCodec(), info.GetDiagnostics(), info.GetId(), Collections.EmptyMap<string, string>(), null);
-            destInfos.Add(new SegmentCommitInfo(newInfo, infoPerCommit.GetDelCount(), infoPerCommit.GetSoftDelCount(), infoPerCommit.GetDelGen(), infoPerCommit.GetFieldInfosGen(), infoPerCommit.GetDocValuesGen(), infoPerCommit.GetId()));
+            SegmentInfo newInfo = new SegmentInfo(destFSDir, info.Version, info.MinVersion, info.Name, info.MaxDoc, info.UseCompoundFile, info.HasBlocks, info.Codec, info.Diagnostics, info.Id, Collections.EmptyMap<string, string>(), null);
+            destInfos.Add(new SegmentCommitInfo(newInfo, infoPerCommit.DelCount, infoPerCommit.SoftDelCount, infoPerCommit.DelGen, infoPerCommit.FieldInfosGen, infoPerCommit.DocValuesGen, infoPerCommit.Id));
             // now copy files over
-            ICollection<string> files = infoPerCommit.Files();
+            ICollection<string> files = infoPerCommit.GetFiles();
             foreach (string srcName in files)
             {
                 FileSystemInfo srcFile = dir.Resolve(srcName);

@@ -12,15 +12,15 @@ public sealed class DocAndScoreAccBuffer
     /// <summary>
     /// Doc IDs
     /// </summary>
-    public int[] docs = IntsRef.EmptyInts;
+    public int[] Docs = IntsRef.EmptyInts;
     /// <summary>
     /// Scores
     /// </summary>
-    public double[] scores = EmptyDoubles;
+    public double[] Scores = EmptyDoubles;
     /// <summary>
     /// Number of valid entries in the doc ID and score arrays.
     /// </summary>
-    public int size;
+    public int Size;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -34,10 +34,10 @@ public sealed class DocAndScoreAccBuffer
     /// </summary>
     public void GrowNoCopy(int minSize)
     {
-        if (docs.Length < minSize)
+        if (Docs.Length < minSize)
         {
-            docs = ArrayUtil.GrowNoCopy(docs, minSize);
-            scores = new double[docs.Length];
+            Docs = ArrayUtil.GrowNoCopy(Docs, minSize);
+            Scores = new double[Docs.Length];
         }
     }
 
@@ -47,10 +47,10 @@ public sealed class DocAndScoreAccBuffer
     /// </summary>
     public void Grow(int minSize)
     {
-        if (docs.Length < minSize)
+        if (Docs.Length < minSize)
         {
-            docs = ArrayUtil.Grow(docs, minSize);
-            scores = ArrayUtil.GrowExact(scores, docs.Length);
+            Docs = ArrayUtil.Grow(Docs, minSize);
+            Scores = ArrayUtil.GrowExact(Scores, Docs.Length);
         }
     }
 
@@ -60,13 +60,13 @@ public sealed class DocAndScoreAccBuffer
     /// </summary>
     public void CopyFrom(DocAndFloatFeatureBuffer buffer)
     {
-        GrowNoCopy(buffer.size);
-        Array.Copy(buffer.docs, 0, docs, 0, buffer.size);
-        for (int i = 0; i < buffer.size; ++i)
+        GrowNoCopy(buffer.Size);
+        Array.Copy(buffer.Docs, 0, Docs, 0, buffer.Size);
+        for (int i = 0; i < buffer.Size; ++i)
         {
-            scores[i] = buffer.features[i];
+            Scores[i] = buffer.Features[i];
         }
 
-        this.size = buffer.size;
+        this.Size = buffer.Size;
     }
 }

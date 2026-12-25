@@ -66,10 +66,7 @@ public sealed class ASCIIFoldingFilter : TokenFilter
     /// <summary>
     /// Does the filter preserve the original tokens?
     /// </summary>
-    public bool IsPreserveOriginal()
-    {
-        return preserveOriginal;
-    }
+    public bool IsPreserveOriginal => preserveOriginal;
 
     public override bool IncrementToken()
     {
@@ -78,7 +75,7 @@ public sealed class ASCIIFoldingFilter : TokenFilter
             if (Asserts.Enabled && !preserveOriginal)
                 throw new InvalidOperationException("state should only be captured if preserveOriginal is true");
             RestoreState(state);
-            posIncAttr.SetPositionIncrement(0);
+            posIncAttr.PositionIncrement = 0;
             state = null;
             return true;
         }

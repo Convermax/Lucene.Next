@@ -54,7 +54,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     public override int Advance(int target)
     {
-        if (target <= skipper.MaxDocID(0))
+        if (target <= skipper.GetMaxDocID(0))
         {
             // within current block
             if (doc > -1)
@@ -71,7 +71,7 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
         // Find the next matching block (could be the current block)
         skipper.Advance(minValue, maxValue);
-        int nextDoc = Math.Max(target, skipper.MinDocID(0));
+        int nextDoc = Math.Max(target, skipper.GetMinDocID(0));
         if (nextDoc == DocIdSetIterator.NoMoreDocs)
         {
             this.match = Match.Maybe;
@@ -86,9 +86,9 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
 
     private Match ClassifyBlock()
     {
-        if (skipper.MinValue(0) >= minValue && skipper.MaxValue(0) <= maxValue)
+        if (skipper.GetMinValue(0) >= minValue && skipper.GetMaxValue(0) <= maxValue)
         {
-            if (skipper.MaxDocID(0) - skipper.MinDocID(0) == skipper.DocCount(0) - 1)
+            if (skipper.GetMaxDocID(0) - skipper.GetMinDocID(0) == skipper.GetDocCount(0) - 1)
             {
                 return Match.Yes;
             }
@@ -112,42 +112,39 @@ public class SkipBlockRangeIterator : AbstractDocIdSetIterator
         return match;
     }
 
-    public override long Cost()
-    {
-        return skipper.DocCount();
-    }
+    public override long Cost => skipper.DocCount;
 
     /// <summary>
     /// Returns the exclusive end of the current skip block (the actual block boundary from the
-    /// skipper), regardless of match state. <see cref="DocIDRunEnd()"/> returns the same boundary for MAYBE
+    /// skipper), regardless of match state. <see cref="DocIDRunEnd"/> returns the same boundary for MAYBE
     /// and YesIfPresent blocks, but may extend beyond it for YES blocks.
     /// </summary>
-    public virtual int BlockEnd()
-    {
-        return skipper.MaxDocID(0) + 1;
-    }
+    public virtual int BlockEnd => skipper.GetMaxDocID(0) + 1;
 
-    public override int DocIDRunEnd()
+    public override int DocIDRunEnd
     {
-        int maxDoc = skipper.MaxDocID(0);
-        if (match == Match.Yes)
+        get
         {
-            int nextLevel = 1;
-            while (nextLevel < skipper.NumLevels() && skipper.MinValue(nextLevel) >= minValue && skipper.MaxValue(nextLevel) <= maxValue && skipper.MaxDocID(nextLevel) - skipper.MinDocID(nextLevel) == skipper.DocCount(nextLevel) - 1)
+            int maxDoc = skipper.GetMaxDocID(0);
+            if (match == Match.Yes)
             {
-                maxDoc = skipper.MaxDocID(nextLevel);
-                nextLevel++;
+                int nextLevel = 1;
+                while (nextLevel < skipper.NumLevels && skipper.GetMinValue(nextLevel) >= minValue && skipper.GetMaxValue(nextLevel) <= maxValue && skipper.GetMaxDocID(nextLevel) - skipper.GetMinDocID(nextLevel) == skipper.GetDocCount(nextLevel) - 1)
+                {
+                    maxDoc = skipper.GetMaxDocID(nextLevel);
+                    nextLevel++;
+                }
             }
-        }
 
-        return maxDoc + 1;
+            return maxDoc + 1;
+        }
     }
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
         while (doc < upTo)
         {
-            int end = Math.Min(upTo, DocIDRunEnd());
+            int end = Math.Min(upTo, DocIDRunEnd);
             bitSet.Set(doc - offset, end - offset);
             Advance(end);
         }

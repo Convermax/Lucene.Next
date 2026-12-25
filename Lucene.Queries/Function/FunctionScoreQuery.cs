@@ -31,18 +31,12 @@ public sealed class FunctionScoreQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the wrapped Query</returns>
-    public Query GetWrappedQuery()
-    {
-        return @in;
-    }
+    public Query WrappedQuery => @in;
 
     /// <summary>
     /// </summary>
     /// <returns>the underlying value source</returns>
-    public DoubleValuesSource GetSource()
-    {
-        return source;
-    }
+    public DoubleValuesSource Source => source;
 
     /// <summary>
     /// <para>
@@ -151,22 +145,22 @@ public sealed class FunctionScoreQuery : Query
             this.boost = boost;
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
-            return inner.Matches(context, doc);
+            return inner.GetMatches(context, doc);
         }
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
             Explanation scoreExplanation = inner.Explain(context, doc);
-            if (scoreExplanation.IsMatch() == false)
+            if (scoreExplanation.IsMatch == false)
             {
                 return scoreExplanation;
             }
 
-            Scorer scorer = inner.Scorer(context);
+            Scorer scorer = inner.GetScorer(context);
             DoubleValues values = valueSource.GetValues(context, DoubleValuesSource.FromScorer(scorer));
-            int advanced = scorer.GetEnumerator().Advance(doc);
+            int advanced = scorer.GetIterator().Advance(doc);
             if (Asserts.Enabled && !(advanced == doc))
                 throw new InvalidOperationException("advanced==doc");
             double value;
@@ -192,25 +186,25 @@ public sealed class FunctionScoreQuery : Query
                 expl = valueSource.Explain(context, doc, scoreExplanation);
             }
 
-            if (expl.IsMatch() == false)
+            if (expl.IsMatch == false)
             {
-                expl = Explanation.Match(0F, "weight(" + GetQuery().ToString() + ") using default score of 0 because the function produced no value:", expl);
+                expl = Explanation.Match(0F, "weight(" + Query.ToString() + ") using default score of 0 because the function produced no value:", expl);
             }
             else if (boost != 1F)
             {
-                expl = Explanation.Match((float)(value * boost), "weight(" + GetQuery().ToString() + "), product of:", Explanation.Match(boost, "boost"), expl);
+                expl = Explanation.Match((float)(value * boost), "weight(" + Query.ToString() + "), product of:", Explanation.Match(boost, "boost"), expl);
             }
             else
             {
-                expl = Explanation.Match(expl.GetValue(), "weight(" + GetQuery().ToString() + "), result of:", expl);
+                expl = Explanation.Match(expl.Value, "weight(" + Query.ToString() + "), result of:", expl);
             }
 
             return expl;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            Scorer @in = inner.Scorer(context);
+            Scorer @in = inner.GetScorer(context);
             if (@in == null)
             {
                 return null;
@@ -225,7 +219,7 @@ public sealed class FunctionScoreQuery : Query
         {
             public override float Score()
             {
-                if (scores.AdvanceExact(DocID()))
+                if (scores.AdvanceExact(DocID))
                 {
                     double factor = scores.DoubleValue();
                     if (factor >= 0)
@@ -337,18 +331,18 @@ public sealed class FunctionScoreQuery : Query
 
         public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
         {
-            if (scoreExplanation.IsMatch() == false)
+            if (scoreExplanation.IsMatch == false)
             {
                 return scoreExplanation;
             }
 
             Explanation boostExpl = boost.Explain(ctx, docId, scoreExplanation);
-            if (boostExpl.IsMatch() == false)
+            if (boostExpl.IsMatch == false)
             {
                 return scoreExplanation;
             }
 
-            return Explanation.Match(scoreExplanation.GetValue().DoubleValue() * boostExpl.GetValue().DoubleValue(), "product of:", scoreExplanation, boostExpl);
+            return Explanation.Match(scoreExplanation.Value.DoubleValue * boostExpl.Value.DoubleValue, "product of:", scoreExplanation, boostExpl);
         }
 
         public override int GetHashCode()
@@ -443,7 +437,7 @@ public sealed class FunctionScoreQuery : Query
         public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
         {
             Explanation inner = query.Explain(ctx, docId, scoreExplanation);
-            if (inner.IsMatch() == false)
+            if (inner.IsMatch == false)
             {
                 return inner;
             }

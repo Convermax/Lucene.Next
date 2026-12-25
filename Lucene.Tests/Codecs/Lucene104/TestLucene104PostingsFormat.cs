@@ -35,9 +35,9 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         {
             @out.Reset(bytes);
             Lucene104PostingsWriter.WriteVInt15(@out, i);
-            @in.Reset(bytes, 0, @out.GetPosition());
+            @in.Reset(bytes, 0, @out.Position);
             AssertEquals(i, Lucene104PostingsReader.ReadVInt15(@in));
-            AssertEquals(@out.GetPosition(), @in.GetPosition());
+            AssertEquals(@out.Position, @in.Position);
         }
     }
 
@@ -62,9 +62,9 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         {
             @out.Reset(bytes);
             Lucene104PostingsWriter.WriteVLong15(@out, i);
-            @in.Reset(bytes, 0, @out.GetPosition());
+            @in.Reset(bytes, 0, @out.Position);
             AssertEquals(i, Lucene104PostingsReader.ReadVLong15(@in));
-            AssertEquals(@out.GetPosition(), @in.GetPosition());
+            AssertEquals(@out.Position, @in.Position);
         }
     }
 
@@ -85,13 +85,13 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.Leaves().Count);
-        FieldReader field = (FieldReader)r.Leaves()[0].Reader().Terms("field");
+        AssertEquals(1, r.Leaves.Count);
+        FieldReader field = (FieldReader)r.Leaves[0].Reader.GetTerms("field");
         // We should see exactly two blocks: one root block (prefix empty string) and one block for z*
         // terms (prefix z):
         Stats stats = field.GetStats();
-        AssertEquals(0, stats.floorBlockCount);
-        AssertEquals(2, stats.nonFloorBlockCount);
+        AssertEquals(0, stats.FloorBlockCount);
+        AssertEquals(2, stats.NonFloorBlockCount);
         r.Dispose();
         w.Dispose();
         d.Dispose();
@@ -120,7 +120,7 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         CompetitiveImpactAccumulator acc = new CompetitiveImpactAccumulator();
         foreach (Impact impact in impacts)
         {
-            acc.Add(impact.freq, impact.norm);
+            acc.Add(impact.Freq, impact.Norm);
         }
 
         using (Directory dir = NewDirectory())
@@ -132,15 +132,15 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
 
             using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
             {
-                byte[] b = new byte[checked((int)@in.Length())];
+                byte[] b = new byte[checked((int)@in.Length)];
                 @in.ReadBytes(b, 0, b.Length);
                 FreqAndNormBuffer impactBuffer = new FreqAndNormBuffer();
                 impactBuffer.GrowNoCopy(impacts.Count + Random().NextInt(3));
                 impactBuffer = Lucene104PostingsReader.ReadImpacts(new ByteArrayDataInput(b), impactBuffer);
                 IList<Impact> impacts2 = new List<Impact>();
-                for (int i = 0; i < impactBuffer.size; ++i)
+                for (int i = 0; i < impactBuffer.Size; ++i)
                 {
-                    impacts2.Add(new Impact(impactBuffer.freqs[i], impactBuffer.norms[i]));
+                    impacts2.Add(new Impact(impactBuffer.Freqs[i], impactBuffer.Norms[i]));
                 }
             }
         }

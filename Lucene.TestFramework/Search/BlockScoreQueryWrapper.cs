@@ -35,7 +35,7 @@ public sealed class BlockScoreQueryWrapper : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + query.GetHashCode();
         h = 31 * h + blockLength;
         return h;
@@ -86,15 +86,9 @@ public sealed class BlockScoreQueryWrapper : Query
             return docs[++this.aclass.i];
         }
 
-        public override int DocID()
-        {
-            return docs[this.aclass.i];
-        }
+        public override int DocID => docs[this.aclass.i];
 
-        public override long Cost()
-        {
-            return docs.Length - 2;
-        }
+        public override long Cost => docs.Length - 2;
 
         public override int Advance(int target)
         {
@@ -113,17 +107,14 @@ public sealed class BlockScoreQueryWrapper : Query
     private sealed class AnonymousScorer : Scorer
     {
         internal int i = 0;
-        public override int DocID()
-        {
-            return docs[i];
-        }
+        public override int DocID => docs[i];
 
         public override float Score()
         {
             return scores[i];
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator(docs, this);
         }
@@ -194,9 +185,9 @@ public sealed class BlockScoreQueryWrapper : Query
             return inWeight.IsCacheable(ctx);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            Scorer inScorer = inWeight.Scorer(context);
+            Scorer inScorer = inWeight.GetScorer(context);
             if (inScorer == null)
             {
                 return null;
@@ -205,7 +196,7 @@ public sealed class BlockScoreQueryWrapper : Query
             int[] tmpDocs = new int[2];
             float[] tmpScores = new float[2];
             tmpDocs[0] = -1;
-            DocIdSetIterator it = inScorer.GetEnumerator();
+            DocIdSetIterator it = inScorer.GetIterator();
             int i = 1;
             for (int doc = it.NextDoc(); ; doc = it.NextDoc())
             {

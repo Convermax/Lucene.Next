@@ -96,7 +96,7 @@ public class Hunspell
             }
         }
 
-        if (dictionary.breaks.IsNotEmpty() && !HasTooManyBreakOccurrences(word))
+        if (dictionary.breaks.IsNotEmpty && !HasTooManyBreakOccurrences(word))
         {
             return TryBreaks(word);
         }
@@ -125,7 +125,7 @@ public class Hunspell
         Root<CharsRef> entry = FindStem(wordChars, 0, length, originalCase, WordContext.SimpleWord);
         if (entry != null)
         {
-            return !dictionary.HasFlag(entry.entryId, dictionary.forbiddenword);
+            return !dictionary.HasFlag(entry.EntryId, dictionary.forbiddenword);
         }
 
         return null;
@@ -184,7 +184,7 @@ public class Hunspell
         bool keepCase = dictionary.HasFlag(entryId, dictionary.keepcase);
         if (originalCase != null)
         {
-            if (keepCase && dictionary.checkSharpS && originalCase == WordCase.Title && ContainsSharpS(root.chars, root.offset, root.length))
+            if (keepCase && dictionary.checkSharpS && originalCase == WordCase.Title && ContainsSharpS(root.Chars, root.Offset, root.Length))
             {
                 return true;
             }
@@ -217,26 +217,26 @@ public class Hunspell
     {
         if (prev != null && prev.index > dictionary.compoundMax - 2)
             return false;
-        if (prev == null && word.offset != 0)
+        if (prev == null && word.Offset != 0)
         {
             // we check the word's beginning for FORCEUCASE and expect to find it at 0
             throw new ArgumentException();
         }
 
-        int limit = word.length - dictionary.compoundMin + 1;
+        int limit = word.Length - dictionary.compoundMin + 1;
         for (int breakPos = dictionary.compoundMin; breakPos < limit; breakPos++)
         {
             WordContext context = prev == null ? WordContext.CompoundBegin : WordContext.CompoundMiddle;
-            int breakOffset = word.offset + breakPos;
-            if (MayBreakIntoCompounds(word.chars, word.offset, word.length, breakOffset))
+            int breakOffset = word.Offset + breakPos;
+            if (MayBreakIntoCompounds(word.Chars, word.Offset, word.Length, breakOffset))
             {
-                Root<CharsRef> stem = FindStem(word.chars, word.offset, breakPos, originalCase, context);
-                if (stem == null && dictionary.simplifiedTriple && word.chars[breakOffset - 1] == word.chars[breakOffset])
+                Root<CharsRef> stem = FindStem(word.Chars, word.Offset, breakPos, originalCase, context);
+                if (stem == null && dictionary.simplifiedTriple && word.Chars[breakOffset - 1] == word.Chars[breakOffset])
                 {
-                    stem = FindStem(word.chars, word.offset, breakPos + 1, originalCase, context);
+                    stem = FindStem(word.Chars, word.Offset, breakPos + 1, originalCase, context);
                 }
 
-                if (stem != null && !dictionary.HasFlag(stem.entryId, dictionary.forbiddenword) && (prev == null || prev.MayCompound(stem, breakPos, originalCase)))
+                if (stem != null && !dictionary.HasFlag(stem.EntryId, dictionary.forbiddenword) && (prev == null || prev.MayCompound(stem, breakPos, originalCase)))
                 {
                     CompoundPart part = new CompoundPart(prev, word, breakPos, stem, null, this);
                     if (CheckCompoundsAfter(originalCase, part))
@@ -264,7 +264,7 @@ public class Hunspell
             {
                 WordContext context = prev == null ? WordContext.CompoundBegin : WordContext.CompoundMiddle;
                 int breakPos = pos + pattern.EndLength();
-                Root<CharsRef> stem = FindStem(expanded.chars, expanded.offset, breakPos, originalCase, context);
+                Root<CharsRef> stem = FindStem(expanded.Chars, expanded.Offset, breakPos, originalCase, context);
                 if (stem != null)
                 {
                     CompoundPart part = new CompoundPart(prev, expanded, breakPos, stem, pattern, this);
@@ -283,15 +283,15 @@ public class Hunspell
     {
         CharsRef word = prev.tail;
         int breakPos = prev.length;
-        int remainingLength = word.length - breakPos;
-        int breakOffset = word.offset + breakPos;
-        Root<CharsRef> lastRoot = FindStem(word.chars, breakOffset, remainingLength, originalCase, WordContext.CompoundEnd);
-        if (lastRoot != null && !dictionary.HasFlag(lastRoot.entryId, dictionary.forbiddenword) && !(dictionary.checkCompoundDup && prev.root.Equals(lastRoot)) && !HasForceUCaseProblem(lastRoot, originalCase, word.chars) && prev.MayCompound(lastRoot, remainingLength, originalCase))
+        int remainingLength = word.Length - breakPos;
+        int breakOffset = word.Offset + breakPos;
+        Root<CharsRef> lastRoot = FindStem(word.Chars, breakOffset, remainingLength, originalCase, WordContext.CompoundEnd);
+        if (lastRoot != null && !dictionary.HasFlag(lastRoot.EntryId, dictionary.forbiddenword) && !(dictionary.checkCompoundDup && prev.root.Equals(lastRoot)) && !HasForceUCaseProblem(lastRoot, originalCase, word.Chars) && prev.MayCompound(lastRoot, remainingLength, originalCase))
         {
             return true;
         }
 
-        CharsRef tail = new CharsRef(word.chars, breakOffset, remainingLength);
+        CharsRef tail = new CharsRef(word.Chars, breakOffset, remainingLength);
         return CheckCompounds(tail, originalCase, prev);
     }
 
@@ -301,7 +301,7 @@ public class Hunspell
             return false;
         if (originalCase == null && Char.IsUpper(wordChars[0]))
             return false;
-        return dictionary.HasFlag(root.entryId, dictionary.forceUCase);
+        return dictionary.HasFlag(root.EntryId, dictionary.forceUCase);
     }
 
     /// <summary>
@@ -408,18 +408,18 @@ public class Hunspell
             }
 
             char[] spaceSeparated = new char[length + nextPartLength + 1];
-            Array.Copy(tail.chars, tail.offset, spaceSeparated, 0, length);
-            Array.Copy(tail.chars, tail.offset + length, spaceSeparated, length + 1, nextPartLength);
+            Array.Copy(tail.Chars, tail.Offset, spaceSeparated, 0, length);
+            Array.Copy(tail.Chars, tail.Offset + length, spaceSeparated, length + 1, nextPartLength);
             spaceSeparated[length] = ' ';
             return !true.Equals(this.pclass.CheckSimpleWord(spaceSeparated, spaceSeparated.Length, null));
         }
 
         private bool IsMisspelledSimpleWord(int length, WordCase? originalCase)
         {
-            string word = new string(tail.chars, tail.offset, length);
+            string word = new string(tail.Chars, tail.Offset, length);
             foreach (RepEntry entry in this.pclass.dictionary.repTable)
             {
-                if (entry.IsMiddle())
+                if (entry.IsMiddle)
                 {
                     foreach (string sug in entry.Substitute(word))
                     {
@@ -512,7 +512,7 @@ public class Hunspell
         words.Add(@ref);
         Stemmer.RootProcessor stopOnMatching = (_, formID, _, _, _, _, _) =>
         {
-            @ref.ints[0] = formID;
+            @ref.Ints[0] = formID;
             foreach (CompoundRule r in dictionary.compoundRules)
             {
                 if (r.FullyMatches(words))
@@ -651,7 +651,7 @@ public class Hunspell
         {
             if (policy == TimeoutPolicy.ReturnPartialResult)
             {
-                return e.GetPartialResult();
+                return e.PartialResult;
             }
 
             throw;

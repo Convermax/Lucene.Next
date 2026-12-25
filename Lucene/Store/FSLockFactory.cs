@@ -10,10 +10,7 @@ public abstract class FSLockFactory : LockFactory
     /// Returns the default locking implementation for this platform. This method currently always
     /// returns <see cref="NativeFSLockFactory"/>.
     /// </summary>
-    public static FSLockFactory GetDefault()
-    {
-        return NativeFSLockFactory.Instance;
-    }
+    public static FSLockFactory Default => NativeFSLockFactory.Instance;
 
     public override Lock ObtainLock(Directory dir, string lockName)
     {

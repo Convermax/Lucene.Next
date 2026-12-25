@@ -7,25 +7,25 @@ internal class CrankyPostingsFormat : PostingsFormat
 {
     internal readonly PostingsFormat @delegate;
     internal readonly Random random;
-    internal CrankyPostingsFormat(PostingsFormat @delegate, Random random) : base(@delegate.GetName())
+    internal CrankyPostingsFormat(PostingsFormat @delegate, Random random) : base(@delegate.Name)
     {
         this.@delegate = @delegate;
         this.random = random;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         if (random.NextInt(100) == 0)
         {
             throw new IOException("Fake IOException from PostingsFormat.fieldsConsumer()");
         }
 
-        return new CrankyFieldsConsumer(@delegate.FieldsConsumer(state), random);
+        return new CrankyFieldsConsumer(@delegate.GetFieldsConsumer(state), random);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
-        return @delegate.FieldsProducer(state);
+        return @delegate.GetFieldsProducer(state);
     }
 
     internal class CrankyFieldsConsumer : FieldsConsumer

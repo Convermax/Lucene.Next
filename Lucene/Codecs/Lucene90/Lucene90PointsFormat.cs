@@ -66,12 +66,12 @@ public sealed class Lucene90PointsFormat : PointsFormat
         this.version = version;
     }
 
-    public override PointsWriter FieldsWriter(SegmentWriteState state)
+    public override PointsWriter GetFieldsWriter(SegmentWriteState state)
     {
         return new Lucene90PointsWriter(state, version);
     }
 
-    public override PointsReader FieldsReader(SegmentReadState state)
+    public override PointsReader GetFieldsReader(SegmentReadState state)
     {
         return new Lucene90PointsReader(state);
     }

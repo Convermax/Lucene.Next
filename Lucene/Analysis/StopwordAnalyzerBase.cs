@@ -17,10 +17,7 @@ public abstract class StopwordAnalyzerBase : Analyzer
     /// Returns the analyzer's stopword set or an empty set if the analyzer has no stopwords
     /// </summary>
     /// <returns>the analyzer's stopword set or an empty set if the analyzer has no stopwords</returns>
-    public virtual CharArraySet GetStopwordSet()
-    {
-        return stopwords;
-    }
+    public virtual CharArraySet StopwordSet => stopwords;
 
     /// <summary>
     /// Creates a new instance initialized with the given stopword set

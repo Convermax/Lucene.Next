@@ -31,19 +31,19 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "C", "D" });
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("A,B,C,D, only B in range", 1, hits.Length);
         reader.Dispose();
         InitializeIndex(new string[] { "A", "B", "D" });
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("A,B,D, only B in range", 1, hits.Length);
         reader.Dispose();
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("C added, still only B in range", 1, hits.Length);
         reader.Dispose();
     }
@@ -68,12 +68,12 @@ public class TestTermRangeQuery : LuceneTestCase
         Query query = TermRangeQuery.NewStringRange("category", "reg", "rez", true, true);
 
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
 
         query = TermRangeQuery.NewStringRange("category", "te", "tec", true, true);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -100,12 +100,12 @@ public class TestTermRangeQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         Query query = TermRangeQuery.NewStringRange("category", "reg", "res", true, true);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(5, hits.Length);
 
         query = TermRangeQuery.NewStringRange("category", "te", "tec", true, true);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -119,19 +119,19 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "C", "D" });
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("A,B,C,D - A,B,C in range", 3, hits.Length);
         reader.Dispose();
         InitializeIndex(new string[] { "A", "B", "D" });
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("A,B,D - A and B in range", 2, hits.Length);
         reader.Dispose();
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("C added - A, B, C in range", 3, hits.Length);
         reader.Dispose();
     }
@@ -142,14 +142,14 @@ public class TestTermRangeQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
         TermRangeQuery query = new TermRangeQuery("content", null, null, true, true);
-        AssertEquals(4, searcher.Search(query, 1000).scoreDocs.Length);
+        AssertEquals(4, searcher.Search(query, 1000).ScoreDocs.Length);
         query = TermRangeQuery.NewStringRange("content", "", null, true, true);
-        AssertEquals(4, searcher.Search(query, 1000).scoreDocs.Length);
+        AssertEquals(4, searcher.Search(query, 1000).ScoreDocs.Length);
         query = TermRangeQuery.NewStringRange("content", "", null, true, false);
-        AssertEquals(4, searcher.Search(query, 1000).scoreDocs.Length);
+        AssertEquals(4, searcher.Search(query, 1000).ScoreDocs.Length);
         // and now another one
         query = TermRangeQuery.NewStringRange("content", "B", null, true, true);
-        AssertEquals(3, searcher.Search(query, 1000).scoreDocs.Length);
+        AssertEquals(3, searcher.Search(query, 1000).ScoreDocs.Length);
         reader.Dispose();
     }
 
@@ -166,15 +166,15 @@ public class TestTermRangeQuery : LuceneTestCase
         RewriteMethod rewriteMethod = new MultiTermQuery.TopTermsScoringBooleanQueryRewrite(50);
         TermRangeQuery query = TermRangeQuery.NewStringRange("content", "B", "J", true, true, rewriteMethod);
         CheckBooleanTerms(searcher, query, "B", "C", "D", "E", "F", "G", "H", "I", "J");
-        int savedClauseCount = IndexSearcher.GetMaxClauseCount();
+        int savedClauseCount = IndexSearcher.MaxClauseCount;
         try
         {
-            IndexSearcher.SetMaxClauseCount(3);
+            IndexSearcher.MaxClauseCount = 3;
             CheckBooleanTerms(searcher, query, "B", "C", "D");
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(savedClauseCount);
+            IndexSearcher.MaxClauseCount = savedClauseCount;
         }
 
         reader.Dispose();
@@ -184,12 +184,12 @@ public class TestTermRangeQuery : LuceneTestCase
     {
         BooleanQuery bq = (BooleanQuery)searcher.Rewrite(query);
         HashSet<string> allowedTerms = AsSet(terms);
-        AssertEquals(allowedTerms.Count, bq.Clauses().Count);
-        foreach (BooleanClause c in bq.Clauses())
+        AssertEquals(allowedTerms.Count, bq.Clauses.Count);
+        foreach (BooleanClause c in bq.Clauses)
         {
-            AssertTrue(c.query is TermQuery);
-            TermQuery tq = (TermQuery)c.query;
-            string term = tq.GetTerm().Text();
+            AssertTrue(c.Query is TermQuery);
+            TermQuery tq = (TermQuery)c.Query;
+            string term = tq.Term.Text;
             AssertTrue("invalid term: " + term, allowedTerms.Contains(term));
             // remove to fail on double terms
             allowedTerms.Remove(term);
@@ -312,14 +312,14 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "C", "D" }, analyzer);
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long numHits = searcher.Search(query, 1000).totalHits.value;
+        long numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,C,D => A, B & <empty string> are in range", 3, numHits);
         reader.Dispose();
         InitializeIndex(new string[] { "A", "B", "", "D" }, analyzer);
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,D => A, B & <empty string> are in range", 3, numHits);
         // until Lucene-38 is fixed, use this assert:
@@ -328,7 +328,7 @@ public class TestTermRangeQuery : LuceneTestCase
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("C added, still A, B & <empty string> are in range", 3, numHits);
         // until Lucene-38 is fixed, use this assert
@@ -345,7 +345,7 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "C", "D" }, analyzer);
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long numHits = searcher.Search(query, 1000).totalHits.value;
+        long numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,C,D => A,B,<empty string>,C in range", 4, numHits);
         // until Lucene-38 is fixed, use this assert
@@ -354,7 +354,7 @@ public class TestTermRangeQuery : LuceneTestCase
         InitializeIndex(new string[] { "A", "B", "", "D" }, analyzer);
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("A,B,<empty string>,D - A, B and <empty string> in range", 3, numHits);
         // until Lucene-38 is fixed, use this assert
@@ -363,7 +363,7 @@ public class TestTermRangeQuery : LuceneTestCase
         AddDoc("C");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        numHits = searcher.Search(query, 1000).totalHits.value;
+        numHits = searcher.Search(query, 1000).TotalHits.Value;
         // When Lucene-38 is fixed, use the assert on the next line:
         AssertEquals("C added => A,B,<empty string>,C in range", 4, numHits);
         // until Lucene-38 is fixed, use this assert

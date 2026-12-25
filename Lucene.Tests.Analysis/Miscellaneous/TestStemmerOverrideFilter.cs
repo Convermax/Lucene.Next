@@ -102,7 +102,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         }
 
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(ignoreCase);
-        IEnumerable<KeyValuePair<string, string>> entrySet = map.EntrySet();
+        IEnumerable<KeyValuePair<string, string>> entrySet = map.GetEntrySet();
         StringBuilder input = new StringBuilder();
         IList<string> output = new List<string>();
         foreach (KeyValuePair<string, string> entry in entrySet)
@@ -143,7 +143,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         // This test might fail if ignoreCase is true since the map might have twice the same key, once
         // lowercased and once uppercased
         StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(false);
-        IEnumerable<KeyValuePair<string, string>> entrySet = map.EntrySet();
+        IEnumerable<KeyValuePair<string, string>> entrySet = map.GetEntrySet();
         foreach (KeyValuePair<string, string> entry in entrySet)
         {
             builder.Add(CharBuffer.Wrap(entry.GetKey()), CharBuffer.Wrap(entry.GetValue()));

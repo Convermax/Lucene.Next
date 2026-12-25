@@ -10,25 +10,25 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         ByteBuffersDataInput o1 = @out.ToDataInput();
-        AssertEquals(0, o1.Length());
+        AssertEquals(0, o1.Length);
         LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             o1.ReadByte();
         });
         @out.WriteByte((byte)1);
         ByteBuffersDataInput o2 = @out.ToDataInput();
-        AssertEquals(1, o2.Length());
-        AssertEquals(0, o2.Position());
-        AssertEquals(0, o1.Length());
-        AssertTrue(o2.RamBytesUsed() > 0);
+        AssertEquals(1, o2.Length);
+        AssertEquals(0, o2.Position);
+        AssertEquals(0, o1.Length);
+        AssertTrue(o2.RamBytesUsed > 0);
         AssertEquals(1, o2.ReadByte());
-        AssertEquals(1, o2.Position());
+        AssertEquals(1, o2.Position);
         AssertEquals(1, o2.ReadByte(0));
         LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             o2.ReadByte();
         });
-        AssertEquals(1, o2.Position());
+        AssertEquals(1, o2.Position);
     }
 
     public void TestRandomReads()
@@ -59,9 +59,9 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
             byte[] suffix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(suffix);
-            ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length - suffix.Length);
-            AssertEquals(0, src.Position());
-            AssertEquals(dst.Size() - prefix.Length - suffix.Length, src.Length());
+            ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Count - prefix.Length - suffix.Length);
+            AssertEquals(0, src.Position);
+            AssertEquals(dst.Count - prefix.Length - suffix.Length, src.Length);
             foreach (IOConsumer<DataInput> c in reply)
             {
                 c(src);
@@ -106,7 +106,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
             int max = 1000;
             IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, Random(), max);
-            ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length);
+            ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Count - prefix.Length);
             @in.Seek(0);
             foreach (IOConsumer<DataInput> c in reply)
             {
@@ -126,7 +126,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             {
                 int offs = RandomIntBetween(0, array.Length - 1);
                 @in.Seek(offs);
-                AssertEquals(offs, @in.Position());
+                AssertEquals(offs, @in.Position);
                 AssertEquals(array[offs], @in.ReadByte());
             }
 
@@ -144,8 +144,8 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
                 curr = skipTo + 1;
             }
 
-            @in.Seek(@in.Length());
-            AssertEquals(@in.Length(), @in.Position());
+            @in.Seek(@in.Length);
+            AssertEquals(@in.Length, @in.Position);
             LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
             {
                 @in.ReadByte();
@@ -156,18 +156,18 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     public void TestSlicingWindow()
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
-        AssertEquals(0, dst.ToDataInput().Slice(0, 0).Length());
+        AssertEquals(0, dst.ToDataInput().Slice(0, 0).Length);
         dst.WriteBytes(RandomBytesOfLength(Random(), 1024 * 8));
         ByteBuffersDataInput @in = dst.ToDataInput();
-        for (int offset = 0, max = (int)dst.Size(); offset < max; offset++)
+        for (int offset = 0, max = (int)dst.Count; offset < max; offset++)
         {
-            AssertEquals(0, @in.Slice(offset, 0).Length());
-            AssertEquals(1, @in.Slice(offset, 1).Length());
+            AssertEquals(0, @in.Slice(offset, 0).Length);
+            AssertEquals(1, @in.Slice(offset, 1).Length);
             int window = Math.Min(max - offset, 1024);
-            AssertEquals(window, @in.Slice(offset, window).Length());
+            AssertEquals(window, @in.Slice(offset, window).Length);
         }
 
-        AssertEquals(0, @in.Slice((int)dst.Size(), 0).Length());
+        AssertEquals(0, @in.Slice((int)dst.Count, 0).Length);
     }
 
     //[Timeout(millis: 5000)]
@@ -236,16 +236,16 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
         buffers[0].Position = shift;
         ByteBuffersDataInput dst = new ByteBuffersDataInput(buffers);
-        AssertEquals(simulatedLength, dst.Length());
-        long max = dst.Length();
+        AssertEquals(simulatedLength, dst.Length);
+        long max = dst.Length;
         long offset = 0;
         for (; offset < max; offset += RandomIntBetween(MB, 4 * MB))
         {
-            AssertEquals(0, dst.Slice(offset, 0).Length());
-            AssertEquals(1, dst.Slice(offset, 1).Length());
+            AssertEquals(0, dst.Slice(offset, 0).Length);
+            AssertEquals(1, dst.Slice(offset, 1).Length);
             long window = Math.Min(max - offset, 1024);
             ByteBuffersDataInput slice = dst.Slice(offset, window);
-            AssertEquals(window, slice.Length());
+            AssertEquals(window, slice.Length);
             // Sanity check of the content against original pages.
             for (int i = 0; i < window; i++)
             {

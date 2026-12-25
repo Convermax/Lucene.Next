@@ -93,12 +93,12 @@ public sealed class NGramTokenFilter : TokenFilter
                 state = CaptureState();
                 curTermLength = termAtt.Length;
                 curTermCodePointCount = Character.CodePointCount(termAtt, 0, termAtt.Length);
-                curPosIncr += posIncrAtt.GetPositionIncrement();
+                curPosIncr += posIncrAtt.PositionIncrement;
                 curPos = 0;
                 if (preserveOriginal && curTermCodePointCount < minGram)
                 {
                     // Token is shorter than minGram, but we'd still like to keep it.
-                    posIncrAtt.SetPositionIncrement(curPosIncr);
+                    posIncrAtt.PositionIncrement = curPosIncr;
                     curPosIncr = 0;
                     return true;
                 }
@@ -119,7 +119,7 @@ public sealed class NGramTokenFilter : TokenFilter
                 int start = Character.OffsetByCodePoints(curTermBuffer, 0, curTermLength, 0, curPos);
                 int end = Character.OffsetByCodePoints(curTermBuffer, 0, curTermLength, start, curGramSize);
                 termAtt.CopyBuffer(curTermBuffer, start, end - start);
-                posIncrAtt.SetPositionIncrement(curPosIncr);
+                posIncrAtt.PositionIncrement = curPosIncr;
                 curPosIncr = 0;
                 curGramSize++;
                 return true;
@@ -128,7 +128,7 @@ public sealed class NGramTokenFilter : TokenFilter
             {
                 // Token is longer than maxGram, but we'd still like to keep it.
                 RestoreState(state);
-                posIncrAtt.SetPositionIncrement(0);
+                posIncrAtt.PositionIncrement = 0;
                 termAtt.CopyBuffer(curTermBuffer, 0, curTermLength);
                 curTermBuffer = null;
                 return true;
@@ -149,6 +149,6 @@ public sealed class NGramTokenFilter : TokenFilter
     public override void End()
     {
         base.End();
-        posIncrAtt.SetPositionIncrement(curPosIncr);
+        posIncrAtt.PositionIncrement = curPosIncr;
     }
 }

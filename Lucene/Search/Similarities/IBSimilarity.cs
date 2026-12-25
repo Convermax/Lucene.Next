@@ -103,28 +103,28 @@ public class IBSimilarity : SimilarityBase
 
     protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
-        return stats.GetBoost() * distribution.Score(stats, normalization.Tfn(stats, freq, docLen), lambda.DoLambda(stats));
+        return stats.Boost * distribution.Score(stats, normalization.Tfn(stats, freq, docLen), lambda.DoLambda(stats));
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1.0D)
+        if (stats.Boost != 1.0D)
         {
-            subs.Add(Explanation.Match((float)stats.GetBoost(), "boost, query boost"));
+            subs.Add(Explanation.Match((float)stats.Boost, "boost, query boost"));
         }
 
         Explanation normExpl = normalization.Explain(stats, freq, docLen);
         Explanation lambdaExpl = lambda.Explain(stats);
         subs.Add(normExpl);
         subs.Add(lambdaExpl);
-        subs.Add(distribution.Explain(stats, normExpl.GetValue().FloatValue(), lambdaExpl.GetValue().FloatValue()));
+        subs.Add(distribution.Explain(stats, normExpl.Value.FloatValue, lambdaExpl.Value.FloatValue));
     }
 
     protected internal override Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
-        Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
-        return Explanation.Match((float)Score(stats, freq.GetValue().DoubleValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "distribution.score(stats, normalization.tfn(stats, freq," + " docLen), lambda.lambda(stats)) from:", subs);
+        Explain(subs, stats, freq.Value.DoubleValue, docLen);
+        return Explanation.Match((float)Score(stats, freq.Value.DoubleValue, docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.Value + "), computed as boost * " + "distribution.score(stats, normalization.tfn(stats, freq," + " docLen), lambda.lambda(stats)) from:", subs);
     }
 
     /// <summary>
@@ -140,24 +140,15 @@ public class IBSimilarity : SimilarityBase
     /// <summary>
     /// Returns the distribution
     /// </summary>
-    public virtual Distribution GetDistribution()
-    {
-        return distribution;
-    }
+    public virtual Distribution Distribution => distribution;
 
     /// <summary>
     /// Returns the distribution's lambda parameter
     /// </summary>
-    public virtual Lambda GetLambda()
-    {
-        return lambda;
-    }
+    public virtual Lambda Lambda => lambda;
 
     /// <summary>
     /// Returns the term frequency normalization
     /// </summary>
-    public virtual Normalization GetNormalization()
-    {
-        return normalization;
-    }
+    public virtual Normalization Normalization => normalization;
 }

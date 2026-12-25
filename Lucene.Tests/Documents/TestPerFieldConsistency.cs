@@ -23,8 +23,8 @@ public class TestPerFieldConsistency : LuceneTestCase
             fieldType.SetStoreTermVectorPositions(random.NextBoolean());
             if (fieldType.StoreTermVectorPositions)
             {
-                fieldType.SetStoreTermVectorPayloads(random.NextBoolean());
-                fieldType.SetStoreTermVectorOffsets(random.NextBoolean());
+                fieldType.StoreTermVectorPayloads = random.NextBoolean();
+                fieldType.StoreTermVectorOffsets = random.NextBoolean();
             }
         }
 
@@ -139,9 +139,9 @@ public class TestPerFieldConsistency : LuceneTestCase
             writer.Flush();
             using (IndexReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                AssertEquals(1, reader.Leaves()[0].Reader().NumDocs());
-                AssertEquals(numNotIndexedDocs, reader.Leaves()[0].Reader().NumDeletedDocs());
+                AssertEquals(1, reader.Leaves.Count);
+                AssertEquals(1, reader.Leaves[0].Reader.NumDocs);
+                AssertEquals(numNotIndexedDocs, reader.Leaves[0].Reader.NumDeletedDocs);
             }
 
             // diff segment, same index: indexing a doc with a missing field throws error
@@ -157,9 +157,9 @@ public class TestPerFieldConsistency : LuceneTestCase
             writer.Flush();
             using (IndexReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(2, reader.Leaves().Count);
-                AssertEquals(1, reader.Leaves()[1].Reader().NumDocs());
-                AssertEquals(numNotIndexedDocs, reader.Leaves()[1].Reader().NumDeletedDocs());
+                AssertEquals(2, reader.Leaves.Count);
+                AssertEquals(1, reader.Leaves[1].Reader.NumDocs);
+                AssertEquals(numNotIndexedDocs, reader.Leaves[1].Reader.NumDeletedDocs);
             }
         }
     }
@@ -187,9 +187,9 @@ public class TestPerFieldConsistency : LuceneTestCase
             writer.Flush();
             using (IndexReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                AssertEquals(1, reader.Leaves()[0].Reader().NumDocs());
-                AssertEquals(numNotIndexedDocs, reader.Leaves()[0].Reader().NumDeletedDocs());
+                AssertEquals(1, reader.Leaves.Count);
+                AssertEquals(1, reader.Leaves[0].Reader.NumDocs);
+                AssertEquals(numNotIndexedDocs, reader.Leaves[0].Reader.NumDeletedDocs);
             }
 
             // diff segment, same index: indexing a field with extra field indexing options returns error
@@ -207,9 +207,9 @@ public class TestPerFieldConsistency : LuceneTestCase
             writer.Flush();
             using (IndexReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(2, reader.Leaves().Count);
-                AssertEquals(1, reader.Leaves()[1].Reader().NumDocs());
-                AssertEquals(numNotIndexedDocs, reader.Leaves()[1].Reader().NumDeletedDocs());
+                AssertEquals(2, reader.Leaves.Count);
+                AssertEquals(1, reader.Leaves[1].Reader.NumDocs);
+                AssertEquals(numNotIndexedDocs, reader.Leaves[1].Reader.NumDeletedDocs);
             }
         }
     }

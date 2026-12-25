@@ -31,19 +31,19 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// minimum latitude of this polygon's bounding box area
     /// </summary>
-    public readonly double minLat;
+    public readonly double MinLat;
     /// <summary>
     /// maximum latitude of this polygon's bounding box area
     /// </summary>
-    public readonly double maxLat;
+    public readonly double MaxLat;
     /// <summary>
     /// minimum longitude of this polygon's bounding box area
     /// </summary>
-    public readonly double minLon;
+    public readonly double MinLon;
     /// <summary>
     /// maximum longitude of this polygon's bounding box area
     /// </summary>
-    public readonly double maxLon;
+    public readonly double MaxLon;
     /// <summary>
     /// winding order of the vertices
     /// </summary>
@@ -123,28 +123,22 @@ public sealed class Polygon : LatLonGeometry
             windingSum += (polyLons[j] - polyLons[numPts]) * (polyLats[i] - polyLats[numPts]) - (polyLats[j] - polyLats[numPts]) * (polyLons[i] - polyLons[numPts]);
         }
 
-        this.minLat = minLat;
-        this.maxLat = maxLat;
-        this.minLon = minLon;
-        this.maxLon = maxLon;
+        this.MinLat = minLat;
+        this.MaxLat = maxLat;
+        this.MinLon = minLon;
+        this.MaxLon = maxLon;
         this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.Ccw : GeoUtils.WindingOrder.Cw;
     }
 
     /// <summary>
     /// returns the number of vertex points
     /// </summary>
-    public int NumPoints()
-    {
-        return polyLats.Length;
-    }
+    public int NumPoints => polyLats.Length;
 
     /// <summary>
     /// Returns a copy of the internal latitude array
     /// </summary>
-    public double[] GetPolyLats()
-    {
-        return (double[])polyLats.Clone();
-    }
+    public double[] PolyLats => (double[])polyLats.Clone();
 
     /// <summary>
     /// Returns latitude value at given index
@@ -157,10 +151,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// Returns a copy of the internal longitude array
     /// </summary>
-    public double[] GetPolyLons()
-    {
-        return (double[])polyLons.Clone();
-    }
+    public double[] PolyLons => (double[])polyLons.Clone();
 
     /// <summary>
     /// Returns longitude value at given index
@@ -173,10 +164,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// Returns a copy of the internal holes array
     /// </summary>
-    public Polygon[] GetHoles()
-    {
-        return (Polygon[])holes.Clone();
-    }
+    public Polygon[] Holes => (Polygon[])holes.Clone();
 
     internal Polygon GetHole(int i)
     {
@@ -186,18 +174,12 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// Returns the winding order (CW, COLLINEAR, CCW) for the polygon shell
     /// </summary>
-    public GeoUtils.WindingOrder GetWindingOrder()
-    {
-        return this.windingOrder;
-    }
+    public GeoUtils.WindingOrder WindingOrder => this.windingOrder;
 
     /// <summary>
     /// returns the number of holes for the polygon
     /// </summary>
-    public int NumHoles()
-    {
-        return holes.Length;
-    }
+    public int NumHoles => holes.Length;
 
     protected internal override IComponent2D ToComponent2D()
     {

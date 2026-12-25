@@ -177,7 +177,7 @@ public class Dictionary
             FlagEnumerator flagEnumerator = new FlagEnumerator();
             ReadAffixFile(affixStream, decoder, flagEnumerator);
             // read dictionary entries
-            IEntryAccumulator acc = sortingStrategy.Start();
+            IEntryAccumulator acc = sortingStrategy.Start;
             MergeDictionaries(dictionaries, decoder, acc);
             using (IEntrySupplier sorted = acc.FinishAndSort())
             {
@@ -246,7 +246,7 @@ public class Dictionary
         FST.BytesReader bytesReader = fst.GetBytesReader();
         FST.Arc<IntsRef> arc = fst.GetFirstArc(new FST.Arc<IntsRef>());
         // Accumulate output as we go
-        IntsRef output = fst.outputs.GetNoOutput();
+        IntsRef output = fst.Outputs.NoOutput;
         for (int i = 0, cp; i < word.Length; i += Character.CharCount(cp))
         {
             cp = Character.CodePointAt(word, i, word.Length);
@@ -274,7 +274,7 @@ public class Dictionary
             throw new Exception(nameof(IOException), bogus);
         }
 
-        return fst.outputs.Add(output, arc.Output());
+        return fst.Outputs.Add(output, arc.Output);
     }
 
     /// <summary>
@@ -301,7 +301,7 @@ public class Dictionary
         while ((line = reader.ReadLine()) != null)
         {
             // ignore any BOM marker on first line
-            if (reader.GetLineNumber() == 1 && line.StartsWith("﻿", StringComparison.Ordinal))
+            if (reader.LineNumber == 1 && line.StartsWith("﻿", StringComparison.Ordinal))
             {
                 line = line.Substring(1);
             }
@@ -382,7 +382,7 @@ public class Dictionary
                     tryChars = FirstArgument(reader, line);
                     break;
                 case "REP":
-                    if (TolerateRepRuleCountMismatches())
+                    if (TolerateRepRuleCountMismatches)
                     {
                         string[] parts = SplitBySpace(reader, line, 2, int.MaxValue);
                         // ignore REP N, as actual N may be incorrect
@@ -424,7 +424,7 @@ public class Dictionary
                         int i = int.Parse(SingleArgument(reader, line), CultureInfo.InvariantCulture);
                         if (i < 0 || i > 10)
                         {
-                            throw new ParseException("MAXDIFF should be between 0 and 10", reader.GetLineNumber());
+                            throw new ParseException("MAXDIFF should be between 0 and 10", reader.LineNumber);
                         }
 
                         maxDiff = i;
@@ -537,7 +537,7 @@ public class Dictionary
     {
         if (!expected.Equals(actual))
         {
-            throw new ParseException(directive + " directive should occur at most once, and in the first " + MaxPrologueScanWindow + " bytes of the *.aff file", reader.GetLineNumber());
+            throw new ParseException(directive + " directive should occur at most once, and in the first " + MaxPrologueScanWindow + " bytes of the *.aff file", reader.LineNumber);
         }
     }
 
@@ -552,7 +552,7 @@ public class Dictionary
                 int closing = unparsed.IndexOf(')', j);
                 if (closing < 0)
                 {
-                    throw new ParseException("Unclosed parenthesis: " + line, reader.GetLineNumber());
+                    throw new ParseException("Unclosed parenthesis: " + line, reader.LineNumber);
                 }
 
                 mapEntry.Add(unparsed.Substring(j + 1, closing - (j + 1)));
@@ -596,14 +596,11 @@ public class Dictionary
 
     internal class DictEntriesImpl : AbstractList<DictEntry>, IDictEntries
     {
-        public override int Size()
-        {
-            return forms.length / this.pclass.FormStep();
-        }
+        public override int Count => forms.Length / this.pclass.FormStep();
 
         public override DictEntry Get(int entryIndex)
         {
-            return this.pclass.DictEntry(root, forms.ints[forms.offset + (entryIndex * this.pclass.FormStep())], this.pclass.hasCustomMorphData ? forms.ints[forms.offset + entryIndex * 2 + 1] : 0);
+            return this.pclass.DictEntry(root, forms.Ints[forms.Offset + (entryIndex * this.pclass.FormStep())], this.pclass.hasCustomMorphData ? forms.Ints[forms.Offset + entryIndex * 2 + 1] : 0);
         }
 
         private readonly Dictionary pclass;
@@ -625,15 +622,9 @@ public class Dictionary
 
     private sealed class AnonymousDictEntry : DictEntry
     {
-        public override string GetFlags()
-        {
-            return this.pclass.flagParsingStrategy.PrintFlags(this.pclass.flagLookup.GetFlags(flagId));
-        }
+        public override string Flags => this.pclass.flagParsingStrategy.PrintFlags(this.pclass.flagLookup.GetFlags(flagId));
 
-        public override string GetMorphologicalData()
-        {
-            return morphDataId == 0 ? "" : this.pclass.morphData[morphDataId];
-        }
+        public override string MorphologicalData => morphDataId == 0 ? "" : this.pclass.morphData[morphDataId];
 
         private readonly Dictionary pclass;
         private readonly int flagId;
@@ -677,7 +668,7 @@ public class Dictionary
         string[] parts = line.SplitRegex("\\s+");
         if (parts.Length < minParts || parts.Length > maxParts && !parts[maxParts].StartsWith("#", StringComparison.Ordinal))
         {
-            throw new ParseException("Invalid syntax: " + line, reader.GetLineNumber());
+            throw new ParseException("Invalid syntax: " + line, reader.LineNumber);
         }
 
         return parts;
@@ -722,23 +713,23 @@ public class Dictionary
 
     private FST<IntsRef> AffixFST(TreeMap<string, IntArrayList> affixes)
     {
-        IntSequenceOutputs outputs = IntSequenceOutputs.GetSingleton();
+        IntSequenceOutputs outputs = IntSequenceOutputs.Singleton;
         FSTCompiler<IntsRef> fstCompiler = new FSTCompiler.Builder<IntsRef>(FST.InputType.Byte4, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
-        foreach (KeyValuePair<string, IntArrayList> entry in affixes.EntrySet())
+        foreach (KeyValuePair<string, IntArrayList> entry in affixes.GetEntrySet())
         {
             Lucene.Util.Fst.Util.ToUTF32(CharBuffer.Wrap(entry.GetKey()), scratch);
             IntArrayList entries = entry.GetValue();
-            IntsRef output = new IntsRef(entries.Size());
+            IntsRef output = new IntsRef(entries.Count);
             foreach (IntCursor c in entries)
             {
-                output.ints[output.length++] = c.value;
+                output.Ints[output.Length++] = c.value;
             }
 
             fstCompiler.Add(scratch.Get(), output);
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
     }
 
     /// <summary>
@@ -761,18 +752,18 @@ public class Dictionary
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {
-            if (TolerateAffixRuleCountMismatches())
+            if (TolerateAffixRuleCountMismatches)
             {
                 return;
             }
 
-            throw new ParseException("Affix rule header expected; got " + header, reader.GetLineNumber());
+            throw new ParseException("Affix rule header expected; got " + header, reader.LineNumber);
         }
 
         affixData = ArrayUtil.Grow(affixData, currentAffix * 4 + numLines * 4);
         for (int i = 0; i < numLines; i++)
         {
-            if (TolerateAffixRuleCountMismatches())
+            if (TolerateAffixRuleCountMismatches)
             {
                 // push back line if counts are wrong, with a limit: forgiveness is finite.
                 reader.Mark(256);
@@ -781,27 +772,27 @@ public class Dictionary
             string line = reader.ReadLine();
             if (line == null)
             {
-                if (TolerateAffixRuleCountMismatches())
+                if (TolerateAffixRuleCountMismatches)
                 {
                     // can happen due to rule count mismatches, EOF
                     return;
                 }
 
-                throw new ParseException("Premature end of rules for " + header, reader.GetLineNumber());
+                throw new ParseException("Premature end of rules for " + header, reader.LineNumber);
             }
 
             // from the manpage: PFX flag stripping prefix [condition [morphological_fields...]]
             string[] ruleArgs = SplitBySpace(reader, line, 4, int.MaxValue);
             if (!ruleArgs[1].Equals(args[1]))
             {
-                if (TolerateAffixRuleCountMismatches())
+                if (TolerateAffixRuleCountMismatches)
                 {
                     // can happen due to count mismatch: push back what we found
                     reader.Reset();
                     return;
                 }
 
-                throw new ParseException("Affix rule mismatch. Header: " + header + "; rule: " + line, reader.GetLineNumber());
+                throw new ParseException("Affix rule mismatch. Header: " + header + "; rule: " + line, reader.LineNumber);
             }
 
             char flag = flagParsingStrategy.ParseFlag(ruleArgs[1]);
@@ -919,7 +910,7 @@ public class Dictionary
         for (int i = 0; i < num; i++)
         {
             string[] parts = SplitBySpace(reader, reader.ReadLine(), 3);
-            if (mappings.Put(parts[1], parts[2]) != null && !TolerateDuplicateConversionMappings())
+            if (mappings.Put(parts[1], parts[2]) != null && !TolerateDuplicateConversionMappings)
             {
                 throw new InvalidOperationException("duplicate mapping specified for: " + parts[1]);
             }
@@ -1261,7 +1252,7 @@ public class Dictionary
     private WordStorage ReadSortedDictionaries(FlagEnumerator flags, IEntrySupplier sorted)
     {
         Dictionary<string, int> morphIndices = new Dictionary<string, int>();
-        WordStorage.Builder builder = new WordStorage.Builder(sorted.WordCount(), HashFactor(), hasCustomMorphData, flags, AllNonSuggestibleFlags());
+        WordStorage.Builder builder = new WordStorage.Builder(sorted.WordCount(), HashFactor, hasCustomMorphData, flags, AllNonSuggestibleFlags());
         while (true)
         {
             string line = sorted.Next();
@@ -1336,34 +1327,22 @@ public class Dictionary
     /// many hash collisions, the factor can be increased, resulting in faster access, but more memory
     /// usage.
     /// </summary>
-    protected virtual double HashFactor()
-    {
-        return 1.0;
-    }
+    protected virtual double HashFactor => 1.0;
 
     /// <summary>
     /// Whether incorrect PFX/SFX rule counts should be silently ignored. False by default: a <see cref="ParseException"/> will happen.
     /// </summary>
-    protected virtual bool TolerateAffixRuleCountMismatches()
-    {
-        return false;
-    }
+    protected virtual bool TolerateAffixRuleCountMismatches => false;
 
     /// <summary>
     /// Whether incorrect REP rule counts will be silently ignored. False by default: a <see cref="ParseException"/> will happen.
     /// </summary>
-    protected virtual bool TolerateRepRuleCountMismatches()
-    {
-        return false;
-    }
+    protected virtual bool TolerateRepRuleCountMismatches => false;
 
     /// <summary>
     /// Whether duplicate ICONV/OCONV lines should be silently ignored. False by default: an <see cref="InvalidOperationException"/> will happen.
     /// </summary>
-    protected virtual bool TolerateDuplicateConversionMappings()
-    {
-        return false;
-    }
+    protected virtual bool TolerateDuplicateConversionMappings => false;
 
     internal virtual char[] AllNonSuggestibleFlags()
     {
@@ -1563,9 +1542,9 @@ public class Dictionary
     internal virtual bool HasFlag(IntsRef forms, char flag)
     {
         int formStep = FormStep();
-        for (int i = 0; i < forms.length; i += formStep)
+        for (int i = 0; i < forms.Length; i += formStep)
         {
-            if (HasFlag(forms.ints[forms.offset + i], flag))
+            if (HasFlag(forms.Ints[forms.Offset + i], flag))
             {
                 return true;
             }
@@ -1862,10 +1841,7 @@ public class Dictionary
     /// <summary>
     /// Returns true if this dictionary was constructed with the <c>ignoreCase</c> option
     /// </summary>
-    public virtual bool GetIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IgnoreCase => ignoreCase;
 
     /// <summary>
     /// Returns the default temporary directory pointed to by <c>java.io.tmpdir</c>. If not accessible
@@ -1903,9 +1879,6 @@ public class Dictionary
             this.middle = middle.ToArray();
         }
 
-        internal virtual bool IsNotEmpty()
-        {
-            return middle.Length > 0 || starting.Length > 0 || ending.Length > 0;
-        }
+        internal virtual bool IsNotEmpty => middle.Length > 0 || starting.Length > 0 || ending.Length > 0;
     }
 }

@@ -253,9 +253,9 @@ public abstract class RangeFieldQuery : Query
     /// </summary>
     private void CheckFieldInfo(FieldInfo fieldInfo)
     {
-        if (fieldInfo.GetPointDimensionCount() / 2 != numDims)
+        if (fieldInfo.PointDimensionCount / 2 != numDims)
         {
-            throw new ArgumentException("field=\"" + field + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() / 2 + " but this query has numDims=" + numDims);
+            throw new ArgumentException("field=\"" + field + "\" was indexed with numDims=" + fieldInfo.PointDimensionCount / 2 + " but this query has numDims=" + numDims);
         }
     }
 
@@ -329,13 +329,10 @@ public abstract class RangeFieldQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
+            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, DocIdSetIterator.All(reader.MaxDoc));
         }
 
-        public override long Cost()
-        {
-            return reader.MaxDoc();
-        }
+        public override long Cost => reader.MaxDoc;
 
         private readonly AnonymousConstantScoreWeight pclass;
         private readonly LeafReader reader;
@@ -357,21 +354,24 @@ public abstract class RangeFieldQuery : Query
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
-            DocIdSetIterator iterator = result.Build().GetEnumerator();
+            DocIdSetIterator iterator = result.Build().GetIterator();
             return new ConstantScoreScorer(this.aclass.Score(), scoreMode, iterator);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                // Computing the cost may be expensive, so only do it if necessary
-                cost = values.EstimateDocCount(visitor);
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
-            }
+                if (cost == -1)
+                {
+                    // Computing the cost may be expensive, so only do it if necessary
+                    cost = values.EstimateDocCount(visitor);
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         private readonly PointValues values;
@@ -383,7 +383,7 @@ public abstract class RangeFieldQuery : Query
             this.values = values;
             this.aclass = aclass;
             this.scoreMode = scoreMode;
-            result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            result = new DocIdSetBuilder(reader.MaxDoc, values);
             visitor = this.aclass.GetIntersectVisitor(result);
         }
     }
@@ -395,9 +395,9 @@ public abstract class RangeFieldQuery : Query
             return new AnonymousIntersectVisitor(this.pclass, result);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (values == null)
             {
@@ -405,7 +405,7 @@ public abstract class RangeFieldQuery : Query
                 return null;
             }
 
-            FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(this.pclass.field);
+            FieldInfo fieldInfo = reader.FieldInfos.GetFieldInfo(this.pclass.field);
             if (fieldInfo == null)
             {
                 // no docs in this segment indexed this field
@@ -414,7 +414,7 @@ public abstract class RangeFieldQuery : Query
 
             this.pclass.CheckFieldInfo(fieldInfo);
             bool allDocsMatch = false;
-            if (values.GetDocCount() == reader.MaxDoc() && this.pclass.queryType.Compare(this.pclass.ranges, values.GetMinPackedValue(), values.GetMaxPackedValue(), this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator) == Relation.CellInsideQuery)
+            if (values.DocCount == reader.MaxDoc && this.pclass.queryType.Compare(this.pclass.ranges, values.MinPackedValue, values.MaxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator) == Relation.CellInsideQuery)
             {
                 allDocsMatch = true;
             }
@@ -446,7 +446,7 @@ public abstract class RangeFieldQuery : Query
 
     public override int GetHashCode()
     {
-        int hash = ClassHash();
+        int hash = ClassHash;
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + numDims;
         hash = 31 * hash + queryType.GetHashCode();

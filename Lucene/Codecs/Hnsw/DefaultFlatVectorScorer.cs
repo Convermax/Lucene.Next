@@ -12,7 +12,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
     public static readonly DefaultFlatVectorScorer Instance = new DefaultFlatVectorScorer();
     public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues)
     {
-        switch (vectorValues.GetEncoding())
+        switch (vectorValues.Encoding)
         {
             case VectorEncoding.Float32:
                 {
@@ -37,9 +37,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
     {
         if (Asserts.Enabled && !(vectorValues is FloatVectorValues))
             throw new InvalidOperationException("vectorValuesisFloatVectorValues");
-        if (target.Length != vectorValues.Dimension())
+        if (target.Length != vectorValues.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension);
         }
 
         return new FloatVectorScorer((FloatVectorValues)vectorValues, target, similarityFunction);
@@ -49,9 +49,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
     {
         if (Asserts.Enabled && !(vectorValues is ByteVectorValues))
             throw new InvalidOperationException("vectorValuesisByteVectorValues");
-        if (target.Length != vectorValues.Dimension())
+        if (target.Length != vectorValues.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension);
         }
 
         return new ByteVectorScorer((ByteVectorValues)vectorValues, target, similarityFunction);
@@ -61,9 +61,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
     {
         if (Asserts.Enabled && !(vectorValues is Float16VectorValues))
             throw new InvalidOperationException("vectorValuesisFloat16VectorValues");
-        if (target.Length != vectorValues.Dimension())
+        if (target.Length != vectorValues.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension);
         }
 
         return new Float16VectorScorer((Float16VectorValues)vectorValues, target, similarityFunction);
@@ -89,9 +89,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
-            byte[] vector = new byte[vectors.Dimension()];
+            byte[] vector = new byte[vectors.Dimension];
             return new AnonymousAbstractUpdateableRandomVectorScorer(vectors, this, vector);
         }
 
@@ -99,12 +99,12 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
         {
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
+                Array.Copy(this.pclass.targetVectors.GetVectorValue(node), 0, vector, 0, vector.Length);
             }
 
             public override float Score(int node)
             {
-                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.VectorValue(node));
+                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.GetVectorValue(node));
             }
 
             private readonly ByteScoringSupplier pclass;
@@ -142,9 +142,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
-            float[] vector = new float[vectors.Dimension()];
+            float[] vector = new float[vectors.Dimension];
             return new AnonymousAbstractUpdateableRandomVectorScorer1(vectors, this, vector);
         }
 
@@ -152,12 +152,12 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
         {
             public override float Score(int node)
             {
-                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.VectorValue(node));
+                return this.pclass.similarityFunction.Compare(vector, this.pclass.targetVectors.GetVectorValue(node));
             }
 
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(this.pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
+                Array.Copy(this.pclass.targetVectors.GetVectorValue(node), 0, vector, 0, vector.Length);
             }
 
             private readonly FloatScoringSupplier pclass;
@@ -193,9 +193,9 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
             this.similarityFunction = similarityFunction;
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
-            short[] vector = new short[vectors.Dimension()];
+            short[] vector = new short[vectors.Dimension];
             return new AnonymousUpdateableRandomVectorScorer2(this, vector);
         }
 
@@ -203,12 +203,12 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
         {
             public override float Score(int node)
             {
-                return pclass.similarityFunction.Compare(vector, pclass.targetVectors.VectorValue(node));
+                return pclass.similarityFunction.Compare(vector, pclass.targetVectors.GetVectorValue(node));
             }
 
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(pclass.targetVectors.VectorValue(node), 0, vector, 0, vector.Length);
+                Array.Copy(pclass.targetVectors.GetVectorValue(node), 0, vector, 0, vector.Length);
             }
         }
 
@@ -240,7 +240,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override float Score(int node)
         {
-            return similarityFunction.Compare(query, values.VectorValue(node));
+            return similarityFunction.Compare(query, values.GetVectorValue(node));
         }
     }
 
@@ -259,7 +259,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override float Score(int node)
         {
-            return similarityFunction.Compare(query, values.VectorValue(node));
+            return similarityFunction.Compare(query, values.GetVectorValue(node));
         }
     }
 
@@ -280,7 +280,7 @@ public class DefaultFlatVectorScorer : IFlatVectorsScorer
 
         public override float Score(int node)
         {
-            return similarityFunction.Compare(query, values.VectorValue(node));
+            return similarityFunction.Compare(query, values.GetVectorValue(node));
         }
     }
 }

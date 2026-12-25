@@ -15,15 +15,12 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     internal class RAMPostings : FieldsProducer
     {
         internal readonly SortedDictionary<string, RAMField> fieldToTerms = new TreeMap<string, RAMField>();
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             return fieldToTerms[field];
         }
 
-        public override int Size()
-        {
-            return fieldToTerms.Count;
-        }
+        public override int Count => fieldToTerms.Count;
 
         public override IEnumerator<string> GetEnumerator()
         {
@@ -53,50 +50,26 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             this.info = info;
         }
 
-        public override long Size()
-        {
-            return termToDocs.Count;
-        }
+        public override long Count => termToDocs.Count;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return sumTotalTermFreq;
-        }
+        public override long SumTotalTermFreq => sumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return sumDocFreq;
-        }
+        public override long SumDocFreq => sumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return new RAMTermsEnum(this);
         }
 
-        public override bool HasFreqs()
-        {
-            return info.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasFreqs => info.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasOffsets()
-        {
-            return info.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasOffsets => info.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasPositions()
-        {
-            return info.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
+        public override bool HasPositions => info.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPayloads()
-        {
-            return info.HasPayloads();
-        }
+        public override bool HasPayloads => info.HasPayloads;
     }
 
     internal class RAMTerm
@@ -121,19 +94,22 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             positions = new int[freq];
         }
 
-        public virtual long RamBytesUsed()
+        public virtual long RamBytesUsed
         {
-            long sizeInBytes = 0;
-            sizeInBytes += (positions != null) ? RamUsageEstimator.SizeOf(positions) : 0;
-            if (payloads != null)
+            get
             {
-                foreach (byte[] payload in payloads)
+                long sizeInBytes = 0;
+                sizeInBytes += (positions != null) ? RamUsageEstimator.SizeOf(positions) : 0;
+                if (payloads != null)
                 {
-                    sizeInBytes += (payload != null) ? RamUsageEstimator.SizeOf(payload) : 0;
+                    foreach (byte[] payload in payloads)
+                    {
+                        sizeInBytes += (payload != null) ? RamUsageEstimator.SizeOf(payload) : 0;
+                    }
                 }
-            }
 
-            return sizeInBytes;
+                return sizeInBytes;
+            }
         }
     }
 
@@ -153,15 +129,15 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         {
             foreach (string field in fields)
             {
-                Terms terms = fields.Terms(field);
+                Terms terms = fields.GetTerms(field);
                 if (terms == null)
                 {
                     continue;
                 }
 
-                TermsEnum termsEnum = terms.GetEnumerator();
-                FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
+                TermsEnum termsEnum = terms.GetIterator();
+                FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
+                if (fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
                 {
                     throw new NotSupportedException("this codec cannot index offsets");
                 }
@@ -169,16 +145,16 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                 RAMField ramField = new RAMField(field, fieldInfo);
                 postings.fieldToTerms.Put(field, ramField);
                 termsConsumer.Reset(ramField);
-                FixedBitSet docsSeen = new FixedBitSet(state.segmentInfo.MaxDoc());
+                FixedBitSet docsSeen = new FixedBitSet(state.SegmentInfo.MaxDoc);
                 long sumTotalTermFreq = 0;
                 long sumDocFreq = 0;
                 PostingsEnum postingsEnum = null;
                 int enumFlags;
-                IndexOptions indexOptions = fieldInfo.GetIndexOptions();
+                IndexOptions indexOptions = fieldInfo.IndexOptions;
                 bool writeFreqs = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
                 bool writePositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
                 bool writeOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-                bool writePayloads = fieldInfo.HasPayloads();
+                bool writePayloads = fieldInfo.HasPayloads;
                 if (writeFreqs == false)
                 {
                     enumFlags = 0;
@@ -219,7 +195,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                     }
 
                     RAMPostingsWriterImpl postingsWriter = termsConsumer.StartTerm(term);
-                    postingsEnum = termsEnum.Postings(postingsEnum, enumFlags);
+                    postingsEnum = termsEnum.GetPostings(postingsEnum, enumFlags);
                     int docFreq = 0;
                     long totalTermFreq = 0;
                     while (true)
@@ -235,7 +211,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                         int freq;
                         if (writeFreqs)
                         {
-                            freq = postingsEnum.Freq();
+                            freq = postingsEnum.Freq;
                             totalTermFreq += freq;
                         }
                         else
@@ -254,8 +230,8 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                                 int endOffset;
                                 if (writeOffsets)
                                 {
-                                    startOffset = postingsEnum.StartOffset();
-                                    endOffset = postingsEnum.EndOffset();
+                                    startOffset = postingsEnum.StartOffset;
+                                    endOffset = postingsEnum.EndOffset;
                                 }
                                 else
                                 {
@@ -304,11 +280,11 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
 
         public virtual void FinishTerm(BytesRef text, TermStats stats)
         {
-            if (Asserts.Enabled && !(stats.docFreq > 0))
+            if (Asserts.Enabled && !(stats.DocFreq > 0))
                 throw new InvalidOperationException("stats.DocFreq()>0");
-            if (Asserts.Enabled && !(stats.docFreq == current.docs.Count))
+            if (Asserts.Enabled && !(stats.DocFreq == current.docs.Count))
                 throw new InvalidOperationException("stats.DocFreq()==current.docs.Count");
-            current.totalTermFreq = stats.totalTermFreq;
+            current.totalTermFreq = stats.TotalTermFreq;
             field.termToDocs.Put(current.term, current);
         }
 
@@ -344,15 +320,15 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             if (Asserts.Enabled && !(endOffset == -1))
                 throw new InvalidOperationException("endOffset==-1");
             current.positions[posUpto] = position;
-            if (payload != null && payload.length > 0)
+            if (payload != null && payload.Length > 0)
             {
                 if (current.payloads == null)
                 {
                     current.payloads = new byte[current.positions.Length][];
                 }
 
-                byte[] bytes = current.payloads[posUpto] = new byte[payload.length];
-                Array.Copy(payload.bytes, payload.offset, bytes, 0, payload.length);
+                byte[] bytes = current.payloads[posUpto] = new byte[payload.Length];
+                Array.Copy(payload.Bytes, payload.Offset, bytes, 0, payload.Length);
             }
 
             posUpto++;
@@ -426,35 +402,35 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             throw new NotSupportedException();
         }
 
-        public override long Ord()
+        public override long Ord
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term
         {
-            // TODO: reuse BytesRef
-            return new BytesRef(current);
+            get
+            {
+                // TODO: reuse BytesRef
+                return new BytesRef(current);
+            }
         }
 
-        public override int DocFreq()
-        {
-            return ramField.termToDocs[current].docs.Count;
-        }
+        public override int DocFreq => ramField.termToDocs[current].docs.Count;
 
-        public override long TotalTermFreq()
-        {
-            return ramField.termToDocs[current].totalTermFreq;
-        }
+        public override long TotalTermFreq => ramField.termToDocs[current].totalTermFreq;
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             return new RAMDocsEnum(ramField.termToDocs[current]);
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
-            return new SlowImpactsEnum(Postings(null, PostingsEnum.Freqs));
+            return new SlowImpactsEnum(GetPostings(null, PostingsEnum.Freqs));
         }
     }
 
@@ -490,15 +466,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             }
         }
 
-        public override int Freq()
-        {
-            return current.positions.Length;
-        }
+        public override int Freq => current.positions.Length;
 
-        public override int DocID()
-        {
-            return current.docID;
-        }
+        public override int DocID => current.docID;
 
         public override int NextPosition()
         {
@@ -507,15 +477,9 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             return current.positions[posUpto++];
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -529,10 +493,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             }
         }
 
-        public override long Cost()
-        {
-            return ramTerm.docs.Count;
-        }
+        public override long Cost => ramTerm.docs.Count;
     }
 
     // Holds all indexes created, keyed by the ID assigned in fieldsConsumer
@@ -542,14 +503,14 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
     private static readonly int VersionStart = 0;
     private static readonly int VersionLatest = VersionStart;
     private static readonly string IdExtension = "id";
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState writeState)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState writeState)
     {
         int id = nextID.GetAndIncrement();
         // TODO -- ok to do this up front instead of
         // on close....?  should be ok?
         // Write our ID:
-        string idFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, IdExtension);
-        IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);
+        string idFileName = IndexFileNames.SegmentFileName(writeState.SegmentInfo.Name, writeState.SegmentSuffix, IdExtension);
+        IndexOutput @out = writeState.Directory.CreateOutput(idFileName, writeState.Context);
         bool success = false;
         try
         {
@@ -579,11 +540,11 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         return consumer;
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState readState)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState readState)
     {
         // Load our ID:
-        string idFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, IdExtension);
-        IndexInput @in = readState.directory.OpenInput(idFileName, readState.context);
+        string idFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, IdExtension);
+        IndexInput @in = readState.Directory.OpenInput(idFileName, readState.Context);
         bool success = false;
         int id;
         try

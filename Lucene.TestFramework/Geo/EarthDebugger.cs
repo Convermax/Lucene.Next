@@ -41,8 +41,8 @@ public class EarthDebugger
         string name = "poly" + nextShape;
         nextShape++;
         b.Append("        var ").Append(name).Append(" = WE.polygon([\n");
-        double[] polyLats = poly.GetPolyLats();
-        double[] polyLons = poly.GetPolyLons();
+        double[] polyLats = poly.PolyLats;
+        double[] polyLons = poly.PolyLons;
         for (int i = 0; i < polyLats.Length; i++)
         {
             b.Append("          [").Append(polyLats[i]).Append(", ").Append(polyLons[i]).Append("],\n");
@@ -50,7 +50,7 @@ public class EarthDebugger
 
         b.Append("        ], {color: '").Append(color).Append("', fillColor: \"#000000\", fillOpacity: 0.0001});\n");
         b.Append("        ").Append(name).Append(".addTo(earth);\n");
-        foreach (Polygon hole in poly.GetHoles())
+        foreach (Polygon hole in poly.Holes)
         {
             AddPolygon(hole, "#ffffff");
         }
@@ -170,8 +170,8 @@ public class EarthDebugger
         if (alsoAddBBox)
         {
             Rectangle box = Rectangle.FromPointDistance(centerLat, centerLon, radiusMeters);
-            AddRect(box.minLat, box.maxLat, box.minLon, box.maxLon);
-            AddLatLine(Rectangle.AxisLat(centerLat, radiusMeters), box.minLon, box.maxLon);
+            AddRect(box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
+            AddLatLine(Rectangle.AxisLat(centerLat, radiusMeters), box.MinLon, box.MaxLon);
         }
     }
 

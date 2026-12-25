@@ -51,7 +51,7 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
                     }
                     catch (TooManyClauses ex)
                     {
-                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.TooManyBooleanClauses, IndexSearcher.GetMaxClauseCount(), queryNode.ToQueryString(new EscapeQuerySyntaxImpl())), ex);
+                        throw new QueryNodeException(new MessageImpl(QueryParserMessages.TooManyBooleanClauses, IndexSearcher.MaxClauseCount, queryNode.ToQueryString(new EscapeQuerySyntaxImpl())), ex);
                     }
                 }
             }
@@ -64,7 +64,7 @@ public class BooleanQueryNodeBuilder : IStandardQueryBuilder
     {
         if (node is ModifierQueryNode mNode)
         {
-            switch (mNode.GetModifier())
+            switch (mNode.Modifier)
             {
                 case MOD_REQ:
                     return Occur.Must;

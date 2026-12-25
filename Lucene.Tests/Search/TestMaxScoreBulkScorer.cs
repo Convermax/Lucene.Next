@@ -41,10 +41,10 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 IndexSearcher searcher = NewSearcher(reader);
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), null);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), null);
                 scorer.Score(new AnonymousLeafCollector(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -107,11 +107,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     clause2 = new RandomApproximationQuery(clause2, Random());
                 }
 
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), filterScorer);
                 scorer.Score(new AnonymousLeafCollector1(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -166,11 +166,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     clause2 = new RandomApproximationQuery(clause2, Random());
                 }
 
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), filterScorer);
                 scorer.Score(new AnonymousLeafCollector2(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -217,10 +217,10 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 IndexSearcher searcher = NewSearcher(reader);
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), null);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), null);
                 scorer.Score(new AnonymousLeafCollector3(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -272,11 +272,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
                 Query clause3 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3);
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3), null);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2, scorer3), null);
                 scorer.Score(new AnonymousLeafCollector4(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -333,11 +333,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
                 Query clause3 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "C"))), 3);
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2, scorer3), null);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer3 = searcher.CreateWeight(searcher.Rewrite(clause3), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2, scorer3), null);
                 scorer.Score(new AnonymousLeafCollector5(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
@@ -395,12 +395,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             this.toString = toString;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             // just so that it exposes the right cost
             return DocIdSetIterator.All(cost);
@@ -468,7 +465,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         )
         {
-            BulkScorer scorer = weight.BulkScorer(searcher.GetIndexReader().Leaves()[0]);
+            BulkScorer scorer = weight.GetBulkScorer(searcher.IndexReader.Leaves[0]);
             ILeafCollector collector = new AnonymousLeafCollector6(minCompetitiveScore);
             scorer.Score(collector, liveDocs, 0, DocIdSetIterator.NoMoreDocs);
             collector.Finish();
@@ -485,10 +482,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             return index == 1;
         }
 
-        public int Length()
-        {
-            return 3;
-        }
+        public int Length => 3;
     }
 
     private sealed class AnonymousLeafCollector6 : ILeafCollector
@@ -560,14 +554,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "C")));
                 Query filter = new TermQuery(new Term("foo", "F"));
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
                 // Verify the filter is dense enough to trigger the bitset path
-                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetEnumerator().Cost() >= context.Reader().MaxDoc() / DenseConjunctionBulkScorer.DensityThresholdInverse);
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
+                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetIterator().Cost >= context.Reader.MaxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse);
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer scorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), filterScorer);
                 // Doc 0: has A (score=2), filter matches
                 // Doc 1: has A+C (score=2+1=3), filter matches
                 // Doc 2: has C (score=1), filter matches
@@ -639,13 +633,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 IndexSearcher searcher = NewSearcher(reader);
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query filter = new TermQuery(new Term("foo", "F"));
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
                 // Need at least 2 scoring clauses for MaxScoreBulkScorer
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "A")));
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), filterScorer);
                 // acceptDocs that excludes doc 1
                 IBits acceptDocs = new AnonymousBits1(numDocs);
                 bulkScorer.Score(new AnonymousLeafCollector8(), acceptDocs, 0, DocIdSetIterator.NoMoreDocs);
@@ -660,10 +654,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             return index != 1;
         }
 
-        public int Length()
-        {
-            return numDocs;
-        }
+        public int Length => numDocs;
 
         private readonly int numDocs;
         public AnonymousBits1(int numDocs)
@@ -755,7 +746,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(1, scorer.firstEssentialScorer);
         // no required clauses
         AssertEquals(3, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
         // equal to the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.1F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -765,7 +756,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(1, scorer.firstEssentialScorer);
         // no required clauses
         AssertEquals(3, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
         // greater than the sum of the max scores of the and quick
         scorer.scorable.minCompetitiveScore = 1.11F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -775,9 +766,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // fox is required
         AssertEquals(2, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.2F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -787,9 +778,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // fox is required
         AssertEquals(2, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of the and fox
         scorer.scorable.minCompetitiveScore = 1.21F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -799,9 +790,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // quick and fox are required
         AssertEquals(1, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.1F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -811,9 +802,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // quick and fox are required
         AssertEquals(1, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -823,9 +814,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // all terms are required
         AssertEquals(0, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of quick and fox
         scorer.scorable.minCompetitiveScore = 2.11F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -835,9 +826,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // all terms are required
         AssertEquals(0, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // equal to the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.2F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -847,9 +838,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         AssertEquals(2, scorer.firstEssentialScorer);
         // all terms are required
         AssertEquals(0, scorer.firstRequiredScorer);
-        AssertSame(the, scorer.allScorers[0].scorer);
-        AssertSame(quick, scorer.allScorers[1].scorer);
-        AssertSame(fox, scorer.allScorers[2].scorer);
+        AssertSame(the, scorer.allScorers[0].Scorer);
+        AssertSame(quick, scorer.allScorers[1].Scorer);
+        AssertSame(fox, scorer.allScorers[2].Scorer);
         // greater than the sum of the max scores of all terms
         scorer.scorable.minCompetitiveScore = 2.21F;
         Collections.Shuffle(Arrays.AsList(scorer.allScorers), Random());
@@ -905,14 +896,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 Query clause1 = new BoostQuery(new ConstantScoreQuery(new TermQuery(new Term("foo", "A"))), 2);
                 Query clause2 = new ConstantScoreQuery(new TermQuery(new Term("foo", "B")));
                 Query filter = new TermQuery(new Term("filter", "F"));
-                LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+                LeafReaderContext context = searcher.IndexReader.Leaves[0];
                 // Verify filter is dense enough for bitset path
-                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetEnumerator().Cost() >= context.Reader().MaxDoc() / DenseConjunctionBulkScorer.DensityThresholdInverse);
-                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).Scorer(context);
-                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).Scorer(context);
-                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader().MaxDoc(), Arrays.AsList(scorer1, scorer2), filterScorer);
+                Scorer filterCheck = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                AssertTrue("filter should be dense enough for bitset path", filterCheck.GetIterator().Cost >= context.Reader.MaxDoc / DenseConjunctionBulkScorer.DensityThresholdInverse);
+                Scorer scorer1 = searcher.CreateWeight(searcher.Rewrite(clause1), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer scorer2 = searcher.CreateWeight(searcher.Rewrite(clause2), ScoreMode.TopScores, 1F).GetScorer(context);
+                Scorer filterScorer = searcher.CreateWeight(searcher.Rewrite(filter), ScoreMode.TopScores, 1F).GetScorer(context);
+                BulkScorer bulkScorer = new MaxScoreBulkScorer(context.Reader.MaxDoc, Arrays.AsList(scorer1, scorer2), filterScorer);
                 // Score with a max that allows a second inner window.
                 // After the first window, filter.doc = NoMoreDocs (no filter matches >= 4096).
                 // Essential queue top is at InnerWindowSize + 4 (< max), triggering the bug
@@ -964,7 +955,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         w.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         // minScorerCost = min(10000, 200) = 200 < filter.cost(500) → leap-frog
         int[] intoBitSetCalls = new[]
         {
@@ -979,12 +970,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.Must).Add(filterQuery, Occur.Filter).Build();
         Query rewritten = searcher.Rewrite(outerQuery);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TopScores, 1F);
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            ScorerSupplier ss = weight.GetScorerSupplier(ctx);
             if (ss != null)
             {
-                BulkScorer bs = ss.BulkScorer();
+                BulkScorer bs = ss.GetBulkScorer();
                 AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
                 bs.Score(new AnonymousLeafCollector10(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
@@ -1042,7 +1033,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         // Test without-delete paths
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(10000, reader.NumDocs());
+        AssertEquals(10000, reader.NumDocs);
         AssertDenseScorersUseBitSet(reader, 500);
 
         // Test with-delete paths
@@ -1050,7 +1041,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         w.Commit();
         DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
         reader.Dispose();
-        AssertEquals(9996, newReader.NumDocs());
+        AssertEquals(9996, newReader.NumDocs);
         AssertDenseScorersUseBitSet(newReader, 498);
         newReader.Dispose();
 
@@ -1061,7 +1052,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     private void AssertDenseScorersUseBitSet(DirectoryReader reader, int expectedCollectedDocs)
     {
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         // minScorerCost = min(5000, 5000) = 5000 >= filter.cost(500) → bitset path
         int[] intoBitSetCalls = new[]
         {
@@ -1079,14 +1070,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Query rewritten = searcher.Rewrite(outerQuery);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TopScores, 1F);
         int[] collectedDocs = new int[] { 0 };
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            ScorerSupplier ss = weight.GetScorerSupplier(ctx);
             if (ss != null)
             {
-                BulkScorer bs = ss.BulkScorer();
+                BulkScorer bs = ss.GetBulkScorer();
                 AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
-                bs.Score(new AnonymousLeafCollector11(collectedDocs), ctx.Reader().GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
+                bs.Score(new AnonymousLeafCollector11(collectedDocs), ctx.Reader.LiveDocs, 0, DocIdSetIterator.NoMoreDocs);
             }
         }
 
@@ -1157,10 +1148,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 return @in.NextDoc();
             }
 
-            public override int DocID()
-            {
-                return @in.DocID();
-            }
+            public override int DocID => @in.DocID;
 
             private readonly AnonymousScorerSupplier pclass;
             public AnonymousFilterDocIdSetIterator(DocIdSetIterator innerIter, AnonymousScorerSupplier pclass) : base(innerIter)
@@ -1173,7 +1161,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         {
             private readonly TwoPhaseIterator innerTwoPhase;
             private readonly AnonymousScorerSupplier pclass;
-            public AnonymousTwoPhaseIterator(TwoPhaseIterator innerTwoPhase, AnonymousScorerSupplier pclass) : base(innerTwoPhase.Approximation())
+            public AnonymousTwoPhaseIterator(TwoPhaseIterator innerTwoPhase, AnonymousScorerSupplier pclass) : base(innerTwoPhase.Approximation)
             {
                 this.innerTwoPhase = innerTwoPhase;
                 this.pclass = pclass;
@@ -1184,10 +1172,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 return innerTwoPhase.Matches();
             }
 
-            public override float MatchCost()
-            {
-                return innerTwoPhase.MatchCost();
-            }
+            public override float MatchCost => innerTwoPhase.MatchCost;
 
             public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
             {
@@ -1201,22 +1186,19 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             public override Scorer Get(long leadCost)
             {
                 Scorer innerScorer = innerSS[leadCost];
-                TwoPhaseIterator innerTwoPhase = innerScorer.TwoPhaseIterator();
+                TwoPhaseIterator innerTwoPhase = innerScorer.GetTwoPhaseIterator();
                 if (innerTwoPhase != null)
                 {
                     TwoPhaseIterator countingTwoPhase = new AnonymousTwoPhaseIterator(innerTwoPhase, this);
                     return new ConstantScoreScorer(0F, scoreMode, countingTwoPhase);
                 }
 
-                DocIdSetIterator innerIter = innerScorer.GetEnumerator();
+                DocIdSetIterator innerIter = innerScorer.GetIterator();
                 DocIdSetIterator countingIter = new AnonymousFilterDocIdSetIterator(innerIter, this);
                 return new ConstantScoreScorer(0F, scoreMode, countingIter);
             }
 
-            public override long Cost()
-            {
-                return innerSS.Cost();
-            }
+            public override long Cost => innerSS.Cost;
 
             private readonly ScorerSupplier innerSS;
             internal readonly int[] intoBitSetCalls;
@@ -1235,9 +1217,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                ScorerSupplier innerSS = inner.ScorerSupplier(context);
+                ScorerSupplier innerSS = inner.GetScorerSupplier(context);
                 if (innerSS == null)
                     return null;
                 return new AnonymousScorerSupplier(innerSS, query.intoBitSetCalls, query.twoPhaseIntoBitSetCalls, query.advanceCalls, scoreMode);
@@ -1271,7 +1253,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + @delegate.GetHashCode();
+            return 31 * ClassHash + @delegate.GetHashCode();
         }
     }
 
@@ -1306,7 +1288,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
 
         // Smallest `target`/`upTo` ever passed to advanceShallow()/getMaxScore() on an essential
         // scorer. Once the fix is in place this should never be smaller than filterStart, since bounds
@@ -1325,12 +1307,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         Query rewritten = searcher.Rewrite(outerQuery);
         Weight weight = searcher.CreateWeight(rewritten, ScoreMode.TopScores, 1F);
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            ScorerSupplier ss = weight.GetScorerSupplier(ctx);
             if (ss != null)
             {
-                BulkScorer bs = ss.BulkScorer();
+                BulkScorer bs = ss.GetBulkScorer();
                 AssertTrue("Expected MaxScoreBulkScorer but got " + bs.GetType().GetSimpleName(), bs is MaxScoreBulkScorer);
                 bs.Score(new AnonymousLeafCollector12(), null, 0, DocIdSetIterator.NoMoreDocs);
             }
@@ -1371,7 +1353,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
 
         BooleanQuery innerOr = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "dense1")), Occur.Should).Add(new TermQuery(new Term("body", "dense2")), Occur.Should).Build();
 
@@ -1380,7 +1362,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Query filterQuery = new CountingFilterQuery(delegateFilterQuery, null, twoPhaseIntoBitSetCalls, new int[1]);
         BooleanQuery outerQuery = new BooleanQuery.Builder().Add(innerOr, Occur.Must).Add(filterQuery, Occur.Filter).Build();
         TopDocs topDocs = searcher.Search(outerQuery, 1000);
-        AssertEquals(500, topDocs.totalHits.value);
+        AssertEquals(500, topDocs.TotalHits.Value);
         AssertTrue("Expected twoPhaseIntoBitSetCalls() to be called on the two-phase filter", twoPhaseIntoBitSetCalls[0] > 0);
         reader.Dispose();
         dir.Dispose();
@@ -1414,9 +1396,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         private sealed class AnonymousFilterWeight1(CountingScorerQuery pclass, Weight inner) : FilterWeight(pclass, inner)
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                ScorerSupplier innerSS = inner.ScorerSupplier(context);
+                ScorerSupplier innerSS = inner.GetScorerSupplier(context);
                 if (innerSS == null)
                     return null;
                 return new AnonymousScorerSupplier1(innerSS, pclass);
@@ -1447,14 +1429,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
                     {
                         @in.NextDocsAndScores(upTo, liveDocs, buffer);
-                        pclass.scoredDocs[0] += buffer.size;
+                        pclass.scoredDocs[0] += buffer.Size;
                     }
                 }
 
-                public override long Cost()
-                {
-                    return innerSS.Cost();
-                }
+                public override long Cost => innerSS.Cost;
             }
         }
 
@@ -1475,7 +1454,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + @delegate.GetHashCode();
+            return 31 * ClassHash + @delegate.GetHashCode();
         }
     }
 }

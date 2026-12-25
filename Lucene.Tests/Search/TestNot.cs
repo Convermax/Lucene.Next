@@ -19,7 +19,7 @@ public class TestNot : LuceneTestCase
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(new TermQuery(new Term("field", "a")), Occur.Should);
         query.Add(new TermQuery(new Term("field", "b")), Occur.MustNot);
-        ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query.Build(), 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         writer.Dispose();
         reader.Dispose();

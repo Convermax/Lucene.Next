@@ -28,7 +28,7 @@ public class BinaryDocValuesField : Field
     public static readonly FieldType Type = new FieldType();
     static BinaryDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.Binary);
+        Type.DocValuesType = DocValuesType.Binary;
         Type.Freeze();
     }
 

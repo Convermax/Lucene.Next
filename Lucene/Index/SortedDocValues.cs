@@ -28,20 +28,20 @@ public abstract class SortedDocValues : DocValuesIterator
     /// </summary>
     /// <returns>ordinal for the document: this is dense, starts at 0, then increments by 1 for the next
     ///     value in sorted order.</returns>
-    public abstract int OrdValue();
+    public abstract int OrdValue { get; }
     /// <summary>
     /// Retrieves the value for the specified ordinal. The returned <see cref="BytesRef"/> may be re-used
     /// across calls to <see cref="LookupOrd(int)"/> so make sure to copy it if you want to keep it around.
     /// </summary>
-    /// <param name="ord">ordinal to lookup (must be &gt;= 0 and &lt; <see cref="GetValueCount()"/>)</param>
-    /// <seealso cref="OrdValue()"/>
+    /// <param name="ord">ordinal to lookup (must be &gt;= 0 and &lt; <see cref="ValueCount"/>)</param>
+    /// <seealso cref="OrdValue"/>
     public abstract BytesRef LookupOrd(int ord);
     /// <summary>
     /// Returns the number of unique values.
     /// </summary>
     /// <returns>number of unique values in this SortedDocValues. This is also equivalent to one plus
     ///     the maximum ordinal.</returns>
-    public abstract int GetValueCount();
+    public abstract int ValueCount { get; }
     /// <summary>
     /// If <c>key</c> exists, returns its ordinal, else returns <c>-insertionPoint-1</c>, like <c>Arrays.binarySearch</c>.
     /// </summary>
@@ -49,7 +49,7 @@ public abstract class SortedDocValues : DocValuesIterator
     public virtual int LookupTerm(BytesRef key)
     {
         int low = 0;
-        int high = GetValueCount() - 1;
+        int high = ValueCount - 1;
         while (low <= high)
         {
             int mid = (low + high) >>> 1;
@@ -75,10 +75,10 @@ public abstract class SortedDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values. The enum supports <see cref="Lucene.Index.TermsEnum.Ord()"/> and
+    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values. The enum supports <see cref="Lucene.Index.TermsEnum.Ord"/> and
     /// <see cref="Lucene.Index.TermsEnum.SeekExact(long)"/>.
     /// </summary>
-    public virtual TermsEnum TermsEnum()
+    public virtual TermsEnum GetTermsEnum()
     {
         return new SortedDocValuesTermsEnum(this);
     }
@@ -101,9 +101,9 @@ public abstract class SortedDocValues : DocValuesIterator
     /// <param name="offset">subtracted from each doc ID before setting the bit</param>
     public virtual void OrdinalRangeIntoBitSet(int fromDoc, int toDoc, long minOrd, long maxOrd, FixedBitSet bitSet, int offset)
     {
-        for (int doc = DocID() >= fromDoc ? DocID() : Advance(fromDoc); doc < toDoc; doc = NextDoc())
+        for (int doc = DocID >= fromDoc ? DocID : Advance(fromDoc); doc < toDoc; doc = NextDoc())
         {
-            long ord = OrdValue();
+            long ord = OrdValue;
             if (ord >= minOrd && ord <= maxOrd)
             {
                 bitSet.Set(doc - offset);
@@ -113,19 +113,19 @@ public abstract class SortedDocValues : DocValuesIterator
 
     /// <summary>
     /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values, filtered by a <see cref="CompiledAutomaton"/> The enum
-    /// supports <see cref="Lucene.Index.TermsEnum.Ord()"/>.
+    /// supports <see cref="Lucene.Index.TermsEnum.Ord"/>.
     /// </summary>
     public virtual TermsEnum Intersect(CompiledAutomaton automaton)
     {
-        TermsEnum @in = TermsEnum();
-        switch (automaton.type)
+        TermsEnum @in = GetTermsEnum();
+        switch (automaton.Type)
         {
             case CompiledAutomaton.AutomatonType.None:
                 return Index.TermsEnum.Empty;
             case CompiledAutomaton.AutomatonType.All:
                 return @in;
             case CompiledAutomaton.AutomatonType.Single:
-                return new SingleTermsEnum(@in, automaton.term);
+                return new SingleTermsEnum(@in, automaton.Term);
             case CompiledAutomaton.AutomatonType.Normal:
                 return new AutomatonTermsEnum(@in, automaton);
             default:

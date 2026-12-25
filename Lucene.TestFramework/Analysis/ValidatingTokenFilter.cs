@@ -45,16 +45,16 @@ public sealed class ValidatingTokenFilter : TokenFilter
         int posInc = 0;
         if (posIncAtt != null)
         {
-            posInc = posIncAtt.GetPositionIncrement();
+            posInc = posIncAtt.PositionIncrement;
         }
 
         if (offsetAtt != null)
         {
-            startOffset = offsetAtt.StartOffset();
-            endOffset = offsetAtt.EndOffset();
+            startOffset = offsetAtt.StartOffset;
+            endOffset = offsetAtt.EndOffset;
         }
 
-        posLen = posLenAtt == null ? 1 : posLenAtt.GetPositionLength();
+        posLen = posLenAtt == null ? 1 : posLenAtt.PositionLength;
         AddToken(startOffset, endOffset, posInc);
         if (posIncAtt != null)
         {
@@ -74,7 +74,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 throw new InvalidOperationException(name + ": offsets must not go backwards startOffset=" + startOffset + " is < lastStartOffset=" + lastStartOffset);
             }
 
-            lastStartOffset = offsetAtt.StartOffset();
+            lastStartOffset = offsetAtt.StartOffset;
         }
 
         if (offsetAtt != null && posIncAtt != null)
@@ -170,7 +170,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         buf.Append(name).Append(": ");
         foreach (Token token in tokens)
         {
-            buf.Append(String.Format(Locale.Root, "{0}<[{1}-{2}] +{3}> ", token, token.StartOffset(), token.EndOffset(), token.GetPositionIncrement()));
+            buf.Append(String.Format(Locale.Root, "{0}<[{1}-{2}] +{3}> ", token, token.StartOffset, token.EndOffset, token.PositionIncrement));
         }
 
         return buf.ToString();

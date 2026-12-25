@@ -48,7 +48,7 @@ public class IntBlockPool
     /// array of buffers currently used in the pool. Buffers are allocated if needed don't modify this
     /// outside of this class
     /// </summary>
-    public int[][] buffers = new int[10][];
+    public int[][] Buffers = new int[10][];
     /// <summary>
     /// index into the buffers array pointing to the current buffer used as the head
     /// </summary>
@@ -56,15 +56,15 @@ public class IntBlockPool
     /// <summary>
     /// Pointer to the current position in head buffer
     /// </summary>
-    public int intUpto = IntBlockSize;
+    public int IntUpto = IntBlockSize;
     /// <summary>
     /// Current head buffer
     /// </summary>
-    public int[] buffer;
+    public int[] Buffer;
     /// <summary>
     /// Current head offset
     /// </summary>
-    public int intOffset = -IntBlockSize;
+    public int IntOffset = -IntBlockSize;
     private readonly Allocator allocator;
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.IntBlockPool"/> with a default <see cref="Allocator"/>.
@@ -101,35 +101,35 @@ public class IntBlockPool
                 for (int i = 0; i < bufferUpto; i++)
                 {
                     // Fully zero fill buffers that we fully used
-                    Arrays.Fill(buffers[i], 0);
+                    Arrays.Fill(Buffers[i], 0);
                 }
 
                 // Partial zero fill the final buffer
-                Arrays.Fill(buffers[bufferUpto], 0, intUpto, 0);
+                Arrays.Fill(Buffers[bufferUpto], 0, IntUpto, 0);
             }
 
             if (bufferUpto > 0 || !reuseFirst)
             {
                 int offset = reuseFirst ? 1 : 0;
                 // Recycle all but the first buffer
-                allocator.RecycleIntBlocks(buffers, offset, 1 + bufferUpto);
-                Arrays.Fill(buffers, offset, bufferUpto + 1, null);
+                allocator.RecycleIntBlocks(Buffers, offset, 1 + bufferUpto);
+                Arrays.Fill(Buffers, offset, bufferUpto + 1, null);
             }
 
             if (reuseFirst)
             {
                 // Re-use the first buffer
                 bufferUpto = 0;
-                intUpto = 0;
-                intOffset = 0;
-                buffer = buffers[0];
+                IntUpto = 0;
+                IntOffset = 0;
+                Buffer = Buffers[0];
             }
             else
             {
                 bufferUpto = -1;
-                intUpto = IntBlockSize;
-                intOffset = -IntBlockSize;
-                buffer = null;
+                IntUpto = IntBlockSize;
+                IntOffset = -IntBlockSize;
+                Buffer = null;
             }
         }
     }
@@ -140,16 +140,16 @@ public class IntBlockPool
     /// </summary>
     public virtual void NextBuffer()
     {
-        if (1 + bufferUpto == buffers.Length)
+        if (1 + bufferUpto == Buffers.Length)
         {
-            int[][] newBuffers = new int[(int)(buffers.Length * 1.5)][];
-            Array.Copy(buffers, 0, newBuffers, 0, buffers.Length);
-            buffers = newBuffers;
+            int[][] newBuffers = new int[(int)(Buffers.Length * 1.5)][];
+            Array.Copy(Buffers, 0, newBuffers, 0, Buffers.Length);
+            Buffers = newBuffers;
         }
 
-        buffer = buffers[1 + bufferUpto] = allocator.GetIntBlock();
+        Buffer = Buffers[1 + bufferUpto] = allocator.GetIntBlock();
         bufferUpto++;
-        intUpto = 0;
-        intOffset = checked(intOffset + IntBlockSize);
+        IntUpto = 0;
+        IntOffset = checked(IntOffset + IntBlockSize);
     }
 }

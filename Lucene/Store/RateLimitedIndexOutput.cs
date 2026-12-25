@@ -16,10 +16,10 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
     /// read.
     /// </summary>
     private long currentMinPauseCheckBytes;
-    public RateLimitedIndexOutput(RateLimiter rateLimiter, IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public RateLimitedIndexOutput(RateLimiter rateLimiter, IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.Name, @out)
     {
         this.rateLimiter = rateLimiter;
-        this.currentMinPauseCheckBytes = rateLimiter.GetMinPauseCheckBytes();
+        this.currentMinPauseCheckBytes = rateLimiter.MinPauseCheckBytes;
     }
 
     public override void WriteByte(byte b)
@@ -67,7 +67,7 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
         {
             rateLimiter.Pause(bytesSinceLastPause);
             bytesSinceLastPause = 0;
-            currentMinPauseCheckBytes = rateLimiter.GetMinPauseCheckBytes();
+            currentMinPauseCheckBytes = rateLimiter.MinPauseCheckBytes;
         }
     }
 }

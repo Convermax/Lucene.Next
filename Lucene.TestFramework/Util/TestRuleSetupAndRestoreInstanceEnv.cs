@@ -7,11 +7,11 @@ internal sealed class TestRuleSetupAndRestoreInstanceEnv : IBeforeAfterCallback
     private int savedBoolMaxClauseCount;
     public void Before()
     {
-        savedBoolMaxClauseCount = IndexSearcher.GetMaxClauseCount();
+        savedBoolMaxClauseCount = IndexSearcher.MaxClauseCount;
     }
 
     public void After()
     {
-        IndexSearcher.SetMaxClauseCount(savedBoolMaxClauseCount);
+        IndexSearcher.MaxClauseCount = savedBoolMaxClauseCount;
     }
 }

@@ -24,11 +24,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     internal SimpleTextKnnVectorsReader(SegmentReadState readState)
     {
         this.readState = readState;
-        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
-        string vectorFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
+        string metaFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
+        string vectorFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
         try
         {
-            using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput @in = readState.Directory.OpenChecksumInput(metaFileName))
             {
                 int fieldNumber = ReadInt(@in, FieldNumber);
                 while (fieldNumber != -1)
@@ -46,12 +46,12 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
                     if (Asserts.Enabled && !(fieldEntries.ContainsKey(fieldNumber) == false))
                         throw new InvalidOperationException("fieldEntries.ContainsKey(fieldNumber)==false");
-                    fieldEntries.Put(fieldNumber, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.fieldInfos.FieldInfo(fieldName).GetVectorSimilarityFunction()));
+                    fieldEntries.Put(fieldNumber, new FieldEntry(dimension, vectorDataOffset, vectorDataLength, docIds, readState.FieldInfos.GetFieldInfo(fieldName).VectorSimilarityFunction));
                     fieldNumber = ReadInt(@in, FieldNumber);
                 }
 
                 SimpleTextUtil.CheckFooter(@in);
-                dataIn = readState.directory.OpenInput(vectorFileName, IOContext.Default);
+                dataIn = readState.Directory.OpenInput(vectorFileName, IOContext.Default);
             }
         }
         catch (Exception t)
@@ -63,7 +63,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
     public override FloatVectorValues GetFloatVectorValues(string field)
     {
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
         if (info == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -71,13 +71,13 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return null;
         }
 
-        int dimension = info.GetVectorDimension();
+        int dimension = info.VectorDimension;
         if (dimension == 0)
         {
             throw new InvalidOperationException("KNN vectors readers should not be called on fields that don't enable KNN vectors");
         }
 
-        FieldEntry fieldEntry = fieldEntries[info.number];
+        FieldEntry fieldEntry = fieldEntries[info.Number];
         if (fieldEntry == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -85,18 +85,18 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return null;
         }
 
-        if (dimension != fieldEntry.dimension)
+        if (dimension != fieldEntry.Dimension)
         {
-            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.dimension);
+            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.Dimension);
         }
 
-        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength);
+        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.VectorDataOffset, fieldEntry.VectorDataLength);
         return new SimpleTextFloatVectorValues(fieldEntry, bytesSlice);
     }
 
     public override ByteVectorValues GetByteVectorValues(string field)
     {
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
         if (info == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -104,13 +104,13 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return null;
         }
 
-        int dimension = info.GetVectorDimension();
+        int dimension = info.VectorDimension;
         if (dimension == 0)
         {
             throw new InvalidOperationException("KNN vectors readers should not be called on fields that don't enable KNN vectors");
         }
 
-        FieldEntry fieldEntry = fieldEntries[info.number];
+        FieldEntry fieldEntry = fieldEntries[info.Number];
         if (fieldEntry == null)
         {
             // mirror the handling in Lucene90VectorReader#getVectorValues
@@ -118,68 +118,68 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             return null;
         }
 
-        if (dimension != fieldEntry.dimension)
+        if (dimension != fieldEntry.Dimension)
         {
-            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.dimension);
+            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.Dimension);
         }
 
-        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength);
+        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.VectorDataOffset, fieldEntry.VectorDataLength);
         return new SimpleTextByteVectorValues(fieldEntry, bytesSlice);
     }
 
     public override Float16VectorValues GetFloat16VectorValues(string field)
     {
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
         if (info == null)
         {
             return null;
         }
 
-        int dimension = info.GetVectorDimension();
+        int dimension = info.VectorDimension;
         if (dimension == 0)
         {
             throw new InvalidOperationException("KNN vectors readers should not be called on fields that don't enable KNN vectors");
         }
 
-        FieldEntry fieldEntry = fieldEntries.Get(info.number);
+        FieldEntry fieldEntry = fieldEntries.Get(info.Number);
         if (fieldEntry == null)
         {
             return null;
         }
 
-        if (dimension != fieldEntry.dimension)
+        if (dimension != fieldEntry.Dimension)
         {
-            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.dimension);
+            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + field + "\"; " + dimension + " != " + fieldEntry.Dimension);
         }
 
-        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.vectorDataOffset, fieldEntry.vectorDataLength);
+        IndexInput bytesSlice = dataIn.Slice("vector-data", fieldEntry.VectorDataOffset, fieldEntry.VectorDataLength);
         return new SimpleTextFloat16VectorValues(fieldEntry, bytesSlice);
     }
 
     public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FloatVectorValues values = GetFloatVectorValues(field);
-        if (target.Length != values.Dimension())
+        if (target.Length != values.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension);
         }
 
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
-        VectorSimilarityFunction vectorSimilarity = info.GetVectorSimilarityFunction();
-        for (int ord = 0; ord < values.Size(); ord++)
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
+        VectorSimilarityFunction vectorSimilarity = info.VectorSimilarityFunction;
+        for (int ord = 0; ord < values.Count; ord++)
         {
             int doc = values.OrdToDoc(ord);
-            if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
+            if (acceptDocs.GetBits() != null && acceptDocs.GetBits()[doc] == false)
             {
                 continue;
             }
 
-            if (knnCollector.EarlyTerminated())
+            if (knnCollector.EarlyTerminated)
             {
                 break;
             }
 
-            float[] vector = values.VectorValue(ord);
+            float[] vector = values.GetVectorValue(ord);
             float score = vectorSimilarity.Compare(vector, target);
             knnCollector.Collect(doc, score);
             knnCollector.IncVisitedCount(1);
@@ -189,27 +189,27 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         ByteVectorValues values = GetByteVectorValues(field);
-        if (target.Length != values.Dimension())
+        if (target.Length != values.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension);
         }
 
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
-        VectorSimilarityFunction vectorSimilarity = info.GetVectorSimilarityFunction();
-        for (int ord = 0; ord < values.Size(); ord++)
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
+        VectorSimilarityFunction vectorSimilarity = info.VectorSimilarityFunction;
+        for (int ord = 0; ord < values.Count; ord++)
         {
             int doc = values.OrdToDoc(ord);
-            if (acceptDocs.Bits() != null && acceptDocs.Bits()[doc] == false)
+            if (acceptDocs.GetBits() != null && acceptDocs.GetBits()[doc] == false)
             {
                 continue;
             }
 
-            if (knnCollector.EarlyTerminated())
+            if (knnCollector.EarlyTerminated)
             {
                 break;
             }
 
-            byte[] vector = values.VectorValue(ord);
+            byte[] vector = values.GetVectorValue(ord);
             float score = vectorSimilarity.Compare(vector, target);
             knnCollector.Collect(doc, score);
             knnCollector.IncVisitedCount(1);
@@ -219,27 +219,27 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         Float16VectorValues values = GetFloat16VectorValues(field);
-        if (target.Length != values.Dimension())
+        if (target.Length != values.Dimension)
         {
-            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension());
+            throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + values.Dimension);
         }
 
-        FieldInfo info = readState.fieldInfos.FieldInfo(field);
-        VectorSimilarityFunction vectorSimilarity = info.GetVectorSimilarityFunction();
-        for (int ord = 0; ord < values.Size(); ord++)
+        FieldInfo info = readState.FieldInfos.GetFieldInfo(field);
+        VectorSimilarityFunction vectorSimilarity = info.VectorSimilarityFunction;
+        for (int ord = 0; ord < values.Count; ord++)
         {
             int doc = values.OrdToDoc(ord);
-            if (acceptDocs.Bits() != null && acceptDocs.Bits().Get(doc) == false)
+            if (acceptDocs.GetBits() != null && acceptDocs.GetBits().Get(doc) == false)
             {
                 continue;
             }
 
-            if (knnCollector.EarlyTerminated())
+            if (knnCollector.EarlyTerminated)
             {
                 break;
             }
 
-            short[] vector = values.VectorValue(ord);
+            short[] vector = values.GetVectorValue(ord);
             float score = vectorSimilarity.Compare(vector, target);
             knnCollector.Collect(doc, score);
             knnCollector.IncVisitedCount(1);
@@ -252,7 +252,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         clone.Seek(0);
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
-        long footerStartPos = dataIn.Length() - (SimpleTextUtil.checksum.length + 21);
+        long footerStartPos = dataIn.Length - (SimpleTextUtil.checksum.Length + 21);
         ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         // when there's no actual vector data written (e.g. tested in
         // TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs)
@@ -266,12 +266,12 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (input.GetFilePointer() >= footerStartPos)
+            if (input.FilePointer >= footerStartPos)
             {
                 // Make sure we landed at precisely the right location:
-                if (input.GetFilePointer() != footerStartPos)
+                if (input.FilePointer != footerStartPos)
                 {
-                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.FilePointer + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);
@@ -283,7 +283,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
         Objects.RequireNonNull(fieldInfo);
-        FieldEntry fieldEntry = fieldEntries[fieldInfo.number];
+        FieldEntry fieldEntry = fieldEntries[fieldInfo.Number];
         if (fieldEntry == null)
         {
             return null;
@@ -296,13 +296,13 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
     public override int GetVectorCount(FieldInfo fieldInfo)
     {
         Objects.RequireNonNull(fieldInfo);
-        FieldEntry fieldEntry = fieldEntries.Get(fieldInfo.number);
+        FieldEntry fieldEntry = fieldEntries.Get(fieldInfo.Number);
         if (fieldEntry == null)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" not found");
         }
 
-        return fieldEntry.Size();
+        return fieldEntry.Count;
     }
 
     public override void Dispose()
@@ -310,12 +310,9 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         dataIn.Dispose();
     }
 
-    private record FieldEntry(int dimension, long vectorDataOffset, long vectorDataLength, int[] ordToDoc, VectorSimilarityFunction similarityFunction)
+    private record FieldEntry(int Dimension, long VectorDataOffset, long VectorDataLength, int[] OrdToDoc, VectorSimilarityFunction SimilarityFunction)
     {
-        internal virtual int Size()
-        {
-            return ordToDoc.Length;
-        }
+        internal virtual int Count => OrdToDoc.Length;
     }
 
     private class SimpleTextFloatVectorValues : FloatVectorValues
@@ -329,10 +326,10 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             this.entry = entry;
             this.@in = @in;
-            values = new float[entry.Size()][];
+            values = new float[entry.Count][];
             for (var i = 0; i < values.Length; i++)
             {
-                values[i] = new float[entry.dimension];
+                values[i] = new float[entry.Dimension];
             }
             curOrd = -1;
             ReadAllVectors();
@@ -346,40 +343,34 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             this.curOrd = other.curOrd;
         }
 
-        public override int Dimension()
-        {
-            return entry.dimension;
-        }
+        public override int Dimension => entry.Dimension;
 
-        public override int Size()
-        {
-            return entry.Size();
-        }
+        public override int Count => entry.Count;
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
             return values[ord];
         }
 
         public override int OrdToDoc(int ord)
         {
-            return entry.ordToDoc[ord];
+            return entry.OrdToDoc[ord];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateSparseIterator();
         }
 
-        public override IVectorScorer Scorer(float[] target)
+        public override IVectorScorer GetScorer(float[] target)
         {
-            if (Size() == 0)
+            if (Count == 0)
             {
                 return null;
             }
 
             SimpleTextFloatVectorValues simpleTextFloatVectorValues = new SimpleTextFloatVectorValues(this);
-            DocIndexIterator iterator = simpleTextFloatVectorValues.GetEnumerator();
+            DocIndexIterator iterator = simpleTextFloatVectorValues.GetIterator();
             return new AnonymousVectorScorer(this, iterator, simpleTextFloatVectorValues, target);
         }
 
@@ -387,11 +378,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             public float Score()
             {
-                int ord = iterator.Index();
-                return this.pclass.entry.similarityFunction.Compare(simpleTextFloatVectorValues.VectorValue(ord), target);
+                int ord = iterator.Index;
+                return this.pclass.entry.SimilarityFunction.Compare(simpleTextFloatVectorValues.GetVectorValue(ord), target);
             }
 
-            public DocIdSetIterator GetEnumerator()
+            public DocIdSetIterator GetIterator()
             {
                 return iterator;
             }
@@ -421,7 +412,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             // skip leading "[" and strip trailing "]"
-            string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
+            string s = new BytesRef(scratch.Bytes, 1, scratch.Length - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (Asserts.Enabled && !(floatStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
@@ -450,10 +441,10 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             this.entry = entry;
             this.@in = @in;
-            values = new short[entry.Size()][];
+            values = new short[entry.Count][];
             for (var i = 0; i < values.Length; i++)
             {
-                values[i] = new short[entry.dimension];
+                values[i] = new short[entry.Dimension];
             }
             curOrd = -1;
             ReadAllVectors();
@@ -467,40 +458,34 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             this.curOrd = other.curOrd;
         }
 
-        public override int Dimension()
-        {
-            return entry.dimension;
-        }
+        public override int Dimension => entry.Dimension;
 
-        public override int Size()
-        {
-            return entry.Size();
-        }
+        public override int Count => entry.Count;
 
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
             return values[ord];
         }
 
         public override int OrdToDoc(int ord)
         {
-            return entry.ordToDoc[ord];
+            return entry.OrdToDoc[ord];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateSparseIterator();
         }
 
-        public override IVectorScorer Scorer(short[] target)
+        public override IVectorScorer GetScorer(short[] target)
         {
-            if (Size() == 0)
+            if (Count == 0)
             {
                 return null;
             }
 
             SimpleTextFloat16VectorValues simpleTextFloat16VectorValues = new SimpleTextFloat16VectorValues(this);
-            DocIndexIterator iterator = simpleTextFloat16VectorValues.GetEnumerator();
+            DocIndexIterator iterator = simpleTextFloat16VectorValues.GetIterator();
             return new AnonymousVectorScorer1(this, iterator, simpleTextFloat16VectorValues, target);
         }
 
@@ -508,11 +493,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             public float Score()
             {
-                int ord = iterator.Index();
-                return pclass.entry.similarityFunction.Compare(simpleTextFloat16VectorValues.VectorValue(ord), target);
+                int ord = iterator.Index;
+                return pclass.entry.SimilarityFunction.Compare(simpleTextFloat16VectorValues.GetVectorValue(ord), target);
             }
 
-            public DocIdSetIterator GetEnumerator()
+            public DocIdSetIterator GetIterator()
             {
                 return iterator;
             }
@@ -530,7 +515,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             // skip leading "[" and strip trailing "]"
-            string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
+            string s = new BytesRef(scratch.Bytes, 1, scratch.Length - 2).Utf8ToString();
             string[] shortStrings = s.Split(",");
             if (Asserts.Enabled && !(shortStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " shorts");
@@ -558,13 +543,13 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             this.entry = entry;
             this.@in = @in;
-            values = new byte[entry.Size()][];
+            values = new byte[entry.Count][];
             for (var i = 0; i < values.Length; i++)
             {
-                values[i] = new byte[entry.dimension];
+                values[i] = new byte[entry.Dimension];
             }
-            binaryValue = new BytesRef(entry.dimension);
-            binaryValue.length = binaryValue.bytes.Length;
+            binaryValue = new BytesRef(entry.Dimension);
+            binaryValue.Length = binaryValue.Bytes.Length;
             curOrd = -1;
             ReadAllVectors();
         }
@@ -574,40 +559,34 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             this.entry = other.entry;
             this.@in = other.@in.Clone();
             this.values = other.values;
-            this.binaryValue = new BytesRef(entry.dimension);
-            this.binaryValue.length = binaryValue.bytes.Length;
+            this.binaryValue = new BytesRef(entry.Dimension);
+            this.binaryValue.Length = binaryValue.Bytes.Length;
             this.curOrd = other.curOrd;
         }
 
-        public override int Dimension()
-        {
-            return entry.dimension;
-        }
+        public override int Dimension => entry.Dimension;
 
-        public override int Size()
-        {
-            return entry.Size();
-        }
+        public override int Count => entry.Count;
 
-        public override byte[] VectorValue(int ord)
+        public override byte[] GetVectorValue(int ord)
         {
-            binaryValue.bytes = values[ord];
-            return binaryValue.bytes;
+            binaryValue.Bytes = values[ord];
+            return binaryValue.Bytes;
         }
 
         public override int OrdToDoc(int ord)
         {
-            return entry.ordToDoc[ord];
+            return entry.OrdToDoc[ord];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateSparseIterator();
         }
 
-        public override IVectorScorer Scorer(byte[] target)
+        public override IVectorScorer GetScorer(byte[] target)
         {
-            if (Size() == 0)
+            if (Count == 0)
             {
                 return null;
             }
@@ -621,11 +600,11 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
             internal DocIndexIterator it;
             public float Score()
             {
-                int ord = it.Index();
-                return this.pclass.entry.similarityFunction.Compare(simpleTextByteVectorValues.VectorValue(ord), target);
+                int ord = it.Index;
+                return this.pclass.entry.SimilarityFunction.Compare(simpleTextByteVectorValues.GetVectorValue(ord), target);
             }
 
-            public DocIdSetIterator GetEnumerator()
+            public DocIdSetIterator GetIterator()
             {
                 return it;
             }
@@ -638,7 +617,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 this.pclass = pclass;
                 this.simpleTextByteVectorValues = simpleTextByteVectorValues;
                 this.target = target;
-                it = simpleTextByteVectorValues.GetEnumerator();
+                it = simpleTextByteVectorValues.GetIterator();
             }
         }
 
@@ -654,7 +633,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             // skip leading "[" and strip trailing "]"
-            string s = new BytesRef(scratch.Bytes(), 1, scratch.Length() - 2).Utf8ToString();
+            string s = new BytesRef(scratch.Bytes, 1, scratch.Length - 2).Utf8ToString();
             string[] floatStrings = s.Split(",");
             if (Asserts.Enabled && !(floatStrings.Length == value.Length))
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
@@ -709,7 +688,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
     private string StripPrefix(BytesRef prefix)
     {
-        int prefixLen = prefix.length;
-        return Encoding.UTF8.GetString(scratch.Bytes(), prefixLen, scratch.Length() - prefixLen);
+        int prefixLen = prefix.Length;
+        return Encoding.UTF8.GetString(scratch.Bytes, prefixLen, scratch.Length - prefixLen);
     }
 }

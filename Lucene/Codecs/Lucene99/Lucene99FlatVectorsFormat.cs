@@ -70,12 +70,12 @@ public sealed class Lucene99FlatVectorsFormat : FlatVectorsFormat
         this.vectorsScorer = vectorsScorer;
     }
 
-    public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
         return new Lucene99FlatVectorsWriter(state, vectorsScorer);
     }
 
-    public override FlatVectorsReader FieldsReader(SegmentReadState state)
+    public override FlatVectorsReader GetFieldsReader(SegmentReadState state)
     {
         return new Lucene99FlatVectorsReader(state, vectorsScorer);
     }

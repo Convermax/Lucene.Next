@@ -28,9 +28,9 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
         Objects.RequireNonNull(field);
         foreach (Term term in terms)
         {
-            if (Objects.Equals(field, term.Field()) == false)
+            if (Objects.Equals(field, term.Field) == false)
             {
-                throw new ArgumentException("Tried to generate iterator from terms in multiple fields: expected [" + field + "] but got [" + term.Field() + "]");
+                throw new ArgumentException("Tried to generate iterator from terms in multiple fields: expected [" + field + "] but got [" + term.Field + "]");
             }
         }
 
@@ -49,7 +49,7 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
         {
             if (i >= terms.Count)
                 return null;
-            return terms[i++].Bytes();
+            return terms[i++].Bytes;
         }
 
         private readonly IList<Term> terms;
@@ -70,14 +70,14 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
     internal static IMatchesIterator FromTermsEnum(LeafReaderContext context, int doc, Query query, string field, IBytesRefIterator terms)
     {
         Objects.RequireNonNull(field);
-        Terms t = Terms.GetTerms(context.Reader(), field);
-        TermsEnum te = t.GetEnumerator();
+        Terms t = Terms.GetTerms(context.Reader, field);
+        TermsEnum te = t.GetIterator();
         PostingsEnum reuse = null;
         for (BytesRef term = terms.Next(); term != null; term = terms.Next())
         {
             if (te.SeekExact(term))
             {
-                PostingsEnum pe = te.Postings(reuse, PostingsEnum.Offsets);
+                PostingsEnum pe = te.GetPostings(reuse, PostingsEnum.Offsets);
                 if (pe.Advance(doc) == doc)
                 {
                     return new TermsEnumDisjunctionMatchesIterator(new TermMatchesIterator(query, pe), terms, te, doc, query);
@@ -120,7 +120,7 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
             {
                 if (te.SeekExact(term))
                 {
-                    PostingsEnum pe = te.Postings(reuse, PostingsEnum.Offsets);
+                    PostingsEnum pe = te.GetPostings(reuse, PostingsEnum.Offsets);
                     if (pe.Advance(doc) == doc)
                     {
                         mis.Add(new TermMatchesIterator(query, pe));
@@ -148,35 +148,20 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
             return it.Next();
         }
 
-        public virtual int StartPosition()
-        {
-            return it.StartPosition();
-        }
+        public virtual int StartPosition => it.StartPosition;
 
-        public virtual int EndPosition()
-        {
-            return it.EndPosition();
-        }
+        public virtual int EndPosition => it.EndPosition;
 
-        public virtual int StartOffset()
-        {
-            return it.StartOffset();
-        }
+        public virtual int StartOffset => it.StartOffset;
 
-        public virtual int EndOffset()
-        {
-            return it.EndOffset();
-        }
+        public virtual int EndOffset => it.EndOffset;
 
         public virtual IMatchesIterator GetSubMatches()
         {
             return it.GetSubMatches();
         }
 
-        public virtual Query GetQuery()
-        {
-            return it.GetQuery();
-        }
+        public virtual Query Query => it.Query;
     }
 
     internal static IMatchesIterator FromSubIterators(IList<IMatchesIterator> mis)
@@ -194,11 +179,11 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
     {
         queue = PriorityQueue<IMatchesIterator>.UsingLessThan<IMatchesIterator>(matches.Count, (a, b) =>
         {
-            if (a.StartPosition() == -1 && b.StartPosition() == -1)
+            if (a.StartPosition == -1 && b.StartPosition == -1)
             {
                 try
                 {
-                    return a.StartOffset() < b.StartOffset() || (a.StartOffset() == b.StartOffset() && a.EndOffset() <= b.EndOffset());
+                    return a.StartOffset < b.StartOffset || (a.StartOffset == b.StartOffset && a.EndOffset <= b.EndOffset);
                 }
                 catch (IOException e)
                 {
@@ -206,7 +191,7 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
                 }
             }
 
-            return a.StartPosition() < b.StartPosition() || (a.StartPosition() == b.StartPosition() && a.EndPosition() <= b.EndPosition());
+            return a.StartPosition < b.StartPosition || (a.StartPosition == b.StartPosition && a.EndPosition <= b.EndPosition);
         });
         foreach (IMatchesIterator mi in matches)
         {
@@ -222,15 +207,15 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
         if (started == false)
         {
             started = true;
-            return queue.Size() > 0;
+            return queue.Count > 0;
         }
 
-        if (queue.Top().Next() == false)
+        if (queue.Top.Next() == false)
         {
             queue.Pop();
         }
 
-        if (queue.Size() > 0)
+        if (queue.Count > 0)
         {
             queue.UpdateTop();
             return true;
@@ -239,33 +224,18 @@ internal sealed class DisjunctionMatchesIterator : IMatchesIterator
         return false;
     }
 
-    public int StartPosition()
-    {
-        return queue.Top().StartPosition();
-    }
+    public int StartPosition => queue.Top.StartPosition;
 
-    public int EndPosition()
-    {
-        return queue.Top().EndPosition();
-    }
+    public int EndPosition => queue.Top.EndPosition;
 
-    public int StartOffset()
-    {
-        return queue.Top().StartOffset();
-    }
+    public int StartOffset => queue.Top.StartOffset;
 
-    public int EndOffset()
-    {
-        return queue.Top().EndOffset();
-    }
+    public int EndOffset => queue.Top.EndOffset;
 
     public IMatchesIterator GetSubMatches()
     {
-        return queue.Top().GetSubMatches();
+        return queue.Top.GetSubMatches();
     }
 
-    public Query GetQuery()
-    {
-        return queue.Top().GetQuery();
-    }
+    public Query Query => queue.Top.Query;
 }

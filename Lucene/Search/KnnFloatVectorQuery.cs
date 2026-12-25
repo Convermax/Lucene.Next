@@ -70,7 +70,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
     protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
     {
         IKnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
-        LeafReader reader = context.Reader();
+        LeafReader reader = context.Reader;
         FloatVectorValues floatVectorValues = reader.GetFloatVectorValues(field);
         if (floatVectorValues == null)
         {
@@ -78,19 +78,19 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
             return NoResults;
         }
 
-        if (Math.Min(knnCollector.K(), floatVectorValues.Size()) == 0)
+        if (Math.Min(knnCollector.K, floatVectorValues.Count) == 0)
         {
             return NoResults;
         }
 
         reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
-        TopDocs results = knnCollector.TopDocs();
+        TopDocs results = knnCollector.GetTopDocs();
         return results != null ? results : NoResults;
     }
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
-        LeafReader reader = context.Reader();
+        LeafReader reader = context.Reader;
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(field);
         if (vectorValues == null)
         {
@@ -98,7 +98,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
             return null;
         }
 
-        return vectorValues.Scorer(target);
+        return vectorValues.GetScorer(target);
     }
 
     public override string ToString(string field)

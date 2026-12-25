@@ -23,7 +23,7 @@ public class PrintStreamInfoStream : InfoStream
 
     public override void Message(string component, string message)
     {
-        stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + Thread.CurrentThread.GetName() + "]: " + message);
+        stream.Println(component + " " + messageID + " [" + Timestamp + "; " + Thread.CurrentThread.GetName() + "]: " + message);
     }
 
     public override bool IsEnabled(string component)
@@ -33,23 +33,17 @@ public class PrintStreamInfoStream : InfoStream
 
     public override void Dispose()
     {
-        if (!IsSystemStream())
+        if (!IsSystemStream)
         {
             stream.Dispose();
         }
     }
 
     [SuppressForbidden(reason: "System.out/err detection")]
-    public virtual bool IsSystemStream()
-    {
-        return stream == JavaSystem.Out || stream == JavaSystem.Err;
-    }
+    public virtual bool IsSystemStream => stream == JavaSystem.Out || stream == JavaSystem.Err;
 
     /// <summary>
     /// Returns the current time as string for insertion into log messages.
     /// </summary>
-    protected virtual string GetTimestamp()
-    {
-        return Instant.Now().ToString();
-    }
+    protected virtual string Timestamp => Instant.Now().ToString();
 }

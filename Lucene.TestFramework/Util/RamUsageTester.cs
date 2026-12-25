@@ -167,12 +167,12 @@ public sealed class RamUsageTester
         }
 
         Dictionary<FieldInfo, object> fieldValues = new Dictionary<FieldInfo, object>();
-        foreach (FieldInfo f in cachedInfo.referenceFields)
+        foreach (FieldInfo f in cachedInfo.ReferenceFields)
         {
             fieldValues.Put(f, f.GetValue(ob));
         }
 
-        return accumulator.AccumulateObject(ob, cachedInfo.alignedShallowInstanceSize, fieldValues, stack);
+        return accumulator.AccumulateObject(ob, cachedInfo.AlignedShallowInstanceSize, fieldValues, stack);
         //}
         //catch (IllegalAccessException e)
         //{
@@ -210,10 +210,7 @@ public sealed class RamUsageTester
             return ob.GetValue(index);
         }
 
-        public override int Size()
-        {
-            return len;
-        }
+        public override int Count => len;
 
         private readonly Array ob;
         private readonly int len;
@@ -244,7 +241,7 @@ public sealed class RamUsageTester
             A<string>(typeof(string), (v) => CharArraySize(v.Length)); // may not be correct with Java 9's compact strings!
             A<StringBuilder>(typeof(StringBuilder), (v) => CharArraySize(v.Capacity));
             // Approximate the underlying long[] buffer.
-            A<JavaBitSet>(typeof(JavaBitSet), (v) => v.Count() / (sizeof(byte) * 8));
+            A<JavaBitSet>(typeof(JavaBitSet), (v) => v.Count / (sizeof(byte) * 8));
             // Types with large buffers:
             A<MemoryStream>(typeof(MemoryStream), (v) => ByteArraySize((int)v.Length));
             // For File and Path, we just take the length of String representation as
@@ -275,7 +272,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Cached information about a given class.
     /// </summary>
-    private record ClassCache(long alignedShallowInstanceSize, FieldInfo[] referenceFields)
+    private record ClassCache(long AlignedShallowInstanceSize, FieldInfo[] ReferenceFields)
     {
     }
 

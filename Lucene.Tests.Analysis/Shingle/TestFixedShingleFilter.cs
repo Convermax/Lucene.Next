@@ -117,9 +117,9 @@ public class TestFixedShingleFilter : BaseTokenStreamTestCase
         filter.Reset();
         AssertTrue(filter.IncrementToken());
         AssertEquals("Wi Fi", termAtt.ToString());
-        AssertEquals(1, posIncAtt.GetPositionIncrement());
+        AssertEquals(1, posIncAtt.PositionIncrement);
         AssertFalse(filter.IncrementToken());
         filter.End();
-        AssertEquals(1, posIncAtt.GetPositionIncrement());
+        AssertEquals(1, posIncAtt.PositionIncrement);
     }
 }

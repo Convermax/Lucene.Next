@@ -28,11 +28,11 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
         byte[] id = StringHelper.RandomId();
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SiExtension);
         using (ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
         {
-            long length = input.Length();
+            long length = input.Length;
             if (length > 5000)
             {
                 // Avoid allocating a huge array if the length is wrong

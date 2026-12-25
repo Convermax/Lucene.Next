@@ -57,20 +57,14 @@ public sealed class TermScorer : Scorer
         this.bulkScorer = scorer.AsBulkSimScorer();
     }
 
-    public override int DocID()
-    {
-        return postingsEnum.DocID();
-    }
+    public override int DocID => postingsEnum.DocID;
 
     /// <summary>
     /// Returns term frequency in the current document.
     /// </summary>
-    public int Freq()
-    {
-        return postingsEnum.Freq();
-    }
+    public int Freq => postingsEnum.Freq;
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return iterator;
     }
@@ -80,12 +74,12 @@ public sealed class TermScorer : Scorer
         var postingsEnum = this.postingsEnum;
         var norms = this.norms;
         long norm = 1L;
-        if (norms != null && norms.AdvanceExact(postingsEnum.DocID()))
+        if (norms != null && norms.AdvanceExact(postingsEnum.DocID))
         {
-            norm = norms.LongValue();
+            norm = norms.LongValue;
         }
 
-        return scorer.Score(postingsEnum.Freq(), norm);
+        return scorer.Score(postingsEnum.Freq, norm);
     }
 
     public override float SmoothingScore(int docId)
@@ -93,7 +87,7 @@ public sealed class TermScorer : Scorer
         long norm = 1L;
         if (norms != null && norms.AdvanceExact(docId))
         {
-            norm = norms.LongValue();
+            norm = norms.LongValue;
         }
 
         return scorer.Score(0, norm);
@@ -127,14 +121,14 @@ public sealed class TermScorer : Scorer
             }
 
             postingsEnum.NextPostings(upTo, buffer);
-            if (liveDocs != null && buffer.size != 0)
+            if (liveDocs != null && buffer.Size != 0)
             {
                 // An empty return value indicates that there are no more docs before upTo. We may be
                 // unlucky, and there are docs left, but all docs from the current batch happen to be marked
                 // as deleted. So we need to iterate until we find a batch that has at least one non-deleted
                 // doc.
                 buffer.Apply(liveDocs);
-                if (buffer.size == 0)
+                if (buffer.Size == 0)
                 {
                     continue;
                 }
@@ -143,7 +137,7 @@ public sealed class TermScorer : Scorer
             break;
         }
 
-        int size = buffer.size;
+        int size = buffer.Size;
         if (normValues.Length < size)
         {
             normValues = new long[ArrayUtil.Oversize(size, sizeof(long))];
@@ -155,9 +149,9 @@ public sealed class TermScorer : Scorer
 
         if (norms != null)
         {
-            norms.LongValues(size, buffer.docs, normValues, 1L);
+            norms.LongValues(size, buffer.Docs, normValues, 1L);
         }
 
-        bulkScorer.Score(buffer.size, buffer.features, normValues, buffer.features);
+        bulkScorer.Score(buffer.Size, buffer.Features, normValues, buffer.Features);
     }
 }

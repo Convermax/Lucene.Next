@@ -66,18 +66,18 @@ public abstract class PointInSetQuery : Query, IAccountable
         BytesRef current;
         while ((current = packedPoints.Next()) != null)
         {
-            if (current.length != numDims * bytesPerDim)
+            if (current.Length != numDims * bytesPerDim)
             {
-                throw new ArgumentException("packed point length should be " + (numDims * bytesPerDim) + " but got " + current.length + "; field=\"" + field + "\" numDims=" + numDims + " bytesPerDim=" + bytesPerDim);
+                throw new ArgumentException("packed point length should be " + (numDims * bytesPerDim) + " but got " + current.Length + "; field=\"" + field + "\" numDims=" + numDims + " bytesPerDim=" + bytesPerDim);
             }
 
             if (previous == null)
             {
                 previous = new BytesRefBuilder();
                 lowerPoint = new byte[bytesPerDim * numDims];
-                if (Asserts.Enabled && !(lowerPoint.Length == current.length))
+                if (Asserts.Enabled && !(lowerPoint.Length == current.Length))
                     throw new InvalidOperationException("lowerPoint.length==current.length");
-                Array.Copy(current.bytes, current.offset, lowerPoint, 0, current.length);
+                Array.Copy(current.Bytes, current.Offset, lowerPoint, 0, current.Length);
             }
             else
             {
@@ -103,9 +103,9 @@ public abstract class PointInSetQuery : Query, IAccountable
         {
             BytesRef max = previous.Get();
             upperPoint = new byte[bytesPerDim * numDims];
-            if (Asserts.Enabled && !(upperPoint.Length == max.length))
+            if (Asserts.Enabled && !(upperPoint.Length == max.Length))
                 throw new InvalidOperationException("upperPoint.length==max.length");
-            Array.Copy(max.bytes, max.offset, upperPoint, 0, max.length);
+            Array.Copy(max.Bytes, max.Offset, upperPoint, 0, max.Length);
         }
 
         ramBytesUsed = BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(sortedPackedPoints) + RamUsageEstimator.SizeOfObject(lowerPoint) + RamUsageEstimator.SizeOfObject(upperPoint);
@@ -130,24 +130,27 @@ public abstract class PointInSetQuery : Query, IAccountable
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-            values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
-            DocIdSetIterator iterator = result.Build().GetEnumerator();
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc, values);
+            values.Intersect(new MergePointVisitor(this.pclass.sortedPackedPoints.GetIterator(), result, this.pclass));
+            DocIdSetIterator iterator = result.Build().GetIterator();
             return new ConstantScoreScorer(aclass.Score(), scoreMode, iterator);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                // Computing the cost may be expensive, so only do it if necessary
-                DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-                cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetEnumerator(), result, this.pclass));
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
-            }
+                if (cost == -1)
+                {
+                    // Computing the cost may be expensive, so only do it if necessary
+                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc, values);
+                    cost = values.EstimateDocCount(new MergePointVisitor(this.pclass.sortedPackedPoints.GetIterator(), result, this.pclass));
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         private readonly PointInSetQuery pclass;
@@ -172,37 +175,40 @@ public abstract class PointInSetQuery : Query, IAccountable
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc, values);
             SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
-            PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
+            PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetIterator();
             for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
             {
                 visitor.SetPoint(point);
                 values.Intersect(visitor);
             }
 
-            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetIterator());
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
-                SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
-                PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
-                cost = 0;
-                for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
+                if (cost == -1)
                 {
-                    visitor.SetPoint(point);
-                    cost += values.EstimateDocCount(visitor);
+                    DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc, values);
+                    SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
+                    PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetIterator();
+                    cost = 0;
+                    for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
+                    {
+                        visitor.SetPoint(point);
+                        cost += values.EstimateDocCount(visitor);
+                    }
+
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
                 }
 
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
+                return cost;
             }
-
-            return cost;
         }
 
         private readonly PointInSetQuery pclass;
@@ -223,9 +229,9 @@ public abstract class PointInSetQuery : Query, IAccountable
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (values == null)
             {
@@ -233,17 +239,17 @@ public abstract class PointInSetQuery : Query, IAccountable
                 return null;
             }
 
-            if (values.GetNumIndexDimensions() != this.pclass.numDims)
+            if (values.NumIndexDimensions != this.pclass.numDims)
             {
-                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with numIndexDims=" + values.GetNumIndexDimensions() + " but this query has numIndexDims=" + this.pclass.numDims);
+                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with numIndexDims=" + values.NumIndexDimensions + " but this query has numIndexDims=" + this.pclass.numDims);
             }
 
-            if (values.GetBytesPerDimension() != this.pclass.bytesPerDim)
+            if (values.BytesPerDimension != this.pclass.bytesPerDim)
             {
-                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with bytesPerDim=" + values.GetBytesPerDimension() + " but this query has bytesPerDim=" + this.pclass.bytesPerDim);
+                throw new ArgumentException("field=\"" + this.pclass.field + "\" was indexed with bytesPerDim=" + values.BytesPerDimension + " but this query has bytesPerDim=" + this.pclass.bytesPerDim);
             }
 
-            if (values.GetDocCount() == 0)
+            if (values.DocCount == 0)
             {
                 return null;
             }
@@ -252,8 +258,8 @@ public abstract class PointInSetQuery : Query, IAccountable
                 if (Asserts.Enabled && !(this.pclass.upperPoint != null))
                     throw new InvalidOperationException("upperPoint!=null");
                 ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
-                byte[] fieldPackedLower = values.GetMinPackedValue();
-                byte[] fieldPackedUpper = values.GetMaxPackedValue();
+                byte[] fieldPackedLower = values.MinPackedValue;
+                byte[] fieldPackedUpper = values.MaxPackedValue;
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
                     int offset = i * this.pclass.bytesPerDim;
@@ -346,7 +352,7 @@ public abstract class PointInSetQuery : Query, IAccountable
         {
             while (nextQueryPoint != null)
             {
-                int cmp = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, packedValue, 0);
+                int cmp = comparator(nextQueryPoint.Bytes, nextQueryPoint.Offset, packedValue, 0);
                 if (cmp == 0)
                 {
                     return true;
@@ -370,7 +376,7 @@ public abstract class PointInSetQuery : Query, IAccountable
         {
             while (nextQueryPoint != null)
             {
-                int cmpMin = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, minPackedValue, 0);
+                int cmpMin = comparator(nextQueryPoint.Bytes, nextQueryPoint.Offset, minPackedValue, 0);
                 if (cmpMin < 0)
                 {
                     // query point is before the start of this cell
@@ -378,7 +384,7 @@ public abstract class PointInSetQuery : Query, IAccountable
                     continue;
                 }
 
-                int cmpMax = comparator(nextQueryPoint.bytes, nextQueryPoint.offset, maxPackedValue, 0);
+                int cmpMax = comparator(nextQueryPoint.Bytes, nextQueryPoint.Offset, maxPackedValue, 0);
                 if (cmpMax > 0)
                 {
                     // query point is after the end of this cell
@@ -426,9 +432,9 @@ public abstract class PointInSetQuery : Query, IAccountable
         public virtual void SetPoint(BytesRef point)
         {
             // we verified this up front in query's ctor:
-            if (Asserts.Enabled && !(point.length == pointBytes.Length))
+            if (Asserts.Enabled && !(point.Length == pointBytes.Length))
                 throw new InvalidOperationException("point.length==pointBytes.length");
-            Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
+            Array.Copy(point.Bytes, point.Offset, pointBytes, 0, pointBytes.Length);
         }
 
         public override void Grow(int count)
@@ -508,10 +514,7 @@ public abstract class PointInSetQuery : Query, IAccountable
         private readonly PointInSetQuery pclass;
     }
 
-    public virtual ICollection<byte[]> GetPackedPoints()
-    {
-        return new AnonymousAbstractCollection(this);
-    }
+    public virtual ICollection<byte[]> PackedPoints => new AnonymousAbstractCollection(this);
 
     private sealed class AnonymousIEnumerator : JavaIteratorAdapter<byte[]>
     {
@@ -530,7 +533,7 @@ public abstract class PointInSetQuery : Query, IAccountable
 
             upto++;
             BytesRef next = iterator.Next();
-            return BytesRef.DeepCopyOf(next).bytes;
+            return BytesRef.DeepCopyOf(next).Bytes;
         }
 
         private readonly int size;
@@ -546,15 +549,12 @@ public abstract class PointInSetQuery : Query, IAccountable
     {
         public override IEnumerator<byte[]> GetEnumerator()
         {
-            int size = (int)this.pclass.sortedPackedPoints.Size();
-            PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
+            int size = (int)this.pclass.sortedPackedPoints.Count;
+            PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetIterator();
             return new AnonymousIEnumerator(size, iterator);
         }
 
-        public override int Size()
-        {
-            return (int)this.pclass.sortedPackedPoints.Size();
-        }
+        public override int Count => (int)this.pclass.sortedPackedPoints.Count;
 
         public override void Clear()
         {
@@ -583,24 +583,15 @@ public abstract class PointInSetQuery : Query, IAccountable
         }
     }
 
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
-    public virtual int GetNumDims()
-    {
-        return numDims;
-    }
+    public virtual int NumDims => numDims;
 
-    public virtual int GetBytesPerDim()
-    {
-        return bytesPerDim;
-    }
+    public virtual int BytesPerDim => bytesPerDim;
 
     public override int GetHashCode()
     {
-        int hash = ClassHash();
+        int hash = ClassHash;
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + sortedPackedPointsHashCode;
         hash = 31 * hash + numDims;
@@ -628,7 +619,7 @@ public abstract class PointInSetQuery : Query, IAccountable
         }
 
         sb.Append("{");
-        PrefixCodedTerms.TermIterator iterator = sortedPackedPoints.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = sortedPackedPoints.GetIterator();
         byte[] pointBytes = new byte[numDims * bytesPerDim];
         bool first = true;
         for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
@@ -639,7 +630,7 @@ public abstract class PointInSetQuery : Query, IAccountable
             }
 
             first = false;
-            Array.Copy(point.bytes, point.offset, pointBytes, 0, pointBytes.Length);
+            Array.Copy(point.Bytes, point.Offset, pointBytes, 0, pointBytes.Length);
             sb.Append(ToString(pointBytes));
         }
 
@@ -659,8 +650,5 @@ public abstract class PointInSetQuery : Query, IAccountable
     /// <param name="value">single value, never null</param>
     /// <returns>human readable value for debugging</returns>
     protected abstract string ToString(byte[] value);
-    public virtual long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public virtual long RamBytesUsed => ramBytesUsed;
 }

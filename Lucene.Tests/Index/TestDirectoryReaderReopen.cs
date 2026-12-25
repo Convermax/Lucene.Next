@@ -112,8 +112,8 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                         int k = i - 1;
                         int n = j + k * M;
                         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
-                        reader.StoredFields().Document(n, visitor);
-                        Document prevIterationDoc = visitor.GetDocument();
+                        reader.GetStoredFields().VisitDocument(n, visitor);
+                        Document prevIterationDoc = visitor.Document;
                         AssertNotNull(prevIterationDoc);
                         string id = prevIterationDoc["id"];
                         AssertEquals(k + "_" + j, id);
@@ -250,7 +250,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 threads[i].Join();
                 if (threads[i].error != null)
                 {
-                    string msg = "Error occurred in thread " + threads[i].GetName() + ":\n" + threads[i].error.GetMessage();
+                    string msg = "Error occurred in thread " + threads[i].Name + ":\n" + threads[i].error.GetMessage();
                     Fail(msg);
                 }
             }
@@ -325,10 +325,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                     }
 
                     IndexSearcher searcher = NewSearcher(refreshed);
-                    ScoreDoc[] hits = searcher.Search(new TermQuery(new Term("field1", "a" + rnd.NextInt(refreshed.MaxDoc()))), 1000).scoreDocs;
+                    ScoreDoc[] hits = searcher.Search(new TermQuery(new Term("field1", "a" + rnd.NextInt(refreshed.MaxDoc))), 1000).ScoreDocs;
                     if (hits.Length > 0)
                     {
-                        searcher.StoredFields().Document(hits[0].doc);
+                        searcher.GetStoredFields().GetDocument(hits[0].Doc);
                     }
 
                     if (refreshed != r)
@@ -526,11 +526,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(dir);
         if (multiSegment)
         {
-            AssertTrue(r.Leaves().Count > 1);
+            AssertTrue(r.Leaves.Count > 1);
         }
         else
         {
-            AssertTrue(r.Leaves().Count == 1);
+            AssertTrue(r.Leaves.Count == 1);
         }
 
         r.Dispose();
@@ -609,12 +609,12 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
     internal static void AssertReaderClosed(IndexReader reader, bool checkSubReaders)
     {
-        AssertEquals(0, reader.GetRefCount());
+        AssertEquals(0, reader.RefCount);
         if (checkSubReaders && reader is CompositeReader)
         {
             // we cannot use reader context here, as reader is
-            // already closed and calling getTopReaderContext() throws AlreadyClosed!
-            IEnumerable<IndexReader> subReaders = ((CompositeReader)reader).GetSequentialSubReaders();
+            // already closed and calling TopReaderContext throws AlreadyClosed!
+            IEnumerable<IndexReader> subReaders = ((CompositeReader)reader).SequentialSubReaders;
             foreach (IndexReader r in subReaders)
             {
                 AssertReaderClosed(r, checkSubReaders);
@@ -650,7 +650,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.AddDocument(doc);
             Dictionary<string, string> data = new Dictionary<string, string>();
             data.Put("index", i + "");
-            writer.SetLiveCommitData(data.EntrySet());
+            writer.SetLiveCommitData(data.GetEntrySet());
             writer.Commit();
         }
 
@@ -659,20 +659,20 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.DeleteDocuments(new Term("id", "" + i));
             Dictionary<string, string> data = new Dictionary<string, string>();
             data.Put("index", (4 + i) + "");
-            writer.SetLiveCommitData(data.EntrySet());
+            writer.SetLiveCommitData(data.GetEntrySet());
             writer.Commit();
         }
 
         writer.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(0, r.NumDocs());
+        AssertEquals(0, r.NumDocs);
         ICollection<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         foreach (IndexCommit commit in commits)
         {
             DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);
             AssertNotNull(r2);
             AssertTrue(r2 != r);
-            IDictionary<string, string> s = commit.GetUserData();
+            IDictionary<string, string> s = commit.UserData;
             int v;
             if (s.Count == 0)
             {
@@ -686,11 +686,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
             if (v < 4)
             {
-                AssertEquals(1 + v, r2.NumDocs());
+                AssertEquals(1 + v, r2.NumDocs);
             }
             else
             {
-                AssertEquals(7 - v, r2.NumDocs());
+                AssertEquals(7 - v, r2.NumDocs);
             }
 
             r.Dispose();
@@ -714,11 +714,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         AssertEquals(1, commits.Count);
         w.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(2, r.NumDocs());
+        AssertEquals(2, r.NumDocs);
         IndexReader r2 = DirectoryReader.OpenIfChanged(r, commits[0]);
         AssertNotNull(r2);
         r.Dispose();
-        AssertEquals(1, r2.NumDocs());
+        AssertEquals(1, r2.NumDocs);
         w.Dispose();
         r2.Dispose();
         dir.Dispose();
@@ -896,12 +896,12 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         writer.Commit();
         IndexCommit ic2 = snapshotter.Snapshot();
         DirectoryReader latest = DirectoryReader.Open(ic2);
-        AssertEquals(2, latest.Leaves().Count);
+        AssertEquals(2, latest.Leaves.Count);
         // This reader will be used for searching against commit point 1
         DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1);
-        AssertEquals(1, oldest.Leaves().Count);
+        AssertEquals(1, oldest.Leaves.Count);
         // sharing same core
-        AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
         latest.Dispose();
         oldest.Dispose();
         snapshotter.Release(ic1);
@@ -934,16 +934,16 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         doc.Add(new StringField("key", "value3", Field.Store.Yes));
         writer.UpdateDocument(new Term("key", "value1"), doc);
         DirectoryReader latest = DirectoryReader.Open(writer);
-        AssertEquals(2, latest.Leaves().Count);
+        AssertEquals(2, latest.Leaves.Count);
         // This reader will be used for searching against commit point 1
         DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1);
         // This reader should not see the deletion:
-        AssertEquals(2, oldest.NumDocs());
-        AssertFalse(oldest.HasDeletions());
+        AssertEquals(2, oldest.NumDocs);
+        AssertFalse(oldest.HasDeletions);
         snapshotter.Release(ic1);
-        AssertEquals(1, oldest.Leaves().Count);
+        AssertEquals(1, oldest.Leaves.Count);
         // sharing same core
-        AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
         latest.Dispose();
         oldest.Dispose();
         writer.Dispose();
@@ -972,18 +972,18 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         writer.Commit();
         IndexCommit ic2 = snapshotter.Snapshot();
         DirectoryReader latest = DirectoryReader.Open(ic2);
-        AssertEquals(1, latest.Leaves().Count);
+        AssertEquals(1, latest.Leaves.Count);
         // This reader will be used for searching against commit point 1
         DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1);
-        AssertEquals(1, oldest.Leaves().Count);
+        AssertEquals(1, oldest.Leaves.Count);
         // sharing same core
-        AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
         NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         latest.Dispose();
         oldest.Dispose();
         snapshotter.Release(ic1);
@@ -1012,18 +1012,18 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         IndexCommit ic1 = snapshotter.Snapshot();
         writer.UpdateNumericDocValue(new Term("key", "value1"), "dv", 2);
         DirectoryReader latest = DirectoryReader.Open(writer);
-        AssertEquals(1, latest.Leaves().Count);
+        AssertEquals(1, latest.Leaves.Count);
         // This reader will be used for searching against commit point 1
         DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1);
-        AssertEquals(1, oldest.Leaves().Count);
+        AssertEquals(1, oldest.Leaves.Count);
         // sharing same core
-        AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
         NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(1, values.LongValue());
+        AssertEquals(1, values.LongValue);
         values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(2, values.LongValue());
+        AssertEquals(2, values.LongValue);
         latest.Dispose();
         oldest.Dispose();
         snapshotter.Release(ic1);
@@ -1085,9 +1085,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(2, reader.NumDocs());
-        AssertEquals(2, reader.MaxDoc());
-        AssertEquals(0, reader.NumDeletedDocs());
+        AssertEquals(2, reader.NumDocs);
+        AssertEquals(2, reader.MaxDoc);
+        AssertEquals(0, reader.NumDeletedDocs);
         doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
         doc.Add(new StringField("version", "2", Field.Store.Yes));
@@ -1097,9 +1097,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         AssertNotSame(newReader, reader);
         reader.Dispose();
         reader = newReader;
-        AssertEquals(2, reader.NumDocs());
-        AssertEquals(2, reader.MaxDoc());
-        AssertEquals(0, reader.NumDeletedDocs());
+        AssertEquals(2, reader.NumDocs);
+        AssertEquals(2, reader.MaxDoc);
+        AssertEquals(0, reader.NumDeletedDocs);
         doc = new Document();
         doc.Add(new StringField("id", "3", Field.Store.Yes));
         doc.Add(new StringField("version", "3", Field.Store.Yes));
@@ -1107,14 +1107,14 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         writer.Commit();
         newReader = DirectoryReader.OpenIfChanged(reader);
         AssertNotSame(newReader, reader);
-        AssertEquals(2, newReader.GetSequentialSubReaders().Count);
-        AssertEquals(1, reader.GetSequentialSubReaders().Count);
-        AssertSame(reader.GetSequentialSubReaders()[0], newReader.GetSequentialSubReaders()[0]);
+        AssertEquals(2, newReader.SequentialSubReaders.Count);
+        AssertEquals(1, reader.SequentialSubReaders.Count);
+        AssertSame(reader.SequentialSubReaders[0], newReader.SequentialSubReaders[0]);
         reader.Dispose();
         reader = newReader;
-        AssertEquals(3, reader.NumDocs());
-        AssertEquals(3, reader.MaxDoc());
-        AssertEquals(0, reader.NumDeletedDocs());
+        AssertEquals(3, reader.NumDocs);
+        AssertEquals(3, reader.MaxDoc);
+        AssertEquals(0, reader.NumDeletedDocs);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -1233,7 +1233,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                     {
                         int k = i - 1;
                         int n = j + k * M;
-                        Document prevIterationDoc = reader.StoredFields().Document(n);
+                        Document prevIterationDoc = reader.GetStoredFields().GetDocument(n);
                         AssertNotNull(prevIterationDoc);
                         string id = prevIterationDoc["id"];
                         AssertEquals(k + "_" + j, id);
@@ -1352,7 +1352,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                     threads[i].Join();
                     if (threads[i].error != null)
                     {
-                        string msg = "Error occurred in thread " + threads[i].GetName() + ":\n" + threads[i].error.GetMessage();
+                        string msg = "Error occurred in thread " + threads[i].Name + ":\n" + threads[i].error.GetMessage();
                         Fail(msg);
                     }
                 }
@@ -1434,10 +1434,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                     }
 
                     IndexSearcher searcher = NewSearcher(refreshed);
-                    ScoreDoc[] hits = searcher.Search(new TermQuery(new Term("field1", "a" + rnd.NextInt(refreshed.MaxDoc()))), 1000).scoreDocs;
+                    ScoreDoc[] hits = searcher.Search(new TermQuery(new Term("field1", "a" + rnd.NextInt(refreshed.MaxDoc))), 1000).ScoreDocs;
                     if (hits.Length > 0)
                     {
-                        searcher.StoredFields().Document(hits[0].doc);
+                        searcher.GetStoredFields().GetDocument(hits[0].Doc);
                     }
 
                     if (refreshed != r)
@@ -1514,7 +1514,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 writer.AddDocument(doc);
                 Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", i + "");
-                writer.SetLiveCommitData(data.EntrySet());
+                writer.SetLiveCommitData(data.GetEntrySet());
                 writer.Commit();
             }
 
@@ -1523,20 +1523,20 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 writer.DeleteDocuments(new Term("id", "" + i));
                 Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", (4 + i) + "");
-                writer.SetLiveCommitData(data.EntrySet());
+                writer.SetLiveCommitData(data.GetEntrySet());
                 writer.Commit();
             }
 
             writer.Dispose();
             DirectoryReader r = DirectoryReader.Open(dir, executorService);
-            AssertEquals(0, r.NumDocs());
+            AssertEquals(0, r.NumDocs);
             IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
             foreach (IndexCommit commit in commits)
             {
                 DirectoryReader r2 = DirectoryReader.OpenIfChanged(r, commit);
                 AssertNotNull(r2);
                 AssertTrue(r2 != r);
-                IDictionary<string, string> s = commit.GetUserData();
+                IDictionary<string, string> s = commit.UserData;
                 int v;
                 if (s.Count == 0)
                 {
@@ -1549,11 +1549,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
 
                 if (v < 4)
                 {
-                    AssertEquals(1 + v, r2.NumDocs());
+                    AssertEquals(1 + v, r2.NumDocs);
                 }
                 else
                 {
-                    AssertEquals(7 - v, r2.NumDocs());
+                    AssertEquals(7 - v, r2.NumDocs);
                 }
 
                 r.Dispose();
@@ -1584,11 +1584,11 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             AssertEquals(1, commits.Count);
             w.AddDocument(doc);
             DirectoryReader r = DirectoryReader.Open(w);
-            AssertEquals(2, r.NumDocs());
+            AssertEquals(2, r.NumDocs);
             IndexReader r2 = DirectoryReader.OpenIfChanged(r, commits[0], executorService);
             AssertNotNull(r2);
             r.Dispose();
-            AssertEquals(1, r2.NumDocs());
+            AssertEquals(1, r2.NumDocs);
             w.Dispose();
             r2.Dispose();
             dir.Dispose();
@@ -1780,10 +1780,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.Commit();
             IndexCommit ic2 = snapshotter.Snapshot();
             DirectoryReader latest = DirectoryReader.Open(ic2, executorService);
-            AssertEquals(2, latest.Leaves().Count);
+            AssertEquals(2, latest.Leaves.Count);
             DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
-            AssertEquals(1, oldest.Leaves().Count);
-            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            AssertEquals(1, oldest.Leaves.Count);
+            AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
             latest.Dispose();
             oldest.Dispose();
             snapshotter.Release(ic1);
@@ -1820,13 +1820,13 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             doc.Add(new StringField("key", "value3", Field.Store.Yes));
             writer.UpdateDocument(new Term("key", "value1"), doc);
             DirectoryReader latest = DirectoryReader.Open(writer);
-            AssertEquals(2, latest.Leaves().Count);
+            AssertEquals(2, latest.Leaves.Count);
             DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
-            AssertEquals(2, oldest.NumDocs());
-            AssertFalse(oldest.HasDeletions());
+            AssertEquals(2, oldest.NumDocs);
+            AssertFalse(oldest.HasDeletions);
             snapshotter.Release(ic1);
-            AssertEquals(1, oldest.Leaves().Count);
-            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            AssertEquals(1, oldest.Leaves.Count);
+            AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
             latest.Dispose();
             oldest.Dispose();
             writer.Dispose();
@@ -1859,16 +1859,16 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.Commit();
             IndexCommit ic2 = snapshotter.Snapshot();
             DirectoryReader latest = DirectoryReader.Open(ic2, executorService);
-            AssertEquals(1, latest.Leaves().Count);
+            AssertEquals(1, latest.Leaves.Count);
             DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
-            AssertEquals(1, oldest.Leaves().Count);
-            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            AssertEquals(1, oldest.Leaves.Count);
+            AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
             NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
             AssertEquals(0, values.NextDoc());
-            AssertEquals(1, values.LongValue());
+            AssertEquals(1, values.LongValue);
             values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
             AssertEquals(0, values.NextDoc());
-            AssertEquals(2, values.LongValue());
+            AssertEquals(2, values.LongValue);
             latest.Dispose();
             oldest.Dispose();
             snapshotter.Release(ic1);
@@ -1901,16 +1901,16 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             IndexCommit ic1 = snapshotter.Snapshot();
             writer.UpdateNumericDocValue(new Term("key", "value1"), "dv", 2);
             DirectoryReader latest = DirectoryReader.Open(writer);
-            AssertEquals(1, latest.Leaves().Count);
+            AssertEquals(1, latest.Leaves.Count);
             DirectoryReader oldest = DirectoryReader.OpenIfChanged(latest, ic1, executorService);
-            AssertEquals(1, oldest.Leaves().Count);
-            AssertSame(latest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey(), oldest.Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+            AssertEquals(1, oldest.Leaves.Count);
+            AssertSame(latest.Leaves[0].Reader.CoreCacheHelper.Key, oldest.Leaves[0].Reader.CoreCacheHelper.Key);
             NumericDocValues values = GetOnlyLeafReader(oldest).GetNumericDocValues("dv");
             AssertEquals(0, values.NextDoc());
-            AssertEquals(1, values.LongValue());
+            AssertEquals(1, values.LongValue);
             values = GetOnlyLeafReader(latest).GetNumericDocValues("dv");
             AssertEquals(0, values.NextDoc());
-            AssertEquals(2, values.LongValue());
+            AssertEquals(2, values.LongValue);
             latest.Dispose();
             oldest.Dispose();
             snapshotter.Release(ic1);
@@ -1983,9 +1983,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.AddDocument(doc);
             writer.Commit();
             DirectoryReader reader = DirectoryReader.Open(dir, executorService);
-            AssertEquals(2, reader.NumDocs());
-            AssertEquals(2, reader.MaxDoc());
-            AssertEquals(0, reader.NumDeletedDocs());
+            AssertEquals(2, reader.NumDocs);
+            AssertEquals(2, reader.MaxDoc);
+            AssertEquals(0, reader.NumDeletedDocs);
             doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.Yes));
             doc.Add(new StringField("version", "2", Field.Store.Yes));
@@ -1995,9 +1995,9 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             AssertNotSame(newReader, reader);
             reader.Dispose();
             reader = newReader;
-            AssertEquals(2, reader.NumDocs());
-            AssertEquals(2, reader.MaxDoc());
-            AssertEquals(0, reader.NumDeletedDocs());
+            AssertEquals(2, reader.NumDocs);
+            AssertEquals(2, reader.MaxDoc);
+            AssertEquals(0, reader.NumDeletedDocs);
             doc = new Document();
             doc.Add(new StringField("id", "3", Field.Store.Yes));
             doc.Add(new StringField("version", "3", Field.Store.Yes));
@@ -2005,14 +2005,14 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             writer.Commit();
             newReader = DirectoryReader.OpenIfChanged(reader, executorService);
             AssertNotSame(newReader, reader);
-            AssertEquals(2, newReader.GetSequentialSubReaders().Count);
-            AssertEquals(1, reader.GetSequentialSubReaders().Count);
-            AssertSame(reader.GetSequentialSubReaders()[0], newReader.GetSequentialSubReaders()[0]);
+            AssertEquals(2, newReader.SequentialSubReaders.Count);
+            AssertEquals(1, reader.SequentialSubReaders.Count);
+            AssertSame(reader.SequentialSubReaders[0], newReader.SequentialSubReaders[0]);
             reader.Dispose();
             reader = newReader;
-            AssertEquals(3, reader.NumDocs());
-            AssertEquals(3, reader.MaxDoc());
-            AssertEquals(0, reader.NumDeletedDocs());
+            AssertEquals(3, reader.NumDocs);
+            AssertEquals(3, reader.MaxDoc);
+            AssertEquals(0, reader.NumDeletedDocs);
             IOUtils.Dispose(reader, writer, dir);
         }
         finally

@@ -27,7 +27,7 @@ public class TestFeatureField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         FeatureField urlLength = new FeatureField("features", "urlLen", 1);
@@ -51,70 +51,70 @@ public class TestFeatureField : LuceneTestCase
         DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
-        LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-        var fieldInfo = context.Reader().GetFieldInfos().FieldInfo("features");
-        AssertFalse(fieldInfo.HasTermVectors());
+        LeafReaderContext context = searcher.IndexReader.Leaves[0];
+        var fieldInfo = context.Reader.FieldInfos.GetFieldInfo("features");
+        AssertFalse(fieldInfo.HasTermVectors);
         Query q = FeatureField.NewLogQuery("features", "pagerank", 3F, 4.5F);
         Weight w = q.CreateWeight(searcher, ScoreMode.TopScores, 2);
-        Scorer s = w.Scorer(context);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        Scorer s = w.GetScorer(context);
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * Math.Log(4.5F + 10)), s.Score(), 0F);
-        AssertEquals(1, s.GetEnumerator().NextDoc());
+        AssertEquals(1, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * Math.Log(4.5F + 100)), s.Score(), 0F);
-        AssertEquals(3, s.GetEnumerator().NextDoc());
+        AssertEquals(3, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * Math.Log(4.5F + 1)), s.Score(), 0F);
-        AssertEquals(4, s.GetEnumerator().NextDoc());
+        AssertEquals(4, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * Math.Log(4.5F + 42)), s.Score(), 0F);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
         q = FeatureField.NewLinearQuery("features", "pagerank", 3F);
         w = q.CreateWeight(searcher, ScoreMode.TopScores, 2);
-        s = w.Scorer(context);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        s = w.GetScorer(context);
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * 10), s.Score(), 0F);
-        AssertEquals(1, s.GetEnumerator().NextDoc());
+        AssertEquals(1, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * 100), s.Score(), 0F);
-        AssertEquals(3, s.GetEnumerator().NextDoc());
+        AssertEquals(3, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * 1), s.Score(), 0F);
-        AssertEquals(4, s.GetEnumerator().NextDoc());
+        AssertEquals(4, s.GetIterator().NextDoc());
         AssertEquals((float)(6.0 * 42), s.Score(), 0F);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
         q = FeatureField.NewSaturationQuery("features", "pagerank", 3F, 4.5F);
         w = q.CreateWeight(searcher, ScoreMode.TopScores, 2);
-        s = w.Scorer(context);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        s = w.GetScorer(context);
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 4.5F / (4.5F + 10)), s.Score(), 0F);
-        AssertEquals(1, s.GetEnumerator().NextDoc());
+        AssertEquals(1, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 4.5F / (4.5F + 100)), s.Score(), 0F);
-        AssertEquals(3, s.GetEnumerator().NextDoc());
+        AssertEquals(3, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 4.5F / (4.5F + 1)), s.Score(), 0F);
-        AssertEquals(4, s.GetEnumerator().NextDoc());
+        AssertEquals(4, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 4.5F / (4.5F + 42)), s.Score(), 0F);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
         q = FeatureField.NewSigmoidQuery("features", "pagerank", 3F, 4.5F, 0.6F);
         w = q.CreateWeight(searcher, ScoreMode.TopScores, 2);
-        s = w.Scorer(context);
+        s = w.GetScorer(context);
         double kPa = Math.Pow(4.5F, 0.6F);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals((float)(6 * (1 - kPa / (kPa + Math.Pow(10, 0.6F)))), s.Score(), 0F);
-        AssertEquals(1, s.GetEnumerator().NextDoc());
+        AssertEquals(1, s.GetIterator().NextDoc());
         AssertEquals((float)(6 * (1 - kPa / (kPa + Math.Pow(100, 0.6F)))), s.Score(), 0F);
-        AssertEquals(3, s.GetEnumerator().NextDoc());
+        AssertEquals(3, s.GetIterator().NextDoc());
         AssertEquals((float)(6 * (1 - kPa / (kPa + Math.Pow(1, 0.6F)))), s.Score(), 0F);
-        AssertEquals(4, s.GetEnumerator().NextDoc());
+        AssertEquals(4, s.GetIterator().NextDoc());
         AssertEquals((float)(6 * (1 - kPa / (kPa + Math.Pow(42, 0.6F)))), s.Score(), 0F);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
         q = FeatureField.NewSaturationQuery("features", "urlLen", 3F, 1F / 24);
         w = q.CreateWeight(searcher, ScoreMode.TopScores, 2);
-        s = w.Scorer(context);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        s = w.GetScorer(context);
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - (1F / 24) / (1F / 24 + Round(1F / 24))), s.Score(), 0F);
-        AssertEquals(1, s.GetEnumerator().NextDoc());
+        AssertEquals(1, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 1F / 24 / (1F / 24 + Round(1F / 20))), s.Score(), 0F);
-        AssertEquals(3, s.GetEnumerator().NextDoc());
+        AssertEquals(3, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 1F / 24 / (1F / 24 + Round(1F / 100))), s.Score(), 0F);
-        AssertEquals(4, s.GetEnumerator().NextDoc());
+        AssertEquals(4, s.GetIterator().NextDoc());
         AssertEquals(6F * (1 - 1F / 24 / (1F / 24 + Round(1F / 23))), s.Score(), 0F);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
         IOUtils.Dispose(reader, dir);
     }
 
@@ -122,7 +122,7 @@ public class TestFeatureField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
@@ -158,22 +158,22 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestLogSimScorer()
     {
-        DoTestSimScorer(new FeatureField.LogFunction(4.5F).Scorer(3F));
+        DoTestSimScorer(new FeatureField.LogFunction(4.5F).GetScorer(3F));
     }
 
     public virtual void TestLinearSimScorer()
     {
-        DoTestSimScorer(new FeatureField.LinearFunction().Scorer(1F));
+        DoTestSimScorer(new FeatureField.LinearFunction().GetScorer(1F));
     }
 
     public virtual void TestSatuSimScorer()
     {
-        DoTestSimScorer(new FeatureField.SaturationFunction("foo", "bar", 20F).Scorer(3F));
+        DoTestSimScorer(new FeatureField.SaturationFunction("foo", "bar", 20F).GetScorer(3F));
     }
 
     public virtual void TestSigmSimScorer()
     {
-        DoTestSimScorer(new FeatureField.SigmoidFunction(20F, 0.6F).Scorer(3F));
+        DoTestSimScorer(new FeatureField.SigmoidFunction(20F, 0.6F).GetScorer(3F));
     }
 
     private void DoTestSimScorer(Similarity.SimScorer s)
@@ -228,7 +228,7 @@ public class TestFeatureField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
@@ -249,16 +249,16 @@ public class TestFeatureField : LuceneTestCase
         DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "apache")), Occur.Should).Add(new TermQuery(new Term("body", "lucene")), Occur.Should).Build();
         Query boost = FeatureField.NewSaturationQuery("features", "pagerank");
         Query boostedQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(boost, Occur.Should).Build();
         TopDocs topDocs = searcher.Search(boostedQuery, 10);
-        AssertEquals(4, topDocs.scoreDocs.Length);
-        AssertEquals(1, topDocs.scoreDocs[0].doc);
-        AssertEquals(0, topDocs.scoreDocs[1].doc);
-        AssertEquals(3, topDocs.scoreDocs[2].doc);
-        AssertEquals(2, topDocs.scoreDocs[3].doc);
+        AssertEquals(4, topDocs.ScoreDocs.Length);
+        AssertEquals(1, topDocs.ScoreDocs[0].Doc);
+        AssertEquals(0, topDocs.ScoreDocs[1].Doc);
+        AssertEquals(3, topDocs.ScoreDocs[2].Doc);
+        AssertEquals(2, topDocs.ScoreDocs[3].Doc);
         IOUtils.Dispose(reader, dir);
     }
 
@@ -269,7 +269,7 @@ public class TestFeatureField : LuceneTestCase
             DirectoryReader reader;
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
-                writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+                writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
                 Document doc = new Document();
                 FeatureField pagerank = new FeatureField("features", "pagerank", 1);
                 FeatureField urlLength = new FeatureField("features", "urlLen", 1);
@@ -300,29 +300,29 @@ public class TestFeatureField : LuceneTestCase
             }
 
             IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
-            LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+            LeafReaderContext context = searcher.IndexReader.Leaves[0];
             foreach (Query q in ListUtils.Of(FeatureField.NewLogQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewLinearQuery("features", "pagerank", 2F), FeatureField.NewSaturationQuery("features", "pagerank", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "pagerank", 3F, 4.5F, 0.6F)))
             {
                 Weight w = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1);
-                Scorer s = w.Scorer(context);
-                AssertEquals(q.ToString(), 0, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 1, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 3, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 4, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 6, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+                Scorer s = w.GetScorer(context);
+                AssertEquals(q.ToString(), 0, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 1, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 3, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 4, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 6, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
             }
 
             foreach (Query q in ListUtils.Of(FeatureField.NewLogQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewLinearQuery("features", "urlLen", 2F), FeatureField.NewSaturationQuery("features", "urlLen", 3F, 4.5F), FeatureField.NewSigmoidQuery("features", "urlLen", 3F, 4.5F, 0.6F)))
             {
                 Weight w = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1);
-                Scorer s = w.Scorer(context);
-                AssertEquals(q.ToString(), 0, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 1, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 3, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 4, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), 5, s.GetEnumerator().NextDoc());
-                AssertEquals(q.ToString(), DocIdSetIterator.NoMoreDocs, s.GetEnumerator().NextDoc());
+                Scorer s = w.GetScorer(context);
+                AssertEquals(q.ToString(), 0, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 1, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 3, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 4, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), 5, s.GetIterator().NextDoc());
+                AssertEquals(q.ToString(), DocIdSetIterator.NoMoreDocs, s.GetIterator().NextDoc());
             }
 
             reader.Dispose();
@@ -333,7 +333,7 @@ public class TestFeatureField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1, true);
         FeatureField urlLength = new FeatureField("features", "urlLen", 1, true);
@@ -356,34 +356,34 @@ public class TestFeatureField : LuceneTestCase
         DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
-        LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-        var fieldInfo = context.Reader().GetFieldInfos().FieldInfo("features");
-        AssertTrue(fieldInfo.HasTermVectors());
-        var terms = context.Reader().TermVectors().Get(0, "features");
-        var termsEnum = terms.GetEnumerator();
+        LeafReaderContext context = searcher.IndexReader.Leaves[0];
+        var fieldInfo = context.Reader.FieldInfos.GetFieldInfo("features");
+        AssertTrue(fieldInfo.HasTermVectors);
+        var terms = context.Reader.GetTermVectors().Get(0, "features");
+        var termsEnum = terms.GetIterator();
         AssertThat(termsEnum.Next(), EqualTo(new BytesRef("pagerank")));
-        var postings = termsEnum.Postings(null);
+        var postings = termsEnum.GetPostings(null);
         AssertThat(postings.NextDoc(), EqualTo(0));
-        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq()), EqualTo(10F));
+        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq), EqualTo(10F));
         AssertThat(postings.NextDoc(), EqualTo(DocIdSetIterator.NoMoreDocs));
         AssertThat(termsEnum.Next(), EqualTo(new BytesRef("urlLen")));
-        postings = termsEnum.Postings(postings);
+        postings = termsEnum.GetPostings(postings);
         AssertThat(postings.NextDoc(), EqualTo(0));
-        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq()), EqualTo(0.5F));
+        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq), EqualTo(0.5F));
         AssertThat(postings.NextDoc(), EqualTo(DocIdSetIterator.NoMoreDocs));
-        terms = context.Reader().TermVectors().Get(1, "features");
+        terms = context.Reader.GetTermVectors().Get(1, "features");
         AssertNull(terms);
-        terms = context.Reader().TermVectors().Get(2, "features");
-        termsEnum = terms.GetEnumerator();
+        terms = context.Reader.GetTermVectors().Get(2, "features");
+        termsEnum = terms.GetIterator();
         AssertThat(termsEnum.Next(), EqualTo(new BytesRef("pagerank")));
-        postings = termsEnum.Postings(postings);
+        postings = termsEnum.GetPostings(postings);
         AssertThat(postings.NextDoc(), EqualTo(0));
-        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq()), EqualTo(42F));
+        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq), EqualTo(42F));
         AssertThat(postings.NextDoc(), EqualTo(DocIdSetIterator.NoMoreDocs));
         AssertThat(termsEnum.Next(), EqualTo(new BytesRef("urlLen")));
-        postings = termsEnum.Postings(null);
+        postings = termsEnum.GetPostings(null);
         AssertThat(postings.NextDoc(), EqualTo(0));
-        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq()), EqualTo(1.5F));
+        AssertThat(FeatureField.DecodeFeatureValue(postings.Freq), EqualTo(1.5F));
         AssertThat(postings.NextDoc(), EqualTo(DocIdSetIterator.NoMoreDocs));
         IOUtils.Dispose(reader, dir);
     }
@@ -392,7 +392,7 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.LinearFunction func = new FeatureField.LinearFunction();
         // weight = 2
-        Similarity.SimScorer scorer = func.Scorer(2F);
+        Similarity.SimScorer scorer = func.GetScorer(2F);
         Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -401,7 +401,7 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.LogFunction func = new FeatureField.LogFunction(4.5F);
         // weight = 3
-        Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.GetScorer(3F);
         Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -409,7 +409,7 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestSaturationBulkScorer()
     {
         FeatureField.SaturationFunction func = new FeatureField.SaturationFunction("foo", "bar", 4.5F);
-        Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.GetScorer(3F);
         Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -417,7 +417,7 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestSigmoidBulkScorer()
     {
         FeatureField.SigmoidFunction func = new FeatureField.SigmoidFunction(4.5F, 0.6F);
-        Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.GetScorer(3F);
         Similarity.IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }

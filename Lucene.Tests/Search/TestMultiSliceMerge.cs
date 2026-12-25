@@ -74,7 +74,7 @@ public class TestMultiSliceMerge : LuceneTestCase
         Query query = MatchAllDocsQuery.Instance;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
-        CheckHits.CheckEqual(query, topDocs1.scoreDocs, topDocs2.scoreDocs);
+        CheckHits.CheckEqual(query, topDocs1.ScoreDocs, topDocs2.ScoreDocs);
     }
 
     public virtual void TestMultipleSlicesOfMultipleIndexSearchers()
@@ -89,11 +89,11 @@ public class TestMultiSliceMerge : LuceneTestCase
         Query query = MatchAllDocsQuery.Instance;
         TopDocs topDocs1 = searchers[0].Search(query, int.MaxValue);
         TopDocs topDocs2 = searchers[1].Search(query, int.MaxValue);
-        AssertEquals(topDocs1.scoreDocs.Length, topDocs2.scoreDocs.Length);
-        for (int i = 0; i < topDocs1.scoreDocs.Length; i++)
+        AssertEquals(topDocs1.ScoreDocs.Length, topDocs2.ScoreDocs.Length);
+        for (int i = 0; i < topDocs1.ScoreDocs.Length; i++)
         {
-            topDocs1.scoreDocs[i].shardIndex = 0;
-            topDocs2.scoreDocs[i].shardIndex = 1;
+            topDocs1.ScoreDocs[i].ShardIndex = 0;
+            topDocs2.ScoreDocs[i].ShardIndex = 1;
         }
 
         TopDocs[] shardHits = new[]
@@ -101,8 +101,8 @@ public class TestMultiSliceMerge : LuceneTestCase
             topDocs1,
             topDocs2
         };
-        TopDocs mergedHits1 = TopDocs.Merge(0, topDocs1.scoreDocs.Length, shardHits);
-        TopDocs mergedHits2 = TopDocs.Merge(0, topDocs1.scoreDocs.Length, shardHits);
-        CheckHits.CheckEqual(query, mergedHits1.scoreDocs, mergedHits2.scoreDocs);
+        TopDocs mergedHits1 = TopDocs.Merge(0, topDocs1.ScoreDocs.Length, shardHits);
+        TopDocs mergedHits2 = TopDocs.Merge(0, topDocs1.ScoreDocs.Length, shardHits);
+        CheckHits.CheckEqual(query, mergedHits1.ScoreDocs, mergedHits2.ScoreDocs);
     }
 }

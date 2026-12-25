@@ -20,14 +20,17 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
         this.query = query;
     }
 
-    public virtual long RamBytesUsed()
+    public virtual long RamBytesUsed
     {
-        if (query is IAccountable accountable)
+        get
         {
-            return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + accountable.RamBytesUsed();
-        }
+            if (query is IAccountable accountable)
+            {
+                return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + accountable.RamBytesUsed;
+            }
 
-        return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.QueryDefaultRamBytesUsed;
+            return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.QueryDefaultRamBytesUsed;
+        }
     }
 
     public override string ToString(string field)
@@ -43,28 +46,22 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + query.GetHashCode();
+        return 31 * ClassHash + query.GetHashCode();
     }
 
     /// <summary>
     /// Returns the encapsulated query
     /// </summary>
-    public virtual Q GetQuery()
-    {
-        return query;
-    }
+    public virtual Q Query => query;
 
     /// <summary>
     /// Returns the field name for this query
     /// </summary>
-    public virtual string GetField()
-    {
-        return query.GetField();
-    }
+    public virtual string Field => query.Field;
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()))
+        if (visitor.AcceptField(Field))
         {
             query.Visit(visitor.GetSubVisitor(Occur.Filter, this));
         }
@@ -129,8 +126,8 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             foreach (TermAndState t in collectedTerms)
             {
-                TermStates termStates = new TermStates(searcher.GetTopReaderContext());
-                termStates.Register(t.state, context.ord, t.docFreq, t.totalTermFreq);
+                TermStates termStates = new TermStates(searcher.TopReaderContext);
+                termStates.Register(t.state, context.Ord, t.docFreq, t.totalTermFreq);
                 bq.Add(new TermQuery(new Term(this.q.field, t.term), termStates), Occur.Should);
             }
 
@@ -141,7 +138,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
 
         private bool CollectTerms(int fieldDocCount, TermsEnum termsEnum, IList<TermAndState> terms)
         {
-            int threshold = Math.Min(BooleanRewriteTermCountThreshold, IndexSearcher.GetMaxClauseCount());
+            int threshold = Math.Min(BooleanRewriteTermCountThreshold, IndexSearcher.MaxClauseCount);
             for (int i = 0; i < threshold; i++)
             {
                 BytesRef term = termsEnum.Next();
@@ -150,9 +147,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                     return true;
                 }
 
-                TermState state = termsEnum.TermState();
-                int docFreq = termsEnum.DocFreq();
-                TermAndState termAndState = new TermAndState(BytesRef.DeepCopyOf(term), state, docFreq, termsEnum.TotalTermFreq());
+                TermState state = termsEnum.GetTermState();
+                int docFreq = termsEnum.DocFreq;
+                TermAndState termAndState = new TermAndState(BytesRef.DeepCopyOf(term), state, docFreq, termsEnum.TotalTermFreq);
                 if (fieldDocCount == docFreq)
                 {
                     // If the term contains every document with a value for the field, we can ignore all
@@ -178,9 +175,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             return new ConstantScoreScorer(Score(), scoreMode, iterator);
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
-            Terms terms = context.Reader().Terms(q.field);
+            Terms terms = context.Reader.GetTerms(q.field);
             if (terms == null)
             {
                 return null;
@@ -189,9 +186,9 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             return MatchesUtils.ForField(q.field, () => DisjunctionMatchesIterator.FromTermsEnum(context, doc, q, q.field, q.GetTermsEnum(terms)));
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            Terms terms = context.Reader().Terms(q.GetField());
+            Terms terms = context.Reader.GetTerms(q.Field);
             if (terms == null)
             {
                 return null;
@@ -199,14 +196,14 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
 
             if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
-            int fieldDocCount = terms.GetDocCount();
+            int fieldDocCount = terms.DocCount;
             TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             long cost;
             IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
             // Only collect terms while building the ScorerSupplier when the query exposes a known,
-            // bounded term count (e.g. TermInSetQuery, getTermsCount() >= 0). There, collecting is
+            // bounded term count (e.g. TermInSetQuery, TermsCount >= 0). There, collecting is
             // cheap and lets us return a null supplier up-front so a parent BooleanQuery can
             // short-circuit.
             //
@@ -217,7 +214,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             // defeats a parent conjunction's ability to short-circuit (a sibling clause matching no
             // documents can no longer skip this clause before the scan runs). So for an unknown term
             // count we estimate the cost and defer term collection to ScorerSupplier#get().
-            if (q.GetTermsCount() >= 0)
+            if (q.TermsCount >= 0)
             {
                 IList<TermAndState> collectedTerms = new List<TermAndState>();
                 bool collectResult = CollectTerms(fieldDocCount, termsEnum, collectedTerms);
@@ -243,7 +240,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                 }
                 else
                 {
-                    cost = EstimateCost(terms, q.GetTermsCount());
+                    cost = EstimateCost(terms, q.TermsCount);
                 }
 
                 weightOrIteratorSupplier = (leadCost) =>
@@ -262,7 +259,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             }
             else
             {
-                cost = EstimateCost(terms, q.GetTermsCount());
+                cost = EstimateCost(terms, q.TermsCount);
                 weightOrIteratorSupplier = (leadCost) =>
                 {
                     IList<TermAndState> collectedTerms = new List<TermAndState>();
@@ -294,7 +291,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                 }
                 else if (weightOrIterator.weight != null)
                 {
-                    scorer = weightOrIterator.weight.Scorer(context);
+                    scorer = weightOrIterator.weight.GetScorer(context);
                 }
                 else
                 {
@@ -308,7 +305,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                 return Objects.RequireNonNullElseGet(scorer, () => new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty()));
             }
 
-            public override BulkScorer BulkScorer()
+            public override BulkScorer GetBulkScorer()
             {
                 WeightOrDocIdSetIterator weightOrIterator = weightOrIteratorSupplier(long.MaxValue);
                 BulkScorer bulkScorer;
@@ -318,11 +315,11 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                 }
                 else if (weightOrIterator.weight != null)
                 {
-                    bulkScorer = weightOrIterator.weight.BulkScorer(context);
+                    bulkScorer = weightOrIterator.weight.GetBulkScorer(context);
                 }
                 else
                 {
-                    bulkScorer = ConstantScoreScorerSupplier.FromIterator(weightOrIterator.iterator, this.pclass.Score(), this.pclass.scoreMode, context.Reader().MaxDoc()).BulkScorer();
+                    bulkScorer = ConstantScoreScorerSupplier.FromIterator(weightOrIterator.iterator, this.pclass.Score(), this.pclass.scoreMode, context.Reader.MaxDoc).GetBulkScorer();
                 }
 
                 // It's against the API contract to return a null scorer from a non-null ScoreSupplier.
@@ -332,10 +329,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
                 return Objects.RequireNonNullElseGet(bulkScorer, () => new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty())));
             }
 
-            public override long Cost()
-            {
-                return cost;
-            }
+            public override long Cost => cost;
 
             private readonly RewritingWeight pclass;
             private readonly IOLongFunction<WeightOrDocIdSetIterator> weightOrIteratorSupplier;
@@ -369,12 +363,12 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, I
             long cost;
             if (queryTermsCount == -1)
             {
-                cost = terms.GetSumDocFreq();
+                cost = terms.SumDocFreq;
             }
             else
             {
-                long potentialExtraCost = terms.GetSumDocFreq();
-                long indexedTermCount = terms.Size();
+                long potentialExtraCost = terms.SumDocFreq;
+                long indexedTermCount = terms.Count;
                 if (indexedTermCount != -1)
                 {
                     potentialExtraCost -= indexedTermCount;

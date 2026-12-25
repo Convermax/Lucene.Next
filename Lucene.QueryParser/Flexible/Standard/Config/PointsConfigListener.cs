@@ -46,7 +46,7 @@ public class PointsConfigListener : IFieldConfigListener
         Dictionary<string, PointsConfig> pointsConfigMap = config[ConfigurationKeys.PointsConfigMap];
         if (pointsConfigMap != null)
         {
-            PointsConfig pointsConfig = pointsConfigMap[fieldConfig.GetField()];
+            PointsConfig pointsConfig = pointsConfigMap[fieldConfig.Field];
             if (pointsConfig != null)
             {
                 fieldConfig[ConfigurationKeys.PointsConfig] = pointsConfig;

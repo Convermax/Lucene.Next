@@ -11,7 +11,7 @@ public class TestBufferedChecksum : LuceneTestCase
         c.Update(1);
         c.Update(2);
         c.Update(3);
-        AssertEquals(1438416925L, c.GetValue());
+        AssertEquals(1438416925L, c.Value);
     }
 
     public virtual void TestRandom()
@@ -44,12 +44,12 @@ public class TestBufferedChecksum : LuceneTestCase
                     break;
                 case 3:
                     // getValue()
-                    AssertEquals(c1.GetValue(), c2.GetValue());
+                    AssertEquals(c1.Value, c2.Value);
                     break;
             }
         }
 
-        AssertEquals(c1.GetValue(), c2.GetValue());
+        AssertEquals(c1.Value, c2.Value);
     }
 
     public virtual void TestDifferentInputTypes()
@@ -62,7 +62,7 @@ public class TestBufferedChecksum : LuceneTestCase
             byte[] input = new byte[4096];
             Random().NextBytes(input);
             crc.Update(input);
-            long checksum = crc.GetValue();
+            long checksum = crc.Value;
             crc.Reset();
             UpdateByShorts(checksum, buffered, input);
             UpdateByInts(checksum, buffered, input);
@@ -197,7 +197,7 @@ public class TestBufferedChecksum : LuceneTestCase
 
     private void CheckChecksumValueAndReset(long expected, Checksum checksum)
     {
-        AssertEquals(expected, checksum.GetValue());
+        AssertEquals(expected, checksum.Value);
         checksum.Reset();
     }
 }

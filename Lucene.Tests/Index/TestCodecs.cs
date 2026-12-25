@@ -41,7 +41,7 @@ public class TestCodecs : LuceneTestCase
             this.omitTF = omitTF;
             this.storePayloads = storePayloads;
             // TODO: change this test to use all three
-            FieldInfo fieldInfo0 = fieldInfos.FieldInfo(name);
+            FieldInfo fieldInfo0 = fieldInfos.GetFieldInfo(name);
             if (fieldInfo0 != null)
             {
                 fieldInfo = fieldInfo0;
@@ -60,7 +60,7 @@ public class TestCodecs : LuceneTestCase
 
         public virtual int CompareTo(FieldData other)
         {
-            return string.CompareOrdinal(fieldInfo.name, other.fieldInfo.name);
+            return string.CompareOrdinal(fieldInfo.Name, other.fieldInfo.Name);
         }
     }
 
@@ -186,16 +186,16 @@ public class TestCodecs : LuceneTestCase
         };
         FieldInfos fieldInfos = builder.Finish();
         Directory dir = NewDirectory();
-        Codec codec = Codec.GetDefault();
+        Codec codec = Codec.Default;
         SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, Segment, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
-        FieldsProducer reader = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
+        FieldsProducer reader = codec.PostingsFormat.GetFieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         IEnumerator<string> fieldsEnum = reader.GetEnumerator();
         string fieldName = fieldsEnum.Next();
         AssertNotNull(fieldName);
-        Terms terms2 = reader.Terms(fieldName);
+        Terms terms2 = reader.GetTerms(fieldName);
         AssertNotNull(terms2);
-        TermsEnum termsEnum = terms2.GetEnumerator();
+        TermsEnum termsEnum = terms2.GetIterator();
         PostingsEnum postingsEnum = null;
         for (int i = 0; i < NUM_TERMS; i++)
         {
@@ -242,7 +242,7 @@ public class TestCodecs : LuceneTestCase
             JavaSystem.Out.Println("TEST: now write postings");
         }
 
-        Codec codec = Codec.GetDefault();
+        Codec codec = Codec.Default;
         SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, Segment, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         if (Verbose)
@@ -250,7 +250,7 @@ public class TestCodecs : LuceneTestCase
             JavaSystem.Out.Println("TEST: now read postings");
         }
 
-        FieldsProducer terms = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
+        FieldsProducer terms = codec.PostingsFormat.GetFieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         Verify[] threads = new Verify[NumTestThreads - 1];
         for (int i = 0; i < NumTestThreads - 1; i++)
         {
@@ -339,7 +339,7 @@ public class TestCodecs : LuceneTestCase
             for (int iter = 0; iter < NumTestIter; iter++)
             {
                 FieldData field = fields[Random().NextInt(fields.Length)];
-                TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
+                TermsEnum termsEnum = termsDict.GetTerms(field.fieldInfo.Name).GetIterator();
                 int upto = 0;
                 // Test straight enum of the terms:
                 while (true)
@@ -359,14 +359,14 @@ public class TestCodecs : LuceneTestCase
                 TermData term = field.terms[Random().NextInt(field.terms.Length)];
                 TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(term.text2));
                 AssertEquals(status, TermsEnum.SeekStatus.Found);
-                AssertEquals(term.docs.Length, termsEnum.DocFreq());
+                AssertEquals(term.docs.Length, termsEnum.DocFreq);
                 if (field.omitTF)
                 {
                     this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.None), false);
                 }
                 else
                 {
-                    this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.All), true);
+                    this.VerifyDocs(term.docs, term.positions, termsEnum.GetPostings(null, PostingsEnum.All), true);
                 }
 
                 // Test random seek by ord:
@@ -385,15 +385,15 @@ public class TestCodecs : LuceneTestCase
                 if (success)
                 {
                     AssertEquals(status, TermsEnum.SeekStatus.Found);
-                    AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(term.text2)));
-                    AssertEquals(term.docs.Length, termsEnum.DocFreq());
+                    AssertTrue(termsEnum.Term.BytesEquals(new BytesRef(term.text2)));
+                    AssertEquals(term.docs.Length, termsEnum.DocFreq);
                     if (field.omitTF)
                     {
                         this.VerifyDocs(term.docs, term.positions, TestUtil.Docs(Random(), termsEnum, null, PostingsEnum.None), false);
                     }
                     else
                     {
-                        this.VerifyDocs(term.docs, term.positions, termsEnum.Postings(null, PostingsEnum.All), true);
+                        this.VerifyDocs(term.docs, term.positions, termsEnum.GetPostings(null, PostingsEnum.All), true);
                     }
                 }
 
@@ -418,8 +418,8 @@ public class TestCodecs : LuceneTestCase
 
                 for (int i = field.terms.Length - 1; i >= 0; i--)
                 {
-                    AssertEquals(Thread.CurrentThread.GetName() + ": field=" + field.fieldInfo.name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.Found, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
-                    AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
+                    AssertEquals(Thread.CurrentThread.GetName() + ": field=" + field.fieldInfo.Name + " term=" + field.terms[i].text2, TermsEnum.SeekStatus.Found, termsEnum.SeekCeil(new BytesRef(field.terms[i].text2)));
+                    AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq);
                 }
 
                 // Seek to each term by ord, backwards
@@ -428,8 +428,8 @@ public class TestCodecs : LuceneTestCase
                     try
                     {
                         termsEnum.SeekExact(i);
-                        AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
-                        AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[i].text2)));
+                        AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq);
+                        AssertTrue(termsEnum.Term.BytesEquals(new BytesRef(field.terms[i].text2)));
                     }
                     catch (NotSupportedException)
                     {
@@ -441,7 +441,7 @@ public class TestCodecs : LuceneTestCase
                 AssertNotNull(status);
                 // assertEquals(TermsEnum.SeekStatus.NotFound, status);
                 // Make sure we're now pointing to first term
-                AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[0].text2)));
+                AssertTrue(termsEnum.Term.BytesEquals(new BytesRef(field.terms[0].text2)));
                 // Test docs enum
                 termsEnum.SeekCeil(new BytesRef(""));
                 upto = 0;
@@ -455,7 +455,7 @@ public class TestCodecs : LuceneTestCase
                         {
                             // TODO: we should randomize which postings features are available, but
                             // need to coordinate this with the checks below that rely on such features
-                            postings = termsEnum.Postings(null, PostingsEnum.All);
+                            postings = termsEnum.GetPostings(null, PostingsEnum.All);
                         }
                         else
                         {
@@ -512,7 +512,7 @@ public class TestCodecs : LuceneTestCase
                             AssertEquals(term.docs[upto2], doc);
                             if (!field.omitTF)
                             {
-                                AssertEquals(term.positions[upto2].Length, postings.Freq());
+                                AssertEquals(term.positions[upto2].Length, postings.Freq);
                                 if (Random().NextInt(2) == 1)
                                 {
                                     this.VerifyPositions(term.positions[upto2], postings);
@@ -551,7 +551,7 @@ public class TestCodecs : LuceneTestCase
         private sealed class AnonymousIEnumerator : IEnumerator<string>
         {
             internal int upto = -1;
-            public string Current => this.pclass.fields[upto].fieldInfo.name;
+            public string Current => this.pclass.fields[upto].fieldInfo.Name;
             object IEnumerator.Current => Current;
             public bool MoveNext()
             {
@@ -573,12 +573,12 @@ public class TestCodecs : LuceneTestCase
             }
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             // Slow linear search:
             foreach (FieldData fieldData in fields)
             {
-                if (fieldData.fieldInfo.name.Equals(field))
+                if (fieldData.fieldInfo.Name.Equals(field))
                 {
                     return new DataTerms(fieldData);
                 }
@@ -587,10 +587,7 @@ public class TestCodecs : LuceneTestCase
             return null;
         }
 
-        public override int Size()
-        {
-            return fields.Length;
-        }
+        public override int Count => fields.Length;
     }
 
     private class DataTerms : Terms
@@ -601,50 +598,50 @@ public class TestCodecs : LuceneTestCase
             this.fieldData = fieldData;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return new DataTermsEnum(fieldData);
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumTotalTermFreq()
+        public override long SumTotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumDocFreq()
+        public override long SumDocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override bool HasFreqs()
-        {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasFreqs => fieldData.fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasOffsets()
-        {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasOffsets => fieldData.fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasPositions()
-        {
-            return fieldData.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
+        public override bool HasPositions => fieldData.fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPayloads()
-        {
-            return fieldData.fieldInfo.HasPayloads();
-        }
+        public override bool HasPayloads => fieldData.fieldInfo.HasPayloads;
     }
 
     private class DataTermsEnum : BaseTermsEnum
@@ -664,13 +661,10 @@ public class TestCodecs : LuceneTestCase
                 return null;
             }
 
-            return Term();
+            return Term;
         }
 
-        public override BytesRef Term()
-        {
-            return fieldData.terms[upto].text;
-        }
+        public override BytesRef Term => fieldData.terms[upto].text;
 
         public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
@@ -698,27 +692,36 @@ public class TestCodecs : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override long Ord()
+        public override long Ord
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int DocFreq()
+        public override int DocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long TotalTermFreq()
+        public override long TotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             return new DataPostingsEnum(fieldData.terms[upto]);
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new NotSupportedException();
         }
@@ -734,9 +737,12 @@ public class TestCodecs : LuceneTestCase
             this.termData = termData;
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -748,30 +754,24 @@ public class TestCodecs : LuceneTestCase
             }
 
             posUpto = -1;
-            return DocID();
+            return DocID;
         }
 
-        public override int DocID()
-        {
-            return termData.docs[docUpto];
-        }
+        public override int DocID => termData.docs[docUpto];
 
         public override int Advance(int target)
         {
             // Slow linear impl:
             NextDoc();
-            while (DocID() < target)
+            while (DocID < target)
             {
                 NextDoc();
             }
 
-            return DocID();
+            return DocID;
         }
 
-        public override int Freq()
-        {
-            return termData.positions[docUpto].Length;
-        }
+        public override int Freq => termData.positions[docUpto].Length;
 
         public override int NextPosition()
         {
@@ -784,23 +784,29 @@ public class TestCodecs : LuceneTestCase
             return termData.positions[docUpto][posUpto].payload;
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
     private void Write(SegmentInfo si, FieldInfos fieldInfos, Directory dir, FieldData[] fields)
     {
-        Codec codec = si.GetCodec();
-        SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
+        Codec codec = si.Codec;
+        SegmentWriteState state = new SegmentWriteState(InfoStream.Default, dir, si, fieldInfos, null, NewIOContext(Random()));
         Arrays.Sort(fields);
-        FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(state);
+        FieldsConsumer consumer = codec.PostingsFormat.GetFieldsConsumer(state);
         NormsProducer fakeNorms = new AnonymousNormsProducer(si);
         bool success = false;
         try
@@ -836,19 +842,13 @@ public class TestCodecs : LuceneTestCase
             return Advance(doc + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return si.MaxDoc();
-        }
+        public override long Cost => si.MaxDoc;
 
         public override int Advance(int target)
         {
-            if (target >= si.MaxDoc())
+            if (target >= si.MaxDoc)
             {
                 return doc = NoMoreDocs;
             }
@@ -864,10 +864,7 @@ public class TestCodecs : LuceneTestCase
             return true;
         }
 
-        public override long LongValue()
-        {
-            return 1;
-        }
+        public override long LongValue => 1;
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
@@ -896,7 +893,7 @@ public class TestCodecs : LuceneTestCase
     public virtual void TestDocsOnlyFreq()
     {
         // tests that when fields are indexed with DOCS_ONLY, the Codec
-        // returns 1 in docsEnum.freq()
+        // returns 1 in docsEnum.Freq
         Directory dir = NewDirectory();
         Random random = Random();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
@@ -912,12 +909,12 @@ public class TestCodecs : LuceneTestCase
         writer.Dispose();
         Term term = new Term("f", new BytesRef("doc"));
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PostingsEnum de = ctx.Reader().Postings(term);
+            PostingsEnum de = ctx.Reader.GetPostings(term);
             while (de.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                AssertEquals("wrong freq for doc " + de.DocID(), 1, de.Freq());
+                AssertEquals("wrong freq for doc " + de.DocID, 1, de.Freq);
             }
         }
 

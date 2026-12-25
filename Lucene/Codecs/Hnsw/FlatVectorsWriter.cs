@@ -23,10 +23,7 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
     }
 
     /// <returns>the <see cref="IFlatVectorsScorer"/> for this reader.</returns>
-    public virtual IFlatVectorsScorer GetFlatVectorScorer()
-    {
-        return vectorsScorer;
-    }
+    public virtual IFlatVectorsScorer FlatVectorScorer => vectorsScorer;
 
     /// <summary>
     /// Add a new field for indexing
@@ -99,6 +96,6 @@ public abstract class FlatVectorsWriter : KnnVectorsWriter
         /// <returns>a scorer supplier over the merged vectors, or <c>null</c> if this data cannot serve
         /// that reader</returns>
         /// <exception cref="IOException">if an I/O error occurs</exception>
-        ICloseableRandomVectorScorerSupplier ScorerSupplier(FlatVectorsReader mergedReader);
+        ICloseableRandomVectorScorerSupplier GetScorerSupplier(FlatVectorsReader mergedReader);
     }
 }

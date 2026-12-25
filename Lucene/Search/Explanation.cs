@@ -71,39 +71,24 @@ public sealed class Explanation
     /// <summary>
     /// Indicates whether this Explanation models a match.
     /// </summary>
-    public bool IsMatch()
-    {
-        return match;
-    }
+    public bool IsMatch => match;
 
     /// <summary>
     /// The value assigned to this explanation node.
     /// </summary>
-    public Number GetValue()
-    {
-        return value;
-    }
+    public Number Value => value;
 
     /// <summary>
     /// A description of this explanation node.
     /// </summary>
-    public string GetDescription()
-    {
-        return description;
-    }
+    public string Description => description;
 
-    private string GetSummary()
-    {
-        return GetValue() + " = " + GetDescription();
-    }
+    private string Summary => Value + " = " + Description;
 
     /// <summary>
     /// The sub-nodes of this explanation node.
     /// </summary>
-    public Explanation[] GetDetails()
-    {
-        return details.ToArray();
-    }
+    public Explanation[] Details => details.ToArray();
 
     /// <summary>
     /// Render an explanation as text.
@@ -121,9 +106,9 @@ public sealed class Explanation
             buffer.Append("  ");
         }
 
-        buffer.Append(GetSummary());
+        buffer.Append(Summary);
         buffer.Append("\n");
-        Explanation[] details = GetDetails();
+        Explanation[] details = Details;
         for (int i = 0; i < details.Length; i++)
         {
             buffer.Append(details[i].ToString(depth + 1));

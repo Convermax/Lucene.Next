@@ -43,93 +43,87 @@ public sealed class SlowCodecReaderWrapper
 
     private sealed class AnonymousCodecReader : CodecReader
     {
-        public override TermVectorsReader GetTermVectorsReader()
+        public override TermVectorsReader TermVectorsReader
         {
-            reader.EnsureOpen();
-            return ReaderToTermVectorsReader(reader);
-        }
-
-        public override StoredFieldsReader GetFieldsReader()
-        {
-            reader.EnsureOpen();
-            return ReaderToStoredFieldsReader(reader);
-        }
-
-        public override NormsProducer GetNormsReader()
-        {
-            reader.EnsureOpen();
-            return ReaderToNormsProducer(reader);
-        }
-
-        public override DocValuesProducer GetDocValuesReader()
-        {
-            reader.EnsureOpen();
-            return ReaderToDocValuesProducer(reader);
-        }
-
-        public override KnnVectorsReader GetVectorReader()
-        {
-            reader.EnsureOpen();
-            return ReaderToVectorReader(reader);
-        }
-
-        public override FieldsProducer GetPostingsReader()
-        {
-            reader.EnsureOpen();
-            try
+            get
             {
-                return ReaderToFieldsProducer(reader);
-            }
-            catch (IOException bogus)
-            {
-                throw new InvalidOperationException(nameof(IOException), bogus);
+                reader.EnsureOpen();
+                return ReaderToTermVectorsReader(reader);
             }
         }
 
-        public override FieldInfos GetFieldInfos()
+        public override StoredFieldsReader FieldsReader
         {
-            return reader.GetFieldInfos();
+            get
+            {
+                reader.EnsureOpen();
+                return ReaderToStoredFieldsReader(reader);
+            }
         }
 
-        public override PointsReader GetPointsReader()
+        public override NormsProducer NormsReader
         {
-            return PointValuesToReader(reader);
+            get
+            {
+                reader.EnsureOpen();
+                return ReaderToNormsProducer(reader);
+            }
         }
 
-        public override IBits GetLiveDocs()
+        public override DocValuesProducer DocValuesReader
         {
-            return reader.GetLiveDocs();
+            get
+            {
+                reader.EnsureOpen();
+                return ReaderToDocValuesProducer(reader);
+            }
         }
 
-        public override int NumDocs()
+        public override KnnVectorsReader VectorReader
         {
-            return reader.NumDocs();
+            get
+            {
+                reader.EnsureOpen();
+                return ReaderToVectorReader(reader);
+            }
         }
 
-        public override int MaxDoc()
+        public override FieldsProducer PostingsReader
         {
-            return reader.MaxDoc();
+            get
+            {
+                reader.EnsureOpen();
+                try
+                {
+                    return ReaderToFieldsProducer(reader);
+                }
+                catch (IOException bogus)
+                {
+                    throw new InvalidOperationException(nameof(IOException), bogus);
+                }
+            }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return reader.GetCoreCacheHelper();
-        }
+        public override FieldInfos FieldInfos => reader.FieldInfos;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return reader.GetReaderCacheHelper();
-        }
+        public override PointsReader PointsReader => PointValuesToReader(reader);
+
+        public override IBits LiveDocs => reader.LiveDocs;
+
+        public override int NumDocs => reader.NumDocs;
+
+        public override int MaxDoc => reader.MaxDoc;
+
+        public override ICacheHelper CoreCacheHelper => reader.CoreCacheHelper;
+
+        public override ICacheHelper ReaderCacheHelper => reader.ReaderCacheHelper;
 
         public override string ToString()
         {
             return "SlowCodecReaderWrapper(" + reader + ")";
         }
 
-        public override LeafMetaData GetMetaData()
-        {
-            return reader.GetMetaData();
-        }
+        public override LeafMetaData MetaData => reader.MetaData;
 
         private readonly LeafReader reader;
         public AnonymousCodecReader(LeafReader reader)
@@ -214,8 +208,8 @@ public sealed class SlowCodecReaderWrapper
         public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
         {
             SegmentReader segmentReader = SegmentReader(reader);
-            var vectorsReader = segmentReader.GetVectorReader();
-            vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
+            var vectorsReader = segmentReader.VectorReader;
+            vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.Name);
             return vectorsReader.GetOffHeapByteSize(fieldInfo);
         }
 
@@ -224,8 +218,8 @@ public sealed class SlowCodecReaderWrapper
             SegmentReader segmentReader = UnwrapSegmentReader(reader);
             if (segmentReader != null)
             {
-                var vectorsReader = segmentReader.GetVectorReader();
-                vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.name);
+                var vectorsReader = segmentReader.VectorReader;
+                vectorsReader = vectorsReader.UnwrapReaderForField(fieldInfo.Name);
                 return vectorsReader.GetVectorCount(fieldInfo);
             }
 
@@ -281,7 +275,7 @@ public sealed class SlowCodecReaderWrapper
     {
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            return reader.GetNormValues(field.name);
+            return reader.GetNormValues(field.Name);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -308,32 +302,32 @@ public sealed class SlowCodecReaderWrapper
     {
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            return reader.GetNumericDocValues(field.name);
+            return reader.GetNumericDocValues(field.Name);
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            return reader.GetBinaryDocValues(field.name);
+            return reader.GetBinaryDocValues(field.Name);
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
-            return reader.GetSortedDocValues(field.name);
+            return reader.GetSortedDocValues(field.Name);
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
-            return reader.GetSortedNumericDocValues(field.name);
+            return reader.GetSortedNumericDocValues(field.Name);
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
-            return reader.GetSortedSetDocValues(field.name);
+            return reader.GetSortedSetDocValues(field.Name);
         }
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
-            return reader.GetDocValuesSkipper(field.name);
+            return reader.GetDocValuesSkipper(field.Name);
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -356,7 +350,7 @@ public sealed class SlowCodecReaderWrapper
         StoredFields storedFields;
         try
         {
-            storedFields = reader.StoredFields();
+            storedFields = reader.GetStoredFields();
         }
         catch (IOException e)
         {
@@ -373,9 +367,9 @@ public sealed class SlowCodecReaderWrapper
             storedFields.Prefetch(docID);
         }
 
-        public override void Document(int docID, StoredFieldVisitor visitor)
+        public override void VisitDocument(int docID, StoredFieldVisitor visitor)
         {
-            storedFields.Document(docID, visitor);
+            storedFields.VisitDocument(docID, visitor);
         }
 
         public override StoredFieldsReader Clone()
@@ -405,7 +399,7 @@ public sealed class SlowCodecReaderWrapper
         TermVectors termVectors;
         try
         {
-            termVectors = reader.TermVectors();
+            termVectors = reader.GetTermVectors();
         }
         catch (IOException e)
         {
@@ -452,11 +446,11 @@ public sealed class SlowCodecReaderWrapper
     private static FieldsProducer ReaderToFieldsProducer(LeafReader reader)
     {
         List<string> indexedFields = new List<string>();
-        foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
+        foreach (FieldInfo fieldInfo in reader.FieldInfos)
         {
-            if (fieldInfo.GetIndexOptions() != IndexOptions.None)
+            if (fieldInfo.IndexOptions != IndexOptions.None)
             {
-                indexedFields.Add(fieldInfo.name);
+                indexedFields.Add(fieldInfo.Name);
             }
         }
 
@@ -471,15 +465,12 @@ public sealed class SlowCodecReaderWrapper
             return indexedFields.GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            return reader.Terms(field);
+            return reader.GetTerms(field);
         }
 
-        public override int Size()
-        {
-            return indexedFields.Count;
-        }
+        public override int Count => indexedFields.Count;
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {

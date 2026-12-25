@@ -21,30 +21,30 @@ public class TestPhraseMatcherContract : LuceneTestCase
 
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext context = reader.Leaves()[0];
+                LeafReaderContext context = reader.Leaves[0];
                 PhraseQuery.PostingsAndFreq[] postings = new PhraseQuery.PostingsAndFreq[2];
                 Term t1 = new Term("body", "quick");
                 Term t2 = new Term("body", "brown");
-                Terms bodyTerms = context.Reader().Terms("body");
-                TermsEnum te1 = bodyTerms.GetEnumerator();
-                te1.SeekExact(t1.Bytes());
-                PostingsEnum pe1 = te1.Impacts(PostingsEnum.All);
-                TermsEnum te2 = bodyTerms.GetEnumerator();
-                te2.SeekExact(t2.Bytes());
-                PostingsEnum pe2 = te2.Impacts(PostingsEnum.All);
+                Terms bodyTerms = context.Reader.GetTerms("body");
+                TermsEnum te1 = bodyTerms.GetIterator();
+                te1.SeekExact(t1.Bytes);
+                PostingsEnum pe1 = te1.GetImpacts(PostingsEnum.All);
+                TermsEnum te2 = bodyTerms.GetIterator();
+                te2.SeekExact(t2.Bytes);
+                PostingsEnum pe2 = te2.GetImpacts(PostingsEnum.All);
                 postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
                 postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
-                FieldStats fieldStats = searcher.FieldStats("body");
+                FieldStats fieldStats = searcher.GetFieldStats("body");
                 AssertNotNull(fieldStats);
                 // Same stats path as PhraseWeight#getStats (PhraseQuery#createWeight)
                 TermStates ts1 = TermStates.Build(searcher, t1, true);
                 TermStates ts2 = TermStates.Build(searcher, t2, true);
-                AssertTrue(ts1.DocFreq() > 0);
-                AssertTrue(ts2.DocFreq() > 0);
-                Similarity.SimScorer scorer = new BM25Similarity().Scorer(1F, fieldStats, searcher.TermStats(t1, ts1.DocFreq(), ts1.TotalTermFreq()), searcher.TermStats(t2, ts2.DocFreq(), ts2.TotalTermFreq()));
+                AssertTrue(ts1.DocFreq > 0);
+                AssertTrue(ts2.DocFreq > 0);
+                Similarity.SimScorer scorer = new BM25Similarity().GetScorer(1F, fieldStats, searcher.GetTermStats(t1, ts1.DocFreq, ts1.TotalTermFreq), searcher.GetTermStats(t2, ts2.DocFreq, ts2.TotalTermFreq));
                 ExactPhraseMatcher matcher = new ExactPhraseMatcher(postings, ScoreMode.TopScores, scorer, 1F);
-                DocIdSetIterator approximation = matcher.Approximation();
+                DocIdSetIterator approximation = matcher.Approximation;
                 int docId = approximation.NextDoc();
                 AssertNotEquals(DocIdSetIterator.NoMoreDocs, docId);
                 // CALL maxFreq BEFORE resetPositions
@@ -71,30 +71,30 @@ public class TestPhraseMatcherContract : LuceneTestCase
 
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext context = reader.Leaves()[0];
+                LeafReaderContext context = reader.Leaves[0];
                 Term t1 = new Term("body", "quick");
                 Term t2 = new Term("body", "fox");
                 PhraseQuery.PostingsAndFreq[] postings = new PhraseQuery.PostingsAndFreq[2];
-                Terms bodyTerms = context.Reader().Terms("body");
-                TermsEnum te1 = bodyTerms.GetEnumerator();
-                te1.SeekExact(t1.Bytes());
-                PostingsEnum pe1 = te1.Impacts(PostingsEnum.All);
-                TermsEnum te2 = bodyTerms.GetEnumerator();
-                te2.SeekExact(t2.Bytes());
-                PostingsEnum pe2 = te2.Impacts(PostingsEnum.All);
+                Terms bodyTerms = context.Reader.GetTerms("body");
+                TermsEnum te1 = bodyTerms.GetIterator();
+                te1.SeekExact(t1.Bytes);
+                PostingsEnum pe1 = te1.GetImpacts(PostingsEnum.All);
+                TermsEnum te2 = bodyTerms.GetIterator();
+                te2.SeekExact(t2.Bytes);
+                PostingsEnum pe2 = te2.GetImpacts(PostingsEnum.All);
                 postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
                 postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
-                FieldStats fieldStats = searcher.FieldStats("body");
+                FieldStats fieldStats = searcher.GetFieldStats("body");
                 AssertNotNull(fieldStats);
                 TermStates ts1 = TermStates.Build(searcher, t1, true);
                 TermStates ts2 = TermStates.Build(searcher, t2, true);
-                AssertTrue(ts1.DocFreq() > 0);
-                AssertTrue(ts2.DocFreq() > 0);
-                Similarity.SimScorer scorer = new BM25Similarity().Scorer(1F, fieldStats, searcher.TermStats(t1, ts1.DocFreq(), ts1.TotalTermFreq()), searcher.TermStats(t2, ts2.DocFreq(), ts2.TotalTermFreq()));
+                AssertTrue(ts1.DocFreq > 0);
+                AssertTrue(ts2.DocFreq > 0);
+                Similarity.SimScorer scorer = new BM25Similarity().GetScorer(1F, fieldStats, searcher.GetTermStats(t1, ts1.DocFreq, ts1.TotalTermFreq), searcher.GetTermStats(t2, ts2.DocFreq, ts2.TotalTermFreq));
                 // Slop 2 allows "quick silver fox"
                 SloppyPhraseMatcher matcher = new SloppyPhraseMatcher(postings, 2, ScoreMode.TopScores, scorer, 1F, false);
-                DocIdSetIterator approximation = matcher.Approximation();
+                DocIdSetIterator approximation = matcher.Approximation;
                 int docId = approximation.NextDoc();
                 AssertNotEquals(DocIdSetIterator.NoMoreDocs, docId);
                 // CALL maxFreq BEFORE resetPositions

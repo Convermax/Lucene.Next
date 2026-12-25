@@ -14,9 +14,9 @@ public class TestParallelCompositeReader : LuceneTestCase
         single = Single(Random(), false);
         parallel = Parallel(Random(), false);
         Queries();
-        single.GetIndexReader().Dispose();
+        single.IndexReader.Dispose();
         single = null;
-        parallel.GetIndexReader().Dispose();
+        parallel.IndexReader.Dispose();
         parallel = null;
         dir.Dispose();
         dir = null;
@@ -31,9 +31,9 @@ public class TestParallelCompositeReader : LuceneTestCase
         single = Single(Random(), true);
         parallel = Parallel(Random(), true);
         Queries();
-        single.GetIndexReader().Dispose();
+        single.IndexReader.Dispose();
         single = null;
-        parallel.GetIndexReader().Dispose();
+        parallel.IndexReader.Dispose();
         parallel = null;
         dir.Dispose();
         dir = null;
@@ -66,15 +66,15 @@ public class TestParallelCompositeReader : LuceneTestCase
         DirectoryReader ir1, ir2;
         // close subreaders, ParallelReader will not change refCounts, but close on its own close
         ParallelCompositeReader pr = new ParallelCompositeReader(ir1 = DirectoryReader.Open(dir1), ir2 = DirectoryReader.Open(dir2));
-        IndexReader psub1 = pr.GetSequentialSubReaders()[0];
+        IndexReader psub1 = pr.SequentialSubReaders[0];
         // check RefCounts
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
-        AssertEquals(1, psub1.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
+        AssertEquals(1, psub1.RefCount);
         pr.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
-        AssertEquals(0, psub1.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
+        AssertEquals(0, psub1.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -87,20 +87,20 @@ public class TestParallelCompositeReader : LuceneTestCase
         DirectoryReader ir2 = DirectoryReader.Open(dir2);
         // don't close subreaders, so ParallelReader will increment refcounts
         ParallelCompositeReader pr = new ParallelCompositeReader(false, ir1, ir2);
-        IndexReader psub1 = pr.GetSequentialSubReaders()[0];
+        IndexReader psub1 = pr.SequentialSubReaders[0];
         // check RefCounts
-        AssertEquals(2, ir1.GetRefCount());
-        AssertEquals(2, ir2.GetRefCount());
-        AssertEquals("refCount must be 1, as the synthetic reader was created by ParallelCompositeReader", 1, psub1.GetRefCount());
+        AssertEquals(2, ir1.RefCount);
+        AssertEquals(2, ir2.RefCount);
+        AssertEquals("refCount must be 1, as the synthetic reader was created by ParallelCompositeReader", 1, psub1.RefCount);
         pr.Dispose();
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
-        AssertEquals("refcount must be 0 because parent was closed", 0, psub1.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
+        AssertEquals("refcount must be 0 because parent was closed", 0, psub1.RefCount);
         ir1.Dispose();
         ir2.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
-        AssertEquals("refcount should not change anymore", 0, psub1.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
+        AssertEquals("refcount should not change anymore", 0, psub1.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -127,14 +127,14 @@ public class TestParallelCompositeReader : LuceneTestCase
 
         // with overlapping
         ParallelCompositeReader pr = new ParallelCompositeReader(closeSubReaders, new CompositeReader[] { ir2 }, new CompositeReader[] { ir2 });
-        AssertEquals(3, pr.Leaves().Count);
-        AssertEquals(ir1.GetReaderCacheHelper(), pr.GetReaderCacheHelper());
+        AssertEquals(3, pr.Leaves.Count);
+        AssertEquals(ir1.ReaderCacheHelper, pr.ReaderCacheHelper);
         int i = 0;
-        foreach (LeafReaderContext cxt in pr.Leaves())
+        foreach (LeafReaderContext cxt in pr.Leaves)
         {
-            LeafReader originalLeaf = ir1.Leaves()[i++].Reader();
-            AssertEquals(originalLeaf.GetCoreCacheHelper(), cxt.Reader().GetCoreCacheHelper());
-            AssertEquals(originalLeaf.GetReaderCacheHelper(), cxt.Reader().GetReaderCacheHelper());
+            LeafReader originalLeaf = ir1.Leaves[i++].Reader;
+            AssertEquals(originalLeaf.CoreCacheHelper, cxt.Reader.CoreCacheHelper);
+            AssertEquals(originalLeaf.ReaderCacheHelper, cxt.Reader.ReaderCacheHelper);
         }
 
         pr.Dispose();
@@ -165,24 +165,24 @@ public class TestParallelCompositeReader : LuceneTestCase
     {
         Directory dir1 = GetDir1(Random());
         CompositeReader ir1 = DirectoryReader.Open(dir1);
-        AssertEquals(1, ir1.GetSequentialSubReaders()[0].GetRefCount());
+        AssertEquals(1, ir1.SequentialSubReaders[0].RefCount);
         // with overlapping
         ParallelCompositeReader pr = new ParallelCompositeReader(true, new CompositeReader[] { ir1 }, new CompositeReader[] { ir1 });
-        IndexReader psub = pr.GetSequentialSubReaders()[0];
-        AssertEquals(1, psub.GetRefCount());
+        IndexReader psub = pr.SequentialSubReaders[0];
+        AssertEquals(1, psub.RefCount);
         ir1.Dispose();
-        AssertEquals("refCount of synthetic subreader should be unchanged", 1, psub.GetRefCount());
+        AssertEquals("refCount of synthetic subreader should be unchanged", 1, psub.RefCount);
         ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
-            psub.StoredFields().Document(0);
+            psub.GetStoredFields().GetDocument(0);
         });
         ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
-            pr.StoredFields().Document(0);
+            pr.GetStoredFields().GetDocument(0);
         });
         // noop:
         pr.Dispose();
-        AssertEquals(0, psub.GetRefCount());
+        AssertEquals(0, psub.RefCount);
         dir1.Dispose();
     }
 
@@ -206,12 +206,12 @@ public class TestParallelCompositeReader : LuceneTestCase
         {
             new ParallelCompositeReader(Random().NextBoolean(), ir1, ir2);
         });
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
         ir1.Dispose();
         ir2.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -234,12 +234,12 @@ public class TestParallelCompositeReader : LuceneTestCase
         {
             new ParallelCompositeReader(Random().NextBoolean(), readers, readers);
         });
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
         ir1.Dispose();
         ir2.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -252,10 +252,10 @@ public class TestParallelCompositeReader : LuceneTestCase
         CompositeReader ir2 = DirectoryReader.Open(dir2);
         // with overlapping
         ParallelCompositeReader pr = new ParallelCompositeReader(false, new CompositeReader[] { ir1, ir2 }, new CompositeReader[] { ir1 });
-        AssertEquals("v1", pr.StoredFields().Document(0)["f1"]);
-        AssertEquals("v1", pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
         AssertNotNull(MultiTerms.GetTerms(pr, "f1"));
         AssertNotNull(MultiTerms.GetTerms(pr, "f2"));
@@ -264,10 +264,10 @@ public class TestParallelCompositeReader : LuceneTestCase
         pr.Dispose();
         // no stored fields at all
         pr = new ParallelCompositeReader(false, new CompositeReader[] { ir2 }, new CompositeReader[0]);
-        AssertNull(pr.StoredFields().Document(0)["f1"]);
-        AssertNull(pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
         AssertNull(MultiTerms.GetTerms(pr, "f1"));
         AssertNull(MultiTerms.GetTerms(pr, "f2"));
@@ -276,10 +276,10 @@ public class TestParallelCompositeReader : LuceneTestCase
         pr.Dispose();
         // without overlapping
         pr = new ParallelCompositeReader(true, new CompositeReader[] { ir2 }, new CompositeReader[] { ir1 });
-        AssertEquals("v1", pr.StoredFields().Document(0)["f1"]);
-        AssertEquals("v1", pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
         AssertNull(MultiTerms.GetTerms(pr, "f1"));
         AssertNull(MultiTerms.GetTerms(pr, "f2"));
@@ -319,16 +319,16 @@ public class TestParallelCompositeReader : LuceneTestCase
 
     private void QueryTest(Query query)
     {
-        ScoreDoc[] parallelHits = parallel.Search(query, 1000).scoreDocs;
-        ScoreDoc[] singleHits = single.Search(query, 1000).scoreDocs;
+        ScoreDoc[] parallelHits = parallel.Search(query, 1000).ScoreDocs;
+        ScoreDoc[] singleHits = single.Search(query, 1000).ScoreDocs;
         AssertEquals(parallelHits.Length, singleHits.Length);
-        StoredFields parallelFields = parallel.StoredFields();
-        StoredFields singleFields = single.StoredFields();
+        StoredFields parallelFields = parallel.GetStoredFields();
+        StoredFields singleFields = single.GetStoredFields();
         for (int i = 0; i < parallelHits.Length; i++)
         {
-            AssertEquals(parallelHits[i].score, singleHits[i].score, 0.001F);
-            Document docParallel = parallelFields.Document(parallelHits[i].doc);
-            Document docSingle = singleFields.Document(singleHits[i].doc);
+            AssertEquals(parallelHits[i].Score, singleHits[i].Score, 0.001F);
+            Document docParallel = parallelFields.GetDocument(parallelHits[i].Doc);
+            Document docSingle = singleFields.GetDocument(singleHits[i].Doc);
             AssertEquals(docParallel["f1"], docSingle["f1"]);
             AssertEquals(docParallel["f2"], docSingle["f2"]);
             AssertEquals(docParallel["f3"], docSingle["f3"]);
@@ -389,15 +389,15 @@ public class TestParallelCompositeReader : LuceneTestCase
         {
             rd1 = new MultiReader(DirectoryReader.Open(dir1), DirectoryReader.Open(dir1));
             rd2 = new MultiReader(DirectoryReader.Open(dir2), DirectoryReader.Open(dir2));
-            AssertEquals(2, rd1.GetContext().Children().Count);
-            AssertEquals(2, rd2.GetContext().Children().Count);
+            AssertEquals(2, rd1.Context.Children.Count);
+            AssertEquals(2, rd2.Context.Children.Count);
         }
         else
         {
             rd1 = DirectoryReader.Open(dir1);
             rd2 = DirectoryReader.Open(dir2);
-            AssertEquals(3, rd1.GetContext().Children().Count);
-            AssertEquals(3, rd2.GetContext().Children().Count);
+            AssertEquals(3, rd1.Context.Children.Count);
+            AssertEquals(3, rd2.Context.Children.Count);
         }
 
         ParallelCompositeReader pr = new ParallelCompositeReader(rd1, rd2);

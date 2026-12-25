@@ -54,7 +54,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     internal int metaDataUpto;
     internal readonly BlockTermState state;
     // metadata
-    public byte[] bytes;
+    public byte[] Bytes;
     internal ByteArrayDataInput bytesReader;
     private readonly OrdsSegmentTermsEnum ste;
     public OrdsSegmentTermsEnumFrame(OrdsSegmentTermsEnum ste, int ord)
@@ -62,12 +62,12 @@ internal sealed class OrdsSegmentTermsEnumFrame
         this.ste = ste;
         this.ord = ord;
         this.state = ste.fr.parent.postingsReader.NewTermState();
-        this.state.totalTermFreq = -1;
+        this.state.TotalTermFreq = -1;
     }
 
     public void SetFloorData(ByteArrayDataInput @in, BytesRef source)
     {
-        int numBytes = source.length - (@in.GetPosition() - source.offset);
+        int numBytes = source.Length - (@in.Position - source.Offset);
         if (Asserts.Enabled && !(numBytes > 0))
             throw new InvalidOperationException("numBytes>0");
         if (numBytes > floorData.Length)
@@ -75,7 +75,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             floorData = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
-        Array.Copy(source.bytes, source.offset + @in.GetPosition(), floorData, 0, numBytes);
+        Array.Copy(source.Bytes, source.Offset + @in.Position, floorData, 0, numBytes);
         floorDataReader.Reset(floorData, 0, numBytes);
         numFollowFloorBlocks = floorDataReader.ReadVInt();
         nextFloorLabel = floorDataReader.ReadByte() & 0xff;
@@ -83,15 +83,12 @@ internal sealed class OrdsSegmentTermsEnumFrame
                                                                       // " shift=" + (nextFloorTermOrd-termOrdOrig));
                                                                       // if (DEBUG) {
                                                                       // System.out.println("    setFloorData fpOrig=" + fpOrig + " bytes=" + new
-                                                                      // BytesRef(source.bytes, source.offset + in.getPosition(), numBytes) + " numFollowFloorBlocks="
+                                                                      // BytesRef(source.bytes, source.offset + in.Position, numBytes) + " numFollowFloorBlocks="
                                                                       // + numFollowFloorBlocks + " nextFloorLabel=" + toHex(nextFloorLabel));
                                                                       // }
     }
 
-    public int GetTermBlockOrd()
-    {
-        return isLeafBlock ? nextEnt : state.termBlockOrd;
-    }
+    public int TermBlockOrd => isLeafBlock ? nextEnt : state.TermBlockOrd;
 
     internal void LoadNextFloorBlock()
     {
@@ -164,34 +161,34 @@ internal sealed class OrdsSegmentTermsEnumFrame
             statBytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
-        // System.out.println("READ stats numBytes=" + numBytes + " fp=" + ste.in.getFilePointer());
+        // System.out.println("READ stats numBytes=" + numBytes + " fp=" + ste.in.FilePointer);
         ste.@in.ReadBytes(statBytes, 0, numBytes);
         statsReader.Reset(statBytes, 0, numBytes);
         metaDataUpto = 0;
-        state.termBlockOrd = 0;
+        state.TermBlockOrd = 0;
         nextEnt = 0;
         lastSubFP = -1;
         // TODO: we could skip this if !hasTerms; but
         // that's rare so won't help much
         // metadata
         numBytes = ste.@in.ReadVInt();
-        if (bytes == null)
+        if (Bytes == null)
         {
-            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            Bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
             bytesReader = new ByteArrayDataInput();
         }
-        else if (bytes.Length < numBytes)
+        else if (Bytes.Length < numBytes)
         {
-            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            Bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
-        ste.@in.ReadBytes(bytes, 0, numBytes);
-        bytesReader.Reset(bytes, 0, numBytes);
+        ste.@in.ReadBytes(Bytes, 0, numBytes);
+        bytesReader.Reset(Bytes, 0, numBytes);
         // Sub-blocks of a single floor block are always
         // written one after another -- tail recurse:
-        fpEnd = ste.@in.GetFilePointer(); // if (DEBUG) {
-                                          //   System.out.println("      fpEnd=" + fpEnd);
-                                          // }
+        fpEnd = ste.@in.FilePointer; // if (DEBUG) {
+                                     //   System.out.println("      fpEnd=" + fpEnd);
+                                     // }
     }
 
     internal void Rewind()
@@ -259,10 +256,10 @@ internal sealed class OrdsSegmentTermsEnumFrame
         nextEnt++;
         termOrd++;
         suffixLength = suffixesReader.ReadVInt();
-        startBytePos = suffixesReader.GetPosition();
-        ste.term.SetLength(prefixLength + suffixLength);
-        ste.term.Grow(ste.term.Length());
-        suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
+        startBytePos = suffixesReader.Position;
+        ste.term.Length = prefixLength + suffixLength;
+        ste.term.Grow(ste.term.Length);
+        suffixesReader.ReadBytes(ste.term.Bytes, prefixLength, suffixLength);
         // A normal term
         ste.termExists = true;
         return false;
@@ -277,16 +274,16 @@ internal sealed class OrdsSegmentTermsEnumFrame
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffixLength = code >>> 1;
-        startBytePos = suffixesReader.GetPosition();
-        ste.term.SetLength(prefixLength + suffixLength);
-        ste.term.Grow(ste.term.Length());
-        suffixesReader.ReadBytes(ste.term.Bytes(), prefixLength, suffixLength);
+        startBytePos = suffixesReader.Position;
+        ste.term.Length = prefixLength + suffixLength;
+        ste.term.Grow(ste.term.Length);
+        suffixesReader.ReadBytes(ste.term.Bytes, prefixLength, suffixLength);
         if ((code & 1) == 0)
         {
             // A normal term
             ste.termExists = true;
             subCode = 0;
-            state.termBlockOrd++;
+            state.TermBlockOrd++;
             termOrd++;
             return false;
         }
@@ -309,7 +306,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     // floor blocks we "typically" get
     public void ScanToFloorFrame(BytesRef target)
     {
-        if (!isFloor || target.length <= prefixLength)
+        if (!isFloor || target.Length <= prefixLength)
         {
             // if (DEBUG) {
             //    System.out.println("    scanToFloorFrame skip: isFloor=" + isFloor + " target.length=" +
@@ -318,7 +315,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return;
         }
 
-        int targetLabel = target.bytes[target.offset + prefixLength] & 0xFF;
+        int targetLabel = target.Bytes[target.Offset + prefixLength] & 0xFF;
         if (targetLabel < nextFloorLabel)
         {
             // if (DEBUG) {
@@ -445,7 +442,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
         if (Asserts.Enabled && !(nextEnt >= 0))
             throw new InvalidOperationException("nextEnt>=0");
         // lazily catch up on metadata decode:
-        int limit = GetTermBlockOrd();
+        int limit = TermBlockOrd;
         bool absolute = metaDataUpto == 0;
         if (Asserts.Enabled && !(limit > 0))
             throw new InvalidOperationException("limit=" + limit + " isLeafBlock=" + isLeafBlock + " nextEnt=" + nextEnt);
@@ -462,16 +459,16 @@ internal sealed class OrdsSegmentTermsEnumFrame
             // TODO: if docFreq were bulk decoded we could
             // just skipN here:
             // stats
-            state.docFreq = statsReader.ReadVInt();
+            state.DocFreq = statsReader.ReadVInt();
             // if (DEBUG) System.out.println("    dF=" + state.docFreq);
-            if (ste.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
+            if (ste.fr.fieldInfo.IndexOptions == IndexOptions.Docs)
             {
                 // all tf values are 1
-                state.totalTermFreq = state.docFreq;
+                state.TotalTermFreq = state.DocFreq;
             }
             else
             {
-                state.totalTermFreq = state.docFreq + statsReader.ReadVLong(); // if (DEBUG) System.out.println("    totTF=" + state.totalTermFreq);
+                state.TotalTermFreq = state.DocFreq + statsReader.ReadVLong(); // if (DEBUG) System.out.println("    totTF=" + state.totalTermFreq);
             }
 
             // if (DEBUG) System.out.println("    longsSize=" + ste.fr.longsSize);
@@ -481,7 +478,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             absolute = false;
         }
 
-        state.termBlockOrd = metaDataUpto;
+        state.TermBlockOrd = metaDataUpto;
     }
 
     // Used only by assert
@@ -489,7 +486,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     {
         for (int bytePos = 0; bytePos < prefixLength; bytePos++)
         {
-            if (target.bytes[target.offset + bytePos] != ste.term.ByteAt(bytePos))
+            if (target.Bytes[target.Offset + bytePos] != ste.term.ByteAt(bytePos))
             {
                 return false;
             }
@@ -541,7 +538,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
             else
             {
-                state.termBlockOrd++;
+                state.TermBlockOrd++;
                 termOrd++;
             }
         }
@@ -582,10 +579,10 @@ internal sealed class OrdsSegmentTermsEnumFrame
             nextEnt++;
             termOrd++;
             suffixLength = suffixesReader.ReadVInt();
-            startBytePos = suffixesReader.GetPosition();
+            startBytePos = suffixesReader.Position;
             suffixesReader.SkipBytes(suffixLength);
             // Compare suffix and target.
-            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.Bytes, target.Offset + prefixLength, target.Offset + target.Length);
             if (cmp < 0)
             {
             }
@@ -652,13 +649,13 @@ internal sealed class OrdsSegmentTermsEnumFrame
             int code = suffixesReader.ReadVInt();
             suffixLength = code >>> 1;
             ste.termExists = (code & 1) == 0;
-            startBytePos = suffixesReader.GetPosition();
+            startBytePos = suffixesReader.Position;
             suffixesReader.SkipBytes(suffixLength);
             // Must save ord before we skip over a sub-block in case we push, below:
             long prevTermOrd = termOrd;
             if (ste.termExists)
             {
-                state.termBlockOrd++;
+                state.TermBlockOrd++;
                 termOrd++;
                 subCode = 0;
             }
@@ -670,7 +667,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
 
             // Compare suffix and target.
-            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.bytes, target.offset + prefixLength, target.offset + target.length);
+            int cmp = Arrays.CompareUnsigned(suffixBytes, startBytePos, startBytePos + suffixLength, target.Bytes, target.Offset + prefixLength, target.Offset + target.Length);
             if (cmp < 0)
             {
             }
@@ -689,7 +686,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
                     ste.currentFrame.LoadBlock();
                     while (ste.currentFrame.Next())
                     {
-                        ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, ste.term.Length(), prevTermOrd);
+                        ste.currentFrame = ste.PushFrame(null, ste.currentFrame.lastSubFP, ste.term.Length, prevTermOrd);
                         ste.currentFrame.LoadBlock();
                     }
                 }
@@ -731,8 +728,8 @@ internal sealed class OrdsSegmentTermsEnumFrame
     private void FillTerm()
     {
         int termLength = prefixLength + suffixLength;
-        ste.term.SetLength(prefixLength + suffixLength);
+        ste.term.Length = prefixLength + suffixLength;
         ste.term.Grow(termLength);
-        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes(), prefixLength, suffixLength);
+        Array.Copy(suffixBytes, startBytePos, ste.term.Bytes, prefixLength, suffixLength);
     }
 }

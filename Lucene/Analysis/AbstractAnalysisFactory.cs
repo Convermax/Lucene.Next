@@ -94,15 +94,9 @@ public abstract class AbstractAnalysisFactory
         args.Remove(SpiName);
     }
 
-    public IDictionary<string, string> GetOriginalArgs()
-    {
-        return originalArgs;
-    }
+    public IDictionary<string, string> OriginalArgs => originalArgs;
 
-    public Version GetLuceneMatchVersion()
-    {
-        return this.luceneMatchVersion;
-    }
+    public Version LuceneMatchVersion => this.luceneMatchVersion;
 
     public virtual string Require(Dictionary<string, string> args, string name)
     {
@@ -402,27 +396,26 @@ public abstract class AbstractAnalysisFactory
     private static readonly string SpiName = "name";
     /// <returns>the string used to specify the concrete class name in a serialized representation: the
     ///     class arg. If the concrete class name was not specified via a class arg, returns <c>getClass().getName()</c>.</returns>
-    public virtual string GetClassArg()
+    public virtual string ClassArg
     {
-        if (null != originalArgs)
+        get
         {
-            string className = originalArgs.GetOrDefault(ClassName, null);
-            if (null != className)
+            if (null != originalArgs)
             {
-                return className;
+                string className = originalArgs.GetOrDefault(ClassName, null);
+                if (null != className)
+                {
+                    return className;
+                }
             }
+
+            return GetType().GetName();
         }
-
-        return GetType().GetName();
     }
 
-    public virtual bool IsExplicitLuceneMatchVersion()
+    public virtual bool IsExplicitLuceneMatchVersion
     {
-        return isExplicitLuceneMatchVersion;
-    }
-
-    public virtual void SetExplicitLuceneMatchVersion(bool isExplicitLuceneMatchVersion)
-    {
-        this.isExplicitLuceneMatchVersion = isExplicitLuceneMatchVersion;
+        get => isExplicitLuceneMatchVersion;
+        set => this.isExplicitLuceneMatchVersion = value;
     }
 }

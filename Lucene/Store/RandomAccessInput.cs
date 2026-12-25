@@ -9,7 +9,7 @@ namespace Lucene.Store;
 /// <para>
 /// <b>Warning:</b> Casting an <see cref="IndexInput"/> directly to <c>RandomAccessInput</c> is not
 /// supported, although implementations may implement this interface. The only supported way to
-/// obtain a <c>RandomAccessInput</c> from an <see cref="IndexInput"/> is by calling <see cref="IndexInput.RandomAccessSlice(long, long)"/>, which always returns a <b>new</b> slice, independent
+/// obtain a <c>RandomAccessInput</c> from an <see cref="IndexInput"/> is by calling <see cref="IndexInput.GetRandomAccessSlice(long, long)"/>, which always returns a <b>new</b> slice, independent
 /// from the original input. Casting the original input may modify the state of the <see cref="IndexInput"/> when doing random accesses and needs to be avoided.
 /// </para>
 /// <para>
@@ -23,7 +23,7 @@ public interface IRandomAccessInput
     /// <summary>
     /// The number of bytes in the file.
     /// </summary>
-    long Length();
+    long Length { get; }
     /// <summary>
     /// Reads a byte at the given position in the file
     /// </summary>
@@ -72,9 +72,6 @@ public interface IRandomAccessInput
     /// <summary>
     /// Returns a hint whether all the contents of this input are resident in physical memory.
     /// </summary>
-    /// <seealso cref="IndexInput.IsLoaded()"/>
-    Optional<bool> IsLoaded()
-    {
-        return Optional<bool>.Empty();
-    }
+    /// <seealso cref="IndexInput.IsLoaded"/>
+    Optional<bool> IsLoaded => Optional<bool>.Empty();
 }

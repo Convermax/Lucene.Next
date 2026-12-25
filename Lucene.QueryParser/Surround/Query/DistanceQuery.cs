@@ -17,56 +17,53 @@ public class DistanceQuery : ComposedQuery, IDistanceSubQuery
     }
 
     private int opDistance;
-    public virtual int GetOpDistance()
-    {
-        return opDistance;
-    }
+    public virtual int OpDistance => opDistance;
 
     private bool ordered;
-    public virtual bool SubQueriesOrdered()
-    {
-        return ordered;
-    }
+    public virtual bool SubQueriesOrdered => ordered;
 
-    public virtual string DistanceSubQueryNotAllowed()
+    public virtual string DistanceSubQueryNotAllowed
     {
-        IEnumerator<object> sqi = GetSubQueriesIterator();
-        while (sqi.MoveNext())
+        get
         {
-            object leq = sqi.Current;
-            if (leq is IDistanceSubQuery dsq)
+            IEnumerator<object> sqi = GetSubQueriesIterator();
+            while (sqi.MoveNext())
             {
-                string m = dsq.DistanceSubQueryNotAllowed();
-                if (m != null)
+                object leq = sqi.Current;
+                if (leq is IDistanceSubQuery dsq)
                 {
-                    return m;
+                    string m = dsq.DistanceSubQueryNotAllowed;
+                    if (m != null)
+                    {
+                        return m;
+                    }
+                }
+                else
+                {
+                    return "Operator " + OperatorName + " does not allow subquery " + leq.ToString();
                 }
             }
-            else
-            {
-                return "Operator " + GetOperatorName() + " does not allow subquery " + leq.ToString();
-            }
-        }
 
-        return null; /* subqueries acceptable */
+            return null; /* subqueries acceptable */
+        }
     }
 
     public virtual void AddSpanQueries(SpanNearClauseFactory sncf)
     {
-        Lucene.Search.Query snq = GetSpanNearQuery(sncf.GetIndexReader(), sncf.GetFieldName(), sncf.GetBasicQueryFactory());
+        Lucene.Search.Query snq = GetSpanNearQuery(sncf.IndexReader, sncf.FieldName, sncf.BasicQueryFactory);
         sncf.AddSpanQuery(snq);
     }
 
     public virtual Lucene.Search.Query GetSpanNearQuery(IndexReader reader, string fieldName, BasicQueryFactory qf)
     {
-        SpanQuery[] spanClauses = new SpanQuery[GetNrSubQueries()];
+        SpanQuery[] spanClauses = new SpanQuery[NrSubQueries];
         IEnumerator<object> sqi = GetSubQueriesIterator();
         int qi = 0;
         while (sqi.MoveNext())
         {
             SpanNearClauseFactory sncf = new SpanNearClauseFactory(reader, fieldName, qf);
             ((IDistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
-            if (sncf.Size() == 0)
+            if (sncf.Count == 0)
             {
                 /* distance operator requires all sub queries */
                 while (sqi.MoveNext())
@@ -83,7 +80,7 @@ public class DistanceQuery : ComposedQuery, IDistanceSubQuery
             qi++;
         }
 
-        return new SpanNearQuery(spanClauses, GetOpDistance() - 1, SubQueriesOrdered());
+        return new SpanNearQuery(spanClauses, OpDistance - 1, SubQueriesOrdered);
     }
 
     public override Lucene.Search.Query MakeLuceneQueryFieldNoBoost(string fieldName, BasicQueryFactory qf)

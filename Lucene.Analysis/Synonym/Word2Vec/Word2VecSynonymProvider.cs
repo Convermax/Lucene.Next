@@ -25,8 +25,8 @@ public class Word2VecSynonymProvider
     {
         this.word2VecModel = model;
         IRandomVectorScorerSupplier scorerSupplier = defaultFlatVectorScorer.GetRandomVectorScorerSupplier(SimilarityFunction, word2VecModel);
-        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DefaultMaxConn, DefaultBeamWidth, HnswGraphBuilder.randSeed, word2VecModel.Size());
-        this.hnswGraph = builder.Build(word2VecModel.Size());
+        HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, DefaultMaxConn, DefaultBeamWidth, HnswGraphBuilder.RandSeed, word2VecModel.Count);
+        this.hnswGraph = builder.Build(word2VecModel.Count);
     }
 
     public virtual ICollection<TermAndBoost> GetSynonyms(BytesRef term, int maxSynonymsPerTerm, float minAcceptedSimilarity)
@@ -37,17 +37,17 @@ public class Word2VecSynonymProvider
         }
 
         ArrayDeque<TermAndBoost> result = new ArrayDeque<TermAndBoost>();
-        float[] query = word2VecModel.VectorValue(term);
+        float[] query = word2VecModel.GetVectorValue(term);
         if (query != null)
         {
             IRandomVectorScorer scorer = defaultFlatVectorScorer.GetRandomVectorScorer(SimilarityFunction, word2VecModel, query);
             IKnnCollector synonyms = HnswGraphSearcher.Search(scorer, maxSynonymsPerTerm + 1, hnswGraph, null, int.MaxValue);
-            TopDocs topDocs = synonyms.TopDocs();
-            for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+            TopDocs topDocs = synonyms.GetTopDocs();
+            for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
             {
-                float similarity = topDocs.scoreDocs[i].score;
-                int id = topDocs.scoreDocs[i].doc;
-                BytesRef synonym = word2VecModel.TermValue(id);
+                float similarity = topDocs.ScoreDocs[i].Score;
+                int id = topDocs.ScoreDocs[i].Doc;
+                BytesRef synonym = word2VecModel.GetTermValue(id);
                 // We remove the original query term
                 if (!synonym.Equals(term) && similarity >= minAcceptedSimilarity)
                 {

@@ -54,10 +54,10 @@ public class TestPostingDecodingUtil : LuceneTestCase
                     PostingDecodingUtil optimizedUtil = vectorizationProvider.NewPostingDecodingUtil(slice);
                     slice.Seek(startFP);
                     defaultUtil.SplitInts(count, expectedB, bShift, dec, bMask, expectedC, cIndex, cMask);
-                    long expectedEndFP = slice.GetFilePointer();
+                    long expectedEndFP = slice.FilePointer;
                     slice.Seek(startFP);
                     optimizedUtil.SplitInts(count, actualB, bShift, dec, bMask, actualC, cIndex, cMask);
-                    AssertEquals(expectedEndFP, slice.GetFilePointer());
+                    AssertEquals(expectedEndFP, slice.FilePointer);
                     AssertArrayEquals(expectedB, actualB);
                     AssertArrayEquals(expectedC, actualC);
                 }

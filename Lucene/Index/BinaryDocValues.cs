@@ -19,5 +19,5 @@ public abstract class BinaryDocValues : DocValuesIterator
     /// <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>
     /// <returns>binary value</returns>
-    public abstract BytesRef BinaryValue();
+    public abstract BytesRef BinaryValue { get; }
 }

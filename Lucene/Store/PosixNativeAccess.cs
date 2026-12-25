@@ -49,10 +49,7 @@ internal sealed class PosixNativeAccess : NativeAccess
     {
     }
 
-    internal static Optional<NativeAccess> GetInstance()
-    {
-        return instance;
-    }
+    internal static Optional<NativeAccess> Instance => instance;
 
     static PosixNativeAccess()
     {
@@ -96,15 +93,15 @@ internal sealed class PosixNativeAccess : NativeAccess
     private void Madvise(MemorySegment segment, int advice)
     {
         // Note: madvise is bypassed if the segment should be preloaded via MemorySegment#load.
-        if (segment.ByteSize() == 0L)
+        if (segment.ByteSize == 0L)
         {
             return; // empty segments should be excluded, because they may have no address at all
         }
 
-        int ret = posix_madvise((nint)segment.Address(), (nint)segment.ByteSize(), advice);
+        int ret = posix_madvise((nint)segment.Address, (nint)segment.ByteSize, advice);
         if (ret != 0)
         {
-            throw new IOException(string.Format(CultureInfo.InvariantCulture, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
+            throw new IOException(string.Format(CultureInfo.InvariantCulture, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address, segment.ByteSize, ret));
         }
     }
 
@@ -118,8 +115,5 @@ internal sealed class PosixNativeAccess : NativeAccess
         };
     }
 
-    public override int GetPageSize()
-    {
-        return pageSize;
-    }
+    public override int PageSize => pageSize;
 }

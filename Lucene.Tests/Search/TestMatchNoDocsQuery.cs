@@ -39,7 +39,7 @@ public class TestMatchNoDocsQuery : LuceneTestCase
         Query query = new MatchNoDocsQuery("field not found");
         AssertEquals(searcher.Count(query), 0);
         ScoreDoc[] hits;
-        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).scoreDocs;
+        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         AssertEquals(query.ToString(), "MatchNoDocsQuery(\"field not found\")");
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
@@ -47,7 +47,7 @@ public class TestMatchNoDocsQuery : LuceneTestCase
         bq.Add(new BooleanClause(new MatchNoDocsQuery("field not found"), Occur.Must));
         query = bq.Build();
         AssertEquals(searcher.Count(query), 0);
-        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).scoreDocs;
+        hits = searcher.Search(MatchNoDocsQuery.Instance, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         AssertEquals(query.ToString(), "key:five +MatchNoDocsQuery(\"field not found\")");
         bq = new BooleanQuery.Builder();
@@ -56,7 +56,7 @@ public class TestMatchNoDocsQuery : LuceneTestCase
         query = bq.Build();
         AssertEquals(query.ToString(), "key:one MatchNoDocsQuery(\"field not found\")");
         AssertEquals(searcher.Count(query), 1);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         Query rewrite = query.Rewrite(searcher);
         AssertEquals(1, hits.Length);
         AssertEquals(rewrite.ToString(), "key:one");

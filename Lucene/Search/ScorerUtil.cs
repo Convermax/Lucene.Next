@@ -8,7 +8,7 @@ namespace Lucene.Search;
 /// </summary>
 internal class ScorerUtil
 {
-    private static readonly Type DefaultImpactsEnumClass = Lucene104PostingsFormat.GetImpactsEnumImpl();
+    private static readonly Type DefaultImpactsEnumClass = Lucene104PostingsFormat.ImpactsEnumImpl;
     private static readonly Type DefaultAcceptDocsClass = new FixedBitSet(1).AsReadOnlyBits().GetType();
     internal static long CostWithMinShouldMatch(LongStream costs, int numScorers, int minShouldMatch)
     {
@@ -97,10 +97,7 @@ internal class ScorerUtil
             return @in[index];
         }
 
-        public virtual int Length()
-        {
-            return @in.Length();
-        }
+        public virtual int Length => @in.Length;
     }
 
     /// <summary>
@@ -142,7 +139,7 @@ internal class ScorerUtil
             return;
         }
 
-        buffer.size = VectorUtil.FilterByScore(buffer.docs, buffer.scores, minRequiredScore, buffer.size);
+        buffer.Size = VectorUtil.FilterByScore(buffer.Docs, buffer.Scores, minRequiredScore, buffer.Size);
     }
 
     /// <summary>
@@ -157,10 +154,10 @@ internal class ScorerUtil
     internal static void ApplyRequiredClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {
         int intersectionSize = 0;
-        int curDoc = iterator.DocID();
-        for (int i = 0; i < buffer.size; ++i)
+        int curDoc = iterator.DocID;
+        for (int i = 0; i < buffer.Size; ++i)
         {
-            int targetDoc = buffer.docs[i];
+            int targetDoc = buffer.Docs[i];
             if (curDoc < targetDoc)
             {
                 curDoc = iterator.Advance(targetDoc);
@@ -168,13 +165,13 @@ internal class ScorerUtil
 
             if (curDoc == targetDoc)
             {
-                buffer.docs[intersectionSize] = targetDoc;
-                buffer.scores[intersectionSize] = buffer.scores[i] + scorable.Score();
+                buffer.Docs[intersectionSize] = targetDoc;
+                buffer.Scores[intersectionSize] = buffer.Scores[i] + scorable.Score();
                 intersectionSize++;
             }
         }
 
-        buffer.size = intersectionSize;
+        buffer.Size = intersectionSize;
     }
 
     /// <summary>
@@ -187,10 +184,10 @@ internal class ScorerUtil
     /// </summary>
     internal static void ApplyOptionalClause(DocAndScoreAccBuffer buffer, DocIdSetIterator iterator, Scorable scorable)
     {
-        int curDoc = iterator.DocID();
-        for (int i = 0; i < buffer.size; ++i)
+        int curDoc = iterator.DocID;
+        for (int i = 0; i < buffer.Size; ++i)
         {
-            int targetDoc = buffer.docs[i];
+            int targetDoc = buffer.Docs[i];
             if (curDoc < targetDoc)
             {
                 curDoc = iterator.Advance(targetDoc);
@@ -198,7 +195,7 @@ internal class ScorerUtil
 
             if (curDoc == targetDoc)
             {
-                buffer.scores[i] += scorable.Score();
+                buffer.Scores[i] += scorable.Score();
             }
         }
     }

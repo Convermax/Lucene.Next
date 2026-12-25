@@ -55,7 +55,7 @@ public sealed class MaxScoreCache
 
     private float ComputeMaxScore(FreqAndNormBuffer impacts)
     {
-        int size = impacts.size;
+        int size = impacts.Size;
         if (spare.Length < size)
         {
             spare = new float[ArrayUtil.Oversize(size, sizeof(float))];
@@ -63,10 +63,10 @@ public sealed class MaxScoreCache
 
         for (int i = 0; i < size; ++i)
         {
-            spare[i] = impacts.freqs[i];
+            spare[i] = impacts.Freqs[i];
         }
 
-        bulkScorer.Score(size, spare, impacts.norms, spare);
+        bulkScorer.Score(size, spare, impacts.Norms, spare);
         float maxScore = 0;
         for (int i = 0; i < size; ++i)
         {
@@ -98,7 +98,7 @@ public sealed class MaxScoreCache
     private int GetLevel(int upTo)
     {
         Impacts impacts = impactsSource.GetImpacts();
-        for (int level = 0, numLevels = impacts.NumLevels(); level < numLevels; ++level)
+        for (int level = 0, numLevels = impacts.NumLevels; level < numLevels; ++level)
         {
             int impactsUpTo = impacts.GetDocIdUpTo(level);
             if (upTo <= impactsUpTo)
@@ -139,7 +139,7 @@ public sealed class MaxScoreCache
     /// </summary>
     private int GetSkipLevel(Impacts impacts, float minScore)
     {
-        int numLevels = impacts.NumLevels();
+        int numLevels = impacts.NumLevels;
         for (int level = 0; level < numLevels; ++level)
         {
             if (GetMaxScoreForLevel(level) >= minScore)

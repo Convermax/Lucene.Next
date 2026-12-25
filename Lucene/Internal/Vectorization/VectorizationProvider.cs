@@ -81,15 +81,15 @@ public abstract class VectorizationProvider
     /// <summary>
     /// Returns a singleton (stateless) <see cref="IVectorUtilSupport"/> to support SIMD usage in <see cref="Lucene.Util.VectorUtil"/>.
     /// </summary>
-    public abstract IVectorUtilSupport GetVectorUtilSupport();
+    public abstract IVectorUtilSupport VectorUtilSupport { get; }
     /// <summary>
     /// Returns a FlatVectorsScorer that supports the Lucene99 format.
     /// </summary>
-    public abstract IFlatVectorsScorer GetLucene99FlatVectorsScorer();
+    public abstract IFlatVectorsScorer Lucene99FlatVectorsScorer { get; }
     /// <summary>
     /// Returns a FlatVectorsScorer that supports the Lucene99 format.
     /// </summary>
-    public abstract IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer();
+    public abstract IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer { get; }
     /// <summary>
     /// Create a new <see cref="PostingDecodingUtil"/> for the given <see cref="IndexInput"/>.
     /// </summary>
@@ -99,13 +99,13 @@ public abstract class VectorizationProvider
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
-    public abstract IDocValuesRangeSupport GetDocValuesRangeSupport();
+    public abstract IDocValuesRangeSupport DocValuesRangeSupport { get; }
     /// <summary>
     /// Returns a <see cref="IDocValuesBulkDecodeSupport"/> instance for bulk numeric value decode. The
     /// returned instance uses SIMD when available (Panama Vector API), falling back to a scalar loop
     /// otherwise.
     /// </summary>
-    public abstract IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport();
+    public abstract IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport { get; }
     private static readonly Logger Log = Logger.GetLogger(typeof(VectorizationProvider).GetName());
     // visible for tests
     internal static VectorizationProvider Lookup(bool testMode)
@@ -216,7 +216,7 @@ public abstract class VectorizationProvider
     /// </summary>
     private static Optional<Module> LookupVectorModule()
     {
-        return Optional<ModuleLayer>.OfNullable(typeof(VectorizationProvider).GetModule().GetLayer()).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
+        return Optional<ModuleLayer>.OfNullable(typeof(VectorizationProvider).GetModule().Layer).OrElse(ModuleLayer.Boot()).FindModule("jdk.incubator.vector");
     }
 
     // add all possible callers here as FQCN:

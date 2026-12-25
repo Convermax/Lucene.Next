@@ -15,12 +15,12 @@ namespace Lucene.Search;
 /// <see cref="IndexSearcher"/> dependent state of the query should reside in the <see cref="Weight"/>.
 /// </para>
 /// <para>
-/// <c>Lucene.Index.LeafReader</c> dependent state should reside in the <see cref="Scorer"/>.
+/// <c>Lucene.Index.LeafReader</c> dependent state should reside in the <see cref="GetScorer"/>.
 /// </para>
 /// <para>
-/// Since <see cref="Weight"/> creates <see cref="Scorer"/> instances for a given <c>Lucene.Index.LeafReaderContext</c> (<c>Scorer(Lucene.Index.LeafReaderContext)</c>) callers must maintain the relationship
+/// Since <see cref="Weight"/> creates <see cref="GetScorer"/> instances for a given <c>Lucene.Index.LeafReaderContext</c> (<c>Scorer(Lucene.Index.LeafReaderContext)</c>) callers must maintain the relationship
 /// between the searcher's top-level <see cref="IndexReaderContext"/> and the context used to create a
-/// <see cref="Scorer"/>.
+/// <see cref="GetScorer"/>.
 /// </para>
 /// <para>
 /// A <c>Weight</c> is used in the following way:
@@ -56,19 +56,19 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <param name="context">the reader's context to create the <see cref="Lucene.Search.IMatches"/> for</param>
     /// <param name="doc">the document's id relative to the given context's reader</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual IMatches Matches(LeafReaderContext context, int doc)
+    public virtual IMatches GetMatches(LeafReaderContext context, int doc)
     {
-        ScorerSupplier scorerSupplier = ScorerSupplier(context);
+        ScorerSupplier scorerSupplier = GetScorerSupplier(context);
         if (scorerSupplier == null)
         {
             return null;
         }
 
         Scorer scorer = scorerSupplier[1];
-        TwoPhaseIterator twoPhase = scorer.TwoPhaseIterator();
+        TwoPhaseIterator twoPhase = scorer.GetTwoPhaseIterator();
         if (twoPhase == null)
         {
-            if (scorer.GetEnumerator().Advance(doc) != doc)
+            if (scorer.GetIterator().Advance(doc) != doc)
             {
                 return null;
             }
@@ -95,10 +95,7 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <summary>
     /// The query that this concerns.
     /// </summary>
-    public Query GetQuery()
-    {
-        return parentQuery;
-    }
+    public Query Query => parentQuery;
 
     /// <summary>
     /// <para>
@@ -121,9 +118,9 @@ public abstract class Weight /*: SegmentCacheable*/
     ///     <see cref="Lucene.Search.Scorer"/>.</param>
     /// <returns>a <see cref="Lucene.Search.Scorer"/> which scores documents in/out-of order.</returns>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public Scorer Scorer(LeafReaderContext context)
+    public Scorer GetScorer(LeafReaderContext context)
     {
-        ScorerSupplier scorerSupplier = ScorerSupplier(context);
+        ScorerSupplier scorerSupplier = GetScorerSupplier(context);
         if (scorerSupplier == null)
         {
             return null;
@@ -147,9 +144,9 @@ public abstract class Weight /*: SegmentCacheable*/
     /// <exception cref="IOException">if an IOException occurs</exception>
     /// <seealso cref="Lucene.Search.Scorer"/>
     /// <seealso cref="DefaultScorerSupplier"/>
-    public abstract ScorerSupplier ScorerSupplier(LeafReaderContext context);
+    public abstract ScorerSupplier GetScorerSupplier(LeafReaderContext context);
     /// <summary>
-    /// Helper method that delegates to <see cref="ScorerSupplier(LeafReaderContext)"/>. It is implemented
+    /// Helper method that delegates to <see cref="GetScorerSupplier(LeafReaderContext)"/>. It is implemented
     /// as
     ///
     /// <code>
@@ -160,15 +157,15 @@ public abstract class Weight /*: SegmentCacheable*/
     /// }
     ///
     /// scorerSupplier.setTopLevelScoringClause();
-    /// return scorerSupplier.bulkScorer();
+    /// return scorerSupplier.GetBulkScorer();
     /// </code>
     ///
     /// A bulk scorer for the same <see cref="LeafReaderContext"/> instance may be requested multiple times
     /// as part of a single search call.
     /// </summary>
-    public BulkScorer BulkScorer(LeafReaderContext context)
+    public BulkScorer GetBulkScorer(LeafReaderContext context)
     {
-        ScorerSupplier scorerSupplier = ScorerSupplier(context);
+        ScorerSupplier scorerSupplier = GetScorerSupplier(context);
         if (scorerSupplier == null)
         {
             // No docs match
@@ -176,7 +173,7 @@ public abstract class Weight /*: SegmentCacheable*/
         }
 
         scorerSupplier.SetTopLevelScoringClause();
-        return scorerSupplier.BulkScorer();
+        return scorerSupplier.GetBulkScorer();
     }
 
     /// <summary>
@@ -221,10 +218,7 @@ public abstract class Weight /*: SegmentCacheable*/
             return scorer;
         }
 
-        public override long Cost()
-        {
-            return scorer.GetEnumerator().Cost();
-        }
+        public override long Cost => scorer.GetIterator().Cost;
     }
 
     /// <summary>
@@ -242,10 +236,10 @@ public abstract class Weight /*: SegmentCacheable*/
         public DefaultBulkScorer(Scorer scorer)
         {
             this.scorer = Objects.RequireNonNull(scorer);
-            this.twoPhase = scorer.TwoPhaseIterator();
+            this.twoPhase = scorer.GetTwoPhaseIterator();
             if (twoPhase == null)
             {
-                this.iterator = scorer.GetEnumerator();
+                this.iterator = scorer.GetIterator();
             }
             else
             {
@@ -253,28 +247,25 @@ public abstract class Weight /*: SegmentCacheable*/
             }
         }
 
-        public override long Cost()
-        {
-            return iterator.Cost();
-        }
+        public override long Cost => iterator.Cost;
 
         public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
         {
             collector.SetScorer(scorer);
-            DocIdSetIterator competitiveIterator = collector.CompetitiveIterator();
+            DocIdSetIterator competitiveIterator = collector.GetCompetitiveIterator();
             if (competitiveIterator != null)
             {
-                if (competitiveIterator.DocID() > min)
+                if (competitiveIterator.DocID > min)
                 {
-                    min = competitiveIterator.DocID();
+                    min = competitiveIterator.DocID;
                     // The competitive iterator may not match any docs in the range.
                     min = Math.Min(min, max);
                 }
             }
 
-            if (iterator.DocID() < min)
+            if (iterator.DocID < min)
             {
-                if (iterator.DocID() == min - 1)
+                if (iterator.DocID == min - 1)
                 {
                     iterator.NextDoc();
                 }
@@ -307,12 +298,12 @@ public abstract class Weight /*: SegmentCacheable*/
                 ScoreTwoPhaseOrCompetitiveIterator(collector, acceptDocs, iterator, twoPhase, competitiveIterator, max);
             }
 
-            return iterator.DocID();
+            return iterator.DocID;
         }
 
         private static void ScoreIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int max)
         {
-            for (int doc = iterator.DocID(); doc < max; doc = iterator.NextDoc())
+            for (int doc = iterator.DocID; doc < max; doc = iterator.NextDoc())
             {
                 if (acceptDocs == null || acceptDocs[doc])
                 {
@@ -323,7 +314,7 @@ public abstract class Weight /*: SegmentCacheable*/
 
         private static void ScoreTwoPhaseIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, int max)
         {
-            for (int doc = iterator.DocID(); doc < max; doc = iterator.NextDoc())
+            for (int doc = iterator.DocID; doc < max; doc = iterator.NextDoc())
             {
                 if ((acceptDocs == null || acceptDocs[doc]) && twoPhase.Matches())
                 {
@@ -334,12 +325,12 @@ public abstract class Weight /*: SegmentCacheable*/
 
         private static void ScoreCompetitiveIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, DocIdSetIterator competitiveIterator, int max)
         {
-            for (int doc = iterator.DocID(); doc < max;)
+            for (int doc = iterator.DocID; doc < max;)
             {
                 // invariant
-                if (Asserts.Enabled && !(competitiveIterator.DocID() <= doc))
+                if (Asserts.Enabled && !(competitiveIterator.DocID <= doc))
                     throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
-                if (competitiveIterator.DocID() < doc)
+                if (competitiveIterator.DocID < doc)
                 {
                     int competitiveNext = competitiveIterator.Advance(doc);
                     if (competitiveNext != doc)
@@ -360,12 +351,12 @@ public abstract class Weight /*: SegmentCacheable*/
 
         private static void ScoreTwoPhaseOrCompetitiveIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, int max)
         {
-            for (int doc = iterator.DocID(); doc < max;)
+            for (int doc = iterator.DocID; doc < max;)
             {
                 // invariant
-                if (Asserts.Enabled && !(competitiveIterator.DocID() <= doc))
+                if (Asserts.Enabled && !(competitiveIterator.DocID <= doc))
                     throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
-                if (competitiveIterator.DocID() < doc)
+                if (competitiveIterator.DocID < doc)
                 {
                     int competitiveNext = competitiveIterator.Advance(doc);
                     if (competitiveNext != doc)

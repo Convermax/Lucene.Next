@@ -43,12 +43,12 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         return simplified;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
         IList<IntervalIterator> subIterators = new List<IntervalIterator>();
         foreach (IntervalsSource subSource in subSources)
         {
-            IntervalIterator it = subSource.Intervals(field, ctx);
+            IntervalIterator it = subSource.GetIntervals(field, ctx);
             if (it != null)
             {
                 subIterators.Add(it);
@@ -119,26 +119,32 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         }
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int minExtent = int.MaxValue;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            minExtent = Math.Min(minExtent, subSource.MinExtent());
-        }
+            int minExtent = int.MaxValue;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                minExtent = Math.Min(minExtent, subSource.MinExtent);
+            }
 
-        return minExtent;
+            return minExtent;
+        }
     }
 
-    public override int MaxExtent()
+    public override int MaxExtent
     {
-        int maxExtent = 0;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            maxExtent = Math.Max(maxExtent, subSource.MaxExtent());
-        }
+            int maxExtent = 0;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                maxExtent = Math.Max(maxExtent, subSource.MaxExtent);
+            }
 
-        return maxExtent;
+            return maxExtent;
+        }
     }
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
@@ -176,43 +182,31 @@ internal class DisjunctionIntervalsSource : IntervalsSource
 
             this.approximation = new DisjunctionDISIApproximation(disiQueue);
             this.iterators = iterators;
-            this.intervalQueue = PriorityQueue.UsingComparator(iterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start()).Reversed()));
+            this.intervalQueue = PriorityQueue.UsingComparator(iterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start).Reversed()));
             float costsum = 0;
             foreach (IntervalIterator it in iterators)
             {
-                costsum += it.Cost();
+                costsum += it.Cost;
             }
 
             this.matchCost = costsum;
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
-        public override int Start()
-        {
-            return current.Start();
-        }
+        public override int Start => current.Start;
 
-        public override int End()
-        {
-            return current.End();
-        }
+        public override int End => current.End;
 
-        public override int Gaps()
-        {
-            return current.Gaps();
-        }
+        public override int Gaps => current.Gaps;
 
         private void Reset()
         {
             intervalQueue.Clear();
-            for (DisiWrapper dw = disiQueue.TopList(); dw != null; dw = dw.next)
+            for (DisiWrapper dw = disiQueue.GetTopList(); dw != null; dw = dw.Next)
             {
-                dw.intervals.NextInterval();
-                intervalQueue.Add(dw.intervals);
+                dw.Intervals.NextInterval();
+                intervalQueue.Add(dw.Intervals);
             }
 
             current = DisjunctionIntervalsSource.Empty;
@@ -239,14 +233,14 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             {
                 if (intervalQueue.Count() > 0)
                 {
-                    current = intervalQueue.Top();
+                    current = intervalQueue.Top;
                 }
 
-                return current.Start();
+                return current.Start;
             }
 
-            int start = current.Start(), end = current.End();
-            while (intervalQueue.Count() > 0 && Contains(intervalQueue.Top(), start, end))
+            int start = current.Start, end = current.End;
+            while (intervalQueue.Count() > 0 && Contains(intervalQueue.Top, start, end))
             {
                 IntervalIterator it = intervalQueue.Pop();
                 if (it != null && it.NextInterval() != NoMoreIntervals)
@@ -261,19 +255,16 @@ internal class DisjunctionIntervalsSource : IntervalsSource
                 return NoMoreIntervals;
             }
 
-            current = intervalQueue.Top();
-            return current.Start();
+            current = intervalQueue.Top;
+            return current.Start;
         }
 
         private bool Contains(IntervalIterator it, int start, int end)
         {
-            return start >= it.Start() && start <= it.End() && end >= it.Start() && end <= it.End();
+            return start >= it.Start && start <= it.End && end >= it.Start && end <= it.End;
         }
 
-        public override int DocID()
-        {
-            return approximation.DocID();
-        }
+        public override int DocID => approximation.DocID;
 
         public override int NextDoc()
         {
@@ -289,18 +280,18 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return doc;
         }
 
-        public override long Cost()
-        {
-            return approximation.Cost();
-        }
+        public override long Cost => approximation.Cost;
     }
 
     private static readonly IntervalIterator Empty = new AnonymousIntervalIterator();
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -313,24 +304,24 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int Start()
-        {
-            return -1;
-        }
+        public override int Start => -1;
 
-        public override int End()
-        {
-            return -1;
-        }
+        public override int End => -1;
 
-        public override int Gaps()
+        public override int Gaps
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextInterval()
@@ -338,18 +329,18 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return NoMoreIntervals;
         }
 
-        public override float MatchCost()
-        {
-            return 0;
-        }
+        public override float MatchCost => 0;
     }
 
     private static readonly IntervalIterator Exhausted = new AnonymousIntervalIterator1();
     private sealed class AnonymousIntervalIterator1 : IntervalIterator
     {
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -362,24 +353,24 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int Start()
-        {
-            return NoMoreIntervals;
-        }
+        public override int Start => NoMoreIntervals;
 
-        public override int End()
-        {
-            return NoMoreIntervals;
-        }
+        public override int End => NoMoreIntervals;
 
-        public override int Gaps()
+        public override int Gaps
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextInterval()
@@ -387,61 +378,55 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return NoMoreIntervals;
         }
 
-        public override float MatchCost()
-        {
-            return 0;
-        }
+        public override float MatchCost => 0;
     }
 
-    private record DisjunctionMatchesIterator(DisjunctionIntervalIterator it, IList<IIntervalMatchesIterator> subs) : IIntervalMatchesIterator
+    private record DisjunctionMatchesIterator(DisjunctionIntervalIterator It, IList<IIntervalMatchesIterator> Subs) : IIntervalMatchesIterator
     {
         public virtual bool Next()
         {
-            return it.NextInterval() != IntervalIterator.NoMoreIntervals;
+            return It.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
-        public virtual int StartPosition()
+        public virtual int StartPosition => It.Start;
+
+        public virtual int EndPosition => It.End;
+
+        public virtual int StartOffset
         {
-            return it.Start();
+            get
+            {
+                int ord = It.CurrentOrd();
+                return Subs[ord].StartOffset;
+            }
         }
 
-        public virtual int EndPosition()
+        public virtual int EndOffset
         {
-            return it.End();
-        }
-
-        public virtual int StartOffset()
-        {
-            int ord = it.CurrentOrd();
-            return subs[ord].StartOffset();
-        }
-
-        public virtual int EndOffset()
-        {
-            int ord = it.CurrentOrd();
-            return subs[ord].EndOffset();
+            get
+            {
+                int ord = It.CurrentOrd();
+                return Subs[ord].EndOffset;
+            }
         }
 
         public virtual IMatchesIterator GetSubMatches()
         {
-            int ord = it.CurrentOrd();
-            return subs[ord].GetSubMatches();
+            int ord = It.CurrentOrd();
+            return Subs[ord].GetSubMatches();
         }
 
-        public virtual Query GetQuery()
+        public virtual Query Query
         {
-            int ord = it.CurrentOrd();
-            return subs[ord].GetQuery();
+            get
+            {
+                int ord = It.CurrentOrd();
+                return Subs[ord].Query;
+            }
         }
 
-        public virtual int Gaps()
-        {
-            return it.Gaps();
-        }
+        public virtual int Gaps => It.Gaps;
 
-        public virtual int Width()
-        {
-            return it.Width();
-        }
+        public virtual int Width => It.Width;
     }
 }

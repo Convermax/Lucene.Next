@@ -33,13 +33,13 @@ public abstract class AnalyzerWrapper : Analyzer
     /// </para>
     /// <para>
     /// If you want to wrap a single delegate Analyzer you can probably reuse its strategy when
-    /// instantiating this subclass: <c>super(delegate.getReuseStrategy());</c>.
+    /// instantiating this subclass: <c>super(delegate.ReuseStrategy);</c>.
     /// </para>
     /// <para>
     /// If you choose different analyzers per field, use <c>PerFieldReuseStrategy</c>.
     /// </para>
     /// </summary>
-    /// <remarks>See <c>GetReuseStrategy()</c></remarks>
+    /// <remarks>See <c>ReuseStrategy</c></remarks>
     protected AnalyzerWrapper(ReuseStrategy reuseStrategy) : base(reuseStrategy)
     {
     }
@@ -128,8 +128,8 @@ public abstract class AnalyzerWrapper : Analyzer
         return GetWrappedAnalyzer(fieldName).InitReaderForNormalization(fieldName, WrapReaderForNormalization(fieldName, reader));
     }
 
-    protected internal override AttributeFactory AttributeFactory(string fieldName)
+    protected internal override AttributeFactory GetAttributeFactory(string fieldName)
     {
-        return GetWrappedAnalyzer(fieldName).AttributeFactory(fieldName);
+        return GetWrappedAnalyzer(fieldName).GetAttributeFactory(fieldName);
     }
 }

@@ -32,9 +32,12 @@ internal class STMergingTermsEnum : BaseTermsEnum
         multiPostingsEnum.Reset(segmentPostings);
     }
 
-    public override AttributeSource Attributes()
+    public override AttributeSource Attributes
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
@@ -52,38 +55,44 @@ internal class STMergingTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override BytesRef Term()
+    public override BytesRef Term => term;
+
+    public override long Ord
     {
-        return term;
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override long Ord()
+    public override int DocFreq
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override int DocFreq()
+    public override long TotalTermFreq
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override long TotalTermFreq()
-    {
-        throw new NotSupportedException();
-    }
-
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
         multiPostingsEnum.SetPostingFlags(flags);
         return multiPostingsEnum;
     }
 
-    public override ImpactsEnum Impacts(int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
         throw new NotSupportedException();
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         throw new NotSupportedException();
     }
@@ -138,35 +147,23 @@ internal class STMergingTermsEnum : BaseTermsEnum
             this.postingsFlags = flags;
         }
 
-        public override int Freq()
-        {
-            return postingsEnum.Freq();
-        }
+        public override int Freq => postingsEnum.Freq;
 
         public override int NextPosition()
         {
             return postingsEnum.NextPosition();
         }
 
-        public override int StartOffset()
-        {
-            return postingsEnum.StartOffset();
-        }
+        public override int StartOffset => postingsEnum.StartOffset;
 
-        public override int EndOffset()
-        {
-            return postingsEnum.EndOffset();
-        }
+        public override int EndOffset => postingsEnum.EndOffset;
 
         public override BytesRef GetPayload()
         {
             return postingsEnum.GetPayload();
         }
 
-        public override int DocID()
-        {
-            return docId;
-        }
+        public override int DocID => docId;
 
         public override int NextDoc()
         {
@@ -220,10 +217,13 @@ internal class STMergingTermsEnum : BaseTermsEnum
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            // Cost is not useful here.
-            return 0;
+            get
+            {
+                // Cost is not useful here.
+                return 0;
+            }
         }
 
         private readonly STMergingTermsEnum pclass;

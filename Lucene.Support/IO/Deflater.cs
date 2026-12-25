@@ -59,14 +59,14 @@ public sealed class Deflater
         end = offset + length;
     }
 
-    public bool NeedsInput() => position == end;
+    public bool NeedsInput => position == end;
 
     /// <summary>
     /// What is there of the input is all of it
     /// </summary>
     public void Finish() => finish = true;
 
-    public bool Finished() => finished;
+    public bool Finished => finished;
 
     public int Deflate(byte[] output, int offset, int length)
     {

@@ -11,19 +11,19 @@ public sealed class XYRectangle : XYGeometry
     /// <summary>
     /// minimum x value
     /// </summary>
-    public readonly float minX;
+    public readonly float MinX;
     /// <summary>
     /// minimum y value
     /// </summary>
-    public readonly float maxX;
+    public readonly float MaxX;
     /// <summary>
     /// maximum x value
     /// </summary>
-    public readonly float minY;
+    public readonly float MinY;
     /// <summary>
     /// maximum y value
     /// </summary>
-    public readonly float maxY;
+    public readonly float MaxY;
     /// <summary>
     /// Constructs a bounding box by first validating the provided x and y coordinates
     /// </summary>
@@ -39,10 +39,10 @@ public sealed class XYRectangle : XYGeometry
             throw new ArgumentException("minY must be lower than maxY, got " + minY + " > " + maxY);
         }
 
-        this.minX = CheckVal(minX);
-        this.maxX = CheckVal(maxX);
-        this.minY = CheckVal(minY);
-        this.maxY = CheckVal(maxY);
+        this.MinX = CheckVal(minX);
+        this.MaxX = CheckVal(maxX);
+        this.MinY = CheckVal(minY);
+        this.MaxY = CheckVal(maxY);
     }
 
     protected internal override IComponent2D ToComponent2D()
@@ -57,13 +57,13 @@ public sealed class XYRectangle : XYGeometry
         if (o == null || GetType() != o.GetType())
             return false;
         XYRectangle rectangle = (XYRectangle)o;
-        if (FloatUtils.Compare(rectangle.minX, minX) != 0)
+        if (FloatUtils.Compare(rectangle.MinX, MinX) != 0)
             return false;
-        if (FloatUtils.Compare(rectangle.minY, minY) != 0)
+        if (FloatUtils.Compare(rectangle.MinY, MinY) != 0)
             return false;
-        if (FloatUtils.Compare(rectangle.maxX, maxX) != 0)
+        if (FloatUtils.Compare(rectangle.MaxX, MaxX) != 0)
             return false;
-        return FloatUtils.Compare(rectangle.maxY, maxY) == 0;
+        return FloatUtils.Compare(rectangle.MaxY, MaxY) == 0;
     }
 
     /// <summary>
@@ -97,13 +97,13 @@ public sealed class XYRectangle : XYGeometry
     {
         int result;
         long temp;
-        temp = FloatUtils.FloatToIntBits(minX);
+        temp = FloatUtils.FloatToIntBits(MinX);
         result = (int)(temp ^ (temp >>> 32));
-        temp = FloatUtils.FloatToIntBits(minY);
+        temp = FloatUtils.FloatToIntBits(MinY);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
-        temp = FloatUtils.FloatToIntBits(maxX);
+        temp = FloatUtils.FloatToIntBits(MaxX);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
-        temp = FloatUtils.FloatToIntBits(maxY);
+        temp = FloatUtils.FloatToIntBits(MaxY);
         result = 31 * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
@@ -112,13 +112,13 @@ public sealed class XYRectangle : XYGeometry
     {
         StringBuilder b = new StringBuilder();
         b.Append("XYRectangle(x=");
-        b.Append(JavaText.Format(minX));
+        b.Append(JavaText.Format(MinX));
         b.Append(" TO ");
-        b.Append(JavaText.Format(maxX));
+        b.Append(JavaText.Format(MaxX));
         b.Append(" y=");
-        b.Append(JavaText.Format(minY));
+        b.Append(JavaText.Format(MinY));
         b.Append(" TO ");
-        b.Append(JavaText.Format(maxY));
+        b.Append(JavaText.Format(MaxY));
         b.Append(")");
         return b.ToString();
     }

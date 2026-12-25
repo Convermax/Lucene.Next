@@ -21,7 +21,7 @@ public class TestBoostQuery : LuceneTestCase
         BoostQuery q1 = new BoostQuery(MatchAllDocsQuery.Instance, boost);
         BoostQuery q2 = new BoostQuery(MatchAllDocsQuery.Instance, boost);
         AssertEquals(q1, q2);
-        AssertEquals(q1.GetBoost(), q2.GetBoost(), 0F);
+        AssertEquals(q1.Boost, q2.Boost, 0F);
         float boost2 = boost;
         while (boost == boost2)
         {

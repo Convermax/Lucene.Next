@@ -12,7 +12,7 @@ namespace Lucene.Util.Hnsw;
 /// </summary>
 public interface ICloseableRandomVectorScorerSupplier : IDisposable, IRandomVectorScorerSupplier
 {
-    int TotalVectorCount();
+    int TotalVectorCount { get; }
     static ICloseableRandomVectorScorerSupplier Create(IRandomVectorScorerSupplier supplier, int totalVectorCount, IDisposable onClose)
     {
         return new AnonymousCloseableRandomVectorScorerSupplier(supplier, totalVectorCount, onClose);
@@ -31,19 +31,16 @@ public interface ICloseableRandomVectorScorerSupplier : IDisposable, IRandomVect
             this.onClose = onClose;
         }
 
-        public int TotalVectorCount()
-        {
-            return totalVectorCount;
-        }
+        public int TotalVectorCount => totalVectorCount;
 
         public void Dispose()
         {
             onClose.Dispose();
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
-            return supplier.Scorer();
+            return supplier.GetScorer();
         }
 
         public IRandomVectorScorerSupplier Copy()

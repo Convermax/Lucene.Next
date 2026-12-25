@@ -78,7 +78,7 @@ public interface ILeafFieldComparator
     /// </summary>
     /// <returns>an iterator over competitive docs that are stronger than already collected docs or
     ///     <c>null</c> if such an iterator is not available for the current comparator or segment.</returns>
-    DocIdSetIterator CompetitiveIterator()
+    DocIdSetIterator GetCompetitiveIterator()
     {
         return null;
     }

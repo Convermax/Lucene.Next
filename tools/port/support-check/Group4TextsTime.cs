@@ -84,28 +84,28 @@ internal static class Group4TextsTime
         @out.Count(10);
 
         Matcher m = new Regex("(a)(b)?").Matcher("ab a ");
-        @out.Line("groupCount", m.GroupCount());
+        @out.Line("groupCount", m.GroupCount);
         @out.Line("beforeMatch.group", @out.Catch(() => m.Group()));
-        @out.Line("beforeMatch.start", @out.Catch(() => m.Start()));
-        @out.Line("beforeMatch.end", @out.Catch(() => m.End()));
+        @out.Line("beforeMatch.start", @out.Catch(() => _ = m.Start));
+        @out.Line("beforeMatch.end", @out.Catch(() => _ = m.End));
         var trace = new StringBuilder();
         while (m.Find())
         {
-            trace.Append(m.Start()).Append('-').Append(m.End()).Append(':').Append(m.Group())
-                 .Append('(').Append(m.Start(1)).Append(',').Append(m.End(1)).Append(',').Append(m.Group(1))
-                 .Append(';').Append(m.Start(2)).Append(',').Append(m.End(2)).Append(',').Append(m.Group(2) ?? "null").Append(")|");
+            trace.Append(m.Start).Append('-').Append(m.End).Append(':').Append(m.Group())
+                 .Append('(').Append(m.GetStart(1)).Append(',').Append(m.GetEnd(1)).Append(',').Append(m.Group(1))
+                 .Append(';').Append(m.GetStart(2)).Append(',').Append(m.GetEnd(2)).Append(',').Append(m.Group(2) ?? "null").Append(")|");
             @out.Count();
         }
         @out.Line("find.optGroups", trace.ToString());
         @out.Line("group.oob", @out.Catch(() => { m.Reset("ab"); m.Find(); m.Group(3); }));
-        @out.Line("start.oob", @out.Catch(() => { m.Reset("ab"); m.Find(); m.Start(-1); }));
-        @out.Line("end.oob", @out.Catch(() => { m.Reset("ab"); m.Find(); m.End(3); }));
+        @out.Line("start.oob", @out.Catch(() => { m.Reset("ab"); m.Find(); m.GetStart(-1); }));
+        @out.Line("end.oob", @out.Catch(() => { m.Reset("ab"); m.Find(); m.GetEnd(3); }));
 
         Matcher zm = new Regex("a*").Matcher("aba");
         var zt = new StringBuilder();
         while (zm.Find())
         {
-            zt.Append(zm.Start()).Append('-').Append(zm.End()).Append(':').Append(zm.Group()).Append('|');
+            zt.Append(zm.Start).Append('-').Append(zm.End).Append(':').Append(zm.Group()).Append('|');
             @out.Count();
         }
         @out.Line("find.zeroLen", zt.ToString());
@@ -114,7 +114,7 @@ internal static class Group4TextsTime
         var zet = new StringBuilder();
         while (ze.Find())
         {
-            zet.Append(ze.Start()).Append('-').Append(ze.End()).Append('|');
+            zet.Append(ze.Start).Append('-').Append(ze.End).Append('|');
             @out.Count();
         }
         @out.Line("find.zeroEmpty", zet.ToString());
@@ -430,14 +430,14 @@ internal static class Group4TextsTime
 
         Calendar cal = Calendar.GetInstance(gmt, Locale.Root);
         cal.Clear();
-        @out.Line("cal.clear", cal.GetTimeInMillis());
+        @out.Line("cal.clear", cal.TimeInMillis);
         cal.Set(2024, 2, 31, 14, 15, 16);
         cal[Calendar.Millisecond] = 789;
-        @out.Line("cal.set", cal.GetTimeInMillis());
+        @out.Line("cal.set", cal.TimeInMillis);
         cal[Calendar.Month] = 1;
-        @out.Line("cal.rolloverFeb", cal.GetTimeInMillis());
+        @out.Line("cal.rolloverFeb", cal.TimeInMillis);
         cal[Calendar.DayOfMonth] = 1;
-        @out.Line("cal.day1", cal.GetTimeInMillis());
+        @out.Line("cal.day1", cal.TimeInMillis);
         @out.Count(4);
 
         var rng = new Rng(0x4141_0002L);
@@ -445,19 +445,19 @@ internal static class Group4TextsTime
         for (int i = 0; i < 1000; i++)
         {
             long t = Math.Abs(rng.NextLong() % maxMs);
-            cal.SetTimeInMillis(t);
+            cal.TimeInMillis = t;
             cal[Calendar.Millisecond] = 0;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             cal[Calendar.Second] = 0;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             cal[Calendar.Minute] = 0;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             cal[Calendar.HourOfDay] = 0;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             cal[Calendar.DayOfMonth] = 1;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             cal[Calendar.Month] = 0;
-            @out.Mix(cal.GetTimeInMillis());
+            @out.Mix(cal.TimeInMillis);
             @out.Count(6);
         }
         @out.DigestLine("cal.roundRand");
@@ -574,18 +574,18 @@ internal static class Group4TextsTime
     private sealed class SimpleCharIter(string s) : CharacterIterator
     {
         private int idx;
-        public override char Current() => idx >= s.Length ? Done : s[idx];
+        public override char Current => idx >= s.Length ? Done : s[idx];
         public override char First() { idx = 0; return s.Length == 0 ? Done : s[0]; }
         public override char Next() { idx++; return idx >= s.Length ? Done : s[idx]; }
-        public override int GetBeginIndex() => 0;
-        public override int GetEndIndex() => s.Length;
+        public override int BeginIndex => 0;
+        public override int EndIndex => s.Length;
     }
 
     private static string DumpBreaks(BreakIterator bi, string text)
     {
         bi.SetText(text);
         var sb = new StringBuilder();
-        sb.Append(bi.Current());
+        sb.Append(bi.Current);
         for (int b = bi.Next(); b != BreakIterator.Done; b = bi.Next())
             sb.Append(',').Append(b);
         return sb.ToString();
@@ -610,7 +610,7 @@ internal static class Group4TextsTime
             @out.Line("sent." + i, DumpBreaks(sent, sTests[i]));
             @out.Count();
         }
-        @out.Line("sent.afterDone", sent.Current());
+        @out.Line("sent.afterDone", sent.Current);
         @out.Line("sent.last", sent.Last());
         @out.Line("sent.following0", sent.Following(0));
         @out.Line("sent.isBoundary0", sent.IsBoundary(0));
@@ -621,11 +621,11 @@ internal static class Group4TextsTime
         sent.SetText("First. Second.");
         var sentClone = (BreakIterator)sent.Clone();
         sent.Next();
-        @out.Line("sent.cloneIndep", sent.Current() + ":" + sentClone.Current());
+        @out.Line("sent.cloneIndep", sent.Current + ":" + sentClone.Current);
 
         sent.SetText(new SimpleCharIter("A. B."));
         var cib = new StringBuilder();
-        cib.Append(sent.Current());
+        cib.Append(sent.Current);
         for (int b = sent.Next(); b != BreakIterator.Done; b = sent.Next()) cib.Append(',').Append(b);
         @out.Line("sent.charIter", cib.ToString());
 

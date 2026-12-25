@@ -37,7 +37,7 @@ public class FieldBoostMapFCListener : IFieldConfigListener
         Dictionary<string, float> fieldBoostMap = this.config[ConfigurationKeys.FieldBoostMap];
         if (fieldBoostMap != null)
         {
-            float boost = fieldBoostMap[fieldConfig.GetField()];
+            float boost = fieldBoostMap[fieldConfig.Field];
             if (boost != null)
             {
                 fieldConfig[ConfigurationKeys.Boost] = boost;

@@ -77,7 +77,7 @@ public abstract class Outputs<T>
     /// NOTE: this output is compared with == so you must ensure that all methods return the single
     /// object if it's really no output
     /// </summary>
-    public abstract T GetNoOutput();
+    public abstract T NoOutput { get; }
     public abstract string OutputToString(T output);
     public virtual T Merge(T first, T second)
     {
@@ -88,5 +88,5 @@ public abstract class Outputs<T>
     /// Return memory usage for the provided output.
     /// </summary>
     /// <seealso cref="Lucene.Util.IAccountable"/>
-    public abstract long RamBytesUsed(T output);
+    public abstract long GetRamBytesUsed(T output);
 }

@@ -38,8 +38,8 @@ internal class TrigramAutomaton
         }
 
         automaton = new CharacterRunAutomaton(Operations.Determinize(builder.Finish(), Operations.DefaultDeterminizeWorkLimit));
-        state2Score = new int[automaton.GetSize()];
-        foreach (KeyValuePair<string, int> entry in substringCounts.EntrySet())
+        state2Score = new int[automaton.Size];
+        foreach (KeyValuePair<string, int> entry in substringCounts.GetEntrySet())
         {
             int state = RunAutomatonOnStringChars(entry.GetKey());
             if (Asserts.Enabled && !(state2Score[state] == 0))

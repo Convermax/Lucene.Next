@@ -65,11 +65,11 @@ public sealed class SpanContainingQuery : SpanContainQuery
             internal override bool TwoPhaseCurrentDocMatches()
             {
                 oneExhaustedInCurrentDoc = false;
-                if (Asserts.Enabled && !(littleSpans.StartPosition() == -1))
+                if (Asserts.Enabled && !(littleSpans.StartPosition == -1))
                     throw new InvalidOperationException("littleSpans.StartPosition()==-1");
                 while (bigSpans.NextStartPosition() != NoMorePositions)
                 {
-                    while (littleSpans.StartPosition() < bigSpans.StartPosition())
+                    while (littleSpans.StartPosition < bigSpans.StartPosition)
                     {
                         if (littleSpans.NextStartPosition() == NoMorePositions)
                         {
@@ -78,7 +78,7 @@ public sealed class SpanContainingQuery : SpanContainQuery
                         }
                     }
 
-                    if (bigSpans.EndPosition() >= littleSpans.EndPosition())
+                    if (bigSpans.EndPosition >= littleSpans.EndPosition)
                     {
                         atFirstInCurrentDoc = true;
                         return true;
@@ -94,12 +94,12 @@ public sealed class SpanContainingQuery : SpanContainQuery
                 if (atFirstInCurrentDoc)
                 {
                     atFirstInCurrentDoc = false;
-                    return bigSpans.StartPosition();
+                    return bigSpans.StartPosition;
                 }
 
                 while (bigSpans.NextStartPosition() != NoMorePositions)
                 {
-                    while (littleSpans.StartPosition() < bigSpans.StartPosition())
+                    while (littleSpans.StartPosition < bigSpans.StartPosition)
                     {
                         if (littleSpans.NextStartPosition() == NoMorePositions)
                         {
@@ -108,9 +108,9 @@ public sealed class SpanContainingQuery : SpanContainQuery
                         }
                     }
 
-                    if (bigSpans.EndPosition() >= littleSpans.EndPosition())
+                    if (bigSpans.EndPosition >= littleSpans.EndPosition)
                     {
-                        return bigSpans.StartPosition();
+                        return bigSpans.StartPosition;
                     }
                 }
 
@@ -124,7 +124,7 @@ public sealed class SpanContainingQuery : SpanContainQuery
             return bigWeight.IsCacheable(ctx) && littleWeight.IsCacheable(ctx);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             Spans spans = GetSpans(context, Postings.Positions);
             if (spans == null)
@@ -132,8 +132,8 @@ public sealed class SpanContainingQuery : SpanContainQuery
                 return null;
             }
 
-            NumericDocValues norms = context.Reader().GetNormValues(field);
-            var scorer = new SpanScorer(spans, GetSimScorer(), norms);
+            NumericDocValues norms = context.Reader.GetNormValues(field);
+            var scorer = new SpanScorer(spans, SimScorer, norms);
             return new DefaultScorerSupplier(scorer);
         }
     }

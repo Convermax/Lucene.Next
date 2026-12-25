@@ -98,29 +98,38 @@ internal sealed class DocumentsWriterStallControl
             throw new InvalidOperationException("numWaiting>=0");
     }
 
-    internal bool HasBlocked()
+    internal bool HasBlocked
     {
-        lock (this)
+        get
         {
-            // for tests
-            return numWaiting > 0;
+            lock (this)
+            {
+                // for tests
+                return numWaiting > 0;
+            }
         }
     }
 
-    internal int GetNumWaiting()
+    internal int NumWaiting
     {
-        lock (this)
+        get
         {
-            // for tests
-            return numWaiting;
+            lock (this)
+            {
+                // for tests
+                return numWaiting;
+            }
         }
     }
 
-    internal bool IsHealthy()
+    internal bool IsHealthy
     {
-        // for tests
-        // volatile read!
-        return !stalled;
+        get
+        {
+            // for tests
+            // volatile read!
+            return !stalled;
+        }
     }
 
     internal bool IsThreadQueued(ThreadWrapper t)

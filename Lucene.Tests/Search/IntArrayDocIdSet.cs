@@ -32,7 +32,7 @@ internal class IntArrayDocIdSet : DocIdSet
         return true;
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return new AnonymousAbstractDocIdSetIterator(this);
     }
@@ -63,10 +63,7 @@ internal class IntArrayDocIdSet : DocIdSet
             return doc = this.pclass.docs[i++];
         }
 
-        public override long Cost()
-        {
-            return this.pclass.length;
-        }
+        public override long Cost => this.pclass.length;
 
         private readonly IntArrayDocIdSet pclass;
         public AnonymousAbstractDocIdSetIterator(IntArrayDocIdSet pclass)
@@ -75,8 +72,11 @@ internal class IntArrayDocIdSet : DocIdSet
         }
     }
 
-    public override long RamBytesUsed()
+    public override long RamBytesUsed
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 }

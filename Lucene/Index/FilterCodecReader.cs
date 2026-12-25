@@ -10,7 +10,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: If this <see cref="FilterCodecReader"/> does not change the content the contained
-/// reader, you could consider delegating calls to <c>GetCoreCacheHelper()</c> and <c>GetReaderCacheHelper()</c>.
+/// reader, you could consider delegating calls to <c>CoreCacheHelper</c> and <c>ReaderCacheHelper</c>.
 /// </para>
 /// </summary>
 public abstract class FilterCodecReader : CodecReader
@@ -22,7 +22,7 @@ public abstract class FilterCodecReader : CodecReader
     {
         while (reader is FilterCodecReader fcr)
         {
-            reader = fcr.GetDelegate();
+            reader = fcr.Delegate;
         }
 
         return reader;
@@ -41,65 +41,29 @@ public abstract class FilterCodecReader : CodecReader
         this.@in = Objects.RequireNonNull(@in);
     }
 
-    public override StoredFieldsReader GetFieldsReader()
-    {
-        return @in.GetFieldsReader();
-    }
+    public override StoredFieldsReader FieldsReader => @in.FieldsReader;
 
-    public override TermVectorsReader GetTermVectorsReader()
-    {
-        return @in.GetTermVectorsReader();
-    }
+    public override TermVectorsReader TermVectorsReader => @in.TermVectorsReader;
 
-    public override NormsProducer GetNormsReader()
-    {
-        return @in.GetNormsReader();
-    }
+    public override NormsProducer NormsReader => @in.NormsReader;
 
-    public override DocValuesProducer GetDocValuesReader()
-    {
-        return @in.GetDocValuesReader();
-    }
+    public override DocValuesProducer DocValuesReader => @in.DocValuesReader;
 
-    public override FieldsProducer GetPostingsReader()
-    {
-        return @in.GetPostingsReader();
-    }
+    public override FieldsProducer PostingsReader => @in.PostingsReader;
 
-    public override IBits GetLiveDocs()
-    {
-        return @in.GetLiveDocs();
-    }
+    public override IBits LiveDocs => @in.LiveDocs;
 
-    public override FieldInfos GetFieldInfos()
-    {
-        return @in.GetFieldInfos();
-    }
+    public override FieldInfos FieldInfos => @in.FieldInfos;
 
-    public override PointsReader GetPointsReader()
-    {
-        return @in.GetPointsReader();
-    }
+    public override PointsReader PointsReader => @in.PointsReader;
 
-    public override KnnVectorsReader GetVectorReader()
-    {
-        return @in.GetVectorReader();
-    }
+    public override KnnVectorsReader VectorReader => @in.VectorReader;
 
-    public override int NumDocs()
-    {
-        return @in.NumDocs();
-    }
+    public override int NumDocs => @in.NumDocs;
 
-    public override int MaxDoc()
-    {
-        return @in.MaxDoc();
-    }
+    public override int MaxDoc => @in.MaxDoc;
 
-    public override LeafMetaData GetMetaData()
-    {
-        return @in.GetMetaData();
-    }
+    public override LeafMetaData MetaData => @in.MetaData;
 
     protected internal override void DoClose()
     {
@@ -119,10 +83,7 @@ public abstract class FilterCodecReader : CodecReader
     /// <summary>
     /// Returns the wrapped <see cref="CodecReader"/>.
     /// </summary>
-    public virtual CodecReader GetDelegate()
-    {
-        return @in;
-    }
+    public virtual CodecReader Delegate => @in;
 
     /// <summary>
     /// Returns a filtered codec reader with the given live docs and numDocs.
@@ -134,26 +95,20 @@ public abstract class FilterCodecReader : CodecReader
 
     private sealed class AnonymousFilterCodecReader : FilterCodecReader
     {
-        public override ICacheHelper GetCoreCacheHelper()
+        public override ICacheHelper CoreCacheHelper => reader.CoreCacheHelper;
+
+        public override ICacheHelper ReaderCacheHelper
         {
-            return reader.GetCoreCacheHelper();
+            get
+            {
+                // we are altering live docs
+                return null;
+            }
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            // we are altering live docs
-            return null;
-        }
+        public override IBits LiveDocs => liveDocs;
 
-        public override IBits GetLiveDocs()
-        {
-            return liveDocs;
-        }
-
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
         private readonly CodecReader reader;
         private readonly IBits liveDocs;

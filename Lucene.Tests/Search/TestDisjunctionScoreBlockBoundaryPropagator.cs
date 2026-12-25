@@ -14,17 +14,14 @@ public class TestDisjunctionScoreBlockBoundaryPropagator : LuceneTestCase
             this.maxScore = maxScore;
         }
 
-        public override int DocID()
-        {
-            return 0;
-        }
+        public override int DocID => 0;
 
         public override float Score()
         {
             throw new NotSupportedException();
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             throw new NotSupportedException();
         }

@@ -110,34 +110,22 @@ public class TermRangeQuery : AutomatonQuery
     /// <summary>
     /// Returns the lower value of this range query
     /// </summary>
-    public virtual BytesRef GetLowerTerm()
-    {
-        return lowerTerm;
-    }
+    public virtual BytesRef LowerTerm => lowerTerm;
 
     /// <summary>
     /// Returns the upper value of this range query
     /// </summary>
-    public virtual BytesRef GetUpperTerm()
-    {
-        return upperTerm;
-    }
+    public virtual BytesRef UpperTerm => upperTerm;
 
     /// <summary>
     /// Returns <c>true</c> if the lower endpoint is inclusive
     /// </summary>
-    public virtual bool IncludesLower()
-    {
-        return includeLower;
-    }
+    public virtual bool IncludesLower => includeLower;
 
     /// <summary>
     /// Returns <c>true</c> if the upper endpoint is inclusive
     /// </summary>
-    public virtual bool IncludesUpper()
-    {
-        return includeUpper;
-    }
+    public virtual bool IncludesUpper => includeUpper;
 
     /// <summary>
     /// Prints a user-readable version of this query.
@@ -145,9 +133,9 @@ public class TermRangeQuery : AutomatonQuery
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!GetField().Equals(field))
+        if (!Field.Equals(field))
         {
-            buffer.Append(GetField());
+            buffer.Append(Field);
             buffer.Append(":");
         }
 

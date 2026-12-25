@@ -66,10 +66,7 @@ internal sealed class RefCountedSharedArena : Arena
     }
 
     // for debugging
-    internal string GetSegmentName()
-    {
-        return segmentName;
-    }
+    internal string SegmentName => segmentName;
 
     /// <summary>
     /// Returns true if the ref count has been increased. Otherwise, false if there are no remaining

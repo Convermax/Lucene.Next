@@ -11,15 +11,9 @@ public class ZipEntry
         this.entry = entry;
     }
 
-    public bool IsDirectory()
-    {
-        return entry.FullName.EndsWith('/');
-    }
+    public bool IsDirectory => entry.FullName.EndsWith('/');
 
-    public string GetName()
-    {
-        return entry.FullName;
-    }
+    public string Name => entry.FullName;
 
     public override string ToString() => entry.FullName;
 }

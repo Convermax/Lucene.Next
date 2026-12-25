@@ -21,13 +21,13 @@ public class Test2BPostings : LuceneTestCase
         }
 
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create);
-        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter w = new IndexWriter(dir, iwc);
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
+        MergePolicy mp = w.Config.MergePolicy;
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1024 * 1024 * 1024;
         }
 
         Document doc = new Document();

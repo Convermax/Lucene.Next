@@ -10,7 +10,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
     private readonly TwoPhaseIterator exclTwoPhase;
     private readonly WindowBits windowBits;
 
-    internal ReqExclBulkScorer(BulkScorer req, Scorer excl, int maxDoc) : this(req, excl.TwoPhaseIterator(), excl, maxDoc)
+    internal ReqExclBulkScorer(BulkScorer req, Scorer excl, int maxDoc) : this(req, excl.GetTwoPhaseIterator(), excl, maxDoc)
     {
     }
 
@@ -18,11 +18,11 @@ internal sealed class ReqExclBulkScorer : BulkScorer
     {
     }
 
-    internal ReqExclBulkScorer(BulkScorer req, TwoPhaseIterator excl, int maxDoc) : this(req, excl, excl.Approximation(), maxDoc)
+    internal ReqExclBulkScorer(BulkScorer req, TwoPhaseIterator excl, int maxDoc) : this(req, excl, excl.Approximation, maxDoc)
     {
     }
 
-    private ReqExclBulkScorer(BulkScorer req, TwoPhaseIterator twoPhaseExcl, Scorer fallbackExcl, int maxDoc) : this(req, twoPhaseExcl, twoPhaseExcl != null ? twoPhaseExcl.Approximation() : fallbackExcl.GetEnumerator(), maxDoc)
+    private ReqExclBulkScorer(BulkScorer req, TwoPhaseIterator twoPhaseExcl, Scorer fallbackExcl, int maxDoc) : this(req, twoPhaseExcl, twoPhaseExcl != null ? twoPhaseExcl.Approximation : fallbackExcl.GetIterator(), maxDoc)
     {
     }
 
@@ -41,7 +41,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
             return true;
         }
 
-        return ShouldUseWindow(req.Cost(), excl.Approximation().Cost(), excl.MatchCost(), maxDoc);
+        return ShouldUseWindow(req.Cost, excl.Approximation.Cost, excl.MatchCost, maxDoc);
     }
 
     internal static bool ShouldUseWindow(long reqCost, long exclApproxCost, float matchCost, int maxDoc)
@@ -69,7 +69,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
     private int ScoreLeapFrog(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         int upTo = min;
-        int exclDoc = exclApproximation.DocID();
+        int exclDoc = exclApproximation.DocID;
 
         while (upTo < max)
         {
@@ -86,7 +86,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
                     // excluded docs at once. The default TwoPhaseIterator#docIDRunEnd() conservatively
                     // returns the current doc, so clamp to at least upTo+1 to guarantee progress when the
                     // run end is not overridden.
-                    upTo = Math.Max(upTo + 1, Math.Min(exclTwoPhase.DocIDRunEnd(), max));
+                    upTo = Math.Max(upTo + 1, Math.Min(exclTwoPhase.DocIDRunEnd, max));
                 }
 
                 exclDoc = exclApproximation.NextDoc();
@@ -110,7 +110,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
             int windowMin = upTo;
             int windowMax = (int)Math.Min((long)max, (long)windowMin + WindowSize);
 
-            if (exclApproximation.DocID() < windowMin)
+            if (exclApproximation.DocID < windowMin)
             {
                 exclApproximation.Advance(windowMin);
             }
@@ -127,7 +127,7 @@ internal sealed class ReqExclBulkScorer : BulkScorer
             }
 
             int windowLength = windowMax - windowMin;
-            int validWindowLength = acceptDocs == null ? windowLength : Math.Max(0, Math.Min(windowLength, acceptDocs.Length() - windowMin));
+            int validWindowLength = acceptDocs == null ? windowLength : Math.Max(0, Math.Min(windowLength, acceptDocs.Length - windowMin));
             windowMask.Flip(0, validWindowLength);
             if (validWindowLength < windowLength)
             {
@@ -139,17 +139,14 @@ internal sealed class ReqExclBulkScorer : BulkScorer
                 acceptDocs.ApplyMask(windowMask, windowMin);
             }
 
-            windowBits.Reset(windowMin, windowMax, acceptDocs == null ? max : acceptDocs.Length());
+            windowBits.Reset(windowMin, windowMax, acceptDocs == null ? max : acceptDocs.Length);
             upTo = req.Score(collector, windowBits, windowMin, windowMax);
         }
 
         return upTo;
     }
 
-    public override long Cost()
-    {
-        return req.Cost();
-    }
+    public override long Cost => req.Cost;
 
     internal sealed class WindowBits : IBits
     {
@@ -172,14 +169,11 @@ internal sealed class ReqExclBulkScorer : BulkScorer
             return windowMask.Get(index - windowBase);
         }
 
-        public int Length()
-        {
-            return length;
-        }
+        public int Length => length;
 
         public void ApplyMask(FixedBitSet bitSet, int offset)
         {
-            int bitSetEnd = Math.Min(DocIdSetIterator.NoMoreDocs, offset + bitSet.Length());
+            int bitSetEnd = Math.Min(DocIdSetIterator.NoMoreDocs, offset + bitSet.Length);
             // The absolute doc ID ranges for bitSet and the current window.
             int from = Math.Max(windowBase, offset);
             int to = Math.Min(windowEnd, bitSetEnd);
@@ -196,9 +190,9 @@ internal sealed class ReqExclBulkScorer : BulkScorer
             }
 
             int targetTo = to - offset;
-            if (targetTo < bitSet.Length())
+            if (targetTo < bitSet.Length)
             {
-                bitSet.Clear(targetTo, bitSet.Length());
+                bitSet.Clear(targetTo, bitSet.Length);
             }
 
             FixedBitSet.AndRange(windowMask, from - windowBase, bitSet, targetFrom, to - from);

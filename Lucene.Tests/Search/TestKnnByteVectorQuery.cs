@@ -126,9 +126,9 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
-            long results = Math.Min(topDocs.totalHits.value, maxResults);
+            long results = Math.Min(topDocs.TotalHits.Value, maxResults);
             ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
-            Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
+            Array.Copy(topDocs.ScoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
             return new TopDocs(new TotalHits(results, TotalHitsRelation.EqualTo), scoreDocs);
         }
     }

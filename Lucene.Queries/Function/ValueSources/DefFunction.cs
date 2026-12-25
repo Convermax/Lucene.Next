@@ -14,10 +14,7 @@ public class DefFunction : MultiFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "def";
-    }
+    protected override string Name => "def";
 
     public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
@@ -113,7 +110,7 @@ public class DefFunction : MultiFunction
 
         public override ValueFiller GetValueFiller()
         {
-            // TODO: need ValueSource.type() to determine correct type
+            // TODO: need ValueSource.Type to determine correct type
             return base.GetValueFiller();
         }
     }

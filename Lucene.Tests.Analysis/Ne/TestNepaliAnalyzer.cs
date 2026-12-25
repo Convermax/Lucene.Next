@@ -45,7 +45,7 @@ public class TestNepaliAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclusionSet()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("मित्रहरु"), false);
-        Analyzer a = new NepaliAnalyzer(NepaliAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new NepaliAnalyzer(NepaliAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "मित्रहरु", "मित्रहरु");
         a.Dispose();
     }

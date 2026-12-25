@@ -74,15 +74,12 @@ public class PackedLongValues : LongValues, IAccountable
     /// <summary>
     /// Get the number of values in this array.
     /// </summary>
-    public long Size()
-    {
-        return size;
-    }
+    public long Count => size;
 
     internal virtual int DecodeBlock(int block, long[] dest)
     {
         PackedInts.Reader vals = values[block];
-        int size = vals.Size();
+        int size = vals.Count;
         for (int k = 0; k < size;)
         {
             k += vals.Get(k, dest, k, size - k);
@@ -98,22 +95,19 @@ public class PackedLongValues : LongValues, IAccountable
 
     public override long Get(long index)
     {
-        if (Asserts.Enabled && !(index >= 0 && index < Size()))
+        if (Asserts.Enabled && !(index >= 0 && index < Count))
             throw new InvalidOperationException("index>=0&&index<Size()");
         int block = (int)(index >> pageShift);
         int element = (int)(index & pageMask);
         return Get(block, element);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public virtual long RamBytesUsed => ramBytesUsed;
 
     /// <summary>
     /// Return an iterator over the values of this array.
     /// </summary>
-    public virtual Iterator GetEnumerator()
+    public virtual Iterator GetIterator()
     {
         return new Iterator(this);
     }
@@ -202,7 +196,7 @@ public class PackedLongValues : LongValues, IAccountable
             valuesOff = 0;
             pendingOff = 0;
             size = 0;
-            ramBytesUsed = BaseRamBytesUsed() + RamUsageEstimator.SizeOf(pending) + RamUsageEstimator.ShallowSizeOf(values);
+            ramBytesUsed = BaseRamBytesUsed + RamUsageEstimator.SizeOf(pending) + RamUsageEstimator.ShallowSizeOf(values);
         }
 
         /// <summary>
@@ -218,23 +212,14 @@ public class PackedLongValues : LongValues, IAccountable
             return new PackedLongValues(pageShift, pageMask, values, size, ramBytesUsed);
         }
 
-        internal virtual long BaseRamBytesUsed()
-        {
-            return baseRamBytesUsed;
-        }
+        internal virtual long BaseRamBytesUsed => baseRamBytesUsed;
 
-        public long RamBytesUsed()
-        {
-            return ramBytesUsed;
-        }
+        public long RamBytesUsed => ramBytesUsed;
 
         /// <summary>
         /// Return the number of elements that have been added to this builder.
         /// </summary>
-        public long Size()
-        {
-            return size;
-        }
+        public long Count => size;
 
         /// <summary>
         /// Add a new element to this builder.
@@ -285,7 +270,7 @@ public class PackedLongValues : LongValues, IAccountable
                 throw new InvalidOperationException("Cannot be reused after build()");
             }
 
-            int remaining = cursor.Size();
+            int remaining = cursor.Count;
             while (remaining > 0)
             {
                 PackIfFull();
@@ -329,7 +314,7 @@ public class PackedLongValues : LongValues, IAccountable
         private void Pack()
         {
             Pack(pending, pendingOff, valuesOff, acceptableOverheadRatio);
-            ramBytesUsed += values[valuesOff].RamBytesUsed();
+            ramBytesUsed += values[valuesOff].RamBytesUsed;
             valuesOff += 1;
             // reset pending buffer
             pendingOff = 0;

@@ -87,12 +87,12 @@ public class TestRegexpQuery : LuceneTestCase
         Query query = new RegexpQuery(new Term("category", "re.*"));
 
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
 
         query = new RegexpQuery(new Term("category", "tea.*"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -120,12 +120,12 @@ public class TestRegexpQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         Query query = new RegexpQuery(new Term("category", "re.*"));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(6, hits.Length);
 
         query = new RegexpQuery(new Term("category", "tea.*"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -191,7 +191,7 @@ public class TestRegexpQuery : LuceneTestCase
     {
         AutomatonProvider myProvider = new AnonymousAutomatonProvider().GetAutomaton;
         RegexpQuery query = new RegexpQuery(NewTerm("<quickBrown>"), RegExp.All, 0, myProvider, MultiTermQuery.ConstantScoreBlendedRewrite);
-        AssertEquals(1, searcher.Search(query, 5).totalHits.value);
+        AssertEquals(1, searcher.Search(query, 5).TotalHits.Value);
     }
 
     private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/

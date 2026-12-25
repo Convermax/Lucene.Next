@@ -46,20 +46,20 @@ public class RescoreTopNQuery : Query
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
         DoubleValuesSource rewrittenValueSource = valuesSource.Rewrite(indexSearcher);
-        IndexReader reader = indexSearcher.GetIndexReader();
+        IndexReader reader = indexSearcher.IndexReader;
         Query rewritten = indexSearcher.Rewrite(query);
         Weight weight = indexSearcher.CreateWeight(rewritten, ScoreMode.CompleteNoScores, 1.0F);
         HitQueue queue = new HitQueue(n, false);
         // A value source that reads the inner scorer's score must be consumed at the scorer's current
         // position, so those cannot be prefetched ahead and are scored as we go.
         int originalCount = valuesSource.NeedsScores() ? RescoreInline(reader, weight, rewrittenValueSource, queue) : RescoreWithPrefetch(reader, weight, rewrittenValueSource, queue);
-        if (queue.Size() == 0)
+        if (queue.Count == 0)
         {
             return new MatchNoDocsQuery("No documents to rescore");
         }
 
         int i = 0;
-        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
+        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count];
         foreach (ScoreDoc topDoc in queue)
         {
             scoreDocs[i++] = topDoc;
@@ -72,19 +72,19 @@ public class RescoreTopNQuery : Query
     private int RescoreInline(IndexReader reader, Weight weight, DoubleValuesSource rewrittenValueSource, HitQueue queue)
     {
         int originalCount = 0;
-        foreach (var leaf in reader.Leaves())
+        foreach (var leaf in reader.Leaves)
         {
-            Scorer innerScorer = weight.Scorer(leaf);
+            Scorer innerScorer = weight.GetScorer(leaf);
             if (innerScorer == null)
             {
                 continue;
             }
 
             DoubleValues rescores = rewrittenValueSource.GetValues(leaf, GetDoubleValues(innerScorer));
-            DocIdSetIterator iterator = innerScorer.GetEnumerator();
+            DocIdSetIterator iterator = innerScorer.GetIterator();
             while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                RescoreInto(queue, rescores, leaf.docBase, iterator.DocID());
+                RescoreInto(queue, rescores, leaf.DocBase, iterator.DocID);
 
                 originalCount++;
             }
@@ -112,7 +112,7 @@ public class RescoreTopNQuery : Query
     /// </summary>
     private int RescoreWithPrefetch(IndexReader reader, Weight weight, DoubleValuesSource rewrittenValueSource, HitQueue queue)
     {
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        IList<LeafReaderContext> leaves = reader.Leaves;
         DoubleValues[] leafValues = new DoubleValues[leaves.Count];
         PrefetchRing ring = new PrefetchRing(PrefetchWindow);
 
@@ -120,7 +120,7 @@ public class RescoreTopNQuery : Query
         for (int i = 0; i < leaves.Count; i++)
         {
             LeafReaderContext leaf = leaves[i];
-            Scorer innerScorer = weight.Scorer(leaf);
+            Scorer innerScorer = weight.GetScorer(leaf);
             if (innerScorer == null)
             {
                 continue;
@@ -128,13 +128,13 @@ public class RescoreTopNQuery : Query
 
             DoubleValues rescores = rewrittenValueSource.GetValues(leaf, null);
             leafValues[i] = rescores;
-            DocIdSetIterator iterator = innerScorer.GetEnumerator();
+            DocIdSetIterator iterator = innerScorer.GetIterator();
             while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                int docId = iterator.DocID();
+                int docId = iterator.DocID;
                 // Issue the load first, so that the new read is in flight while we block on the oldest one.
                 rescores.Prefetch(docId);
-                if (ring.IsFull())
+                if (ring.IsFull)
                 {
                     ScoreOldest(ring, leaves, leafValues, queue);
                     originalCount++;
@@ -144,7 +144,7 @@ public class RescoreTopNQuery : Query
             }
         }
 
-        while (ring.IsEmpty() == false)
+        while (ring.IsEmpty == false)
         {
             ScoreOldest(ring, leaves, leafValues, queue);
             originalCount++;
@@ -160,7 +160,7 @@ public class RescoreTopNQuery : Query
     private static void ScoreOldest(PrefetchRing ring, IList<LeafReaderContext> leaves, DoubleValues[] leafValues, HitQueue queue)
     {
         int leafOrd = ring.OldestLeaf();
-        RescoreInto(queue, leafValues[leafOrd], leaves[leafOrd].docBase, ring.OldestDoc());
+        RescoreInto(queue, leafValues[leafOrd], leaves[leafOrd].DocBase, ring.OldestDoc());
         ring.RemoveOldest();
     }
 
@@ -182,22 +182,16 @@ public class RescoreTopNQuery : Query
             this.leafOrds = new int[capacity];
         }
 
-        internal bool IsFull()
-        {
-            return size == docs.Length;
-        }
+        internal bool IsFull => size == docs.Length;
 
-        internal bool IsEmpty()
-        {
-            return size == 0;
-        }
+        internal bool IsEmpty => size == 0;
 
         /// <summary>
         /// Adds a candidate. A window may straddle segments, so the segment travels with the doc id.
         /// </summary>
         internal void Append(int leafOrd, int doc)
         {
-            if (Asserts.Enabled && !(IsFull() == false))
+            if (Asserts.Enabled && !(IsFull == false))
                 throw new InvalidOperationException("ring is full");
             int tail = (head + size) % docs.Length;
             docs[tail] = doc;
@@ -207,21 +201,21 @@ public class RescoreTopNQuery : Query
 
         internal int OldestDoc()
         {
-            if (Asserts.Enabled && !(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty == false))
                 throw new InvalidOperationException("ring is empty");
             return docs[head];
         }
 
         internal int OldestLeaf()
         {
-            if (Asserts.Enabled && !(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty == false))
                 throw new InvalidOperationException("ring is empty");
             return leafOrds[head];
         }
 
         internal void RemoveOldest()
         {
-            if (Asserts.Enabled && !(IsEmpty() == false))
+            if (Asserts.Enabled && !(IsEmpty == false))
                 throw new InvalidOperationException("ring is empty");
             head = (head + 1) % docs.Length;
             size--;

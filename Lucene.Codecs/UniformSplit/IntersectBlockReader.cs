@@ -75,11 +75,11 @@ public class IntersectBlockReader : BlockReader
     protected int numConsecutivelyRejectedTerms;
     protected internal IntersectBlockReader(CompiledAutomaton compiled, BytesRef startTerm, IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier, IndexInput blockInput, PostingsReaderBase postingsReader, FieldMetadata fieldMetadata, BlockDecoder blockDecoder) : base(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder)
     {
-        this.byteRunnable = compiled.GetByteRunnable();
-        this.transitionAccessor = compiled.GetTransitionAccessor();
-        finite = compiled.finite;
-        commonSuffix = compiled.commonSuffixRef;
-        minTermLength = GetMinTermLength();
+        this.byteRunnable = compiled.ByteRunnable;
+        this.transitionAccessor = compiled.TransitionAccessor;
+        finite = compiled.Finite;
+        commonSuffix = compiled.CommonSuffixRef;
+        minTermLength = MinTermLength;
         nextStringCalculator = new AutomatonNextTermCalculator(this, compiled);
         seekTerm = startTerm;
     }
@@ -88,55 +88,58 @@ public class IntersectBlockReader : BlockReader
     /// Computes the minimal length of the terms accepted by the automaton. This speeds up the term
     /// scanning for automatons accepting a finite language.
     /// </summary>
-    protected virtual int GetMinTermLength()
+    protected virtual int MinTermLength
     {
-        // Automatons accepting infinite language (e.g. PrefixQuery and WildcardQuery) do not benefit
-        // much from
-        // min term length while it takes time to compute it. More precisely, by skipping this
-        // computation PrefixQuery
-        // is significantly boosted while WildcardQuery might be slightly degraded on average. This min
-        // term length
-        // mainly boosts FuzzyQuery.
-        int commonSuffixLength = commonSuffix == null ? 0 : commonSuffix.length;
-        if (!finite)
+        get
         {
-            return commonSuffixLength;
-        }
-
-        // Since we are only dealing with finite language, there is no loop to detect.
-        int commonPrefixLength = 0;
-        int state = 0;
-        Transition t = null;
-        while (true)
-        {
-            if (byteRunnable.IsAccept(state))
+            // Automatons accepting infinite language (e.g. PrefixQuery and WildcardQuery) do not benefit
+            // much from
+            // min term length while it takes time to compute it. More precisely, by skipping this
+            // computation PrefixQuery
+            // is significantly boosted while WildcardQuery might be slightly degraded on average. This min
+            // term length
+            // mainly boosts FuzzyQuery.
+            int commonSuffixLength = commonSuffix == null ? 0 : commonSuffix.Length;
+            if (!finite)
             {
-                // The common prefix reaches a final state. So common prefix and common suffix overlap.
-                // Min term length is the max between common prefix and common suffix lengths.
-                return Math.Max(commonPrefixLength, commonSuffixLength);
+                return commonSuffixLength;
             }
 
-            if (transitionAccessor.GetNumTransitions(state) == 1)
+            // Since we are only dealing with finite language, there is no loop to detect.
+            int commonPrefixLength = 0;
+            int state = 0;
+            Transition t = null;
+            while (true)
             {
-                if (t == null)
+                if (byteRunnable.IsAccept(state))
                 {
-                    t = new Transition();
+                    // The common prefix reaches a final state. So common prefix and common suffix overlap.
+                    // Min term length is the max between common prefix and common suffix lengths.
+                    return Math.Max(commonPrefixLength, commonSuffixLength);
                 }
 
-                transitionAccessor.GetTransition(state, 0, t);
-                if (t.min == t.max)
+                if (transitionAccessor.GetNumTransitions(state) == 1)
                 {
-                    state = t.dest;
-                    commonPrefixLength++;
-                    continue;
+                    if (t == null)
+                    {
+                        t = new Transition();
+                    }
+
+                    transitionAccessor.GetTransition(state, 0, t);
+                    if (t.Min == t.Max)
+                    {
+                        state = t.Dest;
+                        commonPrefixLength++;
+                        continue;
+                    }
                 }
+
+                break;
             }
 
-            break;
+            // Min term length is the sum of common prefix and common suffix lengths.
+            return commonPrefixLength + commonSuffixLength;
         }
-
-        // Min term length is the sum of common prefix and common suffix lengths.
-        return commonPrefixLength + commonSuffixLength;
     }
 
     public override BytesRef Next()
@@ -176,7 +179,7 @@ public class IntersectBlockReader : BlockReader
         long blockStartFP = GetOrCreateDictionaryBrowser().SeekBlock(seekTerm);
         if (blockStartFP == -1)
         {
-            blockStartFP = fieldMetadata.GetFirstBlockStartFP();
+            blockStartFP = fieldMetadata.FirstBlockStartFP;
         }
         else if (IsBeyondLastTerm(seekTerm, blockStartFP))
         {
@@ -218,33 +221,33 @@ public class IntersectBlockReader : BlockReader
 
         while (true)
         {
-            TermBytes lineTermBytes = blockLine.GetTermBytes();
-            BytesRef lineTerm = lineTermBytes.GetTerm();
-            if (Asserts.Enabled && !(lineTerm.offset == 0))
+            TermBytes lineTermBytes = blockLine.TermBytes;
+            BytesRef lineTerm = lineTermBytes.Term;
+            if (Asserts.Enabled && !(lineTerm.Offset == 0))
                 throw new InvalidOperationException("lineTerm.offset==0");
-            if (states.Length <= lineTerm.length)
+            if (states.Length <= lineTerm.Length)
             {
-                states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.length + 1, sizeof(byte)));
+                states = ArrayUtil.GrowExact(states, ArrayUtil.Oversize(lineTerm.Length + 1, sizeof(byte)));
             }
 
             // Since terms are delta encoded, we may start the automaton steps from the last state reached
             // by the previous term.
-            int index = Math.Min(lineTermBytes.GetSuffixOffset(), numMatchedBytes);
+            int index = Math.Min(lineTermBytes.SuffixOffset, numMatchedBytes);
             // Skip this term early if it is shorter than the min term length, or if it does not end with
             // the common suffix
             // accepted by the automaton.
-            if (lineTerm.length >= minTermLength && (commonSuffix == null || EndsWithCommonSuffix(lineTerm.bytes, lineTerm.length)))
+            if (lineTerm.Length >= minTermLength && (commonSuffix == null || EndsWithCommonSuffix(lineTerm.Bytes, lineTerm.Length)))
             {
                 int state = states[index];
                 while (true)
                 {
-                    if (index == lineTerm.length)
+                    if (index == lineTerm.Length)
                     {
                         if (byteRunnable.IsAccept(state))
                         {
                             // The automaton accepts the current term. Record the number of matched bytes and
                             // return the term.
-                            if (Asserts.Enabled && !byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length))
+                            if (Asserts.Enabled && !byteRunnable.Run(lineTerm.Bytes, 0, lineTerm.Length))
                                 throw new InvalidOperationException("byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
                             numMatchedBytes = index;
                             if (numConsecutivelyRejectedTerms > 0)
@@ -260,7 +263,7 @@ public class IntersectBlockReader : BlockReader
                         break;
                     }
 
-                    state = byteRunnable.Step(state, lineTerm.bytes[index] & 0xff);
+                    state = byteRunnable.Step(state, lineTerm.Bytes[index] & 0xff);
                     if (state == -1)
                     {
                         // The automaton rejects the current term.
@@ -274,12 +277,12 @@ public class IntersectBlockReader : BlockReader
 
             // The current term is not accepted by the automaton.
             // Still record the reached automaton state to start the next term steps from there.
-            if (Asserts.Enabled && !(!byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
+            if (Asserts.Enabled && !(!byteRunnable.Run(lineTerm.Bytes, 0, lineTerm.Length)))
                 throw new InvalidOperationException("!byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
             numMatchedBytes = index;
             // If the number of consecutively rejected terms reaches the threshold,
             // then determine whether it is worthwhile to jump to a block away.
-            if (++numConsecutivelyRejectedTerms >= NumConsecutivelyRejectedTermsThreshold && lineIndexInBlock < blockHeader.GetLinesCount() - 1 && !nextStringCalculator.IsLinearState(lineTerm))
+            if (++numConsecutivelyRejectedTerms >= NumConsecutivelyRejectedTermsThreshold && lineIndexInBlock < blockHeader.LinesCount - 1 && !nextStringCalculator.IsLinearState(lineTerm))
             {
                 // Compute the next term accepted by the automaton after the current term.
                 if ((seekTerm = nextStringCalculator.NextSeekTerm(lineTerm)) == null)
@@ -292,7 +295,7 @@ public class IntersectBlockReader : BlockReader
                 // in the block.
                 // Actually the block away may be the current block, but this is a good heuristic.
                 ReadLineInBlock();
-                if (seekTerm.CompareTo(blockLine.GetTermBytes().GetTerm()) > 0)
+                if (seekTerm.CompareTo(blockLine.TermBytes.Term) > 0)
                 {
                     // Stop scanning this block terms and set the iteration order to jump to a block away by
                     // seeking seekTerm.
@@ -321,8 +324,8 @@ public class IntersectBlockReader : BlockReader
     /// </summary>
     protected virtual bool EndsWithCommonSuffix(byte[] termBytes, int termLength)
     {
-        byte[] suffixBytes = commonSuffix.bytes;
-        int suffixLength = commonSuffix.length;
+        byte[] suffixBytes = commonSuffix.Bytes;
+        int suffixLength = commonSuffix.Length;
         int offset = termLength - suffixLength;
         // We already checked minTermLength.
         if (Asserts.Enabled && !(offset >= 0))
@@ -352,7 +355,7 @@ public class IntersectBlockReader : BlockReader
             case BlockIteration.Next:
                 if (Asserts.Enabled && !(seekTerm == null))
                     throw new InvalidOperationException("seekTerm==null");
-                blockStartFP = blockInput.GetFilePointer();
+                blockStartFP = blockInput.FilePointer;
                 break;
             case BlockIteration.Seek:
                 if (Asserts.Enabled && !(seekTerm != null))
@@ -420,7 +423,7 @@ public class IntersectBlockReader : BlockReader
         internal AutomatonNextTermCalculator(IntersectBlockReader pclass, CompiledAutomaton compiled)
         {
             this.pclass = pclass;
-            visited = compiled.finite ? null : new short[this.pclass.byteRunnable.GetSize()];
+            visited = compiled.Finite ? null : new short[this.pclass.byteRunnable.Size];
         }
 
         /// <summary>
@@ -463,7 +466,7 @@ public class IntersectBlockReader : BlockReader
             // System.out.println("ATE.nextSeekTerm term=" + term);
             if (term == null)
             {
-                if (Asserts.Enabled && !(seekBytesRef.Length() == 0))
+                if (Asserts.Enabled && !(seekBytesRef.Length == 0))
                     throw new InvalidOperationException("seekBytesRef.Length()==0");
                 // return the empty term, as it's valid
                 if (this.pclass.byteRunnable.IsAccept(0))
@@ -513,9 +516,9 @@ public class IntersectBlockReader : BlockReader
             for (int i = 0; i < numTransitions; i++)
             {
                 this.pclass.transitionAccessor.GetNextTransition(transition);
-                if (transition.min <= (seekBytesRef.ByteAt(position) & 0xff) && (seekBytesRef.ByteAt(position) & 0xff) <= transition.max)
+                if (transition.Min <= (seekBytesRef.ByteAt(position) & 0xff) && (seekBytesRef.ByteAt(position) & 0xff) <= transition.Max)
                 {
-                    maxInterval = transition.max;
+                    maxInterval = transition.Max;
                     break;
                 }
             }
@@ -525,14 +528,14 @@ public class IntersectBlockReader : BlockReader
                 maxInterval++;
             int length = position + 1;
             /* position + maxTransition */
-            if (linearUpperBound.bytes.Length < length)
+            if (linearUpperBound.Bytes.Length < length)
             {
-                linearUpperBound.bytes = new byte[ArrayUtil.Oversize(length, sizeof(byte))];
+                linearUpperBound.Bytes = new byte[ArrayUtil.Oversize(length, sizeof(byte))];
             }
 
-            Array.Copy(seekBytesRef.Bytes(), 0, linearUpperBound.bytes, 0, position);
-            linearUpperBound.bytes[position] = (byte)maxInterval;
-            linearUpperBound.length = length;
+            Array.Copy(seekBytesRef.Bytes, 0, linearUpperBound.Bytes, 0, position);
+            linearUpperBound.Bytes[position] = (byte)maxInterval;
+            linearUpperBound.Length = length;
             linear = true;
         }
 
@@ -551,7 +554,7 @@ public class IntersectBlockReader : BlockReader
         {
             int state;
             int pos = 0;
-            savedStates.Grow(seekBytesRef.Length() + 1);
+            savedStates.Grow(seekBytesRef.Length + 1);
             savedStates.SetIntAt(0, 0);
             while (true)
             {
@@ -564,7 +567,7 @@ public class IntersectBlockReader : BlockReader
 
                 linear = false;
                 // walk the automaton until a character is rejected.
-                for (state = savedStates.IntAt(pos); pos < seekBytesRef.Length(); pos++)
+                for (state = savedStates.IntAt(pos); pos < seekBytesRef.Length; pos++)
                 {
                     SetVisited(state);
                     int nextState = this.pclass.byteRunnable.Step(state, seekBytesRef.ByteAt(pos) & 0xff);
@@ -633,7 +636,7 @@ public class IntersectBlockReader : BlockReader
              * character, if it exists.
              */
             int c = 0;
-            if (position < seekBytesRef.Length())
+            if (position < seekBytesRef.Length)
             {
                 c = seekBytesRef.ByteAt(position) & 0xff;
                 // if the next byte is 0xff and is not part of the useful portion,
@@ -643,19 +646,19 @@ public class IntersectBlockReader : BlockReader
                     return false;
             }
 
-            seekBytesRef.SetLength(position);
+            seekBytesRef.Length = position;
             SetVisited(state);
             int numTransitions = this.pclass.transitionAccessor.GetNumTransitions(state);
             this.pclass.transitionAccessor.InitTransition(state, transition);
             for (int i = 0; i < numTransitions; i++)
             {
                 this.pclass.transitionAccessor.GetNextTransition(transition);
-                if (transition.max >= c)
+                if (transition.Max >= c)
                 {
-                    int nextChar = Math.Max(c, transition.min);
+                    int nextChar = Math.Max(c, transition.Min);
                     // append either the next sequential char, or the minimum transition
                     seekBytesRef.Append((byte)nextChar);
-                    state = transition.dest;
+                    state = transition.Dest;
                     /*
                      * as long as is possible, continue down the minimal path in
                      * lexicographic order. if a loop or accept state is encountered, stop.
@@ -670,13 +673,13 @@ public class IntersectBlockReader : BlockReader
                          */
                         transitionAccessor.InitTransition(state, transition);
                         this.pclass.transitionAccessor.GetNextTransition(transition);
-                        state = transition.dest;
+                        state = transition.Dest;
                         // append the minimum transition
-                        seekBytesRef.Append((byte)transition.min);
+                        seekBytesRef.Append((byte)transition.Min);
                         // we found a loop, record it for faster enumeration
                         if (!linear && IsVisited(state))
                         {
-                            SetLinear(seekBytesRef.Length() - 1);
+                            SetLinear(seekBytesRef.Length - 1);
                         }
                     }
 
@@ -703,7 +706,7 @@ public class IntersectBlockReader : BlockReader
                 if (nextChar++ != 0xff)
                 {
                     seekBytesRef.SetByteAt(position, (byte)nextChar);
-                    seekBytesRef.SetLength(position + 1);
+                    seekBytesRef.Length = position + 1;
                     return position;
                 }
             }

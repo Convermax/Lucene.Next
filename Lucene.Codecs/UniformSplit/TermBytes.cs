@@ -45,11 +45,11 @@ public class TermBytes : IAccountable
 
     public virtual TermBytes Reset(int mdpLength, BytesRef term)
     {
-        if (Asserts.Enabled && !(term.length > 0 && mdpLength > 0 || term.length == 0 && mdpLength == 0))
-            throw new InvalidOperationException("Inconsistent mdpLength=" + mdpLength + ", term.length=" + term.length);
-        if (Asserts.Enabled && !(term.length == 0 || mdpLength <= term.length))
-            throw new InvalidOperationException("Too large mdpLength=" + mdpLength + ", term.length=" + term.length);
-        if (Asserts.Enabled && !(term.offset == 0))
+        if (Asserts.Enabled && !(term.Length > 0 && mdpLength > 0 || term.Length == 0 && mdpLength == 0))
+            throw new InvalidOperationException("Inconsistent mdpLength=" + mdpLength + ", term.length=" + term.Length);
+        if (Asserts.Enabled && !(term.Length == 0 || mdpLength <= term.Length))
+            throw new InvalidOperationException("Too large mdpLength=" + mdpLength + ", term.length=" + term.Length);
+        if (Asserts.Enabled && !(term.Offset == 0))
             throw new InvalidOperationException("term.offset==0");
         this.mdpLength = mdpLength;
         this.term = term;
@@ -58,32 +58,20 @@ public class TermBytes : IAccountable
 
     /// <returns>This term MDP length.</returns>
     /// <seealso cref="TermBytes"/>
-    public virtual int GetMdpLength()
-    {
-        return mdpLength;
-    }
+    public virtual int MdpLength => mdpLength;
 
     /// <summary>
     /// </summary>
     /// <returns>This term bytes.</returns>
-    public virtual BytesRef GetTerm()
-    {
-        return term;
-    }
+    public virtual BytesRef Term => term;
 
     /// <returns>The offset of this term incremental encoding suffix.</returns>
     /// <seealso cref="TermBytes"/>
-    public virtual int GetSuffixOffset()
-    {
-        return Math.Max(mdpLength - 1, 0);
-    }
+    public virtual int SuffixOffset => Math.Max(mdpLength - 1, 0);
 
     /// <returns>The length of this term incremental encoding suffix.</returns>
     /// <seealso cref="TermBytes"/>
-    public virtual int GetSuffixLength()
-    {
-        return term.length - GetSuffixOffset();
-    }
+    public virtual int SuffixLength => term.Length - SuffixOffset;
 
     /// <summary>
     /// <para>
@@ -99,11 +87,8 @@ public class TermBytes : IAccountable
     public static int ComputeMdpLength(BytesRef previousTerm, BytesRef currentTerm)
     {
         int mdpLength = previousTerm == null ? 1 : StringHelper.SortKeyLength(previousTerm, currentTerm);
-        return Math.Min(mdpLength, currentTerm.length);
+        return Math.Min(mdpLength, currentTerm.Length);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamUsage + RamUsageUtil.RamBytesUsed(term);
-    }
+    public virtual long RamBytesUsed => BaseRamUsage + RamUsageUtil.GetRamBytesUsed(term);
 }

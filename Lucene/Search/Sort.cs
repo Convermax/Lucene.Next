@@ -123,17 +123,20 @@ public sealed class Sort
     /// <summary>
     /// Returns true if the relevance score is needed to sort documents.
     /// </summary>
-    public bool NeedsScores()
+    public bool NeedsScores
     {
-        foreach (SortField sortField in fields)
+        get
         {
-            if (sortField.NeedsScores())
+            foreach (SortField sortField in fields)
             {
-                return true;
+                if (sortField.NeedsScores)
+                {
+                    return true;
+                }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 
     /// <summary>
@@ -149,7 +152,7 @@ public sealed class Sort
     public static SortField GetPrimarySortField(LeafReader reader)
     {
         int idx = PrimarySortFieldIndex(reader);
-        return idx == -1 ? null : reader.GetMetaData().sort.fields[idx];
+        return idx == -1 ? null : reader.MetaData.Sort.fields[idx];
     }
 
     /// <summary>
@@ -158,7 +161,7 @@ public sealed class Sort
     /// </summary>
     internal static int PrimarySortFieldIndex(LeafReader reader)
     {
-        Sort sort = reader.GetMetaData().sort;
+        Sort sort = reader.MetaData.Sort;
         if (sort == null)
         {
             return -1;
@@ -167,14 +170,14 @@ public sealed class Sort
         for (int i = 0; i < sort.fields.Length; i++)
         {
             SortField sf = sort.fields[i];
-            string field = sf.GetField();
+            string field = sf.Field;
             if (field == null)
             {
                 // Custom field that we don't know anything about, so return it as primary
                 return i;
             }
 
-            if (reader.GetFieldInfos().FieldInfo(field) == null)
+            if (reader.FieldInfos.GetFieldInfo(field) == null)
             {
                 // Field has no values in this segment, so sorting by it has no effect.
                 continue;
@@ -184,7 +187,7 @@ public sealed class Sort
             // that we also need to check for denseness, as missing values add an
             // implicit second sort group.
             DocValuesSkipper skipper = reader.GetDocValuesSkipper(field);
-            if (skipper != null && skipper.DocCount() == reader.MaxDoc() && skipper.MinValue() == skipper.MaxValue())
+            if (skipper != null && skipper.DocCount == reader.MaxDoc && skipper.MinValue == skipper.MaxValue)
             {
                 continue;
             }

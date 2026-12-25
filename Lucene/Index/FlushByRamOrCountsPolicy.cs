@@ -22,22 +22,22 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     {
         // Buffered deletes are addressed with 32-bit offsets, so always apply them when they reach
         // the maximum configured byte size to avoid overflows
-        if (control.GetDeleteBytesUsed() >= Volatile.Read(ref control.maxDeleteBytes))
+        if (control.DeleteBytesUsed >= Volatile.Read(ref control.maxDeleteBytes))
         {
             FlushDeletes(control);
         }
 
-        if (perThread != null && FlushOnDocCount() && perThread.GetNumDocsInRAM() >= indexWriterConfig.GetMaxBufferedDocs())
+        if (perThread != null && FlushOnDocCount && perThread.NumDocsInRAM >= indexWriterConfig.MaxBufferedDocs)
         {
             // Flush this state by num docs
             control.SetFlushPending(perThread);
         }
-        else if (FlushOnRAM())
+        else if (FlushOnRAM)
         {
             // flush by RAM
-            long limit = (long)(indexWriterConfig.GetRAMBufferSizeMB() * 1024.0D * 1024.0D);
-            long activeRam = control.ActiveBytes();
-            long deletesRam = control.GetDeleteBytesUsed();
+            long limit = (long)(indexWriterConfig.RAMBufferSizeMB * 1024.0D * 1024.0D);
+            long activeRam = control.ActiveBytes;
+            long deletesRam = control.DeleteBytesUsed;
             if (deletesRam >= limit && activeRam >= limit && perThread != null)
             {
                 FlushDeletes(control);
@@ -59,7 +59,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
         control.SetApplyAllDeletes();
         if (infoStream.IsEnabled("FP"))
         {
-            infoStream.Message("FP", "force apply deletes bytesUsed=" + control.GetDeleteBytesUsed() + " vs ramBufferMB=" + indexWriterConfig.GetRAMBufferSizeMB());
+            infoStream.Message("FP", "force apply deletes bytesUsed=" + control.DeleteBytesUsed + " vs ramBufferMB=" + indexWriterConfig.RAMBufferSizeMB);
         }
     }
 
@@ -67,7 +67,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     {
         if (infoStream.IsEnabled("FP"))
         {
-            infoStream.Message("FP", "trigger flush: activeBytes=" + control.ActiveBytes() + " deleteBytes=" + control.GetDeleteBytesUsed() + " vs ramBufferMB=" + indexWriterConfig.GetRAMBufferSizeMB());
+            infoStream.Message("FP", "trigger flush: activeBytes=" + control.ActiveBytes + " deleteBytes=" + control.DeleteBytesUsed + " vs ramBufferMB=" + indexWriterConfig.RAMBufferSizeMB);
         }
 
         MarkLargestWriterPending(control, perThread);
@@ -86,18 +86,12 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
     }
 
     /// <summary>
-    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetMaxBufferedDocs()"/>, otherwise <c>false</c>.
+    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.MaxBufferedDocs"/>, otherwise <c>false</c>.
     /// </summary>
-    protected internal virtual bool FlushOnDocCount()
-    {
-        return indexWriterConfig.GetMaxBufferedDocs() != IndexWriterConfig.DisableAutoFlush;
-    }
+    protected internal virtual bool FlushOnDocCount => indexWriterConfig.MaxBufferedDocs != IndexWriterConfig.DisableAutoFlush;
 
     /// <summary>
-    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.GetRAMBufferSizeMB()"/>, otherwise <c>false</c>.
+    /// Returns <c>true</c> if this <see cref="FlushPolicy"/> flushes on <see cref="IndexWriterConfig.RAMBufferSizeMB"/>, otherwise <c>false</c>.
     /// </summary>
-    protected internal virtual bool FlushOnRAM()
-    {
-        return indexWriterConfig.GetRAMBufferSizeMB() != IndexWriterConfig.DisableAutoFlush;
-    }
+    protected internal virtual bool FlushOnRAM => indexWriterConfig.RAMBufferSizeMB != IndexWriterConfig.DisableAutoFlush;
 }

@@ -5,12 +5,15 @@ namespace Lucene.Index;
 
 internal abstract class DocValuesLeafReader : LeafReader
 {
-    public override ICacheHelper GetCoreCacheHelper()
+    public override ICacheHelper CoreCacheHelper
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         throw new NotSupportedException();
     }
@@ -20,9 +23,12 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override IBits GetLiveDocs()
+    public override IBits LiveDocs
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public override PointValues GetPointValues(string field)
@@ -65,27 +71,36 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override LeafMetaData GetMetaData()
+    public override LeafMetaData MetaData
+    {
+        get
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    public override TermVectors GetTermVectors()
     {
         throw new NotSupportedException();
     }
 
-    public override TermVectors TermVectors()
+    public override int NumDocs
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override int NumDocs()
+    public override int MaxDoc
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public override int MaxDoc()
-    {
-        throw new NotSupportedException();
-    }
-
-    public override StoredFields StoredFields()
+    public override StoredFields GetStoredFields()
     {
         throw new NotSupportedException();
     }
@@ -95,9 +110,12 @@ internal abstract class DocValuesLeafReader : LeafReader
         throw new NotSupportedException();
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
+    public override ICacheHelper ReaderCacheHelper
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public override DocValuesSkipper GetDocValuesSkipper(string field)

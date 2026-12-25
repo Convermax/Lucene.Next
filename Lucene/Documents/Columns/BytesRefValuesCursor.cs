@@ -38,20 +38,17 @@ public abstract class BytesRefValuesCursor
     /// <summary>
     /// Total number of values this cursor will produce.
     /// </summary>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     /// <summary>
-    /// Returns the next <see cref="BytesRef"/> value. Must not be called more than <see cref="Size()"/> times.
+    /// Returns the next <see cref="BytesRef"/> value. Must not be called more than <see cref="Count"/> times.
     /// </summary>
     public abstract BytesRef NextValue();
     /// <summary>
     /// <para>
     /// Bulk-fill <c>length</c> fixed-width packed point records into <c>dst</c> starting at byte
     /// <c>offset</c>, advancing the cursor by <c>length</c>. Each value must be exactly <c>width</c> bytes and is passed through unchanged (no sortable encoding). Combined consumption
-    /// across <see cref="NextValue()"/> and this method must not exceed <see cref="Size()"/>.
+    /// across <see cref="NextValue()"/> and this method must not exceed <see cref="Count"/>.
     /// </para>
     /// <para>
     /// The default implementation calls <see cref="NextValue()"/> per value and validates each length.
@@ -64,12 +61,12 @@ public abstract class BytesRefValuesCursor
         for (int i = 0; i < length; i++)
         {
             BytesRef v = NextValue();
-            if (v.length != width)
+            if (v.Length != width)
             {
-                throw new ArgumentException("dense point value has length=" + v.length + " but should be " + width);
+                throw new ArgumentException("dense point value has length=" + v.Length + " but should be " + width);
             }
 
-            Array.Copy(v.bytes, v.offset, dst, offset + i * width, width);
+            Array.Copy(v.Bytes, v.Offset, dst, offset + i * width, width);
         }
     }
 }

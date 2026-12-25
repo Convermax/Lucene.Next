@@ -17,13 +17,13 @@ internal sealed class FreqProxTermsWriter : TermsHash
     {
         // Process any pending Term deletes for this newly
         // flushed segment:
-        if (state.segUpdates != null && state.segUpdates.deleteTerms.Size() > 0)
+        if (state.segUpdates != null && state.segUpdates.deleteTerms.Count > 0)
         {
             BufferedUpdates.DeletedTerms segDeletes = state.segUpdates.deleteTerms;
             FrozenBufferedUpdates.TermDocsIterator iterator = new FrozenBufferedUpdates.TermDocsIterator(fields, true);
             segDeletes.ForEachOrdered<Exception>((BufferedUpdates.DeletedTerms.DeletedTermConsumer<Exception>)((term, docId) =>
             {
-                DocIdSetIterator postings = iterator.NextTerm(term.Field(), term.Bytes());
+                DocIdSetIterator postings = iterator.NextTerm(term.Field, term.Bytes);
                 if (postings != null)
                 {
                     if (Asserts.Enabled && !(docId < PostingsEnum.NoMoreDocs))
@@ -31,15 +31,15 @@ internal sealed class FreqProxTermsWriter : TermsHash
                     int doc;
                     while ((doc = postings.NextDoc()) < docId)
                     {
-                        if (state.liveDocs == null)
+                        if (state.LiveDocs == null)
                         {
-                            state.liveDocs = new FixedBitSet(state.segmentInfo.MaxDoc());
-                            state.liveDocs.Set(0, state.segmentInfo.MaxDoc());
+                            state.LiveDocs = new FixedBitSet(state.SegmentInfo.MaxDoc);
+                            state.LiveDocs.Set(0, state.SegmentInfo.MaxDoc);
                         }
 
-                        if (state.liveDocs.GetAndClear(doc))
+                        if (state.LiveDocs.GetAndClear(doc))
                         {
-                            state.delCountOnFlush++;
+                            state.DelCountOnFlush++;
                         }
                     }
                 }
@@ -55,7 +55,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         foreach (TermsHashPerField f in fieldsToFlush.Values())
         {
             FreqProxTermsWriterPerField perField = (FreqProxTermsWriterPerField)f;
-            if (perField.GetNumTerms() > 0)
+            if (perField.NumTerms > 0)
             {
                 perField.SortTerms();
                 if (Asserts.Enabled && !(perField.indexOptions != IndexOptions.None))
@@ -64,7 +64,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
         }
 
-        if (!state.fieldInfos.HasPostings())
+        if (!state.FieldInfos.HasPostings)
         {
             if (Asserts.Enabled && !allFields.IsEmpty())
                 throw new InvalidOperationException("allFields.IsEmpty()");
@@ -78,11 +78,11 @@ internal sealed class FreqProxTermsWriter : TermsHash
         if (sortMap != null)
         {
             Sorter.DocMap docMap = sortMap;
-            FieldInfos infos = state.fieldInfos;
+            FieldInfos infos = state.FieldInfos;
             fields = new AnonymousFilterFields(fields, infos, docMap);
         }
 
-        FieldsConsumer consumer = state.segmentInfo.GetCodec().PostingsFormat().FieldsConsumer(state);
+        FieldsConsumer consumer = state.SegmentInfo.Codec.PostingsFormat.GetFieldsConsumer(state);
         try
         {
             consumer.Write(fields, norms);
@@ -98,16 +98,16 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
     private sealed class AnonymousFilterFields : FilterLeafReader.FilterFields
     {
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = @in.Terms(field);
+            Terms terms = @in.GetTerms(field);
             if (terms == null)
             {
                 return null;
             }
             else
             {
-                return new SortingTerms(terms, infos.FieldInfo(field).GetIndexOptions(), docMap);
+                return new SortingTerms(terms, infos.GetFieldInfo(field).IndexOptions, docMap);
             }
         }
 
@@ -135,9 +135,9 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.indexOptions = indexOptions;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
-            return new SortingTermsEnum(@in.GetEnumerator(), docMap, indexOptions);
+            return new SortingTermsEnum(@in.GetIterator(), docMap, indexOptions);
         }
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
@@ -157,7 +157,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.indexOptions = indexOptions;
         }
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             if (indexOptions.Subsumes(IndexOptions.DocsAndFreqs) && PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs))
             {
@@ -168,7 +168,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                     // if we're asked to reuse the given DocsEnum and it is Sorting, return
                     // the wrapped one, since some Codecs expect it.
                     freqwrapReuse = spe;
-                    freqinReuse = freqwrapReuse.GetWrapped();
+                    freqinReuse = freqwrapReuse.Wrapped;
                 }
                 else
                 {
@@ -176,7 +176,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                     freqinReuse = reuse;
                 }
 
-                PostingsEnum inDocsAndPositions = @in.Postings(freqinReuse, flags);
+                PostingsEnum inDocsAndPositions = @in.GetPostings(freqinReuse, flags);
                 // we ignore the fact that positions/offsets may be stored but not asked for,
                 // since this code is expected to be used during addIndexes which will
                 // ask for everything. if that assumption changes in the future, we can
@@ -194,7 +194,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 // if we're asked to reuse the given DocsEnum and it is Sorting, return
                 // the wrapped one, since some Codecs expect it.
                 wrapReuse = sde;
-                inReuse = wrapReuse.GetWrapped();
+                inReuse = wrapReuse.Wrapped;
             }
             else
             {
@@ -202,7 +202,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 inReuse = reuse;
             }
 
-            PostingsEnum inDocs = @in.Postings(inReuse, flags);
+            PostingsEnum inDocs = @in.GetPostings(inReuse, flags);
             wrapReuse.Reset(docMap, inDocs);
             return wrapReuse;
         }
@@ -241,7 +241,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
 
             docs[upTo] = DocIdSetIterator.NoMoreDocs;
-            int maxDoc = docMap.Size();
+            int maxDoc = docMap.Count;
             int numBits = PackedInts.BitsRequired(Math.Max(0, maxDoc - 1));
             // Even though LSBRadixSorter cannot take advantage of partial ordering like TimSorter it is
             // often still faster for nearly-sorted inputs.
@@ -249,10 +249,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             docIt = -1;
         }
 
-        internal virtual PostingsEnum GetWrapped()
-        {
-            return @in;
-        }
+        internal virtual PostingsEnum Wrapped => @in;
 
         public override int Advance(int target)
         {
@@ -261,40 +258,25 @@ internal sealed class FreqProxTermsWriter : TermsHash
             return SlowAdvance(target);
         }
 
-        public override int DocID()
-        {
-            return docIt < 0 ? -1 : docs[docIt];
-        }
+        public override int DocID => docIt < 0 ? -1 : docs[docIt];
 
         public override int NextDoc()
         {
             return docs[++docIt];
         }
 
-        public override long Cost()
-        {
-            return upTo;
-        }
+        public override long Cost => upTo;
 
-        public override int Freq()
-        {
-            return 1;
-        }
+        public override int Freq => 1;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -392,7 +374,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.storeOffsets = storeOffsets;
             if (sorter == null)
             {
-                int numTempSlots = docMap.Size() / 8;
+                int numTempSlots = docMap.Count / 8;
                 sorter = new DocOffsetSorter(numTempSlots);
             }
 
@@ -412,7 +394,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
                 }
 
                 docs[i] = docMap.OldToNew(doc);
-                offsets[i] = buffer.Size();
+                offsets[i] = buffer.Count;
                 AddPositions(@in, buffer);
                 i++;
             }
@@ -425,7 +407,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         private void AddPositions(PostingsEnum @in, DataOutput @out)
         {
-            int freq = @in.Freq();
+            int freq = @in.Freq;
             @out.WriteVInt(freq);
             if (storePositions)
             {
@@ -443,8 +425,8 @@ internal sealed class FreqProxTermsWriter : TermsHash
                     if (storeOffsets)
                     {
                         // don't encode offsets if they are not stored
-                        int startOffset = @in.StartOffset();
-                        int endOffset = @in.EndOffset();
+                        int startOffset = @in.StartOffset;
+                        int endOffset = @in.EndOffset;
                         @out.WriteVInt(startOffset - previousEndOffset);
                         @out.WriteVInt(endOffset - startOffset);
                         previousEndOffset = endOffset;
@@ -452,8 +434,8 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
                     if (payload != null)
                     {
-                        @out.WriteVInt(payload.length);
-                        @out.WriteBytes(payload.bytes, payload.offset, payload.length);
+                        @out.WriteVInt(payload.Length);
+                        @out.WriteBytes(payload.Bytes, payload.Offset, payload.Length);
                     }
                 }
             }
@@ -466,24 +448,15 @@ internal sealed class FreqProxTermsWriter : TermsHash
             return SlowAdvance(target);
         }
 
-        public override int DocID()
-        {
-            return docIt < 0 ? -1 : docIt >= upto ? NoMoreDocs : docs[docIt];
-        }
+        public override int DocID => docIt < 0 ? -1 : docIt >= upto ? NoMoreDocs : docs[docIt];
 
-        public override int EndOffset()
-        {
-            return endOffset;
-        }
+        public override int EndOffset => endOffset;
 
-        public override int Freq()
-        {
-            return currFreq;
-        }
+        public override int Freq => currFreq;
 
         public override BytesRef GetPayload()
         {
-            return payload.length == 0 ? null : payload;
+            return payload.Length == 0 ? null : payload;
         }
 
         public override int NextDoc()
@@ -515,39 +488,30 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
             if ((token & 1) != 0)
             {
-                payload.offset = 0;
-                payload.length = postingInput.ReadVInt();
-                if (payload.length > payload.bytes.Length)
+                payload.Offset = 0;
+                payload.Length = postingInput.ReadVInt();
+                if (payload.Length > payload.Bytes.Length)
                 {
-                    payload.bytes = new byte[ArrayUtil.Oversize(payload.length, 1)];
+                    payload.Bytes = new byte[ArrayUtil.Oversize(payload.Length, 1)];
                 }
 
-                postingInput.ReadBytes(payload.bytes, 0, payload.length);
+                postingInput.ReadBytes(payload.Bytes, 0, payload.Length);
             }
             else
             {
-                payload.length = 0;
+                payload.Length = 0;
             }
 
             return pos;
         }
 
-        public override int StartOffset()
-        {
-            return startOffset;
-        }
+        public override int StartOffset => startOffset;
 
         /// <summary>
         /// Returns the wrapped <see cref="PostingsEnum"/>.
         /// </summary>
-        internal virtual PostingsEnum GetWrapped()
-        {
-            return @in;
-        }
+        internal virtual PostingsEnum Wrapped => @in;
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
     }
 }

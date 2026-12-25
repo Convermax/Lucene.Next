@@ -68,13 +68,13 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            BrokenExplainTermQuery q = (BrokenExplainTermQuery)this.GetQuery();
+            BrokenExplainTermQuery q = (BrokenExplainTermQuery)this.Query;
             Explanation result = @in.Explain(context, doc);
-            if (result.IsMatch())
+            if (result.IsMatch)
             {
                 if (q.breakExplainScores)
                 {
-                    result = Explanation.Match(-1F * result.GetValue().DoubleValue(), "Broken Explanation Score", result);
+                    result = Explanation.Match(-1F * result.Value.DoubleValue, "Broken Explanation Score", result);
                 }
 
                 if (q.toggleExplainMatch)
@@ -93,9 +93,9 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
             return result;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            var scorer = @in.Scorer(context);
+            var scorer = @in.GetScorer(context);
             if (scorer == null)
             {
                 return null;

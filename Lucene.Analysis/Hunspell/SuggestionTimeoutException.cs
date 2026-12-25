@@ -13,8 +13,5 @@ public class SuggestionTimeoutException : Exception
 
     /// <returns>partial result calculated by <see cref="Hunspell.Suggest(string)"/> before the time limit was
     ///     exceeded, or <c>null</c> if there's none available</returns>
-    public virtual IList<string> GetPartialResult()
-    {
-        return partialResult;
-    }
+    public virtual IList<string> PartialResult => partialResult;
 }

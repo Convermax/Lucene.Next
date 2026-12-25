@@ -33,7 +33,7 @@ public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
             }
 
             writer.Commit();
-            AssertEquals(docs, writer.GetDocStats().numDocs);
+            AssertEquals(docs, writer.GetDocStats().NumDocs);
         }
     }
 }

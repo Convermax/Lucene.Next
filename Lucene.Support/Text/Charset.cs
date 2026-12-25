@@ -11,11 +11,14 @@ public class Charset
         Encoding = encoding;
     }
 
-    public string Name()
+    public string Name
     {
-        var name = Encoding.WebName;
-        return name.StartsWith("windows-", StringComparison.Ordinal) ? name : name.ToUpperInvariant();
+        get
+        {
+            var name = Encoding.WebName;
+            return name.StartsWith("windows-", StringComparison.Ordinal) ? name : name.ToUpperInvariant();
+        }
     }
 
-    public override string ToString() => Name();
+    public override string ToString() => Name;
 }

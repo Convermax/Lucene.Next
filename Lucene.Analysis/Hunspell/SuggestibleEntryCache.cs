@@ -45,22 +45,22 @@ public class SuggestibleEntryCache
         public void Accept(FlyweightEntry entry)
         {
             checkCanceled();
-            CharsRef root = entry.Root();
-            if (root.length > short.MaxValue)
+            CharsRef root = entry.Root;
+            if (root.Length > short.MaxValue)
             {
                 throw new NotSupportedException("Too long dictionary entry, please report this to dev@lucene.apache.org");
             }
-            else if (root.length > maxLength)
+            else if (root.Length > maxLength)
             {
-                maxLength = root.length;
+                maxLength = root.Length;
             }
 
             SectionBuilder builder;
-            int index = builders.IndexOf(root.length);
+            int index = builders.IndexOf(root.Length);
             if (index < 0)
             {
                 builder = new SectionBuilder();
-                builders.IndexInsert(index, root.length, builder);
+                builders.IndexInsert(index, root.Length, builder);
             }
             else
             {
@@ -79,8 +79,8 @@ public class SuggestibleEntryCache
         internal int metaOffset, formDataOffset;
         internal virtual void Add(FlyweightEntry entry)
         {
-            CharsRef root = entry.Root();
-            if (root.length > short.MaxValue)
+            CharsRef root = entry.Root;
+            if (root.Length > short.MaxValue)
             {
                 throw new NotSupportedException("Too long dictionary entry, please report this to dev@lucene.apache.org");
             }
@@ -88,22 +88,22 @@ public class SuggestibleEntryCache
             IntsRef forms = entry.Forms();
             short rootCase = (short)WordCaseUtils.CaseOf(root).Ordinal();
             meta = ArrayUtil.Grow(meta, metaOffset + 2);
-            meta[metaOffset] = (short)forms.length;
+            meta[metaOffset] = (short)forms.Length;
             meta[metaOffset + 1] = rootCase;
             metaOffset += 2;
-            ICharSequence lower = entry.LowerCaseRoot();
+            ICharSequence lower = entry.LowerCaseRoot;
             for (int i = 0, len = lower.Length; i < len; i++)
             {
                 lowRoots.Append(lower.CharAt(i));
             }
             if (HasUpperCase(rootCase))
             {
-                roots.Append(root.chars, root.offset, root.length);
+                roots.Append(root.Chars, root.Offset, root.Length);
             }
 
-            formData = ArrayUtil.Grow(formData, formDataOffset + forms.length);
-            Array.Copy(forms.ints, forms.offset, formData, formDataOffset, forms.length);
-            formDataOffset += forms.length;
+            formData = ArrayUtil.Grow(formData, formDataOffset + forms.Length);
+            Array.Copy(forms.Ints, forms.Offset, formData, formDataOffset, forms.Length);
+            formDataOffset += forms.Length;
         }
 
         internal virtual Section Build(int rootLength)
@@ -137,50 +137,41 @@ public class SuggestibleEntryCache
 
     /// <summary>
     /// </summary>
-    /// <param name = "meta">The lengths of the entry sub-arrays in formData plus the case information</param>
-    /// <param name = "roots">original roots if they're not all-lowercase</param>
-    private record Section(int rootLength, short[] meta, char[] roots, char[] lowRoots, int[] formData)
+    /// <param name = "Meta">The lengths of the entry sub-arrays in formData plus the case information</param>
+    /// <param name = "Roots">original roots if they're not all-lowercase</param>
+    private record Section(int RootLength, short[] Meta, char[] Roots, char[] LowRoots, int[] FormData)
     {
         internal virtual void ProcessWords(Action<FlyweightEntry> processor)
         {
-            CharsRef chars = new CharsRef(roots, 0, Math.Min(rootLength, roots.Length));
-            CharsRef lowerChars = new CharsRef(lowRoots, 0, rootLength);
-            IntsRef forms = new IntsRef(formData, 0, 0);
+            CharsRef chars = new CharsRef(Roots, 0, Math.Min(RootLength, Roots.Length));
+            CharsRef lowerChars = new CharsRef(LowRoots, 0, RootLength);
+            IntsRef forms = new IntsRef(FormData, 0, 0);
             var entry = new AnonymousFlyweightEntry(chars, lowerChars, forms);
-            for (int i = 0; i < meta.Length; i += 2)
+            for (int i = 0; i < Meta.Length; i += 2)
             {
-                short formDataLength = meta[i];
-                short wordCase = meta[i + 1];
-                forms.length = formDataLength;
+                short formDataLength = Meta[i];
+                short wordCase = Meta[i + 1];
+                forms.Length = formDataLength;
                 entry.wordCase = wordCase;
                 processor.Accept(entry);
-                lowerChars.offset += rootLength;
+                lowerChars.Offset += RootLength;
                 if (HasUpperCase(wordCase))
                 {
-                    chars.offset += rootLength;
+                    chars.Offset += RootLength;
                 }
 
-                forms.offset += formDataLength;
+                forms.Offset += formDataLength;
             }
         }
 
         private sealed class AnonymousFlyweightEntry : FlyweightEntry
         {
             internal short wordCase;
-            public override CharsRef Root()
-            {
-                return HasUpperCase(wordCase) ? chars : lowerChars;
-            }
+            public override CharsRef Root => HasUpperCase(wordCase) ? chars : lowerChars;
 
-            public override bool HasTitleCase()
-            {
-                return wordCase == TitleCase;
-            }
+            public override bool HasTitleCase => wordCase == TitleCase;
 
-            public override ICharSequence LowerCaseRoot()
-            {
-                return lowerChars;
-            }
+            public override ICharSequence LowerCaseRoot => lowerChars;
 
             public override IntsRef Forms()
             {

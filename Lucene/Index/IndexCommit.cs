@@ -21,15 +21,15 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// <summary>
     /// Get the segments file (<c>segments_N</c>) associated with this commit point.
     /// </summary>
-    public abstract string GetSegmentsFileName();
+    public abstract string SegmentsFileName { get; }
     /// <summary>
     /// Returns all index files referenced by this commit point.
     /// </summary>
-    public abstract ICollection<string> GetFileNames();
+    public abstract ICollection<string> FileNames { get; }
     /// <summary>
     /// Returns the <see cref="Lucene.Store.Directory"/> for the index.
     /// </summary>
-    public abstract Directory GetDirectory();
+    public abstract Directory Directory { get; }
     /// <summary>
     /// <para>
     /// Delete this commit point. This only applies when using the commit point in the context of
@@ -48,11 +48,11 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// Returns true if this commit should be deleted; this is only used by <see cref="IndexWriter"/> after
     /// invoking the <see cref="IndexDeletionPolicy"/>.
     /// </summary>
-    public abstract bool IsDeleted();
+    public abstract bool IsDeleted { get; }
     /// <summary>
     /// Returns number of segments referenced by this commit.
     /// </summary>
-    public abstract int GetSegmentCount();
+    public abstract int SegmentCount { get; }
     /// <summary>
     /// Sole constructor. (For invocation by subclass constructors, typically implicit.)
     /// </summary>
@@ -67,7 +67,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     {
         if (other is IndexCommit otherCommit)
         {
-            return otherCommit.GetDirectory() == GetDirectory() && otherCommit.GetGeneration() == GetGeneration();
+            return otherCommit.Directory == Directory && otherCommit.Generation == Generation;
         }
         else
         {
@@ -77,27 +77,27 @@ public abstract class IndexCommit : IComparable<IndexCommit>
 
     public override int GetHashCode()
     {
-        return GetDirectory().GetHashCode() + GetGeneration().GetHashCode();
+        return Directory.GetHashCode() + Generation.GetHashCode();
     }
 
     /// <summary>
     /// Returns the generation (the _N in segments_N) for this IndexCommit
     /// </summary>
-    public abstract long GetGeneration();
+    public abstract long Generation { get; }
     /// <summary>
     /// Returns userData, previously passed to <see cref="IndexWriter.SetLiveCommitData(IEnumerable{KeyValuePair{string, string}})"/> for this
     /// commit. Map is <c>String -&gt; String</c>.
     /// </summary>
-    public abstract IDictionary<string, string> GetUserData();
+    public abstract IDictionary<string, string> UserData { get; }
     public virtual int CompareTo(IndexCommit commit)
     {
-        if (GetDirectory() != commit.GetDirectory())
+        if (Directory != commit.Directory)
         {
             throw new NotSupportedException("cannot compare IndexCommits from different Directory instances");
         }
 
-        long gen = GetGeneration();
-        long comgen = commit.GetGeneration();
+        long gen = Generation;
+        long comgen = commit.Generation;
         return gen.CompareTo(comgen);
     }
 
@@ -105,8 +105,5 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// Package-private API for IndexWriter to init from a commit-point pulled from an NRT or non-NRT
     /// reader.
     /// </summary>
-    internal virtual StandardDirectoryReader GetReader()
-    {
-        return null;
-    }
+    internal virtual StandardDirectoryReader Reader => null;
 }

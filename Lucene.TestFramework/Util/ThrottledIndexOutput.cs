@@ -32,7 +32,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         return mbits * 125000000;
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.Name, @out)
     {
         if (Asserts.Enabled && !(bytesPerSecond > 0))
             throw new InvalidOperationException("bytesPerSecond>0");

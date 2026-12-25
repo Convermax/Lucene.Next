@@ -104,7 +104,7 @@ public sealed class BlockPackedReaderIterator
                 ReadVLong(@in);
             }
 
-            long blockBytes = PackedInts.Format.Packed.ByteCount(packedIntsVersion, blockSize, bitsPerValue);
+            long blockBytes = PackedInts.Format.Packed.GetByteCount(packedIntsVersion, blockSize, bitsPerValue);
             SkipBytes(blockBytes);
             ord += blockSize;
             count -= blockSize;
@@ -127,7 +127,7 @@ public sealed class BlockPackedReaderIterator
     {
         if (@in is IndexInput iin)
         {
-            iin.Seek(iin.GetFilePointer() + count);
+            iin.Seek(iin.FilePointer + count);
         }
         else
         {
@@ -185,8 +185,8 @@ public sealed class BlockPackedReaderIterator
 
         count = Math.Min(count, blockSize - off);
         count = (int)Math.Min(count, valueCount - ord);
-        valuesRef.offset = off;
-        valuesRef.length = count;
+        valuesRef.Offset = off;
+        valuesRef.Length = count;
         off += count;
         ord += count;
         return valuesRef;
@@ -212,15 +212,15 @@ public sealed class BlockPackedReaderIterator
         else
         {
             PackedInts.IDecoder decoder = PackedInts.GetDecoder(PackedInts.Format.Packed, packedIntsVersion, bitsPerValue);
-            int iterations = blockSize / decoder.ByteValueCount();
-            int blocksSize = iterations * decoder.ByteBlockCount();
+            int iterations = blockSize / decoder.ByteValueCount;
+            int blocksSize = iterations * decoder.ByteBlockCount;
             if (blocks == null || blocks.Length < blocksSize)
             {
                 blocks = new byte[blocksSize];
             }
 
             int valueCount = (int)Math.Min(this.valueCount - ord, blockSize);
-            int blocksCount = (int)PackedInts.Format.Packed.ByteCount(packedIntsVersion, valueCount, bitsPerValue);
+            int blocksCount = (int)PackedInts.Format.Packed.GetByteCount(packedIntsVersion, valueCount, bitsPerValue);
             @in.ReadBytes(blocks, 0, blocksCount);
             decoder.Decode(blocks, 0, values, 0, iterations);
             if (minValue != 0)
@@ -238,8 +238,5 @@ public sealed class BlockPackedReaderIterator
     /// <summary>
     /// Return the offset of the next value to read.
     /// </summary>
-    public long Ord()
-    {
-        return ord;
-    }
+    public long Ord => ord;
 }

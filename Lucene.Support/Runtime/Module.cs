@@ -2,14 +2,20 @@ namespace Lucene.Support;
 
 public class Module
 {
-    public ModuleLayer GetLayer()
+    public ModuleLayer Layer
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 
-    public bool IsNamed()
+    public bool IsNamed
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public Stream GetResourceAsStream(string name)

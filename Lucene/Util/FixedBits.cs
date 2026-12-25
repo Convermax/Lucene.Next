@@ -21,8 +21,5 @@ internal sealed class FixedBits : IBits
         bitSet.ApplyMask(dest, offset);
     }
 
-    public int Length()
-    {
-        return bitSet.Length();
-    }
+    public int Length => bitSet.Length;
 }

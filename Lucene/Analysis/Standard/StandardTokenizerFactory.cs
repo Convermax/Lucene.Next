@@ -47,7 +47,7 @@ public class StandardTokenizerFactory : TokenizerFactory
     public override StandardTokenizer Create(AttributeFactory factory)
     {
         StandardTokenizer tokenizer = new StandardTokenizer(factory);
-        tokenizer.SetMaxTokenLength(maxTokenLength);
+        tokenizer.MaxTokenLength = maxTokenLength;
         return tokenizer;
     }
 }

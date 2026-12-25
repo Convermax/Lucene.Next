@@ -79,12 +79,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                foreach (KeyValuePair<string, long> e in expectedA.EntrySet())
+                foreach (KeyValuePair<string, long> e in expectedA.GetEntrySet())
                 {
                     AssertNumericField(reader, e.Key, "a", e.Value);
                 }
 
-                foreach (KeyValuePair<string, long> e in expectedB.EntrySet())
+                foreach (KeyValuePair<string, long> e in expectedB.GetEntrySet())
                 {
                     AssertNumericField(reader, e.Key, "b", e.Value);
                 }
@@ -94,16 +94,16 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
     private static void AssertNumericField(IndexReader reader, string id, string field, long expected)
     {
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            TermsEnum te = ctx.Reader().Terms("id").GetEnumerator();
+            TermsEnum te = ctx.Reader.GetTerms("id").GetIterator();
             if (te.SeekExact(new BytesRef(id)))
             {
-                PostingsEnum pe = te.Postings(null);
+                PostingsEnum pe = te.GetPostings(null);
                 int doc = pe.NextDoc();
-                NumericDocValues dv = ctx.Reader().GetNumericDocValues(field);
+                NumericDocValues dv = ctx.Reader.GetNumericDocValues(field);
                 AssertTrue(id + "." + field, dv.AdvanceExact(doc));
-                AssertEquals(id + "." + field, expected, dv.LongValue());
+                AssertEquals(id + "." + field, expected, dv.LongValue);
                 return;
             }
         }
@@ -151,7 +151,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                foreach (KeyValuePair<string, long> e in expected.EntrySet())
+                foreach (KeyValuePair<string, long> e in expected.GetEntrySet())
                 {
                     AssertNumeric(reader, e.Key, e.Value);
                 }
@@ -187,7 +187,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             w.ForceMerge(1);
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.Leaves.Count);
                 for (int i = 0; i < 20; i++)
                 {
                     AssertNumeric(reader, "d" + i, 1000L + 9 * 100 + i);
@@ -212,8 +212,8 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             w.UpdateDocValues(new Term("id", "d0"), new NumericDocValuesField("val", null));
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                LeafReaderContext ctx = reader.Leaves()[0];
-                NumericDocValues dv = ctx.Reader().GetNumericDocValues("val");
+                LeafReaderContext ctx = reader.Leaves[0];
+                NumericDocValues dv = ctx.Reader.GetNumericDocValues("val");
                 AssertFalse("value should have been removed", dv.AdvanceExact(0));
             }
         }
@@ -413,7 +413,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                foreach (KeyValuePair<string, long> e in expected.EntrySet())
+                foreach (KeyValuePair<string, long> e in expected.GetEntrySet())
                 {
                     AssertNumeric(reader, e.Key, e.Value);
                 }
@@ -459,7 +459,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
                 using (DirectoryReader reader = DirectoryReader.Open(w))
                 {
-                    foreach (KeyValuePair<string, long> e in expected.EntrySet())
+                    foreach (KeyValuePair<string, long> e in expected.GetEntrySet())
                     {
                         AssertNumeric(reader, e.Key, e.Value);
                     }
@@ -505,16 +505,16 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             using (IndexWriter w = new IndexWriter(dst, IncrementalConfig()))
             using (DirectoryReader src2 = DirectoryReader.Open(src))
             {
-                CodecReader[] readers = new CodecReader[src2.Leaves().Count];
+                CodecReader[] readers = new CodecReader[src2.Leaves.Count];
                 for (int i = 0; i < readers.Length; i++)
                 {
-                    readers[i] = (CodecReader)src2.Leaves()[i].Reader();
+                    readers[i] = (CodecReader)src2.Leaves[i].Reader;
                 }
 
                 w.AddIndexes(readers);
                 using (DirectoryReader reader = DirectoryReader.Open(w))
                 {
-                    foreach (KeyValuePair<string, long> e in expected.EntrySet())
+                    foreach (KeyValuePair<string, long> e in expected.GetEntrySet())
                     {
                         AssertNumeric(reader, e.Key, e.Value);
                     }
@@ -554,18 +554,18 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                foreach (KeyValuePair<string, string> e in expected.EntrySet())
+                foreach (KeyValuePair<string, string> e in expected.GetEntrySet())
                 {
                     bool found = false;
-                    foreach (LeafReaderContext ctx in reader.Leaves())
+                    foreach (LeafReaderContext ctx in reader.Leaves)
                     {
-                        TermsEnum te = ctx.Reader().Terms("id").GetEnumerator();
+                        TermsEnum te = ctx.Reader.GetTerms("id").GetIterator();
                         if (te.SeekExact(new BytesRef(e.Key)))
                         {
-                            int doc = te.Postings(null).NextDoc();
-                            BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("val");
+                            int doc = te.GetPostings(null).NextDoc();
+                            BinaryDocValues dv = ctx.Reader.GetBinaryDocValues("val");
                             AssertTrue(e.Key, dv.AdvanceExact(doc));
-                            AssertEquals(e.Key, new BytesRef(e.Value), dv.BinaryValue());
+                            AssertEquals(e.Key, new BytesRef(e.Value), dv.BinaryValue);
                             found = true;
                             break;
                         }
@@ -619,7 +619,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         // reader that only understands up to Version86 rejects it with IndexFormatTooNewException.
         AssertOldReaderRejects(dir);
         // And the current reader sees the overlay round-tripped through the segments file.
-        AssertTrue(SegmentInfos.ReadLatestCommit(dir).AsList().Stream().AnyMatch(x => x.HasDocValuesOverlays()));
+        AssertTrue(SegmentInfos.ReadLatestCommit(dir).AsList().Stream().AnyMatch(x => x.HasDocValuesOverlays));
         dir.Dispose();
     }
 
@@ -662,8 +662,8 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             // The last fold over the dense base must stay sparse: an overlay whose base is a dense
             // generation (!= -1) with a folded delta, not a full-column rewrite that clears the overlay.
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Size());
-            IDictionary<int, long[]> overlays = sis.Info(0).GetDocValuesOverlays();
+            AssertEquals(1, sis.Count);
+            IDictionary<int, long[]> overlays = sis.GetInfo(0).DocValuesOverlays;
             AssertFalse("expected a sparse overlay over the dense base", overlays.IsEmpty());
             long[] packed = overlays.Values().GetEnumerator().Next();
             AssertTrue("base should be a dense generation, not the core column", packed[0] != -1);
@@ -713,7 +713,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(numDocs / 2, reader.NumDocs());
+                AssertEquals(numDocs / 2, reader.NumDocs);
                 for (int i = 1; i < numDocs; i += 2)
                 {
                     AssertNumeric(reader, "d" + i, i);
@@ -776,7 +776,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     {
         foreach (SegmentCommitInfo si in SegmentInfos.ReadLatestCommit(dir))
         {
-            if (si.GetDocValuesOverlays().IsEmpty() == false)
+            if (si.DocValuesOverlays.IsEmpty() == false)
             {
                 return true;
             }

@@ -57,7 +57,7 @@ public class ShapeTestUtil
     public static XYLine NextLine()
     {
         XYPolygon poly = ShapeTestUtil.NextPolygon();
-        float[] x = new float[poly.NumPoints() - 1];
+        float[] x = new float[poly.NumPoints - 1];
         float[] y = new float[x.Length];
         for (int i = 0; i < x.Length; ++i)
         {
@@ -88,14 +88,14 @@ public class ShapeTestUtil
     {
         float[] polyX = new float[4];
         float[] polyY = new float[4];
-        polyX[0] = box.minX;
-        polyY[0] = box.minY;
-        polyX[1] = box.maxX;
-        polyY[1] = box.minY;
-        polyX[2] = box.maxX;
-        polyY[2] = box.maxY;
-        polyX[3] = box.minX;
-        polyY[3] = box.minY;
+        polyX[0] = box.MinX;
+        polyY[0] = box.MinY;
+        polyX[1] = box.MaxX;
+        polyY[1] = box.MinY;
+        polyX[2] = box.MaxX;
+        polyY[2] = box.MaxY;
+        polyX[3] = box.MinX;
+        polyY[3] = box.MinY;
         return new XYPolygon(polyX, polyY);
     }
 
@@ -138,16 +138,16 @@ public class ShapeTestUtil
     {
         float[] polyX = new float[5];
         float[] polyY = new float[5];
-        polyX[0] = box.minX;
-        polyY[0] = box.minY;
-        polyX[1] = box.maxX;
-        polyY[1] = box.minY;
-        polyX[2] = box.maxX;
-        polyY[2] = box.maxY;
-        polyX[3] = box.minX;
-        polyY[3] = box.maxY;
-        polyX[4] = box.minX;
-        polyY[4] = box.minY;
+        polyX[0] = box.MinX;
+        polyY[0] = box.MinY;
+        polyX[1] = box.MaxX;
+        polyY[1] = box.MinY;
+        polyX[2] = box.MaxX;
+        polyY[2] = box.MaxY;
+        polyX[3] = box.MinX;
+        polyY[3] = box.MaxY;
+        polyX[4] = box.MinX;
+        polyY[4] = box.MinY;
         return new XYPolygon(polyX, polyY);
     }
 
@@ -278,15 +278,15 @@ public class ShapeTestUtil
     // IN THE SOFTWARE.
     public static bool ContainsSlowly(XYPolygon polygon, double x, double y)
     {
-        if (polygon.GetHoles().Length > 0)
+        if (polygon.Holes.Length > 0)
         {
             throw new NotSupportedException("this testing method does not support holes");
         }
 
-        double[] polyXs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX());
-        double[] polyYs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY());
+        double[] polyXs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyX);
+        double[] polyYs = XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyY);
         // bounding box check required due to rounding errors (we don't solve that problem)
-        if (x < polygon.minX || x > polygon.maxX || y < polygon.minY || y > polygon.maxY)
+        if (x < polygon.MinX || x > polygon.MaxX || y < polygon.MinY || y > polygon.MaxY)
         {
             return false;
         }

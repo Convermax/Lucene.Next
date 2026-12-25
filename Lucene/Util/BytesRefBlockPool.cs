@@ -43,22 +43,22 @@ public class BytesRefBlockPool : IAccountable
     /// <seealso cref="FillBytesRef(BytesRef, int)"/>
     public virtual void FillBytesRef(BytesRef term, int start)
     {
-        byte[] bytes = term.bytes = byteBlockPool.GetBuffer(start >> ByteBlockShift);
+        byte[] bytes = term.Bytes = byteBlockPool.GetBuffer(start >> ByteBlockShift);
         int pos = start & ByteBlockMask;
         if ((bytes[pos] & 0x80) == 0)
         {
             // length is 1 byte
-            term.length = bytes[pos];
-            term.offset = pos + 1;
+            term.Length = bytes[pos];
+            term.Offset = pos + 1;
         }
         else
         {
             // length is 2 bytes
-            term.length = ((short)BitUtil.VhBeShort.Get(bytes, pos)) & 0x7FFF;
-            term.offset = pos + 2;
+            term.Length = ((short)BitUtil.VhBeShort.Get(bytes, pos)) & 0x7FFF;
+            term.Offset = pos + 2;
         }
 
-        if (Asserts.Enabled && !(term.length >= 0))
+        if (Asserts.Enabled && !(term.Length >= 0))
             throw new InvalidOperationException("term.length>=0");
     }
 
@@ -69,21 +69,21 @@ public class BytesRefBlockPool : IAccountable
     /// <seealso cref="FillBytesRef(BytesRef, int)"/>
     public virtual int AddBytesRef(BytesRef bytes)
     {
-        int length = bytes.length;
-        int len2 = 2 + bytes.length;
-        if (len2 + byteBlockPool.byteUpto > ByteBlockSize)
+        int length = bytes.Length;
+        int len2 = 2 + bytes.Length;
+        if (len2 + byteBlockPool.ByteUpto > ByteBlockSize)
         {
             if (len2 > ByteBlockSize)
             {
-                throw new BytesRefHash.MaxBytesLengthExceededException("bytes can be at most " + (ByteBlockSize - 2) + " in length; got " + bytes.length);
+                throw new BytesRefHash.MaxBytesLengthExceededException("bytes can be at most " + (ByteBlockSize - 2) + " in length; got " + bytes.Length);
             }
 
             byteBlockPool.NextBuffer();
         }
 
-        byte[] buffer = byteBlockPool.buffer;
-        int bufferUpto = byteBlockPool.byteUpto;
-        int textStart = bufferUpto + byteBlockPool.byteOffset;
+        byte[] buffer = byteBlockPool.Buffer;
+        int bufferUpto = byteBlockPool.ByteUpto;
+        int textStart = bufferUpto + byteBlockPool.ByteOffset;
         // We first encode the length, followed by the
         // bytes. Length is encoded as vInt, but will consume
         // 1 or 2 bytes at most (we reject too-long terms,
@@ -92,17 +92,17 @@ public class BytesRefBlockPool : IAccountable
         {
             // 1 byte to store length
             buffer[bufferUpto] = (byte)length;
-            byteBlockPool.byteUpto += length + 1;
+            byteBlockPool.ByteUpto += length + 1;
             if (Asserts.Enabled && !(length >= 0))
                 throw new InvalidOperationException("Length must be positive: " + length);
-            Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 1, length);
+            Array.Copy(bytes.Bytes, bytes.Offset, buffer, bufferUpto + 1, length);
         }
         else
         {
             // 2 byte to store length
             BitUtil.VhBeShort.Set(buffer, bufferUpto, (short)(length | 0x8000));
-            byteBlockPool.byteUpto += length + 2;
-            Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 2, length);
+            byteBlockPool.ByteUpto += length + 2;
+            Array.Copy(bytes.Bytes, bytes.Offset, buffer, bufferUpto + 2, length);
         }
 
         return textStart;
@@ -171,11 +171,8 @@ public class BytesRefBlockPool : IAccountable
             offset = pos + 2;
         }
 
-        return Arrays.Equals(bytes, offset, offset + length, b.bytes, b.offset, b.offset + b.length);
+        return Arrays.Equals(bytes, offset, offset + length, b.Bytes, b.Offset, b.Offset + b.Length);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytes + byteBlockPool.RamBytesUsed();
-    }
+    public virtual long RamBytesUsed => BaseRamBytes + byteBlockPool.RamBytesUsed;
 }

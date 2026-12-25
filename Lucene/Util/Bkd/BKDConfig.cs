@@ -18,10 +18,10 @@ public record BKDConfig : ValidatedRecord
     /// </summary>
     public static readonly int MaxIndexDims = 8;
     private static readonly IList<BKDConfig> DefaultConfigs = new List<BKDConfig> { new BKDConfig(1, 1, 2, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 4, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 8, DefaultMaxPointsInLeafNode), new BKDConfig(1, 1, 16, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 2, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 4, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 8, DefaultMaxPointsInLeafNode), new BKDConfig(2, 2, 16, DefaultMaxPointsInLeafNode), new BKDConfig(7, 4, 4, DefaultMaxPointsInLeafNode) };
-    public int numDims;
-    public int numIndexDims;
-    public int bytesPerDim;
-    public int maxPointsInLeafNode;
+    public int NumDims;
+    public int NumIndexDims;
+    public int BytesPerDim;
+    public int MaxPointsInLeafNode;
 
     /// <summary>
     /// Creates a new BKDConfig.
@@ -63,10 +63,10 @@ public record BKDConfig : ValidatedRecord
             throw new ArgumentException("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH (= " + ArrayUtil.MaxArrayLength + "); got " + maxPointsInLeafNode);
         }
 
-        this.numDims = numDims;
-        this.numIndexDims = numIndexDims;
-        this.bytesPerDim = bytesPerDim;
-        this.maxPointsInLeafNode = maxPointsInLeafNode;
+        this.NumDims = numDims;
+        this.NumIndexDims = numIndexDims;
+        this.BytesPerDim = bytesPerDim;
+        this.MaxPointsInLeafNode = maxPointsInLeafNode;
     }
 
     public static BKDConfig Of(int numDims, int numIndexDims, int bytesPerDim, int maxPointsInLeafNode)
@@ -86,24 +86,15 @@ public record BKDConfig : ValidatedRecord
     /// <summary>
     /// numDims * bytesPerDim
     /// </summary>
-    public virtual int PackedBytesLength()
-    {
-        return numDims * bytesPerDim;
-    }
+    public virtual int PackedBytesLength => NumDims * BytesPerDim;
 
     /// <summary>
     /// numIndexDims * bytesPerDim
     /// </summary>
-    public virtual int PackedIndexBytesLength()
-    {
-        return numIndexDims * bytesPerDim;
-    }
+    public virtual int PackedIndexBytesLength => NumIndexDims * BytesPerDim;
 
     /// <summary>
     /// (numDims * bytesPerDim) + sizeof(int) (packedBytesLength plus docID size)
     /// </summary>
-    public virtual int BytesPerDoc()
-    {
-        return PackedBytesLength() + sizeof(int);
-    }
+    public virtual int BytesPerDoc => PackedBytesLength + sizeof(int);
 }

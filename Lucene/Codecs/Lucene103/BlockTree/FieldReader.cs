@@ -47,29 +47,35 @@ public sealed class FieldReader : Terms
         return new TrieReader(indexIn.Slice("trie index", indexStart, indexEnd - indexStart), rootFP);
     }
 
-    public override BytesRef GetMin()
+    public override BytesRef Min
     {
-        if (minTerm == null)
+        get
         {
-            // Older index that didn't store min/maxTerm
-            return base.GetMin();
-        }
-        else
-        {
-            return minTerm;
+            if (minTerm == null)
+            {
+                // Older index that didn't store min/maxTerm
+                return base.Min;
+            }
+            else
+            {
+                return minTerm;
+            }
         }
     }
 
-    public override BytesRef GetMax()
+    public override BytesRef Max
     {
-        if (maxTerm == null)
+        get
         {
-            // Older index that didn't store min/maxTerm
-            return base.GetMax();
-        }
-        else
-        {
-            return maxTerm;
+            if (maxTerm == null)
+            {
+                // Older index that didn't store min/maxTerm
+                return base.Max;
+            }
+            else
+            {
+                return maxTerm;
+            }
         }
     }
 
@@ -81,50 +87,26 @@ public sealed class FieldReader : Terms
         return new SegmentTermsEnum(this, NewReader()).ComputeBlockStats();
     }
 
-    public override bool HasFreqs()
-    {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-    }
+    public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-    public override bool HasOffsets()
-    {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-    }
+    public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-    public override bool HasPositions()
-    {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-    }
+    public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-    public override bool HasPayloads()
-    {
-        return fieldInfo.HasPayloads();
-    }
+    public override bool HasPayloads => fieldInfo.HasPayloads;
 
-    public override TermsEnum GetEnumerator()
+    public override TermsEnum GetIterator()
     {
         return new SegmentTermsEnum(this, NewReader());
     }
 
-    public override long Size()
-    {
-        return numTerms;
-    }
+    public override long Count => numTerms;
 
-    public override long GetSumTotalTermFreq()
-    {
-        return sumTotalTermFreq;
-    }
+    public override long SumTotalTermFreq => sumTotalTermFreq;
 
-    public override long GetSumDocFreq()
-    {
-        return sumDocFreq;
-    }
+    public override long SumDocFreq => sumDocFreq;
 
-    public override int GetDocCount()
-    {
-        return docCount;
-    }
+    public override int DocCount => docCount;
 
     public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
@@ -138,12 +120,12 @@ public sealed class FieldReader : Terms
         // System.out.println("intersect: " + compiled.type + " a=" + compiled.automaton);
         // TODO: we could push "it's a range" or "it's a prefix" down into IntersectTermsEnum?
         // can we optimize knowing that...?
-        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+        if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
 
-        return new IntersectTermsEnum(this, NewReader(), compiled.GetTransitionAccessor(), compiled.GetByteRunnable(), compiled.commonSuffixRef, startTerm, queryTimeout);
+        return new IntersectTermsEnum(this, NewReader(), compiled.TransitionAccessor, compiled.ByteRunnable, compiled.CommonSuffixRef, startTerm, queryTimeout);
     }
 
     public override string ToString()

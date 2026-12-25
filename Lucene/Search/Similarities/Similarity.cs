@@ -32,7 +32,7 @@ namespace Lucene.Search.Similarities;
 /// </para>
 /// <para>
 /// Many formulas require the use of average document length, which can be computed via a
-/// combination of <c>FieldStats.SumTotalTermFreq()</c> and <c>FieldStats.DocCount()</c>.
+/// combination of <c>FieldStats.SumTotalTermFreq()</c> and <c>FieldStats.DocCount</c>.
 /// </para>
 /// <para>
 /// Additional scoring factors can be stored in named <see cref="Lucene.Documents.NumericDocValuesField"/>s and accessed
@@ -71,7 +71,7 @@ namespace Lucene.Search.Similarities;
 /// <para>See <c>Lucene.Index.IndexWriterConfig.SetSimilarity(Similarity)</c></para>
 /// <para>This API is experimental and might change in incompatible ways in the next release.</para>
 /// </remarks>
-/// <seealso cref="Lucene.Search.IndexSearcher.SetSimilarity(Similarity)"/>
+/// <seealso cref="Lucene.Search.IndexSearcher.Similarity"/>
 public abstract class Similarity
 {
     /// <summary>
@@ -83,10 +83,7 @@ public abstract class Similarity
     /// Returns true if overlap tokens are discounted from the document's length.
     /// </summary>
     /// <seealso cref="ComputeNorm"/>
-    public bool GetDiscountOverlaps()
-    {
-        return discountOverlaps;
-    }
+    public bool DiscountOverlaps => discountOverlaps;
 
     /// <summary>
     /// Default constructor. (For invocation by subclass constructors, typically implicit.)
@@ -97,7 +94,7 @@ public abstract class Similarity
 
     /// <summary>
     /// <para>
-    /// Expert constructor that allows adjustment of <see cref="GetDiscountOverlaps()"/> at index-time.
+    /// Expert constructor that allows adjustment of <see cref="DiscountOverlaps"/> at index-time.
     /// </para>
     /// <para>
     /// Overlap tokens are tokens such as synonyms, that have a <see cref="Lucene.Analysis.TokenAttributes.IPositionIncrementAttribute"/>
@@ -128,7 +125,7 @@ public abstract class Similarity
     /// </para>
     /// <para>
     /// Matches in longer fields are less precise, so implementations of this method usually set
-    /// smaller values when <c>state.getLength()</c> is large, and larger values when <c>state.getLength()</c> is small.
+    /// smaller values when <c>state.Length</c> is large, and larger values when <c>state.Length</c> is small.
     /// </para>
     /// <para>
     /// Note that for a given term-document frequency, greater unsigned norms must produce scores
@@ -144,17 +141,17 @@ public abstract class Similarity
     public virtual long ComputeNorm(FieldInvertState state)
     {
         int numTerms;
-        if (state.GetIndexOptions() == IndexOptions.Docs)
+        if (state.IndexOptions == IndexOptions.Docs)
         {
-            numTerms = state.GetUniqueTermCount();
+            numTerms = state.UniqueTermCount;
         }
         else if (discountOverlaps)
         {
-            numTerms = state.GetLength() - state.GetNumOverlap();
+            numTerms = state.Length - state.NumOverlap;
         }
         else
         {
-            numTerms = state.GetLength();
+            numTerms = state.Length;
         }
 
         return SmallFloat.IntToByte4(numTerms);
@@ -188,7 +185,7 @@ public abstract class Similarity
     /// <param name = "termStats">term-level statistics, such as the document frequency of a term across the
     ///     field.</param>
     /// <returns>SimWeight object with the information this Similarity needs to score a query.</returns>
-    public abstract Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats);
+    public abstract Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats);
     /// <summary>
     /// Stores the weight for a query across the indexed field. This abstract implementation is empty;
     /// descendants of <c>Similarity</c> should subclass <c>SimWeight</c> and define the statistics
@@ -249,7 +246,7 @@ public abstract class Similarity
         /// <returns>document's score</returns>
         public virtual Explanation Explain(Explanation freq, long norm)
         {
-            return Explanation.Match(Score(freq.GetValue().FloatValue(), norm), "score(freq=" + freq.GetValue() + "), with freq of:", Collections.Singleton(freq));
+            return Explanation.Match(Score(freq.Value.FloatValue, norm), "score(freq=" + freq.Value + "), with freq of:", Collections.Singleton(freq));
         }
     }
 

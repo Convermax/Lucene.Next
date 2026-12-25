@@ -39,8 +39,8 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         IndexWriter.DocStats docStats = writer.GetDocStats();
-        AssertEquals(100, docStats.maxDoc);
-        AssertEquals(100, docStats.numDocs);
+        AssertEquals(100, docStats.MaxDoc);
+        AssertEquals(100, docStats.NumDocs);
         writer.Dispose();
         // delete 40 documents
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new AnonymousFilterMergePolicy(NoMergePolicy.Instance)));
@@ -55,30 +55,30 @@ public class TestIndexWriter : LuceneTestCase
 
         writer.Flush();
         docStats = writer.GetDocStats();
-        AssertEquals(100, docStats.maxDoc);
-        AssertEquals(60, docStats.numDocs);
+        AssertEquals(100, docStats.MaxDoc);
+        AssertEquals(60, docStats.NumDocs);
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(60, reader.NumDocs());
+        AssertEquals(60, reader.NumDocs);
         reader.Dispose();
         // merge the index down and check that the new doc count is correct
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        AssertEquals(60, writer.GetDocStats().numDocs);
+        AssertEquals(60, writer.GetDocStats().NumDocs);
         writer.ForceMerge(1);
         docStats = writer.GetDocStats();
-        AssertEquals(60, docStats.maxDoc);
-        AssertEquals(60, docStats.numDocs);
+        AssertEquals(60, docStats.MaxDoc);
+        AssertEquals(60, docStats.NumDocs);
         writer.Dispose();
         // check that the index reader gives the same numbers.
         reader = DirectoryReader.Open(dir);
-        AssertEquals(60, reader.MaxDoc());
-        AssertEquals(60, reader.NumDocs());
+        AssertEquals(60, reader.MaxDoc);
+        AssertEquals(60, reader.NumDocs);
         reader.Dispose();
         // make sure opening a new index for create over this existing one works correctly:
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
         docStats = writer.GetDocStats();
-        AssertEquals(0, docStats.maxDoc);
-        AssertEquals(0, docStats.numDocs);
+        AssertEquals(0, docStats.MaxDoc);
+        AssertEquals(0, docStats.NumDocs);
         writer.Dispose();
         dir.Dispose();
     }
@@ -136,15 +136,15 @@ public class TestIndexWriter : LuceneTestCase
         writer.Dispose();
         // now open reader:
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals("should be one document", reader.NumDocs(), 1);
+        AssertEquals("should be one document", reader.NumDocs, 1);
         // now open index for create:
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create));
-        AssertEquals("should be zero documents", writer.GetDocStats().maxDoc, 0);
+        AssertEquals("should be zero documents", writer.GetDocStats().MaxDoc, 0);
         AddDoc(writer);
         writer.Dispose();
-        AssertEquals("should be one document", reader.NumDocs(), 1);
+        AssertEquals("should be one document", reader.NumDocs, 1);
         IndexReader reader2 = DirectoryReader.Open(dir);
-        AssertEquals("should be one document", reader2.NumDocs(), 1);
+        AssertEquals("should be one document", reader2.NumDocs, 1);
         reader.Dispose();
         reader2.Dispose();
         dir.Dispose();
@@ -168,15 +168,15 @@ public class TestIndexWriter : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.MaxDoc());
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.MaxDoc);
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
         writer.Commit();
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.MaxDoc());
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.MaxDoc);
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -220,8 +220,8 @@ public class TestIndexWriter : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        writer.GetConfig().SetMaxBufferedDocs(10);
-        writer.GetConfig().SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+        writer.Config.SetMaxBufferedDocs(10);
+        writer.Config.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
         int lastFlushCount = -1;
         for (int j = 1; j < 52; j++)
         {
@@ -229,7 +229,7 @@ public class TestIndexWriter : LuceneTestCase
             doc.Add(new Field("field", "aaa" + j, storedTextType));
             writer.AddDocument(doc);
             TestUtil.SyncConcurrentMerges(writer);
-            int flushCount = writer.GetFlushCount();
+            int flushCount = writer.FlushCount;
             if (j == 1)
                 lastFlushCount = flushCount;
             else if (j < 10)
@@ -239,8 +239,8 @@ public class TestIndexWriter : LuceneTestCase
             {
                 AssertTrue(flushCount > lastFlushCount);
                 lastFlushCount = flushCount;
-                writer.GetConfig().SetRAMBufferSizeMB(0.000001);
-                writer.GetConfig().SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+                writer.Config.SetRAMBufferSizeMB(0.000001);
+                writer.Config.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
             }
             else if (j < 20)
             {
@@ -249,8 +249,8 @@ public class TestIndexWriter : LuceneTestCase
             }
             else if (20 == j)
             {
-                writer.GetConfig().SetRAMBufferSizeMB(16);
-                writer.GetConfig().SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+                writer.Config.SetRAMBufferSizeMB(16);
+                writer.Config.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
                 lastFlushCount = flushCount;
             }
             else if (j < 30)
@@ -259,8 +259,8 @@ public class TestIndexWriter : LuceneTestCase
             }
             else if (30 == j)
             {
-                writer.GetConfig().SetRAMBufferSizeMB(0.000001);
-                writer.GetConfig().SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
+                writer.Config.SetRAMBufferSizeMB(0.000001);
+                writer.Config.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
             }
             else if (j < 40)
             {
@@ -269,15 +269,15 @@ public class TestIndexWriter : LuceneTestCase
             }
             else if (40 == j)
             {
-                writer.GetConfig().SetMaxBufferedDocs(10);
-                writer.GetConfig().SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+                writer.Config.SetMaxBufferedDocs(10);
+                writer.Config.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
                 lastFlushCount = flushCount;
             }
             else if (j < 50)
             {
                 AssertEquals(flushCount, lastFlushCount);
-                writer.GetConfig().SetMaxBufferedDocs(10);
-                writer.GetConfig().SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
+                writer.Config.SetMaxBufferedDocs(10);
+                writer.Config.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
             }
             else if (50 == j)
             {
@@ -317,7 +317,7 @@ public class TestIndexWriter : LuceneTestCase
         Term searchTerm = new Term("field", "aaa");
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals(10, hits.Length);
         reader.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(10));
@@ -342,7 +342,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals(27, hits.Length);
         reader.Dispose();
         reader = DirectoryReader.Open(dir);
@@ -368,18 +368,18 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("field", b.ToString(), customType));
         writer.AddDocument(doc);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.MaxDoc());
-        AssertEquals(1, reader.NumDocs());
+        AssertEquals(1, reader.MaxDoc);
+        AssertEquals(1, reader.NumDocs);
         Term t = new Term("field", "a");
-        AssertEquals(1, reader.DocFreq(t));
+        AssertEquals(1, reader.GetDocFreq(t));
         PostingsEnum td = TestUtil.Docs(Random(), reader, "field", NewBytesRef("a"), null, PostingsEnum.Freqs);
         td.NextDoc();
-        AssertEquals(128 * 1024, td.Freq());
+        AssertEquals(128 * 1024, td.Freq);
         reader.Dispose();
         dir.Dispose();
     }
@@ -392,13 +392,13 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("field", "aaa", customType));
         for (int i = 0; i < 19; i++)
             writer.AddDocument(doc);
         writer.Flush(false, true);
         // Since we flushed w/o allowing merging we should now have 10 segments
-        AssertEquals(10, writer.GetSegmentCount());
+        AssertEquals(10, writer.SegmentCount);
         writer.Dispose();
         dir.Dispose();
     }
@@ -412,7 +412,7 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("field", "aaa", customType));
         writer.AddDocument(doc);
         writer.Commit();
@@ -424,7 +424,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.AddDocument(new Document());
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(2, reader.NumDocs());
+        AssertEquals(2, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -454,7 +454,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             Directory dir = NewDirectory();
             IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
-            ((LogMergePolicy)conf.GetMergePolicy()).SetMergeFactor(2);
+            ((LogMergePolicy)conf.MergePolicy).MergeFactor = 2;
             IndexWriter iw = new IndexWriter(dir, conf);
             Document document = new Document();
             FieldType customType = new FieldType(TextField.TypeNotStored);
@@ -483,7 +483,7 @@ public class TestIndexWriter : LuceneTestCase
             }
 
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
-            // LogMergePolicy lmp = (LogMergePolicy) writer.getConfig().getMergePolicy();
+            // LogMergePolicy lmp = (LogMergePolicy) writer.Config.MergePolicy;
             // lmp.setMergeFactor(2);
             // lmp.setNoCFSRatio(0.0);
             Document doc = new Document();
@@ -518,7 +518,7 @@ public class TestIndexWriter : LuceneTestCase
             if (0 == i % 4)
             {
                 writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-                // LogMergePolicy lmp2 = (LogMergePolicy) writer.getConfig().getMergePolicy();
+                // LogMergePolicy lmp2 = (LogMergePolicy) writer.Config.MergePolicy;
                 // lmp2.setNoCFSRatio(0.0);
                 writer.ForceMerge(1);
                 writer.Dispose();
@@ -539,7 +539,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         Term t = new Term("field", "x");
-        AssertEquals(1, reader.DocFreq(t));
+        AssertEquals(1, reader.GetDocFreq(t));
         reader.Dispose();
         dir.Dispose();
     }
@@ -566,7 +566,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader subreader = GetOnlyLeafReader(reader);
-        TermsEnum te = subreader.Terms("").GetEnumerator();
+        TermsEnum te = subreader.GetTerms("").GetIterator();
         AssertEquals(NewBytesRef("a"), te.Next());
         AssertEquals(NewBytesRef("b"), te.Next());
         AssertEquals(NewBytesRef("c"), te.Next());
@@ -588,7 +588,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         LeafReader subreader = GetOnlyLeafReader(reader);
-        TermsEnum te = subreader.Terms("").GetEnumerator();
+        TermsEnum te = subreader.GetTerms("").GetIterator();
         AssertEquals(NewBytesRef(""), te.Next());
         AssertEquals(NewBytesRef("a"), te.Next());
         AssertEquals(NewBytesRef("b"), te.Next());
@@ -637,7 +637,7 @@ public class TestIndexWriter : LuceneTestCase
         AssertTrue(w.afterWasCalled);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        AssertEquals(0, ir.NumDocs());
+        AssertEquals(0, ir.NumDocs);
         ir.Dispose();
         dir.Dispose();
     }
@@ -674,7 +674,7 @@ public class TestIndexWriter : LuceneTestCase
                 return false;
             ClearAttributes();
             termAtt.Append(terms.Current);
-            posIncrAtt.SetPositionIncrement(first ? 0 : 1);
+            posIncrAtt.PositionIncrement = first ? 0 : 1;
             first = false;
             return true;
         }
@@ -698,19 +698,19 @@ public class TestIndexWriter : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        Terms tpv = r.TermVectors()[0].Terms("field");
-        TermsEnum termsEnum = tpv.GetEnumerator();
+        Terms tpv = r.GetTermVectors()[0].GetTerms("field");
+        TermsEnum termsEnum = tpv.GetIterator();
         AssertNotNull(termsEnum.Next());
-        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
+        PostingsEnum dpEnum = termsEnum.GetPostings(null, PostingsEnum.All);
         AssertNotNull(dpEnum);
         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, dpEnum.Freq());
+        AssertEquals(1, dpEnum.Freq);
         AssertEquals(100, dpEnum.NextPosition());
         AssertNotNull(termsEnum.Next());
-        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+        dpEnum = termsEnum.GetPostings(dpEnum, PostingsEnum.All);
         AssertNotNull(dpEnum);
         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, dpEnum.Freq());
+        AssertEquals(1, dpEnum.Freq);
         AssertEquals(101, dpEnum.NextPosition());
         AssertNull(termsEnum.Next());
         r.Dispose();
@@ -725,7 +725,7 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
@@ -739,7 +739,7 @@ public class TestIndexWriter : LuceneTestCase
         TestUtil.AddIndexesSlowly(writer, r1, r1);
         writer.Dispose();
         IndexReader r3 = DirectoryReader.Open(dir);
-        AssertEquals(5, r3.NumDocs());
+        AssertEquals(5, r3.NumDocs);
         r3.Dispose();
         r1.Dispose();
         dir2.Dispose();
@@ -765,7 +765,7 @@ public class TestIndexWriter : LuceneTestCase
             // LUCENE-2239: won't work with NIOFS/MMAP
             adder = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
             IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));
-            if (conf.GetMergeScheduler() is ConcurrentMergeScheduler)
+            if (conf.MergeScheduler is ConcurrentMergeScheduler)
             {
                 conf.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
             }
@@ -838,7 +838,7 @@ public class TestIndexWriter : LuceneTestCase
                         }
 
                         IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMaxBufferedDocs(2);
-                        if (conf.GetMergeScheduler() is ConcurrentMergeScheduler)
+                        if (conf.MergeScheduler is ConcurrentMergeScheduler)
                         {
                             conf.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler1());
                         }
@@ -861,10 +861,10 @@ public class TestIndexWriter : LuceneTestCase
                         {
                             // log.println("\nTEST: i=" + i);
                             idField.SetStringValue(Convert.ToString(i));
-                            binaryDVField.SetBytesValue(NewBytesRef(idField.StringValue()));
+                            binaryDVField.SetBytesValue(NewBytesRef(idField.StringValue));
                             numericDVField.SetLongValue(i);
-                            sortedDVField.SetBytesValue(NewBytesRef(idField.StringValue()));
-                            sortedSetDVField.SetBytesValue(NewBytesRef(idField.StringValue()));
+                            sortedDVField.SetBytesValue(NewBytesRef(idField.StringValue));
+                            sortedSetDVField.SetBytesValue(NewBytesRef(idField.StringValue));
                             int action = random.NextInt(100);
                             if (action == 17)
                             {
@@ -876,7 +876,7 @@ public class TestIndexWriter : LuceneTestCase
                             }
                             else if (action % 2 == 0)
                             {
-                                w.UpdateDocument(new Term("id", idField.StringValue()), doc);
+                                w.UpdateDocument(new Term("id", idField.StringValue), doc);
                             }
                             else
                             {
@@ -889,9 +889,9 @@ public class TestIndexWriter : LuceneTestCase
                                 try
                                 {
                                     r = DirectoryReader.Open(w, random.NextBoolean(), false);
-                                    if (random.NextBoolean() && r.MaxDoc() > 0)
+                                    if (random.NextBoolean() && r.MaxDoc > 0)
                                     {
-                                        int docid = random.NextInt(r.MaxDoc());
+                                        int docid = random.NextInt(r.MaxDoc);
                                         w.TryDeleteDocument(r, docid);
                                     }
                                 }
@@ -1068,7 +1068,7 @@ public class TestIndexWriter : LuceneTestCase
                 t.Interrupt();
             }
 
-            if (!t.IsAlive())
+            if (!t.IsAlive)
             {
                 break;
             }
@@ -1118,19 +1118,19 @@ public class TestIndexWriter : LuceneTestCase
         w.ForceMerge(1);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        StoredFields storedFields = ir.StoredFields();
-        Document doc2 = storedFields.Document(0);
+        StoredFields storedFields = ir.GetStoredFields();
+        Document doc2 = storedFields.GetDocument(0);
         IIndexableField f3 = doc2.GetField("binary");
-        b = f3.BinaryValue().bytes;
+        b = f3.BinaryValue.Bytes;
         AssertNotNull(b);
         AssertEquals(17, b.Length);
         AssertEquals(87, b[0]);
-        AssertNotNull(storedFields.Document(0).GetField("binary").BinaryValue());
-        AssertNotNull(storedFields.Document(1).GetField("binary").BinaryValue());
-        AssertNotNull(storedFields.Document(2).GetField("binary").BinaryValue());
-        AssertEquals("value", storedFields.Document(0)["string"]);
-        AssertEquals("value", storedFields.Document(1)["string"]);
-        AssertEquals("value", storedFields.Document(2)["string"]);
+        AssertNotNull(storedFields.GetDocument(0).GetField("binary").BinaryValue);
+        AssertNotNull(storedFields.GetDocument(1).GetField("binary").BinaryValue);
+        AssertNotNull(storedFields.GetDocument(2).GetField("binary").BinaryValue);
+        AssertEquals("value", storedFields.GetDocument(0)["string"]);
+        AssertEquals("value", storedFields.GetDocument(1)["string"]);
+        AssertEquals("value", storedFields.GetDocument(2)["string"]);
         // test that the terms were indexed.
         AssertTrue(TestUtil.Docs(Random(), ir, "binary", NewBytesRef("doc1field1"), null, PostingsEnum.None).NextDoc() != DocIdSetIterator.NoMoreDocs);
         AssertTrue(TestUtil.Docs(Random(), ir, "binary", NewBytesRef("doc2field1"), null, PostingsEnum.None).NextDoc() != DocIdSetIterator.NoMoreDocs);
@@ -1144,7 +1144,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousField : Field
     {
-        public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+        public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
             return field1;
         }
@@ -1158,7 +1158,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private sealed class AnonymousField1 : Field
     {
-        public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+        public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
             return field2;
         }
@@ -1181,7 +1181,7 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestDeleteUnusedFiles()
     {
-        AssumeFalse("test relies on exact filenames", Codec.GetDefault() is SimpleTextCodec);
+        AssumeFalse("test relies on exact filenames", Codec.Default is SimpleTextCodec);
         for (int iter = 0; iter < 2; iter++)
         {
             // relies on Windows semantics
@@ -1194,8 +1194,8 @@ public class TestIndexWriter : LuceneTestCase
             MergePolicy mergePolicy = NewLogMergePolicy();
             IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
             // This test expects all of its segments to be in CFS
-            w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
-            w.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+            w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
+            w.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
             Document doc = new Document();
             doc.Add(NewTextField("field", "go", Field.Store.No));
             w.AddDocument(doc);
@@ -1270,13 +1270,13 @@ public class TestIndexWriter : LuceneTestCase
         // in case a deletion policy which holds onto commits is used.
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         // First commit
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("c", "val", customType));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1310,7 +1310,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestEmptyDirRollback()
     {
         // TODO: generalize this test
-        AssumeFalse("test makes assumptions about file counts", Codec.GetDefault() is SimpleTextCodec);
+        AssumeFalse("test makes assumptions about file counts", Codec.Default is SimpleTextCodec);
         // Tests that if IW is created over an empty Directory, some documents are
         // indexed, flushed (but not committed) and then IW rolls back, then no
         // files are left in the Directory.
@@ -1335,7 +1335,7 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         // create as many files as possible
         doc.Add(NewField("c", "val", customType));
         writer.AddDocument(doc);
@@ -1373,7 +1373,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter indexWriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.01).SetMergePolicy(NewLogMergePolicy()));
-        indexWriter.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        indexWriter.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         string BIG = "alskjhlaksjghlaksjfhalksvjepgjioefgjnsdfjgefgjhelkgjhqewlrkhgwlekgrhwelkgjhwelkgrhwlkejg";
         BIG = BIG + BIG + BIG + BIG;
         FieldType customType = new FieldType(TextField.TypeStored);
@@ -1397,10 +1397,10 @@ public class TestIndexWriter : LuceneTestCase
         TestUtil.CheckIndex(dir);
         AssertNoUnreferencedFiles(dir, "no tv files");
         DirectoryReader r0 = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext ctx in r0.Leaves())
+        foreach (LeafReaderContext ctx in r0.Leaves)
         {
-            SegmentReader sr = (SegmentReader)ctx.Reader();
-            AssertFalse(sr.GetFieldInfos().HasTermVectors());
+            SegmentReader sr = (SegmentReader)ctx.Reader;
+            AssertFalse(sr.FieldInfos.HasTermVectors);
         }
 
         r0.Dispose();
@@ -1481,11 +1481,11 @@ public class TestIndexWriter : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         // Make sure all terms < max size were indexed
-        AssertEquals(1, reader.DocFreq(new Term("content", "abc")));
-        AssertEquals(1, reader.DocFreq(new Term("content", "bbb")));
-        AssertEquals(0, reader.DocFreq(new Term("content", "term")));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", "abc")));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", "bbb")));
+        AssertEquals(0, reader.GetDocFreq(new Term("content", "term")));
         // Make sure the doc that has the massive term is NOT in the index:
-        AssertEquals("document with wicked long term is in the index!", 1, reader.NumDocs());
+        AssertEquals("document with wicked long term is in the index!", 1, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
         dir = NewDirectory();
@@ -1509,7 +1509,7 @@ public class TestIndexWriter : LuceneTestCase
         w2.AddDocument(doc);
         reader = w2.GetReader();
         w2.Dispose();
-        AssertEquals(1, reader.DocFreq(new Term("content", bigTerm)));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", bigTerm)));
         reader.Dispose();
         dir.Dispose();
     }
@@ -1546,18 +1546,18 @@ public class TestIndexWriter : LuceneTestCase
         doc.Add(NewStringField("id", "0", Field.Store.Yes));
         w.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(w);
-        long version = r.GetVersion();
+        long version = r.Version;
         r.Dispose();
         w.AddDocument(doc);
         r = DirectoryReader.Open(w);
-        long version2 = r.GetVersion();
+        long version2 = r.Version;
         r.Dispose();
         if (Asserts.Enabled && !(version2 > version))
             throw new InvalidOperationException("(version2>version)");
         w.DeleteDocuments(new Term("id", "0"));
         r = DirectoryReader.Open(w);
         w.Dispose();
-        long version3 = r.GetVersion();
+        long version3 = r.Version;
         r.Dispose();
         if (Asserts.Enabled && !(version3 > version2))
             throw new InvalidOperationException("(version3>version2)");
@@ -1614,8 +1614,8 @@ public class TestIndexWriter : LuceneTestCase
                 writer.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    AssertEquals(1, reader.Leaves().Count);
-                    AssertFalse("hasBlocks should be cleared", reader.Leaves()[0].Reader().GetMetaData().hasBlocks);
+                    AssertEquals(1, reader.Leaves.Count);
+                    AssertFalse("hasBlocks should be cleared", reader.Leaves[0].Reader.MetaData.HasBlocks);
                 }
             }
         }
@@ -1638,20 +1638,20 @@ public class TestIndexWriter : LuceneTestCase
                 w.Commit();
                 SegmentInfos si = w.CloneSegmentInfos();
                 AssertEquals(1, si.Count());
-                AssertFalse(si.AsList()[0].info.GetHasBlocks());
+                AssertFalse(si.AsList()[0].Info.HasBlocks);
                 Document doc = new Document();
                 doc.Add(new StringField("id", "XXX", Field.Store.No));
                 w.AddDocuments(Arrays.AsList(doc, doc));
                 w.Commit();
                 si = w.CloneSegmentInfos();
                 AssertEquals(2, si.Count());
-                AssertFalse(si.AsList()[0].info.GetHasBlocks());
-                AssertTrue(si.AsList()[1].info.GetHasBlocks());
+                AssertFalse(si.AsList()[0].Info.HasBlocks);
+                AssertTrue(si.AsList()[1].Info.HasBlocks);
                 w.ForceMerge(1);
                 w.Commit();
                 si = w.CloneSegmentInfos();
                 AssertEquals(1, si.Count());
-                AssertTrue(si.AsList()[0].info.GetHasBlocks());
+                AssertTrue(si.AsList()[0].Info.HasBlocks);
             }
         }
     }
@@ -1668,8 +1668,8 @@ public class TestIndexWriter : LuceneTestCase
                 w.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves()[0].Reader()).GetSegmentInfo();
-                    AssertFalse(segmentInfo.info.GetHasBlocks());
+                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves[0].Reader).SegmentInfo;
+                    AssertFalse(segmentInfo.Info.HasBlocks);
                 }
 
                 // now we have 2 docs
@@ -1678,20 +1678,20 @@ public class TestIndexWriter : LuceneTestCase
                 w.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    AssertEquals(2, reader.Leaves().Count);
-                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves()[0].Reader()).GetSegmentInfo();
-                    AssertFalse("codec: " + segmentInfo.info.GetCodec().ToString(), segmentInfo.info.GetHasBlocks());
-                    segmentInfo = ((SegmentReader)reader.Leaves()[1].Reader()).GetSegmentInfo();
-                    AssertTrue("codec: " + segmentInfo.info.GetCodec().ToString(), segmentInfo.info.GetHasBlocks());
+                    AssertEquals(2, reader.Leaves.Count);
+                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves[0].Reader).SegmentInfo;
+                    AssertFalse("codec: " + segmentInfo.Info.Codec.ToString(), segmentInfo.Info.HasBlocks);
+                    segmentInfo = ((SegmentReader)reader.Leaves[1].Reader).SegmentInfo;
+                    AssertTrue("codec: " + segmentInfo.Info.Codec.ToString(), segmentInfo.Info.HasBlocks);
                 }
 
                 w.ForceMerge(1, true);
                 w.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    AssertEquals(1, reader.Leaves().Count);
-                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves()[0].Reader()).GetSegmentInfo();
-                    AssertTrue("codec: " + segmentInfo.info.GetCodec().ToString(), segmentInfo.info.GetHasBlocks());
+                    AssertEquals(1, reader.Leaves.Count);
+                    SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves[0].Reader).SegmentInfo;
+                    AssertTrue("codec: " + segmentInfo.Info.Codec.ToString(), segmentInfo.Info.HasBlocks);
                 }
 
                 w.Commit();
@@ -1709,7 +1709,7 @@ public class TestIndexWriter : LuceneTestCase
         w.Commit();
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(0, r.MaxDoc());
+        AssertEquals(0, r.MaxDoc);
         r.Dispose();
         dir.Dispose();
     }
@@ -1736,7 +1736,7 @@ public class TestIndexWriter : LuceneTestCase
         w.Rollback();
         AssertTrue(DirectoryReader.IndexExists(dir));
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(0, r.MaxDoc());
+        AssertEquals(0, r.MaxDoc);
         r.Dispose();
         dir.Dispose();
     }
@@ -1750,7 +1750,7 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(StringField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         Field f = NewField("field", "abcd", customType);
         doc.Add(f);
         doc.Add(f);
@@ -1819,7 +1819,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 2);
         PhraseQuery pq = builder.Build();
         // body:"just ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 5).TotalHits.Value);
         ir.Dispose();
         dir.Dispose();
     }
@@ -1854,7 +1854,7 @@ public class TestIndexWriter : LuceneTestCase
         builder.Add(new Term("body", "test"), 3);
         PhraseQuery pq = builder.Build();
         // body:"just ? ? test"
-        AssertEquals(1, @is.Search(pq, 5).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 5).TotalHits.Value);
         ir.Dispose();
         dir.Dispose();
     }
@@ -1884,25 +1884,25 @@ public class TestIndexWriter : LuceneTestCase
         // first commit to complete IW create transaction.
         writer.Commit();
         // this should store the commit data, even though no other changes were made
-        writer.SetLiveCommitData(new AnonymousDictionary().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary().GetEntrySet());
         writer.Commit();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals("value", r.GetIndexCommit().GetUserData()["key"]);
+        AssertEquals("value", r.IndexCommit.UserData["key"]);
         r.Dispose();
         // now check setCommitData and prepareCommit/commit sequence
-        writer.SetLiveCommitData(new AnonymousDictionary1().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary1().GetEntrySet());
         writer.PrepareCommit();
-        writer.SetLiveCommitData(new AnonymousDictionary2().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary2().GetEntrySet());
         // should commit the first commitData only, per protocol
         writer.Commit();
         r = DirectoryReader.Open(dir);
-        AssertEquals("value1", r.GetIndexCommit().GetUserData()["key"]);
+        AssertEquals("value1", r.IndexCommit.UserData["key"]);
         r.Dispose();
         // now should commit the second commitData - there was a bug where
         // IndexWriter.finishCommit overrode the second commitData
         writer.Commit();
         r = DirectoryReader.Open(dir);
-        AssertEquals("IndexWriter.finishCommit may have overridden the second commitData", "value2", r.GetIndexCommit().GetUserData()["key"]);
+        AssertEquals("IndexWriter.finishCommit may have overridden the second commitData", "value2", r.IndexCommit.UserData["key"]);
         r.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -1935,7 +1935,7 @@ public class TestIndexWriter : LuceneTestCase
     private Dictionary<string, string> GetLiveCommitData(IndexWriter writer)
     {
         Dictionary<string, string> data = new Dictionary<string, string>();
-        IEnumerable<KeyValuePair<string, string>> iter = writer.GetLiveCommitData();
+        IEnumerable<KeyValuePair<string, string>> iter = writer.LiveCommitData;
         if (iter != null)
         {
             foreach (var ent in iter)
@@ -1951,7 +1951,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig());
-        writer.SetLiveCommitData(new AnonymousDictionary3().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary3().GetEntrySet());
         AssertEquals("value", GetLiveCommitData(writer)["key"]);
         writer.Dispose();
         // validate that it's also visible when opening a new IndexWriter
@@ -1973,15 +1973,15 @@ public class TestIndexWriter : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewSnapshotIndexWriterConfig(null));
-        writer.SetLiveCommitData(new AnonymousDictionary4().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary4().GetEntrySet());
         AssertEquals("value", GetLiveCommitData(writer)["key"]);
         writer.Commit();
         // Snapshot this commit to open later
-        IndexCommit indexCommit = ((SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy()).Snapshot();
+        IndexCommit indexCommit = ((SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy).Snapshot();
         writer.Dispose();
         // Modify the commit data and commit on close so the most recent commit data is different
         writer = new IndexWriter(dir, NewSnapshotIndexWriterConfig(null));
-        writer.SetLiveCommitData(new AnonymousDictionary5().EntrySet());
+        writer.SetLiveCommitData(new AnonymousDictionary5().GetEntrySet());
         AssertEquals("value2", GetLiveCommitData(writer)["key"]);
         writer.Dispose();
         // validate that when opening writer from older snapshotted index commit,
@@ -2030,7 +2030,7 @@ public class TestIndexWriter : LuceneTestCase
         });
         // ensure good docs are still ok
         IndexReader ir = iw.GetReader();
-        AssertEquals(3, ir.NumDocs());
+        AssertEquals(3, ir.NumDocs);
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -2052,7 +2052,7 @@ public class TestIndexWriter : LuceneTestCase
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => iw.AddDocument((IEnumerable<IIndexableField>)null));
         // ensure good docs are still ok
         IndexReader ir = iw.GetReader();
-        AssertEquals(3, ir.NumDocs());
+        AssertEquals(3, ir.NumDocs);
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -2074,7 +2074,7 @@ public class TestIndexWriter : LuceneTestCase
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => iw.AddDocuments(null));
         // ensure good docs are still ok
         IndexReader ir = iw.GetReader();
-        AssertEquals(3, ir.NumDocs());
+        AssertEquals(3, ir.NumDocs);
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -2120,19 +2120,19 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(w);
-        AssertEquals(docCount, reader.NumDocs());
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        AssertEquals(docCount, reader.NumDocs);
+        IList<LeafReaderContext> leaves = reader.Leaves;
         foreach (LeafReaderContext leafReaderContext in leaves)
         {
-            LeafReader ar = leafReaderContext.Reader();
-            IBits liveDocs = ar.GetLiveDocs();
-            int maxDoc = ar.MaxDoc();
-            StoredFields storedFields = ar.StoredFields();
+            LeafReader ar = leafReaderContext.Reader;
+            IBits liveDocs = ar.LiveDocs;
+            int maxDoc = ar.MaxDoc;
+            StoredFields storedFields = ar.GetStoredFields();
             for (int i = 0; i < maxDoc; i++)
             {
                 if (liveDocs == null || liveDocs[i])
                 {
-                    AssertTrue(liveIds.Remove(storedFields.Document(i)["id"]));
+                    AssertTrue(liveIds.Remove(storedFields.GetDocument(i)["id"]));
                 }
             }
         }
@@ -2182,19 +2182,19 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(w);
-        AssertEquals(docCount, reader.NumDocs());
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        AssertEquals(docCount, reader.NumDocs);
+        IList<LeafReaderContext> leaves = reader.Leaves;
         foreach (LeafReaderContext leafReaderContext in leaves)
         {
-            LeafReader ar = leafReaderContext.Reader();
-            IBits liveDocs = ar.GetLiveDocs();
-            int maxDoc = ar.MaxDoc();
-            StoredFields storedFields = ar.StoredFields();
+            LeafReader ar = leafReaderContext.Reader;
+            IBits liveDocs = ar.LiveDocs;
+            int maxDoc = ar.MaxDoc;
+            StoredFields storedFields = ar.GetStoredFields();
             for (int i = 0; i < maxDoc; i++)
             {
                 if (liveDocs == null || liveDocs[i])
                 {
-                    AssertTrue(liveIds.Remove(storedFields.Document(i)["id"]));
+                    AssertTrue(liveIds.Remove(storedFields.GetDocument(i)["id"]));
                 }
             }
         }
@@ -2363,36 +2363,36 @@ public class TestIndexWriter : LuceneTestCase
         Directory dir = NewDirectory();
         // Disable merging to simplify this test, otherwise a commit might trigger uncommitted merges.
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.Instance));
-        AssertTrue(writer.HasUncommittedChanges()); // this will be true because a commit will create an empty
+        AssertTrue(writer.HasUncommittedChanges); // this will be true because a commit will create an empty
         // index
         Document doc = new Document();
         doc.Add(NewTextField("myfield", "a b c", Field.Store.No));
         writer.AddDocument(doc);
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges);
         // Must commit, waitForMerges, commit again, to be
         // certain that hasUncommittedChanges returns false:
         writer.Commit();
         writer.WaitForMerges();
         writer.Commit();
-        AssertFalse(writer.HasUncommittedChanges());
+        AssertFalse(writer.HasUncommittedChanges);
         writer.AddDocument(doc);
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges);
         writer.Commit();
         doc = new Document();
         doc.Add(NewStringField("id", "xyz", Field.Store.Yes));
         writer.AddDocument(doc);
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges);
         writer.Commit();
-        AssertFalse(writer.HasUncommittedChanges());
+        AssertFalse(writer.HasUncommittedChanges);
         writer.DeleteDocuments(new Term("id", "xyz"));
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges);
         writer.Commit();
-        AssertFalse(writer.HasUncommittedChanges());
+        AssertFalse(writer.HasUncommittedChanges);
         writer.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        AssertFalse(writer.HasUncommittedChanges());
+        AssertFalse(writer.HasUncommittedChanges);
         writer.AddDocument(doc);
-        AssertTrue(writer.HasUncommittedChanges());
+        AssertTrue(writer.HasUncommittedChanges);
         writer.Dispose();
         dir.Dispose();
     }
@@ -2402,7 +2402,7 @@ public class TestIndexWriter : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         AtomicBoolean keepFullyDeletedSegments = new AtomicBoolean();
-        iwc.SetMergePolicy(new AnonymousFilterMergePolicy1(iwc.GetMergePolicy(), keepFullyDeletedSegments));
+        iwc.SetMergePolicy(new AnonymousFilterMergePolicy1(iwc.MergePolicy, keepFullyDeletedSegments));
         SetOnce<IndexWriter> iwRef = new SetOnce<IndexWriter>();
         IndexWriter evilWriter = RandomIndexWriter.MockIndexWriter(Random(), dir, iwc, (message) =>
         {
@@ -2462,7 +2462,7 @@ public class TestIndexWriter : LuceneTestCase
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
         // Make sure document was not (incorrectly) deleted:
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -2480,7 +2480,7 @@ public class TestIndexWriter : LuceneTestCase
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("bar!")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => iwriter.AddDocument(doc));
         iwriter.Commit();
-        AssertFalse(iwriter.HasUncommittedChanges());
+        AssertFalse(iwriter.HasUncommittedChanges);
         iwriter.Dispose();
         directory.Dispose();
     }
@@ -2531,7 +2531,7 @@ public class TestIndexWriter : LuceneTestCase
         CountDownLatch closeStarted = new CountDownLatch(1);
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random())).SetCommitOnClose(false);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMergeFactor(2);
+        mp.MergeFactor = 2;
         iwc.SetMergePolicy(mp);
         iwc.SetInfoStream(new AnonymousInfoStream(closeStarted));
         iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler(mergeStarted, closeStarted));
@@ -2683,11 +2683,11 @@ public class TestIndexWriter : LuceneTestCase
         w.AddDocument(new Document());
         w.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(d);
-        byte[] id1 = sis.GetId();
+        byte[] id1 = sis.Id;
         AssertNotNull(id1);
         AssertEquals(StringHelper.IdLength, id1.Length);
-        byte[] id2 = sis.Info(0).info.GetId();
-        byte[] sciId2 = sis.Info(0).GetId();
+        byte[] id2 = sis.GetInfo(0).Info.Id;
+        byte[] sciId2 = sis.GetInfo(0).Id;
         AssertNotNull(id2);
         AssertNotNull(sciId2);
         AssertEquals(StringHelper.IdLength, id2.Length);
@@ -2695,13 +2695,13 @@ public class TestIndexWriter : LuceneTestCase
         // Make sure CheckIndex includes id output:
         MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(d);
-        checker.SetLevel(CheckIndexLevel.MinLevelForIntegrityChecks);
+        checker.Level = CheckIndexLevel.MinLevelForIntegrityChecks;
         checker.SetInfoStream(new StreamWriter(bos, Encoding.UTF8), false);
         CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
         string s = bos.ToString(Encoding.UTF8);
         checker.Dispose();
         // Make sure CheckIndex didn't fail
-        AssertTrue(s, indexStatus != null && indexStatus.clean);
+        AssertTrue(s, indexStatus != null && indexStatus.Clean);
         // Commit id is always stored:
         AssertTrue("missing id=" + StringHelper.IdToString(id1) + " in:\n" + s, s.Contains("id=" + StringHelper.IdToString(id1)));
         AssertTrue("missing id=" + StringHelper.IdToString(id1) + " in:\n" + s, s.Contains("id=" + StringHelper.IdToString(id1)));
@@ -2727,7 +2727,7 @@ public class TestIndexWriter : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(d);
         NumericDocValues norms = GetOnlyLeafReader(r).GetNormValues("foo");
         AssertEquals(0, norms.NextDoc());
-        AssertEquals(0, norms.LongValue());
+        AssertEquals(0, norms.LongValue);
         r.Dispose();
         d.Dispose();
     }
@@ -2748,7 +2748,7 @@ public class TestIndexWriter : LuceneTestCase
 
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
+        AssertEquals(1, r.Leaves.Count);
         r.Dispose();
         dir.Dispose();
     }
@@ -2786,12 +2786,12 @@ public class TestIndexWriter : LuceneTestCase
         w.Commit();
         // newly opened NRT reader should see gen=1 segments file
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.GetIndexCommit().GetGeneration());
-        AssertEquals("segments_1", r.GetIndexCommit().GetSegmentsFileName());
+        AssertEquals(1, r.IndexCommit.Generation);
+        AssertEquals("segments_1", r.IndexCommit.SegmentsFileName);
         // newly opened non-NRT reader should see gen=1 segments file
         DirectoryReader r2 = DirectoryReader.Open(dir);
-        AssertEquals(1, r2.GetIndexCommit().GetGeneration());
-        AssertEquals("segments_1", r2.GetIndexCommit().GetSegmentsFileName());
+        AssertEquals(1, r2.IndexCommit.Generation);
+        AssertEquals("segments_1", r2.IndexCommit.SegmentsFileName);
         r2.Dispose();
         // make a change and another commit
         w.AddDocument(new Document());
@@ -2800,13 +2800,13 @@ public class TestIndexWriter : LuceneTestCase
         r.Dispose();
         AssertNotNull(r3);
         // reopened NRT reader should see gen=2 segments file
-        AssertEquals(2, r3.GetIndexCommit().GetGeneration());
-        AssertEquals("segments_2", r3.GetIndexCommit().GetSegmentsFileName());
+        AssertEquals(2, r3.IndexCommit.Generation);
+        AssertEquals("segments_2", r3.IndexCommit.SegmentsFileName);
         r3.Dispose();
         // newly opened non-NRT reader should see gen=2 segments file
         DirectoryReader r4 = DirectoryReader.Open(dir);
-        AssertEquals(2, r4.GetIndexCommit().GetGeneration());
-        AssertEquals("segments_2", r4.GetIndexCommit().GetSegmentsFileName());
+        AssertEquals(2, r4.IndexCommit.Generation);
+        AssertEquals("segments_2", r4.IndexCommit.SegmentsFileName);
         r4.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2825,8 +2825,8 @@ public class TestIndexWriter : LuceneTestCase
         // commit even with no other changes counts as a "change" that NRT reader reopen will see:
         DirectoryReader r2 = DirectoryReader.Open(dir);
         AssertNotNull(r2);
-        AssertEquals(2, r2.GetIndexCommit().GetGeneration());
-        AssertEquals("segments_2", r2.GetIndexCommit().GetSegmentsFileName());
+        AssertEquals(2, r2.IndexCommit.Generation);
+        AssertEquals("segments_2", r2.IndexCommit.SegmentsFileName);
         IOUtils.Dispose(r, r2, w, dir);
     }
 
@@ -2840,7 +2840,7 @@ public class TestIndexWriter : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         Dictionary<string, string> m = new Dictionary<string, string>();
         m.Put("foo", "bar");
-        w.SetLiveCommitData(m.EntrySet());
+        w.SetLiveCommitData(m.GetEntrySet());
         // setLiveCommitData with no other changes should count as an NRT change:
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
@@ -2857,7 +2857,7 @@ public class TestIndexWriter : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         Dictionary<string, string> m = new Dictionary<string, string>();
         m.Put("foo", "bar");
-        w.SetLiveCommitData(m.EntrySet());
+        w.SetLiveCommitData(m.GetEntrySet());
         w.Commit();
         // setLiveCommitData and also commit, with no other changes, should count as an NRT change:
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -2879,7 +2879,7 @@ public class TestIndexWriter : LuceneTestCase
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         // segments_N should have changed:
-        AssertNotEquals(r2.GetIndexCommit().GetSegmentsFileName(), r.GetIndexCommit().GetSegmentsFileName());
+        AssertNotEquals(r2.IndexCommit.SegmentsFileName, r.IndexCommit.SegmentsFileName);
         IOUtils.Dispose(r, r2, w, dir);
     }
 
@@ -3004,7 +3004,7 @@ public class TestIndexWriter : LuceneTestCase
             reader = DirectoryReader.Open(w);
             // we pull this commit to open it again later to check that we fail if a future file delete is
             // pending
-            indexCommit = reader.GetIndexCommit();
+            indexCommit = reader.IndexCommit;
             w.Dispose();
             w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
             w.AddDocument(new Document());
@@ -3018,7 +3018,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 writer.AddDocument(new Document());
                 writer.Commit();
-                AssertEquals(1, writer.GetDocStats().maxDoc);
+                AssertEquals(1, writer.GetDocStats().MaxDoc);
                 // now check that we moved to 3
                 dir.OpenInput("segments_3", IOContext.Default).Dispose();
             }
@@ -3060,7 +3060,7 @@ public class TestIndexWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, iwc);
         w.Dispose();
         IndexOutput @out = dir.CreateTempOutput("_0", "bkd", IOContext.Default);
-        string tempName = @out.GetName();
+        string tempName = @out.Name;
         @out.Dispose();
         iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         w = new IndexWriter(dir, iwc);
@@ -3100,7 +3100,7 @@ public class TestIndexWriter : LuceneTestCase
         doc2.Add(new StringField("id", "foo", Field.Store.Yes));
         w.AddDocument(doc2);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -3112,7 +3112,7 @@ public class TestIndexWriter : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         w.Commit();
         w.Dispose();
-        AssertEquals(Version.Latest.major, SegmentInfos.ReadLatestCommit(dir).GetIndexCreatedVersionMajor());
+        AssertEquals(Version.Latest.Major, SegmentInfos.ReadLatestCommit(dir).IndexCreatedVersionMajor);
         dir.Dispose();
     }
 
@@ -3123,11 +3123,11 @@ public class TestIndexWriter : LuceneTestCase
         int numDocs = IndexDocsForMultipleDWPTs(w);
         DocumentsWriterPerThread largestNonPendingWriter = w.docWriter.flushControl.FindLargestNonPendingWriter();
         AssertFalse(largestNonPendingWriter.IsFlushPending());
-        int numRamDocs = w.NumRamDocs();
-        int numDocsInDWPT = largestNonPendingWriter.GetNumDocsInRAM();
+        int numRamDocs = w.NumRamDocs;
+        int numDocsInDWPT = largestNonPendingWriter.NumDocsInRAM;
         AssertTrue(w.FlushNextBuffer());
         AssertTrue(largestNonPendingWriter.HasFlushed());
-        AssertEquals(numRamDocs - numDocsInDWPT, w.NumRamDocs());
+        AssertEquals(numRamDocs - numDocsInDWPT, w.NumRamDocs);
         // make sure it's not locked
         largestNonPendingWriter.Lock();
         largestNonPendingWriter.Unlock();
@@ -3137,7 +3137,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(w, true, true);
-        AssertEquals(numDocs, reader.NumDocs());
+        AssertEquals(numDocs, reader.NumDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -3209,19 +3209,19 @@ public class TestIndexWriter : LuceneTestCase
             indexWriterConfig.SetFlushPolicy(new AnonymousFlushPolicy(flushDeletes));
             using (IndexWriter w = new IndexWriter(dir, indexWriterConfig))
             {
-                AssertEquals(0, w.docWriter.flushControl.GetDeleteBytesUsed());
+                AssertEquals(0, w.docWriter.flushControl.DeleteBytesUsed);
                 w.DeleteDocuments(new Term("foo", "bar"));
-                long bytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
+                long bytesUsed = w.docWriter.flushControl.DeleteBytesUsed;
                 AssertTrue(bytesUsed + " > 0", bytesUsed > 0);
                 w.DeleteDocuments(new Term("foo", "baz"));
-                bytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
+                bytesUsed = w.docWriter.flushControl.DeleteBytesUsed;
                 AssertTrue(bytesUsed + " > 0", bytesUsed > 0);
-                AssertEquals(2, w.GetBufferedDeleteTermsSize());
-                AssertEquals(0, w.GetFlushDeletesCount());
+                AssertEquals(2, w.BufferedDeleteTermsSize);
+                AssertEquals(0, w.FlushDeletesCount);
                 flushDeletes.Set(true);
                 w.DeleteDocuments(new Term("foo", "bar"));
-                AssertEquals(0, w.docWriter.flushControl.GetDeleteBytesUsed());
-                AssertEquals(1, w.GetFlushDeletesCount());
+                AssertEquals(0, w.docWriter.flushControl.DeleteBytesUsed);
+                AssertEquals(1, w.FlushDeletesCount);
             }
         }
     }
@@ -3254,15 +3254,15 @@ public class TestIndexWriter : LuceneTestCase
                 doc.Add(NewField("id", "1", storedTextType));
                 w.AddDocument(doc);
                 w.UpdateDocument(new Term("id", "1"), doc);
-                long deleteBytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
+                long deleteBytesUsed = w.docWriter.flushControl.DeleteBytesUsed;
                 AssertTrue("deletedBytesUsed: " + deleteBytesUsed, deleteBytesUsed > 0);
-                AssertEquals(0, w.GetFlushDeletesCount());
+                AssertEquals(0, w.FlushDeletesCount);
                 AssertTrue(w.FlushNextBuffer());
-                AssertEquals(1, w.GetFlushDeletesCount());
-                AssertEquals(0, w.docWriter.flushControl.GetDeleteBytesUsed());
+                AssertEquals(1, w.FlushDeletesCount);
+                AssertEquals(0, w.docWriter.flushControl.DeleteBytesUsed);
                 w.DeleteAll();
                 w.Commit();
-                AssertEquals(2, w.GetFlushDeletesCount());
+                AssertEquals(2, w.FlushDeletesCount);
                 if (Random().NextBoolean())
                 {
                     w.DeleteDocuments(new Term("id", "1"));
@@ -3272,14 +3272,14 @@ public class TestIndexWriter : LuceneTestCase
                     w.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("foo", 1L));
                 }
 
-                deleteBytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
+                deleteBytesUsed = w.docWriter.flushControl.DeleteBytesUsed;
                 AssertTrue("deletedBytesUsed: " + deleteBytesUsed, deleteBytesUsed > 0);
                 doc = new Document();
                 doc.Add(NewField("id", "5", storedTextType));
                 w.AddDocument(doc);
                 AssertTrue(w.FlushNextBuffer());
-                AssertEquals(0, w.docWriter.flushControl.GetDeleteBytesUsed());
-                AssertEquals(3, w.GetFlushDeletesCount());
+                AssertEquals(0, w.docWriter.flushControl.DeleteBytesUsed);
+                AssertEquals(3, w.FlushDeletesCount);
             }
 
             using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new IndexWriterConfig()))
@@ -3302,11 +3302,11 @@ public class TestIndexWriter : LuceneTestCase
                     }
                 }
 
-                long deleteBytesUsed = w.w.docWriter.flushControl.GetDeleteBytesUsed();
+                long deleteBytesUsed = w.w.docWriter.flushControl.DeleteBytesUsed;
                 if (deleteBytesUsed > 0)
                 {
                     AssertTrue(w.w.FlushNextBuffer());
-                    AssertEquals(0, w.w.docWriter.flushControl.GetDeleteBytesUsed());
+                    AssertEquals(0, w.w.docWriter.flushControl.DeleteBytesUsed);
                 }
             }
         }
@@ -3355,7 +3355,7 @@ public class TestIndexWriter : LuceneTestCase
         flushThread.Start();
         locked.Await();
         // access a synced method to ensure we never lock while we hold the flush control monitor
-        w.docWriter.flushControl.ActiveBytes();
+        _ = w.docWriter.flushControl.ActiveBytes;
         wait.CountDown();
         lockThread.Join();
         flushThread.Join();
@@ -3369,7 +3369,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(w, true, true);
-        AssertEquals(numDocs, reader.NumDocs());
+        AssertEquals(numDocs, reader.NumDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -3411,7 +3411,7 @@ public class TestIndexWriter : LuceneTestCase
                     }
                 }
             });
-            indexingThreads.Add(threads[i].GetName());
+            indexingThreads.Add(threads[i].Name);
             threads[i].Start();
         }
 
@@ -3428,7 +3428,7 @@ public class TestIndexWriter : LuceneTestCase
                 AssertTrue(JavaText.Format(flushingThreads), flushingThreads.IsEmpty());
             }
 
-            w.GetConfig().SetCheckPendingFlushUpdate(true);
+            w.Config.SetCheckPendingFlushUpdate(true);
             numIters = 0;
             do
             {
@@ -3481,7 +3481,7 @@ public class TestIndexWriter : LuceneTestCase
                 dwpt.Lock();
                 try
                 {
-                    if (dwpt.GetNumDocsInRAM() > 1)
+                    if (dwpt.NumDocsInRAM > 1)
                     {
                         numStatesWithDocs++;
                     }
@@ -3517,11 +3517,11 @@ public class TestIndexWriter : LuceneTestCase
         Field field = new NumericDocValuesField("soft_delete", 1);
         writer.SoftUpdateDocument(new Term("id", "1"), doc, field);
         DirectoryReader reader = DirectoryReader.Open(writer);
-        AssertEquals(2, reader.DocFreq(new Term("id", "1")));
+        AssertEquals(2, reader.GetDocFreq(new Term("id", "1")));
         IndexSearcher searcher = new IndexSearcher(reader);
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.value);
-        Document document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        Document document = reader.GetStoredFields().GetDocument(topDocs.ScoreDocs[0].Doc);
         AssertEquals("2", document["version"]);
         // update the on-disk version
         doc = new Document();
@@ -3535,8 +3535,8 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(1, topDocs.totalHits.value);
-        document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        document = reader.GetStoredFields().GetDocument(topDocs.ScoreDocs[0].Doc);
         AssertEquals("3", document["version"]);
         // now delete it
         writer.UpdateDocValues(new Term("id", "1"), field);
@@ -3547,19 +3547,19 @@ public class TestIndexWriter : LuceneTestCase
         oldReader.Dispose();
         searcher = new IndexSearcher(reader);
         topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.TotalHits.Value);
         int numSoftDeleted = 0;
         foreach (SegmentCommitInfo info in writer.CloneSegmentInfos())
         {
-            numSoftDeleted += info.GetSoftDelCount();
+            numSoftDeleted += info.SoftDelCount;
         }
 
         IndexWriter.DocStats docStats = writer.GetDocStats();
-        AssertEquals(docStats.maxDoc - docStats.numDocs, numSoftDeleted);
-        foreach (LeafReaderContext context in reader.Leaves())
+        AssertEquals(docStats.MaxDoc - docStats.NumDocs, numSoftDeleted);
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader leaf = context.Reader();
-            AssertNull(((SegmentReader)leaf).GetHardLiveDocs());
+            LeafReader leaf = context.Reader;
+            AssertNull(((SegmentReader)leaf).HardLiveDocs);
         }
 
         writer.Dispose();
@@ -3585,7 +3585,7 @@ public class TestIndexWriter : LuceneTestCase
         AtomicBoolean mergeAwaySoftDeletes = new AtomicBoolean(Random().NextBoolean());
         if (mixDeletes == false)
         {
-            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.GetMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousOneMerge(towrap.segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
+            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.MergePolicy, new UnaryOperator<MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousOneMerge(towrap.Segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
         }
 
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -3668,21 +3668,21 @@ public class TestIndexWriter : LuceneTestCase
             TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", id)), 10);
             if (updateSeveralDocs)
             {
-                AssertEquals(2, topDocs.totalHits.value);
-                AssertEquals(Math.Abs(topDocs.scoreDocs[0].doc - topDocs.scoreDocs[1].doc), 1);
+                AssertEquals(2, topDocs.TotalHits.Value);
+                AssertEquals(Math.Abs(topDocs.ScoreDocs[0].Doc - topDocs.ScoreDocs[1].Doc), 1);
             }
             else
             {
-                AssertEquals(1, topDocs.totalHits.value);
+                AssertEquals(1, topDocs.TotalHits.Value);
             }
         }
 
         if (mixDeletes == false)
         {
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                LeafReader leaf = context.Reader();
-                AssertNull(((SegmentReader)leaf).GetHardLiveDocs());
+                LeafReader leaf = context.Reader;
+                AssertNull(((SegmentReader)leaf).HardLiveDocs);
             }
         }
 
@@ -3707,30 +3707,30 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (updateSeveralDocs)
             {
-                AssertEquals(2, reader.DocFreq(new Term("id", id)));
+                AssertEquals(2, reader.GetDocFreq(new Term("id", id)));
             }
             else
             {
-                AssertEquals(1, reader.DocFreq(new Term("id", id)));
+                AssertEquals(1, reader.GetDocFreq(new Term("id", id)));
             }
         }
 
         int numSoftDeleted = 0;
         foreach (SegmentCommitInfo info in writer.CloneSegmentInfos())
         {
-            numSoftDeleted += info.GetSoftDelCount() + info.GetDelCount();
+            numSoftDeleted += info.SoftDelCount + info.DelCount;
         }
 
         IndexWriter.DocStats docStats = writer.GetDocStats();
-        AssertEquals(docStats.maxDoc - docStats.numDocs, numSoftDeleted);
+        AssertEquals(docStats.MaxDoc - docStats.NumDocs, numSoftDeleted);
         writer.Commit();
         using (DirectoryReader dirReader = DirectoryReader.Open(dir))
         {
             int delCount = 0;
-            foreach (LeafReaderContext ctx in dirReader.Leaves())
+            foreach (LeafReaderContext ctx in dirReader.Leaves)
             {
-                SegmentCommitInfo segmentInfo = ((SegmentReader)ctx.Reader()).GetSegmentInfo();
-                delCount += segmentInfo.GetSoftDelCount() + segmentInfo.GetDelCount();
+                SegmentCommitInfo segmentInfo = ((SegmentReader)ctx.Reader).SegmentInfo;
+                delCount += segmentInfo.SoftDelCount + segmentInfo.DelCount;
             }
 
             AssertEquals(numSoftDeleted, delCount);
@@ -3748,11 +3748,11 @@ public class TestIndexWriter : LuceneTestCase
             this.mergeAwaySoftDeletes = mergeAwaySoftDeletes;
         }
 
-        public override int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
+        public override int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
         {
             if (mergeAwaySoftDeletes.Get())
             {
-                return base.NumDeletesToMerge(info, delCount, readerSupplier);
+                return base.GetNumDeletesToMerge(info, delCount, readerSupplier);
             }
             else
             {
@@ -3767,26 +3767,20 @@ public class TestIndexWriter : LuceneTestCase
         {
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
+
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
+
+        public override IBits LiveDocs
         {
-            return @in.GetCoreCacheHelper();
+            get
+            {
+                // everything is live
+                return null;
+            }
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
-
-        public override IBits GetLiveDocs()
-        {
-            // everything is live
-            return null;
-        }
-
-        public override int NumDocs()
-        {
-            return MaxDoc();
-        }
+        public override int NumDocs => MaxDoc;
     }
 
     private sealed class AnonymousOneMerge : MergePolicy.OneMerge
@@ -3851,7 +3845,7 @@ public class TestIndexWriter : LuceneTestCase
             t.Start();
             using (IndexReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(1, reader.NumDocs());
+                AssertEquals(1, reader.NumDocs);
             }
 
             t.Join();
@@ -3891,8 +3885,8 @@ public class TestIndexWriter : LuceneTestCase
     {
         Predicate<string> filter = (file) => file.StartsWith("segments") == false && file.Equals("write.lock") == false;
         // remove segment files we don't know if we have committed and what is kept around
-        HashSet<string> segFiles = new HashSet<string>(writer.CloneSegmentInfos().Files(true)).Stream().Filter(filter).Collect(Collectors.ToSet<string>());
-        HashSet<string> dirFiles = Arrays.Stream(writer.GetDirectory().ListAll()).Filter((file) => !ExtrasFS.IsExtra(file)).Filter(filter).Collect(Collectors.ToSet<string>());
+        HashSet<string> segFiles = new HashSet<string>(writer.CloneSegmentInfos().GetFiles(true)).Stream().Filter(filter).Collect(Collectors.ToSet<string>());
+        HashSet<string> dirFiles = Arrays.Stream(writer.Directory.ListAll()).Filter((file) => !ExtrasFS.IsExtra(file)).Filter(filter).Collect(Collectors.ToSet<string>());
         AssertEquals(segFiles.Count, dirFiles.Count);
     }
 
@@ -3936,14 +3930,14 @@ public class TestIndexWriter : LuceneTestCase
         d.Add(new StringField("id", "doc-1", Field.Store.Yes));
         writer.AddDocument(d);
         DirectoryReader reader = DirectoryReader.Open(writer);
-        SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves()[0].Reader()).GetSegmentInfo();
-        SegmentCommitInfo originalInfo = ((SegmentReader)reader.Leaves()[0].Reader()).GetOriginalSegmentInfo();
-        AssertEquals(0, originalInfo.GetDelCount());
-        AssertEquals(0, segmentInfo.GetDelCount());
+        SegmentCommitInfo segmentInfo = ((SegmentReader)reader.Leaves[0].Reader).SegmentInfo;
+        SegmentCommitInfo originalInfo = ((SegmentReader)reader.Leaves[0].Reader).OriginalSegmentInfo;
+        AssertEquals(0, originalInfo.DelCount);
+        AssertEquals(0, segmentInfo.DelCount);
         writer.DeleteDocuments(new Term("id", "doc-0"));
         writer.Commit();
-        AssertEquals(0, segmentInfo.GetDelCount());
-        AssertEquals(1, originalInfo.GetDelCount());
+        AssertEquals(0, segmentInfo.DelCount);
+        AssertEquals(1, originalInfo.DelCount);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -3964,8 +3958,8 @@ public class TestIndexWriter : LuceneTestCase
         foreach (SegmentCommitInfo si in SegmentInfos.ReadLatestCommit(dir))
         {
             FieldInfos fieldInfos = IndexWriter.ReadFieldInfos(si);
-            AssertEquals("my_deletes", fieldInfos.GetSoftDeletesField());
-            AssertTrue(fieldInfos.FieldInfo("my_deletes").IsSoftDeletesField());
+            AssertEquals("my_deletes", fieldInfos.SoftDeletesField);
+            AssertTrue(fieldInfos.GetFieldInfo("my_deletes").IsSoftDeletesField);
         }
 
         ArgumentException illegalError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("your_deletes")));
@@ -3980,8 +3974,8 @@ public class TestIndexWriter : LuceneTestCase
         foreach (SegmentCommitInfo si in writer.CloneSegmentInfos())
         {
             FieldInfos fieldInfos = IndexWriter.ReadFieldInfos(si);
-            AssertEquals("my_deletes", fieldInfos.GetSoftDeletesField());
-            AssertTrue(fieldInfos.FieldInfo("my_deletes").IsSoftDeletesField());
+            AssertEquals("my_deletes", fieldInfos.SoftDeletesField);
+            AssertTrue(fieldInfos.GetFieldInfo("my_deletes").IsSoftDeletesField);
         }
 
         writer.Dispose();
@@ -4016,8 +4010,8 @@ public class TestIndexWriter : LuceneTestCase
         w3.AddIndexes(dir1);
         foreach (SegmentCommitInfo si in w3.CloneSegmentInfos())
         {
-            FieldInfo softDeleteField = IndexWriter.ReadFieldInfos(si).FieldInfo("soft_deletes_1");
-            AssertTrue(softDeleteField.IsSoftDeletesField());
+            FieldInfo softDeleteField = IndexWriter.ReadFieldInfos(si).GetFieldInfo("soft_deletes_1");
+            AssertTrue(softDeleteField.IsSoftDeletesField);
         }
 
         w3.Dispose();
@@ -4066,7 +4060,7 @@ public class TestIndexWriter : LuceneTestCase
         Token token = new Token("bar", 0, 3);
         BytesRef evil = NewBytesRef(new byte[1024]);
         // offset + length is now out of bounds.
-        evil.offset = 1000;
+        evil.Offset = 1000;
         token.SetPayload(evil);
         doc.Add(new TextField("foo", new CannedTokenStream(token)));
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => w.AddDocument(doc));
@@ -4115,7 +4109,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestAbortFullyDeletedSegment()
     {
         AtomicBoolean abortMergeBeforeCommit = new AtomicBoolean();
-        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((toWrap) => new AnonymousOneMerge1(toWrap.segments, abortMergeBeforeCommit)));
+        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((toWrap) => new AnonymousOneMerge1(toWrap.Segments, abortMergeBeforeCommit)));
         Directory dir = NewDirectory();
         IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(mergePolicy).SetCommitOnClose(false);
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -4162,38 +4156,38 @@ public class TestIndexWriter : LuceneTestCase
     {
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(uniqueDocs.Count, reader.NumDocs());
-            IList<LeafReaderContext> leaves = reader.Leaves();
+            AssertEquals(uniqueDocs.Count, reader.NumDocs);
+            IList<LeafReaderContext> leaves = reader.Leaves;
             foreach (LeafReaderContext ctx in leaves)
             {
-                LeafReader leaf = ctx.Reader();
+                LeafReader leaf = ctx.Reader;
                 AssertTrue(leaf is SegmentReader);
                 SegmentReader sr = (SegmentReader)leaf;
-                if (sr.GetHardLiveDocs() != null)
+                if (sr.HardLiveDocs != null)
                 {
-                    Terms id = sr.Terms("id");
-                    TermsEnum iterator = id.GetEnumerator();
-                    IBits hardLiveDocs = sr.GetHardLiveDocs();
-                    IBits liveDocs = sr.GetLiveDocs();
+                    Terms id = sr.GetTerms("id");
+                    TermsEnum iterator = id.GetIterator();
+                    IBits hardLiveDocs = sr.HardLiveDocs;
+                    IBits liveDocs = sr.LiveDocs;
                     foreach (int dId in uniqueDocs)
                     {
                         bool mustBeHardDeleted = dId % 2 == 0;
                         if (iterator.SeekExact(NewBytesRef(dId.ToString())))
                         {
-                            PostingsEnum postings = iterator.Postings(null);
+                            PostingsEnum postings = iterator.GetPostings(null);
                             while (postings.NextDoc() != DocIdSetIterator.NoMoreDocs)
                             {
-                                if (liveDocs[postings.DocID()])
+                                if (liveDocs[postings.DocID])
                                 {
-                                    AssertTrue(hardLiveDocs[postings.DocID()]);
+                                    AssertTrue(hardLiveDocs[postings.DocID]);
                                 }
                                 else if (mustBeHardDeleted)
                                 {
-                                    AssertFalse(hardLiveDocs[postings.DocID()]);
+                                    AssertFalse(hardLiveDocs[postings.DocID]);
                                 }
                                 else
                                 {
-                                    AssertTrue(hardLiveDocs[postings.DocID()]);
+                                    AssertTrue(hardLiveDocs[postings.DocID]);
                                 }
                             }
                         }
@@ -4205,13 +4199,13 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestSetIndexCreatedVersion()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IndexWriterConfig().SetIndexCreatedVersionMajor(Version.Latest.major + 1));
-        AssertEquals("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.major + ", but got: " + (Version.Latest.major + 1), e.GetMessage());
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IndexWriterConfig().SetIndexCreatedVersionMajor(Version.Latest.Major + 1));
+        AssertEquals("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.Major + ", but got: " + (Version.Latest.Major + 1), e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IndexWriterConfig().SetIndexCreatedVersionMajor(Version.MinSupportedMajor - 1));
         AssertEquals("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MinSupportedMajor + ", but got: " + (Version.MinSupportedMajor - 1), e.GetMessage());
-        for (int previousMajor = Version.MinSupportedMajor; previousMajor <= Version.Latest.major; previousMajor++)
+        for (int previousMajor = Version.MinSupportedMajor; previousMajor <= Version.Latest.Major; previousMajor++)
         {
-            for (int newMajor = Version.MinSupportedMajor; newMajor <= Version.Latest.major; newMajor++)
+            for (int newMajor = Version.MinSupportedMajor; newMajor <= Version.Latest.Major; newMajor++)
             {
                 foreach (OpenMode openMode in Enum.GetValues<OpenMode>())
                 {
@@ -4224,7 +4218,7 @@ public class TestIndexWriter : LuceneTestCase
                         }
 
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
-                        AssertEquals(previousMajor, infos.GetIndexCreatedVersionMajor());
+                        AssertEquals(previousMajor, infos.IndexCreatedVersionMajor);
                         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(openMode).SetIndexCreatedVersionMajor(newMajor)))
                         {
                             if (Asserts.Enabled && !(w != null))
@@ -4234,11 +4228,11 @@ public class TestIndexWriter : LuceneTestCase
                         infos = SegmentInfos.ReadLatestCommit(dir);
                         if (openMode == OpenMode.Create)
                         {
-                            AssertEquals(newMajor, infos.GetIndexCreatedVersionMajor());
+                            AssertEquals(newMajor, infos.IndexCreatedVersionMajor);
                         }
                         else
                         {
-                            AssertEquals(previousMajor, infos.GetIndexCreatedVersionMajor());
+                            AssertEquals(previousMajor, infos.IndexCreatedVersionMajor);
                         }
                     }
                 }
@@ -4340,7 +4334,7 @@ public class TestIndexWriter : LuceneTestCase
             stopped.Set(true);
             indexer.Join();
             refresher.Join();
-            Exception e = w.GetTragicException();
+            Exception e = w.TragicException;
             IOSupplier<string> supplier = () =>
             {
                 if (e != null)
@@ -4355,7 +4349,7 @@ public class TestIndexWriter : LuceneTestCase
                     return "";
                 }
             };
-            AssertNull("should not consider ACE a tragedy on a closed IW: " + supplier(), w.GetTragicException());
+            AssertNull("should not consider ACE a tragedy on a closed IW: " + supplier(), w.TragicException);
             IOUtils.Dispose(sm, dir);
         }
     }
@@ -4506,7 +4500,7 @@ public class TestIndexWriter : LuceneTestCase
         AtomicInt32 seqNo = new AtomicInt32(-1);
         AtomicInt32 retainingSeqNo = new AtomicInt32();
         iwc.SetSoftDeletesField("soft_deletes");
-        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_deletes", () => LongPoint.NewRangeQuery("seq_no", retainingSeqNo.LongValue(), long.MaxValue), NewMergePolicy()));
+        iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_deletes", () => LongPoint.NewRangeQuery("seq_no", retainingSeqNo.LongValue, long.MaxValue), NewMergePolicy()));
         using (Directory dir = NewDirectory())
         using (IndexWriter writer = new IndexWriter(dir, iwc))
         using (SearcherManager sm = new SearcherManager(writer, new SearcherFactory()))
@@ -4595,14 +4589,14 @@ public class TestIndexWriter : LuceneTestCase
             writer.FlushNextBuffer();
             AssertEquals(3, writer.Commit());
             AssertEquals(4, writer.AddDocument(new Document()));
-            AssertEquals(4, writer.GetMaxCompletedSequenceNumber());
+            AssertEquals(4, writer.MaxCompletedSequenceNumber);
             // commit moves seqNo by 2 since there is one DWPT that could still be in-flight
             AssertEquals(6, writer.Commit());
-            AssertEquals(6, writer.GetMaxCompletedSequenceNumber());
+            AssertEquals(6, writer.MaxCompletedSequenceNumber);
             AssertEquals(7, writer.AddDocument(new Document()));
             DirectoryReader.Open(writer).Dispose();
             // getReader moves seqNo by 2 since there is one DWPT that could still be in-flight
-            AssertEquals(9, writer.GetMaxCompletedSequenceNumber());
+            AssertEquals(9, writer.MaxCompletedSequenceNumber);
         }
 
         using (Directory dir = NewDirectory())
@@ -4629,7 +4623,7 @@ public class TestIndexWriter : LuceneTestCase
                             long seqNo = writer.AddDocument(doc);
                             if (maxCompletedSeqID.Get() < seqNo)
                             {
-                                long maxCompletedSequenceNumber = writer.GetMaxCompletedSequenceNumber();
+                                long maxCompletedSequenceNumber = writer.MaxCompletedSequenceNumber;
                                 manager.MaybeRefreshBlocking();
                                 maxCompletedSeqID.UpdateAndGet((oldVal) => Math.Max(oldVal, maxCompletedSequenceNumber));
                             }
@@ -4637,7 +4631,7 @@ public class TestIndexWriter : LuceneTestCase
                             IndexSearcher acquire = manager.Acquire();
                             try
                             {
-                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).totalHits.value);
+                                AssertEquals(1, acquire.Search(new TermQuery(new Term("id", id)), 10).TotalHits.Value);
                             }
                             finally
                             {
@@ -4674,7 +4668,7 @@ public class TestIndexWriter : LuceneTestCase
             // we produce once DWPT with 1 doc
             writer.AddDocument(new Document());
             AssertEquals(1, writer.docWriter.perThreadPool.Count());
-            long maxCompletedSequenceNumber = writer.GetMaxCompletedSequenceNumber();
+            long maxCompletedSequenceNumber = writer.MaxCompletedSequenceNumber;
             // safe the seqNo and use the latches to block this DWPT such that a refresh must wait for it
             waitRef.Set(new CountDownLatch(1));
             arrivedRef.Set(new CountDownLatch(1));
@@ -4714,7 +4708,7 @@ public class TestIndexWriter : LuceneTestCase
 
             try
             {
-                AssertEquals(maxCompletedSequenceNumber, writer.GetMaxCompletedSequenceNumber());
+                AssertEquals(maxCompletedSequenceNumber, writer.MaxCompletedSequenceNumber);
             }
             finally
             {
@@ -4723,7 +4717,7 @@ public class TestIndexWriter : LuceneTestCase
                 refreshThread.Join();
             }
 
-            AssertEquals(maxCompletedSequenceNumber + 2, writer.GetMaxCompletedSequenceNumber());
+            AssertEquals(maxCompletedSequenceNumber + 2, writer.MaxCompletedSequenceNumber);
         }
     }
 
@@ -4769,10 +4763,7 @@ public class TestIndexWriter : LuceneTestCase
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 
     public virtual void TestSegmentCommitInfoId()
@@ -4792,22 +4783,22 @@ public class TestIndexWriter : LuceneTestCase
                 writer.AddDocument(doc);
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                byte[] id = segmentCommitInfos.Info(0).GetId();
-                byte[] segInfoId = segmentCommitInfos.Info(0).info.GetId();
+                byte[] id = segmentCommitInfos.GetInfo(0).Id;
+                byte[] segInfoId = segmentCommitInfos.GetInfo(0).Info.Id;
                 writer.UpdateNumericDocValue(new Term("id", "1"), "num", 2);
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(1, segmentCommitInfos.Count());
-                AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
-                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
-                id = segmentCommitInfos.Info(0).GetId();
+                AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Id));
+                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Info.Id));
+                id = segmentCommitInfos.GetInfo(0).Id;
                 // second segment
                 writer.AddDocument(new Document());
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(2, segmentCommitInfos.Count());
-                AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
-                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
+                AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Id));
+                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Info.Id));
                 doc = new Document();
                 doc.Add(new NumericDocValuesField("num", 5));
                 doc.Add(new StringField("id", "1", Field.Store.No));
@@ -4815,8 +4806,8 @@ public class TestIndexWriter : LuceneTestCase
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(3, segmentCommitInfos.Count());
-                AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
-                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
+                AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Id));
+                AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Info.Id));
             }
 
             using (Directory dir2 = NewDirectory())
@@ -4828,8 +4819,8 @@ public class TestIndexWriter : LuceneTestCase
                 AssertEquals(infos2.Count(), segmentCommitInfos.Count());
                 for (int i = 0; i < infos2.Count(); i++)
                 {
-                    AssertEquals(StringHelper.IdToString(infos2.Info(i).GetId()), StringHelper.IdToString(segmentCommitInfos.Info(i).GetId()));
-                    AssertEquals(StringHelper.IdToString(infos2.Info(i).info.GetId()), StringHelper.IdToString(segmentCommitInfos.Info(i).info.GetId()));
+                    AssertEquals(StringHelper.IdToString(infos2.GetInfo(i).Id), StringHelper.IdToString(segmentCommitInfos.GetInfo(i).Id));
+                    AssertEquals(StringHelper.IdToString(infos2.GetInfo(i).Info.Id), StringHelper.IdToString(segmentCommitInfos.GetInfo(i).Info.Id));
                 }
             }
         }
@@ -4846,12 +4837,12 @@ public class TestIndexWriter : LuceneTestCase
                 writer.AddDocument(doc);
                 writer.Commit();
                 SegmentInfos segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                string id = StringHelper.IdToString(segmentCommitInfos.Info(0).GetId());
+                string id = StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Id);
                 AssertTrue(ids.Add(id));
                 writer.UpdateNumericDocValue(new Term("id", "1"), "num", 2);
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
-                id = StringHelper.IdToString(segmentCommitInfos.Info(0).GetId());
+                id = StringHelper.IdToString(segmentCommitInfos.GetInfo(0).Id);
                 AssertTrue(ids.Add(id));
             }
         }
@@ -4865,7 +4856,7 @@ public class TestIndexWriter : LuceneTestCase
             using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(new OneMergeWrappingMergePolicy(keepAllSegments, (merge) =>
             {
                 SetOnce<bool> onlyFinishOnce = new SetOnce<bool>();
-                return new AnonymousOneMerge2(merge.segments, onlyFinishOnce);
+                return new AnonymousOneMerge2(merge.Segments, onlyFinishOnce);
             }))))
             {
                 Document doc = new Document();
@@ -4876,9 +4867,9 @@ public class TestIndexWriter : LuceneTestCase
                 writer.Flush();
                 writer.DeleteDocuments(new Term("id", "1"));
                 writer.Flush();
-                AssertEquals(2, writer.GetSegmentCount());
-                AssertEquals(0, writer.GetDocStats().numDocs);
-                AssertEquals(2, writer.GetDocStats().maxDoc);
+                AssertEquals(2, writer.SegmentCount);
+                AssertEquals(0, writer.GetDocStats().NumDocs);
+                AssertEquals(2, writer.GetDocStats().MaxDoc);
                 writer.ForceMerge(1);
             }
         }
@@ -4922,7 +4913,7 @@ public class TestIndexWriter : LuceneTestCase
         w.Commit();
         using (DirectoryReader reader = DirectoryReader.Open(w))
         {
-            AssertEquals(1, reader.NumDocs());
+            AssertEquals(1, reader.NumDocs);
         }
 
         IOUtils.Dispose(w, dir);
@@ -4941,7 +4932,7 @@ public class TestIndexWriter : LuceneTestCase
 
         public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
         {
-            IList<SegmentCommitInfo> fullyDeletedSegments = segmentInfos.AsList().Stream().Filter((s) => s.info.MaxDoc() - s.GetDelCount() == 0).ToList();
+            IList<SegmentCommitInfo> fullyDeletedSegments = segmentInfos.AsList().Stream().Filter((s) => s.Info.MaxDoc - s.DelCount == 0).ToList();
             if (fullyDeletedSegments.IsEmpty())
             {
                 return null;
@@ -4965,17 +4956,17 @@ public class TestIndexWriter : LuceneTestCase
                     Document d = new Document();
                     d.Add(new StringField("id", Convert.ToString(i), Field.Store.Yes));
                     writer.AddDocument(d);
-                    AssertEquals(i + 1L, writer.GetPendingNumDocs());
+                    AssertEquals(i + 1L, writer.PendingNumDocs);
                 }
 
-                AssertEquals(numDocs, writer.GetPendingNumDocs());
+                AssertEquals(numDocs, writer.PendingNumDocs);
                 writer.Flush();
-                AssertEquals(numDocs, writer.GetPendingNumDocs());
+                AssertEquals(numDocs, writer.PendingNumDocs);
             }
 
             using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig()))
             {
-                AssertEquals(numDocs, writer.GetPendingNumDocs());
+                AssertEquals(numDocs, writer.PendingNumDocs);
             }
         }
     }
@@ -4986,7 +4977,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig()))
             {
-                DocumentsWriterStallControl stallControl = writer.GetDocsWriter().flushControl.stallControl;
+                DocumentsWriterStallControl stallControl = writer.DocsWriter.flushControl.stallControl;
                 stallControl.UpdateStalled(true);
                 ThreadWrapper[] threads = new ThreadWrapper[Random().NextInt(3) + 1];
                 AtomicInt64 numThreadsCompleted = new AtomicInt64(0);
@@ -5019,10 +5010,10 @@ public class TestIndexWriter : LuceneTestCase
                             stallControl.NotifyAll();
                         }
 
-                        while (stallControl.GetNumWaiting() != threads.Length)
+                        while (stallControl.NumWaiting != threads.Length)
                         {
                             // wait for all threads to be stalled again
-                            AssertEquals(0, writer.GetPendingNumDocs());
+                            AssertEquals(0, writer.PendingNumDocs);
                             AssertEquals(0, numThreadsCompleted.Get());
                         }
                     }
@@ -5037,7 +5028,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
 
                 writer.Commit();
-                AssertEquals(threads.Length, writer.GetDocStats().maxDoc);
+                AssertEquals(threads.Length, writer.GetDocStats().MaxDoc);
             }
         }
     }
@@ -5228,16 +5219,16 @@ public class TestIndexWriter : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // 3 docs total: doc0=single, doc1=child, doc2=parent
-                AssertEquals(3, reader.NumDocs());
-                LeafReader leaf = reader.Leaves()[0].Reader();
+                AssertEquals(3, reader.NumDocs);
+                LeafReader leaf = reader.Leaves[0].Reader;
                 NumericDocValues parentDV = leaf.GetNumericDocValues("parent");
                 AssertNotNull(parentDV);
                 // doc 0 (the single-doc block) should be a parent
                 AssertEquals(0, parentDV.NextDoc());
-                AssertEquals(-1, parentDV.LongValue());
+                AssertEquals(-1, parentDV.LongValue);
                 // doc 2 (last doc of the multi-doc block) should be a parent
                 AssertEquals(2, parentDV.NextDoc());
-                AssertEquals(-1, parentDV.LongValue());
+                AssertEquals(-1, parentDV.LongValue);
                 // no more parents
                 AssertEquals(DocIdSetIterator.NoMoreDocs, parentDV.NextDoc());
             }
@@ -5287,8 +5278,8 @@ public class TestIndexWriter : LuceneTestCase
         {
             FieldType fieldType = new FieldType();
             fieldType.SetStored(true);
-            fieldType.SetDocValuesType(docValuesType);
-            fieldType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+            fieldType.DocValuesType = docValuesType;
+            fieldType.DocValuesSkipIndexType = DocValuesSkipIndexType.Range;
             fieldType.Freeze();
             using (Directory dir = NewMockDirectory())
             {
@@ -5317,7 +5308,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         writer.AdvanceSegmentInfosCounter(1);
-        AssertTrue(writer.GetSegmentInfosCounter() >= 1);
+        AssertTrue(writer.SegmentInfosCounter >= 1);
         writer.AdvanceSegmentInfosCounter(1000);
         // add 40 documents
         for (int i = 10; i < 50; i++)
@@ -5328,15 +5319,15 @@ public class TestIndexWriter : LuceneTestCase
 
         // There may be merge operations in the background, here only verifies that the current segment
         // counter is greater than 1000.
-        AssertTrue(writer.GetSegmentInfosCounter() >= 1000);
+        AssertTrue(writer.SegmentInfosCounter >= 1000);
         IndexWriter.DocStats docStats = writer.GetDocStats();
-        AssertEquals(50, docStats.maxDoc);
-        AssertEquals(50, docStats.numDocs);
+        AssertEquals(50, docStats.MaxDoc);
+        AssertEquals(50, docStats.NumDocs);
         writer.Dispose();
         // check that the index reader gives the same numbers.
         reader = DirectoryReader.Open(dir);
-        AssertEquals(50, reader.MaxDoc());
-        AssertEquals(50, reader.NumDocs());
+        AssertEquals(50, reader.MaxDoc);
+        AssertEquals(50, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -5358,14 +5349,14 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         IndexWriter.DocStats docStats = writer.GetDocStats();
-        AssertEquals(100, docStats.maxDoc);
-        AssertEquals(100, docStats.numDocs);
+        AssertEquals(100, docStats.MaxDoc);
+        AssertEquals(100, docStats.NumDocs);
         writer.Commit();
         writer.Dispose();
         // recovery and advance segment counter
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        AssertEquals(100, writer.GetDocStats().numDocs);
-        long newSegmentCounter = writer.GetSegmentInfosCounter() + 1000;
+        AssertEquals(100, writer.GetDocStats().NumDocs);
+        long newSegmentCounter = writer.SegmentInfosCounter + 1000;
         writer.AdvanceSegmentInfosCounter(newSegmentCounter);
         // add 10 documents
         for (int i = 0; i < 10; i++)
@@ -5377,13 +5368,13 @@ public class TestIndexWriter : LuceneTestCase
             }
         }
 
-        AssertTrue(writer.GetSegmentInfosCounter() >= newSegmentCounter);
-        AssertEquals(110, writer.GetDocStats().numDocs);
+        AssertTrue(writer.SegmentInfosCounter >= newSegmentCounter);
+        AssertEquals(110, writer.GetDocStats().NumDocs);
         // check that the index reader gives the same numbers.
         writer.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(110, reader.MaxDoc());
-        AssertEquals(110, reader.NumDocs());
+        AssertEquals(110, reader.MaxDoc);
+        AssertEquals(110, reader.NumDocs);
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

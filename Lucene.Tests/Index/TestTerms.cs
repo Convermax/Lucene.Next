@@ -17,8 +17,8 @@ public class TestTerms : LuceneTestCase
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
-        AssertEquals(new BytesRef("a"), terms.GetMin());
-        AssertEquals(new BytesRef("ddd"), terms.GetMax());
+        AssertEquals(new BytesRef("a"), terms.Min);
+        AssertEquals(new BytesRef("ddd"), terms.Max);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -64,8 +64,8 @@ public class TestTerms : LuceneTestCase
 
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
-        AssertEquals(minTerm, terms.GetMin());
-        AssertEquals(maxTerm, terms.GetMax());
+        AssertEquals(minTerm, terms.Min);
+        AssertEquals(maxTerm, terms.Max);
         r.Dispose();
         w.Dispose();
         dir.Dispose();

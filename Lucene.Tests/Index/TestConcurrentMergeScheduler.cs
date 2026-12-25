@@ -53,7 +53,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         FailOnlyOnFlush failure = new FailOnlyOnFlush(this);
         directory.FailOn(failure);
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2);
-        if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
+        if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
         }
@@ -107,7 +107,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     // tragicEvent is checked by IFD and that might throw during a merge
                     ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => writer.EnsureOpen());
                     // Abort should have closed the deleter:
-                    AssertTrue(writer.IsDeleterClosed());
+                    AssertTrue(writer.IsDeleterClosed);
                     // now wait for the close to actually happen if a merge thread did the
                     writer.Dispose();
                     // close.
@@ -146,7 +146,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         // Force degenerate merging so we can get a mix of
         // merging of segments with and without deletes at the
         // start:
-        mp.SetMinMergeDocs(1000);
+        mp.MinMergeDocs = 1000;
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(mp));
         TestUtil.ReduceOpenFiles(writer);
         Document doc = new Document();
@@ -183,7 +183,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(directory);
         // Verify that we did not lose any deletes...
-        AssertEquals(450, reader.NumDocs());
+        AssertEquals(450, reader.NumDocs);
         reader.Dispose();
         directory.Dispose();
     }
@@ -225,7 +225,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         doc.Add(idField);
         doc.Add(knnField);
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(100)).SetCommitOnClose(false);
-        if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
+        if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler());
         }
@@ -250,7 +250,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
             // Force a bunch of merge threads to kick off so we
             // stress out aborting them on close:
-            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(3);
+            ((LogMergePolicy)writer.Config.MergePolicy).MergeFactor = 3;
             writer.AddDocument(doc);
             try
             {
@@ -262,7 +262,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             }
 
             IndexReader reader = DirectoryReader.Open(directory);
-            AssertEquals((1 + iter) * 182, reader.NumDocs());
+            AssertEquals((1 + iter) * 182, reader.NumDocs);
             reader.Dispose();
             // Reopen
             writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy(100)).SetMaxBufferedDocs(2).SetCommitOnClose(false));
@@ -309,7 +309,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         doc.Add(NewField("field", "field", TextField.TypeNotStored));
-        while (enoughMergesWaiting.GetCount() != 0 && !failed.Get())
+        while (enoughMergesWaiting.Count != 0 && !failed.Get())
         {
             for (int i = 0; i < 10; i++)
             {
@@ -420,7 +420,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (mergeScheduler)
         {
-            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new SegmentInfo(dir, Version.Latest, null, "test", 0, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
+            MergePolicy.OneMerge merge = new MergePolicy.OneMerge(ListUtils.Of(new SegmentCommitInfo(new SegmentInfo(dir, Version.Latest, null, "test", 0, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null), 0, 0, 0, 0, 0, new byte[16])));
             mergeScheduler.Initialize(InfoStream.NoOutput, dir);
             mergeScheduler.SetMaxMergesAndThreads(6, 6);
             Executor executor = mergeScheduler.intraMergeExecutor;
@@ -463,10 +463,13 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             Fail("should not be called");
         }
 
-        public bool HasPendingMerges()
+        public bool HasPendingMerges
         {
-            Fail("should not be called");
-            return false;
+            get
+            {
+                Fail("should not be called");
+                return false;
+            }
         }
 
         public void Merge(MergePolicy.OneMerge merge)
@@ -527,7 +530,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         protected override void DoMerge(IMergeSource mergeSource, MergePolicy.OneMerge merge)
         {
-            totMergedBytes += merge.TotalBytesSize();
+            totMergedBytes += merge.TotalBytesSize;
             atLeastOneMerge.CountDown();
             base.DoMerge(mergeSource, merge);
         }
@@ -564,7 +567,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
 
         atLeastOneMerge.Await();
-        AssertTrue(((TrackingCMS)w.GetConfig().GetMergeScheduler()).totMergedBytes != 0);
+        AssertTrue(((TrackingCMS)w.Config.MergeScheduler).totMergedBytes != 0);
         w.Dispose();
         d.Dispose();
     }
@@ -585,8 +588,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetRAMBufferSizeMB(-1);
         AtomicInt32 maxRunningMergeCount = new AtomicInt32();
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler3(maxRunningMergeCount);
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxMergeCount);
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxThreadCount);
         cms.SetMaxMergesAndThreads(5, 3);
         iwc.SetMergeScheduler(cms);
         IndexWriter w = new IndexWriter(d, iwc);
@@ -608,7 +611,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             w.AddDocument(new Document());
         }
 
-        ((ConcurrentMergeScheduler)w.GetConfig().GetMergeScheduler()).SetMaxMergesAndThreads(1, 1);
+        ((ConcurrentMergeScheduler)w.Config.MergeScheduler).SetMaxMergesAndThreads(1, 1);
         w.ForceMerge(1);
         // At most 1 merge thread should have launched at once:
         AssertEquals(1, maxRunningMergeCount.Get());
@@ -724,7 +727,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
         iwc.SetMergePolicy(mp);
-        mp.SetMergeFactor(2);
+        mp.MergeFactor = 2;
         CountDownLatch mergeStart = new CountDownLatch(1);
         CountDownLatch mergeFinish = new CountDownLatch(1);
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler5(mergeStart, mergeFinish);
@@ -739,7 +742,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         // Wait for merge to kick off
         mergeStart.Await();
         new AnonymousThreadWrapper(w, mergeFinish).Start();
-        while (w.GetDocStats().numDocs != 8)
+        while (w.GetDocStats().NumDocs != 8)
         {
             Thread.Sleep(10);
         }
@@ -816,8 +819,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetInfoStream(new AnonymousInfoStream(messages));
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
-        lmp.SetMergeFactor(2);
-        lmp.SetTargetSearchConcurrency(1);
+        lmp.MergeFactor = 2;
+        lmp.TargetSearchConcurrency = 1;
         iwc.SetMergePolicy(lmp);
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
@@ -838,7 +841,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         foreach (ThreadWrapper t in mergeThreadSet)
         {
-            string name = t.GetName();
+            string name = t.Name;
             IList<string> threadMsgs = messages.Stream().Filter((line) => line.StartsWith("merge thread " + name)).ToList();
             AssertTrue("Expected:·a·value·equal·to·or·greater·than·3,·got:" + threadMsgs.Count + ", threadMsgs=" + JavaText.Format(threadMsgs), threadMsgs.Count >= 3);
             AssertTrue(threadMsgs[0].StartsWith("merge thread " + name + " start"));
@@ -896,12 +899,12 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxMergeCount);
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxThreadCount);
         iwc.SetMergeScheduler(cms);
         iwc.SetMaxBufferedDocs(2);
         LogMergePolicy lmp = NewLogMergePolicy();
-        lmp.SetMergeFactor(2);
+        lmp.MergeFactor = 2;
         iwc.SetMergePolicy(lmp);
         IndexWriter w = new IndexWriter(dir, iwc);
         w.AddDocument(new Document());
@@ -910,8 +913,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         w.AddDocument(new Document());
         // flush + merge
         // CMS should have now set true values:
-        AssertTrue(cms.GetMaxMergeCount() != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
-        AssertTrue(cms.GetMaxThreadCount() != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
+        AssertTrue(cms.MaxMergeCount != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
+        AssertTrue(cms.MaxThreadCount != ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
         w.Dispose();
         dir.Dispose();
     }
@@ -919,44 +922,44 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestResetToAutoDefault()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxMergeCount);
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxThreadCount);
         cms.SetMaxMergesAndThreads(4, 3);
-        AssertEquals(4, cms.GetMaxMergeCount());
-        AssertEquals(3, cms.GetMaxThreadCount());
+        AssertEquals(4, cms.MaxMergeCount);
+        AssertEquals(3, cms.MaxThreadCount);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, 4));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AutoDetectMergesAndThreads));
         cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, ConcurrentMergeScheduler.AutoDetectMergesAndThreads);
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxMergeCount());
-        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.GetMaxThreadCount());
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxMergeCount);
+        AssertEquals(ConcurrentMergeScheduler.AutoDetectMergesAndThreads, cms.MaxThreadCount);
     }
 
     public virtual void TestSpinningDefaults()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
         cms.SetDefaultMaxMergesAndThreads(true);
-        AssertEquals(1, cms.GetMaxThreadCount());
-        AssertEquals(6, cms.GetMaxMergeCount());
+        AssertEquals(1, cms.MaxThreadCount);
+        AssertEquals(6, cms.MaxMergeCount);
     }
 
     public virtual void TestAutoIOThrottleGetter()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        AssertFalse(cms.GetAutoIOThrottle());
+        AssertFalse(cms.AutoIOThrottle);
         cms.EnableAutoIOThrottle();
-        AssertTrue(cms.GetAutoIOThrottle());
+        AssertTrue(cms.AutoIOThrottle);
         cms.DisableAutoIOThrottle();
-        AssertFalse(cms.GetAutoIOThrottle());
+        AssertFalse(cms.AutoIOThrottle);
     }
 
     public virtual void TestNonSpinningDefaults()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
         cms.SetDefaultMaxMergesAndThreads(false);
-        int threadCount = cms.GetMaxThreadCount();
+        int threadCount = cms.MaxThreadCount;
         AssertTrue(threadCount >= 1);
         AssertTrue(threadCount <= 4);
-        AssertEquals(5 + threadCount, cms.GetMaxMergeCount());
+        AssertEquals(5 + threadCount, cms.MaxMergeCount);
     }
 
     // LUCENE-6197
@@ -1054,7 +1057,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         for (int iters = 0; iters < numIters; iters++)
         {
             LogDocMergePolicy mp = new LogDocMergePolicy();
-            mp.SetMergeFactor(2);
+            mp.MergeFactor = 2;
             CountDownLatch forceMergeWaits = new CountDownLatch(1);
             CountDownLatch mergeThreadsStartAfterWait = new CountDownLatch(1);
             CountDownLatch mergeThreadsArrived = new CountDownLatch(2);
@@ -1073,7 +1076,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
                 });
-                ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler();
+                ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)writer.Config.MergeScheduler;
                 cms.SetMaxMergesAndThreads(2, 2);
                 try
                 {
@@ -1086,7 +1089,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                         writer.Flush();
                     }
 
-                    AssertEquals(writer.CloneSegmentInfos().ToString(), 4, writer.GetSegmentCount());
+                    AssertEquals(writer.CloneSegmentInfos().ToString(), 4, writer.SegmentCount);
                     mergeThreadsArrived.Await();
                     t.Start();
                     forceMergeWaits.Await();
@@ -1097,16 +1100,16 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     mergeThreadsStartAfterWait.CountDown();
                 }
 
-                while (t.IsAlive())
+                while (t.IsAlive)
                 {
                     t.Join(10);
-                    if (cms.MergeThreadCount() == 0 && writer.HasPendingMerges())
+                    if (cms.MergeThreadCount == 0 && writer.HasPendingMerges)
                     {
                         Fail("writer has pending merges but no CMS threads are running");
                     }
                 }
 
-                AssertEquals(1, writer.GetSegmentCount());
+                AssertEquals(1, writer.SegmentCount);
             }
         }
     }
@@ -1159,9 +1162,6 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 }

@@ -58,8 +58,5 @@ public abstract class DictionaryEntryWriter
     /// <summary>
     /// Returns current word id.
     /// </summary>
-    public virtual int CurrentPosition()
-    {
-        return buffer.Position;
-    }
+    public virtual int CurrentPosition => buffer.Position;
 }

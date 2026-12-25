@@ -85,7 +85,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestMadviseAvail()
     {
-        AssertEquals("madvise should be supported on Linux and Macos (64 bit)", Constants.JreIs64bit && (Constants.Linux || Constants.MacOsX), MMapDirectory.SupportsMadvise());
+        AssertEquals("madvise should be supported on Linux and Macos (64 bit)", Constants.JreIs64bit && (Constants.Linux || Constants.MacOsX), MMapDirectory.SupportsMadvise);
     }
 
     // RANDOM is the default (see Constants.DefaultReadadvice), so test with NORMAL too
@@ -188,7 +188,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             }
 
             dir.SetReadAdvice(MMapDirectory.AdviseByContext);
-            bool advises = MMapDirectory.SupportsMadvise();
+            bool advises = MMapDirectory.SupportsMadvise;
             using (IndexInput @in = dir.OpenInput("test", random))
             {
                 AssertTrue(@in.IsEfficientFor(random));
@@ -226,7 +226,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestPreload()
     {
-        AssumeTrue("madvise for preloading only works on linux/mac", MMapDirectory.SupportsMadvise());
+        AssumeTrue("madvise for preloading only works on linux/mac", MMapDirectory.SupportsMadvise);
         int size = 8 * 1024;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
@@ -241,7 +241,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (IndexInput @in = dir.OpenInput("test", IOContext.Default.WithHints(PreloadHint.Instance)))
             {
                 // the data should be loaded in memory
-                AssertTrue(@in.IsLoaded().OrElse(false));
+                AssertTrue(@in.IsLoaded.OrElse(false));
                 byte[] readBytes = new byte[size];
                 @in.ReadBytes(readBytes, 0, readBytes.Length);
                 AssertArrayEquals(bytes, readBytes);
@@ -266,20 +266,20 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (var executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("testConfined")))
             {
                 // ensure accessible
-                AssertEquals(16L, @in.Slice("test", 0, @in.Length()).Length());
-                AssertEquals(15L, @in.Slice("test", 1, @in.Length() - 1).Length());
+                AssertEquals(16L, @in.Slice("test", 0, @in.Length).Length);
+                AssertEquals(15L, @in.Slice("test", 1, @in.Length - 1).Length);
                 // ensure not accessible
-                Func<object> task1 = () => @in.Slice("test", 0, @in.Length());
+                Func<object> task1 = () => @in.Slice("test", 0, @in.Length);
                 var x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task1)));
                 AssertTrue(x.GetMessage().Contains("confined"));
-                int offset = Random().NextInt((int)@in.Length());
-                int length = (int)@in.Length() - offset;
+                int offset = Random().NextInt((int)@in.Length);
+                int length = (int)@in.Length - offset;
                 Func<object> task2 = () => @in.Slice("test", offset, length);
                 x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task2)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.slice
-                var slice = @in.Slice("test", 0, @in.Length());
-                Func<object> task3 = () => slice.Slice("test", 0, @in.Length());
+                var slice = @in.Slice("test", 0, @in.Length);
+                Func<object> task3 = () => slice.Slice("test", 0, @in.Length);
                 x = ExpectThrows<Exception>(Ise, () => GetAndUnwrap(executor.Submit(task3)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
@@ -521,10 +521,10 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             using (var @in = dir.OpenInput("test", IOContext.Default))
             {
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 1, @in.Length(), IOContext.Default));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 1, @in.Length, IOContext.Default));
                 ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", -1, 1, IOContext.Default));
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 0, @in.Length() + 1, IOContext.Default));
-                @in.Slice("s", 0, @in.Length(), IOContext.Default).Dispose();
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => @in.Slice("s", 0, @in.Length + 1, IOContext.Default));
+                @in.Slice("s", 0, @in.Length, IOContext.Default).Dispose();
             }
         }
     }
@@ -612,18 +612,18 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             using (var @in = dir.OpenInput("test", IOContext.Readonce))
             {
-                @in.Prefetch(0, @in.Length());
-                ExpectThrows(Ioobe, () => @in.Prefetch(1, @in.Length()));
-                ExpectThrows(Ioobe, () => @in.Prefetch(@in.Length(), 1));
-                var slice1 = @in.Slice("slice-1", 1, @in.Length() - 1);
-                slice1.Prefetch(0, slice1.Length());
-                ExpectThrows(Ioobe, () => slice1.Prefetch(1, slice1.Length()));
-                ExpectThrows(Ioobe, () => slice1.Prefetch(slice1.Length(), 1));
+                @in.Prefetch(0, @in.Length);
+                ExpectThrows(Ioobe, () => @in.Prefetch(1, @in.Length));
+                ExpectThrows(Ioobe, () => @in.Prefetch(@in.Length, 1));
+                var slice1 = @in.Slice("slice-1", 1, @in.Length - 1);
+                slice1.Prefetch(0, slice1.Length);
+                ExpectThrows(Ioobe, () => slice1.Prefetch(1, slice1.Length));
+                ExpectThrows(Ioobe, () => slice1.Prefetch(slice1.Length, 1));
                 // we sliced off all but one byte from the first complete memory segment
-                var slice2 = @in.Slice("slice-2", maxChunkSize - 1, @in.Length() - maxChunkSize + 1);
-                slice2.Prefetch(0, slice2.Length());
-                ExpectThrows(Ioobe, () => slice2.Prefetch(1, slice2.Length()));
-                ExpectThrows(Ioobe, () => slice2.Prefetch(slice2.Length(), 1));
+                var slice2 = @in.Slice("slice-2", maxChunkSize - 1, @in.Length - maxChunkSize + 1);
+                slice2.Prefetch(0, slice2.Length);
+                ExpectThrows(Ioobe, () => slice2.Prefetch(1, slice2.Length));
+                ExpectThrows(Ioobe, () => slice2.Prefetch(slice2.Length, 1));
             }
         }
     }

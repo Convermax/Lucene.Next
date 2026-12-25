@@ -16,11 +16,11 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestToString()
     {
-        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
+        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.Default);
         string expectedPattern = "Lucene99HnswVectorsFormat(name=Lucene99HnswVectorsFormat, maxConn=10, beamWidth=20, tinySegmentsThreshold=100, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={0}()))";
         var defaultScorer = String.Format(Locale.Root, expectedPattern, "DefaultFlatVectorScorer");
         var memSegScorer = String.Format(Locale.Root, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer");
-        AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
+        AssertThat(customCodec.KnnVectorsFormat.ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
@@ -29,10 +29,7 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
         {
         }
 
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            return new Lucene99HnswVectorsFormat(10, 20);
-        }
+        public override KnnVectorsFormat KnnVectorsFormat => new Lucene99HnswVectorsFormat(10, 20);
     }
 
     public virtual void TestLimits()
@@ -61,9 +58,9 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
                 LeafReader r = GetOnlyLeafReader(reader);
                 if (r is CodecReader codecReader)
                 {
-                    KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    KnnVectorsReader knnVectorsReader = codecReader.VectorReader;
                     knnVectorsReader = knnVectorsReader.UnwrapReaderForField("f");
-                    var fieldInfo = r.GetFieldInfos().FieldInfo("f");
+                    var fieldInfo = r.FieldInfos.GetFieldInfo("f");
                     var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
                     AssertEquals(vector.Length * sizeof(float), (long)offHeap["vec"]);
                     AssertNotNull(offHeap["vex"]);

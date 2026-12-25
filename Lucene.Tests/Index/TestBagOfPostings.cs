@@ -20,7 +20,7 @@ public class TestBagOfPostings : LuceneTestCase
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
         IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
-        if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TestNightly || RandomMultiplier > 1))
+        if ((isSimpleText || iwc.MergePolicy is MockRandomMergePolicy) && (TestNightly || RandomMultiplier > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
             numTerms /= 2;
@@ -48,7 +48,7 @@ public class TestBagOfPostings : LuceneTestCase
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (Verbose)
         {
-            JavaSystem.Out.Println("config: " + iw.w.GetConfig());
+            JavaSystem.Out.Println("config: " + iw.w.Config);
             JavaSystem.Out.Println("threadCount=" + threadCount);
         }
 
@@ -68,19 +68,19 @@ public class TestBagOfPostings : LuceneTestCase
 
         iw.ForceMerge(1);
         DirectoryReader ir = iw.GetReader();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader air = ir.Leaves()[0].Reader();
-        Terms terms = air.Terms("field");
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader air = ir.Leaves[0].Reader;
+        Terms terms = air.GetTerms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
-        AssertEquals(numTerms - 1, terms.Size());
-        TermsEnum termsEnum = terms.GetEnumerator();
+        AssertEquals(numTerms - 1, terms.Count);
+        TermsEnum termsEnum = terms.GetIterator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
             int value = int.Parse(term.Utf8ToString());
-            AssertEquals(value, termsEnum.DocFreq()); // don't really need to check more than this, as CheckIndex
-                                                      // will verify that docFreq == actual number of documents seen
-                                                      // from a postingsEnum.
+            AssertEquals(value, termsEnum.DocFreq); // don't really need to check more than this, as CheckIndex
+                                                    // will verify that docFreq == actual number of documents seen
+                                                    // from a postingsEnum.
         }
 
         ir.Dispose();

@@ -82,14 +82,14 @@ public class FSTTermsWriter : FieldsConsumer
     internal readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public FSTTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsExtension);
+        string termsFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, TermsExtension);
         this.postingsWriter = postingsWriter;
-        this.fieldInfos = state.fieldInfos;
-        this.@out = state.directory.CreateOutput(termsFileName, state.context);
-        this.maxDoc = state.segmentInfo.MaxDoc();
+        this.fieldInfos = state.FieldInfos;
+        this.@out = state.Directory.CreateOutput(termsFileName, state.Context);
+        this.maxDoc = state.SegmentInfo.MaxDoc;
         try
         {
-            CodecUtil.WriteIndexHeader(@out, TermsCodecName, TermsVersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, TermsCodecName, TermsVersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             this.postingsWriter.Init(@out, state);
         }
         catch (Exception t)
@@ -108,15 +108,15 @@ public class FSTTermsWriter : FieldsConsumer
     {
         foreach (string field in fields)
         {
-            Terms terms = fields.Terms(field);
+            Terms terms = fields.GetTerms(field);
             if (terms == null)
             {
                 continue;
             }
 
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
-            bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-            TermsEnum termsEnum = terms.GetEnumerator();
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(field);
+            bool hasFreq = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+            TermsEnum termsEnum = terms.GetIterator();
             TermsWriter termsWriter = new TermsWriter(fieldInfo, this);
             long sumTotalTermFreq = 0;
             long sumDocFreq = 0;
@@ -133,8 +133,8 @@ public class FSTTermsWriter : FieldsConsumer
                 if (termState != null)
                 {
                     termsWriter.FinishTerm(term, termState);
-                    sumTotalTermFreq += termState.totalTermFreq;
-                    sumDocFreq += termState.docFreq;
+                    sumTotalTermFreq += termState.TotalTermFreq;
+                    sumDocFreq += termState.DocFreq;
                 }
             }
 
@@ -152,20 +152,20 @@ public class FSTTermsWriter : FieldsConsumer
                 using (postingsWriter)
                 {
                     // write field summary
-                    long dirStart = @out.GetFilePointer();
+                    long dirStart = @out.FilePointer;
                     @out.WriteVInt(fields.Count);
                     foreach (FieldMetaData field in fields)
                     {
-                        @out.WriteVInt(field.fieldInfo.number);
-                        @out.WriteVLong(field.numTerms);
-                        if (field.fieldInfo.GetIndexOptions() != IndexOptions.Docs)
+                        @out.WriteVInt(field.FieldInfo.Number);
+                        @out.WriteVLong(field.NumTerms);
+                        if (field.FieldInfo.IndexOptions != IndexOptions.Docs)
                         {
-                            @out.WriteVLong(field.sumTotalTermFreq);
+                            @out.WriteVLong(field.SumTotalTermFreq);
                         }
 
-                        @out.WriteVLong(field.sumDocFreq);
-                        @out.WriteVInt(field.docCount);
-                        field.dict.Save(@out, @out);
+                        @out.WriteVLong(field.SumDocFreq);
+                        @out.WriteVInt(field.DocCount);
+                        field.Dict.Save(@out, @out);
                     }
 
                     WriteTrailer(@out, dirStart);
@@ -181,20 +181,20 @@ public class FSTTermsWriter : FieldsConsumer
 
     internal class FieldMetaData
     {
-        public readonly FieldInfo fieldInfo;
-        public readonly long numTerms;
-        public readonly long sumTotalTermFreq;
-        public readonly long sumDocFreq;
-        public readonly int docCount;
-        public readonly FST<FSTTermOutputs.TermData> dict;
+        public readonly FieldInfo FieldInfo;
+        public readonly long NumTerms;
+        public readonly long SumTotalTermFreq;
+        public readonly long SumDocFreq;
+        public readonly int DocCount;
+        public readonly FST<FSTTermOutputs.TermData> Dict;
         public FieldMetaData(FieldInfo fieldInfo, long numTerms, long sumTotalTermFreq, long sumDocFreq, int docCount, FST<FSTTermOutputs.TermData> fst)
         {
-            this.fieldInfo = fieldInfo;
-            this.numTerms = numTerms;
-            this.sumTotalTermFreq = sumTotalTermFreq;
-            this.sumDocFreq = sumDocFreq;
-            this.docCount = docCount;
-            this.dict = fst;
+            this.FieldInfo = fieldInfo;
+            this.NumTerms = numTerms;
+            this.SumTotalTermFreq = sumTotalTermFreq;
+            this.SumDocFreq = sumDocFreq;
+            this.DocCount = docCount;
+            this.Dict = fst;
         }
     }
 
@@ -221,10 +221,10 @@ public class FSTTermsWriter : FieldsConsumer
             // write term meta data into fst
             FSTTermOutputs.TermData meta = new FSTTermOutputs.TermData();
             meta.bytes = null;
-            meta.docFreq = state.docFreq;
-            meta.totalTermFreq = state.totalTermFreq;
+            meta.docFreq = state.DocFreq;
+            meta.totalTermFreq = state.TotalTermFreq;
             this.pclass.postingsWriter.EncodeTerm(metaWriter, fieldInfo, state, true);
-            if (metaWriter.Size() > 0)
+            if (metaWriter.Count > 0)
             {
                 meta.bytes = metaWriter.ToArrayCopy();
                 metaWriter.Reset();
@@ -239,7 +239,7 @@ public class FSTTermsWriter : FieldsConsumer
             // save FST dict
             if (numTerms > 0)
             {
-                FST<FSTTermOutputs.TermData> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                FST<FSTTermOutputs.TermData> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
                 this.pclass.fields.Add(new FieldMetaData(fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, fst));
             }
         }

@@ -18,7 +18,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
         Random().NextBytes(tmp);
         if (LowercaseAsciiCompression.Compress(bytes, len, tmp, compressed))
         {
-            AssertTrue(compressed.Size() < len);
+            AssertTrue(compressed.Count < len);
             byte[] restored = new byte[len + Random().NextInt(10)];
             LowercaseAsciiCompression.Decompress(compressed.ToDataInput(), restored, len);
             AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, 0, len), ArrayUtil.CopyOfSubArray(restored, 0, len));

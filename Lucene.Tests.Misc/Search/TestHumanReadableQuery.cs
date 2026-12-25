@@ -70,6 +70,6 @@ public class TestHumanReadableQuery : LuceneTestCase
         KnnFloatVectorQuery kFVQ = new KnnFloatVectorQuery("f1", new float[] { 0, 1 }, 6);
         HumanReadableQuery hQuery = new HumanReadableQuery(kFVQ, description);
         AssertEquals(description + ":" + kFVQ, hQuery.ToString());
-        AssertEquals(kFVQ, hQuery.GetWrappedQuery());
+        AssertEquals(kFVQ, hQuery.WrappedQuery);
     }
 }

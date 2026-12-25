@@ -34,7 +34,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
-    protected int createdVersionMajor = Version.Latest.major;
+    protected int createdVersionMajor = Version.Latest.Major;
     /// <summary>
     /// <see cref="Similarity"/> to use when encoding norms.
     /// </summary>
@@ -126,15 +126,15 @@ public class LiveIndexWriterConfig
         commit = null;
         useCompoundFile = IndexWriterConfig.DefaultUseCompoundFileSystem;
         openMode = OpenMode.CreateOrAppend;
-        similarity = IndexSearcher.GetDefaultSimilarity();
+        similarity = IndexSearcher.DefaultSimilarity;
         mergeScheduler = new ConcurrentMergeScheduler();
-        codec = Codec.GetDefault();
+        codec = Codec.Default;
         if (codec == null)
         {
             throw new NullReferenceException();
         }
 
-        infoStream = InfoStream.GetDefault();
+        infoStream = InfoStream.Default;
         mergePolicy = new TieredMergePolicy();
         flushPolicy = new FlushByRamOrCountsPolicy();
         readerPooling = IndexWriterConfig.DefaultReaderPooling;
@@ -147,10 +147,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the default analyzer to use for indexing documents.
     /// </summary>
-    public virtual Analyzer GetAnalyzer()
-    {
-        return analyzer;
-    }
+    public virtual Analyzer Analyzer => analyzer;
 
     /// <summary>
     /// <para>
@@ -214,10 +211,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the value set by <see cref="SetRAMBufferSizeMB(double)"/> if enabled.
     /// </summary>
-    public virtual double GetRAMBufferSizeMB()
-    {
-        return Volatile.Read(ref ramBufferSizeMB);
-    }
+    public virtual double RAMBufferSizeMB => Volatile.Read(ref ramBufferSizeMB);
 
     /// <summary>
     /// <para>
@@ -263,10 +257,7 @@ public class LiveIndexWriterConfig
     /// Returns the number of buffered added documents that will trigger a flush if enabled.
     /// </summary>
     /// <seealso cref="SetMaxBufferedDocs(int)"/>
-    public virtual int GetMaxBufferedDocs()
-    {
-        return maxBufferedDocs;
-    }
+    public virtual int MaxBufferedDocs => maxBufferedDocs;
 
     /// <summary>
     /// <para>
@@ -307,110 +298,71 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the current merged segment warmer. See <see cref="Lucene.Index.IndexWriter.IndexReaderWarmer"/>.
     /// </summary>
-    public virtual IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
-    {
-        return mergedSegmentWarmer;
-    }
+    public virtual IndexWriter.IndexReaderWarmer MergedSegmentWarmer => mergedSegmentWarmer;
 
     /// <summary>
     /// Returns the <see cref="OpenMode"/> set by <see cref="IndexWriterConfig.SetOpenMode(OpenMode)"/>.
     /// </summary>
-    public virtual OpenMode GetOpenMode()
-    {
-        return openMode;
-    }
+    public virtual OpenMode OpenMode => openMode;
 
     /// <summary>
     /// Return the compatibility version to use for this index.
     /// </summary>
     /// <seealso cref="IndexWriterConfig.SetIndexCreatedVersionMajor"/>
-    public virtual int GetIndexCreatedVersionMajor()
-    {
-        return createdVersionMajor;
-    }
+    public virtual int IndexCreatedVersionMajor => createdVersionMajor;
 
     /// <summary>
     /// Returns the <see cref="IndexDeletionPolicy"/> specified in <see cref="IndexWriterConfig.SetIndexDeletionPolicy(IndexDeletionPolicy)"/> or the default <see cref="KeepOnlyLastCommitDeletionPolicy"/>/
     /// </summary>
-    public virtual IndexDeletionPolicy GetIndexDeletionPolicy()
-    {
-        return delPolicy;
-    }
+    public virtual IndexDeletionPolicy IndexDeletionPolicy => delPolicy;
 
     /// <summary>
     /// Returns the <see cref="IndexCommit"/> as specified in <see cref="IndexWriterConfig.SetIndexCommit(IndexCommit)"/> or the default, <c>null</c> which specifies to
     /// open the latest index commit point.
     /// </summary>
-    public virtual IndexCommit GetIndexCommit()
-    {
-        return commit;
-    }
+    public virtual IndexCommit IndexCommit => commit;
 
     /// <summary>
     /// Expert: returns the <see cref="Similarity"/> implementation used by this <see cref="IndexWriter"/>.
     /// </summary>
-    public virtual Similarity GetSimilarity()
-    {
-        return similarity;
-    }
+    public virtual Similarity Similarity => similarity;
 
     /// <summary>
     /// Returns the <see cref="MergeScheduler"/> that was set by <see cref="IndexWriterConfig.SetMergeScheduler(MergeScheduler)"/>.
     /// </summary>
-    public virtual MergeScheduler GetMergeScheduler()
-    {
-        return mergeScheduler;
-    }
+    public virtual MergeScheduler MergeScheduler => mergeScheduler;
 
     /// <summary>
     /// Returns the current <see cref="Codec"/>.
     /// </summary>
-    public virtual Codec GetCodec()
-    {
-        return codec;
-    }
+    public virtual Codec Codec => codec;
 
     /// <summary>
     /// Returns the current MergePolicy in use by this writer.
     /// </summary>
     /// <seealso cref="IndexWriterConfig.SetMergePolicy(MergePolicy)"/>
-    public virtual MergePolicy GetMergePolicy()
-    {
-        return mergePolicy;
-    }
+    public virtual MergePolicy MergePolicy => mergePolicy;
 
     /// <summary>
     /// Returns <c>true</c> if <see cref="IndexWriter"/> should pool readers even if <see cref="DirectoryReader.Open(IndexWriter)"/> has not been called.
     /// </summary>
-    public virtual bool GetReaderPooling()
-    {
-        return readerPooling;
-    }
+    public virtual bool ReaderPooling => readerPooling;
 
     /// <summary>
     /// Returns the max amount of memory each <see cref="DocumentsWriterPerThread"/> can consume until
     /// forcefully flushed.
     /// </summary>
     /// <seealso cref="IndexWriterConfig.SetRAMPerThreadHardLimitMB(int)"/>
-    public virtual int GetRAMPerThreadHardLimitMB()
-    {
-        return perThreadHardLimitMB;
-    }
+    public virtual int RAMPerThreadHardLimitMB => perThreadHardLimitMB;
 
     /// <seealso cref="IndexWriterConfig.SetFlushPolicy(FlushPolicy)"/>
-    internal virtual FlushPolicy GetFlushPolicy()
-    {
-        return flushPolicy;
-    }
+    internal virtual FlushPolicy FlushPolicy => flushPolicy;
 
     /// <summary>
     /// Returns <see cref="InfoStream"/> used for debugging.
     /// </summary>
     /// <seealso cref="IndexWriterConfig.SetInfoStream(InfoStream)"/>
-    public virtual InfoStream GetInfoStream()
-    {
-        return infoStream;
-    }
+    public virtual InfoStream InfoStream => infoStream;
 
     /// <summary>
     /// <para>
@@ -434,44 +386,29 @@ public class LiveIndexWriterConfig
     /// Returns <c>true</c> iff the <see cref="IndexWriter"/> packs newly written segments in a
     /// compound file. Default is <c>true</c>.
     /// </summary>
-    public virtual bool GetUseCompoundFile()
-    {
-        return useCompoundFile;
-    }
+    public virtual bool UseCompoundFile => useCompoundFile;
 
     /// <summary>
     /// Returns the maximum number of sparse doc-values overlays a field keeps before they are folded
     /// into one, or <c>0</c> if the feature is disabled.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual int GetMaxDocValuesOverlays()
-    {
-        return maxDocValuesOverlays;
-    }
+    public virtual int MaxDocValuesOverlays => maxDocValuesOverlays;
 
     /// <summary>
     /// Returns <c>true</c> if <see cref="IndexWriter.Dispose()"/> should first commit before closing.
     /// </summary>
-    public virtual bool GetCommitOnClose()
-    {
-        return commitOnClose;
-    }
+    public virtual bool CommitOnClose => commitOnClose;
 
     /// <summary>
     /// Get the index-time <see cref="Sort"/> order, applied to all (flushed and merged) segments.
     /// </summary>
-    public virtual Sort GetIndexSort()
-    {
-        return indexSort;
-    }
+    public virtual Sort IndexSort => indexSort;
 
     /// <summary>
     /// Returns the field names involved in the index sort
     /// </summary>
-    public virtual ISet<string> GetIndexSortFields()
-    {
-        return indexSortFields;
-    }
+    public virtual ISet<string> IndexSortFields => indexSortFields;
 
     /// <summary>
     /// Returns a comparator for sorting leaf readers. If not <c>null</c>, this comparator is used to
@@ -479,20 +416,14 @@ public class LiveIndexWriterConfig
     /// configuration.
     /// </summary>
     /// <returns>a comparator for sorting leaf readers</returns>
-    public virtual IComparer<LeafReader> GetLeafSorter()
-    {
-        return leafSorter;
-    }
+    public virtual IComparer<LeafReader> LeafSorter => leafSorter;
 
     /// <summary>
     /// Expert: Returns if indexing threads check for pending flushes on update in order to help our
     /// flushing indexing buffers to disk
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual bool IsCheckPendingFlushOnUpdate()
-    {
-        return checkPendingFlushOnUpdate;
-    }
+    public virtual bool IsCheckPendingFlushOnUpdate => checkPendingFlushOnUpdate;
 
     /// <summary>
     /// Expert: sets if indexing threads check for pending flushes on update in order to help our
@@ -511,10 +442,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the soft deletes field or <c>null</c> if soft-deletes are disabled. See <see cref="IndexWriterConfig.SetSoftDeletesField(string)"/> for details.
     /// </summary>
-    public virtual string GetSoftDeletesField()
-    {
-        return softDeletesField;
-    }
+    public virtual string SoftDeletesField => softDeletesField;
 
     /// <summary>
     /// Expert: return the amount of time to wait for merges returned by by
@@ -522,55 +450,46 @@ public class LiveIndexWriterConfig
     /// on segments merged up to that point. The merges are not cancelled, and may still run to
     /// completion independent of the commit.
     /// </summary>
-    public virtual long GetMaxFullFlushMergeWaitMillis()
-    {
-        return Interlocked.Read(ref maxFullFlushMergeWaitMillis);
-    }
+    public virtual long MaxFullFlushMergeWaitMillis => Interlocked.Read(ref maxFullFlushMergeWaitMillis);
 
     /// <summary>
     /// Returns the IndexWriterEventListener callback that tracks the key IndexWriter operations.
     /// </summary>
-    public virtual IIndexWriterEventListener GetIndexWriterEventListener()
-    {
-        return eventListener;
-    }
+    public virtual IIndexWriterEventListener IndexWriterEventListener => eventListener;
 
     /// <summary>
     /// Returns the parent document field name if configured.
     /// </summary>
-    public virtual string GetParentField()
-    {
-        return parentField;
-    }
+    public virtual string ParentField => parentField;
 
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("analyzer=").Append(analyzer == null ? "null" : analyzer.GetType().GetName()).Append("\n");
-        sb.Append("ramBufferSizeMB=").Append(JavaText.Format(GetRAMBufferSizeMB())).Append("\n");
-        sb.Append("maxBufferedDocs=").Append(GetMaxBufferedDocs()).Append("\n");
-        sb.Append("mergedSegmentWarmer=").Append(GetMergedSegmentWarmer()).Append("\n");
-        sb.Append("delPolicy=").Append(GetIndexDeletionPolicy().GetType().GetName()).Append("\n");
-        IndexCommit commit = GetIndexCommit();
+        sb.Append("ramBufferSizeMB=").Append(JavaText.Format(RAMBufferSizeMB)).Append("\n");
+        sb.Append("maxBufferedDocs=").Append(MaxBufferedDocs).Append("\n");
+        sb.Append("mergedSegmentWarmer=").Append(MergedSegmentWarmer).Append("\n");
+        sb.Append("delPolicy=").Append(IndexDeletionPolicy.GetType().GetName()).Append("\n");
+        IndexCommit commit = IndexCommit;
         sb.Append("commit=").Append(commit == null ? "null" : commit).Append("\n");
-        sb.Append("openMode=").Append(GetOpenMode().Name()).Append("\n");
-        sb.Append("similarity=").Append(GetSimilarity().GetType().GetName()).Append("\n");
-        sb.Append("mergeScheduler=").Append(GetMergeScheduler()).Append("\n");
-        sb.Append("codec=").Append(GetCodec()).Append("\n");
-        sb.Append("infoStream=").Append(GetInfoStream().GetType().GetName()).Append("\n");
-        sb.Append("mergePolicy=").Append(GetMergePolicy()).Append("\n");
-        sb.Append("readerPooling=").Append(JavaText.Format(GetReaderPooling())).Append("\n");
-        sb.Append("perThreadHardLimitMB=").Append(GetRAMPerThreadHardLimitMB()).Append("\n");
-        sb.Append("useCompoundFile=").Append(JavaText.Format(GetUseCompoundFile())).Append("\n");
-        sb.Append("maxDocValuesOverlays=").Append(GetMaxDocValuesOverlays()).Append("\n");
-        sb.Append("commitOnClose=").Append(JavaText.Format(GetCommitOnClose())).Append("\n");
-        sb.Append("indexSort=").Append(GetIndexSort()).Append("\n");
-        sb.Append("checkPendingFlushOnUpdate=").Append(JavaText.Format(IsCheckPendingFlushOnUpdate())).Append("\n");
-        sb.Append("softDeletesField=").Append(GetSoftDeletesField()).Append("\n");
-        sb.Append("maxFullFlushMergeWaitMillis=").Append(GetMaxFullFlushMergeWaitMillis()).Append("\n");
-        sb.Append("leafSorter=").Append(GetLeafSorter()).Append("\n");
-        sb.Append("eventListener=").Append(GetIndexWriterEventListener()).Append("\n");
-        sb.Append("parentField=").Append(GetParentField()).Append("\n");
+        sb.Append("openMode=").Append(OpenMode.Name()).Append("\n");
+        sb.Append("similarity=").Append(Similarity.GetType().GetName()).Append("\n");
+        sb.Append("mergeScheduler=").Append(MergeScheduler).Append("\n");
+        sb.Append("codec=").Append(Codec).Append("\n");
+        sb.Append("infoStream=").Append(InfoStream.GetType().GetName()).Append("\n");
+        sb.Append("mergePolicy=").Append(MergePolicy).Append("\n");
+        sb.Append("readerPooling=").Append(JavaText.Format(ReaderPooling)).Append("\n");
+        sb.Append("perThreadHardLimitMB=").Append(RAMPerThreadHardLimitMB).Append("\n");
+        sb.Append("useCompoundFile=").Append(JavaText.Format(UseCompoundFile)).Append("\n");
+        sb.Append("maxDocValuesOverlays=").Append(MaxDocValuesOverlays).Append("\n");
+        sb.Append("commitOnClose=").Append(JavaText.Format(CommitOnClose)).Append("\n");
+        sb.Append("indexSort=").Append(IndexSort).Append("\n");
+        sb.Append("checkPendingFlushOnUpdate=").Append(JavaText.Format(IsCheckPendingFlushOnUpdate)).Append("\n");
+        sb.Append("softDeletesField=").Append(SoftDeletesField).Append("\n");
+        sb.Append("maxFullFlushMergeWaitMillis=").Append(MaxFullFlushMergeWaitMillis).Append("\n");
+        sb.Append("leafSorter=").Append(LeafSorter).Append("\n");
+        sb.Append("eventListener=").Append(IndexWriterEventListener).Append("\n");
+        sb.Append("parentField=").Append(ParentField).Append("\n");
         return sb.ToString();
     }
 }

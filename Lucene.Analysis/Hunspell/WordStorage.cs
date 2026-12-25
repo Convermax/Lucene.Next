@@ -74,7 +74,7 @@ internal abstract class WordStorage
         this.maxEntryLength = builder.maxEntryLength;
         this.hasCustomMorphData = builder.hasCustomMorphData;
         this.hashTable = builder.hashTable.Length == 0 ? new int[1] : builder.hashTable;
-        this.wordData = ArrayUtil.CopyOfSubArray(builder.wordData, 0, builder.dataWriter.GetPosition());
+        this.wordData = ArrayUtil.CopyOfSubArray(builder.wordData, 0, builder.dataWriter.Position);
     }
 
     internal virtual IntsRef LookupWord(char[] word, int offset, int length)
@@ -94,7 +94,7 @@ internal abstract class WordStorage
         ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
         while (true)
         {
-            @in.SetPosition(pos);
+            @in.Position = pos;
             char c = (char)@in.ReadVInt();
             int prevPos = pos - @in.ReadVInt();
             bool last = !HasCollision(mask);
@@ -107,10 +107,10 @@ internal abstract class WordStorage
 
             if (mightMatch)
             {
-                int beforeForms = @in.GetPosition();
+                int beforeForms = @in.Position;
                 if (IsSameString(word, offset, length - 1, prevPos, @in))
                 {
-                    @in.SetPosition(beforeForms);
+                    @in.Position = beforeForms;
                     int formLength = @in.ReadVInt();
                     IntsRef forms = new IntsRef(formLength);
                     ReadForms(forms, @in, formLength);
@@ -161,8 +161,8 @@ internal abstract class WordStorage
             while (pos != 0)
             {
                 int wordStart = maxLength - 1;
-                @in.SetPosition(pos);
-                chars.chars[wordStart] = (char)@in.ReadVInt();
+                @in.Position = pos;
+                chars.Chars[wordStart] = (char)@in.ReadVInt();
                 int prevPos = pos - @in.ReadVInt();
                 bool last = !HasCollision(mask);
                 bool mightMatch = (!suggestibleOnly || HasSuggestibleEntries(mask)) && HasLengthInRange(mask, minLength, maxLength);
@@ -174,18 +174,18 @@ internal abstract class WordStorage
 
                 if (mightMatch)
                 {
-                    entry.dataPos = @in.GetPosition();
+                    entry.dataPos = @in.Position;
                     while (prevPos != 0 && wordStart > 0)
                     {
-                        @in.SetPosition(prevPos);
-                        chars.chars[--wordStart] = (char)@in.ReadVInt();
+                        @in.Position = prevPos;
+                        chars.Chars[--wordStart] = (char)@in.ReadVInt();
                         prevPos -= @in.ReadVInt();
                     }
 
                     if (prevPos == 0)
                     {
-                        chars.offset = wordStart;
-                        chars.length = maxLength - wordStart;
+                        chars.Offset = wordStart;
+                        chars.Length = maxLength - wordStart;
                         processor.Accept(entry);
                     }
                 }
@@ -219,7 +219,7 @@ internal abstract class WordStorage
     {
         for (int i = length - 1; i >= 0; i--)
         {
-            @in.SetPosition(dataPos);
+            @in.Position = dataPos;
             char c = (char)@in.ReadVInt();
             if (c != word[i + offset])
             {
@@ -240,10 +240,10 @@ internal abstract class WordStorage
     {
         for (int i = 0; i < length; i++)
         {
-            forms.ints[i] = @in.ReadVInt();
+            forms.Ints[i] = @in.ReadVInt();
         }
 
-        forms.length = length;
+        forms.Length = length;
     }
 
     internal class Builder
@@ -288,7 +288,7 @@ internal abstract class WordStorage
         {
             public override void WriteByte(byte b)
             {
-                int pos = GetPosition();
+                int pos = Position;
                 if (pos == this.pclass.wordData.Length)
                 {
                     this.pclass.wordData = ArrayUtil.Grow(this.pclass.wordData);
@@ -324,14 +324,14 @@ internal abstract class WordStorage
                     int pos = FlushGroup();
                     commonPrefixLength = GeneratingSuggester.CommonPrefix(CharBuffer.Wrap(currentEntry), CharBuffer.Wrap(entry));
                     ByteArrayDataInput @in = new ByteArrayDataInput(wordData);
-                    @in.SetPosition(pos);
+                    @in.Position = pos;
                     for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
                     {
                         char c = (char)@in.ReadVInt();
                         if (Asserts.Enabled && !(c == currentEntry.CharAt(i)))
                             throw new InvalidOperationException("c==currentEntry.CharAt(i)");
                         pos -= @in.ReadVInt();
-                        @in.SetPosition(pos);
+                        @in.Position = pos;
                     }
 
                     commonPrefixPos = pos;
@@ -389,13 +389,13 @@ internal abstract class WordStorage
             int lastPos = commonPrefixPos;
             for (int i = commonPrefixLength; i < currentEntry.Length - 1; i++)
             {
-                int subpos = dataWriter.GetPosition();
+                int subpos = dataWriter.Position;
                 dataWriter.WriteVInt(currentEntry.CharAt(i));
                 dataWriter.WriteVInt(subpos - lastPos);
                 lastPos = subpos;
             }
 
-            int pos = dataWriter.GetPosition();
+            int pos = dataWriter.Position;
             if (pos >= 1 << offsetBits)
             {
                 throw new Exception("Too much word data, please report this to dev@lucene.apache.org");
@@ -419,7 +419,7 @@ internal abstract class WordStorage
                 dataWriter.WriteVInt(pos - (prevCode & OffsetMask));
             }
 
-            IntSequenceOutputs.GetSingleton().Write(currentOrds.Get(), dataWriter);
+            IntSequenceOutputs.Singleton.Write(currentOrds.Get(), dataWriter);
             group.Clear();
             morphDataIDs.Clear();
             return pos;
@@ -468,14 +468,11 @@ internal abstract class WordStorage
 
         private sealed class AnonymousCharSequence : ICharSequence
         {
-            public int Length()
-            {
-                return this.pclass.chars.length;
-            }
+            public int Length => this.pclass.chars.Length;
 
             public char CharAt(int index)
             {
-                return this.pclass.pclass.CaseFold(this.pclass.chars.chars[index + this.pclass.chars.offset]);
+                return this.pclass.pclass.CaseFold(this.pclass.chars.Chars[index + this.pclass.chars.Offset]);
             }
 
             public ICharSequence SubSequence(int start, int end)
@@ -493,7 +490,7 @@ internal abstract class WordStorage
                 throw new NotSupportedException();
             }
 
-            int ICharSequence.Length => Length();
+            int ICharSequence.Length => Length;
 
             public char this[int index] => CharAt(index);
 
@@ -504,40 +501,31 @@ internal abstract class WordStorage
             }
         }
 
-        public override bool HasTitleCase()
-        {
-            return Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.Title;
-        }
+        public override bool HasTitleCase => Character.IsUpper(chars.CharAt(0)) && WordCaseUtils.CaseOf(chars) == WordCase.Title;
 
-        public override CharsRef Root()
-        {
-            return chars;
-        }
+        public override CharsRef Root => chars;
 
-        public override ICharSequence LowerCaseRoot()
-        {
-            return lower;
-        }
+        public override ICharSequence LowerCaseRoot => lower;
 
         public override IntsRef Forms()
         {
-            @in.SetPosition(dataPos);
+            @in.Position = dataPos;
             int entryCount = @in.ReadVInt() / (this.pclass.hasCustomMorphData ? 2 : 1);
-            if (forms.ints.Length < entryCount)
+            if (forms.Ints.Length < entryCount)
             {
-                forms.ints = new int[entryCount];
+                forms.Ints = new int[entryCount];
             }
 
             for (int i = 0; i < entryCount; i++)
             {
-                forms.ints[i] = @in.ReadVInt();
+                forms.Ints[i] = @in.ReadVInt();
                 if (this.pclass.hasCustomMorphData)
                 {
                     @in.ReadVInt();
                 }
             }
 
-            forms.length = entryCount;
+            forms.Length = entryCount;
             return forms;
         }
 

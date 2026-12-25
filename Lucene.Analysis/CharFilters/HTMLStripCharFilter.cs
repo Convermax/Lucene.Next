@@ -967,7 +967,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
 
     public override int Read()
     {
-        if (outputSegment.IsRead())
+        if (outputSegment.IsRead)
         {
             if (zzAtEOF)
             {
@@ -1003,10 +1003,13 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         Yyclose();
     }
 
-    internal static int GetInitialBufferSize()
+    internal static int InitialBufferSize
     {
-        // Package private, for testing purposes
-        return ZzBuffersize;
+        get
+        {
+            // Package private, for testing purposes
+            return ZzBuffersize;
+        }
     }
 
     private class TextSegment : OpenStringBuilder
@@ -1051,7 +1054,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /// </summary>
         internal virtual int NextChar()
         {
-            if (Asserts.Enabled && !(!IsRead()))
+            if (Asserts.Enabled && !(!IsRead))
                 throw new InvalidOperationException("Attempting to read past the end of a segment.");
             return buf[pos++];
         }
@@ -1059,10 +1062,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /// <summary>
         /// Returns true when all characters in the text segment have been read
         /// </summary>
-        internal virtual bool IsRead()
-        {
-            return pos >= len;
-        }
+        internal virtual bool IsRead => pos >= len;
     }
 
     /// <summary>
@@ -1376,10 +1376,10 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         // Substitute
                         // At end of file, allow char refs without semicolons
                         // add (length of input that won't be output) - (substitution length)
-                        cumulativeDiff += inputSegment.Length() - outputSegment.Length();
+                        cumulativeDiff += inputSegment.Length - outputSegment.Length;
                         // position the correction at (already output length) + (substitution length)
-                        AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
-                        eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
+                        AddOffCorrectMap(outputCharCount + outputSegment.Length, cumulativeDiff);
+                        eofReturnValue = (!outputSegment.IsRead) ? outputSegment.NextChar() : -1;
                         break;
                     }
 
@@ -1395,7 +1395,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         // Include
                         outputSegment = inputSegment;
-                        eofReturnValue = (!outputSegment.IsRead()) ? outputSegment.NextChar() : -1;
+                        eofReturnValue = (!outputSegment.IsRead) ? outputSegment.NextChar() : -1;
                         break;
                     }
 
@@ -1592,7 +1592,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                     }
                                     else
                                     {
-                                        outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
+                                        outputSegment.Length = Character.ToChars(codePoint, outputSegment.GetArray(), 0);
                                     }
 
                                     Yybegin(CharacterReferenceTail);
@@ -1618,9 +1618,9 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 7:
                         {
                             // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - outputSegment.Length();
+                            cumulativeDiff += inputSegment.Length + Yylength() - outputSegment.Length;
                             // position the correction at (already output length) + (substitution length)
-                            AddOffCorrectMap(outputCharCount + outputSegment.Length(), cumulativeDiff);
+                            AddOffCorrectMap(outputCharCount + outputSegment.Length, cumulativeDiff);
                             Yybegin(Yyinitial);
                             return outputSegment.NextChar();
                         }
@@ -1697,7 +1697,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 14:
                         {
                             // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
-                            cumulativeDiff += inputSegment.Length() + Yylength();
+                            cumulativeDiff += inputSegment.Length + Yylength();
                             // position the correction at (already output length) [ + (substitution length) = 0 ]
                             AddOffCorrectMap(outputCharCount, cumulativeDiff);
                             inputSegment.Clear();
@@ -1829,7 +1829,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 26:
                         {
                             // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                            cumulativeDiff += inputSegment.Length + Yylength() - 1;
                             // position the correction at (already output length) + (substitution length)
                             AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
                             inputSegment.Clear();
@@ -1842,7 +1842,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 27:
                         {
                             // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
-                            cumulativeDiff += inputSegment.Length() + Yylength();
+                            cumulativeDiff += inputSegment.Length + Yylength();
                             // position the correction at (already output length) [ + (substitution length) = 0 ]
                             AddOffCorrectMap(outputCharCount, cumulativeDiff);
                             inputSegment.Clear();
@@ -1856,7 +1856,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 28:
                         {
                             // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                            cumulativeDiff += inputSegment.Length + Yylength() - 1;
                             // position the correction at (already output length) + (substitution length)
                             AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
                             inputSegment.Clear();
@@ -1929,7 +1929,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                     }
                                     else
                                     {
-                                        outputSegment.SetLength(Character.ToChars(codePoint, outputSegment.GetArray(), 0));
+                                        outputSegment.Length = Character.ToChars(codePoint, outputSegment.GetArray(), 0);
                                     }
 
                                     Yybegin(CharacterReferenceTail);
@@ -1954,7 +1954,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         break;
                     case 33:
                         {
-                            if (inputSegment.Length() > 2)
+                            if (inputSegment.Length > 2)
                             {
                                 // Chars between "<!" and "--" - this is not a comment
                                 inputSegment.Append(Yytext());
@@ -1980,7 +1980,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             else
                             {
                                 // add (previously matched input length) + (this match length) - (substitution length)
-                                cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                                cumulativeDiff += inputSegment.Length + Yylength() - 1;
                                 // position the correction at (already output length) + (substitution length)
                                 AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
                                 inputSegment.Reset();
@@ -2023,7 +2023,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             else
                             {
                                 // add (previously matched input length) + (this match length) - (substitution length)
-                                cumulativeDiff += inputSegment.Length() + Yylength() - 1;
+                                cumulativeDiff += inputSegment.Length + Yylength() - 1;
                                 // position the correction at (already output length) + (substitution length)
                                 AddOffCorrectMap(outputCharCount + 1, cumulativeDiff);
                                 inputSegment.Reset();
@@ -2136,7 +2136,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                         break;
                     case 48:
                         {
-                            if (inputSegment.Length() > 2)
+                            if (inputSegment.Length > 2)
                             {
                                 // Chars between "<!" and "[CDATA[" - this is not a CDATA section
                                 inputSegment.Append(Yytext());
@@ -2144,7 +2144,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             else
                             {
                                 // add (previously matched input length) + (this match length) [ - (substitution length) = 0 ]
-                                cumulativeDiff += inputSegment.Length() + Yylength();
+                                cumulativeDiff += inputSegment.Length + Yylength();
                                 // position the correction at (already output length) [ + (substitution length) = 0 ]
                                 AddOffCorrectMap(outputCharCount, cumulativeDiff);
                                 inputSegment.Clear();
@@ -2253,7 +2253,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                     outputSegment.Clear();
                                     outputSegment.UnsafeWrite(lowSurrogate);
                                     // add (previously matched input length) + (this match length) - (substitution length)
-                                    cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                                    cumulativeDiff += inputSegment.Length + Yylength() - 2;
                                     // position the correction at (already output length) + (substitution length)
                                     AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
                                     inputSegment.Clear();
@@ -2304,7 +2304,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 }
 
                                 // add (previously matched input length) + (this match length) - (substitution length)
-                                cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                                cumulativeDiff += inputSegment.Length + Yylength() - 2;
                                 // position the correction at (already output length) + (substitution length)
                                 AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
                                 inputSegment.Clear();
@@ -2356,7 +2356,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 outputSegment.Clear();
                                 outputSegment.UnsafeWrite(lowSurrogate);
                                 // add (previously matched input length) + (this match length) - (substitution length)
-                                cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                                cumulativeDiff += inputSegment.Length + Yylength() - 2;
                                 // position the correction at (already output length) + (substitution length)
                                 AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
                                 inputSegment.Clear();
@@ -2403,7 +2403,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             }
 
                             // add (previously matched input length) + (this match length) - (substitution length)
-                            cumulativeDiff += inputSegment.Length() + Yylength() - 2;
+                            cumulativeDiff += inputSegment.Length + Yylength() - 2;
                             // position the correction at (already output length) + (substitution length)
                             AddOffCorrectMap(outputCharCount + 2, cumulativeDiff);
                             inputSegment.Clear();

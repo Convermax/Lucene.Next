@@ -12,15 +12,9 @@ public abstract class FieldCacheSource : ValueSource
         this.field = field;
     }
 
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
-    public override string Description()
-    {
-        return field;
-    }
+    public override string Description => this.field;
 
     public override bool Equals(object o)
     {

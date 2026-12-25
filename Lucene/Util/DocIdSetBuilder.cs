@@ -29,35 +29,35 @@ public sealed class DocIdSetBuilder
         void Add(IntsRef docs, int docLowerBoundInclusive);
     }
 
-    private record FixedBitSetAdder(FixedBitSet bitSet) : IBulkAdder
+    private record FixedBitSetAdder(FixedBitSet BitSet) : IBulkAdder
     {
         public virtual void Add(int doc)
         {
-            bitSet.Set(doc);
+            BitSet.Set(doc);
         }
 
         public virtual void Add(IntsRef docs)
         {
-            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            for (int i = docs.Offset, to = docs.Offset + docs.Length; i < to; i++)
             {
-                bitSet.Set(docs.ints[i]);
+                BitSet.Set(docs.Ints[i]);
             }
         }
 
         public virtual void Add(DocIdSetIterator iterator)
         {
             iterator.NextDoc();
-            iterator.IntoBitSet(DocIdSetIterator.NoMoreDocs, bitSet, 0);
+            iterator.IntoBitSet(DocIdSetIterator.NoMoreDocs, BitSet, 0);
         }
 
         public virtual void Add(IntsRef docs, int docLowerBoundInclusive)
         {
-            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            for (int i = docs.Offset, to = docs.Offset + docs.Length; i < to; i++)
             {
-                int doc = docs.ints[i];
+                int doc = docs.Ints[i];
                 if (doc >= docLowerBoundInclusive)
                 {
-                    bitSet.Set(doc);
+                    BitSet.Set(doc);
                 }
             }
         }
@@ -80,17 +80,17 @@ public sealed class DocIdSetBuilder
         }
     }
 
-    private record BufferAdder(Buffer buffer) : IBulkAdder
+    private record BufferAdder(Buffer Buffer) : IBulkAdder
     {
         public virtual void Add(int doc)
         {
-            buffer.array[buffer.length++] = doc;
+            Buffer.array[Buffer.length++] = doc;
         }
 
         public virtual void Add(IntsRef docs)
         {
-            Array.Copy(docs.ints, docs.offset, buffer.array, buffer.length, docs.length);
-            buffer.length += docs.length;
+            Array.Copy(docs.Ints, docs.Offset, Buffer.array, Buffer.length, docs.Length);
+            Buffer.length += docs.Length;
         }
 
         public virtual void Add(DocIdSetIterator iterator)
@@ -104,17 +104,17 @@ public sealed class DocIdSetBuilder
 
         public virtual void Add(IntsRef docs, int docLowerBoundInclusive)
         {
-            int index = buffer.length;
-            for (int i = docs.offset, to = docs.offset + docs.length; i < to; i++)
+            int index = Buffer.length;
+            for (int i = docs.Offset, to = docs.Offset + docs.Length; i < to; i++)
             {
-                int doc = docs.ints[i];
+                int doc = docs.Ints[i];
                 if (doc >= docLowerBoundInclusive)
                 {
-                    buffer.array[index++] = doc;
+                    Buffer.array[index++] = doc;
                 }
             }
 
-            buffer.length = index;
+            Buffer.length = index;
         }
     }
 
@@ -140,7 +140,7 @@ public sealed class DocIdSetBuilder
     /// Create a <see cref="Lucene.Util.DocIdSetBuilder"/> instance that is optimized for accumulating docs that match
     /// the given <see cref="Terms"/>.
     /// </summary>
-    public DocIdSetBuilder(int maxDoc, Terms terms) : this(maxDoc, terms.GetDocCount(), terms.GetSumDocFreq())
+    public DocIdSetBuilder(int maxDoc, Terms terms) : this(maxDoc, terms.DocCount, terms.SumDocFreq)
     {
     }
 
@@ -148,7 +148,7 @@ public sealed class DocIdSetBuilder
     /// Create a <see cref="Lucene.Util.DocIdSetBuilder"/> instance that is optimized for accumulating docs that match
     /// the given <see cref="PointValues"/>.
     /// </summary>
-    public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.GetDocCount(), values.Size())
+    public DocIdSetBuilder(int maxDoc, PointValues values) : this(maxDoc, values.DocCount, values.Count)
     {
     }
 
@@ -184,7 +184,7 @@ public sealed class DocIdSetBuilder
     /// </summary>
     public void Add(DocIdSetIterator iter)
     {
-        int cost = (int)Math.Min(int.MaxValue, iter.Cost());
+        int cost = (int)Math.Min(int.MaxValue, iter.Cost);
         IBulkAdder adder = Grow(cost);
         if (bitSet != null)
         {

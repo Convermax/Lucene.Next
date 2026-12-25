@@ -2,7 +2,7 @@ namespace Lucene.Store;
 
 /// <summary>
 /// Extension of IndexInput, computing checksum as it goes. Callers can retrieve the checksum via
-/// <c>GetChecksum()</c>.
+/// <c>Checksum</c>.
 /// </summary>
 public abstract class ChecksumIndexInput : IndexInput
 {
@@ -26,7 +26,7 @@ public abstract class ChecksumIndexInput : IndexInput
     /// <summary>
     /// Returns the current checksum value
     /// </summary>
-    public abstract long GetChecksum();
+    public abstract long Checksum { get; }
     /// <summary>
     /// <para>
     /// <inheritdoc/>
@@ -39,7 +39,7 @@ public abstract class ChecksumIndexInput : IndexInput
     /// </summary>
     public override void Seek(long pos)
     {
-        long curFP = GetFilePointer();
+        long curFP = FilePointer;
         long skip = pos - curFP;
         if (skip < 0)
         {

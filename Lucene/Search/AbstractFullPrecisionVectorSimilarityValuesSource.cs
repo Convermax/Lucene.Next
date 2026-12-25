@@ -35,16 +35,16 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
             return DoubleValues.Empty;
         }
 
-        FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(fieldName);
-        if (fi.GetVectorDimension() != QueryDimension())
+        FieldInfo fi = ctx.Reader.FieldInfos.GetFieldInfo(fieldName);
+        if (fi.VectorDimension != QueryDimension)
         {
-            throw new ArgumentException("Query vector dimension does not match field dimension: " + QueryDimension() + " != " + fi.GetVectorDimension());
+            throw new ArgumentException("Query vector dimension does not match field dimension: " + QueryDimension + " != " + fi.VectorDimension);
         }
 
         // A separate view is used for prefetching so that running ahead of the scoring position does
         // not disturb the iterator that advanceExact()/doubleValue() rely on.
         KnnVectorValues prefetchValues = vectorValues.Copy();
-        KnnVectorValues.DocIndexIterator prefetchIterator = prefetchValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator prefetchIterator = prefetchValues.GetIterator();
 
         if (vectorSimilarityFunction == null)
         {
@@ -54,11 +54,11 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
                 return DoubleValues.Empty;
             }
 
-            DocIdSetIterator iterator1 = scorer.GetEnumerator();
+            DocIdSetIterator iterator1 = scorer.GetIterator();
             return new AnonymousDoubleValues(scorer, iterator1, prefetchIterator, prefetchValues);
         }
 
-        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iterator = vectorValues.GetIterator();
         return new AnonymousDoubleValues1(this, vectorValues, iterator, prefetchIterator, prefetchValues);
     }
 
@@ -71,14 +71,14 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
 
         public override bool AdvanceExact(int doc)
         {
-            return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
+            return doc >= iterator.DocID && (iterator.DocID == doc || iterator.Advance(doc) == doc);
         }
 
         public override void Prefetch(int doc)
         {
-            if (doc >= prefetchIterator.DocID() && (prefetchIterator.DocID() == doc || prefetchIterator.Advance(doc) == doc))
+            if (doc >= prefetchIterator.DocID && (prefetchIterator.DocID == doc || prefetchIterator.Advance(doc) == doc))
             {
-                prefetchValues.Prefetch(prefetchIterator.Index(), 1);
+                prefetchValues.Prefetch(prefetchIterator.Index, 1);
             }
         }
     }
@@ -87,19 +87,19 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
     {
         public override double DoubleValue()
         {
-            return pclass.CompareToQuery(vectorValues, iterator.Index());
+            return pclass.CompareToQuery(vectorValues, iterator.Index);
         }
 
         public override bool AdvanceExact(int doc)
         {
-            return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
+            return doc >= iterator.DocID && (iterator.DocID == doc || iterator.Advance(doc) == doc);
         }
 
         public override void Prefetch(int doc)
         {
-            if (doc >= prefetchIterator.DocID() && (prefetchIterator.DocID() == doc || prefetchIterator.Advance(doc) == doc))
+            if (doc >= prefetchIterator.DocID && (prefetchIterator.DocID == doc || prefetchIterator.Advance(doc) == doc))
             {
-                prefetchValues.Prefetch(prefetchIterator.Index(), 1);
+                prefetchValues.Prefetch(prefetchIterator.Index, 1);
             }
         }
     }
@@ -117,7 +117,7 @@ public abstract class AbstractFullPrecisionVectorSimilarityValuesSource : Double
     /// <summary>
     /// Returns the dimension of the query vector.
     /// </summary>
-    protected abstract int QueryDimension();
+    protected abstract int QueryDimension { get; }
 
     /// <summary>
     /// Returns a <see cref="IVectorScorer"/> that scores the query vector against the full precision vectors,

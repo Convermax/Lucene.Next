@@ -139,7 +139,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         public override void End()
         {
             base.End();
-            offsetAtt.SetOffset(0, offsetAtt.EndOffset() - 2);
+            offsetAtt.SetOffset(0, offsetAtt.EndOffset - 2);
         }
     }
 
@@ -196,7 +196,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     {
         Analyzer analyzer = new AnonymousAnalyzer();
         string input = "one two three four";
-        using (TokenStream ts = analyzer.TokenStream("", input))
+        using (TokenStream ts = analyzer.GetTokenStream("", input))
         {
             AssertTokenStreamContents(ts, new string[] { "one", "one two", "two", "two three", "three", "three four", "four" });
         }
@@ -230,7 +230,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         protectedTerms.Add("three");
         Analyzer analyzer = new AnonymousAnalyzer1(protectedTerms);
         string input = "one two three four";
-        using (TokenStream ts = analyzer.TokenStream("", input))
+        using (TokenStream ts = analyzer.GetTokenStream("", input))
         {
             AssertTokenStreamContents(ts, new string[] { "one", "one two", "two", "three", "four" }, new int[] { 0, 0, 4, 8, 14 }, new int[] { 3, 7, 7, 13, 18 }, new int[] { 1, 0, 1, 1, 1 }, new int[] { 1, 2, 1, 1, 1 }, 18);
         }
@@ -260,7 +260,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         protectedTerms.Add("two three");
         Analyzer analyzer = new AnonymousAnalyzer2(protectedTerms);
         string input = "one two three four";
-        using (TokenStream ts = analyzer.TokenStream("", input))
+        using (TokenStream ts = analyzer.GetTokenStream("", input))
         {
             AssertTokenStreamContents(ts, new string[] { "two", "two three" }, new int[] { 4, 4 }, new int[] { 7, 13 }, new int[] { 2, 0 }, new int[] { 1, 2 }, 18);
         }
@@ -375,7 +375,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
             bool more = input.IncrementToken();
             if (more && reset)
             {
-                AssertEquals(1, posIncAtt.GetPositionIncrement());
+                AssertEquals(1, posIncAtt.PositionIncrement);
             }
 
             reset = false;

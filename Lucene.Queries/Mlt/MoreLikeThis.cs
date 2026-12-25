@@ -15,12 +15,12 @@ namespace Lucene.Queries.Mlt;
 /// Generate "more like this" similarity queries. Based on this mail:
 /// </para>
 /// <code>
-/// Lucene does let you access the document frequency of terms, with IndexReader.docFreq().
+/// Lucene does let you access the document frequency of terms, with IndexReader.DocFreq.
 /// Term frequencies can be computed by re-tokenizing the text, which, for a single document,
-/// is usually fast enough.  But looking up the docFreq() of every term in the document is
+/// is usually fast enough.  But looking up the DocFreq of every term in the document is
 /// probably too slow.
 ///
-/// You can use some heuristics to prune the set of terms, to avoid calling docFreq() too much,
+/// You can use some heuristics to prune the set of terms, to avoid calling DocFreq too much,
 /// or at all.  Since you're trying to maximize a tf*idf score, you're probably most interested
 /// in terms with a high tf. Choosing a tf threshold even as low as two or three will radically
 /// reduce the number of terms under consideration.  Another heuristic is that terms with a
@@ -115,32 +115,32 @@ public sealed class MoreLikeThis
     /// Default maximum number of tokens to parse in each example doc field that is not stored with
     /// TermVector support.
     /// </summary>
-    /// <seealso cref="GetMaxNumTokensParsed"/>
+    /// <seealso cref="MaxNumTokensParsed"/>
     public static readonly int DefaultMaxNumTokensParsed = 5000;
     /// <summary>
     /// Ignore terms with less than this frequency in the source doc.
     /// </summary>
-    /// <seealso cref="GetMinTermFreq"/>
-    /// <seealso cref="SetMinTermFreq"/>
+    /// <seealso cref="MinTermFreq"/>
+    /// <seealso cref="MinTermFreq"/>
     public static readonly int DefaultMinTermFreq = 2;
     /// <summary>
     /// Ignore words which do not occur in at least this many docs.
     /// </summary>
-    /// <seealso cref="GetMinDocFreq"/>
-    /// <seealso cref="SetMinDocFreq"/>
+    /// <seealso cref="MinDocFreq"/>
+    /// <seealso cref="MinDocFreq"/>
     public static readonly int DefaultMinDocFreq = 5;
     /// <summary>
     /// Ignore words which occur in more than this many docs.
     /// </summary>
-    /// <seealso cref="GetMaxDocFreq"/>
-    /// <seealso cref="SetMaxDocFreq"/>
+    /// <seealso cref="MaxDocFreq"/>
+    /// <seealso cref="MaxDocFreq"/>
     /// <seealso cref="SetMaxDocFreqPct"/>
     public static readonly int DefaultMaxDocFreq = int.MaxValue;
     /// <summary>
     /// Boost terms in query based on score.
     /// </summary>
     /// <seealso cref="IsBoost"/>
-    /// <seealso cref="SetBoost"/>
+    /// <seealso cref="IsBoost"/>
     public static readonly bool DefaultBoost = false;
     /// <summary>
     /// Default field names. Null is used to specify that the field names should be looked up at
@@ -153,14 +153,14 @@ public sealed class MoreLikeThis
     /// <summary>
     /// Ignore words less than this length or if 0 then this has no effect.
     /// </summary>
-    /// <seealso cref="GetMinWordLen"/>
-    /// <seealso cref="SetMinWordLen"/>
+    /// <seealso cref="MinWordLen"/>
+    /// <seealso cref="MinWordLen"/>
     public static readonly int DefaultMinWordLength = 0;
     /// <summary>
     /// Ignore words greater than this length or if 0 then this has no effect.
     /// </summary>
-    /// <seealso cref="GetMaxWordLen"/>
-    /// <seealso cref="SetMaxWordLen"/>
+    /// <seealso cref="MaxWordLen"/>
+    /// <seealso cref="MaxWordLen"/>
     public static readonly int DefaultMaxWordLength = 0;
     /// <summary>
     /// Default set of stopwords. If null means to allow stop words.
@@ -176,8 +176,8 @@ public sealed class MoreLikeThis
     /// Return a Query with no more than this many terms.
     /// </summary>
     /// <remarks>See <c>IndexSearcher.GetMaxClauseCount</c></remarks>
-    /// <seealso cref="GetMaxQueryTerms"/>
-    /// <seealso cref="SetMaxQueryTerms"/>
+    /// <seealso cref="MaxQueryTerms"/>
+    /// <seealso cref="MaxQueryTerms"/>
     public static readonly int DefaultMaxQueryTerms = 25;
     /// <summary>
     /// Analyzer that will be used to parse the doc.
@@ -234,22 +234,12 @@ public sealed class MoreLikeThis
     /// </summary>
     private float boostFactor = 1;
     /// <summary>
-    /// Returns the boost factor used when boosting terms
+    /// Gets or sets the boost factor to use when boosting terms
     /// </summary>
-    /// <returns>the boost factor used when boosting terms</returns>
-    /// <seealso cref="SetBoostFactor(float)"/>
-    public float GetBoostFactor()
+    public float BoostFactor
     {
-        return boostFactor;
-    }
-
-    /// <summary>
-    /// Sets the boost factor to use when boosting terms
-    /// </summary>
-    /// <seealso cref="GetBoostFactor()"/>
-    public void SetBoostFactor(float boostFactor)
-    {
-        this.boostFactor = boostFactor;
+        get => boostFactor;
+        set => this.boostFactor = value;
     }
 
     /// <summary>
@@ -265,96 +255,54 @@ public sealed class MoreLikeThis
         this.similarity = sim;
     }
 
-    public TFIDFSimilarity GetSimilarity()
+    public TFIDFSimilarity Similarity
     {
-        return similarity;
-    }
-
-    public void SetSimilarity(TFIDFSimilarity similarity)
-    {
-        this.similarity = similarity;
+        get => similarity;
+        set => this.similarity = value;
     }
 
     /// <summary>
-    /// Returns an analyzer that will be used to parse source doc with. The default analyzer is not
-    /// set.
+    /// Gets or sets the analyzer to use. An analyzer is not required for generating a query with the <see cref="Like(int)"/> method, all other 'like' methods require an analyzer.
     /// </summary>
-    /// <returns>the analyzer that will be used to parse source doc with.</returns>
-    public Analyzer GetAnalyzer()
+    /// <value>The analyzer to use to tokenize text.</value>
+    public Analyzer Analyzer
     {
-        return analyzer;
+        get => analyzer;
+        set => this.analyzer = value;
     }
 
     /// <summary>
-    /// Sets the analyzer to use. An analyzer is not required for generating a query with the <see cref="Like(int)"/> method, all other 'like' methods require an analyzer.
-    /// </summary>
-    /// <param name="analyzer">the analyzer to use to tokenize text.</param>
-    public void SetAnalyzer(Analyzer analyzer)
-    {
-        this.analyzer = analyzer;
-    }
-
-    /// <summary>
-    /// Returns the frequency below which terms will be ignored in the source doc. The default
-    /// frequency is the <see cref="DefaultMinTermFreq"/>.
-    /// </summary>
-    /// <returns>the frequency below which terms will be ignored in the source doc.</returns>
-    public int GetMinTermFreq()
-    {
-        return minTermFreq;
-    }
-
-    /// <summary>
-    /// Sets the frequency below which terms will be ignored in the source doc.
+    /// Gets or sets the frequency below which terms will be ignored in the source doc.
     /// </summary>
     /// <param name = "minTermFreq">the frequency below which terms will be ignored in the source doc.</param>
-    public void SetMinTermFreq(int minTermFreq)
+    public int MinTermFreq
     {
-        this.minTermFreq = minTermFreq;
+        get => minTermFreq;
+        set => this.minTermFreq = value;
     }
 
     /// <summary>
-    /// Returns the frequency at which words will be ignored which do not occur in at least this many
-    /// docs. The default frequency is <see cref="DefaultMinDocFreq"/>.
-    /// </summary>
-    /// <returns>the frequency at which words will be ignored which do not occur in at least this many
-    ///     docs.</returns>
-    public int GetMinDocFreq()
-    {
-        return minDocFreq;
-    }
-
-    /// <summary>
-    /// Sets the frequency at which words will be ignored which do not occur in at least this many
+    /// Gets or sets the frequency at which words will be ignored which do not occur in at least this many
     /// docs.
     /// </summary>
     /// <param name = "minDocFreq">the frequency at which words will be ignored which do not occur in at least
-    ///     this many docs.</param>
-    public void SetMinDocFreq(int minDocFreq)
+    /// this many docs.</param>
+    public int MinDocFreq
     {
-        this.minDocFreq = minDocFreq;
+        get => minDocFreq;
+        set => this.minDocFreq = value;
     }
 
     /// <summary>
-    /// Returns the maximum frequency in which words may still appear. Words that appear in more than
-    /// this many docs will be ignored. The default frequency is <see cref="DefaultMaxDocFreq"/>.
-    /// </summary>
-    /// <returns>get the maximum frequency at which words are still allowed, words which occur in more
-    ///     docs than this are ignored.</returns>
-    public int GetMaxDocFreq()
-    {
-        return maxDocFreq;
-    }
-
-    /// <summary>
-    /// Set the maximum frequency in which words may still appear. Words that appear in more than this
+    /// Gets or sets the maximum frequency in which words may still appear. Words that appear in more than this
     /// many docs will be ignored.
     /// </summary>
     /// <param name = "maxFreq">the maximum count of documents that a term may appear in to be still considered
-    ///     relevant</param>
-    public void SetMaxDocFreq(int maxFreq)
+    /// relevant</param>
+    public int MaxDocFreq
     {
-        this.maxDocFreq = maxFreq;
+        get => maxDocFreq;
+        set => this.maxDocFreq = value;
     }
 
     /// <summary>
@@ -363,7 +311,7 @@ public sealed class MoreLikeThis
     /// many percent of all docs will be ignored.
     /// </para>
     /// <para>
-    /// This method calls <see cref="SetMaxDocFreq(int)"/> internally (both conditions cannot be used at
+    /// This method calls <see cref="MaxDocFreq"/> internally (both conditions cannot be used at
     /// the same time).
     /// </para>
     /// </summary>
@@ -371,27 +319,17 @@ public sealed class MoreLikeThis
     ///     be still considered relevant.</param>
     public void SetMaxDocFreqPct(int maxPercentage)
     {
-        SetMaxDocFreq(checked((int)((long)maxPercentage * ir.MaxDoc() / 100)));
+        MaxDocFreq = checked((int)((long)maxPercentage * ir.MaxDoc / 100));
     }
 
     /// <summary>
-    /// Returns whether to boost terms in query based on "score" or not. The default is <see cref="DefaultBoost"/>.
+    /// Gets or sets whether to boost terms in query based on "score" or not.
     /// </summary>
-    /// <returns>whether to boost terms in query based on "score" or not.</returns>
-    /// <seealso cref="SetBoost"/>
-    public bool IsBoost()
+    /// <value>True to boost terms in query based on "score", false otherwise.</value>
+    public bool IsBoost
     {
-        return boost;
-    }
-
-    /// <summary>
-    /// Sets whether to boost terms in query based on "score" or not.
-    /// </summary>
-    /// <param name="boost">true to boost terms in query based on "score", false otherwise.</param>
-    /// <seealso cref="IsBoost"/>
-    public void SetBoost(bool boost)
-    {
-        this.boost = boost;
+        get => boost;
+        set => this.boost = value;
     }
 
     /// <summary>
@@ -416,41 +354,23 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Returns the minimum word length below which words will be ignored. Set this to 0 for no minimum
-    /// word length. The default is <see cref="DefaultMinWordLength"/>.
-    /// </summary>
-    /// <returns>the minimum word length below which words will be ignored.</returns>
-    public int GetMinWordLen()
-    {
-        return minWordLen;
-    }
-
-    /// <summary>
-    /// Sets the minimum word length below which words will be ignored.
+    /// Gets or sets the minimum word length below which words will be ignored.
     /// </summary>
     /// <param name = "minWordLen">the minimum word length below which words will be ignored.</param>
-    public void SetMinWordLen(int minWordLen)
+    public int MinWordLen
     {
-        this.minWordLen = minWordLen;
+        get => minWordLen;
+        set => this.minWordLen = value;
     }
 
     /// <summary>
-    /// Returns the maximum word length above which words will be ignored. Set this to 0 for no maximum
-    /// word length. The default is <see cref="DefaultMaxWordLength"/>.
-    /// </summary>
-    /// <returns>the maximum word length above which words will be ignored.</returns>
-    public int GetMaxWordLen()
-    {
-        return maxWordLen;
-    }
-
-    /// <summary>
-    /// Sets the maximum word length above which words will be ignored.
+    /// Gets or sets the maximum word length above which words will be ignored.
     /// </summary>
     /// <param name = "maxWordLen">the maximum word length above which words will be ignored.</param>
-    public void SetMaxWordLen(int maxWordLen)
+    public int MaxWordLen
     {
-        this.maxWordLen = maxWordLen;
+        get => maxWordLen;
+        set => this.maxWordLen = value;
     }
 
     /// <summary>
@@ -476,40 +396,23 @@ public sealed class MoreLikeThis
     }
 
     /// <summary>
-    /// Returns the maximum number of query terms that will be included in any generated query. The
-    /// default is <see cref="DefaultMaxQueryTerms"/>.
-    /// </summary>
-    /// <returns>the maximum number of query terms that will be included in any generated query.</returns>
-    public int GetMaxQueryTerms()
-    {
-        return maxQueryTerms;
-    }
-
-    /// <summary>
-    /// Sets the maximum number of query terms that will be included in any generated query.
+    /// Gets or sets the maximum number of query terms that will be included in any generated query.
     /// </summary>
     /// <param name = "maxQueryTerms">the maximum number of query terms that will be included in any generated
-    ///     query.</param>
-    public void SetMaxQueryTerms(int maxQueryTerms)
+    /// query.</param>
+    public int MaxQueryTerms
     {
-        this.maxQueryTerms = maxQueryTerms;
+        get => maxQueryTerms;
+        set => this.maxQueryTerms = value;
     }
 
-    /// <returns>The maximum number of tokens to parse in each example doc field that is not stored with
-    ///     TermVector support</returns>
     /// <seealso cref="DefaultMaxNumTokensParsed"/>
-    public int GetMaxNumTokensParsed()
-    {
-        return maxNumTokensParsed;
-    }
-
-    /// <summary>
-    /// </summary>
     /// <param name = "i">The maximum number of tokens to parse in each example doc field that is not stored
-    ///     with TermVector support</param>
-    public void SetMaxNumTokensParsed(int i)
+    /// with TermVector support</param>
+    public int MaxNumTokensParsed
     {
-        maxNumTokensParsed = i;
+        get => maxNumTokensParsed;
+        set => maxNumTokensParsed = value;
     }
 
     /// <summary>
@@ -606,17 +509,17 @@ public sealed class MoreLikeThis
         // have collected all words in doc and their freqs
         int limit = Math.Min(maxQueryTerms, this.GetTermsCount(perFieldTermFrequencies));
         PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, IFloatComparator.Comparing<ScoreTerm>((st) => st.score));
-        foreach (KeyValuePair<string, Dictionary<string, Int>> entry in perFieldTermFrequencies.EntrySet())
+        foreach (KeyValuePair<string, Dictionary<string, Int>> entry in perFieldTermFrequencies.GetEntrySet())
         {
             Dictionary<string, Int> perWordTermFrequencies = entry.GetValue();
             string fieldName = entry.GetKey();
             long numDocs = ir.GetDocCount(fieldName);
             if (numDocs == -1)
             {
-                numDocs = ir.NumDocs();
+                numDocs = ir.NumDocs;
             }
 
-            foreach (KeyValuePair<string, Int> tfEntry in perWordTermFrequencies.EntrySet())
+            foreach (KeyValuePair<string, Int> tfEntry in perWordTermFrequencies.GetEntrySet())
             {
                 // for every word
                 string word = tfEntry.GetKey();
@@ -628,7 +531,7 @@ public sealed class MoreLikeThis
                     continue;
                 }
 
-                int docFreq = ir.DocFreq(new Term(fieldName, word));
+                int docFreq = ir.GetDocFreq(new Term(fieldName, word));
                 if (minDocFreq > 0 && docFreq < minDocFreq)
                 {
                     // filter out words that don't occur in enough docs
@@ -656,7 +559,7 @@ public sealed class MoreLikeThis
                 }
                 else
                 {
-                    ScoreTerm term = queue.Top();
+                    ScoreTerm term = queue.Top;
                     // update the smallest in the queue in place and update the queue.
                     if (term.score < score)
                     {
@@ -713,14 +616,14 @@ public sealed class MoreLikeThis
     private PriorityQueue<ScoreTerm> RetrieveTerms(int docNum)
     {
         Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
-        TermVectors termVectors = ir.TermVectors();
+        TermVectors termVectors = ir.GetTermVectors();
         foreach (string fieldName in fieldNames)
         {
             Fields vectors = termVectors[docNum];
             Terms vector;
             if (vectors != null)
             {
-                vector = vectors.Terms(fieldName);
+                vector = vectors.GetTerms(fieldName);
             }
             else
             {
@@ -730,11 +633,11 @@ public sealed class MoreLikeThis
             // field does not store term vector info
             if (vector == null)
             {
-                Document d = ir.StoredFields().Document(docNum);
+                Document d = ir.GetStoredFields().GetDocument(docNum);
                 IIndexableField[] fields = d.GetFields(fieldName);
                 foreach (IIndexableField field in fields)
                 {
-                    string stringValue = field.StringValue();
+                    string stringValue = field.StringValue;
                     if (stringValue != null)
                     {
                         AddTermFrequencies(new StringReader(stringValue), field2termFreqMap, fieldName);
@@ -781,7 +684,7 @@ public sealed class MoreLikeThis
     private void AddTermFrequencies(Dictionary<string, Dictionary<string, Int>> field2termFreqMap, Terms vector, string fieldName)
     {
         Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, (_) => new Dictionary<string, Int>());
-        TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetIterator();
         CharsRefBuilder spare = new CharsRefBuilder();
         BytesRef text;
         while ((text = termsEnum.Next()) != null)
@@ -793,7 +696,7 @@ public sealed class MoreLikeThis
                 continue;
             }
 
-            int freq = (int)termsEnum.TotalTermFreq();
+            int freq = (int)termsEnum.TotalTermFreq;
             // increment frequency
             Int cnt = termFreqMap.GetValueOrDefault(term);
             if (cnt == null)
@@ -823,7 +726,7 @@ public sealed class MoreLikeThis
         }
 
         Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, (_) => new Dictionary<string, Int>());
-        TokenStream ts = analyzer.TokenStream(fieldName, r);
+        TokenStream ts = analyzer.GetTokenStream(fieldName, r);
         try
         {
             int tokenCount = 0;
@@ -849,11 +752,11 @@ public sealed class MoreLikeThis
                 Int? cnt = termFreqMap.GetValueOrDefaultNullable(word);
                 if (cnt == null)
                 {
-                    termFreqMap.Put(word, new Int(tfAtt.GetTermFrequency()));
+                    termFreqMap.Put(word, new Int(tfAtt.TermFrequency));
                 }
                 else
                 {
-                    cnt.x += tfAtt.GetTermFrequency();
+                    cnt.x += tfAtt.TermFrequency;
                 }
             }
 
@@ -946,7 +849,7 @@ public sealed class MoreLikeThis
     /// <param name="fieldName">field passed to analyzer to use when analyzing the content</param>
     /// <returns>the most interesting words in the document</returns>
     /// <seealso cref="RetrieveTerms(TextReader, string)"/>
-    /// <seealso cref="SetMaxQueryTerms"/>
+    /// <seealso cref="MaxQueryTerms"/>
     public string[] RetrieveInterestingTerms(TextReader r, string fieldName)
     {
         List<string> al = new List<string>(maxQueryTerms);

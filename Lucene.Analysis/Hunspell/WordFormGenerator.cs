@@ -35,12 +35,12 @@ public class WordFormGenerator
                 IntsRefFSTEnum<IntsRef>.InputOutput<IntsRef> io = fstEnum.Next();
                 if (io == null)
                     break;
-                IntsRef affixIds = io.output;
-                for (int j = 0; j < affixIds.length; j++)
+                IntsRef affixIds = io.Output;
+                for (int j = 0; j < affixIds.Length; j++)
                 {
-                    int id = affixIds.ints[affixIds.offset + j];
+                    int id = affixIds.Ints[affixIds.Offset + j];
                     char flag = dictionary.AffixData(id, AffixFlag);
-                    var entry = new AffixEntry(id, flag, kind, ToString(kind, io.input), Strip(id), Condition(id));
+                    var entry = new AffixEntry(id, flag, kind, ToString(kind, io.Input), Strip(id), Condition(id));
                     IList<AffixEntry> entries;
                     int index = affixes.IndexOf(flag);
                     if (index < 0)
@@ -65,10 +65,10 @@ public class WordFormGenerator
 
     private string ToString(AffixKind kind, IntsRef input)
     {
-        char[] affixChars = new char[input.length];
+        char[] affixChars = new char[input.Length];
         for (int i = 0; i < affixChars.Length; i++)
         {
-            affixChars[kind == AffixKind.Prefix ? i : affixChars.Length - i - 1] = (char)input.ints[input.offset + i];
+            affixChars[kind == AffixKind.Prefix ? i : affixChars.Length - i - 1] = (char)input.Ints[input.Offset + i];
         }
 
         return new string(affixChars);
@@ -102,7 +102,7 @@ public class WordFormGenerator
         {
             foreach (DictEntry entry in entries)
             {
-                result.AddAll(GetAllWordForms(root, entry.GetFlags(), checkCanceled));
+                result.AddAll(GetAllWordForms(root, entry.Flags, checkCanceled));
             }
         }
 
@@ -128,7 +128,7 @@ public class WordFormGenerator
     {
         encodedFlags = SortAndDeduplicate(encodedFlags);
         IList<AffixedWord> result = new List<AffixedWord>();
-        AffixedWord bare = new AffixedWord(entry.GetStem(), entry, new List<Affix>(), new List<Affix>());
+        AffixedWord bare = new AffixedWord(entry.Stem, entry, new List<Affix>(), new List<Affix>());
         checkCanceled();
         if (!FlagEnumerator.HasFlagInSortedArray(dictionary.needaffix, encodedFlags, 0, encodedFlags.Length))
         {
@@ -165,14 +165,14 @@ public class WordFormGenerator
     /// </summary>
     protected virtual bool CanStemToOriginal(AffixedWord derived)
     {
-        string word = derived.GetWord();
+        string word = derived.Word;
         char[] chars = word.ToCharArray();
         if (IsForbiddenWord(chars, 0, chars.Length))
         {
             return false;
         }
 
-        string stem = derived.GetDictEntry().GetStem();
+        string stem = derived.DictEntry.Stem;
         var processor = new AnonymousStemCandidateProcessor(WordContext.SimpleWord, this, stem);
         stemmer.RemoveAffixes(chars, 0, chars.Length, true, -1, -1, -1, processor);
         return processor.foundStem && !processor.foundForbidden;
@@ -210,9 +210,9 @@ public class WordFormGenerator
             IntsRef forms = dictionary.LookupWord(chars, offset, length);
             if (forms != null)
             {
-                for (int i = 0; i < forms.length; i += dictionary.FormStep())
+                for (int i = 0; i < forms.Length; i += dictionary.FormStep())
                 {
-                    if (dictionary.HasFlag(forms.ints[forms.offset + i], dictionary.forbiddenword))
+                    if (dictionary.HasFlag(forms.Ints[forms.Offset + i], dictionary.forbiddenword))
                     {
                         return true;
                     }
@@ -231,7 +231,7 @@ public class WordFormGenerator
             IList<AffixEntry> entries = affixes[flag];
             if (entries == null)
                 continue;
-            AffixKind kind = entries[0].kind;
+            AffixKind kind = entries[0].Kind;
             if (!IsCompatibleWithPreviousAffixes(stem, kind, flag))
                 continue;
             foreach (AffixEntry affix in entries)
@@ -248,7 +248,7 @@ public class WordFormGenerator
                             result.Add(derived);
                         }
 
-                        if (dictionary.IsCrossProduct(affix.id))
+                        if (dictionary.IsCrossProduct(affix.Id))
                         {
                             result.AddAll(Expand(derived, UpdateFlags(flags, flag, append), checkCanceled));
                         }
@@ -295,7 +295,7 @@ public class WordFormGenerator
 
     private char[] AppendFlags(AffixEntry affix)
     {
-        char appendId = dictionary.AffixData(affix.id, AffixAppend);
+        char appendId = dictionary.AffixData(affix.Id, AffixAppend);
         return appendId == 0 ? new char[0] : dictionary.flagLookup.GetFlags(appendId);
     }
 
@@ -311,11 +311,11 @@ public class WordFormGenerator
     {
         dictionary.words.ProcessAllWords(1, int.MaxValue, false, (e) =>
         {
-            string rootStr = e.Root().ToString();
+            string rootStr = e.Root.ToString();
             IntsRef forms = e.Forms();
-            for (int i = 0; i < forms.length; i += dictionary.FormStep())
+            for (int i = 0; i < forms.Length; i += dictionary.FormStep())
             {
-                char[] encodedFlags = dictionary.flagLookup.GetFlags(forms.ints[forms.offset + i]);
+                char[] encodedFlags = dictionary.flagLookup.GetFlags(forms.Ints[forms.Offset + i]);
                 if (ShouldConsiderAtAll(encodedFlags))
                 {
                     string presentableFlags = dictionary.flagParsingStrategy.PrintFlags(encodedFlags);
@@ -354,35 +354,35 @@ public class WordFormGenerator
         return new WordCompressor(this, words, forbidden, checkCanceled).Compress();
     }
 
-    private record AffixEntry(int id, char flag, AffixKind kind, string affix, string strip, IAffixCondition condition)
+    private record AffixEntry(int Id, char Flag, AffixKind Kind, string Affix, string Strip, IAffixCondition Condition)
     {
         internal virtual AffixedWord Apply(AffixedWord stem, Dictionary dictionary)
         {
-            string word = stem.GetWord();
-            bool isPrefix = kind == AffixKind.Prefix;
-            if (!(isPrefix ? word.StartsWith(strip, StringComparison.Ordinal) : word.EndsWith(strip, StringComparison.Ordinal)))
+            string word = stem.Word;
+            bool isPrefix = Kind == AffixKind.Prefix;
+            if (!(isPrefix ? word.StartsWith(Strip, StringComparison.Ordinal) : word.EndsWith(Strip, StringComparison.Ordinal)))
                 return null;
-            string stripped = isPrefix ? word.Substring(strip.Length) : word.Substring(0, word.Length - strip.Length);
-            if (!condition.AcceptsStem(stripped))
+            string stripped = isPrefix ? word.Substring(Strip.Length) : word.Substring(0, word.Length - Strip.Length);
+            if (!Condition.AcceptsStem(stripped))
                 return null;
-            string applied = isPrefix ? affix + stripped : stripped + affix;
-            IList<Affix> prefixes = isPrefix ? new List<Affix>(stem.GetPrefixes()) : stem.GetPrefixes();
-            IList<Affix> suffixes = isPrefix ? stem.GetSuffixes() : new List<Affix>(stem.GetSuffixes());
-            (isPrefix ? prefixes : suffixes).Add(0, new Affix(dictionary, id));
-            return new AffixedWord(applied, stem.GetDictEntry(), prefixes, suffixes);
+            string applied = isPrefix ? Affix + stripped : stripped + Affix;
+            IList<Affix> prefixes = isPrefix ? new List<Affix>(stem.Prefixes) : stem.Prefixes;
+            IList<Affix> suffixes = isPrefix ? stem.Suffixes : new List<Affix>(stem.Suffixes);
+            (isPrefix ? prefixes : suffixes).Add(0, new Affix(dictionary, Id));
+            return new AffixedWord(applied, stem.DictEntry, prefixes, suffixes);
         }
     }
 
     private bool IsCompatibleWithPreviousAffixes(AffixedWord stem, AffixKind kind, char flag)
     {
         bool isPrefix = kind == AffixKind.Prefix;
-        IList<Affix> sameAffixes = isPrefix ? stem.GetPrefixes() : stem.GetSuffixes();
+        IList<Affix> sameAffixes = isPrefix ? stem.Prefixes : stem.Suffixes;
         int size = sameAffixes.Count;
         if (size == 2)
             return false;
         if (isPrefix && size == 1 && !dictionary.complexPrefixes)
             return false;
-        if (!isPrefix && !stem.GetPrefixes().IsEmpty())
+        if (!isPrefix && !stem.Prefixes.IsEmpty())
             return false;
         if (size == 1 && !dictionary.IsFlagAppendedByAffix(sameAffixes[0].affixId, flag))
         {
@@ -394,7 +394,7 @@ public class WordFormGenerator
 
     private class WordCompressor
     {
-        private readonly IComparer<State> solutionFitness = Comparator.ComparingInt((State s) => -s.potentialCoverage).ThenComparingInt((s) => s.stemToFlags.Count).ThenComparingInt((s) => s.underGenerated).ThenComparingInt((s) => s.overGenerated);
+        private readonly IComparer<State> solutionFitness = Comparator.ComparingInt((State s) => -s.PotentialCoverage).ThenComparingInt((s) => s.StemToFlags.Count).ThenComparingInt((s) => s.UnderGenerated).ThenComparingInt((s) => s.OverGenerated);
         private readonly HashSet<string> forbidden;
         private readonly Runnable checkCanceled;
         private readonly HashSet<string> wordSet;
@@ -467,10 +467,10 @@ public class WordFormGenerator
             HashSet<Dictionary<string, HashSet<FlagSet>>> visited = new HashSet<Dictionary<string, HashSet<FlagSet>>>(StemToFlagsComparer.Instance);
             queue.Offer(new State(Map.Of<string, HashSet<FlagSet>>(), wordSet.Count, 0, 0));
             State result = null;
-            while (!queue.IsEmpty())
+            while (!queue.IsEmpty)
             {
                 State state = queue.Poll();
-                if (state.underGenerated == 0)
+                if (state.UnderGenerated == 0)
                 {
                     result = state;
                     break;
@@ -478,13 +478,13 @@ public class WordFormGenerator
 
                 foreach (string stem in sortedStems)
                 {
-                    if (!state.stemToFlags.ContainsKey(stem))
+                    if (!state.StemToFlags.ContainsKey(stem))
                     {
                         var withStem = AddStem(state, stem);
                         if (visited.Add(withStem))
                         {
                             var next = NewState(withStem);
-                            if (next != null && (state.underGenerated > next.underGenerated || next.potentialCoverage > state.potentialCoverage))
+                            if (next != null && (state.UnderGenerated > next.UnderGenerated || next.PotentialCoverage > state.PotentialCoverage))
                             {
                                 queue.Offer(next);
                             }
@@ -492,13 +492,13 @@ public class WordFormGenerator
                     }
                 }
 
-                if (state.potentialCoverage < wordSet.Count)
+                if (state.PotentialCoverage < wordSet.Count)
                 {
                     // don't add flags until the suggested entries can potentially cover all requested forms
                     continue;
                 }
 
-                foreach (KeyValuePair<string, HashSet<FlagSet>> entry in state.stemToFlags.EntrySet())
+                foreach (KeyValuePair<string, HashSet<FlagSet>> entry in state.StemToFlags.GetEntrySet())
                 {
                     foreach (FlagSet flags in stemToPossibleFlags[entry.GetKey()])
                     {
@@ -508,7 +508,7 @@ public class WordFormGenerator
                             if (visited.Add(withFlags))
                             {
                                 var next = NewState(withFlags);
-                                if (next != null && state.underGenerated > next.underGenerated)
+                                if (next != null && state.UnderGenerated > next.UnderGenerated)
                                 {
                                     queue.Offer(next);
                                 }
@@ -525,13 +525,13 @@ public class WordFormGenerator
         {
             IList<DictEntry> toEdit = new List<DictEntry>();
             IList<DictEntry> toAdd = new List<DictEntry>();
-            foreach (KeyValuePair<string, HashSet<FlagSet>> entry in state.stemToFlags.EntrySet())
+            foreach (KeyValuePair<string, HashSet<FlagSet>> entry in state.StemToFlags.GetEntrySet())
             {
                 AddEntry(toEdit, toAdd, entry.GetKey(), FlagSet.Flatten(entry.GetValue()));
             }
 
             IList<string> extraGenerated = new List<string>();
-            foreach (string extra in AllGenerated(state.stemToFlags).Distinct().Sorted().ToList())
+            foreach (string extra in AllGenerated(state.StemToFlags).Distinct().Sorted().ToList())
             {
                 if (wordSet.Contains(extra) || existingStems.Contains(extra))
                     continue;
@@ -556,14 +556,14 @@ public class WordFormGenerator
 
         private Dictionary<string, HashSet<FlagSet>> AddStem(State state, string stem)
         {
-            Dictionary<string, HashSet<FlagSet>> stemToFlags = new LinkedHashMap<string, HashSet<FlagSet>>(state.stemToFlags);
+            Dictionary<string, HashSet<FlagSet>> stemToFlags = new LinkedHashMap<string, HashSet<FlagSet>>(state.StemToFlags);
             stemToFlags.Put(stem, new HashSet<FlagSet>());
             return stemToFlags;
         }
 
         private Dictionary<string, HashSet<FlagSet>> AddFlags(State state, string stem, FlagSet flags)
         {
-            Dictionary<string, HashSet<FlagSet>> stemToFlags = new LinkedHashMap<string, HashSet<FlagSet>>(state.stemToFlags);
+            Dictionary<string, HashSet<FlagSet>> stemToFlags = new LinkedHashMap<string, HashSet<FlagSet>>(state.StemToFlags);
             HashSet<FlagSet> flagSets = new LinkedHashSet<FlagSet>(stemToFlags[stem]);
             flagSets.Add(flags);
             stemToFlags.Put(stem, flagSets);
@@ -619,28 +619,28 @@ public class WordFormGenerator
         }
 
         private readonly Dictionary<StemWithFlags, IList<string>> expansionCache = new Dictionary<StemWithFlags, IList<string>>();
-        private record StemWithFlags(string stem, HashSet<FlagSet> flags)
+        private record StemWithFlags(string Stem, HashSet<FlagSet> Flags)
         {
             public virtual bool Equals(StemWithFlags? other)
             {
-                return other is not null && string.Equals(stem, other.stem, StringComparison.Ordinal) && flags.SetEquals(other.flags);
+                return other is not null && string.Equals(Stem, other.Stem, StringComparison.Ordinal) && Flags.SetEquals(other.Flags);
             }
 
             public override int GetHashCode()
             {
-                return HashCode.Combine(stem, StemToFlagsComparer.FlagSetSetComparer.GetHashCode(flags));
+                return HashCode.Combine(Stem, StemToFlagsComparer.FlagSetSetComparer.GetHashCode(Flags));
             }
         }
 
         private IList<string> AllGenerated(StemWithFlags swc)
         {
-            Func<StemWithFlags, IList<string>> expandToWords = (e) => Expand(e.stem, FlagSet.Flatten(e.flags)).Stream().Map((w) => w.GetWord()).ToList();
+            Func<StemWithFlags, IList<string>> expandToWords = (e) => Expand(e.Stem, FlagSet.Flatten(e.Flags)).Stream().Map((w) => w.Word).ToList();
             return expansionCache.ComputeIfAbsent(swc, expandToWords);
         }
 
         private Stream<string> AllGenerated(Dictionary<string, HashSet<FlagSet>> stemToFlags)
         {
-            return stemToFlags.EntrySet().Stream().FlatMap((entry) => AllGenerated(new StemWithFlags(entry.GetKey(), entry.GetValue())).Stream());
+            return stemToFlags.GetEntrySet().Stream().FlatMap((entry) => AllGenerated(new StemWithFlags(entry.GetKey(), entry.GetValue())).Stream());
         }
 
         private IList<AffixedWord> Expand(string stem, CharHashSet flagSet)
@@ -656,22 +656,22 @@ public class WordFormGenerator
         private readonly WordFormGenerator pclass;
     }
 
-    private record FlagSet(CharHashSet flags, Dictionary dictionary)
+    private record FlagSet(CharHashSet Flags, Dictionary Dictionary)
     {
         internal static CharHashSet Flatten(HashSet<FlagSet> flagSets)
         {
             CharHashSet set = new CharHashSet(flagSets.Count << 1);
-            flagSets.ForEach((flagSet) => set.AddAll(flagSet.flags));
+            flagSets.ForEach((flagSet) => set.AddAll(flagSet.Flags));
             return set;
         }
 
         public override string ToString()
         {
-            return dictionary.flagParsingStrategy.PrintFlags(Dictionary.ToSortedCharArray(flags));
+            return Dictionary.flagParsingStrategy.PrintFlags(Dictionary.ToSortedCharArray(Flags));
         }
     }
 
-    private record State(Dictionary<string, HashSet<FlagSet>> stemToFlags, int underGenerated, int overGenerated, int potentialCoverage)
+    private record State(Dictionary<string, HashSet<FlagSet>> StemToFlags, int UnderGenerated, int OverGenerated, int PotentialCoverage)
     {
     }
 }

@@ -15,7 +15,7 @@ namespace Lucene.Codecs;
 /// The lifecycle is:
 /// </para>
 /// <list type="number">
-/// <item><description>DocValuesConsumer is created by <see cref="DocValuesFormat.FieldsConsumer(SegmentWriteState)"/>.</description></item>
+/// <item><description>DocValuesConsumer is created by <see cref="DocValuesFormat.GetFieldsConsumer(SegmentWriteState)"/>.</description></item>
 /// <item><description><c>AddNumericField</c>, <c>AddBinaryField</c>, <c>AddSortedField</c>, <c>AddSortedSetField</c>, or <c>AddSortedNumericField</c> are called for each Numeric, Binary,
 ///       Sorted, SortedSet, or SortedNumeric docvalues field. The API is a "pull" rather than
 ///       "push", and the implementation is free to iterate over the values multiple times (<c>IEnumerable.GetEnumerator()</c>).</description></item>
@@ -75,18 +75,18 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     public virtual void Merge(MergeState mergeState)
     {
-        foreach (DocValuesProducer docValuesProducer in mergeState.docValuesProducers)
+        foreach (DocValuesProducer docValuesProducer in mergeState.DocValuesProducers)
         {
             if (docValuesProducer != null)
             {
                 mergeState.CheckAborted();
-                docValuesProducer.CheckIntegrity(mergeState.oneMerge);
+                docValuesProducer.CheckIntegrity(mergeState.OneMerge);
             }
         }
 
-        foreach (FieldInfo mergeFieldInfo in mergeState.mergeFieldInfos)
+        foreach (FieldInfo mergeFieldInfo in mergeState.MergeFieldInfos)
         {
-            DocValuesType type = mergeFieldInfo.GetDocValuesType();
+            DocValuesType type = mergeFieldInfo.DocValuesType;
             if (type != DocValuesType.None)
             {
                 if (type == DocValuesType.Numeric)
@@ -126,7 +126,7 @@ public abstract class DocValuesConsumer : IDisposable
         public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)
         {
             this.values = values;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -179,16 +179,16 @@ public abstract class DocValuesConsumer : IDisposable
     protected static NumericDocValues GetMergedNumericDocValues(MergeState mergeState, FieldInfo mergeFieldInfo)
     {
         IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
-        if (Asserts.Enabled && !(mergeState.docMaps.Length == mergeState.docValuesProducers.Length))
+        if (Asserts.Enabled && !(mergeState.DocMaps.Length == mergeState.DocValuesProducers.Length))
             throw new InvalidOperationException("mergeState.docMaps.length==mergeState.docValuesProducers.length");
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             NumericDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Numeric)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.Numeric)
                 {
                     values = docValuesProducer.GetNumeric(readerFieldInfo);
                 }
@@ -196,11 +196,11 @@ public abstract class DocValuesConsumer : IDisposable
 
             if (values != null)
             {
-                subs.Add(new NumericDocValuesSub(mergeState.docMaps[i], values));
+                subs.Add(new NumericDocValuesSub(mergeState.DocMaps[i], values));
             }
         }
 
-        return MergeNumericValues(subs, mergeState.needsIndexSort);
+        return MergeNumericValues(subs, mergeState.NeedsIndexSort);
     }
 
     private static NumericDocValues MergeNumericValues(IList<NumericDocValuesSub> subs, bool indexIsSorted)
@@ -208,7 +208,7 @@ public abstract class DocValuesConsumer : IDisposable
         long cost = 0;
         foreach (NumericDocValuesSub sub in subs)
         {
-            cost += sub.values.Cost();
+            cost += sub.values.Cost;
         }
 
         long finalCost = cost;
@@ -220,10 +220,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         private int docID = -1;
         private NumericDocValuesSub current;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -234,7 +231,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             else
             {
-                docID = current.mappedDocID;
+                docID = current.MappedDocID;
             }
 
             return docID;
@@ -250,15 +247,9 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return finalCost;
-        }
+        public override long Cost => finalCost;
 
-        public override long LongValue()
-        {
-            return current.values.LongValue();
-        }
+        public override long LongValue => current.values.LongValue;
 
         private readonly DocIDMerger<NumericDocValuesSub> docIDMerger;
         private readonly long finalCost;
@@ -278,7 +269,7 @@ public abstract class DocValuesConsumer : IDisposable
         public BinaryDocValuesSub(MergeState.DocMap docMap, BinaryDocValues values) : base(docMap)
         {
             this.values = values;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -332,14 +323,14 @@ public abstract class DocValuesConsumer : IDisposable
     {
         IList<BinaryDocValuesSub> subs = new List<BinaryDocValuesSub>();
         long cost = 0;
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             BinaryDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Binary)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.Binary)
                 {
                     values = docValuesProducer.GetBinary(readerFieldInfo);
                 }
@@ -347,12 +338,12 @@ public abstract class DocValuesConsumer : IDisposable
 
             if (values != null)
             {
-                cost += values.Cost();
-                subs.Add(new BinaryDocValuesSub(mergeState.docMaps[i], values));
+                cost += values.Cost;
+                subs.Add(new BinaryDocValuesSub(mergeState.DocMaps[i], values));
             }
         }
 
-        DocIDMerger<BinaryDocValuesSub> docIDMerger = DocIDMerger<BinaryDocValuesSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<BinaryDocValuesSub> docIDMerger = DocIDMerger<BinaryDocValuesSub>.Of(subs, mergeState.NeedsIndexSort);
         long finalCost = cost;
         return new AnonymousBinaryDocValues(docIDMerger, finalCost);
     }
@@ -361,10 +352,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         private BinaryDocValuesSub current;
         private int docID = -1;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -375,7 +363,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             else
             {
-                docID = current.mappedDocID;
+                docID = current.MappedDocID;
             }
 
             return docID;
@@ -391,15 +379,9 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return finalCost;
-        }
+        public override long Cost => finalCost;
 
-        public override BytesRef BinaryValue()
-        {
-            return current.values.BinaryValue();
-        }
+        public override BytesRef BinaryValue => current.values.BinaryValue;
 
         private readonly DocIDMerger<BinaryDocValuesSub> docIDMerger;
         private readonly long finalCost;
@@ -419,7 +401,7 @@ public abstract class DocValuesConsumer : IDisposable
         public SortedNumericDocValuesSub(MergeState.DocMap docMap, SortedNumericDocValues values) : base(docMap)
         {
             this.values = values;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -476,14 +458,14 @@ public abstract class DocValuesConsumer : IDisposable
         IList<SortedNumericDocValuesSub> subs = new List<SortedNumericDocValuesSub>();
         long cost = 0;
         bool allSingletons = true;
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             SortedNumericDocValues values = null;
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SortedNumeric)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.SortedNumeric)
                 {
                     values = docValuesProducer.GetSortedNumeric(readerFieldInfo);
                 }
@@ -494,13 +476,13 @@ public abstract class DocValuesConsumer : IDisposable
                 values = DocValues.EmptySortedNumeric();
             }
 
-            cost += values.Cost();
+            cost += values.Cost;
             if (allSingletons && DocValues.UnwrapSingleton(values) == null)
             {
                 allSingletons = false;
             }
 
-            subs.Add(new SortedNumericDocValuesSub(mergeState.docMaps[i], values));
+            subs.Add(new SortedNumericDocValuesSub(mergeState.DocMaps[i], values));
         }
 
         if (allSingletons)
@@ -514,14 +496,14 @@ public abstract class DocValuesConsumer : IDisposable
                 NumericDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
                 if (Asserts.Enabled && !(singleValuedValues != null))
                     throw new InvalidOperationException("singleValuedValues!=null");
-                singleValuedSubs.Add(new NumericDocValuesSub(sub.docMap, singleValuedValues));
+                singleValuedSubs.Add(new NumericDocValuesSub(sub.DocMap, singleValuedValues));
             }
 
-            return DocValues.Singleton(MergeNumericValues(singleValuedSubs, mergeState.needsIndexSort));
+            return DocValues.Singleton(MergeNumericValues(singleValuedSubs, mergeState.NeedsIndexSort));
         }
 
         long finalCost = cost;
-        DocIDMerger<SortedNumericDocValuesSub> docIDMerger = DocIDMerger<SortedNumericDocValuesSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedNumericDocValuesSub> docIDMerger = DocIDMerger<SortedNumericDocValuesSub>.Of(subs, mergeState.NeedsIndexSort);
         return new AnonymousSortedNumericDocValues(docIDMerger, finalCost);
     }
 
@@ -529,10 +511,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         private int docID = -1;
         private SortedNumericDocValuesSub currentSub;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -543,7 +522,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             else
             {
-                docID = currentSub.mappedDocID;
+                docID = currentSub.MappedDocID;
             }
 
             return docID;
@@ -559,15 +538,9 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override int DocValueCount()
-        {
-            return currentSub.values.DocValueCount();
-        }
+        public override int DocValueCount => currentSub.values.DocValueCount;
 
-        public override long Cost()
-        {
-            return finalCost;
-        }
+        public override long Cost => finalCost;
 
         public override long NextValue()
         {
@@ -599,18 +572,12 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.ordinalMap = ordinalMap;
             this.subs = subs;
-            this.valueCount = ordinalMap.GetValueCount();
+            this.valueCount = ordinalMap.ValueCount;
         }
 
-        public override BytesRef Term()
-        {
-            return term;
-        }
+        public override BytesRef Term => term;
 
-        public override long Ord()
-        {
-            return ord;
-        }
+        public override long Ord => ord;
 
         public override BytesRef Next()
         {
@@ -626,15 +593,18 @@ public abstract class DocValuesConsumer : IDisposable
             {
                 term = sub.Next();
             }
-            while (sub.Ord() < subOrd);
-            if (Asserts.Enabled && !(sub.Ord() == subOrd))
+            while (sub.Ord < subOrd);
+            if (Asserts.Enabled && !(sub.Ord == subOrd))
                 throw new InvalidOperationException("sub.Ord()==subOrd");
             return term;
         }
 
-        public override AttributeSource Attributes()
+        public override AttributeSource Attributes
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
@@ -647,27 +617,33 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override int DocFreq()
+        public override int DocFreq
+        {
+            get
+            {
+                throw new NotSupportedException();
+            }
+        }
+
+        public override long TotalTermFreq
+        {
+            get
+            {
+                throw new NotSupportedException();
+            }
+        }
+
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             throw new NotSupportedException();
         }
 
-        public override long TotalTermFreq()
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new NotSupportedException();
         }
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override ImpactsEnum Impacts(int flags)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override TermState TermState()
+        public override TermState GetTermState()
         {
             throw new NotSupportedException();
         }
@@ -684,7 +660,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             this.map = map;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -743,14 +719,14 @@ public abstract class DocValuesConsumer : IDisposable
     protected static OrdinalMap CreateOrdinalMapForSortedDV(FieldInfo fieldInfo, MergeState mergeState)
     {
         IList<SortedDocValues> toMerge = new List<SortedDocValues>();
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             SortedDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Sorted)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(fieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.Sorted)
                 {
                     values = docValuesProducer.GetSorted(readerFieldInfo);
                 }
@@ -771,21 +747,21 @@ public abstract class DocValuesConsumer : IDisposable
         for (int sub = 0; sub < numReaders; sub++)
         {
             SortedDocValues dv = dvs[sub];
-            IBits liveDocs = mergeState.liveDocs[sub];
+            IBits liveDocs = mergeState.LiveDocs[sub];
             if (liveDocs == null)
             {
-                liveTerms[sub] = dv.TermsEnum();
-                weights[sub] = dv.GetValueCount();
+                liveTerms[sub] = dv.GetTermsEnum();
+                weights[sub] = dv.ValueCount;
             }
             else
             {
-                LongBitSet bitset = new LongBitSet(dv.GetValueCount());
+                LongBitSet bitset = new LongBitSet(dv.ValueCount);
                 int docID;
                 while ((docID = dv.NextDoc()) != NoMoreDocs)
                 {
                     if (liveDocs[docID])
                     {
-                        int ord = dv.OrdValue();
+                        int ord = dv.OrdValue;
                         if (ord >= 0)
                         {
                             bitset.Set(ord);
@@ -793,7 +769,7 @@ public abstract class DocValuesConsumer : IDisposable
                     }
                 }
 
-                liveTerms[sub] = new BitsFilteredTermsEnum(dv.TermsEnum(), bitset);
+                liveTerms[sub] = new BitsFilteredTermsEnum(dv.GetTermsEnum(), bitset);
                 weights[sub] = bitset.Cardinality();
             }
         }
@@ -809,14 +785,14 @@ public abstract class DocValuesConsumer : IDisposable
     {
         // We must make new iterators + DocIDMerger for each iterator:
         IList<SortedDocValuesSub> subs = new List<SortedDocValuesSub>();
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             SortedDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(fieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.Sorted)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(fieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.Sorted)
                 {
                     values = docValuesProducer.GetSorted(readerFieldInfo);
                 }
@@ -827,7 +803,7 @@ public abstract class DocValuesConsumer : IDisposable
                 values = DocValues.EmptySorted();
             }
 
-            subs.Add(new SortedDocValuesSub(mergeState.docMaps[i], values, map.GetGlobalOrds(i)));
+            subs.Add(new SortedDocValuesSub(mergeState.DocMaps[i], values, map.GetGlobalOrds(i)));
         }
 
         return MergeSortedValues(subs, mergeState, map);
@@ -842,11 +818,11 @@ public abstract class DocValuesConsumer : IDisposable
         long cost = 0;
         foreach (SortedDocValuesSub sub in subs)
         {
-            cost += sub.values.Cost();
+            cost += sub.values.Cost;
         }
 
         long finalCost = cost;
-        DocIDMerger<SortedDocValuesSub> docIDMerger = DocIDMerger<SortedDocValuesSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedDocValuesSub> docIDMerger = DocIDMerger<SortedDocValuesSub>.Of(subs, mergeState.NeedsIndexSort);
         return new AnonymousSortedDocValues(docIDMerger, finalCost, map, subs);
     }
 
@@ -854,10 +830,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         private int docID = -1;
         private SortedDocValuesSub current;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -868,18 +841,21 @@ public abstract class DocValuesConsumer : IDisposable
             }
             else
             {
-                docID = current.mappedDocID;
+                docID = current.MappedDocID;
             }
 
             return docID;
         }
 
-        public override int OrdValue()
+        public override int OrdValue
         {
-            int subOrd = current.values.OrdValue();
-            if (Asserts.Enabled && !(subOrd != -1))
-                throw new InvalidOperationException("subOrd!=-1");
-            return (int)current.map[subOrd];
+            get
+            {
+                int subOrd = current.values.OrdValue;
+                if (Asserts.Enabled && !(subOrd != -1))
+                    throw new InvalidOperationException("subOrd!=-1");
+                return (int)current.map[subOrd];
+            }
         }
 
         public override int Advance(int target)
@@ -892,15 +868,9 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return finalCost;
-        }
+        public override long Cost => finalCost;
 
-        public override int GetValueCount()
-        {
-            return (int)map.GetValueCount();
-        }
+        public override int ValueCount => (int)map.ValueCount;
 
         public override BytesRef LookupOrd(int ord)
         {
@@ -909,12 +879,12 @@ public abstract class DocValuesConsumer : IDisposable
             return subs[segmentNumber].values.LookupOrd(segmentOrd);
         }
 
-        public override TermsEnum TermsEnum()
+        public override TermsEnum GetTermsEnum()
         {
             TermsEnum[] termsEnurmSubs = new TermsEnum[subs.Count];
             for (int sub = 0; sub < termsEnurmSubs.Length; ++sub)
             {
-                termsEnurmSubs[sub] = subs[sub].values.TermsEnum();
+                termsEnurmSubs[sub] = subs[sub].values.GetTermsEnum();
             }
 
             return new MergedTermsEnum(map, termsEnurmSubs);
@@ -944,7 +914,7 @@ public abstract class DocValuesConsumer : IDisposable
         {
             this.values = values;
             this.map = map;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -955,7 +925,7 @@ public abstract class DocValuesConsumer : IDisposable
 
         public override string ToString()
         {
-            return "SortedSetDocValuesSub(mappedDocID=" + mappedDocID + " values=" + values + ")";
+            return "SortedSetDocValuesSub(mappedDocID=" + MappedDocID + " values=" + values + ")";
         }
     }
 
@@ -1015,28 +985,28 @@ public abstract class DocValuesConsumer : IDisposable
         for (int sub = 0; sub < liveTerms.Length; sub++)
         {
             SortedSetDocValues dv = toMerge[sub];
-            IBits liveDocs = mergeState.liveDocs[sub];
+            IBits liveDocs = mergeState.LiveDocs[sub];
             if (liveDocs == null)
             {
-                liveTerms[sub] = dv.TermsEnum();
-                weights[sub] = dv.GetValueCount();
+                liveTerms[sub] = dv.GetTermsEnum();
+                weights[sub] = dv.ValueCount;
             }
             else
             {
-                LongBitSet bitset = new LongBitSet(dv.GetValueCount());
+                LongBitSet bitset = new LongBitSet(dv.ValueCount);
                 int docID;
                 while ((docID = dv.NextDoc()) != NoMoreDocs)
                 {
                     if (liveDocs[docID])
                     {
-                        for (int i = 0; i < dv.DocValueCount(); i++)
+                        for (int i = 0; i < dv.DocValueCount; i++)
                         {
                             bitset.Set(dv.NextOrd());
                         }
                     }
                 }
 
-                liveTerms[sub] = new BitsFilteredTermsEnum(dv.TermsEnum(), bitset);
+                liveTerms[sub] = new BitsFilteredTermsEnum(dv.GetTermsEnum(), bitset);
                 weights[sub] = bitset.Cardinality();
             }
         }
@@ -1051,14 +1021,14 @@ public abstract class DocValuesConsumer : IDisposable
     protected static IList<SortedSetDocValues> SelectLeavesToMerge(FieldInfo mergeFieldInfo, MergeState mergeState)
     {
         IList<SortedSetDocValues> toMerge = new List<SortedSetDocValues>();
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             SortedSetDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo fieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.SortedSet)
+                FieldInfo fieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                if (fieldInfo != null && fieldInfo.DocValuesType == DocValuesType.SortedSet)
                 {
                     values = docValuesProducer.GetSortedSet(fieldInfo);
                 }
@@ -1085,14 +1055,14 @@ public abstract class DocValuesConsumer : IDisposable
         IList<SortedSetDocValuesSub> subs = new List<SortedSetDocValuesSub>();
         long cost = 0;
         bool allSingletons = true;
-        for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+        for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
         {
             SortedSetDocValues values = null;
-            DocValuesProducer docValuesProducer = mergeState.docValuesProducers[i];
+            DocValuesProducer docValuesProducer = mergeState.DocValuesProducers[i];
             if (docValuesProducer != null)
             {
-                FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                if (readerFieldInfo != null && readerFieldInfo.GetDocValuesType() == DocValuesType.SortedSet)
+                FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                if (readerFieldInfo != null && readerFieldInfo.DocValuesType == DocValuesType.SortedSet)
                 {
                     values = docValuesProducer.GetSortedSet(readerFieldInfo);
                 }
@@ -1103,13 +1073,13 @@ public abstract class DocValuesConsumer : IDisposable
                 values = DocValues.EmptySortedSet();
             }
 
-            cost += values.Cost();
+            cost += values.Cost;
             if (allSingletons && DocValues.UnwrapSingleton(values) == null)
             {
                 allSingletons = false;
             }
 
-            subs.Add(new SortedSetDocValuesSub(mergeState.docMaps[i], values, map.GetGlobalOrds(i)));
+            subs.Add(new SortedSetDocValuesSub(mergeState.DocMaps[i], values, map.GetGlobalOrds(i)));
         }
 
         if (allSingletons)
@@ -1123,13 +1093,13 @@ public abstract class DocValuesConsumer : IDisposable
                 SortedDocValues singleValuedValues = DocValues.UnwrapSingleton(sub.values);
                 if (Asserts.Enabled && !(singleValuedValues != null))
                     throw new InvalidOperationException("singleValuedValues!=null");
-                singleValuedSubs.Add(new SortedDocValuesSub(sub.docMap, singleValuedValues, sub.map));
+                singleValuedSubs.Add(new SortedDocValuesSub(sub.DocMap, singleValuedValues, sub.map));
             }
 
             return DocValues.Singleton(MergeSortedValues(singleValuedSubs, mergeState, map));
         }
 
-        DocIDMerger<SortedSetDocValuesSub> docIDMerger = DocIDMerger<SortedSetDocValuesSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<SortedSetDocValuesSub> docIDMerger = DocIDMerger<SortedSetDocValuesSub>.Of(subs, mergeState.NeedsIndexSort);
         long finalCost = cost;
         return new AnonymousSortedSetDocValues(docIDMerger, finalCost, map, toMerge);
     }
@@ -1138,10 +1108,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         private int docID = -1;
         private SortedSetDocValuesSub currentSub;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -1152,7 +1119,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
             else
             {
-                docID = currentSub.mappedDocID;
+                docID = currentSub.MappedDocID;
             }
 
             return docID;
@@ -1174,15 +1141,9 @@ public abstract class DocValuesConsumer : IDisposable
             return currentSub.map[subOrd];
         }
 
-        public override int DocValueCount()
-        {
-            return currentSub.values.DocValueCount();
-        }
+        public override int DocValueCount => currentSub.values.DocValueCount;
 
-        public override long Cost()
-        {
-            return finalCost;
-        }
+        public override long Cost => finalCost;
 
         public override BytesRef LookupOrd(long ord)
         {
@@ -1191,17 +1152,14 @@ public abstract class DocValuesConsumer : IDisposable
             return toMerge[segmentNumber].LookupOrd(segmentOrd);
         }
 
-        public override long GetValueCount()
-        {
-            return map.GetValueCount();
-        }
+        public override long ValueCount => map.ValueCount;
 
-        public override TermsEnum TermsEnum()
+        public override TermsEnum GetTermsEnum()
         {
             TermsEnum[] subs = new TermsEnum[toMerge.Count];
             for (int sub = 0; sub < subs.Length; ++sub)
             {
-                subs[sub] = toMerge[sub].TermsEnum();
+                subs[sub] = toMerge[sub].GetTermsEnum();
             }
 
             return new MergedTermsEnum(map, subs);
@@ -1233,7 +1191,7 @@ public abstract class DocValuesConsumer : IDisposable
 
         protected override AcceptStatus Accept(BytesRef term)
         {
-            if (liveTerms[Ord()])
+            if (liveTerms[Ord])
             {
                 return AcceptStatus.Yes;
             }
@@ -1251,7 +1209,7 @@ public abstract class DocValuesConsumer : IDisposable
     {
         foreach (Number count in docToValueCount)
         {
-            if (count.LongValue() > 1)
+            if (count.LongValue > 1)
             {
                 return false;
             }
@@ -1281,7 +1239,7 @@ public abstract class DocValuesConsumer : IDisposable
 
         public override Number Next()
         {
-            int count = countIterator.Next().IntValue();
+            int count = countIterator.Next().IntValue;
             if (count == 0)
             {
                 return missingValue;

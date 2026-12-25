@@ -23,7 +23,7 @@ public class TestKnnGraph : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        randSeed = Random().NextLong();
+        RandSeed = Random().NextLong();
         if (Random().NextBoolean())
         {
             M = Random().NextInt(256) + 3;
@@ -312,7 +312,7 @@ public class TestKnnGraph : LuceneTestCase
                     IndexSearcher searcher = manager.Acquire();
                     try
                     {
-                        AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0.99F, 0.55F, 0.50F, 0.36F, 0.22F }, new float[] { 0F, 0.1F }, searcher.GetIndexReader());
+                        AssertGraphSearch(new int[] { 0, 15, 3, 18, 5 }, new float[] { 0.99F, 0.55F, 0.50F, 0.36F, 0.22F }, new float[] { 0F, 0.1F }, searcher.IndexReader);
                     }
                     finally
                     {
@@ -339,11 +339,11 @@ public class TestKnnGraph : LuceneTestCase
     private void AssertGraphSearch(int[] expected, float[] expectedScores, float[] vector, IndexReader reader)
     {
         TopDocs results = DoKnnSearch(reader, vector, 5);
-        StoredFields storedFields = reader.StoredFields();
-        foreach (ScoreDoc doc in results.scoreDocs)
+        StoredFields storedFields = reader.GetStoredFields();
+        foreach (ScoreDoc doc in results.ScoreDocs)
         {
             // map docId to insertion id
-            doc.doc = int.Parse(storedFields.Document(doc.doc)["id"]);
+            doc.Doc = int.Parse(storedFields.GetDocument(doc.Doc)["id"]);
         }
 
         AssertResults(expected, expectedScores, results);
@@ -357,11 +357,11 @@ public class TestKnnGraph : LuceneTestCase
 
     private void AssertResults(int[] expected, float[] expectedScores, TopDocs results)
     {
-        AssertEquals(results.ToString(), expected.Length, results.scoreDocs.Length);
+        AssertEquals(results.ToString(), expected.Length, results.ScoreDocs.Length);
         for (int i = expected.Length - 1; i >= 0; i--)
         {
-            AssertEquals("doc mismatch at idx: " + i + " results: " + Arrays.ToString(results.scoreDocs), expected[i], results.scoreDocs[i].doc);
-            AssertEquals("score mismatch at idx: " + i + " results: " + Arrays.ToString(results.scoreDocs), expectedScores[i], results.scoreDocs[i].score, 0.01F);
+            AssertEquals("doc mismatch at idx: " + i + " results: " + Arrays.ToString(results.ScoreDocs), expected[i], results.ScoreDocs[i].Doc);
+            AssertEquals("score mismatch at idx: " + i + " results: " + Arrays.ToString(results.ScoreDocs), expectedScores[i], results.ScoreDocs[i].Score, 0.01F);
         }
     }
 
@@ -381,10 +381,10 @@ public class TestKnnGraph : LuceneTestCase
         int numDocsWithVectors = 0;
         using (DirectoryReader dr = DirectoryReader.Open(iw))
         {
-            foreach (LeafReaderContext ctx in dr.Leaves())
+            foreach (LeafReaderContext ctx in dr.Leaves)
             {
-                LeafReader reader = ctx.Reader();
-                KnnVectorsReader knnFieldReader = ((CodecReader)reader).GetVectorReader();
+                LeafReader reader = ctx.Reader;
+                KnnVectorsReader knnFieldReader = ((CodecReader)reader).VectorReader;
                 if (knnFieldReader == null)
                 {
                     continue;
@@ -408,14 +408,14 @@ public class TestKnnGraph : LuceneTestCase
                 // assert vector values:
                 // stored vector values are the same as original
                 int nextDocWithVectors = 0;
-                StoredFields storedFields = reader.StoredFields();
-                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetEnumerator();
-                for (int i = 0; i < reader.MaxDoc(); i++)
+                StoredFields storedFields = reader.GetStoredFields();
+                KnnVectorValues.DocIndexIterator iterator = vectorValues.GetIterator();
+                for (int i = 0; i < reader.MaxDoc; i++)
                 {
                     nextDocWithVectors = iterator.Advance(i);
-                    while (i < nextDocWithVectors && i < reader.MaxDoc())
+                    while (i < nextDocWithVectors && i < reader.MaxDoc)
                     {
-                        int subid = int.Parse(storedFields.Document(i)["id"]);
+                        int subid = int.Parse(storedFields.GetDocument(i)["id"]);
                         AssertNull("document " + subid + ", expected to have no vector, does have one", values[subid]);
                         ++i;
                     }
@@ -425,9 +425,9 @@ public class TestKnnGraph : LuceneTestCase
                         break;
                     }
 
-                    int id = int.Parse(storedFields.Document(i)["id"]);
+                    int id = int.Parse(storedFields.GetDocument(i)["id"]);
                     // documents with KnnGraphValues have the expected vectors
-                    float[] scratch = vectorValues.VectorValue(iterator.Index());
+                    float[] scratch = vectorValues.GetVectorValue(iterator.Index);
                     AssertArrayEquals("vector did not match for doc " + i + ", id=" + id + ": " + Arrays.ToString(scratch), values[id], scratch, 0);
                     numDocsWithVectors++;
                 }
@@ -439,7 +439,7 @@ public class TestKnnGraph : LuceneTestCase
                 }
                 else
                 {
-                    AssertEquals(NoMoreDocs, iterator.DocID());
+                    AssertEquals(NoMoreDocs, iterator.DocID);
                 }
 
                 // assert graph values:
@@ -451,10 +451,10 @@ public class TestKnnGraph : LuceneTestCase
                 //   fully connected, i.e. any node is reachable from any other node.
                 // 4. If the number of nodes on the level exceeds maxConnOnLevel, assert that maxConnOnLevel
                 // is respected.
-                for (int level = 0; level < graphValues.NumLevels(); level++)
+                for (int level = 0; level < graphValues.NumLevels; level++)
                 {
                     int maxConnOnLevel = level == 0 ? M * 2 : M;
-                    int[][] graphOnLevel = new int[graphValues.Size()][];
+                    int[][] graphOnLevel = new int[graphValues.Count][];
                     int countOnLevel = 0;
                     bool foundOrphan = false;
                     HnswGraph.NodesIterator nodesItr = graphValues.GetNodesOnLevel(level);
@@ -483,7 +483,7 @@ public class TestKnnGraph : LuceneTestCase
                         countOnLevel++;
                     }
 
-                    AssertEquals(nodesItr.Size(), countOnLevel);
+                    AssertEquals(nodesItr.Count, countOnLevel);
                     AssertFalse("No nodes on level [" + level + "]", countOnLevel == 0);
                     if (countOnLevel == 1)
                     {

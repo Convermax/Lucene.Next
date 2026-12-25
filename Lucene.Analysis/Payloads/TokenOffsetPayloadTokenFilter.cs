@@ -4,7 +4,7 @@ using Lucene.Util;
 namespace Lucene.Analysis.Payloads;
 
 /// <summary>
-/// Adds the <c>OffsetAttribute.StartOffset()</c> and <c>OffsetAttribute.EndOffset()</c> First 4
+/// Adds the <c>OffsetAttribute.StartOffset</c> and <c>OffsetAttribute.EndOffset</c> First 4
 /// bytes are the start
 /// </summary>
 public class TokenOffsetPayloadTokenFilter : TokenFilter
@@ -22,8 +22,8 @@ public class TokenOffsetPayloadTokenFilter : TokenFilter
         if (input.IncrementToken())
         {
             byte[] data = new byte[8];
-            PayloadHelper.EncodeInt(offsetAtt.StartOffset(), data, 0);
-            PayloadHelper.EncodeInt(offsetAtt.EndOffset(), data, 4);
+            PayloadHelper.EncodeInt(offsetAtt.StartOffset, data, 0);
+            PayloadHelper.EncodeInt(offsetAtt.EndOffset, data, 4);
             BytesRef payload = new BytesRef(data);
             payAtt.SetPayload(payload);
             return true;

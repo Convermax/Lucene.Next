@@ -2337,7 +2337,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     /// <summary>
     /// Token literal values.
     /// </summary>
-    public static readonly string[] jjstrLiteralImages = new[]
+    public static readonly string[] JjstrLiteralImages = new[]
     {
         "",
         null,
@@ -2405,17 +2405,17 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
         int endLine;
         int beginColumn;
         int endColumn;
-        string im = jjstrLiteralImages[jjmatchedKind];
-        curTokenImage = (im == null) ? input_stream.GetImage() : im;
-        beginLine = input_stream.GetBeginLine();
-        beginColumn = input_stream.GetBeginColumn();
-        endLine = input_stream.GetEndLine();
-        endColumn = input_stream.GetEndColumn();
+        string im = JjstrLiteralImages[jjmatchedKind];
+        curTokenImage = (im == null) ? input_stream.Image : im;
+        beginLine = input_stream.BeginLine;
+        beginColumn = input_stream.BeginColumn;
+        endLine = input_stream.EndLine;
+        endColumn = input_stream.EndColumn;
         t = Token.NewToken(jjmatchedKind, curTokenImage);
-        t.beginLine = beginLine;
-        t.endLine = endLine;
-        t.beginColumn = beginColumn;
-        t.endColumn = endColumn;
+        t.BeginLine = beginLine;
+        t.EndLine = endLine;
+        t.BeginColumn = beginColumn;
+        t.EndColumn = endColumn;
         return t;
     }
 
@@ -2547,20 +2547,20 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
                 if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L)
                 {
                     matchedToken = JjFillToken();
-                    if (jjnewLexState[jjmatchedKind] != -1)
-                        curLexState = jjnewLexState[jjmatchedKind];
+                    if (JjnewLexState[jjmatchedKind] != -1)
+                        curLexState = JjnewLexState[jjmatchedKind];
                     return matchedToken;
                 }
                 else
                 {
-                    if (jjnewLexState[jjmatchedKind] != -1)
-                        curLexState = jjnewLexState[jjmatchedKind];
+                    if (JjnewLexState[jjmatchedKind] != -1)
+                        curLexState = JjnewLexState[jjmatchedKind];
                     continue;
                 }
             }
 
-            int error_line = input_stream.GetEndLine();
-            int error_column = input_stream.GetEndColumn();
+            int error_line = input_stream.EndLine;
+            int error_column = input_stream.EndColumn;
             string error_after = null;
             bool EOFSeen = false;
             try
@@ -2571,7 +2571,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             catch (java.io.IOException e1)
             {
                 EOFSeen = true;
-                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+                error_after = curPos <= 1 ? "" : input_stream.Image;
                 if (curChar == '\n' || curChar == '\r')
                 {
                     error_line++;
@@ -2584,7 +2584,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
             if (!EOFSeen)
             {
                 input_stream.Backup(1);
-                error_after = curPos <= 1 ? "" : input_stream.GetImage();
+                error_after = curPos <= 1 ? "" : input_stream.Image;
             }
 
             throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LexicalError);
@@ -2711,7 +2711,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     /// <summary>
     /// Lexer state names.
     /// </summary>
-    public static readonly string[] lexStateNames = new[]
+    public static readonly string[] LexStateNames = new[]
     {
         "Function",
         "Range",
@@ -2720,7 +2720,7 @@ public class StandardSyntaxParserTokenManager : IStandardSyntaxParserConstants
     /// <summary>
     /// Lex State array.
     /// </summary>
-    public static readonly int[] jjnewLexState = new[]
+    public static readonly int[] JjnewLexState = new[]
     {
         -1,
         -1,

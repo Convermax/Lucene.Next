@@ -36,7 +36,7 @@ public class TestPForUtil : LuceneTestCase
             AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BlockSize, (i + 1) * ForUtil.BlockSize), ints);
         }
 
-        AssertEquals(endPointer, @in.GetFilePointer());
+        AssertEquals(endPointer, @in.FilePointer);
         @in.Dispose();
         d.Dispose();
     }
@@ -49,7 +49,7 @@ public class TestPForUtil : LuceneTestCase
             int bpv = TestUtil.NextInt(Random(), 0, maxBpv);
             for (int j = 0; j < ForUtil.BlockSize; ++j)
             {
-                values[i * ForUtil.BlockSize + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
+                values[i * ForUtil.BlockSize + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.GetMaxValue(bpv));
                 if (Random().NextInt(100) == 0)
                 {
                     int exceptionBpv;
@@ -85,7 +85,7 @@ public class TestPForUtil : LuceneTestCase
             pforUtil.Encode(source, @out);
         }
 
-        long endPointer = @out.GetFilePointer();
+        long endPointer = @out.FilePointer;
         @out.Dispose();
         return endPointer;
     }

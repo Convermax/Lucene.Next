@@ -78,7 +78,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);
-            float payFloat = PayloadHelper.DecodeFloat(payData.bytes);
+            float payFloat = PayloadHelper.DecodeFloat(payData.Bytes);
             AssertEquals(0.1F, payFloat, 0.0F);
         }
 
@@ -157,7 +157,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
             AssertNotNull(payAttr);
             BytesRef payData = payAttr.GetPayload();
             AssertNotNull(payData);
-            float payFloat = PayloadHelper.DecodeFloat(payData.bytes);
+            float payFloat = PayloadHelper.DecodeFloat(payData.Bytes);
             AssertEquals(0.1F, payFloat, 0.0F);
         }
 

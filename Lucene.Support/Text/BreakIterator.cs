@@ -31,10 +31,7 @@ public abstract class BreakIterator : ICloneable
         return MemberwiseClone();
     }
 
-    public int Current()
-    {
-        return pos < 0 || pos >= boundaries.Length ? Done : boundaries[pos];
-    }
+    public int Current => pos < 0 || pos >= boundaries.Length ? Done : boundaries[pos];
 
     public bool IsBoundary(int offset)
     {
@@ -92,7 +89,7 @@ public abstract class BreakIterator : ICloneable
     public void SetText(CharacterIterator newText)
     {
         ArgumentNullException.ThrowIfNull(newText);
-        int length = Math.Max(0, newText.GetEndIndex() - newText.GetBeginIndex());
+        int length = Math.Max(0, newText.EndIndex - newText.BeginIndex);
         if (length == 0)
         {
             SetText(string.Empty);

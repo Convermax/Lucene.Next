@@ -9,7 +9,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: for multi readers, you'll get better performance by gathering the sub readers
-/// using <see cref="IndexReader.GetContext()"/> to get the atomic leaves and then operate per-LeafReader,
+/// using <see cref="IndexReader.Context"/> to get the atomic leaves and then operate per-LeafReader,
 /// instead of using this class.
 /// </para>
 /// <para>
@@ -40,7 +40,7 @@ public class MultiDocValues
     /// </summary>
     public static NumericDocValues GetNormValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -48,16 +48,16 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetNormValues(field);
+            return leaves[0].Reader.GetNormValues(field);
         }
 
         // Check if any of the leaf reader which has this field has norms.
         bool normFound = false;
         foreach (LeafReaderContext leaf in leaves)
         {
-            LeafReader reader = leaf.Reader();
-            FieldInfo info = reader.GetFieldInfos().FieldInfo(field);
-            if (info != null && info.HasNorms())
+            LeafReader reader = leaf.Reader;
+            FieldInfo info = reader.FieldInfos.GetFieldInfo(field);
+            if (info != null && info.HasNorms)
             {
                 normFound = true;
                 break;
@@ -91,7 +91,7 @@ public class MultiDocValues
                     }
 
                     currentLeaf = leaves[nextLeaf];
-                    currentValues = currentLeaf.Reader().GetNormValues(field);
+                    currentValues = currentLeaf.Reader.GetNormValues(field);
                     nextLeaf++;
                     continue;
                 }
@@ -103,16 +103,13 @@ public class MultiDocValues
                 }
                 else
                 {
-                    docID = currentLeaf.docBase + newDocID;
+                    docID = currentLeaf.DocBase + newDocID;
                     return docID;
                 }
             }
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int Advance(int targetDocID)
         {
@@ -121,7 +118,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -132,7 +129,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetNormValues(field);
+                currentValues = currentLeaf.Reader.GetNormValues(field);
                 if (currentValues == null)
                 {
                     return NextDoc();
@@ -141,7 +138,7 @@ public class MultiDocValues
                 nextLeaf = readerIndex + 1;
             }
 
-            int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
+            int newDocID = currentValues.Advance(targetDocID - currentLeaf.DocBase);
             if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
@@ -149,7 +146,7 @@ public class MultiDocValues
             }
             else
             {
-                docID = currentLeaf.docBase + newDocID;
+                docID = currentLeaf.DocBase + newDocID;
                 return docID;
             }
         }
@@ -161,7 +158,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -170,7 +167,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetNormValues(field);
+                currentValues = currentLeaf.Reader.GetNormValues(field);
                 nextLeaf = readerIndex + 1;
             }
 
@@ -180,18 +177,18 @@ public class MultiDocValues
                 return false;
             }
 
-            return currentValues.AdvanceExact(targetDocID - currentLeaf.docBase);
+            return currentValues.AdvanceExact(targetDocID - currentLeaf.DocBase);
         }
 
-        public override long LongValue()
-        {
-            return currentValues.LongValue();
-        }
+        public override long LongValue => currentValues.LongValue;
 
-        public override long Cost()
+        public override long Cost
         {
-            // TODO
-            return 0;
+            get
+            {
+                // TODO
+                return 0;
+            }
         }
 
         private readonly IList<LeafReaderContext> leaves;
@@ -208,7 +205,7 @@ public class MultiDocValues
     /// </summary>
     public static NumericDocValues GetNumericValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -216,16 +213,16 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetNumericDocValues(field);
+            return leaves[0].Reader.GetNumericDocValues(field);
         }
 
         bool anyReal = false;
         foreach (LeafReaderContext leaf in leaves)
         {
-            FieldInfo fieldInfo = leaf.Reader().GetFieldInfos().FieldInfo(field);
+            FieldInfo fieldInfo = leaf.Reader.FieldInfos.GetFieldInfo(field);
             if (fieldInfo != null)
             {
-                DocValuesType dvType = fieldInfo.GetDocValuesType();
+                DocValuesType dvType = fieldInfo.DocValuesType;
                 if (dvType == DocValuesType.Numeric)
                 {
                     anyReal = true;
@@ -248,10 +245,7 @@ public class MultiDocValues
         private NumericDocValues currentValues;
         private LeafReaderContext currentLeaf;
         private int docID = -1;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -266,7 +260,7 @@ public class MultiDocValues
                     }
 
                     currentLeaf = leaves[nextLeaf];
-                    currentValues = currentLeaf.Reader().GetNumericDocValues(field);
+                    currentValues = currentLeaf.Reader.GetNumericDocValues(field);
                     nextLeaf++;
                 }
 
@@ -277,7 +271,7 @@ public class MultiDocValues
                 }
                 else
                 {
-                    docID = currentLeaf.docBase + newDocID;
+                    docID = currentLeaf.DocBase + newDocID;
                     return docID;
                 }
             }
@@ -290,7 +284,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -301,7 +295,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetNumericDocValues(field);
+                currentValues = currentLeaf.Reader.GetNumericDocValues(field);
                 nextLeaf = readerIndex + 1;
                 if (currentValues == null)
                 {
@@ -309,7 +303,7 @@ public class MultiDocValues
                 }
             }
 
-            int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
+            int newDocID = currentValues.Advance(targetDocID - currentLeaf.DocBase);
             if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
@@ -317,7 +311,7 @@ public class MultiDocValues
             }
             else
             {
-                docID = currentLeaf.docBase + newDocID;
+                docID = currentLeaf.DocBase + newDocID;
                 return docID;
             }
         }
@@ -329,7 +323,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -338,7 +332,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetNumericDocValues(field);
+                currentValues = currentLeaf.Reader.GetNumericDocValues(field);
                 nextLeaf = readerIndex + 1;
             }
 
@@ -348,18 +342,18 @@ public class MultiDocValues
                 return false;
             }
 
-            return currentValues.AdvanceExact(targetDocID - currentLeaf.docBase);
+            return currentValues.AdvanceExact(targetDocID - currentLeaf.DocBase);
         }
 
-        public override long LongValue()
-        {
-            return currentValues.LongValue();
-        }
+        public override long LongValue => currentValues.LongValue;
 
-        public override long Cost()
+        public override long Cost
         {
-            // TODO
-            return 0;
+            get
+            {
+                // TODO
+                return 0;
+            }
         }
 
         private readonly IList<LeafReaderContext> leaves;
@@ -376,7 +370,7 @@ public class MultiDocValues
     /// </summary>
     public static BinaryDocValues GetBinaryValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -384,16 +378,16 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetBinaryDocValues(field);
+            return leaves[0].Reader.GetBinaryDocValues(field);
         }
 
         bool anyReal = false;
         foreach (LeafReaderContext leaf in leaves)
         {
-            FieldInfo fieldInfo = leaf.Reader().GetFieldInfos().FieldInfo(field);
+            FieldInfo fieldInfo = leaf.Reader.FieldInfos.GetFieldInfo(field);
             if (fieldInfo != null)
             {
-                DocValuesType dvType = fieldInfo.GetDocValuesType();
+                DocValuesType dvType = fieldInfo.DocValuesType;
                 if (dvType == DocValuesType.Binary)
                 {
                     anyReal = true;
@@ -429,7 +423,7 @@ public class MultiDocValues
                     }
 
                     currentLeaf = leaves[nextLeaf];
-                    currentValues = currentLeaf.Reader().GetBinaryDocValues(field);
+                    currentValues = currentLeaf.Reader.GetBinaryDocValues(field);
                     nextLeaf++;
                 }
 
@@ -440,16 +434,13 @@ public class MultiDocValues
                 }
                 else
                 {
-                    docID = currentLeaf.docBase + newDocID;
+                    docID = currentLeaf.DocBase + newDocID;
                     return docID;
                 }
             }
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int Advance(int targetDocID)
         {
@@ -458,7 +449,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -469,7 +460,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetBinaryDocValues(field);
+                currentValues = currentLeaf.Reader.GetBinaryDocValues(field);
                 nextLeaf = readerIndex + 1;
                 if (currentValues == null)
                 {
@@ -477,7 +468,7 @@ public class MultiDocValues
                 }
             }
 
-            int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
+            int newDocID = currentValues.Advance(targetDocID - currentLeaf.DocBase);
             if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
@@ -485,7 +476,7 @@ public class MultiDocValues
             }
             else
             {
-                docID = currentLeaf.docBase + newDocID;
+                docID = currentLeaf.DocBase + newDocID;
                 return docID;
             }
         }
@@ -497,7 +488,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -506,7 +497,7 @@ public class MultiDocValues
                 }
 
                 currentLeaf = leaves[readerIndex];
-                currentValues = currentLeaf.Reader().GetBinaryDocValues(field);
+                currentValues = currentLeaf.Reader.GetBinaryDocValues(field);
                 nextLeaf = readerIndex + 1;
             }
 
@@ -516,18 +507,18 @@ public class MultiDocValues
                 return false;
             }
 
-            return currentValues.AdvanceExact(targetDocID - currentLeaf.docBase);
+            return currentValues.AdvanceExact(targetDocID - currentLeaf.DocBase);
         }
 
-        public override BytesRef BinaryValue()
-        {
-            return currentValues.BinaryValue();
-        }
+        public override BytesRef BinaryValue => currentValues.BinaryValue;
 
-        public override long Cost()
+        public override long Cost
         {
-            // TODO
-            return 0;
+            get
+            {
+                // TODO
+                return 0;
+            }
         }
 
         private readonly IList<LeafReaderContext> leaves;
@@ -550,7 +541,7 @@ public class MultiDocValues
     /// </summary>
     public static SortedNumericDocValues GetSortedNumericValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -558,7 +549,7 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetSortedNumericDocValues(field);
+            return leaves[0].Reader.GetSortedNumericDocValues(field);
         }
 
         bool anyReal = false;
@@ -567,7 +558,7 @@ public class MultiDocValues
         for (int i = 0; i < size; i++)
         {
             LeafReaderContext context = leaves[i];
-            SortedNumericDocValues v = context.Reader().GetSortedNumericDocValues(field);
+            SortedNumericDocValues v = context.Reader.GetSortedNumericDocValues(field);
             if (v == null)
             {
                 v = DocValues.EmptySortedNumeric();
@@ -578,7 +569,7 @@ public class MultiDocValues
             }
 
             values[i] = v;
-            totalCost += v.Cost();
+            totalCost += v.Cost;
         }
 
         if (anyReal == false)
@@ -620,16 +611,13 @@ public class MultiDocValues
                 }
                 else
                 {
-                    docID = currentLeaf.docBase + newDocID;
+                    docID = currentLeaf.DocBase + newDocID;
                     return docID;
                 }
             }
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int Advance(int targetDocID)
         {
@@ -638,7 +626,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -653,7 +641,7 @@ public class MultiDocValues
                 nextLeaf = readerIndex + 1;
             }
 
-            int newDocID = currentValues.Advance(targetDocID - currentLeaf.docBase);
+            int newDocID = currentValues.Advance(targetDocID - currentLeaf.DocBase);
             if (newDocID == NoMoreDocs)
             {
                 currentValues = null;
@@ -661,7 +649,7 @@ public class MultiDocValues
             }
             else
             {
-                docID = currentLeaf.docBase + newDocID;
+                docID = currentLeaf.DocBase + newDocID;
                 return docID;
             }
         }
@@ -673,7 +661,7 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, leaves);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, leaves);
             if (readerIndex >= nextLeaf)
             {
                 if (readerIndex == leaves.Count)
@@ -692,18 +680,12 @@ public class MultiDocValues
                 return false;
             }
 
-            return currentValues.AdvanceExact(targetDocID - currentLeaf.docBase);
+            return currentValues.AdvanceExact(targetDocID - currentLeaf.DocBase);
         }
 
-        public override long Cost()
-        {
-            return finalTotalCost;
-        }
+        public override long Cost => finalTotalCost;
 
-        public override int DocValueCount()
-        {
-            return currentValues.DocValueCount();
-        }
+        public override int DocValueCount => currentValues.DocValueCount;
 
         public override long NextValue()
         {
@@ -732,7 +714,7 @@ public class MultiDocValues
     /// </summary>
     public static SortedDocValues GetSortedValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -740,7 +722,7 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetSortedDocValues(field);
+            return leaves[0].Reader.GetSortedDocValues(field);
         }
 
         bool anyReal = false;
@@ -750,7 +732,7 @@ public class MultiDocValues
         for (int i = 0; i < size; i++)
         {
             LeafReaderContext context = leaves[i];
-            SortedDocValues v = context.Reader().GetSortedDocValues(field);
+            SortedDocValues v = context.Reader.GetSortedDocValues(field);
             if (v == null)
             {
                 v = DocValues.EmptySorted();
@@ -758,22 +740,22 @@ public class MultiDocValues
             else
             {
                 anyReal = true;
-                totalCost += v.Cost();
+                totalCost += v.Cost;
             }
 
             values[i] = v;
-            starts[i] = context.docBase;
+            starts[i] = context.DocBase;
         }
 
-        starts[size] = r.MaxDoc();
+        starts[size] = r.MaxDoc;
         if (anyReal == false)
         {
             return null;
         }
         else
         {
-            IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
-            IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
+            IndexReader.ICacheHelper cacheHelper = r.ReaderCacheHelper;
+            IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.Key;
             OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.Default);
             return new MultiSortedDocValues(values, starts, mapping, totalCost);
         }
@@ -791,7 +773,7 @@ public class MultiDocValues
     /// </summary>
     public static SortedSetDocValues GetSortedSetValues(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         int size = leaves.Count;
         if (size == 0)
         {
@@ -799,7 +781,7 @@ public class MultiDocValues
         }
         else if (size == 1)
         {
-            return leaves[0].Reader().GetSortedSetDocValues(field);
+            return leaves[0].Reader.GetSortedSetDocValues(field);
         }
 
         bool anyReal = false;
@@ -809,7 +791,7 @@ public class MultiDocValues
         for (int i = 0; i < size; i++)
         {
             LeafReaderContext context = leaves[i];
-            SortedSetDocValues v = context.Reader().GetSortedSetDocValues(field);
+            SortedSetDocValues v = context.Reader.GetSortedSetDocValues(field);
             if (v == null)
             {
                 v = DocValues.EmptySortedSet();
@@ -817,22 +799,22 @@ public class MultiDocValues
             else
             {
                 anyReal = true;
-                totalCost += v.Cost();
+                totalCost += v.Cost;
             }
 
             values[i] = v;
-            starts[i] = context.docBase;
+            starts[i] = context.DocBase;
         }
 
-        starts[size] = r.MaxDoc();
+        starts[size] = r.MaxDoc;
         if (anyReal == false)
         {
             return null;
         }
         else
         {
-            IndexReader.ICacheHelper cacheHelper = r.GetReaderCacheHelper();
-            IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.GetKey();
+            IndexReader.ICacheHelper cacheHelper = r.ReaderCacheHelper;
+            IndexReader.CacheKey owner = cacheHelper == null ? null : cacheHelper.Key;
             OrdinalMap mapping = OrdinalMap.Build(owner, values, PackedInts.Default);
             return new MultiSortedSetDocValues(values, starts, mapping, totalCost);
         }
@@ -847,15 +829,15 @@ public class MultiDocValues
         /// <summary>
         /// docbase for each leaf: parallel with <c>Values</c>
         /// </summary>
-        public readonly int[] docStarts;
+        public readonly int[] DocStarts;
         /// <summary>
         /// leaf values
         /// </summary>
-        public readonly SortedDocValues[] values;
+        public readonly SortedDocValues[] Values;
         /// <summary>
         /// ordinal map mapping ords from <c>values</c> to global ord space
         /// </summary>
-        public readonly OrdinalMap mapping;
+        public readonly OrdinalMap Mapping;
         private readonly long totalCost;
         private int nextLeaf;
         private SortedDocValues currentValues;
@@ -868,16 +850,13 @@ public class MultiDocValues
         {
             if (Asserts.Enabled && !(docStarts.Length == values.Length + 1))
                 throw new InvalidOperationException("docStarts.length==values.length+1");
-            this.values = values;
-            this.docStarts = docStarts;
-            this.mapping = mapping;
+            this.Values = values;
+            this.DocStarts = docStarts;
+            this.Mapping = mapping;
             this.totalCost = totalCost;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -885,14 +864,14 @@ public class MultiDocValues
             {
                 while (currentValues == null)
                 {
-                    if (nextLeaf == values.Length)
+                    if (nextLeaf == Values.Length)
                     {
                         docID = NoMoreDocs;
                         return docID;
                     }
 
-                    currentDocStart = docStarts[nextLeaf];
-                    currentValues = values[nextLeaf];
+                    currentDocStart = DocStarts[nextLeaf];
+                    currentValues = Values[nextLeaf];
                     nextLeaf++;
                 }
 
@@ -916,18 +895,18 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, docStarts);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, DocStarts);
             if (readerIndex >= nextLeaf)
             {
-                if (readerIndex == values.Length)
+                if (readerIndex == Values.Length)
                 {
                     currentValues = null;
                     docID = NoMoreDocs;
                     return docID;
                 }
 
-                currentDocStart = docStarts[readerIndex];
-                currentValues = values[readerIndex];
+                currentDocStart = DocStarts[readerIndex];
+                currentValues = Values[readerIndex];
                 nextLeaf = readerIndex + 1;
             }
 
@@ -951,16 +930,16 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, docStarts);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, DocStarts);
             if (readerIndex >= nextLeaf)
             {
-                if (readerIndex == values.Length)
+                if (readerIndex == Values.Length)
                 {
                     throw new ArgumentException("Out of range: " + targetDocID);
                 }
 
-                currentDocStart = docStarts[readerIndex];
-                currentValues = values[readerIndex];
+                currentDocStart = DocStarts[readerIndex];
+                currentValues = Values[readerIndex];
                 nextLeaf = readerIndex + 1;
             }
 
@@ -973,27 +952,18 @@ public class MultiDocValues
             return currentValues.AdvanceExact(targetDocID - currentDocStart);
         }
 
-        public override int OrdValue()
-        {
-            return (int)mapping.GetGlobalOrds(nextLeaf - 1)[currentValues.OrdValue()];
-        }
+        public override int OrdValue => (int)Mapping.GetGlobalOrds(nextLeaf - 1)[currentValues.OrdValue];
 
         public override BytesRef LookupOrd(int ord)
         {
-            int subIndex = mapping.GetFirstSegmentNumber(ord);
-            int segmentOrd = (int)mapping.GetFirstSegmentOrd(ord);
-            return values[subIndex].LookupOrd(segmentOrd);
+            int subIndex = Mapping.GetFirstSegmentNumber(ord);
+            int segmentOrd = (int)Mapping.GetFirstSegmentOrd(ord);
+            return Values[subIndex].LookupOrd(segmentOrd);
         }
 
-        public override int GetValueCount()
-        {
-            return (int)mapping.GetValueCount();
-        }
+        public override int ValueCount => (int)Mapping.ValueCount;
 
-        public override long Cost()
-        {
-            return totalCost;
-        }
+        public override long Cost => totalCost;
     }
 
     /// <summary>
@@ -1005,15 +975,15 @@ public class MultiDocValues
         /// <summary>
         /// docbase for each leaf: parallel with <c>Values</c>
         /// </summary>
-        public readonly int[] docStarts;
+        public readonly int[] DocStarts;
         /// <summary>
         /// leaf values
         /// </summary>
-        public readonly SortedSetDocValues[] values;
+        public readonly SortedSetDocValues[] Values;
         /// <summary>
         /// ordinal map mapping ords from <c>values</c> to global ord space
         /// </summary>
-        public readonly OrdinalMap mapping;
+        public readonly OrdinalMap Mapping;
         private readonly long totalCost;
         private int nextLeaf;
         private SortedSetDocValues currentValues;
@@ -1026,16 +996,13 @@ public class MultiDocValues
         {
             if (Asserts.Enabled && !(docStarts.Length == values.Length + 1))
                 throw new InvalidOperationException("docStarts.length==values.length+1");
-            this.values = values;
-            this.docStarts = docStarts;
-            this.mapping = mapping;
+            this.Values = values;
+            this.DocStarts = docStarts;
+            this.Mapping = mapping;
             this.totalCost = totalCost;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -1043,14 +1010,14 @@ public class MultiDocValues
             {
                 while (currentValues == null)
                 {
-                    if (nextLeaf == values.Length)
+                    if (nextLeaf == Values.Length)
                     {
                         docID = NoMoreDocs;
                         return docID;
                     }
 
-                    currentDocStart = docStarts[nextLeaf];
-                    currentValues = values[nextLeaf];
+                    currentDocStart = DocStarts[nextLeaf];
+                    currentValues = Values[nextLeaf];
                     nextLeaf++;
                 }
 
@@ -1074,18 +1041,18 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, docStarts);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, DocStarts);
             if (readerIndex >= nextLeaf)
             {
-                if (readerIndex == values.Length)
+                if (readerIndex == Values.Length)
                 {
                     currentValues = null;
                     docID = NoMoreDocs;
                     return docID;
                 }
 
-                currentDocStart = docStarts[readerIndex];
-                currentValues = values[readerIndex];
+                currentDocStart = DocStarts[readerIndex];
+                currentValues = Values[readerIndex];
                 nextLeaf = readerIndex + 1;
             }
 
@@ -1109,16 +1076,16 @@ public class MultiDocValues
                 throw new ArgumentException("can only advance beyond current document: on docID=" + docID + " but targetDocID=" + targetDocID);
             }
 
-            int readerIndex = ReaderUtil.SubIndex(targetDocID, docStarts);
+            int readerIndex = ReaderUtil.GetSubIndex(targetDocID, DocStarts);
             if (readerIndex >= nextLeaf)
             {
-                if (readerIndex == values.Length)
+                if (readerIndex == Values.Length)
                 {
                     throw new ArgumentException("Out of range: " + targetDocID);
                 }
 
-                currentDocStart = docStarts[readerIndex];
-                currentValues = values[readerIndex];
+                currentDocStart = DocStarts[readerIndex];
+                currentValues = Values[readerIndex];
                 nextLeaf = readerIndex + 1;
             }
 
@@ -1134,29 +1101,20 @@ public class MultiDocValues
         public override long NextOrd()
         {
             long segmentOrd = currentValues.NextOrd();
-            return mapping.GetGlobalOrds(nextLeaf - 1)[segmentOrd];
+            return Mapping.GetGlobalOrds(nextLeaf - 1)[segmentOrd];
         }
 
-        public override int DocValueCount()
-        {
-            return currentValues.DocValueCount();
-        }
+        public override int DocValueCount => currentValues.DocValueCount;
 
         public override BytesRef LookupOrd(long ord)
         {
-            int subIndex = mapping.GetFirstSegmentNumber(ord);
-            long segmentOrd = mapping.GetFirstSegmentOrd(ord);
-            return values[subIndex].LookupOrd(segmentOrd);
+            int subIndex = Mapping.GetFirstSegmentNumber(ord);
+            long segmentOrd = Mapping.GetFirstSegmentOrd(ord);
+            return Values[subIndex].LookupOrd(segmentOrd);
         }
 
-        public override long GetValueCount()
-        {
-            return mapping.GetValueCount();
-        }
+        public override long ValueCount => Mapping.ValueCount;
 
-        public override long Cost()
-        {
-            return totalCost;
-        }
+        public override long Cost => totalCost;
     }
 }

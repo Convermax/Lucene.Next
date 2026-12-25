@@ -10,19 +10,19 @@ public class TopDocs
     /// <summary>
     /// The total number of hits for the query.
     /// </summary>
-    public TotalHits totalHits;
+    public TotalHits TotalHits;
     /// <summary>
     /// The top hits for the query.
     /// </summary>
-    public ScoreDoc[] scoreDocs;
+    public ScoreDoc[] ScoreDocs;
     /// <summary>
     /// Internal comparator with shardIndex
     /// </summary>
-    private static readonly IComparer<ScoreDoc> ShardIndexTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.shardIndex);
+    private static readonly IComparer<ScoreDoc> ShardIndexTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.ShardIndex);
     /// <summary>
     /// Internal comparator with docID
     /// </summary>
-    private static readonly IComparer<ScoreDoc> DocIdTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.doc);
+    private static readonly IComparer<ScoreDoc> DocIdTieBreaker = Comparator.ComparingInt<ScoreDoc>((d) => d.Doc);
     /// <summary>
     /// Default comparator
     /// </summary>
@@ -32,8 +32,8 @@ public class TopDocs
     /// </summary>
     public TopDocs(TotalHits totalHits, ScoreDoc[] scoreDocs)
     {
-        this.totalHits = totalHits;
-        this.scoreDocs = scoreDocs;
+        this.TotalHits = totalHits;
+        this.ScoreDocs = scoreDocs;
     }
 
     // Refers to one hit:
@@ -86,7 +86,7 @@ public class TopDocs
             this.shardHits = new ScoreDoc[shardHits.Length][];
             for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
             {
-                this.shardHits[shardIDX] = shardHits[shardIDX].scoreDocs;
+                this.shardHits[shardIDX] = shardHits[shardIDX].ScoreDocs;
             }
 
             this.tieBreakerComparator = tieBreakerComparator;
@@ -99,11 +99,11 @@ public class TopDocs
                 throw new InvalidOperationException("first!=second");
             ScoreDoc firstScoreDoc = shardHits[first.shardIndex][first.hitIndex];
             ScoreDoc secondScoreDoc = shardHits[second.shardIndex][second.hitIndex];
-            if (firstScoreDoc.score < secondScoreDoc.score)
+            if (firstScoreDoc.Score < secondScoreDoc.Score)
             {
                 return false;
             }
-            else if (firstScoreDoc.score > secondScoreDoc.score)
+            else if (firstScoreDoc.Score > secondScoreDoc.Score)
             {
                 return true;
             }
@@ -127,7 +127,7 @@ public class TopDocs
             this.tieBreaker = tieBreaker;
             for (int shardIDX = 0; shardIDX < shardHits.Length; shardIDX++)
             {
-                ScoreDoc[] shard = shardHits[shardIDX].scoreDocs;
+                ScoreDoc[] shard = shardHits[shardIDX].ScoreDocs;
                 // System.out.println("  init shardIdx=" + shardIDX + " hits=" + shard);
                 if (shard != null)
                 {
@@ -142,7 +142,7 @@ public class TopDocs
                         }
 
                         FieldDoc fd = (FieldDoc)sd;
-                        if (fd.fields == null)
+                        if (fd.Fields == null)
                         {
                             throw new ArgumentException("shard " + shardIDX + " did not set sort field values (FieldDoc.fields is null)");
                         }
@@ -157,7 +157,7 @@ public class TopDocs
             {
                 SortField sortField = sortFields[compIDX];
                 comparators[compIDX] = sortField.GetComparator(1, Pruning.None);
-                reverseMul[compIDX] = sortField.GetReverse() ? -1 : 1;
+                reverseMul[compIDX] = sortField.Reverse ? -1 : 1;
             }
         }
 
@@ -171,7 +171,7 @@ public class TopDocs
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
             {
                 FieldComparator comp = comparators[compIDX];
-                int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.fields.GetValue(compIDX), secondFD.fields.GetValue(compIDX));
+                int cmp = reverseMul[compIDX] * comp.CompareValues(firstFD.Fields.GetValue(compIDX), secondFD.Fields.GetValue(compIDX));
                 if (cmp != 0)
                 {
                     // System.out.println("    return " + (cmp < 0));
@@ -296,17 +296,17 @@ public class TopDocs
             TopDocs shard = shardHits[shardIDX];
             // totalHits can be non-zero even if no hits were
             // collected, when searchAfter was used:
-            totalHitCount += shard.totalHits.value;
+            totalHitCount += shard.TotalHits.Value;
             // If any hit count is a lower bound then the merged
             // total hit count is a lower bound as well
-            if (shard.totalHits.relation == TotalHitsRelation.GreaterThanOrEqualTo)
+            if (shard.TotalHits.Relation == TotalHitsRelation.GreaterThanOrEqualTo)
             {
                 totalHitsRelation = TotalHitsRelation.GreaterThanOrEqualTo;
             }
 
-            if (shard.scoreDocs != null && shard.scoreDocs.Length > 0)
+            if (shard.ScoreDocs != null && shard.ScoreDocs.Length > 0)
             {
-                availHitCount += shard.scoreDocs.Length;
+                availHitCount += shard.ScoreDocs.Length;
                 queue.Add(new ShardRef(shardIDX));
             }
         }
@@ -325,29 +325,29 @@ public class TopDocs
             int hitUpto = 0;
             while (hitUpto < numIterOnHits)
             {
-                if (Asserts.Enabled && !(queue.Size() > 0))
+                if (Asserts.Enabled && !(queue.Count > 0))
                     throw new InvalidOperationException("queue.Count>0");
-                ShardRef @ref = queue.Top();
-                ScoreDoc hit = shardHits[@ref.shardIndex].scoreDocs[@ref.hitIndex++];
+                ShardRef @ref = queue.Top;
+                ScoreDoc hit = shardHits[@ref.shardIndex].ScoreDocs[@ref.hitIndex++];
                 // Irrespective of whether we use shard indices for tie breaking or not, we check for
                 // consistent
                 // order in shard indices to defend against potential bugs
                 if (hitUpto > 0)
                 {
-                    if (unsetShardIndex != (hit.shardIndex == -1))
+                    if (unsetShardIndex != (hit.ShardIndex == -1))
                     {
                         throw new ArgumentException("Inconsistent order of shard indices");
                     }
                 }
 
-                unsetShardIndex |= hit.shardIndex == -1;
+                unsetShardIndex |= hit.ShardIndex == -1;
                 if (hitUpto >= start)
                 {
                     hits[hitUpto - start] = hit;
                 }
 
                 hitUpto++;
-                if (@ref.hitIndex < shardHits[@ref.shardIndex].scoreDocs.Length)
+                if (@ref.hitIndex < shardHits[@ref.shardIndex].ScoreDocs.Length)
                 {
                     // Not done with this these TopDocs yet:
                     queue.UpdateTop();
@@ -370,7 +370,7 @@ public class TopDocs
         }
     }
 
-    private record ShardIndexAndDoc(int shardIndex, int doc)
+    private record ShardIndexAndDoc(int ShardIndex, int Doc)
     {
     }
 
@@ -405,9 +405,9 @@ public class TopDocs
         bool? shardIndexSet = null;
         foreach (TopDocs topDocs in hits)
         {
-            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
             {
-                bool thisShardIndexSet = scoreDoc.shardIndex != -1;
+                bool thisShardIndexSet = scoreDoc.ShardIndex != -1;
                 if (shardIndexSet == null)
                 {
                     shardIndexSet = thisShardIndexSet;
@@ -426,24 +426,24 @@ public class TopDocs
         {
             // A document is a hit globally if it is a hit for any of the top docs, so we compute the
             // total hit count as the max total hit count.
-            totalHitCount = Math.Max(totalHitCount, topDoc.totalHits.value);
-            for (int i = 0; i < topDoc.scoreDocs.Length; ++i)
+            totalHitCount = Math.Max(totalHitCount, topDoc.TotalHits.Value);
+            for (int i = 0; i < topDoc.ScoreDocs.Length; ++i)
             {
-                ScoreDoc scoreDoc = topDoc.scoreDocs[i];
+                ScoreDoc scoreDoc = topDoc.ScoreDocs[i];
                 int rank = i + 1;
                 double rrfScoreContribution = 1D / checked(k + rank);
-                rrfScore.Compute(new ShardIndexAndDoc(scoreDoc.shardIndex, scoreDoc.doc), (_, score) => (score == null ? 0 : score) + rrfScoreContribution);
+                rrfScore.Compute(new ShardIndexAndDoc(scoreDoc.ShardIndex, scoreDoc.Doc), (_, score) => (score == null ? 0 : score) + rrfScoreContribution);
             }
         }
 
-        IList<KeyValuePair<ShardIndexAndDoc, double>> rrfScoreRank = new List<KeyValuePair<ShardIndexAndDoc, double>>(rrfScore.EntrySet());
-        rrfScoreRank.Sort(Map.Entry.ComparingByValue<ShardIndexAndDoc, double>().Reversed().ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.doc))).ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.shardIndex))));
+        IList<KeyValuePair<ShardIndexAndDoc, double>> rrfScoreRank = new List<KeyValuePair<ShardIndexAndDoc, double>>(rrfScore.GetEntrySet());
+        rrfScoreRank.Sort(Map.Entry.ComparingByValue<ShardIndexAndDoc, double>().Reversed().ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.Doc))).ThenComparing(Map.Entry.ComparingByKey<ShardIndexAndDoc, double>(Comparator.ComparingInt<ShardIndexAndDoc>(v => v.ShardIndex))));
         ScoreDoc[] rrfScoreDocs = new ScoreDoc[Math.Min(topN, rrfScoreRank.Count)];
         for (int i = 0; i < rrfScoreDocs.Length; i++)
         {
             KeyValuePair<ShardIndexAndDoc, double> entry = rrfScoreRank[i];
-            int doc = entry.GetKey().doc;
-            int shardIndex = entry.GetKey().shardIndex;
+            int doc = entry.GetKey().Doc;
+            int shardIndex = entry.GetKey().ShardIndex;
             float score = entry.GetValue().FloatValue();
             rrfScoreDocs[i] = new ScoreDoc(doc, score, shardIndex);
         }

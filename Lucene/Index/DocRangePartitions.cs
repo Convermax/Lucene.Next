@@ -65,18 +65,12 @@ public sealed class DocRangePartitions
     /// <summary>
     /// Number of input segments, matching <c>MergePolicy.OneMerge.Segments</c>.
     /// </summary>
-    public int InputCount()
-    {
-        return boundaries.Length;
-    }
+    public int InputCount => boundaries.Length;
 
     /// <summary>
     /// Number of output segments the merge writes.
     /// </summary>
-    public int OutputCount()
-    {
-        return boundaries[0].Length - 1;
-    }
+    public int OutputCount => boundaries[0].Length - 1;
 
     /// <summary>
     /// First doc of <c>input</c> that <c>output</c> takes.
@@ -105,7 +99,7 @@ public sealed class DocRangePartitions
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder("DocRangePartitions(outputs=").Append(OutputCount());
+        StringBuilder sb = new StringBuilder("DocRangePartitions(outputs=").Append(OutputCount);
         for (int input = 0; input < boundaries.Length; input++)
         {
             sb.Append(input == 0 ? ", " : " ").Append(Arrays.ToString(boundaries[input]));

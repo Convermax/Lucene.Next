@@ -57,14 +57,14 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
                 IndexSearcher searcher = new IndexSearcher(reader);
                 Query query = new BooleanQuery.Builder().Add(FieldDisjunction("a"), Occur.Must).Add(FieldDisjunction("b"), Occur.Must).Build();
                 BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TopScores, 1F);
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 IList<CountingScorer> scorers = new List<CountingScorer>();
                 foreach (BooleanWeight.WeightedBooleanClause clause in weight.weightedClauses)
                 {
-                    scorers.Add(new CountingScorer(clause.weight.ScorerSupplier(ctx).Get(long.MaxValue)));
+                    scorers.Add(new CountingScorer(clause.weight.GetScorerSupplier(ctx).Get(long.MaxValue)));
                 }
 
-                BulkScorer bulkScorer = new BlockMaxConjunctionBulkScorer(ctx.Reader().MaxDoc(), new List<Scorer>(scorers));
+                BulkScorer bulkScorer = new BlockMaxConjunctionBulkScorer(ctx.Reader.MaxDoc, new List<Scorer>(scorers));
 
                 int next = bulkScorer.Score(new TopKLeafCollector(10), null, 0, DocIdSetIterator.NoMoreDocs);
 
@@ -135,19 +135,16 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
             this.@in = @in;
         }
 
-        public override int DocID()
+        public override int DocID => @in.DocID;
+
+        public override DocIdSetIterator GetIterator()
         {
-            return @in.DocID();
+            return @in.GetIterator();
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override TwoPhaseIterator GetTwoPhaseIterator()
         {
-            return @in.GetEnumerator();
-        }
-
-        public override TwoPhaseIterator TwoPhaseIterator()
-        {
-            return @in.TwoPhaseIterator();
+            return @in.GetTwoPhaseIterator();
         }
 
         public override float Score()

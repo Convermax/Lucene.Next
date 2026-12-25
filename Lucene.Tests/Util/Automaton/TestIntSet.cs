@@ -42,14 +42,14 @@ public class TestIntSet : LuceneTestCase
             set.Incr(i);
         }
 
-        AssertThat(set.Size(), GreaterThan(32));
+        AssertThat(set.Count, GreaterThan(32));
         for (int i = 0; i < 35; i++)
         {
             // This is pretty much the worst case, perf wise
             set.Decr(i);
         }
 
-        AssertThat(set.Size(), EqualTo(0));
+        AssertThat(set.Count, EqualTo(0));
     }
 
     public virtual void TestModify()

@@ -24,7 +24,7 @@ public class SpanTermQueryNodeBuilder : IStandardQueryBuilder
     public virtual SpanTermQuery Build(IQueryNode node)
     {
         FieldQueryNode fieldQueryNode = (FieldQueryNode)(node);
-        return new SpanTermQuery(new Term(fieldQueryNode.GetFieldAsString(), fieldQueryNode.GetTextAsString()));
+        return new SpanTermQuery(new Term(fieldQueryNode.FieldAsString, fieldQueryNode.TextAsString));
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

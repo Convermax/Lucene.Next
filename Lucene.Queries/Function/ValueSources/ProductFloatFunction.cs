@@ -9,10 +9,7 @@ public class ProductFloatFunction : MultiFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "product";
-    }
+    protected override string Name => "product";
 
     protected override float Func(int doc, FunctionValues[] valsArr)
     {

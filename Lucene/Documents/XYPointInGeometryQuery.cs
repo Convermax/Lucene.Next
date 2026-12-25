@@ -128,20 +128,23 @@ internal sealed class XYPointInGeometryQuery : Query
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
-            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(aclass.Score(), scoreMode, result.Build().GetIterator());
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                // Computing the cost may be expensive, so only do it if necessary
-                cost = values.EstimateDocCount(visitor);
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
-            }
+                if (cost == -1)
+                {
+                    // Computing the cost may be expensive, so only do it if necessary
+                    cost = values.EstimateDocCount(visitor);
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         private readonly PointValues values;
@@ -153,16 +156,16 @@ internal sealed class XYPointInGeometryQuery : Query
             this.values = values;
             this.aclass = aclass;
             this.scoreMode = scoreMode;
-            result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            result = new DocIdSetBuilder(reader.MaxDoc, values);
             visitor = pclass.GetIntersectVisitor(result, tree);
         }
     }
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (values == null)
             {
@@ -170,7 +173,7 @@ internal sealed class XYPointInGeometryQuery : Query
                 return null;
             }
 
-            FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(this.pclass.field);
+            FieldInfo fieldInfo = reader.FieldInfos.GetFieldInfo(this.pclass.field);
             if (fieldInfo == null)
             {
                 // No docs in this segment indexed this field at all
@@ -201,23 +204,17 @@ internal sealed class XYPointInGeometryQuery : Query
     /// <summary>
     /// Returns the query field
     /// </summary>
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     /// <summary>
     /// Returns a copy of the internal geometries array
     /// </summary>
-    public XYGeometry[] GetGeometries()
-    {
-        return (XYGeometry[])xyGeometries.Clone();
-    }
+    public XYGeometry[] Geometries => (XYGeometry[])xyGeometries.Clone();
 
     public override int GetHashCode()
     {
         int prime = 31;
-        int result = ClassHash();
+        int result = ClassHash;
         result = prime * result + field.GetHashCode();
         result = prime * result + Arrays.GetHashCode(xyGeometries);
         return result;

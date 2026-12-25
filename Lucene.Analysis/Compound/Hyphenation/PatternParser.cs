@@ -72,17 +72,17 @@ public class PatternParser
         StreamReader? ownedReader = null;
         try
         {
-            string baseUri = source.GetSystemId() ?? "";
+            string baseUri = source.SystemId ?? "";
             XmlReader reader;
-            if (source.GetCharacterStream() is TextReader charStream)
+            if (source.CharacterStream is TextReader charStream)
             {
                 reader = XmlReader.Create(charStream, settings, baseUri);
             }
-            else if (source.GetByteStream() is Stream byteStream)
+            else if (source.ByteStream is Stream byteStream)
             {
-                if (!string.IsNullOrEmpty(source.GetEncoding()))
+                if (!string.IsNullOrEmpty(source.Encoding))
                 {
-                    ownedReader = new StreamReader(byteStream, Encoding.GetEncoding(source.GetEncoding()!), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+                    ownedReader = new StreamReader(byteStream, Encoding.GetEncoding(source.Encoding!), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
                     reader = XmlReader.Create(ownedReader, settings, baseUri);
                 }
                 else
@@ -90,7 +90,7 @@ public class PatternParser
                     reader = XmlReader.Create(byteStream, settings, baseUri);
                 }
             }
-            else if (source.GetSystemId() is string sysId)
+            else if (source.SystemId is string sysId)
             {
                 string path = Uri.TryCreate(sysId, UriKind.Absolute, out Uri? uri) && uri.IsFile ? uri.LocalPath : sysId;
                 ownedStream = File.OpenRead(path);
@@ -329,9 +329,9 @@ public class PatternParser
             }
             else
             {
-                if (((Hyphen)item).noBreak != null)
+                if (((Hyphen)item).NoBreak != null)
                 {
-                    res.Append(((Hyphen)item).noBreak);
+                    res.Append(((Hyphen)item).NoBreak);
                 }
             }
         }

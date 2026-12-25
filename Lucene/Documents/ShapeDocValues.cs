@@ -89,75 +89,48 @@ public abstract class ShapeDocValues
     /// <summary>
     /// returns the encoded doc values field as a <see cref="BytesRef"/>
     /// </summary>
-    internal virtual BytesRef BinaryValue()
-    {
-        return this.data;
-    }
+    internal virtual BytesRef BinaryValue => this.data;
 
     /// <summary>
     /// Returns the number of terms (tessellated triangles) for this shape
     /// </summary>
-    public virtual int NumberOfTerms()
-    {
-        return shapeComparator.NumberOfTerms();
-    }
+    public virtual int NumberOfTerms => shapeComparator.NumberOfTerms;
 
     /// <summary>
     /// returns the min x value for the shape's bounding box
     /// </summary>
-    public virtual int GetEncodedMinX()
-    {
-        return shapeComparator.GetMinX();
-    }
+    public virtual int EncodedMinX => shapeComparator.MinX;
 
     /// <summary>
     /// returns the min y value for the shape's bounding box
     /// </summary>
-    public virtual int GetEncodedMinY()
-    {
-        return shapeComparator.GetMinY();
-    }
+    public virtual int EncodedMinY => shapeComparator.MinY;
 
     /// <summary>
     /// returns the max x value for the shape's bounding box
     /// </summary>
-    public virtual int GetEncodedMaxX()
-    {
-        return shapeComparator.GetMaxX();
-    }
+    public virtual int EncodedMaxX => shapeComparator.MaxX;
 
     /// <summary>
     /// returns the max y value for the shape's bounding box
     /// </summary>
-    public virtual int GetEncodedMaxY()
-    {
-        return shapeComparator.GetMaxY();
-    }
+    public virtual int EncodedMaxY => shapeComparator.MaxY;
 
     /// <summary>
     /// Retrieves the encoded x centroid location for the geometry(s)
     /// </summary>
-    protected virtual int GetEncodedCentroidX()
-    {
-        return shapeComparator.GetCentroidX();
-    }
+    protected virtual int EncodedCentroidX => shapeComparator.CentroidX;
 
     /// <summary>
     /// Retrieves the encoded y centroid location for the geometry(s)
     /// </summary>
-    protected virtual int GetEncodedCentroidY()
-    {
-        return shapeComparator.GetCentroidY();
-    }
+    protected virtual int EncodedCentroidY => shapeComparator.CentroidY;
 
     /// <summary>
     /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
     /// centroid
     /// </summary>
-    public virtual ShapeField.DecodedTriangle.TYPE GetHighestDimension()
-    {
-        return shapeComparator.GetHighestDimension();
-    }
+    public virtual ShapeField.DecodedTriangle.TYPE HighestDimension => shapeComparator.HighestDimension;
 
     private BytesRef ComputeBinaryValue(IList<ShapeField.DecodedTriangle> tessellation)
     {
@@ -167,7 +140,7 @@ public abstract class ShapeDocValues
             IList<TreeNode> dfsSerialized = new List<TreeNode>(tessellation.Count);
             BuildTree(tessellation, dfsSerialized);
             Writer w = new Writer(this, dfsSerialized);
-            return w.GetBytesRef();
+            return w.BytesRef;
         }
         catch (IOException e)
         {
@@ -200,8 +173,8 @@ public abstract class ShapeDocValues
     protected abstract IEncoder GetEncoder();
     protected abstract Geometry ComputeCentroid();
     protected abstract Geometry ComputeBoundingBox();
-    public abstract Geometry GetCentroid();
-    public abstract Geometry GetBoundingBox();
+    public abstract Geometry Centroid { get; }
+    public abstract Geometry BoundingBox { get; }
     /// <summary>
     /// main entry point to build the tessellation tree *
     /// </summary>
@@ -211,7 +184,7 @@ public abstract class ShapeDocValues
         {
             ShapeField.DecodedTriangle t = tessellation[0];
             TreeNode node = new TreeNode(this, t);
-            if (t.type == TYPE.Line)
+            if (t.Type == TYPE.Line)
             {
                 if (node.length != 0)
                 {
@@ -219,7 +192,7 @@ public abstract class ShapeDocValues
                     node.midY /= node.length;
                 }
             }
-            else if (t.type == TYPE.Triangle)
+            else if (t.Type == TYPE.Triangle)
             {
                 if (node.signedArea != 0)
                 {
@@ -228,7 +201,7 @@ public abstract class ShapeDocValues
                 }
             }
 
-            node.highestType = t.type;
+            node.highestType = t.Type;
             dfsSerialized.Add(node);
             return node;
         }
@@ -263,12 +236,12 @@ public abstract class ShapeDocValues
             totalSignedArea += node.signedArea;
             // non-zero if any components are line segments
             totalLength += node.length;
-            if (t.type == TYPE.Point)
+            if (t.Type == TYPE.Point)
             {
                 numXPnt += node.midX;
                 numYPnt += node.midY;
             }
-            else if (t.type == TYPE.Line)
+            else if (t.Type == TYPE.Line)
             {
                 if (highestType == TYPE.Point)
                 {
@@ -407,18 +380,18 @@ public abstract class ShapeDocValues
     {
         int size = 0;
         ShapeField.DecodedTriangle t = node.triangle;
-        size += VLongSize((long)maxX - t.aX);
-        size += VLongSize((long)maxY - t.aY);
-        if (t.type == TYPE.Line || t.type == TYPE.Triangle)
+        size += VLongSize((long)maxX - t.AX);
+        size += VLongSize((long)maxY - t.AY);
+        if (t.Type == TYPE.Line || t.Type == TYPE.Triangle)
         {
-            size += VLongSize((long)maxX - t.bX);
-            size += VLongSize((long)maxY - t.bY);
+            size += VLongSize((long)maxX - t.BX);
+            size += VLongSize((long)maxY - t.BY);
         }
 
-        if (t.type == TYPE.Triangle)
+        if (t.Type == TYPE.Triangle)
         {
-            size += VLongSize((long)maxX - t.cX);
-            size += VLongSize((long)maxY - t.cY);
+            size += VLongSize((long)maxX - t.CX);
+            size += VLongSize((long)maxY - t.CY);
         }
 
         return size;
@@ -470,30 +443,30 @@ public abstract class ShapeDocValues
         internal int byteSize = 1;
         internal TreeNode(ShapeDocValues pclass, ShapeField.DecodedTriangle t)
         {
-            this.minX = StrictMath.Min(StrictMath.Min(t.aX, t.bX), t.cX);
-            this.minY = StrictMath.Min(StrictMath.Min(t.aY, t.bY), t.cY);
-            this.maxX = StrictMath.Max(StrictMath.Max(t.aX, t.bX), t.cX);
-            this.maxY = StrictMath.Max(StrictMath.Max(t.aY, t.bY), t.cY);
+            this.minX = StrictMath.Min(StrictMath.Min(t.AX, t.BX), t.CX);
+            this.minY = StrictMath.Min(StrictMath.Min(t.AY, t.BY), t.CY);
+            this.maxX = StrictMath.Max(StrictMath.Max(t.AX, t.BX), t.CX);
+            this.maxY = StrictMath.Max(StrictMath.Max(t.AY, t.BY), t.CY);
             this.triangle = t;
             this.left = null;
             this.right = null;
             this.pclass = pclass;
             // compute the component level centroid, encoded area, or length based on type
             IEncoder encoder = this.pclass.GetEncoder();
-            double ax = encoder.DecodeX(t.aX);
-            double ay = encoder.DecodeY(t.aY);
-            if (t.type == TYPE.Point)
+            double ax = encoder.DecodeX(t.AX);
+            double ay = encoder.DecodeY(t.AY);
+            if (t.Type == TYPE.Point)
             {
                 this.midX = ax;
                 this.midY = ay;
                 this.signedArea = 0;
                 this.length = 0;
             }
-            else if (t.type == TYPE.Line || t.type == TYPE.Triangle)
+            else if (t.Type == TYPE.Line || t.Type == TYPE.Triangle)
             {
-                double bx = encoder.DecodeX(t.bX);
-                double by = encoder.DecodeY(t.bY);
-                if (t.type == TYPE.Line)
+                double bx = encoder.DecodeX(t.BX);
+                double by = encoder.DecodeY(t.BY);
+                if (t.Type == TYPE.Line)
                 {
                     this.length = MathUtils.Hypot(ax - bx, ay - by);
                     // weight by length
@@ -504,8 +477,8 @@ public abstract class ShapeDocValues
                 }
                 else
                 {
-                    double cx = encoder.DecodeX(t.cX);
-                    double cy = encoder.DecodeY(t.cY);
+                    double cx = encoder.DecodeX(t.CX);
+                    double cy = encoder.DecodeY(t.CY);
                     this.signedArea = Math.Abs(0.5D * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)));
                     // weight by signed area
                     this.midX = ((ax + bx + cx) / 3D) * signedArea;
@@ -516,7 +489,7 @@ public abstract class ShapeDocValues
             }
             else
             {
-                throw new ArgumentException("invalid type [" + t.type.Name() + "] found");
+                throw new ArgumentException("invalid type [" + t.Type.Name() + "] found");
             }
         }
 
@@ -535,13 +508,10 @@ public abstract class ShapeDocValues
             this.pclass = pclass;
             this.output = new ByteBuffersDataOutput();
             WriteTree(dfsSerialized);
-            this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, checked((int)output.Size()));
+            this.bytesRef = new BytesRef(output.ToArrayCopy(), 0, checked((int)output.Count));
         }
 
-        internal BytesRef GetBytesRef()
-        {
-            return bytesRef;
-        }
+        internal BytesRef BytesRef => bytesRef;
 
         private void WriteTree(IList<TreeNode> dfsSerialized)
         {
@@ -598,18 +568,18 @@ public abstract class ShapeDocValues
         private void WriteComponent(TreeNode node, int pMaxX, int pMaxY)
         {
             ShapeField.DecodedTriangle t = node.triangle;
-            output.WriteVLong((long)pMaxX - t.aX);
-            output.WriteVLong((long)pMaxY - t.aY);
-            if (t.type == TYPE.Line || t.type == TYPE.Triangle)
+            output.WriteVLong((long)pMaxX - t.AX);
+            output.WriteVLong((long)pMaxY - t.AY);
+            if (t.Type == TYPE.Line || t.Type == TYPE.Triangle)
             {
-                output.WriteVLong((long)pMaxX - t.bX);
-                output.WriteVLong((long)pMaxY - t.bY);
+                output.WriteVLong((long)pMaxX - t.BX);
+                output.WriteVLong((long)pMaxY - t.BY);
             }
 
-            if (t.type == TYPE.Triangle)
+            if (t.Type == TYPE.Triangle)
             {
-                output.WriteVLong((long)pMaxX - t.cX);
-                output.WriteVLong((long)pMaxY - t.cY);
+                output.WriteVLong((long)pMaxX - t.CX);
+                output.WriteVLong((long)pMaxY - t.CY);
             }
         }
 
@@ -631,27 +601,27 @@ public abstract class ShapeDocValues
             }
 
             // write type
-            if (node.triangle.type == TYPE.Point)
+            if (node.triangle.Type == TYPE.Point)
             {
                 header |= 0x04;
             }
-            else if (node.triangle.type == TYPE.Line)
+            else if (node.triangle.Type == TYPE.Line)
             {
                 header |= 0x08;
             }
 
             // write edge member of original shape
-            if (node.triangle.ab == true)
+            if (node.triangle.Ab == true)
             {
                 header |= 0x10;
             }
 
-            if (node.triangle.bc == true)
+            if (node.triangle.Bc == true)
             {
                 header |= 0x20;
             }
 
-            if (node.triangle.ca == true)
+            if (node.triangle.Ca == true)
             {
                 header |= 0x40;
             }
@@ -692,7 +662,7 @@ public abstract class ShapeDocValues
         internal Reader(ShapeDocValues pclass, BytesRef binaryValue)
         {
             this.pclass = pclass;
-            this.data = new ByteArrayDataInput(binaryValue.bytes, binaryValue.offset, binaryValue.length);
+            this.data = new ByteArrayDataInput(binaryValue.Bytes, binaryValue.Offset, binaryValue.Length);
             // initialize scratch instances
             this.bbox = new BBox(int.MaxValue, -int.MaxValue, int.MaxValue, -int.MaxValue);
         }
@@ -836,45 +806,21 @@ public abstract class ShapeDocValues
             this.dvReader.Rewind();
         }
 
-        internal int NumberOfTerms()
-        {
-            return this.numberOfTerms;
-        }
+        internal int NumberOfTerms => this.numberOfTerms;
 
-        internal int GetMinX()
-        {
-            return this.boundingBox.minX;
-        }
+        internal int MinX => this.boundingBox.minX;
 
-        internal int GetMinY()
-        {
-            return this.boundingBox.minY;
-        }
+        internal int MinY => this.boundingBox.minY;
 
-        internal int GetMaxX()
-        {
-            return this.boundingBox.maxX;
-        }
+        internal int MaxX => this.boundingBox.maxX;
 
-        internal int GetMaxY()
-        {
-            return this.boundingBox.maxY;
-        }
+        internal int MaxY => this.boundingBox.maxY;
 
-        public ShapeField.DecodedTriangle.TYPE GetHighestDimension()
-        {
-            return this.highestDimension;
-        }
+        public ShapeField.DecodedTriangle.TYPE HighestDimension => this.highestDimension;
 
-        internal int GetCentroidX()
-        {
-            return this.centroidX;
-        }
+        internal int CentroidX => this.centroidX;
 
-        internal int GetCentroidY()
-        {
-            return this.centroidY;
-        }
+        internal int CentroidY => this.centroidY;
 
         private void SkipCentroid()
         {
@@ -937,7 +883,7 @@ public abstract class ShapeDocValues
                 // recurse the right subtree
                 if (Reader.Header.ReadHasRightSubtree(headerBits))
                 {
-                    if (query.GetMaxX() >= encoder.DecodeX(tMinX))
+                    if (query.MaxX >= encoder.DecodeX(tMinX))
                     {
                         if ((r = Relate(query, false, tMaxX, tMaxY, checked((int)dvReader.ReadVInt()))) == Relation.CellCrossesQuery)
                         {
@@ -962,7 +908,7 @@ public abstract class ShapeDocValues
         {
             // mark the data position because we need to subtract the maxX, maxY, and header from node
             // bytesize
-            int prePos = dvReader.data.GetPosition();
+            int prePos = dvReader.data.Position;
             // read the minX and minY
             int tMinX = checked((int)(pMaxX - dvReader.ReadVLong()));
             int tMinY = checked((int)(pMaxY - dvReader.ReadVLong()));
@@ -972,9 +918,9 @@ public abstract class ShapeDocValues
             // read the header
             int headerBits = checked((int)dvReader.ReadVInt());
             // subtract the bbox and header byteSize to get remaining node byteSize
-            nodeSize -= dvReader.data.GetPosition() - prePos;
+            nodeSize -= dvReader.data.Position - prePos;
             // base case query is disjoint
-            if (queryComponent2D.GetMinX() > encoder.DecodeX(tMaxX) || queryComponent2D.GetMinY() > encoder.DecodeY(tMaxY))
+            if (queryComponent2D.MinX > encoder.DecodeX(tMaxX) || queryComponent2D.MinY > encoder.DecodeY(tMaxY))
             {
                 // now skip the entire subtree
                 dvReader.SkipBytes(nodeSize);
@@ -1004,7 +950,7 @@ public abstract class ShapeDocValues
             if (Reader.Header.ReadHasRightSubtree(headerBits) == true)
             {
                 int size = checked((int)dvReader.ReadVInt());
-                if ((splitX == false && queryComponent2D.GetMaxY() >= encoder.DecodeY(tMinY)) || (splitX == true && queryComponent2D.GetMaxX() >= encoder.DecodeX(tMinX)))
+                if ((splitX == false && queryComponent2D.MaxY >= encoder.DecodeY(tMinY)) || (splitX == true && queryComponent2D.MaxX >= encoder.DecodeX(tMinX)))
                 {
                     if (Relate(queryComponent2D, !splitX, tMaxX, tMaxY, size) == Relation.CellCrossesQuery)
                     {

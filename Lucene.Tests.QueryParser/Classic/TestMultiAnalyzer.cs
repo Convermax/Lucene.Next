@@ -38,12 +38,12 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
         // phrase with non-default boost:
         AssertEquals("(\"(multi multi2) foo\")^2.0", qp.Parse("\"multi foo\"^2").ToString());
         // phrase after changing default slop
-        qp.SetPhraseSlop(99);
+        qp.PhraseSlop = 99;
         AssertEquals("\"(multi multi2) foo\"~99 bar", qp.Parse("\"multi foo\" bar").ToString());
         AssertEquals("\"(multi multi2) foo\"~99 \"foo bar\"~2", qp.Parse("\"multi foo\" \"foo bar\"~2").ToString());
-        qp.SetPhraseSlop(0);
+        qp.PhraseSlop = 0;
         // non-default operator:
-        qp.SetDefaultOperator(QueryParserBase.AndOperator);
+        qp.DefaultOperator = QueryParserBase.AndOperator;
         AssertEquals("+Synonym(multi multi2) +foo", qp.Parse("multi foo").ToString());
     }
 
@@ -51,7 +51,7 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
     {
         DumbQueryParser qp = new DumbQueryParser("", new MultiAnalyzer(this));
         // modified default slop
-        qp.SetPhraseSlop(99);
+        qp.PhraseSlop = 99;
         // direct call to (super's) getFieldQuery to demonstrate difference
         // between phrase and multiphrase with modified default slop
         AssertEquals("\"foo bar\"~99", qp.GetSuperFieldQuery("", "foo bar", true).ToString());
@@ -111,8 +111,8 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
             {
                 termAtt.SetEmpty().Append("multi" + (this.pclass.multiToken + 1));
                 offsetAtt.SetOffset(prevStartOffset, prevEndOffset);
-                typeAtt.SetType(prevType);
-                posIncrAtt.SetPositionIncrement(0);
+                typeAtt.Type = prevType;
+                posIncrAtt.PositionIncrement = 0;
                 this.pclass.multiToken--;
                 return true;
             }
@@ -124,9 +124,9 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
                     return false;
                 }
 
-                prevType = typeAtt.Type();
-                prevStartOffset = offsetAtt.StartOffset();
-                prevEndOffset = offsetAtt.EndOffset();
+                prevType = typeAtt.Type;
+                prevStartOffset = offsetAtt.StartOffset;
+                prevEndOffset = offsetAtt.EndOffset;
                 string text = termAtt.ToString();
                 if (text.Equals("triplemulti"))
                 {
@@ -186,12 +186,12 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
                 }
                 else if (termAtt.ToString().Equals("quick"))
                 {
-                    posIncrAtt.SetPositionIncrement(2);
+                    posIncrAtt.PositionIncrement = 2;
                     return true;
                 }
                 else
                 {
-                    posIncrAtt.SetPositionIncrement(1);
+                    posIncrAtt.PositionIncrement = 1;
                     return true;
                 }
             }
@@ -254,7 +254,7 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
 
         public override int GetHashCode()
         {
-            return ClassHash() & q.GetHashCode();
+            return ClassHash & q.GetHashCode();
         }
     }
 }

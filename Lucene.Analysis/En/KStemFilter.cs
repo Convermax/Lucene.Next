@@ -44,7 +44,7 @@ public sealed class KStemFilter : TokenFilter
             return false;
         char[] term = termAttribute.Buffer;
         int len = termAttribute.Length;
-        if ((!keywordAtt.IsKeyword()) && stemmer.Stem(term, len))
+        if ((!keywordAtt.IsKeyword) && stemmer.Stem(term, len))
         {
             termAttribute.SetEmpty().Append(stemmer.AsCharSequence());
         }

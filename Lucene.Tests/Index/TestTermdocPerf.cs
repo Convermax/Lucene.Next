@@ -97,7 +97,7 @@ public class TestTermdocPerf : LuceneTestCase
         if (Verbose)
             JavaSystem.Out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.Nanoseconds.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
-        TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
+        TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetIterator();
         start = JavaSystem.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;
@@ -108,7 +108,7 @@ public class TestTermdocPerf : LuceneTestCase
             tdocs = TestUtil.Docs(random, tenum, tdocs, PostingsEnum.None);
             while (tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                ret += tdocs.DocID();
+                ret += tdocs.DocID;
             }
         }
 

@@ -43,9 +43,9 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
     {
         float scoreMax = 0;
         double otherScoreSum = 0;
-        for (DisiWrapper w = topList; w != null; w = w.next)
+        for (DisiWrapper w = topList; w != null; w = w.Next)
         {
-            float subScore = w.scorable.Score();
+            float subScore = w.Scorable.Score();
             if (subScore >= scoreMax)
             {
                 otherScoreSum += scoreMax;
@@ -76,7 +76,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
         double otherScoreSum = 0;
         foreach (Scorer scorer in subScorers)
         {
-            if (scorer.DocID() <= upTo)
+            if (scorer.DocID <= upTo)
             {
                 float subScore = scorer.GetMaxScore(upTo);
                 if (subScore >= scoreMax)

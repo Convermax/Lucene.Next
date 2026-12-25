@@ -56,14 +56,14 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         Rectangle box = GeoTestUtil.NextBox();
-        Query q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Intersects, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        Query q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Intersects, box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
         Query q2 = new LatLonShapeQuery(FieldName, QueryRelation.Intersects, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Within, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Within, box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
         q2 = new LatLonShapeQuery(FieldName, QueryRelation.Within, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Contains, box.minLat, box.maxLat, box.minLon, box.maxLon);
-        if (box.CrossesDateline())
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Contains, box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
+        if (box.CrossesDateline)
         {
             q2 = LatLonShape.NewGeometryQuery(FieldName, QueryRelation.Contains, box);
         }
@@ -73,7 +73,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         }
 
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
-        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Disjoint, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        q1 = LatLonShape.NewBoxQuery(FieldName, QueryRelation.Disjoint, box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
         q2 = new LatLonShapeQuery(FieldName, QueryRelation.Disjoint, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
         IOUtils.Dispose(w, reader, dir);
@@ -84,15 +84,15 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Rectangle rectangle = GeoTestUtil.NextBox();
         ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         string fieldName = "foo";
-        Query q1 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
-        Query q2 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
+        Query q1 = NewRectQuery(fieldName, queryRelation, rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat);
+        Query q2 = NewRectQuery(fieldName, queryRelation, rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat);
         QueryUtils.CheckEqual(q1, q2);
         // different field name
-        Query q3 = NewRectQuery("bar", queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
+        Query q3 = NewRectQuery("bar", queryRelation, rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
         ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
-        Query q4 = NewRectQuery(fieldName, newQueryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
+        Query q4 = NewRectQuery(fieldName, newQueryRelation, rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat);
         if (queryRelation == newQueryRelation)
         {
             QueryUtils.CheckEqual(q1, q4);
@@ -104,7 +104,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 
         // different shape
         Rectangle newRectangle = GeoTestUtil.NextBox();
-        Query q5 = NewRectQuery(fieldName, queryRelation, newRectangle.minLon, newRectangle.maxLon, newRectangle.minLat, newRectangle.maxLat);
+        Query q5 = NewRectQuery(fieldName, queryRelation, newRectangle.MinLon, newRectangle.MaxLon, newRectangle.MinLat, newRectangle.MaxLat);
         if (rectangle.Equals(newRectangle))
         {
             QueryUtils.CheckEqual(q1, q5);

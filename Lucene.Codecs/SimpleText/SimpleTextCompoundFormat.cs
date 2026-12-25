@@ -26,12 +26,12 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
     public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
+        string dataFile = IndexFileNames.SegmentFileName(si.Name, "", DataExtension);
         IndexInput @in = dir.OpenInput(dataFile, IOContext.Default.WithHints(FileTypeHint.Data));
         BytesRefBuilder scratch = new BytesRefBuilder();
         // first get to TOC:
         DecimalFormat df = new DecimalFormat(Offsetpattern, DecimalFormatSymbols.GetInstance(Locale.Root));
-        long pos = @in.Length() - Tablepos.length - Offsetpattern.Length - 1;
+        long pos = @in.Length - Tablepos.Length - Offsetpattern.Length - 1;
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
         if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tablepos))
@@ -39,7 +39,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         long tablePos = -1;
         try
         {
-            tablePos = df.Parse(StripPrefix(scratch, Tablepos)).LongValue();
+            tablePos = df.Parse(StripPrefix(scratch, Tablepos)).LongValue;
         }
         catch (ParseException e)
         {
@@ -60,7 +60,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             SimpleTextUtil.ReadLine(@in, scratch);
             if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Tablename))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
-            fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, Tablename));
+            fileNames[i] = si.Name + IndexFileNames.StripSegmentName(StripPrefix(scratch, Tablename));
             if (i > 0)
             {
                 // files must be unique and in sorted order
@@ -100,7 +100,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             return (string[])fileNames.Clone();
         }
 
-        public override long FileLength(string name)
+        public override long GetFileLength(string name)
         {
             EnsureOpen();
             int index = GetIndex(name);
@@ -143,9 +143,9 @@ public class SimpleTextCompoundFormat : CompoundFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
-        int numFiles = si.Files().Count;
-        string[] names = si.Files().ToArray();
+        string dataFile = IndexFileNames.SegmentFileName(si.Name, "", DataExtension);
+        int numFiles = si.GetFiles().Count;
+        string[] names = si.GetFiles().ToArray();
         Arrays.Sort(names);
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];
@@ -159,16 +159,16 @@ public class SimpleTextCompoundFormat : CompoundFormat
                 SimpleTextUtil.Write(@out, names[i], scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 // write bytes for file
-                startOffsets[i] = @out.GetFilePointer();
+                startOffsets[i] = @out.FilePointer;
                 using (IndexInput @in = dir.OpenInput(names[i], IOContext.Readonce))
                 {
-                    @out.CopyBytes(@in, @in.Length());
+                    @out.CopyBytes(@in, @in.Length);
                 }
 
-                endOffsets[i] = @out.GetFilePointer();
+                endOffsets[i] = @out.FilePointer;
             }
 
-            long tocPos = @out.GetFilePointer();
+            long tocPos = @out.FilePointer;
             // write CFS table
             SimpleTextUtil.Write(@out, table);
             SimpleTextUtil.Write(@out, Convert.ToString(numFiles, CultureInfo.InvariantCulture), scratch);
@@ -196,7 +196,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     // helper method to strip strip away 'prefix' from 'scratch' and return as String
     private string StripPrefix(BytesRefBuilder scratch, BytesRef prefix)
     {
-        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
+        return Encoding.UTF8.GetString(scratch.Bytes, prefix.Length, scratch.Length - prefix.Length);
     }
 
     /// <summary>

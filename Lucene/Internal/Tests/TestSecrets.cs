@@ -27,118 +27,113 @@ public sealed class TestSecrets
     }
 
     /// <summary>
-    /// Return the accessor to internal secrets for an <see cref="IndexReader"/>.
+    /// For internal initialization only.
     /// </summary>
-    public static IIndexPackageAccess GetIndexPackageAccess()
+    public static IIndexPackageAccess IndexPackageAccess
     {
-        EnsureCallerForGetter();
-        if (indexWriterAccess == null)
+        get
         {
-            EnsureInitialized(typeof(IndexWriter));
+            EnsureCallerForGetter();
+            if (indexWriterAccess == null)
+            {
+                EnsureInitialized(typeof(IndexWriter));
+            }
+
+            return Objects.RequireNonNull(indexPackageAccess);
         }
-
-        return Objects.RequireNonNull(indexPackageAccess);
-    }
-
-    /// <summary>
-    /// Return the accessor to internal secrets for an <see cref="ConcurrentMergeScheduler"/>.
-    /// </summary>
-    public static ConcurrentMergeSchedulerAccess GetConcurrentMergeSchedulerAccess()
-    {
-        EnsureCallerForGetter();
-        if (cmsAccess == null)
+        set
         {
-            EnsureInitialized(typeof(ConcurrentMergeScheduler));
+            EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexPackageAccess);
+            TestSecrets.indexPackageAccess = value;
         }
-
-        return Objects.RequireNonNull(cmsAccess);
-    }
-
-    /// <summary>
-    /// Return the accessor to internal secrets for an <see cref="SegmentReader"/>.
-    /// </summary>
-    public static ISegmentReaderAccess GetSegmentReaderAccess()
-    {
-        EnsureCallerForGetter();
-        if (segmentReaderAccess == null)
-        {
-            EnsureInitialized(typeof(SegmentReader));
-        }
-
-        return Objects.RequireNonNull(segmentReaderAccess);
-    }
-
-    /// <summary>
-    /// Return the accessor to internal secrets for an <see cref="IndexWriter"/>.
-    /// </summary>
-    public static IIndexWriterAccess GetIndexWriterAccess()
-    {
-        EnsureCallerForGetter();
-        if (indexWriterAccess == null)
-        {
-            EnsureInitialized(typeof(IndexWriter));
-        }
-
-        return Objects.RequireNonNull(indexWriterAccess);
-    }
-
-    /// <summary>
-    /// Return the accessor to internal secrets for an <see cref="FilterIndexInput"/>.
-    /// </summary>
-    public static FilterIndexInputAccess GetFilterInputIndexAccess()
-    {
-        EnsureCallerForGetter();
-        if (filterIndexInputAccess == null)
-        {
-            EnsureInitialized(typeof(FilterIndexInput));
-        }
-
-        return Objects.RequireNonNull(filterIndexInputAccess);
     }
 
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetIndexWriterAccess(IIndexWriterAccess indexWriterAccess)
+    public static ConcurrentMergeSchedulerAccess ConcurrentMergeSchedulerAccess
     {
-        EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexWriterAccess);
-        TestSecrets.indexWriterAccess = indexWriterAccess;
+        get
+        {
+            EnsureCallerForGetter();
+            if (cmsAccess == null)
+            {
+                EnsureInitialized(typeof(ConcurrentMergeScheduler));
+            }
+
+            return Objects.RequireNonNull(cmsAccess);
+        }
+        set
+        {
+            EnsureCallerForSetter(typeof(ConcurrentMergeScheduler), () => TestSecrets.cmsAccess);
+            TestSecrets.cmsAccess = value;
+        }
     }
 
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetIndexPackageAccess(IIndexPackageAccess indexPackageAccess)
+    public static ISegmentReaderAccess SegmentReaderAccess
     {
-        EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexPackageAccess);
-        TestSecrets.indexPackageAccess = indexPackageAccess;
+        get
+        {
+            EnsureCallerForGetter();
+            if (segmentReaderAccess == null)
+            {
+                EnsureInitialized(typeof(SegmentReader));
+            }
+
+            return Objects.RequireNonNull(segmentReaderAccess);
+        }
+        set
+        {
+            EnsureCallerForSetter(typeof(SegmentReader), () => TestSecrets.segmentReaderAccess);
+            TestSecrets.segmentReaderAccess = value;
+        }
     }
 
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetConcurrentMergeSchedulerAccess(ConcurrentMergeSchedulerAccess cmsAccess)
+    public static IIndexWriterAccess IndexWriterAccess
     {
-        EnsureCallerForSetter(typeof(ConcurrentMergeScheduler), () => TestSecrets.cmsAccess);
-        TestSecrets.cmsAccess = cmsAccess;
+        get
+        {
+            EnsureCallerForGetter();
+            if (indexWriterAccess == null)
+            {
+                EnsureInitialized(typeof(IndexWriter));
+            }
+
+            return Objects.RequireNonNull(indexWriterAccess);
+        }
+        set
+        {
+            EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexWriterAccess);
+            TestSecrets.indexWriterAccess = value;
+        }
     }
 
     /// <summary>
     /// For internal initialization only.
     /// </summary>
-    public static void SetSegmentReaderAccess(ISegmentReaderAccess segmentReaderAccess)
+    public static FilterIndexInputAccess FilterInputIndexAccess
     {
-        EnsureCallerForSetter(typeof(SegmentReader), () => TestSecrets.segmentReaderAccess);
-        TestSecrets.segmentReaderAccess = segmentReaderAccess;
-    }
+        get
+        {
+            EnsureCallerForGetter();
+            if (filterIndexInputAccess == null)
+            {
+                EnsureInitialized(typeof(FilterIndexInput));
+            }
 
-    /// <summary>
-    /// For internal initialization only.
-    /// </summary>
-    public static void SetFilterInputIndexAccess(FilterIndexInputAccess filterIndexInputAccess)
-    {
-        EnsureCallerForSetter(typeof(FilterIndexInput), () => TestSecrets.filterIndexInputAccess);
-        TestSecrets.filterIndexInputAccess = filterIndexInputAccess;
+            return Objects.RequireNonNull(filterIndexInputAccess);
+        }
+        set
+        {
+            EnsureCallerForSetter(typeof(FilterIndexInput), () => TestSecrets.filterIndexInputAccess);
+            TestSecrets.filterIndexInputAccess = value;
+        }
     }
 
     // Java looks for the caller on the stack, but .NET leaves frames out when it optimises. Here the

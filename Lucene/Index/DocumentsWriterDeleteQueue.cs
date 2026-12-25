@@ -170,7 +170,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
              * and if the global slice is up-to-date
              * and if globalBufferedUpdates has changes
              */
-            return globalBufferedUpdates.Any() || !globalSlice.IsEmpty() || globalSlice.sliceTail != tail || tail.next != null;
+            return globalBufferedUpdates.Any() || !globalSlice.IsEmpty || globalSlice.sliceTail != tail || tail.next != null;
         }
         finally
         {
@@ -334,10 +334,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
         }
     }
 
-    public bool IsOpen()
-    {
-        return closed == false;
-    }
+    public bool IsOpen => closed == false;
 
     public void Dispose()
     {
@@ -432,10 +429,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             return sliceTail.Item == @object;
         }
 
-        internal virtual bool IsEmpty()
-        {
-            return sliceHead == sliceTail;
-        }
+        internal virtual bool IsEmpty => sliceHead == sliceTail;
     }
 
     /// <summary>
@@ -443,7 +437,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     /// </summary>
     internal int NumGlobalTermDeletes()
     {
-        return globalBufferedUpdates.deleteTerms.Size();
+        return globalBufferedUpdates.deleteTerms.Count;
     }
 
     internal void Clear()
@@ -477,10 +471,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             throw new InvalidOperationException("sentinel item must never be applied");
         }
 
-        internal virtual bool IsDelete()
-        {
-            return true;
-        }
+        internal virtual bool IsDelete => true;
     }
 
     internal abstract class INode
@@ -590,10 +581,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             }
         }
 
-        internal override bool IsDelete()
-        {
-            return false;
-        }
+        internal override bool IsDelete => false;
 
         public override string ToString()
         {
@@ -614,32 +602,32 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
         }
     }
 
-    public int GetBufferedUpdatesTermsSize()
+    public int BufferedUpdatesTermsSize
     {
-        // Trusted final
-        Lock @lock = globalBufferLock;
-        @lock.Lock();
-        try
+        get
         {
-            INode currentTail = tail;
-            if (globalSlice.sliceTail != currentTail)
+            // Trusted final
+            Lock @lock = globalBufferLock;
+            @lock.Lock();
+            try
             {
-                globalSlice.sliceTail = currentTail;
-                globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MaxInt);
+                INode currentTail = tail;
+                if (globalSlice.sliceTail != currentTail)
+                {
+                    globalSlice.sliceTail = currentTail;
+                    globalSlice.Apply(globalBufferedUpdates, BufferedUpdates.MaxInt);
+                }
+
+                return globalBufferedUpdates.deleteTerms.Count;
             }
-
-            return globalBufferedUpdates.deleteTerms.Size();
-        }
-        finally
-        {
-            @lock.Unlock();
+            finally
+            {
+                @lock.Unlock();
+            }
         }
     }
 
-    public long RamBytesUsed()
-    {
-        return globalBufferedUpdates.RamBytesUsed();
-    }
+    public long RamBytesUsed => globalBufferedUpdates.RamBytesUsed;
 
     public override string ToString()
     {
@@ -654,10 +642,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
         return seqNo;
     }
 
-    internal long GetLastSequenceNumber()
-    {
-        return nextSeqNo.Get() - 1;
-    }
+    internal long LastSequenceNumber => nextSeqNo.Get() - 1;
 
     /// <summary>
     /// Inserts a gap in the sequence numbers. This is used by IW during flush or commit to ensure any
@@ -671,19 +656,22 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     /// <summary>
     /// Returns the maximum completed seq no for this queue.
     /// </summary>
-    internal long GetMaxCompletedSeqNo()
+    internal long MaxCompletedSeqNo
     {
-        if (startSeqNo < nextSeqNo.Get())
+        get
         {
-            return GetLastSequenceNumber();
-        }
-        else
-        {
-            // if we haven't advanced the seqNo make sure we fall back to the previous queue
-            long value = previousMaxSeqId();
-            if (Asserts.Enabled && !(value < startSeqNo))
-                throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
-            return value;
+            if (startSeqNo < nextSeqNo.Get())
+            {
+                return LastSequenceNumber;
+            }
+            else
+            {
+                // if we haven't advanced the seqNo make sure we fall back to the previous queue
+                long value = previousMaxSeqId();
+                if (Asserts.Enabled && !(value < startSeqNo))
+                    throw new InvalidOperationException("illegal max sequence ID: " + value + " start was: " + startSeqNo);
+                return value;
+            }
         }
     }
 
@@ -698,7 +686,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
 
     /// <summary>
     /// Advances the queue to the next queue on flush. This carries over the generation to the next
-    /// queue and set the <see cref="GetMaxSeqNo()"/> based on the given maxNumPendingOps. This method can
+    /// queue and set the <see cref="MaxSeqNo"/> based on the given maxNumPendingOps. This method can
     /// only be called once, subsequently the returned queue should be used.
     /// </summary>
     /// <param name="maxNumPendingOps">the max number of possible concurrent operations that will execute on
@@ -716,7 +704,7 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
             }
 
             advanced = true;
-            long seqNo = GetLastSequenceNumber() + maxNumPendingOps + 1;
+            long seqNo = LastSequenceNumber + maxNumPendingOps + 1;
             Volatile.Write(ref maxSeqNo, seqNo);
             return new DocumentsWriterDeleteQueue(infoStream, generation + 1, seqNo + 1, GetPrevMaxSeqIdSupplier(nextSeqNo));
         }
@@ -726,19 +714,19 @@ internal sealed class DocumentsWriterDeleteQueue : IAccountable, IDisposable
     /// Returns the maximum sequence number for this queue. This value will change once this queue is
     /// advanced.
     /// </summary>
-    internal long GetMaxSeqNo()
-    {
-        return Volatile.Read(ref maxSeqNo);
-    }
+    internal long MaxSeqNo => Volatile.Read(ref maxSeqNo);
 
     /// <summary>
     /// Returns <c>true</c> if it was advanced.
     /// </summary>
-    internal bool IsAdvanced()
+    internal bool IsAdvanced
     {
-        lock (this)
+        get
         {
-            return advanced;
+            lock (this)
+            {
+                return advanced;
+            }
         }
     }
 }

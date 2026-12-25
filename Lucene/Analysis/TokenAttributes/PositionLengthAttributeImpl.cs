@@ -15,19 +15,18 @@ public class PositionLengthAttribute : AttributeImpl, IPositionLengthAttribute
     {
     }
 
-    public virtual void SetPositionLength(int positionLength)
+    public virtual int PositionLength
     {
-        if (positionLength < 1)
+        get => positionLength;
+        set
         {
-            throw new ArgumentException("Position length must be 1 or greater; got " + positionLength);
+            if (value < 1)
+            {
+                throw new ArgumentException("Position length must be 1 or greater; got " + value);
+            }
+
+            this.positionLength = value;
         }
-
-        this.positionLength = positionLength;
-    }
-
-    public virtual int GetPositionLength()
-    {
-        return positionLength;
     }
 
     public override void Clear()
@@ -58,7 +57,7 @@ public class PositionLengthAttribute : AttributeImpl, IPositionLengthAttribute
     public override void CopyTo(AttributeImpl target)
     {
         IPositionLengthAttribute t = (IPositionLengthAttribute)target;
-        t.SetPositionLength(positionLength);
+        t.PositionLength = positionLength;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

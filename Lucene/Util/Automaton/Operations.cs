@@ -34,13 +34,13 @@ public sealed class Operations
         // First pass: create all states
         foreach (Automaton a in list)
         {
-            if (a.GetNumStates() == 0)
+            if (a.NumStates == 0)
             {
                 // concatenation with empty is empty
                 return Automata.MakeEmpty();
             }
 
-            int numStates = a.GetNumStates();
+            int numStates = a.NumStates;
             for (int s = 0; s < numStates; s++)
             {
                 result.CreateState();
@@ -54,7 +54,7 @@ public sealed class Operations
         for (int i = 0; i < list.Count; i++)
         {
             Automaton a = list[i];
-            int numStates = a.GetNumStates();
+            int numStates = a.NumStates;
             Automaton nextA = (i == list.Count - 1) ? null : list[i + 1];
             for (int s = 0; s < numStates; s++)
             {
@@ -62,7 +62,7 @@ public sealed class Operations
                 for (int j = 0; j < numTransitions; j++)
                 {
                     a.GetNextTransition(t);
-                    result.AddTransition(stateOffset + s, stateOffset + t.dest, t.min, t.max);
+                    result.AddTransition(stateOffset + s, stateOffset + t.Dest, t.Min, t.Max);
                 }
 
                 if (a.IsAccept(s))
@@ -79,13 +79,13 @@ public sealed class Operations
                             for (int j = 0; j < numTransitions; j++)
                             {
                                 followA.GetNextTransition(t);
-                                result.AddTransition(stateOffset + s, followOffset + numStates + t.dest, t.min, t.max);
+                                result.AddTransition(stateOffset + s, followOffset + numStates + t.Dest, t.Min, t.Max);
                             }
 
                             if (followA.IsAccept(0))
                             {
                                 // Keep chaining if followA accepts empty string
-                                followOffset += followA.GetNumStates();
+                                followOffset += followA.NumStates;
                                 followA = (upto == list.Count - 1) ? null : list[upto + 1];
                                 upto++;
                             }
@@ -106,7 +106,7 @@ public sealed class Operations
             stateOffset += numStates;
         }
 
-        if (result.GetNumStates() == 0)
+        if (result.NumStates == 0)
         {
             result.CreateState();
         }
@@ -135,13 +135,13 @@ public sealed class Operations
         bool hasTransitionsToInitialState = false;
         Transition t = new Transition();
 
-        for (int state = 0; state < a.GetNumStates(); ++state)
+        for (int state = 0; state < a.NumStates; ++state)
         {
             int count = a.InitTransition(state, t);
             for (int i = 0; i < count; ++i)
             {
                 a.GetNextTransition(t);
-                if (t.dest == 0)
+                if (t.Dest == 0)
                 {
                     hasTransitionsToInitialState = true;
                     goto outer;
@@ -156,7 +156,7 @@ public sealed class Operations
             // state as accepted.
             Automaton trresult = new Automaton();
             trresult.Copy(a);
-            if (trresult.GetNumStates() == 0)
+            if (trresult.NumStates == 0)
             {
                 trresult.CreateState();
             }
@@ -168,7 +168,7 @@ public sealed class Operations
         Automaton result = new Automaton();
         result.CreateState();
         result.SetAccept(0, true);
-        if (a.GetNumStates() > 0)
+        if (a.NumStates > 0)
         {
             result.Copy(a);
             result.AddEpsilon(0, 1);
@@ -189,13 +189,13 @@ public sealed class Operations
     /// </summary>
     public static Automaton Repeat(Automaton a)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             // Repeating the empty automata will still only accept the empty automata.
             return a;
         }
 
-        if (a.IsAccept(0) && a.GetAcceptStates().Cardinality() == 1)
+        if (a.IsAccept(0) && a.AcceptStates.Cardinality() == 1)
         {
             // If state 0 is the only accept state, then this automaton already repeats itself.
             return a;
@@ -206,8 +206,8 @@ public sealed class Operations
         builder.CreateState();
         builder.SetAccept(0, true);
         Transition t = new Transition();
-        int[] stateMap = new int[a.GetNumStates()];
-        for (int state = 0; state < a.GetNumStates(); ++state)
+        int[] stateMap = new int[a.NumStates];
+        for (int state = 0; state < a.NumStates; ++state)
         {
             if (a.IsAccept(state) == false)
             {
@@ -227,15 +227,15 @@ public sealed class Operations
         }
 
         // Now copy the automaton while renumbering states.
-        for (int state = 0; state < a.GetNumStates(); ++state)
+        for (int state = 0; state < a.NumStates; ++state)
         {
             int src = stateMap[state];
             int trcount = a.InitTransition(state, t);
             for (int i = 0; i < trcount; i++)
             {
                 a.GetNextTransition(t);
-                int dest = stateMap[t.dest];
-                builder.AddTransition(src, dest, t.min, t.max);
+                int dest = stateMap[t.Dest];
+                builder.AddTransition(src, dest, t.Min, t.Max);
             }
         }
 
@@ -244,12 +244,12 @@ public sealed class Operations
         for (int i = 0; i < count; i++)
         {
             a.GetNextTransition(t);
-            builder.AddTransition(0, stateMap[t.dest], t.min, t.max);
+            builder.AddTransition(0, stateMap[t.Dest], t.Min, t.Max);
         }
 
         // Now copy transitions of the initial state to final states to make the automaton repeat
         // itself.
-        for (int s = a.GetAcceptStates().NextSetBit(0); s != -1; s = a.GetAcceptStates().NextSetBit(s + 1))
+        for (int s = a.AcceptStates.NextSetBit(0); s != -1; s = a.AcceptStates.NextSetBit(s + 1))
         {
             if (stateMap[s] != 0)
             {
@@ -257,7 +257,7 @@ public sealed class Operations
                 for (int i = 0; i < count; i++)
                 {
                     a.GetNextTransition(t);
-                    builder.AddTransition(stateMap[s], stateMap[t.dest], t.min, t.max);
+                    builder.AddTransition(stateMap[s], stateMap[t.Dest], t.Min, t.Max);
                 }
             }
         }
@@ -333,7 +333,7 @@ public sealed class Operations
         builder.Copy(b);
         for (int i = min; i < max; i++)
         {
-            int numStates = builder.GetNumStates();
+            int numStates = builder.NumStates;
             builder.Copy(a);
             foreach (IntCursor s in prevAcceptStates)
             {
@@ -348,8 +348,8 @@ public sealed class Operations
 
     private static IntHashSet ToSet(Automaton a, int offset)
     {
-        int numStates = a.GetNumStates();
-        JavaBitSet isAccept = a.GetAcceptStates();
+        int numStates = a.NumStates;
+        JavaBitSet isAccept = a.AcceptStates;
         IntHashSet result = new IntHashSet();
         int upto = 0;
         while (upto < numStates && (upto = isAccept.NextSetBit(upto)) != -1)
@@ -378,7 +378,7 @@ public sealed class Operations
     public static Automaton Complement(Automaton a, int determinizeWorkLimit)
     {
         a = Totalize(Determinize(a, determinizeWorkLimit));
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int p = 0; p < numStates; p++)
         {
             a.SetAccept(p, !a.IsAccept(p));
@@ -435,12 +435,12 @@ public sealed class Operations
             return a1;
         }
 
-        if (a1.GetNumStates() == 0)
+        if (a1.NumStates == 0)
         {
             return a1;
         }
 
-        if (a2.GetNumStates() == 0)
+        if (a2.NumStates == 0)
         {
             return a2;
         }
@@ -457,17 +457,17 @@ public sealed class Operations
         while (worklist.Count > 0)
         {
             p = worklist.RemoveFirst();
-            c.SetAccept(p.s, a1.IsAccept(p.s1) && a2.IsAccept(p.s2));
-            Transition[] t1 = transitions1[p.s1];
-            Transition[] t2 = transitions2[p.s2];
+            c.SetAccept(p.s, a1.IsAccept(p.S1) && a2.IsAccept(p.S2));
+            Transition[] t1 = transitions1[p.S1];
+            Transition[] t2 = transitions2[p.S2];
             for (int n1 = 0, b2 = 0; n1 < t1.Length; n1++)
             {
-                while (b2 < t2.Length && t2[b2].max < t1[n1].min)
+                while (b2 < t2.Length && t2[b2].Max < t1[n1].Min)
                     b2++;
-                for (int n2 = b2; n2 < t2.Length && t1[n1].max >= t2[n2].min; n2++)
-                    if (t2[n2].max >= t1[n1].min)
+                for (int n2 = b2; n2 < t2.Length && t1[n1].Max >= t2[n2].Min; n2++)
+                    if (t2[n2].Max >= t1[n1].Min)
                     {
-                        StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);
+                        StatePair q = new StatePair(t1[n1].Dest, t2[n2].Dest);
                         StatePair? r = newstates.GetValueOrDefault(q);
                         if (r == null)
                         {
@@ -477,8 +477,8 @@ public sealed class Operations
                             r = q;
                         }
 
-                        int min = t1[n1].min > t2[n2].min ? t1[n1].min : t2[n2].min;
-                        int max = t1[n1].max < t2[n2].max ? t1[n1].max : t2[n2].max;
+                        int min = t1[n1].Min > t2[n2].Min ? t1[n1].Min : t2[n2].Min;
+                        int max = t1[n1].Max < t2[n2].Max ? t1[n1].Max : t2[n2].Max;
                         c.AddTransition(p.s, r.s, min, max);
                     }
             }
@@ -497,7 +497,7 @@ public sealed class Operations
     {
         JavaBitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         if (Asserts.Enabled && !(numLive <= numStates))
             throw new InvalidOperationException("numLive=" + numLive + " numStates=" + numStates + " " + liveStates);
         return numLive < numStates;
@@ -512,7 +512,7 @@ public sealed class Operations
         JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
         JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromInitial.AndNot(reachableFromAccept);
-        return reachableFromInitial.IsEmpty() == false;
+        return reachableFromInitial.IsEmpty == false;
     }
 
     // TODO: move to test-framework?
@@ -524,7 +524,7 @@ public sealed class Operations
         JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
         JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
         reachableFromAccept.AndNot(reachableFromInitial);
-        return reachableFromAccept.IsEmpty() == false;
+        return reachableFromAccept.IsEmpty == false;
     }
 
     /// <summary>
@@ -551,13 +551,13 @@ public sealed class Operations
         int stateOffset = 1;
         foreach (Automaton a in list)
         {
-            if (a.GetNumStates() == 0)
+            if (a.NumStates == 0)
             {
                 continue;
             }
 
             result.AddEpsilon(0, stateOffset);
-            stateOffset += a.GetNumStates();
+            stateOffset += a.NumStates;
         }
 
         result.FinishState();
@@ -577,9 +577,9 @@ public sealed class Operations
                 transitions = ArrayUtil.Grow(transitions, next + 3);
             }
 
-            transitions[next] = t.dest;
-            transitions[next + 1] = t.min;
-            transitions[next + 2] = t.max;
+            transitions[next] = t.Dest;
+            transitions[next + 1] = t.Min;
+            transitions[next + 2] = t.Max;
             next += 3;
         }
     }
@@ -704,8 +704,8 @@ public sealed class Operations
 
         public void Add(Transition t)
         {
-            Find(t.min).starts.Add(t);
-            Find(1 + t.max).ends.Add(t);
+            Find(t.Min).starts.Add(t);
+            Find(1 + t.Max).ends.Add(t);
         }
 
         public override string ToString()
@@ -741,13 +741,13 @@ public sealed class Operations
     ///     "effort"</exception>
     public static Automaton Determinize(Automaton a, int workLimit)
     {
-        if (a.IsDeterministic())
+        if (a.IsDeterministic)
         {
             // Already determinized
             return a;
         }
 
-        if (a.GetNumStates() <= 1)
+        if (a.NumStates <= 1)
         {
             // Already determinized
             return a;
@@ -817,7 +817,7 @@ public sealed class Operations
             for (int i = 0; i < points.count; i++)
             {
                 int point = points.points[i].point;
-                if (statesSet.Size() > 0)
+                if (statesSet.Count > 0)
                 {
                     if (Asserts.Enabled && !(lastPoint != -1))
                         throw new InvalidOperationException("lastPoint!=-1");
@@ -868,12 +868,12 @@ public sealed class Operations
             }
 
             points.Reset();
-            if (Asserts.Enabled && !(statesSet.Size() == 0))
-                throw new InvalidOperationException("size=" + statesSet.Size());
+            if (Asserts.Enabled && !(statesSet.Count == 0))
+                throw new InvalidOperationException("size=" + statesSet.Count);
         }
 
         Automaton result = b.Finish();
-        if (Asserts.Enabled && !result.IsDeterministic())
+        if (Asserts.Enabled && !result.IsDeterministic)
             throw new InvalidOperationException("result.IsDeterministic()");
         return result;
     }
@@ -883,7 +883,7 @@ public sealed class Operations
     /// </summary>
     public static bool IsEmpty(Automaton a)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             // Common case: no states
             return true;
@@ -902,11 +902,11 @@ public sealed class Operations
         }
 
         ArrayDeque<int> workList = new ArrayDeque<int>();
-        JavaBitSet seen = new JavaBitSet(a.GetNumStates());
+        JavaBitSet seen = new JavaBitSet(a.NumStates);
         workList.Add(0);
         seen.Set(0);
         Transition t = new Transition();
-        while (workList.IsEmpty() == false)
+        while (workList.IsEmpty == false)
         {
             int state = workList.RemoveFirst();
             if (a.IsAccept(state))
@@ -918,10 +918,10 @@ public sealed class Operations
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                if (seen[t.dest] == false)
+                if (seen[t.Dest] == false)
                 {
-                    workList.Add(t.dest);
-                    seen.Set(t.dest);
+                    workList.Add(t.Dest);
+                    seen.Set(t.Dest);
                 }
             }
         }
@@ -973,9 +973,9 @@ public sealed class Operations
             {
                 a.GetTransition(state, transition, spare);
                 // no gaps are allowed
-                if (spare.min > previousLabel + 1)
+                if (spare.Min > previousLabel + 1)
                     return false;
-                previousLabel = spare.max;
+                previousLabel = spare.Max;
             }
 
             if (previousLabel < maxAlphabet)
@@ -1006,7 +1006,7 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Automaton a, string s)
     {
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
         for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
@@ -1037,12 +1037,12 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Automaton a, IntsRef s)
     {
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
-        for (int i = 0; i < s.length; i++)
+        for (int i = 0; i < s.Length; i++)
         {
-            int nextState = a.Step(state, s.ints[s.offset + i]);
+            int nextState = a.Step(state, s.Ints[s.Offset + i]);
             if (nextState == -1)
             {
                 return false;
@@ -1070,7 +1070,7 @@ public sealed class Operations
     /// </summary>
     private static JavaBitSet GetLiveStatesFromInitial(Automaton a)
     {
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         JavaBitSet live = new JavaBitSet(numStates);
         if (numStates == 0)
         {
@@ -1081,17 +1081,17 @@ public sealed class Operations
         live.Set(0);
         workList.Add(0);
         Transition t = new Transition();
-        while (workList.IsEmpty() == false)
+        while (workList.IsEmpty == false)
         {
             int s = workList.RemoveFirst();
             int count = a.InitTransition(s, t);
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                if (live[t.dest] == false)
+                if (live[t.Dest] == false)
                 {
-                    live.Set(t.dest);
-                    workList.Add(t.dest);
+                    live.Set(t.Dest);
+                    workList.Add(t.Dest);
                 }
             }
         }
@@ -1107,7 +1107,7 @@ public sealed class Operations
         Automaton.Builder builder = new Automaton.Builder();
         // NOTE: not quite the same thing as what reverse() does:
         Transition t = new Transition();
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int si = 0; si < numStates; si++)
         {
             builder.CreateState();
@@ -1119,14 +1119,14 @@ public sealed class Operations
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest, sianother, t.min, t.max);
+                builder.AddTransition(t.Dest, sianother, t.Min, t.Max);
             }
         }
 
         Automaton a2 = builder.Finish();
         ArrayDeque<int> workList = new ArrayDeque<int>();
         JavaBitSet live = new JavaBitSet(numStates);
-        JavaBitSet acceptBits = a.GetAcceptStates();
+        JavaBitSet acceptBits = a.AcceptStates;
         int s = 0;
         while (s < numStates && (s = acceptBits.NextSetBit(s)) != -1)
         {
@@ -1135,17 +1135,17 @@ public sealed class Operations
             s++;
         }
 
-        while (workList.IsEmpty() == false)
+        while (workList.IsEmpty == false)
         {
             s = workList.RemoveFirst();
             int count = a2.InitTransition(s, t);
             for (int i = 0; i < count; i++)
             {
                 a2.GetNextTransition(t);
-                if (live[t.dest] == false)
+                if (live[t.Dest] == false)
                 {
-                    live.Set(t.dest);
-                    workList.Add(t.dest);
+                    live.Set(t.Dest);
+                    workList.Add(t.Dest);
                 }
             }
         }
@@ -1159,7 +1159,7 @@ public sealed class Operations
     /// </summary>
     public static Automaton RemoveDeadStates(Automaton a)
     {
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         JavaBitSet liveSet = GetLiveStates(a);
         if (liveSet.Cardinality() == numStates)
         {
@@ -1188,9 +1188,9 @@ public sealed class Operations
                 for (int j = 0; j < numTransitions; j++)
                 {
                     a.GetNextTransition(t);
-                    if (liveSet[t.dest])
+                    if (liveSet[t.Dest])
                     {
-                        result.AddTransition(map[i], map[t.dest], t.min, t.max);
+                        result.AddTransition(map[i], map[t.Dest], t.Min, t.Max);
                     }
                 }
             }
@@ -1210,10 +1210,10 @@ public sealed class Operations
     /// </summary>
     internal static Automaton MergeAcceptStatesWithNoTransition(Automaton a)
     {
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         int numAcceptStatesWithNoTransition = 0;
         int[] acceptStatesWithNoTransition = new int[0];
-        JavaBitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.AcceptStates;
         for (int i = 0; i < numStates; ++i)
         {
             if (acceptStates[i] && a.GetNumTransitions(i) == 0)
@@ -1236,7 +1236,7 @@ public sealed class Operations
         for (int s = 0; s < numStates; s++)
         {
             int remappedS = Remap(s, acceptStatesWithNoTransition);
-            while (result.GetNumStates() <= remappedS)
+            while (result.NumStates <= remappedS)
             {
                 result.CreateState();
             }
@@ -1256,8 +1256,8 @@ public sealed class Operations
             for (int j = 0; j < numTransitions; j++)
             {
                 a.GetNextTransition(t);
-                int remappedDest = Remap(t.dest, acceptStatesWithNoTransition);
-                result.AddTransition(remappedSource, remappedDest, t.min, t.max);
+                int remappedDest = Remap(t.Dest, acceptStatesWithNoTransition);
+                result.AddTransition(remappedSource, remappedDest, t.Min, t.Max);
             }
         }
 
@@ -1312,16 +1312,16 @@ public sealed class Operations
 
         StringBuilder builder = new StringBuilder();
         Transition scratch = new Transition();
-        FixedBitSet visited = new FixedBitSet(a.GetNumStates());
-        FixedBitSet current = new FixedBitSet(a.GetNumStates());
-        FixedBitSet next = new FixedBitSet(a.GetNumStates());
+        FixedBitSet visited = new FixedBitSet(a.NumStates);
+        FixedBitSet current = new FixedBitSet(a.NumStates);
+        FixedBitSet next = new FixedBitSet(a.NumStates);
         // start with initial state
         current.Set(0);
         while (true)
         {
             int label = -1;
             // do a pass, stepping all current paths forward once
-            for (int state = current.NextSetBit(0); state != DocIdSetIterator.NoMoreDocs; state = state + 1 >= current.Length() ? DocIdSetIterator.NoMoreDocs : current.NextSetBit(state + 1))
+            for (int state = current.NextSetBit(0); state != DocIdSetIterator.NoMoreDocs; state = state + 1 >= current.Length ? DocIdSetIterator.NoMoreDocs : current.NextSetBit(state + 1))
             {
                 visited.Set(state);
                 // if it is an accept state, we are done
@@ -1335,17 +1335,17 @@ public sealed class Operations
                     a.GetTransition(state, transition, scratch);
                     if (label == -1)
                     {
-                        label = scratch.min;
+                        label = scratch.Min;
                     }
 
                     // either a range of labels, or label that doesn't match all the other paths this round
-                    if (scratch.min != scratch.max || scratch.min != label)
+                    if (scratch.Min != scratch.Max || scratch.Min != label)
                     {
                         goto algorithm;
                     }
 
                     // mark target state for next iteration
-                    next.Set(scratch.dest);
+                    next.Set(scratch.Dest);
                 }
             }
 
@@ -1394,7 +1394,7 @@ public sealed class Operations
     /// </summary>
     public static IntsRef GetSingleton(Automaton a)
     {
-        if (a.IsDeterministic() == false)
+        if (a.IsDeterministic == false)
         {
             throw new ArgumentException("input automaton must be deterministic");
         }
@@ -1411,10 +1411,10 @@ public sealed class Operations
                 if (a.GetNumTransitions(s) == 1)
                 {
                     a.GetTransition(s, 0, t);
-                    if (t.min == t.max && !visited.Contains(t.dest))
+                    if (t.Min == t.Max && !visited.Contains(t.Dest))
                     {
-                        builder.Append(t.min);
-                        s = t.dest;
+                        builder.Append(t.Min);
+                        s = t.Dest;
                         continue;
                     }
                 }
@@ -1445,14 +1445,14 @@ public sealed class Operations
 
     private static void ReverseBytes(BytesRef @ref)
     {
-        if (@ref.length <= 1)
+        if (@ref.Length <= 1)
             return;
-        int num = @ref.length >> 1;
-        for (int i = @ref.offset; i < (@ref.offset + num); i++)
+        int num = @ref.Length >> 1;
+        for (int i = @ref.Offset; i < (@ref.Offset + num); i++)
         {
-            byte b = @ref.bytes[i];
-            @ref.bytes[i] = @ref.bytes[@ref.offset * 2 + @ref.length - i - 1];
-            @ref.bytes[@ref.offset * 2 + @ref.length - i - 1] = b;
+            byte b = @ref.Bytes[i];
+            @ref.Bytes[i] = @ref.Bytes[@ref.Offset * 2 + @ref.Length - i - 1];
+            @ref.Bytes[@ref.Offset * 2 + @ref.Length - i - 1] = b;
         }
     }
 
@@ -1466,7 +1466,7 @@ public sealed class Operations
             return new Automaton();
         }
 
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         // Build a new automaton with all edges reversed
         Automaton.Builder builder = new Automaton.Builder();
         // Initial node; we'll add epsilon transitions in the end:
@@ -1486,13 +1486,13 @@ public sealed class Operations
             for (int i = 0; i < numTransitions; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest + 1, sianother + 1, t.min, t.max);
+                builder.AddTransition(t.Dest + 1, sianother + 1, t.Min, t.Max);
             }
         }
 
         Automaton result = builder.Finish();
         int s = 0;
-        JavaBitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.AcceptStates;
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -1510,7 +1510,7 @@ public sealed class Operations
     internal static Automaton Totalize(Automaton a)
     {
         Automaton result = new Automaton();
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int i = 0; i < numStates; i++)
         {
             result.CreateState();
@@ -1527,15 +1527,15 @@ public sealed class Operations
             for (int j = 0; j < count; j++)
             {
                 a.GetNextTransition(t);
-                result.AddTransition(i, t.dest, t.min, t.max);
-                if (t.min > maxi)
+                result.AddTransition(i, t.Dest, t.Min, t.Max);
+                if (t.Min > maxi)
                 {
-                    result.AddTransition(i, deadState, maxi, t.min - 1);
+                    result.AddTransition(i, deadState, maxi, t.Min - 1);
                 }
 
-                if (t.max + 1 > maxi)
+                if (t.Max + 1 > maxi)
                 {
-                    maxi = t.max + 1;
+                    maxi = t.Max + 1;
                 }
             }
 
@@ -1571,12 +1571,12 @@ public sealed class Operations
     /// <returns>the topologically sorted array of state ids</returns>
     public static int[] TopoSortStates(Automaton a)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             return new int[0];
         }
 
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         int[] states = new int[numStates];
         int upto = TopoSortStates(a, states);
         if (upto < states.Length)
@@ -1605,14 +1605,14 @@ public sealed class Operations
     /// <exception cref="ArgumentException">if the input automaton has a cycle.</exception>
     private static int TopoSortStates(Automaton a, int[] states)
     {
-        JavaBitSet onStack = new JavaBitSet(a.GetNumStates());
-        JavaBitSet visited = new JavaBitSet(a.GetNumStates());
+        JavaBitSet onStack = new JavaBitSet(a.NumStates);
+        JavaBitSet visited = new JavaBitSet(a.NumStates);
         var stack = new ArrayDeque<int>();
         // Assuming that the initial state is 0.
         stack.Push(0);
         int upto = 0;
         Transition t = new Transition();
-        while (!stack.IsEmpty())
+        while (!stack.IsEmpty)
         {
             // Just peek, don't remove the state yet
             int state = stack.Peek();
@@ -1621,17 +1621,17 @@ public sealed class Operations
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                if (!visited[t.dest])
+                if (!visited[t.Dest])
                 {
-                    visited.Set(t.dest);
+                    visited.Set(t.Dest);
                     // Push the next unvisited state onto the stack
-                    stack.Push(t.dest);
+                    stack.Push(t.Dest);
                     onStack.Set(state);
                     pushed = true;
                     // Exit the loop, we'll continue from here in the next iteration
                     break;
                 }
-                else if (onStack[t.dest])
+                else if (onStack[t.Dest])
                 {
                     // If the state is on the current recursion stack, we have detected a cycle
                     throw new ArgumentException("Input automaton has a cycle.");

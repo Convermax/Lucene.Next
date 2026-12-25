@@ -93,10 +93,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Return the aborted state of this merge.
         /// </summary>
-        public virtual bool IsAborted()
-        {
-            return aborted;
-        }
+        public virtual bool IsAborted => aborted;
 
         /// <summary>
         /// <para>
@@ -152,7 +149,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
-            IEnumerable<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
+            IEnumerable<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.GetEntrySet();
             return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv => kv.GetKey(), (e) => e.GetValue().Get()));
         }
 
@@ -197,7 +194,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Estimated size in bytes of the merged segment.
         /// </summary>
-        public long estimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } set { Interlocked.Exchange(ref _estimatedMergeBytes, value); } }
+        public long EstimatedMergeBytes { get { return Interlocked.Read(ref _estimatedMergeBytes); } set { Interlocked.Exchange(ref _estimatedMergeBytes, value); } }
         // Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
         internal /*volatile*/ long totalMergeBytes;
         // used by IndexWriter
@@ -205,7 +202,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Segments to be merged.
         /// </summary>
-        public readonly IList<SegmentCommitInfo> segments;
+        public readonly IList<SegmentCommitInfo> Segments;
         /// <summary>
         /// Control used to pause/stop/resume the merge thread.
         /// </summary>
@@ -228,10 +225,7 @@ public abstract class MergePolicy
         /// </para>
         /// </summary>
         /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-        public virtual bool AreInputsVerified()
-        {
-            return inputsVerified;
-        }
+        public virtual bool AreInputsVerified => inputsVerified;
 
         /// <summary>
         /// Records that every input of this merge has been verified. Only <see cref="IndexWriter"/> sets this,
@@ -259,8 +253,8 @@ public abstract class MergePolicy
             }
 
             // clone the list, as the in list may be based off original SegmentInfos and may be modified
-            this.segments = ListUtils.CopyOf(segments);
-            totalMaxDoc = segments.Stream().MapToInt((i) => i.info.MaxDoc()).Sum();
+            this.Segments = ListUtils.CopyOf(segments);
+            totalMaxDoc = segments.Stream().MapToInt((i) => i.Info.MaxDoc).Sum();
             mergeProgress = new MergePolicy.OneMergeProgress();
             mergeReaders = ListUtils.Of<MergeReader>();
             usesPooledReaders = true;
@@ -277,12 +271,12 @@ public abstract class MergePolicy
             int totalDocs = 0;
             foreach (CodecReader r in codecReaders)
             {
-                readers.Add(new MergeReader(r, r.GetLiveDocs()));
-                totalDocs += r.NumDocs();
+                readers.Add(new MergeReader(r, r.LiveDocs));
+                totalDocs += r.NumDocs;
             }
 
             mergeReaders = ListUtils.CopyOf(readers);
-            segments = ListUtils.Of<SegmentCommitInfo>();
+            Segments = ListUtils.Of<SegmentCommitInfo>();
             totalMaxDoc = totalDocs;
             mergeProgress = new MergePolicy.OneMergeProgress();
             usesPooledReaders = false;
@@ -293,7 +287,7 @@ public abstract class MergePolicy
         /// </summary>
         protected OneMerge(MergePolicy.OneMerge oneMerge)
         {
-            this.segments = oneMerge.segments;
+            this.Segments = oneMerge.Segments;
             this.mergeReaders = oneMerge.mergeReaders;
             this.totalMaxDoc = oneMerge.totalMaxDoc;
             this.mergeProgress = new MergePolicy.OneMergeProgress();
@@ -383,7 +377,7 @@ public abstract class MergePolicy
         /// <para>
         /// Returns <c>null</c> (the default) for the usual behaviour of producing exactly one
         /// segment. Called once, <b>after</b> merge readers have been opened, so an implementation may
-        /// inspect <see cref="GetMergeReader()"/> to place boundaries on real key values rather than on doc
+        /// inspect <see cref="MergeReader"/> to place boundaries on real key values rather than on doc
         /// counts.
         /// </para>
         /// <para>
@@ -412,7 +406,7 @@ public abstract class MergePolicy
         /// the shape, and <see cref="IndexWriter"/> checks it against the inputs.
         /// </para>
         /// <para>
-        /// <b>Wrapping policies must delegate this method and <see cref="IsPartitioned()"/>.</b> Extend
+        /// <b>Wrapping policies must delegate this method and <see cref="IsPartitioned"/>.</b> Extend
         /// <see cref="Lucene.Index.MergePolicy.FilterOneMerge"/>, which forwards both; a wrapper that forgets them downgrades the merge
         /// to a single output, with no error unless it goes through <see cref="OneMergeWrappingMergePolicy"/>.
         /// </para>
@@ -434,10 +428,7 @@ public abstract class MergePolicy
         /// pick a code path, before merge readers exist.
         /// </summary>
         /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-        public virtual bool IsPartitioned()
-        {
-            return false;
-        }
+        public virtual bool IsPartitioned => false;
 
         /// <summary>
         /// Set by IndexWriter once <see cref="GetDocRangePartitions(IList{CodecReader})"/> has been resolved.
@@ -447,10 +438,7 @@ public abstract class MergePolicy
         /// <summary>
         /// Number of segments this merge produces; 1 unless it is partitioned.
         /// </summary>
-        public int GetOutputCount()
-        {
-            return outputCount;
-        }
+        public int OutputCount => outputCount;
 
         /// <summary>
         /// Expert: Sets the <see cref="SegmentCommitInfo"/> of the merged segment. Allows sub-classes to e.g.
@@ -484,39 +472,33 @@ public abstract class MergePolicy
         /// one per output for a partitioned merge. Entries may be null before the merge has run.
         /// </summary>
         /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-        public virtual IList<SegmentCommitInfo> GetMergeInfos()
-        {
-            return infos != null ? infos : Collections.SingletonList(info);
-        }
+        public virtual IList<SegmentCommitInfo> MergeInfos => infos != null ? infos : Collections.SingletonList(info);
 
         /// <summary>
         /// Returns the <see cref="SegmentCommitInfo"/> for the merged segment, or null if it hasn't been set
         /// yet.
         /// </summary>
-        public virtual SegmentCommitInfo GetMergeInfo()
-        {
-            return info;
-        }
+        public virtual SegmentCommitInfo MergeInfo => info;
 
         /// <summary>
-        /// Record that an exception occurred while executing this merge
+        /// Retrieve previous exception set by <see cref="Exception"/>.
+        /// <para>Record that an exception occurred while executing this merge</para>
         /// </summary>
-        internal virtual void SetException(Exception error)
+        internal virtual Exception Exception
         {
-            lock (this)
+            get
             {
-                this.error = error;
+                lock (this)
+                {
+                    return error;
+                }
             }
-        }
-
-        /// <summary>
-        /// Retrieve previous exception set by <see cref="SetException"/>.
-        /// </summary>
-        internal virtual Exception GetException()
-        {
-            lock (this)
+            set
             {
-                return error;
+                lock (this)
+                {
+                    this.error = value;
+                }
             }
         }
 
@@ -526,7 +508,7 @@ public abstract class MergePolicy
         public virtual string SegString()
         {
             StringBuilder b = new StringBuilder();
-            int numSegments = segments.Count;
+            int numSegments = Segments.Count;
             for (int i = 0; i < numSegments; i++)
             {
                 if (i > 0)
@@ -534,12 +516,12 @@ public abstract class MergePolicy
                     b.Append(' ');
                 }
 
-                b.Append(segments[i].ToString());
+                b.Append(Segments[i].ToString());
             }
 
             if (info != null)
             {
-                b.Append(" into ").Append(info.info.name);
+                b.Append(" into ").Append(info.Info.Name);
             }
 
             if (maxNumSegments != -1)
@@ -547,7 +529,7 @@ public abstract class MergePolicy
                 b.Append(" [maxNumSegments=").Append(maxNumSegments).Append(']');
             }
 
-            if (IsAborted())
+            if (IsAborted)
             {
                 b.Append(" [ABORTED]");
             }
@@ -560,35 +542,26 @@ public abstract class MergePolicy
         /// the merged segment, but the input total size. This is only set once the merge is initialized
         /// by IndexWriter.
         /// </summary>
-        public virtual long TotalBytesSize()
-        {
-            return totalMergeBytes;
-        }
+        public virtual long TotalBytesSize => totalMergeBytes;
 
         /// <summary>
         /// Returns the total number of documents that are included with this merge. Note that this does
         /// not indicate the number of documents after the merge.
         /// </summary>
-        public virtual int TotalNumDocs()
-        {
-            return totalMaxDoc;
-        }
+        public virtual int TotalNumDocs => totalMaxDoc;
 
         /// <summary>
         /// Return <see cref="MergeInfo"/> describing this merge.
         /// </summary>
         public virtual MergeInfo GetStoreMergeInfo()
         {
-            return new MergeInfo(totalMaxDoc, estimatedMergeBytes, isExternal, maxNumSegments);
+            return new MergeInfo(totalMaxDoc, EstimatedMergeBytes, isExternal, maxNumSegments);
         }
 
         /// <summary>
         /// Returns true if this merge was or should be aborted.
         /// </summary>
-        public virtual bool IsAborted()
-        {
-            return mergeProgress.IsAborted();
-        }
+        public virtual bool IsAborted => mergeProgress.IsAborted;
 
         /// <summary>
         /// Marks this merge as aborted. The merge thread should terminate at the soonest possible
@@ -604,7 +577,7 @@ public abstract class MergePolicy
         /// </summary>
         public virtual void CheckAborted()
         {
-            if (IsAborted())
+            if (IsAborted)
             {
                 throw new MergePolicy.MergeAbortedException("merge is aborted: " + SegString());
             }
@@ -614,10 +587,7 @@ public abstract class MergePolicy
         /// Returns a <see cref="Lucene.Index.MergePolicy.OneMergeProgress"/> instance for this merge, which provides statistics of the
         /// merge threads (run time vs. sleep time) if merging is throttled.
         /// </summary>
-        public virtual MergePolicy.OneMergeProgress GetMergeProgress()
-        {
-            return mergeProgress;
-        }
+        public virtual MergePolicy.OneMergeProgress MergeProgress => mergeProgress;
 
         /// <summary>
         /// Waits for this merge to be completed
@@ -648,10 +618,7 @@ public abstract class MergePolicy
         /// Returns true if the merge has finished or false if it's still running or has not been
         /// started. This method will not block.
         /// </summary>
-        internal virtual bool HasFinished()
-        {
-            return mergeCompleted.IsDone();
-        }
+        internal virtual bool HasFinished => mergeCompleted.IsDone;
 
         /// <summary>
         /// Returns true iff the merge completed successfully or false if the merge succeeded with a
@@ -677,12 +644,12 @@ public abstract class MergePolicy
         {
             if (Asserts.Enabled && !mergeReaders.IsEmpty())
                 throw new InvalidOperationException("merge readers must be empty");
-            if (Asserts.Enabled && !(mergeCompleted.IsDone() == false))
+            if (Asserts.Enabled && !(mergeCompleted.IsDone == false))
                 throw new InvalidOperationException("merge is already done");
-            List<MergeReader> readers = new List<MergeReader>(segments.Count);
+            List<MergeReader> readers = new List<MergeReader>(Segments.Count);
             try
             {
-                foreach (SegmentCommitInfo info in segments)
+                foreach (SegmentCommitInfo info in Segments)
                 {
                     // Hold onto the "live" reader; we will use this to
                     // commit merged deletes
@@ -697,10 +664,7 @@ public abstract class MergePolicy
             }
         }
 
-        internal virtual IList<MergeReader> GetMergeReader()
-        {
-            return mergeReaders;
-        }
+        internal virtual IList<MergeReader> MergeReader => mergeReaders;
     }
 
     /// <summary>
@@ -708,7 +672,7 @@ public abstract class MergePolicy
     /// A <see cref="OneMerge"/> that forwards every behavioural method to another merge.
     /// </para>
     /// <para>
-    /// Wrapping a merge by hand is error-prone: a wrapper that forgets to forward <see cref="OneMerge.IsPartitioned()"/> and <see cref="OneMerge.GetDocRangePartitions(IList{CodecReader})"/> silently turns a
+    /// Wrapping a merge by hand is error-prone: a wrapper that forgets to forward <see cref="OneMerge.IsPartitioned"/> and <see cref="OneMerge.GetDocRangePartitions(IList{CodecReader})"/> silently turns a
     /// partitioned merge back into a single-output one. Extend this instead of <see cref="OneMerge"/> when
     /// wrapping, and new behaviour is inherited automatically.
     /// </para>
@@ -729,10 +693,7 @@ public abstract class MergePolicy
             this.@in = @in;
         }
 
-        public override bool IsPartitioned()
-        {
-            return @in.IsPartitioned();
-        }
+        public override bool IsPartitioned => @in.IsPartitioned;
 
         public override DocRangePartitions GetDocRangePartitions(IList<CodecReader> readers)
         {
@@ -759,7 +720,7 @@ public abstract class MergePolicy
         /// <summary>
         /// The subset of segments to be included in the primitive merge.
         /// </summary>
-        public readonly IList<MergePolicy.OneMerge> merges = new List<MergePolicy.OneMerge>();
+        public readonly IList<MergePolicy.OneMerge> Merges = new List<MergePolicy.OneMerge>();
         /// <summary>
         /// Sole constructor. Use <see cref="Add(MergePolicy.OneMerge)"/> to add merges.
         /// </summary>
@@ -772,17 +733,17 @@ public abstract class MergePolicy
         /// </summary>
         public virtual void Add(MergePolicy.OneMerge merge)
         {
-            merges.Add(merge);
+            Merges.Add(merge);
         }
 
         public override string ToString()
         {
             StringBuilder b = new StringBuilder();
             b.Append("MergeSpec:");
-            int count = merges.Count;
+            int count = Merges.Count;
             for (int i = 0; i < count; i++)
             {
-                b.Append("\n  ").Append(1 + i).Append(": ").Append(merges[i].SegString());
+                b.Append("\n  ").Append(1 + i).Append(": ").Append(Merges[i].SegString());
             }
 
             return b.ToString();
@@ -790,7 +751,7 @@ public abstract class MergePolicy
 
         internal virtual CompletableFuture<JavaVoid> GetMergeCompletedFutures()
         {
-            return CompletableFuture<JavaVoid>.AllOf(merges.Stream().Map((m) => m.mergeCompleted).ToArray());
+            return CompletableFuture<JavaVoid>.AllOf(Merges.Stream().Map((m) => m.mergeCompleted).ToArray());
         }
 
         /// <summary>
@@ -897,10 +858,7 @@ public abstract class MergePolicy
     /// determine which threshold to apply when deciding whether to use compound files.
     /// </summary>
     /// <returns>the size unit (BYTES or DOCS)</returns>
-    public virtual SizeUnit GetSizeUnit()
-    {
-        return SizeUnit.Bytes;
-    }
+    public virtual SizeUnit SizeUnit => SizeUnit.Bytes;
 
     /// <summary>
     /// Determine what set of merge operations are now necessary on the index. <see cref="IndexWriter"/>
@@ -959,7 +917,7 @@ public abstract class MergePolicy
     /// </para>
     /// <para>
     /// Any merges returned here will make <see cref="IndexWriter.Commit()"/>, <see cref="IndexWriter.PrepareCommit()"/> or <see cref="IndexWriter.GetReader(bool, bool)"/> block until the
-    /// merges complete or until <c>IndexWriterConfig.GetMaxFullFlushMergeWaitMillis()</c> has
+    /// merges complete or until <c>IndexWriterConfig.MaxFullFlushMergeWaitMillis</c> has
     /// elapsed. This may be used to merge small segments that have just been flushed, reducing the
     /// number of segments in the point in time snapshot. If a merge does not complete in the allotted
     /// time, it will continue to execute, and eventually finish and apply to future point in time
@@ -967,14 +925,14 @@ public abstract class MergePolicy
     /// </para>
     /// <para>
     /// If a <see cref="OneMerge"/> in the returned <see cref="MergeSpecification"/> includes a segment already
-    /// included in a registered merge, then <see cref="IndexWriter.Commit()"/> or <see cref="IndexWriter.PrepareCommit()"/> will throw a <see cref="InvalidOperationException"/>. Use <c>MergeContext.GetMergingSegments()</c> to determine which segments are currently registered to
+    /// included in a registered merge, then <see cref="IndexWriter.Commit()"/> or <see cref="IndexWriter.PrepareCommit()"/> will throw a <see cref="InvalidOperationException"/>. Use <c>MergeContext.MergingSegments</c> to determine which segments are currently registered to
     /// merge.
     /// </para>
     /// </summary>
     /// <param name="mergeTrigger">the event that triggered the merge (COMMIT or GetReader).</param>
     /// <param name="segmentInfos">the total set of segments in the index (while preparing the commit)</param>
     /// <param name="mergeContext">the MergeContext to find the merges on, which should be used to determine
-    ///     which segments are already in a registered merge (see <c>MergeContext.GetMergingSegments()</c>).</param>
+    ///     which segments are already in a registered merge (see <c>MergeContext.MergingSegments</c>).</param>
     public virtual MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         // This returns natural merges that contain segments below the minimum size
@@ -985,12 +943,12 @@ public abstract class MergePolicy
         }
 
         MergePolicy.MergeSpecification newMergeSpec = null;
-        foreach (MergePolicy.OneMerge oneMerge in mergeSpec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in mergeSpec.Merges)
         {
             bool belowMaxFullFlushSize = true;
-            foreach (SegmentCommitInfo sci in oneMerge.segments)
+            foreach (SegmentCommitInfo sci in oneMerge.Segments)
             {
-                if (Size(sci, mergeContext) >= MaxFullFlushMergeSize())
+                if (GetSize(sci, mergeContext) >= MaxFullFlushMergeSize())
                 {
                     belowMaxFullFlushSize = false;
                     break;
@@ -1015,16 +973,16 @@ public abstract class MergePolicy
     /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, prorated by percentage of
     /// non-deleted documents.
     /// </summary>
-    protected internal virtual long Size(SegmentCommitInfo info, IMergeContext mergeContext)
+    protected internal virtual long GetSize(SegmentCommitInfo info, IMergeContext mergeContext)
     {
-        long byteSize = info.SizeInBytes();
-        int delCount = mergeContext.NumDeletesToMerge(info);
+        long byteSize = info.SizeInBytes;
+        int delCount = mergeContext.GetNumDeletesToMerge(info);
         if (Asserts.Enabled && !AssertDelCount(delCount, info))
             throw new InvalidOperationException("AssertDelCount(delCount,info)");
-        double delRatio = info.info.MaxDoc() <= 0 ? 0D : (double)delCount / (double)info.info.MaxDoc();
+        double delRatio = info.Info.MaxDoc <= 0 ? 0D : (double)delCount / (double)info.Info.MaxDoc;
         if (Asserts.Enabled && !(delRatio <= 1.0))
             throw new InvalidOperationException("delRatio<=1.0");
-        return (info.info.MaxDoc() <= 0 ? byteSize : (long)(byteSize * (1.0 - delRatio)));
+        return (info.Info.MaxDoc <= 0 ? byteSize : (long)(byteSize * (1.0 - delRatio)));
     }
 
     /// <summary>
@@ -1043,8 +1001,8 @@ public abstract class MergePolicy
     {
         if (Asserts.Enabled && !(delCount >= 0))
             throw new InvalidOperationException("delCount must be positive: " + delCount);
-        if (Asserts.Enabled && !(delCount <= info.info.MaxDoc()))
-            throw new InvalidOperationException("delCount: " + delCount + " must be leq than maxDoc: " + info.info.MaxDoc());
+        if (Asserts.Enabled && !(delCount <= info.Info.MaxDoc))
+            throw new InvalidOperationException("delCount: " + delCount + " must be leq than maxDoc: " + info.Info.MaxDoc);
         return true;
     }
 
@@ -1056,10 +1014,10 @@ public abstract class MergePolicy
     {
         if (Asserts.Enabled && !(mergeContext != null))
             throw new InvalidOperationException("mergeContext!=null");
-        int delCount = mergeContext.NumDeletesToMerge(info);
+        int delCount = mergeContext.GetNumDeletesToMerge(info);
         if (Asserts.Enabled && !AssertDelCount(delCount, info))
             throw new InvalidOperationException("AssertDelCount(delCount,info)");
-        return delCount == 0 && info.info.GetCodec().CompoundFormat().UseCompoundFile(Size(info, mergeContext), this) == info.info.GetUseCompoundFile();
+        return delCount == 0 && info.Info.Codec.CompoundFormat.UseCompoundFile(GetSize(info, mergeContext), this) == info.Info.UseCompoundFile;
     }
 
     /// <summary>
@@ -1089,7 +1047,7 @@ public abstract class MergePolicy
     /// <param name="readerSupplier">a supplier that allows to obtain a <see cref="CodecReader"/> for this segment</param>
     /// <remarks>See <c>IndexWriter.SoftUpdateDocument(Term, IEnumerable{IndexableField}, Field[])</c></remarks>
     /// <seealso cref="IndexWriterConfig.SetSoftDeletesField(string)"/>
-    public virtual int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
+    public virtual int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
         return delCount;
     }
@@ -1099,7 +1057,7 @@ public abstract class MergePolicy
     /// </summary>
     protected string SegString(IMergeContext mergeContext, IEnumerable<SegmentCommitInfo> infos)
     {
-        return StreamSupport.Stream(infos.Spliterator(), false).Map((info) => info.ToString(mergeContext.NumDeletedDocs(info) - info.GetDelCount())).Collect(Collectors.Joining(" "));
+        return StreamSupport.Stream(infos.Spliterator(), false).Map((info) => info.ToString(mergeContext.GetNumDeletedDocs(info) - info.DelCount)).Collect(Collectors.Joining(" "));
     }
 
     /// <summary>
@@ -1107,9 +1065,9 @@ public abstract class MergePolicy
     /// </summary>
     protected void Message(string message, IMergeContext mergeContext)
     {
-        if (Verbose(mergeContext))
+        if (IsVerbose(mergeContext))
         {
-            mergeContext.GetInfoStream().Message("MP", message);
+            mergeContext.InfoStream.Message("MP", message);
         }
     }
 
@@ -1117,9 +1075,9 @@ public abstract class MergePolicy
     /// Returns <c>true</c> if the info-stream is in verbose mode
     /// </summary>
     /// <seealso cref="Message(string, IMergeContext)"/>
-    protected bool Verbose(IMergeContext mergeContext)
+    protected bool IsVerbose(IMergeContext mergeContext)
     {
-        return mergeContext.GetInfoStream().IsEnabled("MP");
+        return mergeContext.InfoStream.IsEnabled("MP");
     }
 
     /// <summary>
@@ -1135,20 +1093,20 @@ public abstract class MergePolicy
         /// Returns the number of deletes a merge would claim back if the given segment is merged.
         /// </summary>
         /// <param name="info">the segment to get the number of deletes for</param>
-        /// <seealso cref="MergePolicy.NumDeletesToMerge(SegmentCommitInfo, int, IOSupplier{CodecReader})"/>
-        int NumDeletesToMerge(SegmentCommitInfo info);
+        /// <seealso cref="MergePolicy.GetNumDeletesToMerge(SegmentCommitInfo, int, IOSupplier{CodecReader})"/>
+        int GetNumDeletesToMerge(SegmentCommitInfo info);
         /// <summary>
         /// Returns the number of deleted documents in the given segments.
         /// </summary>
-        int NumDeletedDocs(SegmentCommitInfo info);
+        int GetNumDeletedDocs(SegmentCommitInfo info);
         /// <summary>
         /// Returns the info stream that can be used to log messages
         /// </summary>
-        InfoStream GetInfoStream();
+        InfoStream InfoStream { get; }
         /// <summary>
         /// Returns an unmodifiable set of segments that are currently merging.
         /// </summary>
-        ISet<SegmentCommitInfo> GetMergingSegments();
+        ISet<SegmentCommitInfo> MergingSegments { get; }
     }
 
     internal sealed class MergeReader
@@ -1185,7 +1143,7 @@ public abstract class MergePolicy
     /// Provides methods to query merge status and wait for completion.
     /// </para>
     /// <para>
-    /// When no merges are needed, <c>NumMerges()</c> returns 0. In this case, <c>Await()</c>
+    /// When no merges are needed, <c>NumMerges</c> returns 0. In this case, <c>Await()</c>
     /// returns <c>true</c> immediately since there is nothing to wait for.
     /// </para>
     /// </summary>
@@ -1202,33 +1160,33 @@ public abstract class MergePolicy
         /// Returns the number of merges in this specification.
         /// </summary>
         /// <returns>number of merges, or 0 if no merges were scheduled</returns>
-        public int NumMerges()
-        {
-            return spec == null ? 0 : spec.merges.Count;
-        }
+        public int NumMerges => spec == null ? 0 : spec.Merges.Count;
 
         /// <summary>
         /// Returns the number of completed merges in this specification. Useful for tracking merge
-        /// progress: <c>numCompletedMerges() / numMerges()</c>.
+        /// progress: <c>NumCompletedMerges / NumMerges</c>.
         /// </summary>
         /// <returns>number of completed merges</returns>
-        public int NumCompletedMerges()
+        public int NumCompletedMerges
         {
-            if (spec == null)
+            get
             {
-                return 0;
-            }
-
-            int completed = 0;
-            foreach (MergePolicy.OneMerge merge in spec.merges)
-            {
-                if (merge.mergeCompleted.IsDone())
+                if (spec == null)
                 {
-                    completed++;
+                    return 0;
                 }
-            }
 
-            return completed;
+                int completed = 0;
+                foreach (MergePolicy.OneMerge merge in spec.Merges)
+                {
+                    if (merge.mergeCompleted.IsDone)
+                    {
+                        completed++;
+                    }
+                }
+
+                return completed;
+            }
         }
 
         /// <summary>
@@ -1270,7 +1228,7 @@ public abstract class MergePolicy
                 return "MergeObserver: no merges";
             }
 
-            return String.Format(Locale.Root, "MergeObserver: {0} merges\n{1}", NumMerges(), spec.ToString());
+            return String.Format(Locale.Root, "MergeObserver: {0} merges\n{1}", NumMerges, spec.ToString());
         }
     }
 }

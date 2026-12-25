@@ -39,7 +39,7 @@ internal sealed class OrdsFieldReader : Terms
         this.rootCode = rootCode;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
-        rootBlockFP = new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length).ReadVLong() >>> OrdsBlockTreeTermsWriter.OutputFlagsNumBits;
+        rootBlockFP = new ByteArrayDataInput(rootCode.Bytes.Bytes, rootCode.Bytes.Offset, rootCode.Bytes.Length).ReadVLong() >>> OrdsBlockTreeTermsWriter.OutputFlagsNumBits;
         if (indexIn != null)
         {
             IndexInput clone = indexIn.Clone();
@@ -53,80 +53,62 @@ internal sealed class OrdsFieldReader : Terms
         }
     }
 
-    public override BytesRef GetMin()
+    public override BytesRef Min
     {
-        if (minTerm == null)
+        get
         {
-            // Older index that didn't store min/maxTerm
-            return base.GetMin();
-        }
-        else
-        {
-            return minTerm;
-        }
-    }
-
-    public override BytesRef GetMax()
-    {
-        if (maxTerm == null)
-        {
-            // Older index that didn't store min/maxTerm
-            return base.GetMax();
-        }
-        else
-        {
-            return maxTerm;
+            if (minTerm == null)
+            {
+                // Older index that didn't store min/maxTerm
+                return base.Min;
+            }
+            else
+            {
+                return minTerm;
+            }
         }
     }
 
-    public override bool HasFreqs()
+    public override BytesRef Max
     {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
+        get
+        {
+            if (maxTerm == null)
+            {
+                // Older index that didn't store min/maxTerm
+                return base.Max;
+            }
+            else
+            {
+                return maxTerm;
+            }
+        }
     }
 
-    public override bool HasOffsets()
-    {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-    }
+    public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-    public override bool HasPositions()
-    {
-        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-    }
+    public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-    public override bool HasPayloads()
-    {
-        return fieldInfo.HasPayloads();
-    }
+    public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-    public override TermsEnum GetEnumerator()
+    public override bool HasPayloads => fieldInfo.HasPayloads;
+
+    public override TermsEnum GetIterator()
     {
         return new OrdsSegmentTermsEnum(this);
     }
 
-    public override long Size()
-    {
-        return numTerms;
-    }
+    public override long Count => numTerms;
 
-    public override long GetSumTotalTermFreq()
-    {
-        return sumTotalTermFreq;
-    }
+    public override long SumTotalTermFreq => sumTotalTermFreq;
 
-    public override long GetSumDocFreq()
-    {
-        return sumDocFreq;
-    }
+    public override long SumDocFreq => sumDocFreq;
 
-    public override int GetDocCount()
-    {
-        return docCount;
-    }
+    public override int DocCount => docCount;
 
     public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+        if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }

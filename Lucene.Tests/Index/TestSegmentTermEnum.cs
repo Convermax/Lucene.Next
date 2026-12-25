@@ -55,14 +55,14 @@ public class TestSegmentTermEnum : LuceneTestCase
         AddDoc(writer, "aaa bbb");
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(dir));
-        TermsEnum terms = reader.Terms("content").GetEnumerator();
+        TermsEnum terms = reader.GetTerms("content").GetIterator();
         AssertNotNull(terms.Next());
-        AssertEquals("aaa", terms.Term().Utf8ToString());
+        AssertEquals("aaa", terms.Term.Utf8ToString());
         AssertNotNull(terms.Next());
         long ordB;
         try
         {
-            ordB = terms.Ord();
+            ordB = terms.Ord;
         }
         catch (NotSupportedException)
         {
@@ -71,39 +71,39 @@ public class TestSegmentTermEnum : LuceneTestCase
             return;
         }
 
-        AssertEquals("bbb", terms.Term().Utf8ToString());
+        AssertEquals("bbb", terms.Term.Utf8ToString());
         AssertNull(terms.Next());
         terms.SeekExact(ordB);
-        AssertEquals("bbb", terms.Term().Utf8ToString());
+        AssertEquals("bbb", terms.Term.Utf8ToString());
         reader.Dispose();
     }
 
     private void VerifyDocFreq()
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
+        TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetIterator();
         // create enumeration of all terms
         // go to the first term (aaa)
         termEnum.Next();
         // assert that term is 'aaa'
-        AssertEquals("aaa", termEnum.Term().Utf8ToString());
-        AssertEquals(200, termEnum.DocFreq());
+        AssertEquals("aaa", termEnum.Term.Utf8ToString());
+        AssertEquals(200, termEnum.DocFreq);
         // go to the second term (bbb)
         termEnum.Next();
         // assert that term is 'bbb'
-        AssertEquals("bbb", termEnum.Term().Utf8ToString());
-        AssertEquals(100, termEnum.DocFreq());
+        AssertEquals("bbb", termEnum.Term.Utf8ToString());
+        AssertEquals(100, termEnum.DocFreq);
         // create enumeration of terms after term 'aaa',
         // including 'aaa'
         termEnum.SeekCeil(new BytesRef("aaa"));
         // assert that term is 'aaa'
-        AssertEquals("aaa", termEnum.Term().Utf8ToString());
-        AssertEquals(200, termEnum.DocFreq());
+        AssertEquals("aaa", termEnum.Term.Utf8ToString());
+        AssertEquals(200, termEnum.DocFreq);
         // go to term 'bbb'
         termEnum.Next();
         // assert that term is 'bbb'
-        AssertEquals("bbb", termEnum.Term().Utf8ToString());
-        AssertEquals(100, termEnum.DocFreq());
+        AssertEquals("bbb", termEnum.Term.Utf8ToString());
+        AssertEquals(100, termEnum.DocFreq);
         reader.Dispose();
     }
 

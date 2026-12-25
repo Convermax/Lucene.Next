@@ -77,7 +77,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestNotCloseEnough()
     {
         query = new PhraseQuery(2, "field", "one", "five");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -85,7 +85,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestBarelyCloseEnough()
     {
         query = new PhraseQuery(3, "field", "one", "five");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -97,11 +97,11 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         // slop is zero by default
         query = new PhraseQuery("field", "four", "five");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("exact match", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         query = new PhraseQuery("field", "two", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("reverse not exact", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -110,13 +110,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         // Ensures slop of 1 works with terms in order.
         query = new PhraseQuery(1, "field", "one", "two");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("in order", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         // Ensures slop of 1 does not work for phrases out of order;
         // must be at least 2.
         query = new PhraseQuery(1, "field", "two", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("reversed, slop not 2 or more", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -128,11 +128,11 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         // must be at least two for reverse order match
         query = new PhraseQuery(2, "field", "two", "one");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         query = new PhraseQuery(2, "field", "three", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("not sloppy enough", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -143,16 +143,16 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestMultipleTerms()
     {
         query = new PhraseQuery(2, "field", "one", "three", "five");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("two total moves", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         // it takes six moves to match this phrase
         query = new PhraseQuery(5, "field", "five", "three", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("slop of 5 not close enough", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         query = new PhraseQuery(6, "field", "five", "three", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("slop of 6 just right", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -170,7 +170,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         IndexSearcher searcher = NewSearcher(reader);
         // valid exact phrase query
         PhraseQuery query = new PhraseQuery("field", "stop", "words");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         reader.Dispose();
@@ -192,14 +192,14 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         PhraseQuery phraseQuery = new PhraseQuery("source", "marketing", "info");
-        ScoreDoc[] hits = searcher.Search(phraseQuery, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(phraseQuery, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
         QueryUtils.Check(Random(), phraseQuery, searcher);
         TermQuery termQuery = new TermQuery(new Term("contents", "foobar"));
         BooleanQuery.Builder booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(termQuery, Occur.Must);
         booleanQuery.Add(phraseQuery, Occur.Must);
-        hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
+        hits = searcher.Search(booleanQuery.Build(), 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         QueryUtils.Check(Random(), termQuery, searcher);
         reader.Dispose();
@@ -218,19 +218,19 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         searcher = NewSearcher(reader);
         termQuery = new TermQuery(new Term("contents", "woo"));
         phraseQuery = new PhraseQuery("contents", "map", "entry");
-        hits = searcher.Search(termQuery, 1000).scoreDocs;
+        hits = searcher.Search(termQuery, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        hits = searcher.Search(phraseQuery, 1000).scoreDocs;
+        hits = searcher.Search(phraseQuery, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(termQuery, Occur.Must);
         booleanQuery.Add(phraseQuery, Occur.Must);
-        hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
+        hits = searcher.Search(booleanQuery.Build(), 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
         booleanQuery = new BooleanQuery.Builder();
         booleanQuery.Add(phraseQuery, Occur.Must);
         booleanQuery.Add(termQuery, Occur.Must);
-        hits = searcher.Search(booleanQuery.Build(), 1000).scoreDocs;
+        hits = searcher.Search(booleanQuery.Build(), 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
         QueryUtils.Check(Random(), booleanQuery.Build(), searcher);
         reader.Dispose();
@@ -253,18 +253,18 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         PhraseQuery query = new PhraseQuery(int.MaxValue, "field", "firstname", "lastname");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
         // Make sure that those matches where the terms appear closer to
         // each other get a higher score:
-        AssertEquals(1.0, hits[0].score, 0.01);
-        AssertEquals(0, hits[0].doc);
-        AssertEquals(0.63, hits[1].score, 0.01);
-        AssertEquals(1, hits[1].doc);
-        AssertEquals(0.47, hits[2].score, 0.01);
-        AssertEquals(2, hits[2].doc);
+        AssertEquals(1.0, hits[0].Score, 0.01);
+        AssertEquals(0, hits[0].Doc);
+        AssertEquals(0.63, hits[1].Score, 0.01);
+        AssertEquals(1, hits[1].Doc);
+        AssertEquals(0.47, hits[2].Score, 0.01);
+        AssertEquals(2, hits[2].Doc);
         QueryUtils.Check(Random(), query, searcher);
         reader.Dispose();
         directory.Dispose();
@@ -302,11 +302,11 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     public virtual void TestWrappedPhrase()
     {
         query = new PhraseQuery(100, "repeated", "first", "part", "second", "part");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("slop of 100 just right", 1, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         query = new PhraseQuery(99, "repeated", "first", "part", "second", "part");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("slop of 99 not enough", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -316,22 +316,22 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         // phrase without repetitions that exists in 2 docs
         query = new PhraseQuery(2, "nonexist", "phrase", "notexist", "found");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("phrase without repetitions exists in 2 docs", 2, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         // phrase with repetitions that exists in 2 docs
         query = new PhraseQuery(1, "nonexist", "phrase", "exist", "exist");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("phrase with repetitions exists in two docs", 2, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         // phrase I with repetitions that does not exist in any doc
         query = new PhraseQuery(1000, "nonexist", "phrase", "notexist", "phrase");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("nonexisting phrase with repetitions does not exist in any doc", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
         // phrase II with repetitions that does not exist in any doc
         query = new PhraseQuery(1000, "nonexist", "phrase", "exist", "exist", "exist");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("nonexisting phrase with repetitions does not exist in any doc", 0, hits.Length);
         QueryUtils.Check(Random(), query, searcher);
     }
@@ -348,23 +348,23 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // search on non palyndrome, find phrase with no slop, using exact phrase scorer
         // to use exact phrase scorer
         query = new PhraseQuery("field", "two", "three");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("phrase found with exact phrase scorer", 1, hits.Length);
-        float score0 = hits[0].score;
+        float score0 = hits[0].Score;
         // System.out.println("(exact) field: two three: "+score0);
         QueryUtils.Check(Random(), query, searcher);
         // search on non palyndrome, find phrase with slop 2, though no slop required here.
         // to use sloppy scorer
         query = new PhraseQuery("field", "two", "three");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
-        float score1 = hits[0].score;
+        float score1 = hits[0].Score;
         // System.out.println("(sloppy) field: two three: "+score1);
         AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, ScoreCompThresh);
         QueryUtils.Check(Random(), query, searcher);
         // search ordered in palyndrome, find it twice
         query = new PhraseQuery(2, "palindrome", "two", "three"); // must be at least two for both ordered and reversed to match
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
         // float score2 = hits[0].score;
         // System.out.println("palindrome: two three: "+score2);
@@ -373,7 +373,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // assertTrue("ordered scores higher in palindrome",score1+ScoreCompThresh<score2);
         // search reversed in palyndrome, find it twice
         query = new PhraseQuery(2, "palindrome", "three", "two"); // must be at least two for both ordered and reversed to match
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two: "+score3);
@@ -394,9 +394,9 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // search on non palyndrome, find phrase with no slop, using exact phrase scorer
         // slop=0 to use exact phrase scorer
         query = new PhraseQuery(0, "field", "one", "two", "three");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("phrase found with exact phrase scorer", 1, hits.Length);
-        float score0 = hits[0].score;
+        float score0 = hits[0].Score;
         // System.out.println("(exact) field: one two three: "+score0);
         QueryUtils.Check(Random(), query, searcher);
         // just make sure no exc:
@@ -404,16 +404,16 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // search on non palyndrome, find phrase with slop 3, though no slop required here.
         // slop=4 to use sloppy scorer
         query = new PhraseQuery(4, "field", "one", "two", "three");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
-        float score1 = hits[0].score;
+        float score1 = hits[0].Score;
         // System.out.println("(sloppy) field: one two three: "+score1);
         AssertEquals("exact scorer and sloppy scorer score the same when slop does not matter", score0, score1, ScoreCompThresh);
         QueryUtils.Check(Random(), query, searcher);
         // search ordered in palyndrome, find it twice
         // slop must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "one", "two", "three");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         // just make sure no exc:
         searcher.Explain(query, 0);
         AssertEquals("just sloppy enough", 1, hits.Length);
@@ -425,7 +425,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         // search reversed in palyndrome, find it twice
         // must be at least four for both ordered and reversed to match
         query = new PhraseQuery(4, "palindrome", "three", "two", "one");
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("just sloppy enough", 1, hits.Length);
         // float score3 = hits[0].score;
         // System.out.println("palindrome: three two one: "+score3);
@@ -459,13 +459,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Token[] tokens = new Token[3];
         tokens[0] = new Token();
         tokens[0].Append("a");
-        tokens[0].SetPositionIncrement(1);
+        tokens[0].PositionIncrement = 1;
         tokens[1] = new Token();
         tokens[1].Append("aa");
-        tokens[1].SetPositionIncrement(0);
+        tokens[1].PositionIncrement = 0;
         tokens[2] = new Token();
         tokens[2].Append("b");
-        tokens[2].SetPositionIncrement(1);
+        tokens[2].PositionIncrement = 1;
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document doc = new Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
@@ -526,7 +526,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
                         }
                     }
 
-                    using (TokenStream ts = analyzer.TokenStream("ignore", term))
+                    using (TokenStream ts = analyzer.GetTokenStream("ignore", term))
                     {
                         ICharTermAttribute termAttr = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
                         ts.Reset();
@@ -582,9 +582,9 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             PhraseQuery pq = builder.Build();
             TopDocs hits = s.Search(pq, NUM_DOCS);
             bool found = false;
-            for (int j = 0; j < hits.scoreDocs.Length; j++)
+            for (int j = 0; j < hits.ScoreDocs.Length; j++)
             {
-                if (hits.scoreDocs[j].doc == docID)
+                if (hits.ScoreDocs[j].Doc == docID)
                 {
                     found = true;
                     break;
@@ -672,10 +672,10 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             for (int topN = 1; topN <= 2; ++topN)
             {
                 TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(topN, int.MaxValue);
-                ScoreDoc[] hits1 = searcher.Search(query, collectorManager).scoreDocs;
+                ScoreDoc[] hits1 = searcher.Search(query, collectorManager).ScoreDocs;
                 collectorManager = new TopScoreDocCollectorManager(topN, 1);
                 TopDocs topDocs2 = searcher.Search(query, collectorManager);
-                ScoreDoc[] hits2 = topDocs2.scoreDocs;
+                ScoreDoc[] hits2 = topDocs2.ScoreDocs;
                 AssertTrue("" + query, hits1.Length > 0);
                 CheckHits.CheckEqual(query, hits1, hits2);
             }
@@ -716,7 +716,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
 
     private static void AssertEquals(Impact[][] impacts, int[] docIdUpTo, Impacts actual)
     {
-        AssertEquals(impacts.Length, actual.NumLevels());
+        AssertEquals(impacts.Length, actual.NumLevels);
         for (int i = 0; i < impacts.Length; ++i)
         {
             AssertEquals(docIdUpTo[i], actual.GetDocIdUpTo(i));
@@ -727,9 +727,9 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     private static IList<Impact> CopyOf(FreqAndNormBuffer buffer)
     {
         IList<Impact> copy = new List<Impact>();
-        for (int i = 0; i < buffer.size; ++i)
+        for (int i = 0; i < buffer.Size; ++i)
         {
-            copy.Add(new Impact(buffer.freqs[i], buffer.norms[i]));
+            copy.Add(new Impact(buffer.Freqs[i], buffer.Norms[i]));
         }
 
         return copy;
@@ -763,10 +763,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
 
         private sealed class AnonymousImpacts : Impacts
         {
-            public override int NumLevels()
-            {
-                return this.pclass.impacts.Length;
-            }
+            public override int NumLevels => this.pclass.impacts.Length;
 
             public override int GetDocIdUpTo(int level)
             {
@@ -776,7 +773,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             public override FreqAndNormBuffer GetImpacts(int level)
             {
                 FreqAndNormBuffer buffer = new FreqAndNormBuffer();
-                Arrays.Stream(this.pclass.impacts[level]).ForEach((impact) => buffer.Add(impact.freq, impact.norm));
+                Arrays.Stream(this.pclass.impacts[level]).ForEach((impact) => buffer.Add(impact.Freq, impact.Norm));
                 return buffer;
             }
 
@@ -787,9 +784,12 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             }
         }
 
-        public override int Freq()
+        public override int Freq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextPosition()
@@ -797,14 +797,20 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             throw new NotSupportedException();
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override BytesRef GetPayload()
@@ -812,9 +818,12 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             throw new NotSupportedException();
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -827,10 +836,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
     }
 
     public virtual void TestRandomTopDocs()
@@ -873,7 +879,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
                 TopScoreDocCollectorManager topScoresManager = new TopScoreDocCollectorManager(10, 10); // TopScores
                 TopDocs complete = searcher.Search(query, completeManager);
                 TopDocs topScores = searcher.Search(query, topScoresManager);
-                CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);
+                CheckHits.CheckEqual(query, complete.ScoreDocs, topScores.ScoreDocs);
                 Query filteredQuery = new BooleanQuery.Builder().Add(query, Occur.Must).Add(new TermQuery(new Term("foo", "b")), Occur.Filter).Build();
                 // COMPLETE
                 completeManager = new TopScoreDocCollectorManager(10, int.MaxValue);
@@ -881,7 +887,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
                 topScoresManager = new TopScoreDocCollectorManager(10, 10);
                 complete = searcher.Search(filteredQuery, completeManager);
                 topScores = searcher.Search(filteredQuery, topScoresManager);
-                CheckHits.CheckEqual(query, complete.scoreDocs, topScores.scoreDocs);
+                CheckHits.CheckEqual(query, complete.ScoreDocs, topScores.ScoreDocs);
             }
         }
 

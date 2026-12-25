@@ -79,10 +79,7 @@ public class AttributeSource
     /// <summary>
     /// returns the used AttributeFactory.
     /// </summary>
-    public AttributeFactory GetAttributeFactory()
-    {
-        return this.factory;
-    }
+    public AttributeFactory AttributeFactory => this.factory;
 
     /// <summary>
     /// Returns a new iterator that iterates the attribute classes in the same order they were added
@@ -247,10 +244,7 @@ public class AttributeSource
     /// <summary>
     /// Returns true, iff this AttributeSource has any attributes
     /// </summary>
-    public bool HasAttributes()
-    {
-        return !this.attributes.IsEmpty();
-    }
+    public bool HasAttributes => !this.attributes.IsEmpty();
 
     /// <summary>
     /// The caller must pass in a Class&lt;? extends Attribute&gt; value. Returns true, iff this
@@ -284,7 +278,7 @@ public class AttributeSource
     private State GetCurrentState()
     {
         State s = currentState[0];
-        if (s != null || !HasAttributes())
+        if (s != null || !HasAttributes)
         {
             return s;
         }
@@ -403,9 +397,9 @@ public class AttributeSource
 
         if (obj is AttributeSource other)
         {
-            if (HasAttributes())
+            if (HasAttributes)
             {
-                if (!other.HasAttributes())
+                if (!other.HasAttributes)
                 {
                     return false;
                 }
@@ -433,7 +427,7 @@ public class AttributeSource
             }
             else
             {
-                return !other.HasAttributes();
+                return !other.HasAttributes;
             }
         }
         else
@@ -513,7 +507,7 @@ public class AttributeSource
     public AttributeSource CloneAttributes()
     {
         AttributeSource clone = new AttributeSource(this.factory);
-        if (HasAttributes())
+        if (HasAttributes)
         {
             // first clone the impls
             for (State state = GetCurrentState(); state != null; state = state.next)
@@ -522,7 +516,7 @@ public class AttributeSource
             }
 
             // now the interfaces
-            foreach (KeyValuePair<Type, AttributeImpl> entry in this.attributes.EntrySet())
+            foreach (KeyValuePair<Type, AttributeImpl> entry in this.attributes.GetEntrySet())
             {
                 clone.attributes.Put(entry.GetKey(), clone.attributeImpls[entry.GetValue().GetType()]);
             }

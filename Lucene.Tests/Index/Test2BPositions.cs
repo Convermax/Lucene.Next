@@ -24,12 +24,12 @@ public class Test2BPositions : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
+        MergePolicy mp = w.Config.MergePolicy;
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1024 * 1024 * 1024;
         }
 
         Document doc = new Document();
@@ -71,7 +71,7 @@ public class Test2BPositions : LuceneTestCase
                 ClearAttributes();
                 termAtt.SetLength(1);
                 termAtt.Buffer[0] = 'a';
-                posIncAtt.SetPositionIncrement(1 + index);
+                posIncAtt.PositionIncrement = 1 + index;
                 index++;
                 return true;
             }

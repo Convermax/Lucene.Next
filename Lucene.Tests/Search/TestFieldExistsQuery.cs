@@ -341,13 +341,13 @@ public class TestFieldExistsQuery : LuceneTestCase
         AssertSameCount(reader, searcher, "string", numMatchingDocs);
         AssertSameCount(reader, searcher, "doesNotExist", 0);
         // Test that we can't count in O(1) when there are deleted documents
-        w.w.GetConfig().SetMergePolicy(NoMergePolicy.Instance);
+        w.w.Config.SetMergePolicy(NoMergePolicy.Instance);
         w.DeleteDocuments(LongPoint.NewRangeQuery("long", 0L, 9L));
         DirectoryReader reader2 = w.GetReader();
         IndexSearcher searcher2 = new IndexSearcher(reader2);
         Query testQuery = new FieldExistsQuery("long");
         Weight weight2 = searcher2.CreateWeight(testQuery, ScoreMode.Complete, 1);
-        AssertEquals(-1, weight2.Count(reader2.Leaves()[0]));
+        AssertEquals(-1, weight2.Count(reader2.Leaves[0]));
         IOUtils.Dispose(reader, reader2, w, dir);
     }
 
@@ -554,7 +554,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         // these fields
         AssertNormsCountWithoutShortcut(searcher, "text_s", randomNumDocs);
         // We can still shortcut with deleted docs
-        w.w.GetConfig().SetMergePolicy(NoMergePolicy.Instance);
+        w.w.Config.SetMergePolicy(NoMergePolicy.Instance);
         // deletes all but the first doc
         w.DeleteDocuments(new Term("text", "text"));
         DirectoryReader reader2 = w.GetReader();
@@ -567,7 +567,7 @@ public class TestFieldExistsQuery : LuceneTestCase
     {
         Query q = new FieldExistsQuery(field);
         Weight weight = searcher.CreateWeight(q, ScoreMode.Complete, 1);
-        AssertEquals(-1, weight.Count(searcher.reader.Leaves()[0]));
+        AssertEquals(-1, weight.Count(searcher.reader.Leaves[0]));
         AssertEquals(expectedCount, searcher.Count(q));
     }
 
@@ -576,7 +576,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         Query testQuery = new FieldExistsQuery(field);
         AssertEquals(numMatchingDocs, searcher.Count(testQuery));
         Weight weight = searcher.CreateWeight(testQuery, ScoreMode.Complete, 1);
-        AssertEquals(numMatchingDocs, weight.Count(searcher.reader.Leaves()[0]));
+        AssertEquals(numMatchingDocs, weight.Count(searcher.reader.Leaves[0]));
     }
 
     public virtual void TestKnnVectorRandom()
@@ -828,8 +828,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             iw.ForceMerge(1);
             using (IndexReader reader = iw.GetReader())
             {
-                AssertThat(reader.Leaves(), HasSize(1));
-                AssertFalse(reader.HasDeletions());
+                AssertThat(reader.Leaves, HasSize(1));
+                AssertFalse(reader.HasDeletions);
                 IndexSearcher searcher = NewSearcher(reader);
                 AssertEquals(0, searcher.Count(new FieldExistsQuery("long")));
             }
@@ -858,8 +858,8 @@ public class TestFieldExistsQuery : LuceneTestCase
             iw.ForceMerge(1);
             using (IndexReader reader = iw.GetReader())
             {
-                AssertThat(reader.Leaves(), HasSize(1));
-                AssertFalse(reader.HasDeletions());
+                AssertThat(reader.Leaves, HasSize(1));
+                AssertFalse(reader.HasDeletions);
                 IndexSearcher searcher = NewSearcher(reader);
                 AssertEquals(0, searcher.Count(new FieldExistsQuery("str")));
             }
@@ -868,16 +868,16 @@ public class TestFieldExistsQuery : LuceneTestCase
 
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+        for (int i = 0; i < td1.ScoreDocs.Length; ++i)
         {
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
+                AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-7);
             }
         }
     }
@@ -887,6 +887,6 @@ public class TestFieldExistsQuery : LuceneTestCase
         Query testQuery = new FieldExistsQuery(field);
         AssertEquals(searcher.Count(testQuery), numMatchingDocs);
         Weight weight = searcher.CreateWeight(testQuery, ScoreMode.Complete, 1);
-        AssertEquals(weight.Count(reader.Leaves()[0]), numMatchingDocs);
+        AssertEquals(weight.Count(reader.Leaves[0]), numMatchingDocs);
     }
 }

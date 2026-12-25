@@ -96,11 +96,11 @@ public class TestXYRectangle : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         XYRectangle rectangle = ShapeTestUtil.NextBox(Random());
-        XYRectangle copy = new XYRectangle(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY);
+        XYRectangle copy = new XYRectangle(rectangle.MinX, rectangle.MaxX, rectangle.MinY, rectangle.MaxY);
         AssertEquals(rectangle, copy);
         AssertEquals(rectangle.GetHashCode(), copy.GetHashCode());
         XYRectangle otherRectangle = ShapeTestUtil.NextBox(Random());
-        if (FloatUtils.Compare(rectangle.minX, otherRectangle.minX) != 0 || FloatUtils.Compare(rectangle.maxX, otherRectangle.maxX) != 0 || FloatUtils.Compare(rectangle.minY, otherRectangle.minY) != 0 || FloatUtils.Compare(rectangle.maxY, otherRectangle.maxY) != 0)
+        if (FloatUtils.Compare(rectangle.MinX, otherRectangle.MinX) != 0 || FloatUtils.Compare(rectangle.MaxX, otherRectangle.MaxX) != 0 || FloatUtils.Compare(rectangle.MinY, otherRectangle.MinY) != 0 || FloatUtils.Compare(rectangle.MaxY, otherRectangle.MaxY) != 0)
         {
             AssertNotEquals(rectangle, otherRectangle);
             AssertNotEquals(rectangle.GetHashCode(), otherRectangle.GetHashCode());
@@ -161,13 +161,13 @@ public class TestXYRectangle : LuceneTestCase
                 // cartesian says it's within the circle:
                 bool cartesianSays = component2D.Contains(x, y);
                 // BBox says its within the box:
-                bool bboxSays = x >= bbox.minX && x <= bbox.maxX && y >= bbox.minY && y <= bbox.maxY;
+                bool bboxSays = x >= bbox.MinX && x <= bbox.MaxX && y >= bbox.MinY && y <= bbox.MaxY;
                 if (cartesianSays)
                 {
                     if (bboxSays == false)
                     {
                         JavaSystem.Out.Println("  centerX=" + centerX + " centerY=" + centerY + " radius=" + radius);
-                        JavaSystem.Out.Println("  bbox: x=" + bbox.minX + " to " + bbox.maxX + " y=" + bbox.minY + " to " + bbox.maxY);
+                        JavaSystem.Out.Println("  bbox: x=" + bbox.MinX + " to " + bbox.MaxX + " y=" + bbox.MinY + " to " + bbox.MaxY);
                         JavaSystem.Out.Println("  point: x=" + x + " y=" + y);
                         Fail("point was within the distance according to cartesian distance, but the bbox doesn't contain it");
                     }

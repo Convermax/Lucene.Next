@@ -31,15 +31,15 @@ public class STUniformSplitTermsReader : UniformSplitTermsReader
             IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, unionFieldMetadata, blockDecoder, dictionaryOnHeap);
             foreach (FieldMetadata fieldMetadata in fieldMetadataCollection)
             {
-                fieldToTermsMap.Put(fieldMetadata.GetFieldInfo().name, new STUniformSplitTerms(blockInput, fieldMetadata, unionFieldMetadata, postingsReader, blockDecoder, fieldInfos, dictionaryBrowserSupplier));
+                fieldToTermsMap.Put(fieldMetadata.FieldInfo.Name, new STUniformSplitTerms(blockInput, fieldMetadata, unionFieldMetadata, postingsReader, blockDecoder, fieldInfos, dictionaryBrowserSupplier));
             }
         }
     }
 
     /// <summary>
     /// Creates a virtual <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> that is the union of the given <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>s.
-    /// Its <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetFirstBlockStartFP"/>, <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetLastBlockStartFP"/> and
-    /// <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.GetLastTerm()"/> are respectively the min and max among the <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>s provided as parameter.
+    /// Its <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.FirstBlockStartFP"/>, <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.LastBlockStartFP"/> and
+    /// <see cref="Lucene.Codecs.UniformSplit.FieldMetadata.LastTerm"/> are respectively the min and max among the <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/>s provided as parameter.
     /// </summary>
     protected virtual FieldMetadata CreateUnionFieldMetadata(IEnumerable<FieldMetadata> fieldMetadataIterable)
     {

@@ -15,19 +15,18 @@ public class TermFrequencyAttribute : AttributeImpl, ITermFrequencyAttribute
     {
     }
 
-    public virtual void SetTermFrequency(int termFrequency)
+    public virtual int TermFrequency
     {
-        if (termFrequency < 1)
+        get => termFrequency;
+        set
         {
-            throw new ArgumentException("Term frequency must be 1 or greater; got " + termFrequency);
+            if (value < 1)
+            {
+                throw new ArgumentException("Term frequency must be 1 or greater; got " + value);
+            }
+
+            this.termFrequency = value;
         }
-
-        this.termFrequency = termFrequency;
-    }
-
-    public virtual int GetTermFrequency()
-    {
-        return termFrequency;
     }
 
     public override void Clear()
@@ -63,7 +62,7 @@ public class TermFrequencyAttribute : AttributeImpl, ITermFrequencyAttribute
     public override void CopyTo(AttributeImpl target)
     {
         ITermFrequencyAttribute t = (ITermFrequencyAttribute)target;
-        t.SetTermFrequency(termFrequency);
+        t.TermFrequency = termFrequency;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

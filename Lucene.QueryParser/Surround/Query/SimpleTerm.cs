@@ -14,20 +14,11 @@ public abstract class SimpleTerm : SrndQuery, IDistanceSubQuery
     }
 
     private bool quoted;
-    internal virtual bool IsQuoted()
-    {
-        return quoted;
-    }
+    internal virtual bool IsQuoted => quoted;
 
-    public virtual string GetQuote()
-    {
-        return "\"";
-    }
+    public virtual string Quote => "\"";
 
-    public virtual string GetFieldOperator()
-    {
-        return "/";
-    }
+    public virtual string FieldOperator => "/";
 
     public abstract string ToStringUnquoted();
     protected virtual void SuffixToString(StringBuilder r)
@@ -37,15 +28,15 @@ public abstract class SimpleTerm : SrndQuery, IDistanceSubQuery
     public override string ToString()
     {
         StringBuilder r = new StringBuilder();
-        if (IsQuoted())
+        if (IsQuoted)
         {
-            r.Append(GetQuote());
+            r.Append(Quote);
         }
 
         r.Append(ToStringUnquoted());
-        if (IsQuoted())
+        if (IsQuoted)
         {
-            r.Append(GetQuote());
+            r.Append(Quote);
         }
 
         SuffixToString(r);
@@ -62,14 +53,11 @@ public abstract class SimpleTerm : SrndQuery, IDistanceSubQuery
         void VisitMatchingTerm(Term t);
     }
 
-    public virtual string DistanceSubQueryNotAllowed()
-    {
-        return null;
-    }
+    public virtual string DistanceSubQueryNotAllowed => null;
 
     public virtual void AddSpanQueries(SpanNearClauseFactory sncf)
     {
-        VisitMatchingTerms(sncf.GetIndexReader(), sncf.GetFieldName(), new AnonymousMatchingTermVisitor(this, sncf));
+        VisitMatchingTerms(sncf.IndexReader, sncf.FieldName, new AnonymousMatchingTermVisitor(this, sncf));
     }
 
     private sealed class AnonymousMatchingTermVisitor : IMatchingTermVisitor
@@ -85,7 +73,7 @@ public abstract class SimpleTerm : SrndQuery, IDistanceSubQuery
 
         public void VisitMatchingTerm(Term term)
         {
-            sncf.AddTermWeighted(term, this.pclass.GetWeight());
+            sncf.AddTermWeighted(term, this.pclass.Weight);
         }
     }
 

@@ -48,7 +48,7 @@ public sealed class DelimitedTermFrequencyTokenFilter : TokenFilter
                     // simply set a new length
                     termAtt.SetLength(i);
                     i++;
-                    tfAtt.SetTermFrequency(ArrayUtil.ParseInt(buffer, i, length - i));
+                    tfAtt.TermFrequency = ArrayUtil.ParseInt(buffer, i, length - i);
                     return true;
                 }
             }

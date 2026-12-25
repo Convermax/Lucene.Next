@@ -14,11 +14,14 @@ public sealed class Semaphore
         this.permits = permits;
     }
 
-    public int AvailablePermits()
+    public int AvailablePermits
     {
-        lock (monitor)
+        get
         {
-            return permits;
+            lock (monitor)
+            {
+                return permits;
+            }
         }
     }
 
@@ -98,6 +101,6 @@ public sealed class Semaphore
 
     public override string ToString()
     {
-        return $"{GetType().FullName}[Permits = {AvailablePermits()}]";
+        return $"{GetType().FullName}[Permits = {AvailablePermits}]";
     }
 }

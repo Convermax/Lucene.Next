@@ -27,29 +27,29 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
         stream = new CachingTokenFilter(stream);
         doc.Add(new TextField("preanalyzed", stream));
         // 1) we consume all tokens twice before we add the doc to the index
-        AssertFalse(((CachingTokenFilter)stream).IsCached());
+        AssertFalse(((CachingTokenFilter)stream).IsCached);
         stream.Reset();
-        AssertFalse(((CachingTokenFilter)stream).IsCached());
+        AssertFalse(((CachingTokenFilter)stream).IsCached);
         CheckTokens(stream);
         stream.Reset();
         CheckTokens(stream);
-        AssertTrue(((CachingTokenFilter)stream).IsCached());
+        AssertTrue(((CachingTokenFilter)stream).IsCached);
         // 2) now add the document to the index and verify if all tokens are indexed
         //    don't reset the stream here, the DocumentWriter should do that implicitly
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         PostingsEnum termPositions = MultiTerms.GetTermPostingsEnum(reader, "preanalyzed", new BytesRef("term1"));
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, termPositions.Freq());
+        AssertEquals(1, termPositions.Freq);
         AssertEquals(0, termPositions.NextPosition());
         termPositions = MultiTerms.GetTermPostingsEnum(reader, "preanalyzed", new BytesRef("term2"));
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(2, termPositions.Freq());
+        AssertEquals(2, termPositions.Freq);
         AssertEquals(1, termPositions.NextPosition());
         AssertEquals(3, termPositions.NextPosition());
         termPositions = MultiTerms.GetTermPostingsEnum(reader, "preanalyzed", new BytesRef("term3"));
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, termPositions.Freq());
+        AssertEquals(1, termPositions.Freq);
         AssertEquals(2, termPositions.NextPosition());
         reader.Dispose();
         writer.Dispose();
@@ -100,7 +100,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     public virtual void TestDoubleResetFails()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        TokenStream input = analyzer.TokenStream("field", "abc");
+        TokenStream input = analyzer.GetTokenStream("field", "abc");
         CachingTokenFilter buffer = new CachingTokenFilter(input);
         // ok
         buffer.Reset();

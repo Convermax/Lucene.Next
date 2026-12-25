@@ -79,7 +79,7 @@ public abstract class RadixSelector : Selector
 
         public override void SetPivot(int i)
         {
-            pivot.SetLength(0);
+            pivot.Length = 0;
             for (int o = d; o < this.pclass.maxLength; ++o)
             {
                 int b = this.pclass.ByteAt(i, o);
@@ -94,7 +94,7 @@ public abstract class RadixSelector : Selector
 
         public override int ComparePivot(int j)
         {
-            for (int o = 0; o < pivot.Length(); ++o)
+            for (int o = 0; o < pivot.Length; ++o)
             {
                 int b1 = pivot.ByteAt(o) & 0xff;
                 int b2 = this.pclass.ByteAt(j, d + o);
@@ -104,12 +104,12 @@ public abstract class RadixSelector : Selector
                 }
             }
 
-            if (d + pivot.Length() == this.pclass.maxLength)
+            if (d + pivot.Length == this.pclass.maxLength)
             {
                 return 0;
             }
 
-            return -1 - this.pclass.ByteAt(j, d + pivot.Length());
+            return -1 - this.pclass.ByteAt(j, d + pivot.Length);
         }
 
         private readonly BytesRefBuilder pivot = new BytesRefBuilder();

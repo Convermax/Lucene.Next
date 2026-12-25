@@ -59,7 +59,7 @@ public abstract class LongDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + '=' + StrVal(doc);
+        return vs.Description + '=' + StrVal(doc);
     }
 
     protected virtual long ExternalToLong(string extVal)
@@ -126,15 +126,12 @@ public abstract class LongDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueLong mval = new MutableValueLong();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.value = this.pclass.LongVal(doc);
-            mval.exists = this.pclass.Exists(doc);
+            mval.Value = this.pclass.LongVal(doc);
+            mval.Exists = this.pclass.Exists(doc);
         }
 
         private readonly LongDocValues pclass;

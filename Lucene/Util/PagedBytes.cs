@@ -61,7 +61,7 @@ public sealed class PagedBytes : IAccountable
                 throw new InvalidOperationException("length=" + length);
             if (Asserts.Enabled && !(length <= blockSize + 1))
                 throw new InvalidOperationException("length=" + length);
-            b.length = length;
+            b.Length = length;
             if (length == 0)
             {
                 return;
@@ -72,16 +72,16 @@ public sealed class PagedBytes : IAccountable
             if (blockSize - offset >= length)
             {
                 // Within block
-                b.bytes = blocks[index];
-                b.offset = offset;
+                b.Bytes = blocks[index];
+                b.Offset = offset;
             }
             else
             {
                 // Split
-                b.bytes = new byte[length];
-                b.offset = 0;
-                Array.Copy(blocks[index], offset, b.bytes, 0, blockSize - offset);
-                Array.Copy(blocks[1 + index], 0, b.bytes, blockSize - offset, length - (blockSize - offset));
+                b.Bytes = new byte[length];
+                b.Offset = 0;
+                Array.Copy(blocks[index], offset, b.Bytes, 0, blockSize - offset);
+                Array.Copy(blocks[1 + index], 0, b.Bytes, blockSize - offset, length - (blockSize - offset));
             }
         }
 
@@ -110,31 +110,34 @@ public sealed class PagedBytes : IAccountable
         {
             int index = (int)(start >> blockBits);
             int offset = (int)(start & blockMask);
-            byte[] block = b.bytes = blocks[index];
+            byte[] block = b.Bytes = blocks[index];
             if ((block[offset] & 128) == 0)
             {
-                b.length = block[offset];
-                b.offset = offset + 1;
+                b.Length = block[offset];
+                b.Offset = offset + 1;
             }
             else
             {
-                b.length = ((short)BitUtil.VhBeShort.Get(block, offset)) & 0x7FFF;
-                b.offset = offset + 2;
-                if (Asserts.Enabled && !(b.length > 0))
+                b.Length = ((short)BitUtil.VhBeShort.Get(block, offset)) & 0x7FFF;
+                b.Offset = offset + 2;
+                if (Asserts.Enabled && !(b.Length > 0))
                     throw new InvalidOperationException("b.length>0");
             }
         }
 
-        public long RamBytesUsed()
+        public long RamBytesUsed
         {
-            long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
-            if (blocks.Length > 0)
+            get
             {
-                size += (blocks.Length - 1) * bytesUsedPerBlock;
-                size += RamUsageEstimator.SizeOf(blocks[blocks.Length - 1]);
-            }
+                long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
+                if (blocks.Length > 0)
+                {
+                    size += (blocks.Length - 1) * bytesUsedPerBlock;
+                    size += RamUsageEstimator.SizeOf(blocks[blocks.Length - 1]);
+                }
 
-            return size;
+                return size;
+            }
         }
 
         public override string ToString()
@@ -206,7 +209,7 @@ public sealed class PagedBytes : IAccountable
     public void Copy(BytesRef bytes, BytesRef @out)
     {
         int left = blockSize - upto;
-        if (bytes.length > left || currentBlock == null)
+        if (bytes.Length > left || currentBlock == null)
         {
             if (currentBlock != null)
             {
@@ -217,15 +220,15 @@ public sealed class PagedBytes : IAccountable
             currentBlock = new byte[blockSize];
             upto = 0;
             left = blockSize;
-            if (Asserts.Enabled && !(bytes.length <= blockSize))
+            if (Asserts.Enabled && !(bytes.Length <= blockSize))
                 throw new InvalidOperationException("bytes.length<=blockSize"); // TODO: we could also support variable block sizes
         }
 
-        @out.bytes = currentBlock;
-        @out.offset = upto;
-        @out.length = bytes.length;
-        Array.Copy(bytes.bytes, bytes.offset, currentBlock, upto, bytes.length);
-        upto += bytes.length;
+        @out.Bytes = currentBlock;
+        @out.Offset = upto;
+        @out.Length = bytes.Length;
+        Array.Copy(bytes.Bytes, bytes.Offset, currentBlock, upto, bytes.Length);
+        upto += bytes.Length;
     }
 
     /// <summary>
@@ -259,33 +262,39 @@ public sealed class PagedBytes : IAccountable
         return new PagedBytes.Reader(this);
     }
 
-    public long GetPointer()
+    public long Pointer
     {
-        if (currentBlock == null)
+        get
         {
-            return 0;
-        }
-        else
-        {
-            return (numBlocks * ((long)blockSize)) + upto;
+            if (currentBlock == null)
+            {
+                return 0;
+            }
+            else
+            {
+                return (numBlocks * ((long)blockSize)) + upto;
+            }
         }
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
-        if (numBlocks > 0)
+        get
         {
-            size += (numBlocks - 1) * bytesUsedPerBlock;
-            size += RamUsageEstimator.SizeOf(blocks[numBlocks - 1]);
-        }
+            long size = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(blocks);
+            if (numBlocks > 0)
+            {
+                size += (numBlocks - 1) * bytesUsedPerBlock;
+                size += RamUsageEstimator.SizeOf(blocks[numBlocks - 1]);
+            }
 
-        if (currentBlock != null)
-        {
-            size += RamUsageEstimator.SizeOf(currentBlock);
-        }
+            if (currentBlock != null)
+            {
+                size += RamUsageEstimator.SizeOf(currentBlock);
+            }
 
-        return size;
+            return size;
+        }
     }
 
     // TODO: this really needs to be refactored into fieldcacheimpl!
@@ -294,16 +303,16 @@ public sealed class PagedBytes : IAccountable
     /// </summary>
     public long CopyUsingLengthPrefix(BytesRef bytes)
     {
-        if (bytes.length >= 32768)
+        if (bytes.Length >= 32768)
         {
-            throw new ArgumentException("max length is 32767 (got " + bytes.length + ")");
+            throw new ArgumentException("max length is 32767 (got " + bytes.Length + ")");
         }
 
-        if (upto + bytes.length + 2 > blockSize)
+        if (upto + bytes.Length + 2 > blockSize)
         {
-            if (bytes.length + 2 > blockSize)
+            if (bytes.Length + 2 > blockSize)
             {
-                throw new ArgumentException("block size " + blockSize + " is too small to store length " + bytes.length + " bytes");
+                throw new ArgumentException("block size " + blockSize + " is too small to store length " + bytes.Length + " bytes");
             }
 
             if (currentBlock != null)
@@ -315,19 +324,19 @@ public sealed class PagedBytes : IAccountable
             upto = 0;
         }
 
-        long pointer = GetPointer();
-        if (bytes.length < 128)
+        long pointer = Pointer;
+        if (bytes.Length < 128)
         {
-            currentBlock[upto++] = (byte)bytes.length;
+            currentBlock[upto++] = (byte)bytes.Length;
         }
         else
         {
-            BitUtil.VhBeShort.Set(currentBlock, upto, (short)(bytes.length | 0x8000));
+            BitUtil.VhBeShort.Set(currentBlock, upto, (short)(bytes.Length | 0x8000));
             upto += 2;
         }
 
-        Array.Copy(bytes.bytes, bytes.offset, currentBlock, upto, bytes.length);
-        upto += bytes.length;
+        Array.Copy(bytes.Bytes, bytes.Offset, currentBlock, upto, bytes.Length);
+        upto += bytes.Length;
         return pointer;
     }
 
@@ -349,26 +358,22 @@ public sealed class PagedBytes : IAccountable
         public override PagedBytesDataInput Clone()
         {
             PagedBytesDataInput clone = this.pclass.GetDataInput();
-            clone.SetPosition(GetPosition());
+            clone.Position = Position;
             return clone;
         }
 
         /// <summary>
-        /// Returns the current byte position.
+        /// Seek to a position previously obtained from <see cref="Position"/>.
         /// </summary>
-        public long GetPosition()
+        public long Position
         {
-            return (long)currentBlockIndex * this.pclass.blockSize + currentBlockUpto;
-        }
-
-        /// <summary>
-        /// Seek to a position previously obtained from <see cref="GetPosition"/>.
-        /// </summary>
-        public void SetPosition(long pos)
-        {
-            currentBlockIndex = (int)(pos >> this.pclass.blockBits);
-            currentBlock = this.pclass.blocks[currentBlockIndex];
-            currentBlockUpto = (int)(pos & this.pclass.blockMask);
+            get => (long)currentBlockIndex * this.pclass.blockSize + currentBlockUpto;
+            set
+            {
+                currentBlockIndex = (int)(value >> this.pclass.blockBits);
+                currentBlock = this.pclass.blocks[currentBlockIndex];
+                currentBlockUpto = (int)(value & this.pclass.blockMask);
+            }
         }
 
         public override byte ReadByte()
@@ -413,8 +418,8 @@ public sealed class PagedBytes : IAccountable
                 throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
             }
 
-            long skipTo = GetPosition() + numBytes;
-            SetPosition(skipTo);
+            long skipTo = Position + numBytes;
+            Position = skipTo;
         }
 
         private void NextBlock()
@@ -495,10 +500,7 @@ public sealed class PagedBytes : IAccountable
         /// <summary>
         /// Return the current byte position.
         /// </summary>
-        public long GetPosition()
-        {
-            return this.pclass.GetPointer();
-        }
+        public long Position => this.pclass.Pointer;
 
         private readonly PagedBytes pclass;
 

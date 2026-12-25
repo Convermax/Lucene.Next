@@ -107,7 +107,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
                     DocsWithFieldSet docsWithField = new DocsWithFieldSet();
                     records.Write(vectorData, queryData, docsWithField);
                     // every live document, in merged order
-                    DocIdSetIterator written = docsWithField.GetEnumerator();
+                    DocIdSetIterator written = docsWithField.GetIterator();
                     for (int doc = 0; doc < vectors.Count; doc++)
                     {
                         AssertEquals(doc, written.NextDoc());
@@ -153,13 +153,13 @@ public class TestParallelMergeQuantization : LuceneTestCase
                 QuantizedByteVectorValues x = QuantizedValues(GetOnlyLeafReader(a));
                 QuantizedByteVectorValues y = QuantizedValues(GetOnlyLeafReader(b));
                 // every 10th document was deleted, and the empty segment adds no vectors
-                AssertEquals(numDocs - (numDocs + 9) / 10, x.Size());
-                AssertEquals(x.Size(), y.Size());
+                AssertEquals(numDocs - (numDocs + 9) / 10, x.Count);
+                AssertEquals(x.Count, y.Count);
                 // the deletions make both merges recompute the centroid, which must have the same bits
-                AssertArrayEquals(x.GetCentroid(), y.GetCentroid(), 0F);
-                for (int ord = 0; ord < x.Size(); ord++)
+                AssertArrayEquals(x.Centroid, y.Centroid, 0F);
+                for (int ord = 0; ord < x.Count; ord++)
                 {
-                    AssertArrayEquals("ord " + ord, x.VectorValue(ord), y.VectorValue(ord));
+                    AssertArrayEquals("ord " + ord, x.GetVectorValue(ord), y.GetVectorValue(ord));
                     AssertEquals("ord " + ord, x.GetCorrectiveTerms(ord), y.GetCorrectiveTerms(ord));
                 }
             }
@@ -208,7 +208,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         var format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, 8, 20, workers, mergeExec);
         // three segments of whole flushes and no merge until forceMerge
         LogDocMergePolicy mergePolicy = new LogDocMergePolicy();
-        mergePolicy.SetMergeFactor(1000);
+        mergePolicy.MergeFactor = 1000;
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(mergePolicy).SetMaxBufferedDocs(vectors.Count / 3 + 1);
         using (IndexWriter w = new IndexWriter(dir, config))
         {
@@ -301,24 +301,18 @@ public class TestParallelMergeQuantization : LuceneTestCase
 
     private sealed class AnonymousFloatVectorValues(FloatVectorValues values) : FloatVectorValues
     {
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
-            return values.VectorValue(ord);
+            return values.GetVectorValue(ord);
         }
 
-        public override int Dimension()
-        {
-            return values.Dimension();
-        }
+        public override int Dimension => values.Dimension;
 
-        public override int Size()
-        {
-            return values.Size();
-        }
+        public override int Count => values.Count;
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return values.GetEnumerator();
+            return values.GetIterator();
         }
 
         public override FloatVectorValues Copy()
@@ -348,8 +342,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
 
     private static QuantizedByteVectorValues QuantizedValues(LeafReader reader)
     {
-        KnnVectorsReader vectorsReader = ((CodecReader)reader).GetVectorReader().UnwrapReaderForField("f");
-        FlatVectorsReader flatReader = ((Lucene99HnswVectorsReader)vectorsReader).GetFlatVectorsReader();
+        KnnVectorsReader vectorsReader = ((CodecReader)reader).VectorReader.UnwrapReaderForField("f");
+        FlatVectorsReader flatReader = ((Lucene99HnswVectorsReader)vectorsReader).FlatVectorsReader;
         return ((Lucene104ScalarQuantizedVectorsReader)flatReader).GetQuantizedVectorValues("f");
     }
 
@@ -387,7 +381,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     {
         using (IndexInput @in = dir.OpenInput(name, IOContext.Default))
         {
-            byte[] b = new byte[(int)@in.Length()];
+            byte[] b = new byte[(int)@in.Length];
             @in.ReadBytes(b, 0, b.Length);
             return b;
         }

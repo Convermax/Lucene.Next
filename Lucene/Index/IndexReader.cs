@@ -20,7 +20,7 @@ namespace Lucene.Index;
 ///       They support retrieval of stored fields, doc values, terms, and postings.</description></item>
 /// <item><description><see cref="CompositeReader"/>: Instances (like <see cref="DirectoryReader"/>) of this reader can only
 ///       be used to get stored fields from the underlying LeafReaders, but it is not possible to
-///       directly retrieve postings. To do that, get the sub-readers via <see cref="CompositeReader.GetSequentialSubReaders"/>.</description></item>
+///       directly retrieve postings. To do that, get the sub-readers via <see cref="CompositeReader.SequentialSubReaders"/>.</description></item>
 /// </list>
 /// <para>
 /// IndexReader instances for indexes on disk are usually constructed with a call to one of the
@@ -70,14 +70,14 @@ public abstract class IndexReader : IDisposable
     ///
     ///   // Count the number of matches of the query on the given IndexSearcher
     ///   public int count(IndexSearcher searcher) throws IOException {
-    ///     IndexReader.CacheHelper cacheHelper = searcher.getIndexReader().getReaderCacheHelper();
+    ///     IndexReader.CacheHelper cacheHelper = searcher.IndexReader.ReaderCacheHelper;
     ///     if (cacheHelper == null) {
     ///       // reader doesn't support caching
     ///       return searcher.count(query);
     ///     } else {
     ///       // make sure the cache entry is cleared when the reader is closed
     ///       cacheHelper.addClosedListener(counts::remove);
-    ///       return counts.computeIfAbsent(cacheHelper.getKey(), cacheKey -&gt; {
+    ///       return counts.computeIfAbsent(cacheHelper.Key, cacheKey -&gt; {
     ///         try {
     ///           return searcher.count(query);
     ///         } catch (IOException e) {
@@ -98,9 +98,9 @@ public abstract class IndexReader : IDisposable
         /// ie. <c>object.Equals</c> is implemented as <c>==</c> and <c>object.GetHashCode</c> is
         /// implemented as <c>System.IdentityHashCode</c>.
         /// </summary>
-        IndexReader.CacheKey GetKey();
+        IndexReader.CacheKey Key { get; }
         /// <summary>
-        /// Add a <see cref="Lucene.Index.IndexReader.ClosedListener"/> which will be called when the resource guarded by <c>GetKey()</c> is closed.
+        /// Add a <see cref="Lucene.Index.IndexReader.ClosedListener"/> which will be called when the resource guarded by <c>Key</c> is closed.
         /// </summary>
         void AddClosedListener(IndexReader.ClosedListener listener);
     }
@@ -139,11 +139,14 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Expert: returns the current refCount for this reader
     /// </summary>
-    public int GetRefCount()
+    public int RefCount
     {
-        // NOTE: don't ensureOpen, so that callers can see
-        // refCount is 0 (reader is closed)
-        return refCount.Get();
+        get
+        {
+            // NOTE: don't ensureOpen, so that callers can see
+            // refCount is 0 (reader is closed)
+            return refCount.Get();
+        }
     }
 
     /// <summary>
@@ -286,14 +289,14 @@ public abstract class IndexReader : IDisposable
     /// </para>
     /// <code>
     /// TopDocs hits = searcher.search(query, 10);
-    /// TermVectors termVectors = reader.termVectors();
+    /// TermVectors termVectors = reader.GetTermVectors();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Fields vector = termVectors.get(hit.doc);
     /// }
     /// </code>
     /// </summary>
     /// <exception cref="IOException">If there is a low-level IO error</exception>
-    public abstract TermVectors TermVectors();
+    public abstract TermVectors GetTermVectors();
     /// <summary>
     /// <para>
     /// Returns the number of documents in this index.
@@ -303,13 +306,13 @@ public abstract class IndexReader : IDisposable
     /// number in constant-time should cache it.
     /// </para>
     /// </summary>
-    public abstract int NumDocs();
+    public abstract int NumDocs { get; }
     /// <summary>
     /// Returns one greater than the largest possible document number. This may be used to, e.g.,
     /// determine how big to allocate an array which will have an element for every document number in
     /// an index.
     /// </summary>
-    public abstract int MaxDoc();
+    public abstract int MaxDoc { get; }
     /// <summary>
     /// <para>
     /// Returns the number of deleted documents.
@@ -318,10 +321,7 @@ public abstract class IndexReader : IDisposable
     /// <b>NOTE</b>: This operation may run in O(maxDoc).
     /// </para>
     /// </summary>
-    public int NumDeletedDocs()
-    {
-        return MaxDoc() - NumDocs();
-    }
+    public int NumDeletedDocs => MaxDoc - NumDocs;
 
     /// <summary>
     /// <para>
@@ -336,22 +336,19 @@ public abstract class IndexReader : IDisposable
     /// </para>
     /// <code>
     /// TopDocs hits = searcher.search(query, 10);
-    /// StoredFields storedFields = reader.storedFields();
+    /// StoredFields storedFields = reader.GetStoredFields();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Document doc = storedFields.document(hit.doc);
     /// }
     /// </code>
     /// </summary>
     /// <exception cref="IOException">If there is a low-level IO error</exception>
-    public abstract StoredFields StoredFields();
+    public abstract StoredFields GetStoredFields();
     /// <summary>
     /// Returns true if any documents have been deleted. Implementers should consider overriding this
-    /// method if <see cref="MaxDoc()"/> or <see cref="NumDocs()"/> are not constant-time operations.
+    /// method if <see cref="MaxDoc"/> or <see cref="NumDocs"/> are not constant-time operations.
     /// </summary>
-    public virtual bool HasDeletions()
-    {
-        return NumDeletedDocs() > 0;
-    }
+    public virtual bool HasDeletions => NumDeletedDocs > 0;
 
     /// <summary>
     /// Closes files associated with this index. Also saves any new deletions to disk. No other methods
@@ -390,20 +387,17 @@ public abstract class IndexReader : IDisposable
     /// </para>
     /// <para>
     /// Note: Any of the sub-<see cref="CompositeReaderContext"/> instances referenced from this top-level
-    /// context do not support <see cref="CompositeReaderContext.Leaves()"/>. Only the top-level context
+    /// context do not support <see cref="CompositeReaderContext.Leaves"/>. Only the top-level context
     /// maintains the convenience leaf-view for performance reasons.
     /// </para>
     /// </summary>
-    public abstract IndexReaderContext GetContext();
+    public abstract IndexReaderContext Context { get; }
     /// <summary>
     /// Returns the reader's leaves, or itself if this reader is atomic. This is a convenience method
-    /// calling <c>this.getContext().leaves()</c>.
+    /// calling <c>this.getContext().Leaves</c>.
     /// </summary>
-    /// <seealso cref="IndexReaderContext.Leaves()"/>
-    public IList<LeafReaderContext> Leaves()
-    {
-        return GetContext().Leaves();
-    }
+    /// <seealso cref="IndexReaderContext.Leaves"/>
+    public IList<LeafReaderContext> Leaves => Context.Leaves;
 
     /// <summary>
     /// <para>
@@ -417,36 +411,36 @@ public abstract class IndexReader : IDisposable
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract ICacheHelper GetReaderCacheHelper();
+    public abstract ICacheHelper ReaderCacheHelper { get; }
     /// <summary>
     /// Returns the number of documents containing the <c>term</c>. This method returns 0 if the
     /// term or field does not exists. This method does not take into account deleted documents that
     /// have not yet been merged away.
     /// </summary>
-    /// <seealso cref="TermsEnum.DocFreq()"/>
-    public abstract int DocFreq(Term term);
+    /// <seealso cref="TermsEnum.DocFreq"/>
+    public abstract int GetDocFreq(Term term);
     /// <summary>
     /// Returns the total number of occurrences of <c>term</c> across all documents (the sum of the
-    /// freq() for each doc that has this term). Note that, like other term measures, this measure does
+    /// Freq for each doc that has this term). Note that, like other term measures, this measure does
     /// not take deleted documents into account.
     /// </summary>
-    public abstract long TotalTermFreq(Term term);
+    public abstract long GetTotalTermFreq(Term term);
     /// <summary>
-    /// Returns the sum of <see cref="TermsEnum.DocFreq()"/> for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.DocFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <seealso cref="Terms.GetSumDocFreq()"/>
+    /// <seealso cref="Terms.SumDocFreq"/>
     public abstract long GetSumDocFreq(string field);
     /// <summary>
     /// Returns the number of documents that have at least one term for this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <seealso cref="Terms.GetDocCount()"/>
+    /// <seealso cref="Terms.DocCount"/>
     public abstract int GetDocCount(string field);
     /// <summary>
     /// Returns the sum of <see cref="TermsEnum.TotalTermFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    /// <seealso cref="Terms.GetSumTotalTermFreq()"/>
+    /// <seealso cref="Terms.SumTotalTermFreq"/>
     public abstract long GetSumTotalTermFreq(string field);
 }

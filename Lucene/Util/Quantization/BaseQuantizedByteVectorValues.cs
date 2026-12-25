@@ -16,7 +16,7 @@ public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, IHasInde
     /// </summary>
     /// <param name="query">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
-    public virtual IVectorScorer Scorer(float[] query)
+    public virtual IVectorScorer GetScorer(float[] query)
     {
         throw new NotSupportedException();
     }
@@ -26,13 +26,10 @@ public abstract class BaseQuantizedByteVectorValues : ByteVectorValues, IHasInde
     /// </summary>
     /// <param name="query">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
-    public virtual IVectorScorer Scorer(short[] query)
+    public virtual IVectorScorer GetScorer(short[] query)
     {
         throw new NotSupportedException();
     }
 
-    public virtual IndexInput GetSlice()
-    {
-        return null;
-    }
+    public virtual IndexInput Slice => null;
 }

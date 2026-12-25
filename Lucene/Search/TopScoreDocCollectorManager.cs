@@ -92,7 +92,7 @@ public class TopScoreDocCollectorManager : ICollectorManager<TopScoreDocCollecto
         int i = 0;
         foreach (TopScoreDocCollector collector in collectors)
         {
-            topDocs[i++] = collector.TopDocs();
+            topDocs[i++] = collector.GetTopDocs();
         }
 
         return TopDocs.Merge(0, numHits, topDocs);

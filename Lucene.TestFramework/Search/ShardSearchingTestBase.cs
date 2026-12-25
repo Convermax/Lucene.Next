@@ -20,22 +20,22 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         }
     }
 
-    internal record FieldAndShardVersion(int nodeID, long version, string field)
+    internal record FieldAndShardVersion(int NodeID, long Version, string Field)
     {
         public override string ToString()
         {
-            return "FieldAndShardVersion(field=" + field + " nodeID=" + nodeID + " version=" + version + ")";
+            return "FieldAndShardVersion(field=" + Field + " nodeID=" + NodeID + " version=" + Version + ")";
         }
     }
 
-    internal record TermAndShardVersion(int nodeID, long version, Term term)
+    internal record TermAndShardVersion(int NodeID, long Version, Term Term)
     {
         public virtual bool Equals(TermAndShardVersion other)
         {
-            return term.Equals(other.term) && version == other.version && nodeID == other.nodeID;
+            return Term.Equals(other.Term) && Version == other.Version && NodeID == other.NodeID;
         }
 
-        public override int GetHashCode() => term.GetHashCode() + version.GetHashCode() + nodeID.GetHashCode();
+        public override int GetHashCode() => Term.GetHashCode() + Version.GetHashCode() + NodeID.GetHashCode();
     }
 
     // We share field stats for these fields on each node
@@ -54,14 +54,14 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     {
         if (Verbose)
         {
-            JavaSystem.Out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
+            JavaSystem.Out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.IndexReader.MaxDoc);
         }
 
         // Broadcast new field stats for this node to all
         // other nodes:
         foreach (string field in fieldsToShare)
         {
-            FieldStats stats = newSearcher.FieldStats(field);
+            FieldStats stats = newSearcher.GetFieldStats(field);
             if (stats != null)
             {
                 foreach (NodeState node in nodes)
@@ -134,9 +134,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             foreach (Term term in terms)
             {
                 TermStates ts = TermStates.Build(s, term, true);
-                if (ts.DocFreq() > 0)
+                if (ts.DocFreq > 0)
                 {
-                    stats.Put(term, s.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
+                    stats.Put(term, s.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq));
                 }
             }
         }
@@ -181,7 +181,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
             public override Query Rewrite(Query original)
             {
-                IndexSearcher localSearcher = new IndexSearcher(GetIndexReader());
+                IndexSearcher localSearcher = new IndexSearcher(IndexReader);
                 original = localSearcher.Rewrite(original);
                 HashSet<Term> terms = new HashSet<Term>();
                 original.Visit(QueryVisitor.TermCollector(terms));
@@ -206,7 +206,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
                     if (missing.Count != 0)
                     {
-                        foreach (KeyValuePair<Term, TermStats> ent in this.pclass.pclass.GetNodeTermStats(missing, nodeID, nodeVersions[nodeID]).EntrySet())
+                        foreach (KeyValuePair<Term, TermStats> ent in this.pclass.pclass.GetNodeTermStats(missing, nodeID, nodeVersions[nodeID]).GetEntrySet())
                         {
                             if (ent.GetValue() != null)
                             {
@@ -220,7 +220,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 return original;
             }
 
-            public override TermStats TermStats(Term term, int docFreq, long totalTermFreq)
+            public override TermStats GetTermStats(Term term, int docFreq, long totalTermFreq)
             {
                 if (Asserts.Enabled && !(term != null))
                     throw new InvalidOperationException("term!=null");
@@ -231,7 +231,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     TermStats subStats;
                     if (nodeID == myNodeID)
                     {
-                        subStats = base.TermStats(term, docFreq, totalTermFreq);
+                        subStats = base.GetTermStats(term, docFreq, totalTermFreq);
                     }
                     else
                     {
@@ -244,18 +244,18 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         }
                     }
 
-                    long nodeDocFreq = subStats.docFreq;
+                    long nodeDocFreq = subStats.DocFreq;
                     distributedDocFreq += nodeDocFreq;
-                    long nodeTotalTermFreq = subStats.totalTermFreq;
+                    long nodeTotalTermFreq = subStats.TotalTermFreq;
                     distributedTotalTermFreq += nodeTotalTermFreq;
                 }
 
                 if (Asserts.Enabled && !(distributedDocFreq > 0))
                     throw new InvalidOperationException("distributedDocFreq>0");
-                return new TermStats(term.Bytes(), distributedDocFreq, distributedTotalTermFreq);
+                return new TermStats(term.Bytes, distributedDocFreq, distributedTotalTermFreq);
             }
 
-            public override FieldStats FieldStats(string field)
+            public override FieldStats GetFieldStats(string field)
             {
                 // TODO: we could compute this on init and cache,
                 // since we are re-inited whenever any nodes have a
@@ -270,7 +270,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     FieldStats nodeStats;
                     if (nodeID == myNodeID)
                     {
-                        nodeStats = base.FieldStats(field);
+                        nodeStats = base.GetFieldStats(field);
                     }
                     else
                     {
@@ -283,15 +283,15 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         continue;
                     }
 
-                    long nodeDocCount = nodeStats.docCount;
+                    long nodeDocCount = nodeStats.DocCount;
                     docCount += nodeDocCount;
-                    long nodeSumTotalTermFreq = nodeStats.sumTotalTermFreq;
+                    long nodeSumTotalTermFreq = nodeStats.SumTotalTermFreq;
                     sumTotalTermFreq += nodeSumTotalTermFreq;
-                    long nodeSumDocFreq = nodeStats.sumDocFreq;
+                    long nodeSumDocFreq = nodeStats.SumDocFreq;
                     sumDocFreq += nodeSumDocFreq;
-                    if (Asserts.Enabled && !(nodeStats.maxDoc >= 0))
+                    if (Asserts.Enabled && !(nodeStats.MaxDoc >= 0))
                         throw new InvalidOperationException("nodeStats.MaxDoc()>=0");
-                    maxDoc += nodeStats.maxDoc;
+                    maxDoc += nodeStats.MaxDoc;
                 }
 
                 if (maxDoc == 0)
@@ -321,9 +321,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         shardHits[nodeID] = this.pclass.pclass.SearchNode(nodeID, nodeVersions, query, null, numHits, null);
                     }
 
-                    for (int i = 0; i < shardHits[nodeID].scoreDocs.Length; i++)
+                    for (int i = 0; i < shardHits[nodeID].ScoreDocs.Length; i++)
                     {
-                        shardHits[nodeID].scoreDocs[i].shardIndex = nodeID;
+                        shardHits[nodeID].ScoreDocs[i].ShardIndex = nodeID;
                     }
                 }
 
@@ -350,10 +350,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 // - collect more documents with that score (and worse) following the last collected
                 // document
                 // - collect all documents with that score (and worse)
-                ScoreDoc shardAfter = new ScoreDoc(after.doc, after.score);
+                ScoreDoc shardAfter = new ScoreDoc(after.Doc, after.Score);
                 for (int nodeID = 0; nodeID < nodeVersions.Length; nodeID++)
                 {
-                    if (nodeID < after.shardIndex)
+                    if (nodeID < after.ShardIndex)
                     {
                         // all documents with after.score were already collected, so collect
                         // only documents with worse scores.
@@ -366,24 +366,24 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                             // request to a remote shard won't have reader.maxDoc at hand, so
                             // it will send some arbitrary value which will be fixed on the
                             // other end.
-                            shardAfter.doc = s.GetIndexReader().MaxDoc() - 1;
+                            shardAfter.Doc = s.IndexReader.MaxDoc - 1;
                         }
                         finally
                         {
                             this.pclass.pclass.nodes[nodeID].Release(s);
                         }
                     }
-                    else if (nodeID == after.shardIndex)
+                    else if (nodeID == after.ShardIndex)
                     {
                         // collect all documents following the last collected doc with
                         // after.score + documents with worse scores.
-                        shardAfter.doc = after.doc;
+                        shardAfter.Doc = after.Doc;
                     }
                     else
                     {
                         // all documents with after.score (and worse) should be collected
                         // because they didn't make it to top-N in the previous round.
-                        shardAfter.doc = -1;
+                        shardAfter.Doc = -1;
                     }
 
                     if (nodeID == myNodeID)
@@ -397,9 +397,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         shardHits[nodeID] = this.pclass.pclass.SearchNode(nodeID, nodeVersions, query, null, numHits, shardAfter);
                     }
 
-                    for (int i = 0; i < shardHits[nodeID].scoreDocs.Length; i++)
+                    for (int i = 0; i < shardHits[nodeID].ScoreDocs.Length; i++)
                     {
-                        shardHits[nodeID].scoreDocs[i].shardIndex = nodeID;
+                        shardHits[nodeID].ScoreDocs[i].ShardIndex = nodeID;
                     } // System.out.println("  node=" + nodeID + " totHits=" + shardHits[nodeID].totalHits);
                 }
 
@@ -430,9 +430,9 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                         shardHits[nodeID] = (TopFieldDocs)this.pclass.pclass.SearchNode(nodeID, nodeVersions, query, sort, numHits, null);
                     }
 
-                    for (int i = 0; i < shardHits[nodeID].scoreDocs.Length; i++)
+                    for (int i = 0; i < shardHits[nodeID].ScoreDocs.Length; i++)
                     {
-                        shardHits[nodeID].scoreDocs[i].shardIndex = nodeID;
+                        shardHits[nodeID].ScoreDocs[i].ShardIndex = nodeID;
                     }
                 }
 
@@ -477,7 +477,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             if (Asserts.Enabled && !(currentShardSearcher == null))
                 throw new InvalidOperationException("currentShardSearcher==null");
             Array.Copy(nodeVersions, 0, currentNodeVersions, 0, currentNodeVersions.Length);
-            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().IndexReader, myNodeID);
         }
 
         public void UpdateNodeVersion(int nodeID, long version)
@@ -485,10 +485,10 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             currentNodeVersions[nodeID] = version;
             if (currentShardSearcher != null)
             {
-                currentShardSearcher.GetIndexReader().DecRef();
+                currentShardSearcher.IndexReader.DecRef();
             }
 
-            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().GetIndexReader(), myNodeID);
+            currentShardSearcher = new ShardIndexSearcher(this, (long[])currentNodeVersions.Clone(), mgr.Acquire().IndexReader, myNodeID);
         }
 
         // Get the current (fresh) searcher for this node
@@ -502,7 +502,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 // happens right after the above line, this thread
                 // gets stalled, and the old IR is closed.  So we
                 // must try/retry until incRef succeeds:
-                if (s.GetIndexReader().TryIncRef())
+                if (s.IndexReader.TryIncRef())
                 {
                     return s;
                 }
@@ -511,7 +511,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
 
         public void Release(ShardIndexSearcher s)
         {
-            s.GetIndexReader().DecRef();
+            s.IndexReader.DecRef();
         }
 
         // Get and old searcher matching the specified versions:
@@ -523,7 +523,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                 throw new SearcherExpiredException("nodeID=" + myNodeID + " version=" + nodeVersions[myNodeID]);
             }
 
-            return new ShardIndexSearcher(this, nodeVersions, s.GetIndexReader(), myNodeID);
+            return new ShardIndexSearcher(this, nodeVersions, s.IndexReader, myNodeID);
         }
 
         // Reopen local reader
@@ -553,7 +553,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
         {
             if (currentShardSearcher != null)
             {
-                currentShardSearcher.GetIndexReader().DecRef();
+                currentShardSearcher.IndexReader.DecRef();
             }
 
             searchers.Dispose();
@@ -685,7 +685,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     /// <summary>
     /// An IndexSearcher and associated version (lease)
     /// </summary>
-    protected record SearcherAndVersion(IndexSearcher searcher, long version)
+    protected record SearcherAndVersion(IndexSearcher Searcher, long Version)
     {
     }
 }

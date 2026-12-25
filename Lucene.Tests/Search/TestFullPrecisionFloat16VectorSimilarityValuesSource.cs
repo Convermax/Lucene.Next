@@ -26,13 +26,13 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
         base.SetUp();
         bits = Random().NextBoolean() ? 4 : 8;
         format = GetKnnFormat(bits);
-        savedCodec = Codec.GetDefault();
-        Codec.SetDefault(GetCodec());
+        savedCodec = Codec.Default;
+        Codec.Default = GetCodec();
     }
 
     public override void TearDown()
     {
-        Codec.SetDefault(savedCodec); // restore
+        Codec.Default = savedCodec; // restore
         base.TearDown();
     }
 
@@ -137,7 +137,7 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
             VectorSimilarityFunction rerankSimilarityFunction;
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
                     DoubleValues fpSimValues;
                     if (Random().NextBoolean())
@@ -156,19 +156,19 @@ public class TestFullPrecisionFloat16VectorSimilarityValuesSource : LuceneTestCa
                     if (fpSimValues == DoubleValues.Empty || quantizedSimValues == DoubleValues.Empty)
                     {
                         AssertEquals(fpSimValues, quantizedSimValues);
-                        AssertNull(ctx.Reader().GetFloat16VectorValues(KnnField));
+                        AssertNull(ctx.Reader.GetFloat16VectorValues(KnnField));
                         continue;
                     }
 
-                    StoredFields storedFields = ctx.Reader().StoredFields();
-                    IVectorScorer quantizedScorer = ctx.Reader().GetFloat16VectorValues(KnnField).Scorer(queryVector);
-                    DocIdSetIterator disi = quantizedScorer.GetEnumerator();
+                    StoredFields storedFields = ctx.Reader.GetStoredFields();
+                    IVectorScorer quantizedScorer = ctx.Reader.GetFloat16VectorValues(KnnField).GetScorer(queryVector);
+                    DocIdSetIterator disi = quantizedScorer.GetIterator();
                     while (disi.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
-                        int doc = disi.DocID();
+                        int doc = disi.DocID;
                         fpSimValues.AdvanceExact(doc);
                         quantizedSimValues.AdvanceExact(doc);
-                        int idValue = int.Parse(Objects.RequireNonNull(storedFields.Document(doc).Get("id")));
+                        int idValue = int.Parse(Objects.RequireNonNull(storedFields.GetDocument(doc).Get("id")));
                         short[] docVector = vectors[idValue];
                         if (Asserts.Enabled && !(docVector != null))
                             throw new InvalidOperationException("Vector for id " + idValue + " not found");

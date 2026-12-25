@@ -44,12 +44,12 @@ public class RAFDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new RAFDirectory for the named location and <c>FSLockFactory.GetDefault()</c>. The
+    /// Create a new RAFDirectory for the named location and <c>FSLockFactory.Default</c>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
     /// <param name="path">the path of the directory</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public RAFDirectory(System.IO.DirectoryInfo path) : this(path, FSLockFactory.GetDefault())
+    public RAFDirectory(System.IO.DirectoryInfo path) : this(path, FSLockFactory.Default)
     {
     }
 
@@ -124,18 +124,15 @@ public class RAFDirectory : FSDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            if ((length | offset) < 0 || length > this.Length() - offset)
+            if ((length | offset) < 0 || length > this.Length - offset)
             {
                 throw new ArgumentException("slice() " + sliceDescription + " out of bounds: " + this);
             }
 
-            return new RAFIndexInput(sliceDescription, file, off + offset, length, GetBufferSize());
+            return new RAFIndexInput(sliceDescription, file, off + offset, length, BufferSize);
         }
 
-        public override long Length()
-        {
-            return end - off;
-        }
+        public override long Length => end - off;
 
         /// <summary>
         /// IndexInput methods
@@ -144,7 +141,7 @@ public class RAFDirectory : FSDirectory
         {
             lock (file)
             {
-                long position = off + GetFilePointer();
+                long position = off + FilePointer;
                 file.Seek(position);
                 if (position + b.Remaining() > end)
                 {
@@ -177,15 +174,12 @@ public class RAFDirectory : FSDirectory
 
         protected override void SeekInternal(long pos)
         {
-            if (pos > Length())
+            if (pos > Length)
             {
-                throw new System.IO.EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length() + ": " + this);
+                throw new System.IO.EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length + ": " + this);
             }
         }
 
-        internal bool IsFDValid()
-        {
-            return file.GetFD().Valid();
-        }
+        internal bool IsFDValid => file.GetFD().Valid();
     }
 }

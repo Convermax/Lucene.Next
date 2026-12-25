@@ -75,7 +75,7 @@ public class JavaBitSet : ICloneable
     public void Clear(int startIndex, int endIndex)
     {
         CheckRange(startIndex, endIndex);
-        for (int i = startIndex, end = Math.Min(endIndex, Count()); i < end; i++)
+        for (int i = startIndex, end = Math.Min(endIndex, Count); i < end; i++)
             Clear(i);
     }
 
@@ -120,10 +120,7 @@ public class JavaBitSet : ICloneable
             words[i] ^= other.words[i];
     }
 
-    public bool IsEmpty()
-    {
-        return !words.AsSpan().ContainsAnyExcept(0UL);
-    }
+    public bool IsEmpty => !words.AsSpan().ContainsAnyExcept(0UL);
 
     public int Cardinality()
     {
@@ -133,10 +130,7 @@ public class JavaBitSet : ICloneable
         return result;
     }
 
-    public int Count()
-    {
-        return words.Length * 64;
-    }
+    public int Count => words.Length * 64;
 
     public int NextSetBit(int index)
     {

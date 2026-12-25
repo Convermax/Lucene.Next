@@ -11,7 +11,7 @@ public abstract class SpanQuery : Query
     /// <summary>
     /// Returns the name of the field matched by this query.
     /// </summary>
-    public abstract string GetField();
+    public abstract string Field { get; }
     public abstract override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost);
     /// <summary>
     /// Build a map of terms to <see cref="TermStates"/>, for use in constructing SpanWeights

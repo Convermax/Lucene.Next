@@ -33,7 +33,7 @@ public class ConstKnnFloatValueSource : ValueSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description() + '=' + StrVal(doc);
+            return this.pclass.Description + '=' + StrVal(doc);
         }
 
         private readonly ConstKnnFloatValueSource pclass;
@@ -58,8 +58,5 @@ public class ConstKnnFloatValueSource : ValueSource
         return Objects.Hash(GetType().GetHashCode(), Arrays.GetHashCode(vector));
     }
 
-    public override string Description()
-    {
-        return "ConstKnnFloatValueSource(" + Arrays.ToString(vector) + ')';
-    }
+    public override string Description => "ConstKnnFloatValueSource(" + Arrays.ToString(vector) + ')';
 }

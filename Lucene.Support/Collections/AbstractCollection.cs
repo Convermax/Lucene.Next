@@ -4,13 +4,11 @@ namespace Lucene.Support;
 
 public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
 {
-    public int Count => Size();
-
     public bool IsReadOnly => false;
 
     public abstract IEnumerator<T> GetEnumerator();
 
-    public abstract int Size();
+    public abstract int Count { get; }
 
     public abstract void Clear();
 
@@ -24,10 +22,7 @@ public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
     {
     }
 
-    public bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public bool IsEmpty => Count == 0;
 
     public bool AddAll(ICollection<T> coll)
     {

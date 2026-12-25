@@ -37,7 +37,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
     private class WrappedOneMerge : MergePolicy.OneMerge
     {
         internal readonly MergePolicy.OneMerge original;
-        public WrappedOneMerge(MergePolicy.OneMerge original) : base(original.segments)
+        public WrappedOneMerge(MergePolicy.OneMerge original) : base(original.Segments)
         {
             this.original = original;
         }
@@ -68,12 +68,12 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
         AssertEquals(originalMS == null, testMS == null);
         if (originalMS == null)
             return;
-        AssertEquals(originalMS.merges.Count, testMS.merges.Count);
+        AssertEquals(originalMS.Merges.Count, testMS.Merges.Count);
         // wrapping does not re-order merge specs
-        for (int ii = 0; ii < originalMS.merges.Count; ++ii)
+        for (int ii = 0; ii < originalMS.Merges.Count; ++ii)
         {
-            MergePolicy.OneMerge originalOM = originalMS.merges[ii];
-            MergePolicy.OneMerge testOM = testMS.merges[ii];
+            MergePolicy.OneMerge originalOM = originalMS.Merges[ii];
+            MergePolicy.OneMerge testOM = testMS.Merges[ii];
             // wrapping wraps
             AssertTrue(testOM is WrappedOneMerge);
             WrappedOneMerge wrappedOM = (WrappedOneMerge)testOM;

@@ -59,10 +59,7 @@ public abstract class FilterSpans : Spans
         return doc;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextStartPosition()
     {
@@ -93,30 +90,18 @@ public abstract class FilterSpans : Spans
         }
     }
 
-    public override int StartPosition()
-    {
-        return atFirstInCurrentDoc ? -1 : startPos;
-    }
+    public override int StartPosition => atFirstInCurrentDoc ? -1 : startPos;
 
-    public override int EndPosition()
-    {
-        return atFirstInCurrentDoc ? -1 : (startPos != NoMorePositions) ? @in.EndPosition() : NoMorePositions;
-    }
+    public override int EndPosition => atFirstInCurrentDoc ? -1 : (startPos != NoMorePositions) ? @in.EndPosition : NoMorePositions;
 
-    public override int Width()
-    {
-        return @in.Width();
-    }
+    public override int Width => @in.Width;
 
     public override void Collect(ISpanCollector collector)
     {
         @in.Collect(collector);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
     public override string ToString()
     {
@@ -129,7 +114,7 @@ public abstract class FilterSpans : Spans
         if (inner != null)
         {
             // wrapped instance has an approximation
-            return new AnonymousTwoPhaseIterator(inner.Approximation(), this, inner);
+            return new AnonymousTwoPhaseIterator(inner.Approximation, this, inner);
         }
         else
         {
@@ -146,10 +131,13 @@ public abstract class FilterSpans : Spans
             return inner.Matches() && this.pclass.TwoPhaseCurrentDocMatches();
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // underestimate
-            return inner.MatchCost();
+            get
+            {
+                // underestimate
+                return inner.MatchCost;
+            }
         }
 
         public override string ToString()
@@ -173,10 +161,13 @@ public abstract class FilterSpans : Spans
             return this.pclass.TwoPhaseCurrentDocMatches();
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // overestimate
-            return this.pclass.@in.PositionsCost();
+            get
+            {
+                // overestimate
+                return this.pclass.@in.PositionsCost;
+            }
         }
 
         public override string ToString()
@@ -191,10 +182,13 @@ public abstract class FilterSpans : Spans
         }
     }
 
-    public override float PositionsCost()
+    public override float PositionsCost
     {
-        // asTwoPhaseIterator never returns null
-        throw new NotSupportedException();
+        get
+        {
+            // asTwoPhaseIterator never returns null
+            throw new NotSupportedException();
+        }
     }
 
     // return true if the current document matches

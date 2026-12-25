@@ -22,7 +22,7 @@ public interface IPointWriter : IDisposable
     /// <summary>
     /// Return the number of points in this writer
     /// </summary>
-    long Count();
+    long Count { get; }
     /// <summary>
     /// Removes any temp files behind this writer
     /// </summary>

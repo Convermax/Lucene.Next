@@ -8,16 +8,16 @@ public class ScoreDoc
     /// <summary>
     /// The score of this document for the query.
     /// </summary>
-    public float score;
+    public float Score;
     /// <summary>
     /// A hit document's number.
     /// </summary>
-    /// <seealso cref="Lucene.Index.StoredFields.Document(int)"/>
-    public int doc;
+    /// <seealso cref="Lucene.Index.StoredFields.GetDocument(int)"/>
+    public int Doc;
     /// <summary>
     /// Only set by <see cref="TopDocs.Merge(int, TopDocs[])"/>
     /// </summary>
-    public int shardIndex;
+    public int ShardIndex;
     /// <summary>
     /// Constructs a ScoreDoc.
     /// </summary>
@@ -30,15 +30,15 @@ public class ScoreDoc
     /// </summary>
     public ScoreDoc(int doc, float score, int shardIndex)
     {
-        this.doc = doc;
-        this.score = score;
-        this.shardIndex = shardIndex;
+        this.Doc = doc;
+        this.Score = score;
+        this.ShardIndex = shardIndex;
     }
 
     // A convenience method for debugging.
     public override string ToString()
     {
-        return "doc=" + doc + " score=" + JavaText.Format(score) + " shardIndex=" + shardIndex;
+        return "doc=" + Doc + " score=" + JavaText.Format(Score) + " shardIndex=" + ShardIndex;
     }
 
     /// <summary>
@@ -46,17 +46,17 @@ public class ScoreDoc
     /// </summary>
     public static readonly IComparer<ScoreDoc> Comparator = WrapperUtils.Create<ScoreDoc>((a, b) =>
     {
-        if (a.score > b.score)
+        if (a.Score > b.Score)
         {
             return -1;
         }
-        else if (a.score < b.score)
+        else if (a.Score < b.Score)
         {
             return 1;
         }
         else
         {
-            return a.doc - b.doc;
+            return a.Doc - b.Doc;
         }
     });
 }

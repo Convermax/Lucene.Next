@@ -111,8 +111,8 @@ public class TestIntervalBuilder : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexReader reader = DirectoryReader.Open(directory);
-        LeafReaderContext ctx = reader.Leaves()[0];
-        IntervalIterator it = source.Intervals("field", ctx);
+        LeafReaderContext ctx = reader.Leaves[0];
+        IntervalIterator it = source.GetIntervals("field", ctx);
         AssertNull(it);
         reader.Dispose();
         directory.Dispose();

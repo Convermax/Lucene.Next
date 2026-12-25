@@ -21,21 +21,21 @@ internal sealed class SegmentMerger
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
     internal SegmentMerger(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Directory dir, FieldInfos.FieldNumbers fieldNumbers, IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
-        if (context.DoContext() != UsageContext.Merge)
+        if (context.Context != UsageContext.Merge)
         {
-            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.DoContext().Name());
+            throw new ArgumentException("IOContext.context should be MERGE; got: " + context.Context.Name());
         }
 
         mergeStateCreationThread = ThreadWrapper.Create(Thread.CurrentThread);
         directory = dir;
-        this.codec = segmentInfo.GetCodec();
+        this.codec = segmentInfo.Codec;
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
         this.mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor, oneMerge);
         Version minVersion = Version.Latest;
         foreach (CodecReader reader in readers)
         {
-            Version leafMinVersion = reader.GetMetaData().minVersion;
+            Version leafMinVersion = reader.MetaData.MinVersion;
             if (leafMinVersion == null)
             {
                 minVersion = null;
@@ -51,11 +51,11 @@ internal sealed class SegmentMerger
         if (Asserts.Enabled && !(segmentInfo.minVersion == null))
             throw new InvalidOperationException("The min version should be set by SegmentMerger for merged segments");
         segmentInfo.minVersion = minVersion;
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
-            if (segmentInfo.GetIndexSort() != null)
+            if (segmentInfo.IndexSort != null)
             {
-                mergeState.infoStream.Message("SM", "index sort during merge: " + segmentInfo.GetIndexSort());
+                mergeState.InfoStream.Message("SM", "index sort during merge: " + segmentInfo.IndexSort);
             }
         }
     }
@@ -63,10 +63,7 @@ internal sealed class SegmentMerger
     /// <summary>
     /// True if any merging should happen
     /// </summary>
-    internal bool ShouldMerge()
-    {
-        return mergeState.segmentInfo.MaxDoc() > 0;
-    }
+    internal bool ShouldMerge => mergeState.SegmentInfo.MaxDoc > 0;
 
     private MergeState MergeState()
     {
@@ -84,39 +81,39 @@ internal sealed class SegmentMerger
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal MergeState Merge()
     {
-        if (!ShouldMerge())
+        if (!ShouldMerge)
         {
             throw new InvalidOperationException("Merge would result in 0 document segment");
         }
 
         MergeFieldInfos();
         int numMerged = MergeWithLogging(this.MergeFields, "stored fields");
-        if (Asserts.Enabled && !(numMerged == mergeState.segmentInfo.MaxDoc()))
-            throw new InvalidOperationException("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.segmentInfo.MaxDoc());
-        SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.infoStream, directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, null, context);
-        SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.segmentInfo, mergeState.mergeFieldInfos, IOContext.Default, segmentWriteState.segmentSuffix);
-        if (mergeState.mergeFieldInfos.HasNorms())
+        if (Asserts.Enabled && !(numMerged == mergeState.SegmentInfo.MaxDoc))
+            throw new InvalidOperationException("numMerged=" + numMerged + " vs mergeState.segmentInfo.maxDoc()=" + mergeState.SegmentInfo.MaxDoc);
+        SegmentWriteState segmentWriteState = new SegmentWriteState(mergeState.InfoStream, directory, mergeState.SegmentInfo, mergeState.MergeFieldInfos, null, context);
+        SegmentReadState segmentReadState = new SegmentReadState(directory, mergeState.SegmentInfo, mergeState.MergeFieldInfos, IOContext.Default, segmentWriteState.SegmentSuffix);
+        if (mergeState.MergeFieldInfos.HasNorms)
         {
             MergeWithLogging(this.MergeNorms, segmentWriteState, segmentReadState, "norms", numMerged);
         }
 
         MergeWithLogging(this.MergeTerms, segmentWriteState, segmentReadState, "postings", numMerged);
-        if (mergeState.mergeFieldInfos.HasDocValues())
+        if (mergeState.MergeFieldInfos.HasDocValues)
         {
             MergeWithLogging(this.MergeDocValues, segmentWriteState, segmentReadState, "doc values", numMerged);
         }
 
-        if (mergeState.mergeFieldInfos.HasPointValues())
+        if (mergeState.MergeFieldInfos.HasPointValues)
         {
             MergeWithLogging(this.MergePoints, segmentWriteState, segmentReadState, "points", numMerged);
         }
 
-        if (mergeState.mergeFieldInfos.HasVectorValues())
+        if (mergeState.MergeFieldInfos.HasVectorValues)
         {
             MergeWithLogging(this.MergeVectorValues, segmentWriteState, segmentReadState, "numeric vectors", numMerged);
         }
 
-        if (mergeState.mergeFieldInfos.HasTermVectors())
+        if (mergeState.MergeFieldInfos.HasTermVectors)
         {
             MergeWithLogging(this.MergeTermVectors, "term vectors");
         }
@@ -128,13 +125,13 @@ internal sealed class SegmentMerger
 
     private void MergeFieldInfos(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
-        codec.FieldInfosFormat().Write(directory, mergeState.segmentInfo, "", mergeState.mergeFieldInfos, context);
+        codec.FieldInfosFormat.Write(directory, mergeState.SegmentInfo, "", mergeState.MergeFieldInfos, context);
     }
 
     private void MergeDocValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        DocValuesConsumer consumer = codec.DocValuesFormat().FieldsConsumer(segmentWriteState);
+        DocValuesConsumer consumer = codec.DocValuesFormat.GetFieldsConsumer(segmentWriteState);
         try
         {
             consumer.Merge(mergeState);
@@ -151,7 +148,7 @@ internal sealed class SegmentMerger
     private void MergePoints(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        PointsWriter writer = codec.PointsFormat().FieldsWriter(segmentWriteState);
+        PointsWriter writer = codec.PointsFormat.GetFieldsWriter(segmentWriteState);
         try
         {
             writer.Merge(mergeState);
@@ -168,7 +165,7 @@ internal sealed class SegmentMerger
     private void MergeNorms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        NormsConsumer consumer = codec.NormsFormat().NormsConsumer(segmentWriteState);
+        NormsConsumer consumer = codec.NormsFormat.GetNormsConsumer(segmentWriteState);
         try
         {
             consumer.Merge(mergeState);
@@ -186,7 +183,7 @@ internal sealed class SegmentMerger
     private void MergeTerms(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        NormsProducer norms = mergeState.mergeFieldInfos.HasNorms() ? codec.NormsFormat().NormsProducer(segmentReadState) : null;
+        NormsProducer norms = mergeState.MergeFieldInfos.HasNorms ? codec.NormsFormat.GetNormsProducer(segmentReadState) : null;
         try
         {
             NormsProducer normsMergeInstance = null;
@@ -196,9 +193,9 @@ internal sealed class SegmentMerger
                 normsMergeInstance = norms.GetMergeInstance();
             }
 
-            if (mergeState.mergeFieldInfos.HasPostings())
+            if (mergeState.MergeFieldInfos.HasPostings)
             {
-                FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(segmentWriteState);
+                FieldsConsumer consumer = codec.PostingsFormat.GetFieldsConsumer(segmentWriteState);
                 try
                 {
                     consumer.Merge(mergeState, normsMergeInstance);
@@ -223,7 +220,7 @@ internal sealed class SegmentMerger
 
     private void MergeFieldInfos()
     {
-        foreach (FieldInfos readerFieldInfos in mergeState.fieldInfos)
+        foreach (FieldInfos readerFieldInfos in mergeState.FieldInfos)
         {
             foreach (FieldInfo fi in readerFieldInfos)
             {
@@ -231,7 +228,7 @@ internal sealed class SegmentMerger
             }
         }
 
-        mergeState.mergeFieldInfos = fieldInfosBuilder.Finish();
+        mergeState.MergeFieldInfos = fieldInfosBuilder.Finish();
     }
 
     /// <summary>
@@ -243,7 +240,7 @@ internal sealed class SegmentMerger
     private int MergeFields()
     {
         MergeState mergeState = MergeState();
-        StoredFieldsWriter fieldsWriter = codec.StoredFieldsFormat().FieldsWriter(directory, mergeState.segmentInfo, context);
+        StoredFieldsWriter fieldsWriter = codec.StoredFieldsFormat.GetFieldsWriter(directory, mergeState.SegmentInfo, context);
         int result;
         try
         {
@@ -266,12 +263,12 @@ internal sealed class SegmentMerger
     private int MergeTermVectors()
     {
         MergeState mergeState = MergeState();
-        TermVectorsWriter termVectorsWriter = codec.TermVectorsFormat().VectorsWriter(directory, mergeState.segmentInfo, context);
+        TermVectorsWriter termVectorsWriter = codec.TermVectorsFormat.GetVectorsWriter(directory, mergeState.SegmentInfo, context);
         int numMerged;
         try
         {
             numMerged = termVectorsWriter.Merge(mergeState);
-            if (Asserts.Enabled && !(numMerged == mergeState.segmentInfo.MaxDoc()))
+            if (Asserts.Enabled && !(numMerged == mergeState.SegmentInfo.MaxDoc))
                 throw new InvalidOperationException("numMerged==mergeState.segmentInfo.MaxDoc()");
         }
         catch (Exception t)
@@ -287,7 +284,7 @@ internal sealed class SegmentMerger
     private void MergeVectorValues(SegmentWriteState segmentWriteState, SegmentReadState segmentReadState)
     {
         MergeState mergeState = MergeState();
-        KnnVectorsWriter writer = codec.KnnVectorsFormat().FieldsWriter(segmentWriteState);
+        KnnVectorsWriter writer = codec.KnnVectorsFormat.GetFieldsWriter(segmentWriteState);
         try
         {
             writer.Merge(mergeState);
@@ -308,15 +305,15 @@ internal sealed class SegmentMerger
     private int MergeWithLogging(Merger merger, string formatName)
     {
         long t0 = 0;
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
             t0 = JavaSystem.NanoTime();
         }
 
         int numMerged = merger();
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
-            mergeState.infoStream.Message("SM", TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+            mergeState.InfoStream.Message("SM", TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
         }
 
         return numMerged;
@@ -325,16 +322,16 @@ internal sealed class SegmentMerger
     private void MergeWithLogging(VoidMerger merger, SegmentWriteState segmentWriteState, SegmentReadState segmentReadState, string formatName, int numMerged)
     {
         long t0 = 0;
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
             t0 = JavaSystem.NanoTime();
         }
 
         merger(segmentWriteState, segmentReadState);
         long t1 = JavaSystem.NanoTime();
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
-            mergeState.infoStream.Message("SM", TimeUnit.Nanoseconds.ToMillis(t1 - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
+            mergeState.InfoStream.Message("SM", TimeUnit.Nanoseconds.ToMillis(t1 - t0) + " ms to merge " + formatName + " [" + numMerged + " docs]");
         }
     }
 
@@ -355,7 +352,7 @@ internal sealed class SegmentMerger
     /// </summary>
     internal void CleanupMerge(HashSet<KnnVectorsReader> finished)
     {
-        foreach (KnnVectorsReader reader in mergeState.knnVectorsReaders)
+        foreach (KnnVectorsReader reader in mergeState.KnnVectorsReaders)
         {
             // Keyed on the reader underneath: every output of a partitioned merge narrows the same one.
             if (reader != null && finished.Add(DocRangeKnnVectorsReader.Unwrap(reader)))
@@ -364,7 +361,7 @@ internal sealed class SegmentMerger
             }
         }
 
-        foreach (StoredFieldsReader reader in mergeState.storedFieldsReaders)
+        foreach (StoredFieldsReader reader in mergeState.StoredFieldsReaders)
         {
             if (reader != null)
             {

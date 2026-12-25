@@ -22,7 +22,7 @@ public class TestDropIfFlaggedFilterFactory : BaseTokenStreamFactoryTestCase
         Token token = new Token();
         token.SetEmpty();
         token.Append(term);
-        token.SetFlags(flags);
+        token.Flags = flags;
         token.SetOffset(soff, eoff);
         return token;
     }

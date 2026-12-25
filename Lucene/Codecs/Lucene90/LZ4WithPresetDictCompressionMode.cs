@@ -92,7 +92,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (length == 0)
             {
-                bytes.length = 0;
+                bytes.Length = 0;
                 return;
             }
 
@@ -110,7 +110,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             }
 
             int numBlocks = ReadCompressedLengths(@in, originalLength, dictLength, blockLength);
-            bytes.length = 0;
+            bytes.Length = 0;
             if (reuseIfPossible)
             {
                 if (Asserts.Enabled && !(buffer.Length >= dictLength + blockLength))
@@ -149,28 +149,28 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             else
             {
                 // The dictionary contains some bytes we need, copy its content to the BytesRef
-                bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, dictLength);
-                Array.Copy(buffer, 0, bytes.bytes, 0, dictLength);
-                bytes.length = dictLength;
+                bytes.Bytes = ArrayUtil.GrowNoCopy(bytes.Bytes, dictLength);
+                Array.Copy(buffer, 0, bytes.Bytes, 0, dictLength);
+                bytes.Length = dictLength;
             }
 
             // Read blocks that intersect with the interval we need
             if (offsetInBlock < offset + length)
             {
-                bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length + offset + length - offsetInBlock);
+                bytes.Bytes = ArrayUtil.Grow(bytes.Bytes, bytes.Length + offset + length - offsetInBlock);
             }
 
             while (offsetInBlock < offset + length)
             {
                 int bytesToDecompress = Math.Min(blockLength, offset + length - offsetInBlock);
                 Decompress(@in, compressedLengths[block++], bytesToDecompress, dictLength);
-                Array.Copy(buffer, dictLength, bytes.bytes, bytes.length, bytesToDecompress);
-                bytes.length += bytesToDecompress;
+                Array.Copy(buffer, dictLength, bytes.Bytes, bytes.Length, bytesToDecompress);
+                bytes.Length += bytesToDecompress;
                 offsetInBlock += blockLength;
             }
 
-            bytes.offset = offsetInBytesRef;
-            bytes.length = length;
+            bytes.Offset = offsetInBytesRef;
+            bytes.Length = length;
             if (Asserts.Enabled && !bytes.IsValid())
                 throw new InvalidOperationException("bytes.IsValid()");
         }
@@ -195,15 +195,15 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
         private void DoCompress(byte[] bytes, int dictLen, int len, DataOutput @out)
         {
-            long prevCompressedSize = compressed.Size();
+            long prevCompressedSize = compressed.Count;
             LZ4.CompressWithDictionary(bytes, 0, dictLen, len, compressed, hashTable);
             // Write the number of compressed bytes
-            @out.WriteVInt(checked((int)(compressed.Size() - prevCompressedSize)));
+            @out.WriteVInt(checked((int)(compressed.Count - prevCompressedSize)));
         }
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)(buffersInput.Length() - buffersInput.Position());
+            int len = (int)(buffersInput.Length - buffersInput.Position);
             int dictLength = Math.Min(LZ4.MaxDistance, len / (NumSubBlocks * DictSizeFactor));
             int blockLength = (len - dictLength + NumSubBlocks - 1) / NumSubBlocks;
             buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);

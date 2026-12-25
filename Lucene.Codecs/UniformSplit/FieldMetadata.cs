@@ -73,12 +73,12 @@ public class FieldMetadata
     {
         if (Asserts.Enabled && !isMutable)
             throw new InvalidOperationException("isMutable");
-        if (Asserts.Enabled && !(state.docFreq > 0))
+        if (Asserts.Enabled && !(state.DocFreq > 0))
             throw new InvalidOperationException("state.docFreq>0");
-        sumDocFreq += state.docFreq;
-        if (state.totalTermFreq > 0)
+        sumDocFreq += state.DocFreq;
+        if (state.TotalTermFreq > 0)
         {
-            sumTotalTermFreq += state.totalTermFreq;
+            sumTotalTermFreq += state.TotalTermFreq;
         }
 
         numTerms++;
@@ -94,100 +94,69 @@ public class FieldMetadata
     /// </summary>
     /// <returns>The <see cref="FixedBitSet"/> for the docs seen, during segment writing; or null if this
     ///     <see cref="Lucene.Codecs.UniformSplit.FieldMetadata"/> is created immutable during segment reading.</returns>
-    public virtual FixedBitSet GetDocsSeen()
-    {
-        return docsSeen;
-    }
+    public virtual FixedBitSet DocsSeen => docsSeen;
 
-    public virtual FieldInfo GetFieldInfo()
-    {
-        return fieldInfo;
-    }
+    public virtual FieldInfo FieldInfo => fieldInfo;
 
-    public virtual long GetSumDocFreq()
-    {
-        return sumDocFreq;
-    }
+    public virtual long SumDocFreq => sumDocFreq;
 
-    public virtual long GetNumTerms()
-    {
-        return numTerms;
-    }
+    public virtual long NumTerms => numTerms;
 
-    public virtual long GetSumTotalTermFreq()
-    {
-        return sumTotalTermFreq;
-    }
+    public virtual long SumTotalTermFreq => sumTotalTermFreq;
 
-    public virtual int GetDocCount()
+    public virtual int DocCount => isMutable ? docsSeen.Cardinality() : docCount;
+
+    /// <summary>
+    /// Gets or sets the file pointer to the start of the first block of the field.
+    /// </summary>
+    public virtual long FirstBlockStartFP
     {
-        return isMutable ? docsSeen.Cardinality() : docCount;
+        get => firstBlockStartFP;
+        set
+        {
+            if (Asserts.Enabled && !isMutable)
+                throw new InvalidOperationException("isMutable");
+            this.firstBlockStartFP = value;
+        }
     }
 
     /// <summary>
+    /// Gets or sets the file pointer after the end of the last block of the field.
     /// </summary>
-    /// <returns>The file pointer to the start of the first block of the field.</returns>
-    public virtual long GetFirstBlockStartFP()
+    public virtual long LastBlockStartFP
     {
-        return firstBlockStartFP;
+        get => lastBlockStartFP;
+        set
+        {
+            if (Asserts.Enabled && !isMutable)
+                throw new InvalidOperationException("isMutable");
+            this.lastBlockStartFP = value;
+        }
     }
 
     /// <summary>
-    /// Sets the file pointer to the start of the first block of the field.
+    /// Gets or sets the file pointer to the start of the dictionary of the field.
     /// </summary>
-    public virtual void SetFirstBlockStartFP(long firstBlockStartFP)
+    public virtual long DictionaryStartFP
     {
-        if (Asserts.Enabled && !isMutable)
-            throw new InvalidOperationException("isMutable");
-        this.firstBlockStartFP = firstBlockStartFP;
+        get => dictionaryStartFP;
+        set
+        {
+            if (Asserts.Enabled && !isMutable)
+                throw new InvalidOperationException("isMutable");
+            this.dictionaryStartFP = value;
+        }
     }
 
-    /// <summary>
-    /// </summary>
-    /// <returns>The start file pointer for the last block of the field.</returns>
-    public virtual long GetLastBlockStartFP()
+    public virtual BytesRef LastTerm
     {
-        return lastBlockStartFP;
-    }
-
-    /// <summary>
-    /// Sets the file pointer after the end of the last block of the field.
-    /// </summary>
-    public virtual void SetLastBlockStartFP(long lastBlockStartFP)
-    {
-        if (Asserts.Enabled && !isMutable)
-            throw new InvalidOperationException("isMutable");
-        this.lastBlockStartFP = lastBlockStartFP;
-    }
-
-    /// <summary>
-    /// </summary>
-    /// <returns>The file pointer to the start of the dictionary of the field.</returns>
-    public virtual long GetDictionaryStartFP()
-    {
-        return dictionaryStartFP;
-    }
-
-    /// <summary>
-    /// Sets the file pointer to the start of the dictionary of the field.
-    /// </summary>
-    public virtual void SetDictionaryStartFP(long dictionaryStartFP)
-    {
-        if (Asserts.Enabled && !isMutable)
-            throw new InvalidOperationException("isMutable");
-        this.dictionaryStartFP = dictionaryStartFP;
-    }
-
-    public virtual void SetLastTerm(BytesRef lastTerm)
-    {
-        if (Asserts.Enabled && !(lastTerm != null))
-            throw new InvalidOperationException("lastTerm!=null");
-        this.lastTerm = lastTerm;
-    }
-
-    public virtual BytesRef GetLastTerm()
-    {
-        return lastTerm;
+        get => lastTerm;
+        set
+        {
+            if (Asserts.Enabled && !(value != null))
+                throw new InvalidOperationException("lastTerm!=null");
+            this.lastTerm = value;
+        }
     }
 
     /// <summary>
@@ -208,29 +177,29 @@ public class FieldMetadata
             if (Asserts.Enabled && !(fieldMetadata.lastBlockStartFP >= 0))
                 throw new InvalidOperationException("fieldMetadata.lastBlockStartFP>=0");
             if (Asserts.Enabled && !(fieldMetadata.numTerms > 0))
-                throw new InvalidOperationException("There should be at least one term for field " + fieldMetadata.fieldInfo.name + ": " + fieldMetadata.numTerms);
+                throw new InvalidOperationException("There should be at least one term for field " + fieldMetadata.fieldInfo.Name + ": " + fieldMetadata.numTerms);
             if (Asserts.Enabled && !(fieldMetadata.firstBlockStartFP <= fieldMetadata.lastBlockStartFP))
                 throw new InvalidOperationException("start: " + fieldMetadata.firstBlockStartFP + " end: " + fieldMetadata.lastBlockStartFP);
             if (Asserts.Enabled && !(fieldMetadata.lastTerm != null))
                 throw new InvalidOperationException("you must set the last term");
-            output.WriteVInt(fieldMetadata.fieldInfo.number);
+            output.WriteVInt(fieldMetadata.fieldInfo.Number);
             output.WriteVLong(fieldMetadata.numTerms);
             output.WriteVLong(fieldMetadata.sumDocFreq);
-            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs))
+            if (fieldMetadata.fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs))
             {
                 if (Asserts.Enabled && !(fieldMetadata.sumTotalTermFreq >= fieldMetadata.sumDocFreq))
                     throw new InvalidOperationException("sumTotalFQ: " + fieldMetadata.sumTotalTermFreq + " sumDocFQ: " + fieldMetadata.sumDocFreq);
                 output.WriteVLong(fieldMetadata.sumTotalTermFreq - fieldMetadata.sumDocFreq);
             }
 
-            output.WriteVInt(fieldMetadata.GetDocCount());
+            output.WriteVInt(fieldMetadata.DocCount);
             output.WriteVLong(fieldMetadata.dictionaryStartFP);
             output.WriteVLong(fieldMetadata.firstBlockStartFP);
             output.WriteVLong(fieldMetadata.lastBlockStartFP);
-            if (fieldMetadata.lastTerm.length > 0)
+            if (fieldMetadata.lastTerm.Length > 0)
             {
-                output.WriteVInt(fieldMetadata.lastTerm.length);
-                output.WriteBytes(fieldMetadata.lastTerm.bytes, fieldMetadata.lastTerm.offset, fieldMetadata.lastTerm.length);
+                output.WriteVInt(fieldMetadata.lastTerm.Length);
+                output.WriteBytes(fieldMetadata.lastTerm.Bytes, fieldMetadata.lastTerm.Offset, fieldMetadata.lastTerm.Length);
             }
             else
             {
@@ -241,7 +210,7 @@ public class FieldMetadata
         public virtual FieldMetadata Read(DataInput input, FieldInfos fieldInfos, int maxNumDocs)
         {
             int fieldId = input.ReadVInt();
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldId);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(fieldId);
             if (fieldInfo == null)
             {
                 throw new CorruptIndexException("Illegal field id= " + fieldId, input);
@@ -256,7 +225,7 @@ public class FieldMetadata
 
             fieldMetadata.sumDocFreq = input.ReadVLong();
             fieldMetadata.sumTotalTermFreq = fieldMetadata.sumDocFreq;
-            if (fieldMetadata.fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs))
+            if (fieldMetadata.fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs))
             {
                 fieldMetadata.sumTotalTermFreq += input.ReadVLong();
                 if (fieldMetadata.sumTotalTermFreq < fieldMetadata.sumDocFreq)
@@ -286,15 +255,15 @@ public class FieldMetadata
             BytesRef lastTerm = new BytesRef(lastTermLength);
             if (lastTermLength > 0)
             {
-                input.ReadBytes(lastTerm.bytes, 0, lastTermLength);
-                lastTerm.length = lastTermLength;
+                input.ReadBytes(lastTerm.Bytes, 0, lastTermLength);
+                lastTerm.Length = lastTermLength;
             }
             else if (lastTermLength < 0)
             {
                 throw new CorruptIndexException("Illegal last term length= " + lastTermLength + " for field= " + fieldId, input);
             }
 
-            fieldMetadata.SetLastTerm(lastTerm);
+            fieldMetadata.LastTerm = lastTerm;
             return fieldMetadata;
         }
     }

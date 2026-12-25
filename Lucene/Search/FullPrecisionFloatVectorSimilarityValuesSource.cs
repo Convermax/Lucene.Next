@@ -35,27 +35,24 @@ public class FullPrecisionFloatVectorSimilarityValuesSource : AbstractFullPrecis
 
     protected override KnnVectorValues GetVectorValues(LeafReaderContext ctx)
     {
-        return ctx.Reader().GetFloatVectorValues(fieldName);
+        return ctx.Reader.GetFloatVectorValues(fieldName);
     }
 
     protected override void CheckField(LeafReaderContext ctx)
     {
-        FloatVectorValues.CheckField(ctx.Reader(), fieldName);
+        FloatVectorValues.CheckField(ctx.Reader, fieldName);
     }
 
-    protected override int QueryDimension()
-    {
-        return queryVector.Length;
-    }
+    protected override int QueryDimension => queryVector.Length;
 
     protected override IVectorScorer FullPrecisionRescorer(KnnVectorValues vectorValues)
     {
-        return ((FloatVectorValues)vectorValues).Rescorer(queryVector);
+        return ((FloatVectorValues)vectorValues).GetRescorer(queryVector);
     }
 
     protected override double CompareToQuery(KnnVectorValues vectorValues, int ord)
     {
-        return vectorSimilarityFunction.Value.Compare(queryVector, ((FloatVectorValues)vectorValues).VectorValue(ord));
+        return vectorSimilarityFunction.Value.Compare(queryVector, ((FloatVectorValues)vectorValues).GetVectorValue(ord));
     }
 
     public override int GetHashCode()

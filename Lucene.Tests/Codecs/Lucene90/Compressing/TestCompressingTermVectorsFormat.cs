@@ -45,8 +45,8 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
 
                 using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
-                    AssertEquals(1, reader.Leaves().Count);
-                    var vectors = reader.TermVectors();
+                    AssertEquals(1, reader.Leaves.Count);
+                    var vectors = reader.GetTermVectors();
                     // Docs 0 and 1 share one chunk; docs 2 (empty) and 3 share the next; docs 4 and 5 share
                     // the next.
                     foreach (int doc in new int[] { 0, 1, 2, 3, 4, 5, 3, 0, 2, 3 })
@@ -59,7 +59,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
                         else
                         {
                             AssertNotNull(terms);
-                            TermsEnum iterator = terms.GetEnumerator();
+                            TermsEnum iterator = terms.GetIterator();
                             AssertEquals(new BytesRef(values[doc]), iterator.Next());
                             AssertNull(iterator.Next());
                         }
@@ -80,11 +80,11 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         doc.Add(new Field("foo", "this is a test", ft));
         iw.AddDocument(doc);
         LeafReader ir = GetOnlyLeafReader(iw.GetReader());
-        Terms terms = ir.TermVectors().Get(0, "foo");
+        Terms terms = ir.GetTermVectors().Get(0, "foo");
         AssertNotNull(terms);
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(new BytesRef("this")));
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.Ord());
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => _ = termsEnum.Ord);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.SeekExact(0));
         ir.Dispose();
         iw.Dispose();
@@ -117,16 +117,16 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
             ir.Dispose();
             ir = subir2;
             // examine dirty counts:
-            foreach (LeafReaderContext leaf in subir2.Leaves())
+            foreach (LeafReaderContext leaf in subir2.Leaves)
             {
-                CodecReader subsr = (CodecReader)leaf.Reader();
-                Lucene90CompressingTermVectorsReader subreader = (Lucene90CompressingTermVectorsReader)subsr.GetTermVectorsReader();
-                AssertTrue(subreader.GetNumDirtyDocs() > 0);
-                AssertEquals(1, subreader.GetNumDirtyChunks());
+                CodecReader subsr = (CodecReader)leaf.Reader;
+                Lucene90CompressingTermVectorsReader subreader = (Lucene90CompressingTermVectorsReader)subsr.TermVectorsReader;
+                AssertTrue(subreader.NumDirtyDocs > 0);
+                AssertEquals(1, subreader.NumDirtyChunks);
             }
         }
 
-        iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
+        iw.Config.SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add one more doc and merge again
         Document doc = new Document();
@@ -140,9 +140,9 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         ir.Dispose();
         ir = ir2;
         CodecReader sr = (CodecReader)GetOnlyLeafReader(ir);
-        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)sr.GetTermVectorsReader();
+        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)sr.TermVectorsReader;
         // at most 2: the 5 chunks from 5 doc segment will be collapsed into a single chunk
-        AssertTrue(reader.GetNumDirtyChunks() <= 2);
+        AssertTrue(reader.NumDirtyChunks <= 2);
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();

@@ -93,7 +93,7 @@ public class XYShape
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
-            dt.type = ShapeField.DecodedTriangle.TYPE.Triangle;
+            dt.Type = ShapeField.DecodedTriangle.TYPE.Triangle;
             dt.SetValues(t.GetEncodedX(0), t.GetEncodedY(0), t.IsEdgefromPolygon(0), t.GetEncodedX(1), t.GetEncodedY(1), t.IsEdgefromPolygon(0), t.GetEncodedX(2), t.GetEncodedY(2), t.IsEdgefromPolygon(2));
             triangles.Add(dt);
         }
@@ -106,7 +106,7 @@ public class XYShape
     /// </summary>
     public static Field[] CreateIndexableFields(string fieldName, XYLine line)
     {
-        int numPoints = line.NumPoints();
+        int numPoints = line.NumPoints;
         Field[] fields = new Field[numPoints - 1];
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
@@ -122,13 +122,13 @@ public class XYShape
     /// </summary>
     public static XYShapeDocValuesField CreateDocValueField(string fieldName, XYLine line)
     {
-        int numPoints = line.NumPoints();
+        int numPoints = line.NumPoints;
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(numPoints - 1);
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-            t.type = ShapeField.DecodedTriangle.TYPE.Line;
+            t.Type = ShapeField.DecodedTriangle.TYPE.Line;
             t.SetValues(Encode(line.GetX(i)), Encode(line.GetY(i)), true, Encode(line.GetX(j)), Encode(line.GetY(j)), true, Encode(line.GetX(i)), Encode(line.GetY(i)), true);
             triangles.Add(t);
         }
@@ -154,7 +154,7 @@ public class XYShape
     {
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-        t.type = ShapeField.DecodedTriangle.TYPE.Point;
+        t.Type = ShapeField.DecodedTriangle.TYPE.Point;
         t.SetValues(Encode(x), Encode(y), true, Encode(x), Encode(y), true, Encode(x), Encode(y), true);
         triangles.Add(t);
         return new XYShapeDocValuesField(fieldName, triangles);

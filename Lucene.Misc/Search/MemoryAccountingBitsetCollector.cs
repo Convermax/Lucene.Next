@@ -24,20 +24,20 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
     public MemoryAccountingBitsetCollector(CollectorMemoryTracker tracker)
     {
         this.tracker = tracker;
-        tracker.UpdateBytes(bitSet.RamBytesUsed());
+        tracker.UpdateBytes(bitSet.RamBytesUsed);
     }
 
     protected override void DoSetNextReader(LeafReaderContext context)
     {
-        docBase = context.docBase;
-        int docEnd = docBase + context.Reader().MaxDoc();
+        docBase = context.DocBase;
+        int docEnd = docBase + context.Reader.MaxDoc;
         minDocBase = Math.Min(minDocBase, docBase);
         maxDocEnd = Math.Max(maxDocEnd, docEnd);
         length = maxDocEnd - minDocBase;
         FixedBitSet newBitSet = FixedBitSet.EnsureCapacity(bitSet, length);
         if (newBitSet != bitSet)
         {
-            tracker.UpdateBytes(newBitSet.RamBytesUsed() - bitSet.RamBytesUsed());
+            tracker.UpdateBytes(newBitSet.RamBytesUsed - bitSet.RamBytesUsed);
             bitSet = newBitSet;
         }
     }
@@ -51,18 +51,9 @@ public class MemoryAccountingBitsetCollector : SimpleCollector
         highestSetBit = local;
     }
 
-    public override ScoreMode ScoreMode()
-    {
-        return Lucene.Search.ScoreMode.CompleteNoScores;
-    }
+    public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
 
-    internal virtual int GetMinDocBase()
-    {
-        return minDocBase;
-    }
+    internal virtual int MinDocBase => minDocBase;
 
-    internal virtual int GetHighestSetBit()
-    {
-        return highestSetBit;
-    }
+    internal virtual int HighestSetBit => highestSetBit;
 }

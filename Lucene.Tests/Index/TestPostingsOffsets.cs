@@ -28,7 +28,7 @@ public class TestPostingsOffsets : LuceneTestCase
         {
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(Random().NextBoolean());
-            ft.SetStoreTermVectorOffsets(Random().NextBoolean());
+            ft.StoreTermVectorOffsets = Random().NextBoolean();
         }
 
         Token[] tokens = new Token[]
@@ -45,29 +45,29 @@ public class TestPostingsOffsets : LuceneTestCase
         PostingsEnum dp = MultiTerms.GetTermPostingsEnum(r, "content", new BytesRef("a"));
         AssertNotNull(dp);
         AssertEquals(0, dp.NextDoc());
-        AssertEquals(2, dp.Freq());
+        AssertEquals(2, dp.Freq);
         AssertEquals(0, dp.NextPosition());
-        AssertEquals(0, dp.StartOffset());
-        AssertEquals(6, dp.EndOffset());
+        AssertEquals(0, dp.StartOffset);
+        AssertEquals(6, dp.EndOffset);
         AssertEquals(2, dp.NextPosition());
-        AssertEquals(9, dp.StartOffset());
-        AssertEquals(17, dp.EndOffset());
+        AssertEquals(9, dp.StartOffset);
+        AssertEquals(17, dp.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         dp = MultiTerms.GetTermPostingsEnum(r, "content", new BytesRef("b"));
         AssertNotNull(dp);
         AssertEquals(0, dp.NextDoc());
-        AssertEquals(1, dp.Freq());
+        AssertEquals(1, dp.Freq);
         AssertEquals(1, dp.NextPosition());
-        AssertEquals(8, dp.StartOffset());
-        AssertEquals(9, dp.EndOffset());
+        AssertEquals(8, dp.StartOffset);
+        AssertEquals(9, dp.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         dp = MultiTerms.GetTermPostingsEnum(r, "content", new BytesRef("c"));
         AssertNotNull(dp);
         AssertEquals(0, dp.NextDoc());
-        AssertEquals(1, dp.Freq());
+        AssertEquals(1, dp.Freq);
         AssertEquals(3, dp.NextPosition());
-        AssertEquals(19, dp.StartOffset());
-        AssertEquals(50, dp.EndOffset());
+        AssertEquals(19, dp.StartOffset);
+        AssertEquals(50, dp.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dp.NextDoc());
         r.Dispose();
         dir.Dispose();
@@ -96,7 +96,7 @@ public class TestPostingsOffsets : LuceneTestCase
         if (Random().NextBoolean())
         {
             ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorOffsets(Random().NextBoolean());
+            ft.StoreTermVectorOffsets = Random().NextBoolean();
             ft.SetStoreTermVectorPositions(Random().NextBoolean());
         }
 
@@ -129,19 +129,19 @@ public class TestPostingsOffsets : LuceneTestCase
         foreach (string term in terms)
         {
             PostingsEnum dp = MultiTerms.GetTermPostingsEnum(reader, "numbers", new BytesRef(term));
-            StoredFields storedFields = reader.StoredFields();
+            StoredFields storedFields = reader.GetStoredFields();
             int doc;
             while ((doc = dp.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
-                string storedNumbers = storedFields.Document(doc)["numbers"];
-                int freq = dp.Freq();
+                string storedNumbers = storedFields.GetDocument(doc)["numbers"];
+                int freq = dp.Freq;
                 for (int i = 0; i < freq; i++)
                 {
                     dp.NextPosition();
-                    int start = dp.StartOffset();
+                    int start = dp.StartOffset;
                     if (Asserts.Enabled && !(start >= 0))
                         throw new InvalidOperationException("start>=0");
-                    int end = dp.EndOffset();
+                    int end = dp.EndOffset;
                     if (Asserts.Enabled && !(end >= 0 && end >= start))
                         throw new InvalidOperationException("end>=0&&end>=start");
                     // check that the offsets correspond to the term in the src text
@@ -163,18 +163,18 @@ public class TestPostingsOffsets : LuceneTestCase
         {
             int num = TestUtil.NextInt(Random(), 100, Math.Min(numDocs - 1, 999));
             PostingsEnum dp = MultiTerms.GetTermPostingsEnum(reader, "numbers", new BytesRef("hundred"));
-            StoredFields storedFields = reader.StoredFields();
+            StoredFields storedFields = reader.GetStoredFields();
             int doc = dp.Advance(num);
             AssertEquals(num, doc);
-            int freq = dp.Freq();
+            int freq = dp.Freq;
             for (int i = 0; i < freq; i++)
             {
-                string storedNumbers = storedFields.Document(doc)["numbers"];
+                string storedNumbers = storedFields.GetDocument(doc)["numbers"];
                 dp.NextPosition();
-                int start = dp.StartOffset();
+                int start = dp.StartOffset;
                 if (Asserts.Enabled && !(start >= 0))
                     throw new InvalidOperationException("start>=0");
-                int end = dp.EndOffset();
+                int end = dp.EndOffset;
                 if (Asserts.Enabled && !(end >= 0 && end >= start))
                     throw new InvalidOperationException("end>=0&&end>=start");
                 // check that the offsets correspond to the term in the src text
@@ -214,7 +214,7 @@ public class TestPostingsOffsets : LuceneTestCase
         if (Random().NextBoolean())
         {
             ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorOffsets(Random().NextBoolean());
+            ft.StoreTermVectorOffsets = Random().NextBoolean();
             ft.SetStoreTermVectorPositions(Random().NextBoolean());
         }
 
@@ -272,9 +272,9 @@ public class TestPostingsOffsets : LuceneTestCase
                 tokens.Add(token);
                 pos += posIncr;
                 // stuff abs position into type:
-                token.SetType("" + pos);
-                offset += offIncr + tokenOffset; // System.out.println("  " + token + " posIncr=" + token.getPositionIncrement() + " pos=" +
-                                                 // pos + " off=" + token.startOffset() + "/" + token.endOffset() + " (freq=" +
+                token.Type = "" + pos;
+                offset += offIncr + tokenOffset; // System.out.println("  " + token + " posIncr=" + token.PositionIncrement + " pos=" +
+                                                 // pos + " off=" + token.StartOffset + "/" + token.EndOffset + " (freq=" +
                                                  // postingsByDoc.get(docCount).size() + ")");
             }
 
@@ -291,21 +291,21 @@ public class TestPostingsOffsets : LuceneTestCase
             "c",
             "d"
         };
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
             // TODO: improve this
-            LeafReader sub = ctx.Reader();
+            LeafReader sub = ctx.Reader;
             // System.out.println("\nsub=" + sub);
-            TermsEnum termsEnum = sub.Terms("content").GetEnumerator();
+            TermsEnum termsEnum = sub.GetTerms("content").GetIterator();
             PostingsEnum docs = null;
             PostingsEnum docsAndPositions = null;
             PostingsEnum docsAndPositionsAndOffsets = null;
-            int[] docIDToID = new int[sub.MaxDoc()];
+            int[] docIDToID = new int[sub.MaxDoc];
             NumericDocValues values = DocValues.GetNumeric(sub, "id");
-            for (int i = 0; i < sub.MaxDoc(); i++)
+            for (int i = 0; i < sub.MaxDoc; i++)
             {
                 AssertEquals(i, values.NextDoc());
-                docIDToID[i] = (int)values.LongValue();
+                docIDToID[i] = (int)values.LongValue;
             }
 
             foreach (string term in terms)
@@ -313,7 +313,7 @@ public class TestPostingsOffsets : LuceneTestCase
                 // System.out.println("  term=" + term);
                 if (termsEnum.SeekExact(new BytesRef(term)))
                 {
-                    docs = termsEnum.Postings(docs);
+                    docs = termsEnum.GetPostings(docs);
                     AssertNotNull(docs);
                     int doc;
                     // System.out.println("    doc/freq");
@@ -323,11 +323,11 @@ public class TestPostingsOffsets : LuceneTestCase
                         // System.out.println("      doc=" + docIDToID[doc] + " docID=" + doc + " " +
                         // expected.size() + " freq");
                         AssertNotNull(expected);
-                        AssertEquals(expected.Count, docs.Freq());
+                        AssertEquals(expected.Count, docs.Freq);
                     }
 
                     // explicitly exclude offsets here
-                    docsAndPositions = termsEnum.Postings(docsAndPositions, PostingsEnum.All);
+                    docsAndPositions = termsEnum.GetPostings(docsAndPositions, PostingsEnum.All);
                     AssertNotNull(docsAndPositions);
                     // System.out.println("    doc/freq/pos");
                     while ((doc = docsAndPositions.NextDoc()) != DocIdSetIterator.NoMoreDocs)
@@ -335,16 +335,16 @@ public class TestPostingsOffsets : LuceneTestCase
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
                         // System.out.println("      doc=" + docIDToID[doc] + " " + expected.size() + " freq");
                         AssertNotNull(expected);
-                        AssertEquals(expected.Count, docsAndPositions.Freq());
+                        AssertEquals(expected.Count, docsAndPositions.Freq);
                         foreach (Token token in expected)
                         {
-                            int pos = int.Parse(token.Type());
+                            int pos = int.Parse(token.Type);
                             // System.out.println("        pos=" + pos);
                             AssertEquals(pos, docsAndPositions.NextPosition());
                         }
                     }
 
-                    docsAndPositionsAndOffsets = termsEnum.Postings(docsAndPositions, PostingsEnum.All);
+                    docsAndPositionsAndOffsets = termsEnum.GetPostings(docsAndPositions, PostingsEnum.All);
                     AssertNotNull(docsAndPositionsAndOffsets);
                     // System.out.println("    doc/freq/pos/offs");
                     while ((doc = docsAndPositionsAndOffsets.NextDoc()) != DocIdSetIterator.NoMoreDocs)
@@ -352,14 +352,14 @@ public class TestPostingsOffsets : LuceneTestCase
                         IList<Token> expected = actualTokens[term][docIDToID[doc]];
                         // System.out.println("      doc=" + docIDToID[doc] + " " + expected.size() + " freq");
                         AssertNotNull(expected);
-                        AssertEquals(expected.Count, docsAndPositionsAndOffsets.Freq());
+                        AssertEquals(expected.Count, docsAndPositionsAndOffsets.Freq);
                         foreach (Token token in expected)
                         {
-                            int pos = int.Parse(token.Type());
+                            int pos = int.Parse(token.Type);
                             // System.out.println("        pos=" + pos);
                             AssertEquals(pos, docsAndPositionsAndOffsets.NextPosition());
-                            AssertEquals(token.StartOffset(), docsAndPositionsAndOffsets.StartOffset());
-                            AssertEquals(token.EndOffset(), docsAndPositionsAndOffsets.EndOffset());
+                            AssertEquals(token.StartOffset, docsAndPositionsAndOffsets.StartOffset);
+                            AssertEquals(token.EndOffset, docsAndPositionsAndOffsets.EndOffset);
                         }
                     }
                 }
@@ -378,7 +378,7 @@ public class TestPostingsOffsets : LuceneTestCase
         FieldType customType3 = new FieldType(TextField.TypeStored);
         customType3.SetStoreTermVectors(true);
         customType3.SetStoreTermVectorPositions(true);
-        customType3.SetStoreTermVectorOffsets(true);
+        customType3.StoreTermVectorOffsets = true;
         customType3.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
         doc.Add(new Field("content3", "here is more content with aaa aaa aaa", customType3));
@@ -446,7 +446,7 @@ public class TestPostingsOffsets : LuceneTestCase
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -482,7 +482,7 @@ public class TestPostingsOffsets : LuceneTestCase
         // store some term vectors for the checkindex cross-check
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         Field field = new Field("foo", tokenStream, ft);
         doc.Add(field);
         iw.AddDocument(doc);
@@ -502,7 +502,7 @@ public class TestPostingsOffsets : LuceneTestCase
             // store some term vectors for the checkindex cross-check
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
-            ft.SetStoreTermVectorOffsets(true);
+            ft.StoreTermVectorOffsets = true;
             Document doc = new Document();
             doc.Add(new Field("body", new CannedTokenStream(field1), ft));
             doc.Add(new Field("body", new CannedTokenStream(field2), ft));
@@ -535,7 +535,7 @@ public class TestPostingsOffsets : LuceneTestCase
             // store some term vectors for the checkindex cross-check
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
-            ft.SetStoreTermVectorOffsets(true);
+            ft.StoreTermVectorOffsets = true;
             Document doc = new Document();
             doc.Add(new Field("body", new CannedTokenStream(tokens), ft));
             riw.AddDocument(doc);
@@ -559,7 +559,7 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         Token t = new Token();
         t.Append(text);
-        t.SetPositionIncrement(posIncr);
+        t.PositionIncrement = posIncr;
         t.SetOffset(startOffset, endOffset);
         return t;
     }

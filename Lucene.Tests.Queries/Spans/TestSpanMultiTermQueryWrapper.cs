@@ -191,7 +191,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         int pqHash = pq.GetHashCode();
         SpanMultiTermQueryWrapper<PrefixQuery> wrapper = new SpanMultiTermQueryWrapper<PrefixQuery>(pq);
         AssertEquals(pqHash, pq.GetHashCode());
-        wrapper.SetRewriteMethod(new AnonymousSpanRewriteMethod());
+        wrapper.RewriteMethod = new AnonymousSpanRewriteMethod();
         AssertEquals(pqHash, pq.GetHashCode());
     }
 
@@ -233,7 +233,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         MultiTermQuery wildcardQuery = new WildcardQuery(new Term("field", "term*"));
         SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite rewrite = new SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite(size, SpanMultiTermQueryWrapper<WildcardQuery>.FrequentTermsSpanBooleanQueryRewrite.DfThenTtfOrder);
         SpanOrQuery query = (SpanOrQuery)rewrite.Rewrite(s, wildcardQuery);
-        IList<SpanQuery> clauses = Arrays.AsList(query.GetClauses());
+        IList<SpanQuery> clauses = Arrays.AsList(query.Clauses);
         AssertEquals(size, clauses.Count);
         HashSet<string> actual = new HashSet<string>();
         foreach (SpanQuery clause in clauses)

@@ -67,26 +67,17 @@ public sealed class Circle : LatLonGeometry
     /// <summary>
     /// Returns the center's latitude
     /// </summary>
-    public double GetLat()
-    {
-        return lat;
-    }
+    public double Lat => lat;
 
     /// <summary>
     /// Returns the center's longitude
     /// </summary>
-    public double GetLon()
-    {
-        return lon;
-    }
+    public double Lon => lon;
 
     /// <summary>
     /// Returns the radius in meters
     /// </summary>
-    public double GetRadius()
-    {
-        return radiusMeters;
-    }
+    public double Radius => radiusMeters;
 
     protected internal override IComponent2D ToComponent2D()
     {

@@ -11,7 +11,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     {
         Directory dir = NewDirectory();
         DirectoryReader reader = Reader(dir);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         // Setup two collector managers, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
@@ -55,7 +55,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     {
         Directory dir = NewDirectory();
         DirectoryReader reader = Reader(dir);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         // no collector needs scores => no caching
         ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
         ICollectorManager<ICollector, object> cm2 = CollectorManager(ScoreMode.CompleteNoScores, typeof(SimpleScorable));
@@ -76,7 +76,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     {
         Directory dir = NewDirectory();
         DirectoryReader reader = Reader(dir);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         // all wrapped collector managers are TOP_SCORE score mode, so they should see a
         // MinCompetitiveScoreAwareScorable passed in as their scorer:
         ICollectorManager<ICollector, object> cm1 = CollectorManager(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
@@ -95,7 +95,7 @@ public class TestMultiCollectorManager : LuceneTestCase
     {
         Directory dir = NewDirectory();
         DirectoryReader reader = Reader(dir);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
         ICollection<int> expected = GenerateDocIds(docs, Random());
         // The first collector manager should collect all docs even though the second throws
@@ -231,10 +231,7 @@ public class TestMultiCollectorManager : LuceneTestCase
             }
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     private sealed class TerminatingCollectorManager : ICollectorManager<ICollector, object>
@@ -251,10 +248,7 @@ public class TestMultiCollectorManager : LuceneTestCase
                 throw new CollectionTerminatedException();
             }
 
-            public override ScoreMode ScoreMode()
-            {
-                return Lucene.Search.ScoreMode.Complete;
-            }
+            public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
         }
 
         public object Reduce(ICollection<ICollector> collectors)
@@ -294,10 +288,7 @@ public class TestMultiCollectorManager : LuceneTestCase
 
     private sealed class AnonymousCollector : ICollector
     {
-        public ScoreMode ScoreMode()
-        {
-            return scoreMode;
-        }
+        public ScoreMode ScoreMode => scoreMode;
 
         public ILeafCollector GetLeafCollector(LeafReaderContext context)
         {

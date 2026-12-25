@@ -66,17 +66,17 @@ public class StopFilterFactory : AbstractWordsFileFilterFactory
 
     public virtual CharArraySet GetStopWords()
     {
-        return GetWords();
+        return Words;
     }
 
     protected override CharArraySet CreateDefaultWords()
     {
-        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase());
+        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase);
     }
 
     public override TokenStream Create(TokenStream input)
     {
-        StopFilter stopFilter = new StopFilter(input, GetWords());
+        StopFilter stopFilter = new StopFilter(input, Words);
         return stopFilter;
     }
 }

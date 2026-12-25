@@ -18,7 +18,7 @@ public interface IBits
     /// <summary>
     /// Returns the number of bits in this set
     /// </summary>
-    int Length();
+    int Length { get; }
     /// <summary>
     /// <para>
     /// Apply this <c>Bits</c> instance to the given <see cref="FixedBitSet"/>, which starts at the given
@@ -48,7 +48,7 @@ public interface IBits
     /// </summary>
     void ApplyMask(FixedBitSet bitSet, int offset)
     {
-        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs; i = i + 1 >= bitSet.Length ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
         {
             if (Get(offset + i) == false)
             {
@@ -74,10 +74,7 @@ public interface IBits
             return true;
         }
 
-        public virtual int Length()
-        {
-            return len;
-        }
+        public virtual int Length => len;
     }
 
     /// <summary>
@@ -96,10 +93,7 @@ public interface IBits
             return false;
         }
 
-        public virtual int Length()
-        {
-            return len;
-        }
+        public virtual int Length => len;
     }
 
     bool this[int index]

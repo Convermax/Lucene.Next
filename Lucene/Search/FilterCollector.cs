@@ -32,8 +32,5 @@ public abstract class FilterCollector : ICollector
         return GetType().GetSimpleName() + "(" + @in + ")";
     }
 
-    public virtual ScoreMode ScoreMode()
-    {
-        return @in.ScoreMode();
-    }
+    public virtual ScoreMode ScoreMode => @in.ScoreMode;
 }

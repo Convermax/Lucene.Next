@@ -19,7 +19,7 @@ public sealed class IOUtils
     /// </para>
     /// </summary>
     /// <remarks>See <c>StandardCharsets.Utf8</c></remarks>
-    public static readonly string Utf8 = StandardCharsets.Utf8.Name();
+    public static readonly string Utf8 = StandardCharsets.Utf8.Name;
     // no instance
     private IOUtils()
     {
@@ -449,7 +449,7 @@ public sealed class IOUtils
         if (!unremoved.IsEmpty())
         {
             StringBuilder b = new StringBuilder("Could not remove the following files (in the order of attempts):\n");
-            foreach (KeyValuePair<FileSystemInfo, Exception> kv in unremoved.EntrySet())
+            foreach (KeyValuePair<FileSystemInfo, Exception> kv in unremoved.GetEntrySet())
             {
                 b.Append("   ").Append(kv.GetKey().ToAbsolutePath()).Append(": ").Append(kv.GetValue()).Append("\n");
             }

@@ -32,7 +32,7 @@ public class TestBasqueAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("zaldiak"), false);
-        Analyzer a = new BasqueAnalyzer(BasqueAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new BasqueAnalyzer(BasqueAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "zaldiak", "zaldiak");
         CheckOneTerm(a, "mendiari", "mendi");
         a.Dispose();

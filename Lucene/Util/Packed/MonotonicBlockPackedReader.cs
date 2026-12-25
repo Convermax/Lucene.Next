@@ -64,7 +64,7 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
             else
             {
                 int size = (int)Math.Min(blockSize, valueCount - (long)i * blockSize);
-                int byteCount = checked((int)PackedInts.Format.Packed.ByteCount(packedIntsVersion, size, bitsPerValue));
+                int byteCount = checked((int)PackedInts.Format.Packed.GetByteCount(packedIntsVersion, size, bitsPerValue));
                 totalByteCount += byteCount;
                 byte[] blocks = new byte[byteCount];
                 @in.ReadBytes(blocks, 0, byteCount);
@@ -130,18 +130,18 @@ public class MonotonicBlockPackedReader : LongValues, IAccountable
     /// <summary>
     /// Returns the number of values
     /// </summary>
-    public virtual long Size()
-    {
-        return valueCount;
-    }
+    public virtual long Count => valueCount;
 
-    public virtual long RamBytesUsed()
+    public virtual long RamBytesUsed
     {
-        long sizeInBytes = 0;
-        sizeInBytes += RamUsageEstimator.SizeOf(minValues);
-        sizeInBytes += RamUsageEstimator.SizeOf(averages);
-        sizeInBytes += totalByteCount;
-        return sizeInBytes;
+        get
+        {
+            long sizeInBytes = 0;
+            sizeInBytes += RamUsageEstimator.SizeOf(minValues);
+            sizeInBytes += RamUsageEstimator.SizeOf(averages);
+            sizeInBytes += totalByteCount;
+            return sizeInBytes;
+        }
     }
 
     public override string ToString()

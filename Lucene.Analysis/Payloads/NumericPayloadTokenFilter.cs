@@ -25,7 +25,7 @@ public class NumericPayloadTokenFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (typeAtt.Type().Equals(typeMatch))
+            if (typeAtt.Type.Equals(typeMatch))
                 payloadAtt.SetPayload(thePayload);
             return true;
         }

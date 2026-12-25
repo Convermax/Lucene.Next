@@ -36,10 +36,13 @@ public abstract class LeafReader : IndexReader
         readerContext = new LeafReaderContext(this);
     }
 
-    public override LeafReaderContext GetContext()
+    public override LeafReaderContext Context
     {
-        EnsureOpen();
-        return readerContext;
+        get
+        {
+            EnsureOpen();
+            return readerContext;
+        }
     }
 
     /// <summary>
@@ -57,14 +60,14 @@ public abstract class LeafReader : IndexReader
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract ICacheHelper GetCoreCacheHelper();
-    public override int DocFreq(Term term)
+    public abstract ICacheHelper CoreCacheHelper { get; }
+    public override int GetDocFreq(Term term)
     {
-        Terms terms = Index.Terms.GetTerms(this, term.Field());
-        TermsEnum termsEnum = terms.GetEnumerator();
-        if (termsEnum.SeekExact(term.Bytes()))
+        Terms terms = Index.Terms.GetTerms(this, term.Field);
+        TermsEnum termsEnum = terms.GetIterator();
+        if (termsEnum.SeekExact(term.Bytes))
         {
-            return termsEnum.DocFreq();
+            return termsEnum.DocFreq;
         }
         else
         {
@@ -77,13 +80,13 @@ public abstract class LeafReader : IndexReader
     /// the term or field does not exists. This method does not take into account deleted documents
     /// that have not yet been merged away.
     /// </summary>
-    public override long TotalTermFreq(Term term)
+    public override long GetTotalTermFreq(Term term)
     {
-        Terms terms = Index.Terms.GetTerms(this, term.Field());
-        TermsEnum termsEnum = terms.GetEnumerator();
-        if (termsEnum.SeekExact(term.Bytes()))
+        Terms terms = Index.Terms.GetTerms(this, term.Field);
+        TermsEnum termsEnum = terms.GetIterator();
+        if (termsEnum.SeekExact(term.Bytes))
         {
-            return termsEnum.TotalTermFreq();
+            return termsEnum.TotalTermFreq;
         }
         else
         {
@@ -93,41 +96,41 @@ public abstract class LeafReader : IndexReader
 
     public override long GetSumDocFreq(string field)
     {
-        Terms terms = Terms(field);
+        Terms terms = GetTerms(field);
         if (terms == null)
         {
             return 0;
         }
 
-        return terms.GetSumDocFreq();
+        return terms.SumDocFreq;
     }
 
     public override int GetDocCount(string field)
     {
-        Terms terms = Terms(field);
+        Terms terms = GetTerms(field);
         if (terms == null)
         {
             return 0;
         }
 
-        return terms.GetDocCount();
+        return terms.DocCount;
     }
 
     public override long GetSumTotalTermFreq(string field)
     {
-        Terms terms = Terms(field);
+        Terms terms = GetTerms(field);
         if (terms == null)
         {
             return 0;
         }
 
-        return terms.GetSumTotalTermFreq();
+        return terms.SumTotalTermFreq;
     }
 
     /// <summary>
     /// Returns the <see cref="Lucene.Index.Terms"/> index for this field, or null if it has none.
     /// </summary>
-    public abstract Terms Terms(string field);
+    public abstract Terms GetTerms(string field);
     /// <summary>
     /// <para>
     /// Returns <see cref="PostingsEnum"/> for the specified term. This will return null if either the field
@@ -137,18 +140,18 @@ public abstract class LeafReader : IndexReader
     /// <b>NOTE:</b> The returned <see cref="PostingsEnum"/> may contain deleted docs.
     /// </para>
     /// </summary>
-    /// <seealso cref="TermsEnum.Postings(PostingsEnum)"/>
-    public PostingsEnum Postings(Term term, int flags)
+    /// <seealso cref="TermsEnum.GetPostings(PostingsEnum)"/>
+    public PostingsEnum GetPostings(Term term, int flags)
     {
-        if (Asserts.Enabled && !(term.Field() != null))
+        if (Asserts.Enabled && !(term.Field != null))
             throw new InvalidOperationException("term.Field()!=null");
-        if (Asserts.Enabled && !(term.Bytes() != null))
+        if (Asserts.Enabled && !(term.Bytes != null))
             throw new InvalidOperationException("term.Bytes()!=null");
-        Terms terms = Index.Terms.GetTerms(this, term.Field());
-        TermsEnum termsEnum = terms.GetEnumerator();
-        if (termsEnum.SeekExact(term.Bytes()))
+        Terms terms = Index.Terms.GetTerms(this, term.Field);
+        TermsEnum termsEnum = terms.GetIterator();
+        if (termsEnum.SeekExact(term.Bytes))
         {
-            return termsEnum.Postings(null, flags);
+            return termsEnum.GetPostings(null, flags);
         }
 
         return null;
@@ -160,16 +163,16 @@ public abstract class LeafReader : IndexReader
     /// </para>
     /// <para>
     /// Use this method if you only require documents and frequencies, and do not need any proximity
-    /// data. This method is equivalent to <see cref="Postings(Term, int)">postings(term, PostingsEnum.FREQS)</see>
+    /// data. This method is equivalent to <see cref="GetPostings(Term, int)">postings(term, PostingsEnum.FREQS)</see>
     /// </para>
     /// <para>
     /// <b>NOTE:</b> The returned <see cref="PostingsEnum"/> may contain deleted docs.
     /// </para>
     /// </summary>
-    /// <seealso cref="Postings(Term, int)"/>
-    public PostingsEnum Postings(Term term)
+    /// <seealso cref="GetPostings(Term, int)"/>
+    public PostingsEnum GetPostings(Term term)
     {
-        return Postings(term, PostingsEnum.Freqs);
+        return GetPostings(term, PostingsEnum.Freqs);
     }
 
     /// <summary>
@@ -269,19 +272,19 @@ public abstract class LeafReader : IndexReader
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public TopDocs SearchNearestVectors(string field, float[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
     {
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0)
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
+        if (fi == null || fi.VectorDimension == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        FloatVectorValues floatVectorValues = GetFloatVectorValues(fi.name);
+        FloatVectorValues floatVectorValues = GetFloatVectorValues(fi.Name);
         if (floatVectorValues == null)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        k = Math.Min(k, floatVectorValues.Size());
+        k = Math.Min(k, floatVectorValues.Count);
         if (k == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
@@ -289,7 +292,7 @@ public abstract class LeafReader : IndexReader
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
-        return collector.TopDocs();
+        return collector.GetTopDocs();
     }
 
     /// <summary>
@@ -319,19 +322,19 @@ public abstract class LeafReader : IndexReader
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public TopDocs SearchNearestVectors(string field, byte[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
     {
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0)
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
+        if (fi == null || fi.VectorDimension == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        ByteVectorValues byteVectorValues = GetByteVectorValues(fi.name);
+        ByteVectorValues byteVectorValues = GetByteVectorValues(fi.Name);
         if (byteVectorValues == null)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        k = Math.Min(k, byteVectorValues.Size());
+        k = Math.Min(k, byteVectorValues.Count);
         if (k == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
@@ -339,7 +342,7 @@ public abstract class LeafReader : IndexReader
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
-        return collector.TopDocs();
+        return collector.GetTopDocs();
     }
 
     /// <summary>
@@ -369,19 +372,19 @@ public abstract class LeafReader : IndexReader
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public TopDocs SearchNearestVectors(string field, short[] target, int k, AcceptDocs acceptDocs, int visitedLimit)
     {
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0)
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
+        if (fi == null || fi.VectorDimension == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        Float16VectorValues vectorValues = GetFloat16VectorValues(fi.name);
+        Float16VectorValues vectorValues = GetFloat16VectorValues(fi.Name);
         if (vectorValues == null)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
         }
 
-        k = Math.Min(k, vectorValues.Size());
+        k = Math.Min(k, vectorValues.Count);
         if (k == 0)
         {
             return TopDocsCollector<ScoreDoc>.EmptyTopdocs;
@@ -389,7 +392,7 @@ public abstract class LeafReader : IndexReader
 
         IKnnCollector collector = new TopKnnCollector(k, visitedLimit);
         SearchNearestVectors(field, target, collector, acceptDocs);
-        return collector.TopDocs();
+        return collector.GetTopDocs();
     }
 
     /// <summary>
@@ -488,7 +491,7 @@ public abstract class LeafReader : IndexReader
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract FieldInfos GetFieldInfos();
+    public abstract FieldInfos FieldInfos { get; }
     /// <summary>
     /// <para>
     /// Returns the <see cref="IBits"/> representing live (not deleted) docs. A set bit indicates the doc ID
@@ -500,26 +503,26 @@ public abstract class LeafReader : IndexReader
     /// additional synchronization.
     /// </para>
     /// </summary>
-    public abstract IBits GetLiveDocs();
+    public abstract IBits LiveDocs { get; }
     /// <summary>
     /// <para>
     /// Returns a <see cref="ILiveDocs"/> view with efficient iteration support, or null if not available.
-    /// When non-null, provides O(deletedDocs) iteration via <c>LiveDocs.DeletedDocsIterator()</c>
-    /// instead of O(maxDoc) scanning. Callers should fall back to <see cref="GetLiveDocs()"/> when null.
+    /// When non-null, provides O(deletedDocs) iteration via <c>LiveDocs.GetDeletedDocsIterator()</c>
+    /// instead of O(maxDoc) scanning. Callers should fall back to <see cref="LiveDocs"/> when null.
     /// </para>
     /// <para>
     /// This method enables consumers to opt into efficient deleted document iteration when the
     /// underlying implementation supports it (e.g., SparseLiveDocs or DenseLiveDocs).
     /// </para>
     /// <para>
-    /// Default implementation returns the <see cref="ILiveDocs"/> instance if <see cref="GetLiveDocs()"/>
+    /// Default implementation returns the <see cref="ILiveDocs"/> instance if <see cref="LiveDocs"/>
     /// implements that interface.
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual ILiveDocs GetLiveDocsWithDeletedIterator()
     {
-        IBits bits = GetLiveDocs();
+        IBits bits = LiveDocs;
         return bits is ILiveDocs ? (ILiveDocs)bits : null;
     }
 
@@ -543,5 +546,5 @@ public abstract class LeafReader : IndexReader
     /// Return metadata about this leaf.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract LeafMetaData GetMetaData();
+    public abstract LeafMetaData MetaData { get; }
 }

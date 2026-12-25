@@ -72,7 +72,7 @@ public class SynonymFilterFactory : TokenFilterFactory, IResourceLoaderAware
 
         if (tokenizerFactory != null)
         {
-            tokArgs.Put("luceneMatchVersion", GetLuceneMatchVersion().ToString());
+            tokArgs.Put("luceneMatchVersion", LuceneMatchVersion.ToString());
             for (IEnumerator<string> itr = args.KeySet().GetEnumerator(); itr.MoveNext();)
             {
                 string key = itr.Current;
@@ -100,7 +100,7 @@ public class SynonymFilterFactory : TokenFilterFactory, IResourceLoaderAware
     {
         // if the fst is null, it means there's actually no synonyms... just return the original stream
         // as there is nothing to do here.
-        return map.fst == null ? input : new SynonymFilter(input, map, ignoreCase);
+        return map.Fst == null ? input : new SynonymFilter(input, map, ignoreCase);
     }
 
     public virtual void Inform(IResourceLoader loader)

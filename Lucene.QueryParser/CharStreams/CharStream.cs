@@ -24,22 +24,22 @@ public interface ICharStream
     /// Returns the column number of the last character for current token (being matched after the last
     /// call to BeginTOken).
     /// </summary>
-    int GetEndColumn();
+    int EndColumn { get; }
     /// <summary>
     /// Returns the line number of the last character for current token (being matched after the last
     /// call to BeginTOken).
     /// </summary>
-    int GetEndLine();
+    int EndLine { get; }
     /// <summary>
     /// Returns the column number of the first character for current token (being matched after the
     /// last call to BeginTOken).
     /// </summary>
-    int GetBeginColumn();
+    int BeginColumn { get; }
     /// <summary>
     /// Returns the line number of the first character for current token (being matched after the last
     /// call to BeginTOken).
     /// </summary>
-    int GetBeginLine();
+    int BeginLine { get; }
     /// <summary>
     /// Backs up the input stream by amount steps. Lexer calls this method if it had already read some
     /// characters, but could not use them to match a (longer) token. So, they will be used again as
@@ -56,12 +56,12 @@ public interface ICharStream
     /// position. Implementations have the choice of returning anything that they want to. For example,
     /// for efficiency, one might decide to just return null, which is a valid implementation.
     /// </summary>
-    string GetImage();
+    string Image { get; }
     // Returns an array of characters that make up the suffix of length 'len' for the currently
     // matched token. This is used to build up the matched string for use in actions in the case of
     // MORE. A simple and inefficient implementation of this is as follows :
     //
-    // <p>{ String t = GetImage(); return t.substring(t.length() - len, t.length()).toCharArray(); }
+    // <p>{ String t = Image; return t.substring(t.length() - len, t.length()).toCharArray(); }
     /// <summary>
     /// <para>
     /// Returns an array of characters that make up the suffix of length 'len' for the currently
@@ -69,7 +69,7 @@ public interface ICharStream
     /// MORE. A simple and inefficient implementation of this is as follows :
     /// </para>
     /// <para>
-    /// { String t = GetImage(); return t.substring(t.length() - len, t.length()).toCharArray(); }
+    /// { String t = Image; return t.substring(t.length() - len, t.length()).toCharArray(); }
     /// </para>
     /// </summary>
     char[] GetSuffix(int len);

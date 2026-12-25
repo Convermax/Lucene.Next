@@ -110,27 +110,27 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
         this.mode = Objects.RequireNonNull(mode);
     }
 
-    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
+    public override StoredFieldsReader GetFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         string value = si.GetAttribute(ModeKey);
         if (value == null)
         {
-            throw new InvalidOperationException("missing value for " + ModeKey + " for segment: " + si.name);
+            throw new InvalidOperationException("missing value for " + ModeKey + " for segment: " + si.Name);
         }
 
         Mode mode = EnumUtils.ValueOf<Mode>(value);
-        return Impl(mode).FieldsReader(directory, si, fn, context);
+        return Impl(mode).GetFieldsReader(directory, si, fn, context);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
+    public override StoredFieldsWriter GetFieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         string previous = si.PutAttribute(ModeKey, mode.Name());
         if (previous != null && previous.Equals(mode.Name()) == false)
         {
-            throw new InvalidOperationException("found existing value for " + ModeKey + " for segment: " + si.name + "old=" + previous + ", new=" + mode.Name());
+            throw new InvalidOperationException("found existing value for " + ModeKey + " for segment: " + si.Name + "old=" + previous + ", new=" + mode.Name());
         }
 
-        return Impl(mode).FieldsWriter(directory, si, context);
+        return Impl(mode).GetFieldsWriter(directory, si, context);
     }
 
     internal virtual StoredFieldsFormat Impl(Mode mode)

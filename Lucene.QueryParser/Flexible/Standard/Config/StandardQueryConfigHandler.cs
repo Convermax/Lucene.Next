@@ -37,7 +37,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetEnablePositionIncrements(bool)</c></para>
-        /// <para>See <c>StandardQueryParser.GetEnablePositionIncrements()</c></para>
+        /// <para>See <c>StandardQueryParser.EnablePositionIncrements</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<bool> EnablePositionIncrements = ConfigurationKey.NewInstance();
         /// <summary>
@@ -45,7 +45,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetAllowLeadingWildcard(bool)</c></para>
-        /// <para>See <c>StandardQueryParser.GetAllowLeadingWildcard()</c></para>
+        /// <para>See <c>StandardQueryParser.AllowLeadingWildcard</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<bool> AllowLeadingWildcard = ConfigurationKey.NewInstance();
         /// <summary>
@@ -61,7 +61,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetDefaultOperator(Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler.Operator)</c></para>
-        /// <para>See <c>StandardQueryParser.GetDefaultOperator()</c></para>
+        /// <para>See <c>StandardQueryParser.DefaultOperator</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Operator> DefaultOperator = ConfigurationKey.NewInstance();
         /// <summary>
@@ -69,7 +69,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetPhraseSlop(int)</c></para>
-        /// <para>See <c>StandardQueryParser.GetPhraseSlop()</c></para>
+        /// <para>See <c>StandardQueryParser.PhraseSlop</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<int> PhraseSlop = ConfigurationKey.NewInstance();
         /// <summary>
@@ -77,7 +77,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetLocale(Locale)</c></para>
-        /// <para>See <c>StandardQueryParser.GetLocale()</c></para>
+        /// <para>See <c>StandardQueryParser.Locale</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Locale> Locale = ConfigurationKey.NewInstance();
         public static readonly ConfigurationKey<TimeZone> Timezone = ConfigurationKey.NewInstance();
@@ -86,7 +86,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetMultiTermRewriteMethod(Lucene.Search.MultiTermQuery.RewriteMethod)</c></para>
-        /// <para>See <c>StandardQueryParser.GetMultiTermRewriteMethod()</c></para>
+        /// <para>See <c>StandardQueryParser.MultiTermRewriteMethod</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<RewriteMethod> MultiTermRewriteMethod = ConfigurationKey.NewInstance();
         /// <summary>
@@ -94,7 +94,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetMultiFields(ICharSequence[])</c></para>
-        /// <para>See <c>StandardQueryParser.GetMultiFields()</c></para>
+        /// <para>See <c>StandardQueryParser.MultiFields</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<ICharSequence[]> MultiFields = ConfigurationKey.NewInstance();
         /// <summary>
@@ -102,7 +102,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetFieldsBoost(Dictionary)</c></para>
-        /// <para>See <c>StandardQueryParser.GetFieldsBoost()</c></para>
+        /// <para>See <c>StandardQueryParser.FieldsBoost</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<string, float>> FieldBoostMap = ConfigurationKey.NewInstance();
         /// <summary>
@@ -111,7 +111,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetDateResolutionMap(Dictionary)</c></para>
-        /// <para>See <c>StandardQueryParser.GetDateResolutionMap()</c></para>
+        /// <para>See <c>StandardQueryParser.DateResolutionMap</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<ICharSequence, DateTools.Resolution>> FieldDateResolutionMap = ConfigurationKey.NewInstance();
         /// <summary>
@@ -120,8 +120,8 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetFuzzyMinSim(float)</c></para>
         /// <para>See <c>StandardQueryParser.SetFuzzyPrefixLength(int)</c></para>
-        /// <para>See <c>StandardQueryParser.GetFuzzyMinSim()</c></para>
-        /// <para>See <c>StandardQueryParser.GetFuzzyPrefixLength()</c></para>
+        /// <para>See <c>StandardQueryParser.FuzzyMinSim</c></para>
+        /// <para>See <c>StandardQueryParser.FuzzyPrefixLength</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<FuzzyConfig> FuzzyConfig = ConfigurationKey.NewInstance();
         /// <summary>
@@ -129,7 +129,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetDateResolution(Lucene.Documents.DateTools.Resolution)</c></para>
-        /// <para>See <c>StandardQueryParser.GetDateResolution()</c></para>
+        /// <para>See <c>StandardQueryParser.DateResolution</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<DateTools.Resolution> DateResolution = ConfigurationKey.NewInstance();
         /// <summary>
@@ -137,7 +137,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetFieldsBoost(Dictionary)</c></para>
-        /// <para>See <c>StandardQueryParser.GetFieldsBoost()</c></para>
+        /// <para>See <c>StandardQueryParser.FieldsBoost</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<float> Boost = ConfigurationKey.NewInstance();
         /// <summary>
@@ -145,7 +145,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetPointsConfigMap(Dictionary)</c></para>
-        /// <para>See <c>StandardQueryParser.GetPointsConfigMap()</c></para>
+        /// <para>See <c>StandardQueryParser.PointsConfigMap</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<PointsConfig> PointsConfig = ConfigurationKey.NewInstance();
         /// <summary>
@@ -153,7 +153,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         /// </summary>
         /// <remarks>
         /// <para>See <c>StandardQueryParser.SetPointsConfigMap(Dictionary)</c></para>
-        /// <para>See <c>StandardQueryParser.GetPointsConfigMap()</c></para>
+        /// <para>See <c>StandardQueryParser.PointsConfigMap</c></para>
         /// </remarks>
         public static readonly ConfigurationKey<Dictionary<string, PointsConfig>> PointsConfigMap = ConfigurationKey.NewInstance();
     }
@@ -185,7 +185,7 @@ public class StandardQueryConfigHandler : QueryConfigHandler
         Set(ConfigurationKeys.EnablePositionIncrements, false);
         Set(ConfigurationKeys.FieldBoostMap, new LinkedHashMap<string, float>());
         Set(ConfigurationKeys.FuzzyConfig, new FuzzyConfig());
-        Set(ConfigurationKeys.Locale, Locale.GetDefault());
+        Set(ConfigurationKeys.Locale, Locale.Default);
         Set(ConfigurationKeys.MultiTermRewriteMethod, MultiTermQuery.ConstantScoreBlendedRewrite);
         Set(ConfigurationKeys.FieldDateResolutionMap, new Dictionary<ICharSequence, DateTools.Resolution>());
     }

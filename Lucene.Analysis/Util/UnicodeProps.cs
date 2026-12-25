@@ -36,10 +36,7 @@ public sealed class UnicodeProps
             return index < len && bitset[index];
         }
 
-        public int Length()
-        {
-            return 0x10FFFF + 1;
-        }
+        public int Length => 0x10FFFF + 1;
 
         private readonly int len;
         private readonly SparseFixedBitSet bitset;

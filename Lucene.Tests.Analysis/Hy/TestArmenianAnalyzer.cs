@@ -32,7 +32,7 @@ public class TestArmenianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("արծիվներ"), false);
-        Analyzer a = new ArmenianAnalyzer(ArmenianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new ArmenianAnalyzer(ArmenianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "արծիվներ", "արծիվներ");
         CheckOneTerm(a, "արծիվ", "արծ");
         a.Dispose();

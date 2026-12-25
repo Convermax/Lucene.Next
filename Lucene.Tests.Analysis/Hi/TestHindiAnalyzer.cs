@@ -24,7 +24,7 @@ public class TestHindiAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclusionSet()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("हिंदी"), false);
-        Analyzer a = new HindiAnalyzer(HindiAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new HindiAnalyzer(HindiAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "हिंदी", "हिंदी");
         a.Dispose();
     }

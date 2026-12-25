@@ -15,10 +15,7 @@ public class LongFieldSource : FieldCacheSource
     {
     }
 
-    public override string Description()
-    {
-        return "long(" + field + ')';
-    }
+    public override string Description => "long(" + this.field + ')';
 
     public virtual long ExternalToLong(string extVal)
     {
@@ -53,7 +50,7 @@ public class LongFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return arr.LongValue();
+                return arr.LongValue;
             }
             else
             {
@@ -69,7 +66,7 @@ public class LongFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);
@@ -120,7 +117,7 @@ public class LongFieldSource : FieldCacheSource
 
     protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return Index.DocValues.GetNumeric(readerContext.Reader(), field);
+        return Index.DocValues.GetNumeric(readerContext.Reader, field);
     }
 
     public override bool Equals(object o)

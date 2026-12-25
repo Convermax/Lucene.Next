@@ -29,10 +29,7 @@ public class HnswQueueSaturationCollector : IKnnCollector.Decorator
         this.patience = patience;
     }
 
-    public override bool EarlyTerminated()
-    {
-        return @delegate.EarlyTerminated() || patienceFinished;
-    }
+    public override bool EarlyTerminated => @delegate.EarlyTerminated || patienceFinished;
 
     public override bool Collect(int docId, float similarity)
     {
@@ -45,19 +42,19 @@ public class HnswQueueSaturationCollector : IKnnCollector.Decorator
         return collect;
     }
 
-    public override TopDocs TopDocs()
+    public override TopDocs GetTopDocs()
     {
         TopDocs topDocs;
-        if (patienceFinished && @delegate.EarlyTerminated() == false)
+        if (patienceFinished && @delegate.EarlyTerminated == false)
         {
             // this avoids re-running exact search in the filtered scenario when patience is exhausted
-            TopDocs delegateDocs = @delegate.TopDocs();
-            TotalHits totalHits = new TotalHits(delegateDocs.totalHits.value, TotalHitsRelation.EqualTo);
-            topDocs = new TopDocs(totalHits, delegateDocs.scoreDocs);
+            TopDocs delegateDocs = @delegate.GetTopDocs();
+            TotalHits totalHits = new TotalHits(delegateDocs.TotalHits.Value, TotalHitsRelation.EqualTo);
+            topDocs = new TopDocs(totalHits, delegateDocs.ScoreDocs);
         }
         else
         {
-            topDocs = @delegate.TopDocs();
+            topDocs = @delegate.GetTopDocs();
         }
 
         return topDocs;
@@ -82,25 +79,28 @@ public class HnswQueueSaturationCollector : IKnnCollector.Decorator
         }
     }
 
-    public override KnnSearchStrategy GetSearchStrategy()
+    public override KnnSearchStrategy SearchStrategy
     {
-        KnnSearchStrategy delegateStrategy = @delegate.GetSearchStrategy();
-        if (delegateStrategy is KnnSearchStrategy.Hnsw hnswStrategy)
+        get
         {
-            return new KnnSearchStrategy.Patience(this, hnswStrategy.FilteredSearchThreshold());
-        }
-        else if (delegateStrategy is KnnSearchStrategy.Seeded seededStrategy)
-        {
-            if (seededStrategy.OriginalStrategy() is KnnSearchStrategy.Hnsw orighnswStrategy)
+            KnnSearchStrategy delegateStrategy = @delegate.SearchStrategy;
+            if (delegateStrategy is KnnSearchStrategy.Hnsw hnswStrategy)
             {
-                // rewrap the underlying HNSW strategy with patience
-                // this way we still use the seeded entry points, filter threshold,
-                // and can utilize patience thresholds
-                KnnSearchStrategy.Patience patienceStrategy = new KnnSearchStrategy.Patience(this, orighnswStrategy.FilteredSearchThreshold());
-                return new KnnSearchStrategy.Seeded(seededStrategy.EntryPoints(), seededStrategy.NumberOfEntryPoints(), patienceStrategy);
+                return new KnnSearchStrategy.Patience(this, hnswStrategy.FilteredSearchThreshold);
             }
-        }
+            else if (delegateStrategy is KnnSearchStrategy.Seeded seededStrategy)
+            {
+                if (seededStrategy.OriginalStrategy is KnnSearchStrategy.Hnsw orighnswStrategy)
+                {
+                    // rewrap the underlying HNSW strategy with patience
+                    // this way we still use the seeded entry points, filter threshold,
+                    // and can utilize patience thresholds
+                    KnnSearchStrategy.Patience patienceStrategy = new KnnSearchStrategy.Patience(this, orighnswStrategy.FilteredSearchThreshold);
+                    return new KnnSearchStrategy.Seeded(seededStrategy.EntryPoints, seededStrategy.NumberOfEntryPoints, patienceStrategy);
+                }
+            }
 
-        return delegateStrategy;
+            return delegateStrategy;
+        }
     }
 }

@@ -202,7 +202,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < ranges.Length / 100)
         {
             iwc.SetMaxBufferedDocs(ranges.Length / 100);
@@ -258,8 +258,8 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         int dimensions = ranges[0][0].NumDimensions();
         int iters = AtLeast(25);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; ++iter)
         {
             if (Verbose)
@@ -303,7 +303,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {

@@ -56,12 +56,12 @@ public class TestTermBytes : LuceneTestCase
     {
         IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => e.GetSuffixOffset() + CreateSuffixBytes(e).Utf8ToString()).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => e.SuffixOffset + CreateSuffixBytes(e).Utf8ToString()).ToList());
     }
 
     private BytesRef CreateSuffixBytes(TermBytes termBytes)
     {
-        return new BytesRef(termBytes.GetTerm().bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
+        return new BytesRef(termBytes.Term.Bytes, termBytes.SuffixOffset, termBytes.SuffixLength);
     }
 
     private void ValidateExpectedMDP(string[][] vocab)
@@ -75,7 +75,7 @@ public class TestTermBytes : LuceneTestCase
     {
         IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => new BytesRef(e.GetTerm().bytes, 0, e.GetMdpLength()).Utf8ToString()).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => new BytesRef(e.Term.Bytes, 0, e.MdpLength).Utf8ToString()).ToList());
     }
 
     private void ValidateIncrementalDecoding(Dictionary<string, string> vocab)
@@ -85,7 +85,7 @@ public class TestTermBytes : LuceneTestCase
         IList<TermBytes> output = CompressPrefixes(src);
         for (int i = 0; i < src.Count; i++)
         {
-            CopyBytes(BytesRef.DeepCopyOf(CreateSuffixBytes(output[i])), previous, output[i].GetSuffixOffset());
+            CopyBytes(BytesRef.DeepCopyOf(CreateSuffixBytes(output[i])), previous, output[i].SuffixOffset);
             AssertEquals("Error in line " + i, src[i].Utf8ToString(), previous.Utf8ToString());
         }
     }
@@ -117,20 +117,20 @@ public class TestTermBytes : LuceneTestCase
 
     private static void CopyBytes(BytesRef source, BytesRef target, int targetOffset)
     {
-        if (Asserts.Enabled && !(target.offset == 0))
+        if (Asserts.Enabled && !(target.Offset == 0))
             throw new InvalidOperationException("target.offset==0");
-        if (Asserts.Enabled && !(source.offset == 0))
+        if (Asserts.Enabled && !(source.Offset == 0))
             throw new InvalidOperationException("source.offset==0");
-        int newLength = targetOffset + source.length;
-        if (newLength > target.bytes.Length)
+        int newLength = targetOffset + source.Length;
+        if (newLength > target.Bytes.Length)
         {
             byte[] copy = new byte[newLength];
-            Array.Copy(target.bytes, 0, copy, 0, targetOffset);
-            target.bytes = copy;
+            Array.Copy(target.Bytes, 0, copy, 0, targetOffset);
+            target.Bytes = copy;
         }
 
-        target.length = newLength;
-        Array.Copy(source.bytes, 0, target.bytes, targetOffset, source.length);
+        target.Length = newLength;
+        Array.Copy(source.Bytes, 0, target.Bytes, targetOffset, source.Length);
     }
 
     private static Dictionary<string, string> ToMap(string[][] src)

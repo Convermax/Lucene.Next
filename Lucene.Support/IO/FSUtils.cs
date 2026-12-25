@@ -5,7 +5,7 @@ public static class FSUtils
     public static FileSystemInfo GetFileName(this FileSystemInfo di)
     {
         if (di is VirtualFileSystemInfo dfs)
-            return dfs.GetFileName();
+            return dfs.FileName;
         if (di.IsAbsolute())
         {
             string full = di.FullName;
@@ -65,7 +65,7 @@ public static class FSUtils
     public static bool IsAbsolute(this FileSystemInfo di)
     {
         if (di is VirtualFileSystemInfo dfs)
-            return dfs.IsAbsolute();
+            return dfs.IsAbsolute;
 
         return Path.IsPathFullyQualified(di.ToString());
     }
@@ -117,8 +117,8 @@ public static class FSUtils
     public static FileSystem GetFileSystem(this FileSystemInfo di)
     {
         if (di is VirtualFileSystemInfo dfs)
-            return dfs.GetFileSystem();
-        return FileSystems.GetDefault();
+            return dfs.FileSystem;
+        return FileSystems.Default;
     }
 
     public static Uri ToUri(this FileSystemInfo di)
@@ -190,7 +190,7 @@ public static class FSUtils
     public static FileSystemInfo? GetParent(this FileSystemInfo di)
     {
         if (di is VirtualFileSystemInfo dfs)
-            return dfs.GetParent();
+            return dfs.Parent;
         var path = di.FullName;
         var root = Path.GetPathRoot(path);
         var trimmed = Path.TrimEndingDirectorySeparator(path);

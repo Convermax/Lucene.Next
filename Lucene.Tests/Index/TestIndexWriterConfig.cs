@@ -19,55 +19,55 @@ public class TestIndexWriterConfig : LuceneTestCase
     public virtual void TestDefaults()
     {
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
-        AssertEquals(typeof(MockAnalyzer), conf.GetAnalyzer().GetType());
-        AssertNull(conf.GetIndexCommit());
-        AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
-        AssertEquals(typeof(ConcurrentMergeScheduler), conf.GetMergeScheduler().GetType());
-        AssertEquals(OpenMode.CreateOrAppend, conf.GetOpenMode());
+        AssertEquals(typeof(MockAnalyzer), conf.Analyzer.GetType());
+        AssertNull(conf.IndexCommit);
+        AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.IndexDeletionPolicy.GetType());
+        AssertEquals(typeof(ConcurrentMergeScheduler), conf.MergeScheduler.GetType());
+        AssertEquals(OpenMode.CreateOrAppend, conf.OpenMode);
         // we don't need to assert this, it should be unspecified
-        AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
-        AssertEquals(IndexWriterConfig.DefaultRamBufferSizeMb, conf.GetRAMBufferSizeMB(), 0.0);
-        AssertEquals(IndexWriterConfig.DefaultMaxBufferedDocs, conf.GetMaxBufferedDocs());
-        AssertEquals(IndexWriterConfig.DefaultReaderPooling, conf.GetReaderPooling());
-        AssertNull(conf.GetMergedSegmentWarmer());
-        AssertEquals(typeof(TieredMergePolicy), conf.GetMergePolicy().GetType());
-        AssertEquals(typeof(FlushByRamOrCountsPolicy), conf.GetFlushPolicy().GetType());
-        AssertEquals(IndexWriterConfig.DefaultRamPerThreadHardLimitMb, conf.GetRAMPerThreadHardLimitMB());
-        AssertEquals(Codec.GetDefault(), conf.GetCodec());
-        AssertEquals(InfoStream.GetDefault(), conf.GetInfoStream());
-        AssertEquals(IndexWriterConfig.DefaultUseCompoundFileSystem, conf.GetUseCompoundFile());
-        AssertTrue(conf.IsCheckPendingFlushOnUpdate());
+        AssertTrue(IndexSearcher.DefaultSimilarity == conf.Similarity);
+        AssertEquals(IndexWriterConfig.DefaultRamBufferSizeMb, conf.RAMBufferSizeMB, 0.0);
+        AssertEquals(IndexWriterConfig.DefaultMaxBufferedDocs, conf.MaxBufferedDocs);
+        AssertEquals(IndexWriterConfig.DefaultReaderPooling, conf.ReaderPooling);
+        AssertNull(conf.MergedSegmentWarmer);
+        AssertEquals(typeof(TieredMergePolicy), conf.MergePolicy.GetType());
+        AssertEquals(typeof(FlushByRamOrCountsPolicy), conf.FlushPolicy.GetType());
+        AssertEquals(IndexWriterConfig.DefaultRamPerThreadHardLimitMb, conf.RAMPerThreadHardLimitMB);
+        AssertEquals(Codec.Default, conf.Codec);
+        AssertEquals(InfoStream.Default, conf.InfoStream);
+        AssertEquals(IndexWriterConfig.DefaultUseCompoundFileSystem, conf.UseCompoundFile);
+        AssertTrue(conf.IsCheckPendingFlushOnUpdate);
         // Sanity check - validate that all getters are covered.
         HashSet<string> getters = new HashSet<string>();
-        getters.Add("getAnalyzer");
-        getters.Add("getIndexCommit");
-        getters.Add("getIndexDeletionPolicy");
-        getters.Add("getMaxFieldLength");
-        getters.Add("getMergeScheduler");
-        getters.Add("getOpenMode");
-        getters.Add("getSimilarity");
-        getters.Add("getWriteLockTimeout");
-        getters.Add("getDefaultWriteLockTimeout");
-        getters.Add("getMaxBufferedDeleteTerms");
-        getters.Add("getRAMBufferSizeMB");
-        getters.Add("getMaxBufferedDocs");
-        getters.Add("getIndexingChain");
-        getters.Add("getMergedSegmentWarmer");
-        getters.Add("getMergePolicy");
-        getters.Add("getReaderPooling");
-        getters.Add("getIndexerThreadPool");
-        getters.Add("getFlushPolicy");
-        getters.Add("getRAMPerThreadHardLimitMB");
-        getters.Add("getCodec");
-        getters.Add("getInfoStream");
-        getters.Add("getUseCompoundFile");
-        getters.Add("isCheckPendingFlushOnUpdate");
-        getters.Add("getSoftDeletesField");
-        foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
+        getters.Add("Analyzer");
+        getters.Add("IndexCommit");
+        getters.Add("IndexDeletionPolicy");
+        getters.Add("MaxFieldLength");
+        getters.Add("MergeScheduler");
+        getters.Add("OpenMode");
+        getters.Add("Similarity");
+        getters.Add("WriteLockTimeout");
+        getters.Add("DefaultWriteLockTimeout");
+        getters.Add("MaxBufferedDeleteTerms");
+        getters.Add("RAMBufferSizeMB");
+        getters.Add("MaxBufferedDocs");
+        getters.Add("IndexingChain");
+        getters.Add("MergedSegmentWarmer");
+        getters.Add("MergePolicy");
+        getters.Add("ReaderPooling");
+        getters.Add("IndexerThreadPool");
+        getters.Add("FlushPolicy");
+        getters.Add("RAMPerThreadHardLimitMB");
+        getters.Add("Codec");
+        getters.Add("InfoStream");
+        getters.Add("UseCompoundFile");
+        getters.Add("IsCheckPendingFlushOnUpdate");
+        getters.Add("SoftDeletesField");
+        foreach (PropertyInfo m in typeof(IndexWriterConfig).GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
         {
-            if (m.DeclaringType == typeof(IndexWriterConfig) && m.Name.StartsWith("get"))
+            if (m.DeclaringType == typeof(IndexWriterConfig))
             {
-                AssertTrue("method " + m.Name + " is not tested for defaults", getters.Contains(m.Name));
+                AssertTrue("property " + m.Name + " is not tested for defaults", getters.Contains(m.Name));
             }
         }
     }
@@ -79,19 +79,18 @@ public class TestIndexWriterConfig : LuceneTestCase
         HashSet<string> allSetters = new HashSet<string>();
         foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
-            if (m.Name.StartsWith("set") && !m.IsStatic)
+            if (m.Name.StartsWith("Set") && !m.IsStatic)
             {
-                allSetters.Add(m.Name);
                 // setters overridden from LiveIndexWriterConfig are returned twice, once with
-                // IndexWriterConfig return type and second with LiveIndexWriterConfig. The ones
-                // from LiveIndexWriterConfig are marked 'synthetic', so just collect them and
-                // assert in the end that we also received them from IWC.
-                if (m.IsSynthetic())
+                // IndexWriterConfig return type and second with LiveIndexWriterConfig. So just
+                // collect the latter and assert in the end that we also received them from IWC.
+                if (m.DeclaringType == typeof(LiveIndexWriterConfig))
                 {
                     liveSetters.Add(m.Name);
                 }
                 else
                 {
+                    allSetters.Add(m.Name);
                     AssertEquals("method " + m.Name + " does not return IndexWriterConfig", typeof(IndexWriterConfig), m.ReturnType);
                 }
             }
@@ -123,21 +122,15 @@ public class TestIndexWriterConfig : LuceneTestCase
         // contain all methods for the users. Also, ensures that IndexWriterConfig
         // doesn't declare getters that are not declared on LiveIWC.
         HashSet<string> liveGetters = new HashSet<string>();
-        foreach (MethodInfo m in typeof(LiveIndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        foreach (PropertyInfo m in typeof(LiveIndexWriterConfig).GetProperties(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
-            if (m.Name.StartsWith("Get") && !m.IsStatic)
-            {
-                liveGetters.Add(m.Name);
-            }
+            liveGetters.Add(m.Name);
         }
 
-        foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        foreach (PropertyInfo m in typeof(IndexWriterConfig).GetProperties(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
-            if (m.Name.StartsWith("Get") && !m.IsStatic)
-            {
-                AssertEquals("method " + m.Name + " not overridden by IndexWriterConfig", typeof(IndexWriterConfig), m.DeclaringType);
-                AssertTrue("method " + m.Name + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.Name));
-            }
+            AssertEquals("property " + m.Name + " not overridden by IndexWriterConfig", typeof(IndexWriterConfig), m.DeclaringType);
+            AssertTrue("property " + m.Name + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.Name));
         }
     }
 
@@ -182,26 +175,26 @@ public class TestIndexWriterConfig : LuceneTestCase
     {
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         // Test IndexDeletionPolicy
-        AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
+        AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.IndexDeletionPolicy.GetType());
         conf.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(null));
-        AssertEquals(typeof(SnapshotDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
+        AssertEquals(typeof(SnapshotDeletionPolicy), conf.IndexDeletionPolicy.GetType());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetIndexDeletionPolicy(null);
         });
         // Test MergeScheduler
-        AssertEquals(typeof(ConcurrentMergeScheduler), conf.GetMergeScheduler().GetType());
+        AssertEquals(typeof(ConcurrentMergeScheduler), conf.MergeScheduler.GetType());
         conf.SetMergeScheduler(new SerialMergeScheduler());
-        AssertEquals(typeof(SerialMergeScheduler), conf.GetMergeScheduler().GetType());
+        AssertEquals(typeof(SerialMergeScheduler), conf.MergeScheduler.GetType());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetMergeScheduler(null);
         });
         // Test Similarity:
         // we shouldnt assert what the default is, just that it's not null.
-        AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
+        AssertTrue(IndexSearcher.DefaultSimilarity == conf.Similarity);
         conf.SetSimilarity(new MySimilarity());
-        AssertEquals(typeof(MySimilarity), conf.GetSimilarity().GetType());
+        AssertEquals(typeof(MySimilarity), conf.Similarity.GetType());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetSimilarity(null);
@@ -232,9 +225,9 @@ public class TestIndexWriterConfig : LuceneTestCase
             conf.SetRAMPerThreadHardLimitMB(0);
         });
         // Test MergePolicy
-        AssertEquals(typeof(TieredMergePolicy), conf.GetMergePolicy().GetType());
+        AssertEquals(typeof(TieredMergePolicy), conf.MergePolicy.GetType());
         conf.SetMergePolicy(new LogDocMergePolicy());
-        AssertEquals(typeof(LogDocMergePolicy), conf.GetMergePolicy().GetType());
+        AssertEquals(typeof(LogDocMergePolicy), conf.MergePolicy.GetType());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetMergePolicy(null);
@@ -248,28 +241,28 @@ public class TestIndexWriterConfig : LuceneTestCase
         iwc.SetMergePolicy(NewLogMergePolicy());
         // Start false:
         iwc.SetUseCompoundFile(false);
-        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter w = new IndexWriter(dir, iwc);
         // Change to true:
-        w.GetConfig().SetUseCompoundFile(true);
+        w.Config.SetUseCompoundFile(true);
         Document doc = new Document();
         doc.Add(NewStringField("field", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
-        AssertTrue("Expected CFS after commit", w.NewestSegment().info.GetUseCompoundFile());
+        AssertTrue("Expected CFS after commit", w.NewestSegment().Info.UseCompoundFile);
         doc.Add(NewStringField("field", "foo", Field.Store.No));
         w.AddDocument(doc);
         w.Commit();
         w.ForceMerge(1);
         w.Commit();
         // no compound files after merge
-        AssertFalse("Expected Non-CFS after merge", w.NewestSegment().info.GetUseCompoundFile());
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
-        w.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+        AssertFalse("Expected Non-CFS after merge", w.NewestSegment().Info.UseCompoundFile);
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
+        w.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         w.AddDocument(doc);
         w.ForceMerge(1);
         w.Commit();
-        AssertTrue("Expected CFS after merge", w.NewestSegment().info.GetUseCompoundFile());
+        AssertTrue("Expected CFS after merge", w.NewestSegment().Info.UseCompoundFile);
         w.Dispose();
         dir.Dispose();
     }

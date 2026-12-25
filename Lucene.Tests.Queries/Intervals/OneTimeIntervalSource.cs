@@ -5,7 +5,7 @@ namespace Lucene.Queries.Intervals;
 
 public class OneTimeIntervalSource : IntervalsSource
 {
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
         return new AnonymousIntervalIterator(ctx);
     }
@@ -15,20 +15,11 @@ public class OneTimeIntervalSource : IntervalsSource
         internal int doc = -1;
         internal bool flag;
         internal readonly int maxDoc;
-        public override int Start()
-        {
-            return 0;
-        }
+        public override int Start => 0;
 
-        public override int End()
-        {
-            return 0;
-        }
+        public override int End => 0;
 
-        public override int Gaps()
-        {
-            return 0;
-        }
+        public override int Gaps => 0;
 
         /* only returns valid position every first time called per doc */
         public override int NextInterval()
@@ -38,7 +29,7 @@ public class OneTimeIntervalSource : IntervalsSource
                 if (flag)
                 {
                     flag = false;
-                    return Start();
+                    return Start;
                 }
                 else
                 {
@@ -49,15 +40,9 @@ public class OneTimeIntervalSource : IntervalsSource
             throw new InvalidOperationException("Called with docId == NO_MORE_DOCS");
         }
 
-        public override float MatchCost()
-        {
-            return 0;
-        }
+        public override float MatchCost => 0;
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -83,14 +68,11 @@ public class OneTimeIntervalSource : IntervalsSource
             return doc;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
         public AnonymousIntervalIterator(LeafReaderContext ctx)
         {
-            maxDoc = ctx.Reader().MaxDoc();
+            maxDoc = ctx.Reader.MaxDoc;
         }
     }
 
@@ -102,15 +84,9 @@ public class OneTimeIntervalSource : IntervalsSource
     private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         internal bool next = true;
-        public int Gaps()
-        {
-            return 0;
-        }
+        public int Gaps => 0;
 
-        public int Width()
-        {
-            return 1;
-        }
+        public int Width => 1;
 
         public bool Next()
         {
@@ -123,50 +99,29 @@ public class OneTimeIntervalSource : IntervalsSource
             return false;
         }
 
-        public int StartPosition()
-        {
-            return 0;
-        }
+        public int StartPosition => 0;
 
-        public int EndPosition()
-        {
-            return 0;
-        }
+        public int EndPosition => 0;
 
-        public int StartOffset()
-        {
-            return 0;
-        }
+        public int StartOffset => 0;
 
-        public int EndOffset()
-        {
-            return 0;
-        }
+        public int EndOffset => 0;
 
         public IMatchesIterator GetSubMatches()
         {
             return null;
         }
 
-        public Query GetQuery()
-        {
-            return null;
-        }
+        public Query Query => null;
     }
 
     public override void Visit(string field, QueryVisitor visitor)
     {
     }
 
-    public override int MinExtent()
-    {
-        return 0;
-    }
+    public override int MinExtent => 0;
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

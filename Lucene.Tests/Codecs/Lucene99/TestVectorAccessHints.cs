@@ -69,7 +69,7 @@ public class TestVectorAccessHints : LuceneTestCase
             IList<Open> temps = new List<Open>();
             foreach (Open open in opens.EndingWith("tmp"))
             {
-                if (open.name.Contains("_queries_"))
+                if (open.Name.Contains("_queries_"))
                 {
                     temps.Add(open);
                 }
@@ -96,7 +96,7 @@ public class TestVectorAccessHints : LuceneTestCase
             }
 
             opens.Clear();
-            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.Default)).Dispose();
+            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.Lucene99FlatVectorsScorer).GetFieldsReader(FlatReadState(dir, IOContext.Default)).Dispose();
 
             foreach (Open open in VectorFileOpens(opens))
             {
@@ -120,7 +120,7 @@ public class TestVectorAccessHints : LuceneTestCase
             }
 
             opens.Clear();
-            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer()).FieldsReader(FlatReadState(dir, IOContext.Default.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Sequential))).Dispose();
+            new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.Lucene99FlatVectorsScorer).GetFieldsReader(FlatReadState(dir, IOContext.Default.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Sequential))).Dispose();
 
             foreach (Open open in VectorFileOpens(opens))
             {
@@ -145,7 +145,7 @@ public class TestVectorAccessHints : LuceneTestCase
                 w.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(w))
                 {
-                    AssertEquals(1, reader.Leaves().Count);
+                    AssertEquals(1, reader.Leaves.Count);
                 }
             }
 
@@ -153,7 +153,7 @@ public class TestVectorAccessHints : LuceneTestCase
             MatcherAssert.AssertThat("no quantized vectors were opened: " + opens, quantized, Not(Empty()));
             foreach (Open open in quantized)
             {
-                if (open.context.Hints().Contains(ReadOnceHint.Instance) == false)
+                if (open.Context.Hints.Contains(ReadOnceHint.Instance) == false)
                 {
                     AssertEquals("the quantized vectors are scored in graph order: " + open, DataAccessHint.Random, open.Hint());
                 }
@@ -185,8 +185,8 @@ public class TestVectorAccessHints : LuceneTestCase
                 MatcherAssert.AssertThat("nothing was created: " + creates, written, Not(Empty()));
                 foreach (Open create in written)
                 {
-                    MatcherAssert.AssertThat("created without saying it holds vectors: " + create, create.context.Hints(), HasItem(FileDataHint.KnnVectors));
-                    MatcherAssert.AssertThat("the vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.Instance)));
+                    MatcherAssert.AssertThat("created without saying it holds vectors: " + create, create.Context.Hints, HasItem(FileDataHint.KnnVectors));
+                    MatcherAssert.AssertThat("the vectors a graph searches are worth keeping: " + create, create.Context.Hints, Not(HasItem(NoReuseHint.Instance)));
                 }
             }
         }
@@ -209,14 +209,14 @@ public class TestVectorAccessHints : LuceneTestCase
             MatcherAssert.AssertThat("no raw vectors were created: " + creates, raw, Not(Empty()));
             foreach (Open create in raw)
             {
-                MatcherAssert.AssertThat("the raw vectors are only read back to rescore: " + create, create.context.Hints(), HasItem(NoReuseHint.Instance));
+                MatcherAssert.AssertThat("the raw vectors are only read back to rescore: " + create, create.Context.Hints, HasItem(NoReuseHint.Instance));
             }
 
             IList<Open> quantized = creates.EndingWith("veq");
             MatcherAssert.AssertThat("no quantized vectors created: " + creates, quantized, Not(Empty()));
             foreach (Open create in quantized)
             {
-                MatcherAssert.AssertThat("the quantized vectors a graph searches are worth keeping: " + create, create.context.Hints(), Not(HasItem(NoReuseHint.Instance)));
+                MatcherAssert.AssertThat("the quantized vectors a graph searches are worth keeping: " + create, create.Context.Hints, Not(HasItem(NoReuseHint.Instance)));
             }
         }
     }
@@ -226,8 +226,8 @@ public class TestVectorAccessHints : LuceneTestCase
     /// </summary>
     private static SegmentReadState FlatReadState(Directory dir, IOContext context)
     {
-        SegmentInfo info = SegmentInfos.ReadLatestCommit(dir).Info(0).info;
-        FieldInfos fieldInfos = info.GetCodec().FieldInfosFormat().Read(dir, info, "", IOContext.Default);
+        SegmentInfo info = SegmentInfos.ReadLatestCommit(dir).GetInfo(0).Info;
+        FieldInfos fieldInfos = info.Codec.FieldInfosFormat.Read(dir, info, "", IOContext.Default);
         return new SegmentReadState(dir, info, fieldInfos, context, "Lucene99HnswVectorsFormat_0");
     }
 
@@ -236,7 +236,7 @@ public class TestVectorAccessHints : LuceneTestCase
     /// </summary>
     private static IList<Open> VectorFileOpens(Opens opens)
     {
-        IList<Open> vectorOpens = opens.EndingWith(Lucene99FlatVectorsFormat.VectorDataExtension).Stream().Filter(open => open.context.Hints().Contains(ReadOnceHint.Instance) == false).ToList();
+        IList<Open> vectorOpens = opens.EndingWith(Lucene99FlatVectorsFormat.VectorDataExtension).Stream().Filter(open => open.Context.Hints.Contains(ReadOnceHint.Instance) == false).ToList();
         MatcherAssert.AssertThat("no vectors were opened: " + opens, vectorOpens, Not(Empty()));
         return vectorOpens;
     }
@@ -247,7 +247,7 @@ public class TestVectorAccessHints : LuceneTestCase
         foreach (Open open in allOpens)
         {
             // integrity checks read the file once, front to back, and say so with READONCE
-            if (open.context.Hints().Contains(ReadOnceHint.Instance) == false)
+            if (open.Context.Hints.Contains(ReadOnceHint.Instance) == false)
             {
                 vectorOpens.Add(open);
             }
@@ -256,8 +256,8 @@ public class TestVectorAccessHints : LuceneTestCase
         MatcherAssert.AssertThat("no vectors were opened: " + opens, vectorOpens, Not(Empty()));
         foreach (Open open in vectorOpens)
         {
-            MatcherAssert.AssertThat("opened without saying it holds vectors: " + open, open.context.Hints(), HasItem(FileDataHint.KnnVectors));
-            MatcherAssert.AssertThat("opened without saying how it is read: " + open, open.context.Hints(), HasItem(DataAccessHint.Random));
+            MatcherAssert.AssertThat("opened without saying it holds vectors: " + open, open.Context.Hints, HasItem(FileDataHint.KnnVectors));
+            MatcherAssert.AssertThat("opened without saying how it is read: " + open, open.Context.Hints, HasItem(DataAccessHint.Random));
         }
     }
 
@@ -283,16 +283,16 @@ public class TestVectorAccessHints : LuceneTestCase
     /// <summary>
     /// One {@link Directory#openInput} or {@link Directory#createOutput} call.
     /// </summary>
-    private record Open(string name, IOContext context)
+    private record Open(string Name, IOContext Context)
     {
         internal virtual DataAccessHint? Hint()
         {
-            return context.Hints().OfType<DataAccessHint>().Select(hint => (DataAccessHint?)hint).FirstOrDefault();
+            return Context.Hints.OfType<DataAccessHint>().Select(hint => (DataAccessHint?)hint).FirstOrDefault();
         }
 
         public override string ToString()
         {
-            return name + " " + JavaText.Format(context.Hints());
+            return Name + " " + JavaText.Format(Context.Hints);
         }
     }
 
@@ -323,7 +323,7 @@ public class TestVectorAccessHints : LuceneTestCase
                 IList<Open> matching = new List<Open>();
                 foreach (Open open in opens)
                 {
-                    if (open.name.EndsWith("." + extension))
+                    if (open.Name.EndsWith("." + extension))
                     {
                         matching.Add(open);
                     }

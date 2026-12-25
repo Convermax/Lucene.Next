@@ -38,7 +38,7 @@ public class GraphvizFormatter<T>
         {
             sb.Append("  fini [style=invis]\n");
             sb.Append("  ");
-            sb.Append(GetNodeID(endPosData.GetPos(), fromIDX));
+            sb.Append(GetNodeID(endPosData.Pos, fromIDX));
             sb.Append(" -> fini [label=\"" + EosLabel + "\"]");
         }
     }
@@ -47,7 +47,7 @@ public class GraphvizFormatter<T>
     private void SetBestPathMap(Viterbi.WrappedPositionArray<Viterbi.Position> positions, int startPos, Viterbi.Position endPosData, int fromIDX)
     {
         bestPathMap.Clear();
-        int pos = endPosData.GetPos();
+        int pos = endPosData.Pos;
         int bestIDX = fromIDX;
         while (pos > startPos)
         {
@@ -70,10 +70,10 @@ public class GraphvizFormatter<T>
     {
         StringBuilder sb = new StringBuilder();
         // Output nodes
-        for (int pos = startPos + 1; pos <= endPosData.GetPos(); pos++)
+        for (int pos = startPos + 1; pos <= endPosData.Pos; pos++)
         {
             Viterbi.Position posData = positions[pos];
-            for (int idx = 0; idx < posData.GetCount(); idx++)
+            for (int idx = 0; idx < posData.Count; idx++)
             {
                 sb.Append("  ");
                 sb.Append(GetNodeID(pos, idx));
@@ -86,10 +86,10 @@ public class GraphvizFormatter<T>
         }
 
         // Output arcs
-        for (int pos = endPosData.GetPos(); pos > startPos; pos--)
+        for (int pos = endPosData.Pos; pos > startPos; pos--)
         {
             Viterbi.Position posData = positions[pos];
-            for (int idx = 0; idx < posData.GetCount(); idx++)
+            for (int idx = 0; idx < posData.Count; idx++)
             {
                 Viterbi.Position backPosData = positions[posData.GetBackPos(idx)];
                 string toNodeID = GetNodeID(pos, idx);

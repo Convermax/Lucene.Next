@@ -41,8 +41,8 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
             long[] costs = new long[blockSizes.Length];
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                LeafReaderContext ctx = reader.Leaves().GetFirst();
+                AssertEquals(1, reader.Leaves.Count);
+                LeafReaderContext ctx = reader.Leaves.GetFirst();
                 IndexSearcher searcher = new IndexSearcher(reader);
                 for (int i = 0; i < blockSizes.Length; i++)
                 {
@@ -50,8 +50,8 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
                     AssertEquals(blockSizes[i], searcher.Count(q));
                     Query rewritten = searcher.Rewrite(q);
                     Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
-                    ScorerSupplier supplier = weight.ScorerSupplier(ctx);
-                    costs[i] = supplier.Cost();
+                    ScorerSupplier supplier = weight.GetScorerSupplier(ctx);
+                    costs[i] = supplier.Cost;
                 }
             }
 

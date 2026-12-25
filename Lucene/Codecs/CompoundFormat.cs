@@ -49,43 +49,28 @@ public abstract class CompoundFormat
     /// Maximum segment size that can be stored as compound file
     /// </summary>
     private long maxCFSSegmentSize = DefaultMaxCfsSegmentSize;
+
     /// <summary>
-    /// Sets the document count threshold for using compound files with LogDocMergePolicy. Segments
+    /// Gets or sets the document count threshold for using compound files with LogDocMergePolicy. Segments
     /// with document count less than or equal to this threshold will use compound files.
     /// </summary>
     /// <param name = "threshold">the document count threshold</param>
-    public virtual void SetCfsThresholdDocSize(int threshold)
+    public virtual int CfsThresholdDocSize
     {
-        this.cfsThresholdDocSize = threshold;
+        get => this.cfsThresholdDocSize;
+        set => this.cfsThresholdDocSize = value;
     }
 
     /// <summary>
-    /// Sets the byte size threshold for using compound files with merge policies other than
+    /// Gets or sets the byte size threshold for using compound files with merge policies other than
     /// LogDocMergePolicy. Segments with size less than or equal to this threshold will use compound
     /// files.
     /// </summary>
     /// <param name = "thresholdBytes">the byte size threshold in bytes</param>
-    public virtual void SetCfsThresholdByteSize(long thresholdBytes)
+    public virtual long CfsThresholdByteSize
     {
-        this.cfsThresholdByteSize = thresholdBytes;
-    }
-
-    /// <summary>
-    /// Returns the current document count threshold for compound files.
-    /// </summary>
-    /// <returns>the document count threshold</returns>
-    public virtual int GetCfsThresholdDocSize()
-    {
-        return this.cfsThresholdDocSize;
-    }
-
-    /// <summary>
-    /// Returns the current byte size threshold for compound files.
-    /// </summary>
-    /// <returns>the byte size threshold in bytes</returns>
-    public virtual long GetCfsThresholdByteSize()
-    {
-        return this.cfsThresholdByteSize;
+        get => this.cfsThresholdByteSize;
+        set => this.cfsThresholdByteSize = value;
     }
 
     /// <summary>
@@ -93,48 +78,34 @@ public abstract class CompoundFormat
     /// compound files regardless of other settings.
     /// </summary>
     /// <param name = "useCompoundFile">true to enable compound files, false to disable</param>
-    public virtual void SetShouldUseCompoundFile(bool useCompoundFile)
+    public virtual bool ShouldUseCompoundFile
     {
-        this.shouldUseCompoundFile = useCompoundFile;
+        get => this.shouldUseCompoundFile;
+        set => this.shouldUseCompoundFile = value;
     }
 
     /// <summary>
-    /// Returns whether compound files are enabled.
-    /// </summary>
-    /// <returns>true if compound files are enabled, false otherwise</returns>
-    public virtual bool GetShouldUseCompoundFile()
-    {
-        return this.shouldUseCompoundFile;
-    }
-
-    /// <summary>
-    /// Returns the largest size allowed for a compound file segment in megabytes. Segments larger than
-    /// this size will not use compound files even if otherwise eligible.
-    /// </summary>
-    /// <returns>the maximum compound file segment size in MB</returns>
-    public virtual double GetMaxCFSSegmentSizeMB()
-    {
-        return maxCFSSegmentSize / 1024.0 / 1024.0;
-    }
-
-    /// <summary>
-    /// Sets the maximum size limit for compound file segments in megabytes. If a merged segment will
+    /// Gets or sets the maximum size limit for compound file segments in megabytes. If a merged segment will
     /// be larger than this value, it will be left as a non-compound file even if compound files are
     /// enabled. Set this to double.PositiveInfinity (default) to always use CFS when other conditions
     /// are met.
     /// </summary>
-    /// <param name="v">the maximum segment size in MB (must be &gt;= 0)</param>
+    /// <value>The maximum segment size in MB (must be &gt;= 0)</value>
     /// <exception cref="ArgumentException">if v is negative</exception>
-    public virtual void SetMaxCFSSegmentSizeMB(double v)
+    public virtual double MaxCFSSegmentSizeMB
     {
-        if (v < 0.0)
+        get => maxCFSSegmentSize / 1024.0 / 1024.0;
+        set
         {
-            throw new ArgumentException("maxCFSSegmentSizeMB must be >=0 (got " + v + ")");
-        }
+            if (value < 0.0)
+            {
+                throw new ArgumentException("maxCFSSegmentSizeMB must be >=0 (got " + value + ")");
+            }
 
-        // Convert MB to bytes
-        v *= 1024 * 1024;
-        this.maxCFSSegmentSize = v > long.MaxValue ? long.MaxValue : (long)v;
+            // Convert MB to bytes
+            value *= 1024 * 1024;
+            this.maxCFSSegmentSize = value > long.MaxValue ? long.MaxValue : (long)value;
+        }
     }
 
     /// <summary>
@@ -172,7 +143,7 @@ public abstract class CompoundFormat
         }
 
         // Apply appropriate threshold based on merge policy's size unit
-        if (mergePolicy.GetSizeUnit() == SizeUnit.Docs)
+        if (mergePolicy.SizeUnit == SizeUnit.Docs)
         {
             return mergedInfoSize <= this.cfsThresholdDocSize;
         }

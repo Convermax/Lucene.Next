@@ -72,10 +72,10 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             9
         };
         TopDocs docs = searcher.Search(q, 4);
-        AssertEquals(expectedDocs.Length, docs.totalHits.value);
+        AssertEquals(expectedDocs.Length, docs.TotalHits.Value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
-            AssertEquals(docs.scoreDocs[i].doc, expectedDocs[i]);
+            AssertEquals(docs.ScoreDocs[i].Doc, expectedDocs[i]);
         }
     }
 
@@ -95,10 +95,10 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             12
         };
         TopDocs docs = searcher.Search(fq, 5);
-        AssertEquals(plain.totalHits.value, docs.totalHits.value);
+        AssertEquals(plain.TotalHits.Value, docs.TotalHits.Value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
-            AssertEquals(expectedDocs[i], docs.scoreDocs[i].doc);
+            AssertEquals(expectedDocs[i], docs.ScoreDocs[i].Doc);
         }
 
         Explanation expl = searcher.Explain(fq, 4);
@@ -122,10 +122,10 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             8
         };
         TopDocs docs = searcher.Search(fq, 20);
-        AssertEquals(plain.totalHits.value, docs.totalHits.value);
+        AssertEquals(plain.TotalHits.Value, docs.TotalHits.Value);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
-            AssertEquals(expectedDocs[i], docs.scoreDocs[i].doc);
+            AssertEquals(expectedDocs[i], docs.ScoreDocs[i].Doc);
         }
 
         Explanation expl = searcher.Explain(fq, 6);
@@ -141,11 +141,11 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         TopDocs plain = searcher.Search(q1, 5);
         Query boosted = new BoostQuery(q1, 2);
         TopDocs afterboost = searcher.Search(boosted, 5);
-        AssertEquals(plain.totalHits.value, afterboost.totalHits.value);
+        AssertEquals(plain.TotalHits.Value, afterboost.TotalHits.Value);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals(plain.scoreDocs[i].doc, afterboost.scoreDocs[i].doc);
-            AssertEquals(plain.scoreDocs[i].score, afterboost.scoreDocs[i].score / 2, 0.0001);
+            AssertEquals(plain.ScoreDocs[i].Doc, afterboost.ScoreDocs[i].Doc);
+            AssertEquals(plain.ScoreDocs[i].Score, afterboost.ScoreDocs[i].Score / 2, 0.0001);
         }
     }
 
@@ -162,8 +162,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, DoubleValuesSource.FromLongField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
-        AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
-        AssertTrue(expl.ToString(), expl.GetDetails()[0].GetDescription().Contains("truncated score"));
+        AssertEquals(0, expl.Value.DoubleValue, 0F);
+        AssertTrue(expl.ToString(), expl.Details[0].Description.Contains("truncated score"));
         reader.Dispose();
         dir.Dispose();
     }
@@ -181,8 +181,8 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, DoubleValuesSource.FromDoubleField("foo"));
         QueryUtils.Check(Random(), q, searcher);
         Explanation expl = searcher.Explain(q, 0);
-        AssertEquals(0, expl.GetValue().DoubleValue(), 0F);
-        AssertTrue(expl.ToString(), expl.GetDetails()[0].GetDescription().Contains("NaN is an illegal score"));
+        AssertEquals(0, expl.Value.DoubleValue, 0F);
+        AssertTrue(expl.ToString(), expl.Details[0].Description.Contains("NaN is an illegal score"));
         reader.Dispose();
         dir.Dispose();
     }
@@ -191,15 +191,15 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     public virtual void TestAccessToValueSource()
     {
         FunctionScoreQuery q1 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "a")), DoubleValuesSource.Constant(31));
-        Query q2 = new FunctionScoreQuery(q1.GetWrappedQuery(), q1.GetSource());
+        Query q2 = new FunctionScoreQuery(q1.WrappedQuery, q1.Source);
         QueryUtils.Check(q2);
         QueryUtils.CheckEqual(q2, q1);
         FunctionScoreQuery q3 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "first")), DoubleValuesSource.FromIntField(IntFieldName));
-        Query q4 = new FunctionScoreQuery(q3.GetWrappedQuery(), q3.GetSource());
+        Query q4 = new FunctionScoreQuery(q3.WrappedQuery, q3.Source);
         QueryUtils.CheckEqual(q3, q4);
         // Replaces JavascriptCompiler.Compile("ln(score + 4)") because lucene/expressions is not ported.
         FunctionScoreQuery q5 = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "text")), LogScorePlusFourValuesSource.Instance);
-        Query q6 = new FunctionScoreQuery(q5.GetWrappedQuery(), q5.GetSource());
+        Query q6 = new FunctionScoreQuery(q5.WrappedQuery, q5.Source);
         QueryUtils.CheckEqual(q5, q6);
     }
 
@@ -259,7 +259,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 Query q = new TermQuery(new Term("ExampleText", "function"));
                 q = FunctionScoreQuery.BoostByQuery(q, new PhraseQuery(1, "ExampleText", "function", "plot"), 2);
                 q = FunctionScoreQuery.BoostByValue(q, DoubleValuesSource.Scores);
-                AssertEquals(1, new IndexSearcher(reader).Search(q, 10).totalHits.value);
+                AssertEquals(1, new IndexSearcher(reader).Search(q, 10).TotalHits.Value);
             }
         }
     }
@@ -272,7 +272,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         int searchCount = searcher.Count(fq);
         Weight weight = searcher.CreateWeight(fq, ScoreMode.Complete, 1);
         int weightCount = 0;
-        foreach (LeafReaderContext leafReaderContext in reader.Leaves())
+        foreach (LeafReaderContext leafReaderContext in reader.Leaves)
         {
             weightCount += weight.Count(leafReaderContext);
         }
@@ -305,18 +305,18 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 Query q = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "test")), valueSource);
 
                 Weight weight = searcher.CreateWeight(q, ScoreMode.TopScores, 1F);
-                LeafReaderContext ctx = reader.Leaves()[0];
-                var scorerSupplier = weight.ScorerSupplier(ctx);
+                LeafReaderContext ctx = reader.Leaves[0];
+                var scorerSupplier = weight.GetScorerSupplier(ctx);
                 AssertNotNull(scorerSupplier);
                 var scorer = scorerSupplier.Get(long.MaxValue);
                 AssertNotNull(scorer);
 
-                int maxDoc = ctx.Reader().MaxDoc();
+                int maxDoc = ctx.Reader.MaxDoc;
                 int shallowEnd = scorer.AdvanceShallow(0);
                 AssertTrue(shallowEnd >= 0);
 
                 float maxScore = scorer.GetMaxScore(maxDoc);
-                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                if (ctx.Reader.GetDocValuesSkipper("val") != null)
                 {
                     AssertFalse(Float.IsInfinite(maxScore));
                     AssertTrue(maxScore >= 5000F);
@@ -355,9 +355,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
                 TopDocs topDocs = searcher.Search(scriptQuery, 5);
-                AssertEquals(5, topDocs.scoreDocs.Length);
+                AssertEquals(5, topDocs.ScoreDocs.Length);
                 // Highest numeric values (200, 199, 198, 197, 196) must be returned
-                AssertTrue(topDocs.scoreDocs[0].score >= 196F);
+                AssertTrue(topDocs.ScoreDocs[0].Score >= 196F);
             }
         }
     }
@@ -387,10 +387,10 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 IndexSearcher searcher = new IndexSearcher(reader);
                 Query q = new FunctionScoreQuery(new TermQuery(new Term(TextFieldName, "skipper")), DoubleValuesSource.FromLongField("val"));
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.TopScores, 2F);
-                LeafReaderContext ctx = reader.Leaves()[0];
-                AssertNotNull(ctx.Reader().GetDocValuesSkipper("val"));
-                Scorer scorer = weight.Scorer(ctx);
-                DocIdSetIterator iterator = scorer.GetEnumerator();
+                LeafReaderContext ctx = reader.Leaves[0];
+                AssertNotNull(ctx.Reader.GetDocValuesSkipper("val"));
+                Scorer scorer = weight.GetScorer(ctx);
+                DocIdSetIterator iterator = scorer.GetIterator();
                 for (int docID = iterator.NextDoc(); docID != DocIdSetIterator.NoMoreDocs; docID = iterator.NextDoc())
                 {
                     int upTo = scorer.AdvanceShallow(docID);
@@ -433,9 +433,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 // more hits than the total hits threshold, so that non-competitive hits get skipped
                 TopDocs topDocs = searcher.Search(q, 10);
                 TopDocs exhaustive = searcher.Search(q, new TopScoreDocCollectorManager(10, int.MaxValue));
-                AssertEquals(2000, exhaustive.scoreDocs[0].doc);
-                AssertEquals(exhaustive.scoreDocs[0].doc, topDocs.scoreDocs[0].doc);
-                AssertEquals(exhaustive.scoreDocs[0].score, topDocs.scoreDocs[0].score, 0F);
+                AssertEquals(2000, exhaustive.ScoreDocs[0].Doc);
+                AssertEquals(exhaustive.ScoreDocs[0].Doc, topDocs.ScoreDocs[0].Doc);
+                AssertEquals(exhaustive.ScoreDocs[0].Score, topDocs.ScoreDocs[0].Score, 0F);
             }
         }
     }
@@ -466,17 +466,17 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => 10000.0 / v, DoubleValuesSource.Monotonicity.Decreasing);
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                ScorerSupplier supplier = weight.GetScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
 
-                int maxDoc = ctx.Reader().MaxDoc();
+                int maxDoc = ctx.Reader.MaxDoc;
                 scorer.AdvanceShallow(0);
                 float maxScore = scorer.GetMaxScore(maxDoc);
 
-                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                if (ctx.Reader.GetDocValuesSkipper("val") != null)
                 {
                     // Minimum raw value (10) produces max score: 10000 / 10 = 1000.0
                     AssertFalse(Float.IsInfinite(maxScore));
@@ -513,15 +513,15 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 DoubleValuesSource customIncreasing = new AnonymousDoubleValuesSource();
 
                 Query q = new FunctionScoreQuery(baseQuery, customIncreasing);
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 Weight weight = q.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                ScorerSupplier supplier = weight.GetScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
                 scorer.AdvanceShallow(0);
-                float maxScore = scorer.GetMaxScore(ctx.Reader().MaxDoc());
+                float maxScore = scorer.GetMaxScore(ctx.Reader.MaxDoc);
 
-                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                if (ctx.Reader.GetDocValuesSkipper("val") != null)
                 {
                     // Raw max is 500, sqrt(500) ~ 22.36
                     AssertFalse(Float.IsInfinite(maxScore));
@@ -622,13 +622,13 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => Math.Sin((double)v), DoubleValuesSource.Monotonicity.None);
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 Weight weight = scriptQuery.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                ScorerSupplier supplier = weight.ScorerSupplier(ctx);
+                ScorerSupplier supplier = weight.GetScorerSupplier(ctx);
                 AssertNotNull(supplier);
                 Scorer scorer = supplier.Get(long.MaxValue);
 
-                int maxDoc = ctx.Reader().MaxDoc();
+                int maxDoc = ctx.Reader.MaxDoc;
                 scorer.AdvanceShallow(0);
                 float maxScore = scorer.GetMaxScore(maxDoc);
 
@@ -679,41 +679,41 @@ public class TestFunctionScoreQuery : FunctionTestSetup
                 TopDocs tdDecreasing = searcher.Search(qDecreasing, 10);
                 TopDocs tdNone = searcher.Search(qNone, 10);
 
-                AssertEquals(tdIncreasing.totalHits.value, tdDecreasing.totalHits.value);
-                AssertEquals(tdIncreasing.totalHits.value, tdNone.totalHits.value);
-                AssertEquals(tdIncreasing.scoreDocs.Length, tdDecreasing.scoreDocs.Length);
-                AssertEquals(tdIncreasing.scoreDocs.Length, tdNone.scoreDocs.Length);
+                AssertEquals(tdIncreasing.TotalHits.Value, tdDecreasing.TotalHits.Value);
+                AssertEquals(tdIncreasing.TotalHits.Value, tdNone.TotalHits.Value);
+                AssertEquals(tdIncreasing.ScoreDocs.Length, tdDecreasing.ScoreDocs.Length);
+                AssertEquals(tdIncreasing.ScoreDocs.Length, tdNone.ScoreDocs.Length);
 
-                for (int i = 0; i < tdIncreasing.scoreDocs.Length; i++)
+                for (int i = 0; i < tdIncreasing.ScoreDocs.Length; i++)
                 {
-                    AssertEquals(tdIncreasing.scoreDocs[i].doc, tdDecreasing.scoreDocs[i].doc);
-                    AssertEquals(tdIncreasing.scoreDocs[i].doc, tdNone.scoreDocs[i].doc);
-                    AssertEquals(tdIncreasing.scoreDocs[i].score, tdDecreasing.scoreDocs[i].score, 1e-5F);
-                    AssertEquals(tdIncreasing.scoreDocs[i].score, tdNone.scoreDocs[i].score, 1e-5F);
+                    AssertEquals(tdIncreasing.ScoreDocs[i].Doc, tdDecreasing.ScoreDocs[i].Doc);
+                    AssertEquals(tdIncreasing.ScoreDocs[i].Doc, tdNone.ScoreDocs[i].Doc);
+                    AssertEquals(tdIncreasing.ScoreDocs[i].Score, tdDecreasing.ScoreDocs[i].Score, 1e-5F);
+                    AssertEquals(tdIncreasing.ScoreDocs[i].Score, tdNone.ScoreDocs[i].Score, 1e-5F);
                 }
 
                 // 2. Verify that they calculate appropriate maxScore bounds
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
 
                 // INCREASING
                 Weight wInc = qIncreasing.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                Scorer scorerInc = wInc.ScorerSupplier(ctx).Get(long.MaxValue);
+                Scorer scorerInc = wInc.GetScorerSupplier(ctx).Get(long.MaxValue);
                 scorerInc.AdvanceShallow(0);
-                float maxScoreInc = scorerInc.GetMaxScore(ctx.Reader().MaxDoc());
+                float maxScoreInc = scorerInc.GetMaxScore(ctx.Reader.MaxDoc);
 
                 // DECREASING
                 Weight wDec = qDecreasing.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                Scorer scorerDec = wDec.ScorerSupplier(ctx).Get(long.MaxValue);
+                Scorer scorerDec = wDec.GetScorerSupplier(ctx).Get(long.MaxValue);
                 scorerDec.AdvanceShallow(0);
-                float maxScoreDec = scorerDec.GetMaxScore(ctx.Reader().MaxDoc());
+                float maxScoreDec = scorerDec.GetMaxScore(ctx.Reader.MaxDoc);
 
                 // NONE
                 Weight wNone = qNone.CreateWeight(searcher, ScoreMode.TopScores, 1F);
-                Scorer scorerNone = wNone.ScorerSupplier(ctx).Get(long.MaxValue);
+                Scorer scorerNone = wNone.GetScorerSupplier(ctx).Get(long.MaxValue);
                 scorerNone.AdvanceShallow(0);
-                float maxScoreNone = scorerNone.GetMaxScore(ctx.Reader().MaxDoc());
+                float maxScoreNone = scorerNone.GetMaxScore(ctx.Reader.MaxDoc);
 
-                if (ctx.Reader().GetDocValuesSkipper("val") != null)
+                if (ctx.Reader.GetDocValuesSkipper("val") != null)
                 {
                     // If skipper exists, INCREASING and DECREASING should compute a tight finite max score
                     // (5.0 * innerMaxScore)

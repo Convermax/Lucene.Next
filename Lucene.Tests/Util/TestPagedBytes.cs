@@ -55,7 +55,7 @@ public class TestPagedBytes : LuceneTestCase
             @out.Dispose();
             IndexInput input = dir.OpenInput("foo", IOContext.Default);
             DataInput @in = input.Clone();
-            p.Copy(input, input.Length());
+            p.Copy(input, input.Length);
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
             byte[] verify = new byte[numBytes];
             int read = 0;
@@ -83,7 +83,7 @@ public class TestPagedBytes : LuceneTestCase
                 reader.FillSlice(slice, pos, len);
                 for (int byteUpto = 0; byteUpto < len; byteUpto++)
                 {
-                    AssertEquals(answer[pos + byteUpto], slice.bytes[slice.offset + byteUpto]);
+                    AssertEquals(answer[pos + byteUpto], slice.Bytes[slice.Offset + byteUpto]);
                 }
             }
 
@@ -159,7 +159,7 @@ public class TestPagedBytes : LuceneTestCase
                 reader.FillSlice(slice, pos, len);
                 for (int byteUpto = 0; byteUpto < len; byteUpto++)
                 {
-                    AssertEquals(answer[pos + byteUpto], slice.bytes[slice.offset + byteUpto]);
+                    AssertEquals(answer[pos + byteUpto], slice.Bytes[slice.Offset + byteUpto]);
                 }
             }
 
@@ -201,13 +201,13 @@ public class TestPagedBytes : LuceneTestCase
         IndexOutput @out = dir.CreateOutput("foo", IOContext.Default);
         for (long i = 0; i < numBytes;)
         {
-            AssertEquals(i, @out.GetFilePointer());
+            AssertEquals(i, @out.FilePointer);
             int len = (int)Math.Min(arr.Length, numBytes - i);
             @out.WriteBytes(arr, len);
             i += len;
         }
 
-        AssertEquals(numBytes, @out.GetFilePointer());
+        AssertEquals(numBytes, @out.FilePointer);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.Default);
         p.Copy(@in, numBytes);
@@ -224,7 +224,7 @@ public class TestPagedBytes : LuceneTestCase
         {
             BytesRef b = new BytesRef();
             reader.FillSlice(b, offset, 1);
-            AssertEquals(arr[(int)(offset % arr.Length)], b.bytes[b.offset]);
+            AssertEquals(arr[(int)(offset % arr.Length)], b.Bytes[b.Offset]);
         }
 
         @in.Dispose();
@@ -242,9 +242,9 @@ public class TestPagedBytes : LuceneTestCase
             pointer = b.CopyUsingLengthPrefix(bytes);
         }
 
-        AssertEquals(RamUsageTester.RamUsed(b), b.RamBytesUsed());
+        AssertEquals(RamUsageTester.RamUsed(b), b.RamBytesUsed);
         PagedBytes.Reader reader = b.Freeze(Random().NextBoolean());
-        AssertEquals(RamUsageTester.RamUsed(b), b.RamBytesUsed());
-        AssertEquals(RamUsageTester.RamUsed(reader), reader.RamBytesUsed());
+        AssertEquals(RamUsageTester.RamUsed(b), b.RamBytesUsed);
+        AssertEquals(RamUsageTester.RamUsed(reader), reader.RamBytesUsed);
     }
 }

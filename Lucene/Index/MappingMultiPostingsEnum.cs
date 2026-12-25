@@ -17,7 +17,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
     private readonly IList<MappingPostingsSub> subs = new List<MappingPostingsSub>();
     private class MappingPostingsSub : DocIDMerger<MappingPostingsSub>.Sub
     {
-        public PostingsEnum postings;
+        public PostingsEnum Postings;
         public MappingPostingsSub(MergeState.DocMap docMap) : base(docMap)
         {
         }
@@ -26,7 +26,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         {
             try
             {
-                return postings.NextDoc();
+                return Postings.NextDoc();
             }
             catch (IOException ioe)
             {
@@ -41,25 +41,25 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
     public MappingMultiPostingsEnum(string field, MergeState mergeState)
     {
         this.field = field;
-        allSubs = new MappingPostingsSub[mergeState.fieldsProducers.Length];
+        allSubs = new MappingPostingsSub[mergeState.FieldsProducers.Length];
         for (int i = 0; i < allSubs.Length; i++)
         {
-            allSubs[i] = new MappingPostingsSub(mergeState.docMaps[i]);
+            allSubs[i] = new MappingPostingsSub(mergeState.DocMaps[i]);
         }
 
-        this.docIDMerger = DocIDMerger<MappingPostingsSub>.Of(subs, allSubs.Length, mergeState.needsIndexSort);
+        this.docIDMerger = DocIDMerger<MappingPostingsSub>.Of(subs, allSubs.Length, mergeState.NeedsIndexSort);
     }
 
     internal MappingMultiPostingsEnum Reset(MultiPostingsEnum postingsEnum)
     {
         this.multiDocsAndPositionsEnum = postingsEnum;
-        MultiPostingsEnum.EnumWithSlice[] subsArray = postingsEnum.GetSubs();
-        int count = postingsEnum.GetNumSubs();
+        MultiPostingsEnum.EnumWithSlice[] subsArray = postingsEnum.Subs;
+        int count = postingsEnum.NumSubs;
         subs.Clear();
         for (int i = 0; i < count; i++)
         {
-            MappingPostingsSub sub = allSubs[subsArray[i].slice.readerIndex];
-            sub.postings = subsArray[i].postingsEnum;
+            MappingPostingsSub sub = allSubs[subsArray[i].Slice.ReaderIndex];
+            sub.Postings = subsArray[i].PostingsEnum;
             subs.Add(sub);
         }
 
@@ -67,20 +67,20 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         return this;
     }
 
-    public override int Freq()
-    {
-        return current.postings.Freq();
-    }
+    public override int Freq => current.Postings.Freq;
 
-    public override int DocID()
+    public override int DocID
     {
-        if (current == null)
+        get
         {
-            return -1;
-        }
-        else
-        {
-            return current.mappedDocID;
+            if (current == null)
+            {
+                return -1;
+            }
+            else
+            {
+                return current.MappedDocID;
+            }
         }
     }
 
@@ -98,48 +98,45 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         }
         else
         {
-            return current.mappedDocID;
+            return current.MappedDocID;
         }
     }
 
     public override int NextPosition()
     {
-        int pos = current.postings.NextPosition();
+        int pos = current.Postings.NextPosition();
         if (pos < 0)
         {
-            throw new CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
+            throw new CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.MappedDocID, current.Postings.ToString());
         }
         else if (pos > IndexWriter.MaxPosition)
         {
-            throw new CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MaxPosition + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
+            throw new CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MaxPosition + "), field=\"" + field + "\" doc=" + current.MappedDocID, current.Postings.ToString());
         }
 
         return pos;
     }
 
-    public override int StartOffset()
-    {
-        return current.postings.StartOffset();
-    }
+    public override int StartOffset => current.Postings.StartOffset;
 
-    public override int EndOffset()
-    {
-        return current.postings.EndOffset();
-    }
+    public override int EndOffset => current.Postings.EndOffset;
 
     public override BytesRef GetPayload()
     {
-        return current.postings.GetPayload();
+        return current.Postings.GetPayload();
     }
 
-    public override long Cost()
+    public override long Cost
     {
-        long cost = 0;
-        foreach (MappingPostingsSub sub in subs)
+        get
         {
-            cost += sub.postings.Cost();
-        }
+            long cost = 0;
+            foreach (MappingPostingsSub sub in subs)
+            {
+                cost += sub.Postings.Cost;
+            }
 
-        return cost;
+            return cost;
+        }
     }
 }

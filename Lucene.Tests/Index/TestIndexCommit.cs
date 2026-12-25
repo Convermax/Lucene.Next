@@ -17,44 +17,23 @@ public class TestIndexCommit : LuceneTestCase
 
     private sealed class AnonymousIndexCommit : IndexCommit
     {
-        public override string GetSegmentsFileName()
-        {
-            return "a";
-        }
+        public override string SegmentsFileName => "a";
 
-        public override Directory GetDirectory()
-        {
-            return dir;
-        }
+        public override Directory Directory => dir;
 
-        public override ICollection<string> GetFileNames()
-        {
-            return null;
-        }
+        public override ICollection<string> FileNames => null;
 
         public override void Delete()
         {
         }
 
-        public override long GetGeneration()
-        {
-            return 0;
-        }
+        public override long Generation => 0;
 
-        public override Dictionary<string, string> GetUserData()
-        {
-            return null;
-        }
+        public override Dictionary<string, string> UserData => null;
 
-        public override bool IsDeleted()
-        {
-            return false;
-        }
+        public override bool IsDeleted => false;
 
-        public override int GetSegmentCount()
-        {
-            return 2;
-        }
+        public override int SegmentCount => 2;
 
         private readonly // LUCENE-2417: equals and hashCode() impl was inconsistent
         Directory dir;
@@ -67,44 +46,23 @@ public class TestIndexCommit : LuceneTestCase
 
     private sealed class AnonymousIndexCommit1 : IndexCommit
     {
-        public override string GetSegmentsFileName()
-        {
-            return "b";
-        }
+        public override string SegmentsFileName => "b";
 
-        public override Directory GetDirectory()
-        {
-            return dir;
-        }
+        public override Directory Directory => dir;
 
-        public override ICollection<string> GetFileNames()
-        {
-            return null;
-        }
+        public override ICollection<string> FileNames => null;
 
         public override void Delete()
         {
         }
 
-        public override long GetGeneration()
-        {
-            return 0;
-        }
+        public override long Generation => 0;
 
-        public override Dictionary<string, string> GetUserData()
-        {
-            return null;
-        }
+        public override Dictionary<string, string> UserData => null;
 
-        public override bool IsDeleted()
-        {
-            return false;
-        }
+        public override bool IsDeleted => false;
 
-        public override int GetSegmentCount()
-        {
-            return 2;
-        }
+        public override int SegmentCount => 2;
 
         private readonly // LUCENE-2417: equals and hashCode() impl was inconsistent
         Directory dir;

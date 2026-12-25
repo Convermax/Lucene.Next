@@ -43,92 +43,53 @@ public class BasicStats
 
     // ------------------------- Getter/setter methods -------------------------
     /// <summary>
-    /// Returns the number of documents.
+    /// Gets or sets the number of documents.
     /// </summary>
-    public virtual long GetNumberOfDocuments()
+    public virtual long NumberOfDocuments
     {
-        return numberOfDocuments;
+        get => numberOfDocuments;
+        set => this.numberOfDocuments = value;
     }
 
     /// <summary>
-    /// Sets the number of documents.
+    /// Gets or sets the total number of tokens in the field.
     /// </summary>
-    public virtual void SetNumberOfDocuments(long numberOfDocuments)
+    /// <seealso cref="Lucene.Index.Terms.SumTotalTermFreq"/>
+    public virtual long NumberOfFieldTokens
     {
-        this.numberOfDocuments = numberOfDocuments;
+        get => numberOfFieldTokens;
+        set => this.numberOfFieldTokens = value;
     }
 
     /// <summary>
-    /// Returns the total number of tokens in the field.
+    /// Gets or sets the average field length.
     /// </summary>
-    /// <seealso cref="Lucene.Index.Terms.GetSumTotalTermFreq()"/>
-    public virtual long GetNumberOfFieldTokens()
+    public virtual double AvgFieldLength
     {
-        return numberOfFieldTokens;
+        get => avgFieldLength;
+        set => this.avgFieldLength = value;
     }
 
     /// <summary>
-    /// Sets the total number of tokens in the field.
+    /// Gets or sets the document frequency.
     /// </summary>
-    /// <seealso cref="Lucene.Index.Terms.GetSumTotalTermFreq()"/>
-    public virtual void SetNumberOfFieldTokens(long numberOfFieldTokens)
+    public virtual long DocFreq
     {
-        this.numberOfFieldTokens = numberOfFieldTokens;
+        get => docFreq;
+        set => this.docFreq = value;
     }
 
     /// <summary>
-    /// Returns the average field length.
+    /// Gets or sets the total number of occurrences of this term across all documents.
     /// </summary>
-    public virtual double GetAvgFieldLength()
+    public virtual long TotalTermFreq
     {
-        return avgFieldLength;
-    }
-
-    /// <summary>
-    /// Sets the average field length.
-    /// </summary>
-    public virtual void SetAvgFieldLength(double avgFieldLength)
-    {
-        this.avgFieldLength = avgFieldLength;
-    }
-
-    /// <summary>
-    /// Returns the document frequency.
-    /// </summary>
-    public virtual long GetDocFreq()
-    {
-        return docFreq;
-    }
-
-    /// <summary>
-    /// Sets the document frequency.
-    /// </summary>
-    public virtual void SetDocFreq(long docFreq)
-    {
-        this.docFreq = docFreq;
-    }
-
-    /// <summary>
-    /// Returns the total number of occurrences of this term across all documents.
-    /// </summary>
-    public virtual long GetTotalTermFreq()
-    {
-        return totalTermFreq;
-    }
-
-    /// <summary>
-    /// Sets the total number of occurrences of this term across all documents.
-    /// </summary>
-    public virtual void SetTotalTermFreq(long totalTermFreq)
-    {
-        this.totalTermFreq = totalTermFreq;
+        get => totalTermFreq;
+        set => this.totalTermFreq = value;
     }
 
     /// <summary>
     /// Returns the total boost.
     /// </summary>
-    public virtual double GetBoost()
-    {
-        return boost;
-    }
+    public virtual double Boost => boost;
 }

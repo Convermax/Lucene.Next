@@ -32,8 +32,5 @@ public class CollectorMemoryTracker : IMemoryTracker
         }
     }
 
-    public virtual long GetBytes()
-    {
-        return memoryUsage.Get();
-    }
+    public virtual long Bytes => memoryUsage.Get();
 }

@@ -32,7 +32,7 @@ public class MatchAllDocsQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is FieldQueryNode fqn)
         {
-            if (fqn.GetField().ToString().Equals("*") && fqn.GetText().ToString().Equals("*"))
+            if (fqn.Field.ToString().Equals("*") && fqn.Text.ToString().Equals("*"))
             {
                 return new MatchAllDocsQueryNode();
             }

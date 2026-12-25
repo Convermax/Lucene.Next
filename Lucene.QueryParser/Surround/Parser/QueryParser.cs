@@ -57,7 +57,7 @@ public class QueryParser : IQueryParserConstants
         }
         catch (TokenMgrError tme)
         {
-            throw new ParseException(tme.GetMessage());
+            throw new ParseException(tme.Message);
         }
     }
 
@@ -71,17 +71,17 @@ public class QueryParser : IQueryParserConstants
 
     protected virtual SrndQuery GetOrQuery(IList<SrndQuery> queries, bool infix, Token orToken)
     {
-        return new OrQuery(queries, infix, orToken.image);
+        return new OrQuery(queries, infix, orToken.Image);
     }
 
     protected virtual SrndQuery GetAndQuery(IList<SrndQuery> queries, bool infix, Token andToken)
     {
-        return new AndQuery(queries, infix, andToken.image);
+        return new AndQuery(queries, infix, andToken.Image);
     }
 
     protected virtual SrndQuery GetNotQuery(IList<SrndQuery> queries, Token notToken)
     {
-        return new NotQuery(queries, notToken.image);
+        return new NotQuery(queries, notToken.Image);
     }
 
     protected static int GetOpDistance(string distanceOp)
@@ -92,7 +92,7 @@ public class QueryParser : IQueryParserConstants
 
     protected static void CheckDistanceSubQueries(DistanceQuery distq, string opName)
     {
-        string m = distq.DistanceSubQueryNotAllowed();
+        string m = distq.DistanceSubQueryNotAllowed;
         if (m != null)
         {
             throw new ParseException("Operator " + opName + ": " + m);
@@ -101,8 +101,8 @@ public class QueryParser : IQueryParserConstants
 
     protected virtual SrndQuery GetDistanceQuery(IList<SrndQuery> queries, bool infix, Token dToken, bool ordered)
     {
-        DistanceQuery dq = new DistanceQuery(queries, infix, GetOpDistance(dToken.image), dToken.image, ordered);
-        CheckDistanceSubQueries(dq, dToken.image);
+        DistanceQuery dq = new DistanceQuery(queries, infix, GetOpDistance(dToken.Image), dToken.Image, ordered);
+        CheckDistanceSubQueries(dq, dToken.Image);
         return dq;
     }
 
@@ -191,7 +191,7 @@ public class QueryParser : IQueryParserConstants
                 fieldNames = new List<string>();
             }
 
-            fieldNames.Add(fieldName.image);
+            fieldNames.Add(fieldName.Image);
         }
 
         {
@@ -557,7 +557,7 @@ public class QueryParser : IQueryParserConstants
                     term = JjConsumeToken(IQueryParserConstants.term);
                     {
                         if ("" != null)
-                            return GetTermQuery(term.image, false);
+                            return GetTermQuery(term.Image, false);
                     }
                 }
 
@@ -566,7 +566,7 @@ public class QueryParser : IQueryParserConstants
                     term = JjConsumeToken(Quoted);
                     {
                         if ("" != null)
-                            return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
+                            return GetTermQuery(term.Image.Substring(1, term.Image.Length - 1), true);
                     }
                 }
 
@@ -574,17 +574,17 @@ public class QueryParser : IQueryParserConstants
                 {
                     term = JjConsumeToken(Suffixterm);
                     /* ending in * */
-                    if (!AllowedSuffix(term.image))
+                    if (!AllowedSuffix(term.Image))
                     {
                         {
                             if (true)
-                                throw new ParseException(TruncationErrorMessage + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.Image);
                         }
                     }
 
                     {
                         if ("" != null)
-                            return GetPrefixQuery(term.image.Substring(0, term.image.Length - 1), false);
+                            return GetPrefixQuery(term.Image.Substring(0, term.Image.Length - 1), false);
                     }
                 }
 
@@ -592,17 +592,17 @@ public class QueryParser : IQueryParserConstants
                 {
                     term = JjConsumeToken(Truncterm);
                     /* with at least one * or ? */
-                    if (!AllowedTruncation(term.image))
+                    if (!AllowedTruncation(term.Image))
                     {
                         {
                             if (true)
-                                throw new ParseException(TruncationErrorMessage + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.Image);
                         }
                     }
 
                     {
                         if ("" != null)
-                            return GetTruncQuery(term.image);
+                            return GetTruncQuery(term.Image);
                     }
                 }
 
@@ -610,17 +610,17 @@ public class QueryParser : IQueryParserConstants
                 {
                     term = JjConsumeToken(Truncquoted);
                     /* eg. "9b-b,m"* */
-                    if ((term.image.Length - 3) < MinimumPrefixLength)
+                    if ((term.Image.Length - 3) < MinimumPrefixLength)
                     {
                         {
                             if (true)
-                                throw new ParseException(TruncationErrorMessage + term.image);
+                                throw new ParseException(TruncationErrorMessage + term.Image);
                         }
                     }
 
                     {
                         if ("" != null)
-                            return GetPrefixQuery(term.image.Substring(1, term.image.Length - 2), true);
+                            return GetPrefixQuery(term.Image.Substring(1, term.Image.Length - 2), true);
                     }
                 }
 
@@ -655,13 +655,13 @@ public class QueryParser : IQueryParserConstants
             float f;
             try
             {
-                f = float.Parse(weight.image, CultureInfo.InvariantCulture);
+                f = float.Parse(weight.Image, CultureInfo.InvariantCulture);
             }
             catch (Exception floatExc)
             {
                 {
                     if (true)
-                        throw new ParseException(BoostErrorMessage + weight.image + " (" + floatExc + ")");
+                        throw new ParseException(BoostErrorMessage + weight.Image + " (" + floatExc + ")");
                 }
             }
 
@@ -669,11 +669,11 @@ public class QueryParser : IQueryParserConstants
             {
                 {
                     if (true)
-                        throw new ParseException(BoostErrorMessage + weight.image);
+                        throw new ParseException(BoostErrorMessage + weight.Image);
                 }
             }
 
-            q.SetWeight(f * q.GetWeight()); /* left associative, fwiw */
+            q.Weight = f * q.Weight; /* left associative, fwiw */
         }
 
     breakLabel8:;
@@ -682,7 +682,7 @@ public class QueryParser : IQueryParserConstants
     private bool Jj_2_1(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_1());
@@ -709,15 +709,15 @@ public class QueryParser : IQueryParserConstants
     /// <summary>
     /// Generated Token Manager.
     /// </summary>
-    public QueryParserTokenManager token_source;
+    public QueryParserTokenManager Token_source;
     /// <summary>
     /// Current token.
     /// </summary>
-    public Token token;
+    public Token Token;
     /// <summary>
     /// Next token.
     /// </summary>
-    public Token jj_nt;
+    public Token Jj_nt;
     private int jj_ntk;
     private Token jj_scanpos, jj_lastpos;
     private int jj_la;
@@ -754,8 +754,8 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public QueryParser(ICharStream stream)
     {
-        token_source = new QueryParserTokenManager(stream);
-        token = new Token();
+        Token_source = new QueryParserTokenManager(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 10; i++)
@@ -769,8 +769,8 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public virtual void ReInit(ICharStream stream)
     {
-        token_source.ReInit(stream);
-        token = new Token();
+        Token_source.ReInit(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 10; i++)
@@ -784,8 +784,8 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public QueryParser(QueryParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 10; i++)
@@ -799,8 +799,8 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public virtual void ReInit(QueryParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 10; i++)
@@ -812,12 +812,12 @@ public class QueryParser : IQueryParserConstants
     private Token JjConsumeToken(int kind)
     {
         Token oldToken;
-        if ((oldToken = token).next != null)
-            token = token.next;
+        if ((oldToken = Token).Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
-        if (token.kind == kind)
+        if (Token.Kind == kind)
         {
             jj_gen++;
             if (++jj_gc > 100)
@@ -835,10 +835,10 @@ public class QueryParser : IQueryParserConstants
                 }
             }
 
-            return token;
+            return Token;
         }
 
-        token = oldToken;
+        Token = oldToken;
         jj_kind = kind;
         throw GenerateParseException();
     }
@@ -857,35 +857,35 @@ public class QueryParser : IQueryParserConstants
         if (jj_scanpos == jj_lastpos)
         {
             jj_la--;
-            if (jj_scanpos.next == null)
+            if (jj_scanpos.Next == null)
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next = token_source.GetNextToken();
+                jj_lastpos = jj_scanpos = jj_scanpos.Next = Token_source.GetNextToken();
             }
             else
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next;
+                jj_lastpos = jj_scanpos = jj_scanpos.Next;
             }
         }
         else
         {
-            jj_scanpos = jj_scanpos.next;
+            jj_scanpos = jj_scanpos.Next;
         }
 
         if (jj_rescan)
         {
             int i = 0;
-            Token tok = token;
+            Token tok = Token;
             while (tok != null && tok != jj_scanpos)
             {
                 i++;
-                tok = tok.next;
+                tok = tok.Next;
             }
 
             if (tok != null)
                 JjAddErrorToken(kind, i);
         }
 
-        if (jj_scanpos.kind != kind)
+        if (jj_scanpos.Kind != kind)
             return true;
         if (jj_la == 0 && jj_scanpos == jj_lastpos)
             throw jj_ls;
@@ -897,13 +897,13 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public Token GetNextToken()
     {
-        if (token.next != null)
-            token = token.next;
+        if (Token.Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
         jj_gen++;
-        return token;
+        return Token;
     }
 
     /// <summary>
@@ -911,13 +911,13 @@ public class QueryParser : IQueryParserConstants
     /// </summary>
     public Token GetToken(int index)
     {
-        Token t = token;
+        Token t = Token;
         for (int i = 0; i < index; i++)
         {
-            if (t.next != null)
-                t = t.next;
+            if (t.Next != null)
+                t = t.Next;
             else
-                t = t.next = token_source.GetNextToken();
+                t = t.Next = Token_source.GetNextToken();
         }
 
         return t;
@@ -925,10 +925,10 @@ public class QueryParser : IQueryParserConstants
 
     private int JjNtkF()
     {
-        if ((jj_nt = token.next) == null)
-            return (jj_ntk = (token.next = token_source.GetNextToken()).kind);
+        if ((Jj_nt = Token.Next) == null)
+            return (jj_ntk = (Token.Next = Token_source.GetNextToken()).Kind);
         else
-            return (jj_ntk = jj_nt.kind);
+            return (jj_ntk = Jj_nt.Kind);
     }
 
     private List<int[]> jj_expentries = new List<int[]>();
@@ -1030,17 +1030,14 @@ public class QueryParser : IQueryParserConstants
             exptokseq[i] = jj_expentries[i];
         }
 
-        return new ParseException(token, exptokseq, tokenImage);
+        return new ParseException(Token, exptokseq, tokenImage);
     }
 
     private bool trace_enabled = false;
     /// <summary>
     /// Trace enabled.
     /// </summary>
-    public bool TraceEnabled()
-    {
-        return trace_enabled;
-    }
+    public bool TraceEnabled => trace_enabled;
 
     /// <summary>
     /// Enable tracing.
@@ -1105,7 +1102,7 @@ public class QueryParser : IQueryParserConstants
         }
 
         p.gen = jj_gen + xla - jj_la;
-        p.first = token;
+        p.first = Token;
         p.arg = xla;
     }
 

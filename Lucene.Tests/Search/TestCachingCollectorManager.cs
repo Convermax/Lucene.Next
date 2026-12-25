@@ -21,17 +21,17 @@ public class TestCachingCollectorManager : LuceneTestCase
         CachingCollectorManager<TopScoreDocCollector, TopDocs> caching = new CachingCollectorManager<TopScoreDocCollector, TopDocs>(new TopScoreDocCollectorManager(10, int.MaxValue), false, null, 0);
 
         searcher.Search(MatchAllDocsQuery.Instance, caching);
-        AssertFalse(caching.IsCached());
+        AssertFalse(caching.IsCached);
         AssertThrows(typeof(InvalidOperationException), () => caching.Replay(new TopScoreDocCollectorManager(10, int.MaxValue)));
 
-        searcher.GetIndexReader().Dispose();
+        searcher.IndexReader.Dispose();
         dir.Dispose();
     }
 
     public virtual void TestNotCachedBeforeSearch()
     {
         CachingCollectorManager<TopScoreDocCollector, TopDocs> caching = new CachingCollectorManager<TopScoreDocCollector, TopDocs>(new TopScoreDocCollectorManager(10, int.MaxValue), false, null, int.MaxValue);
-        AssertFalse(caching.IsCached());
+        AssertFalse(caching.IsCached);
 
         AssertThrows(typeof(InvalidOperationException), () => caching.Replay(new TopScoreDocCollectorManager(10, int.MaxValue)));
     }
@@ -51,14 +51,14 @@ public class TestCachingCollectorManager : LuceneTestCase
         CachingCollectorManager<TopScoreDocCollector, TopDocs> caching = new CachingCollectorManager<TopScoreDocCollector, TopDocs>(new TopScoreDocCollectorManager(10, int.MaxValue), true, null, int.MaxValue);
 
         TopDocs firstResult = searcher.Search(MatchAllDocsQuery.Instance, caching);
-        AssertTrue(caching.IsCached());
-        AssertEquals(10, firstResult.totalHits.value);
+        AssertTrue(caching.IsCached);
+        AssertEquals(10, firstResult.TotalHits.Value);
 
         TopDocs replayResult = caching.Replay(new TopScoreDocCollectorManager(10, int.MaxValue));
-        AssertEquals(firstResult.totalHits.value, replayResult.totalHits.value);
-        AssertEquals(firstResult.scoreDocs.Length, replayResult.scoreDocs.Length);
+        AssertEquals(firstResult.TotalHits.Value, replayResult.TotalHits.Value);
+        AssertEquals(firstResult.ScoreDocs.Length, replayResult.ScoreDocs.Length);
 
-        searcher.GetIndexReader().Dispose();
+        searcher.IndexReader.Dispose();
         dir.Dispose();
     }
 

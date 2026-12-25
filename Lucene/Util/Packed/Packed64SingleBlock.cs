@@ -48,10 +48,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         Arrays.Fill(blocks, 0L);
     }
 
-    public override long RamBytesUsed()
-    {
-        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(blocks);
-    }
+    public override long RamBytesUsed => RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(blocks);
 
     public override int Get(int index, long[] arr, int off, int len)
     {
@@ -84,9 +81,9 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         if (Asserts.Enabled && !(index % valuesPerBlock == 0))
             throw new InvalidOperationException("index%valuesPerBlock==0");
         PackedInts.IDecoder decoder = BulkOperation.Of(PackedInts.Format.PackedSingleBlock, bitsPerValue);
-        if (Asserts.Enabled && !(decoder.LongBlockCount() == 1))
+        if (Asserts.Enabled && !(decoder.LongBlockCount == 1))
             throw new InvalidOperationException("decoder.LongBlockCount()==1");
-        if (Asserts.Enabled && !(decoder.LongValueCount() == valuesPerBlock))
+        if (Asserts.Enabled && !(decoder.LongValueCount == valuesPerBlock))
             throw new InvalidOperationException("decoder.LongValueCount()==valuesPerBlock");
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
@@ -140,9 +137,9 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
         if (Asserts.Enabled && !(index % valuesPerBlock == 0))
             throw new InvalidOperationException("index%valuesPerBlock==0");
         BulkOperation op = BulkOperation.Of(PackedInts.Format.PackedSingleBlock, bitsPerValue);
-        if (Asserts.Enabled && !(op.LongBlockCount() == 1))
+        if (Asserts.Enabled && !(op.LongBlockCount == 1))
             throw new InvalidOperationException("op.LongBlockCount()==1");
-        if (Asserts.Enabled && !(op.LongValueCount() == valuesPerBlock))
+        if (Asserts.Enabled && !(op.LongValueCount == valuesPerBlock))
             throw new InvalidOperationException("op.LongValueCount()==valuesPerBlock");
         int blockIndex = index / valuesPerBlock;
         int nblocks = (index + len) / valuesPerBlock - blockIndex;
@@ -216,7 +213,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(bitsPerValue=" + bitsPerValue + ",size=" + Size() + ",blocks=" + blocks.Length + ")";
+        return GetType().GetSimpleName() + "(bitsPerValue=" + bitsPerValue + ",size=" + Count + ",blocks=" + blocks.Length + ")";
     }
 
     public static Packed64SingleBlock Create(int valueCount, int bitsPerValue)

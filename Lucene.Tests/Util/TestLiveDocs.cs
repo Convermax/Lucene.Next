@@ -18,9 +18,9 @@ public class TestLiveDocs : LuceneTestCase
         sparseSet.Set(50);
         sparseSet.Set(100);
         // WHEN
-        SparseLiveDocs liveDocs = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
+        SparseLiveDocs liveDocs = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
         // THEN
-        AssertEquals(3, liveDocs.DeletedCount());
+        AssertEquals(3, liveDocs.DeletedCount);
         AssertFalse("Doc 10 should be deleted", liveDocs[10]);
         AssertFalse("Doc 50 should be deleted", liveDocs[50]);
         AssertFalse("Doc 100 should be deleted", liveDocs[100]);
@@ -38,9 +38,9 @@ public class TestLiveDocs : LuceneTestCase
         fixedSet.Clear(50);
         fixedSet.Clear(100);
         // WHEN
-        DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        DenseLiveDocs liveDocs = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // THEN
-        AssertEquals(3, liveDocs.DeletedCount());
+        AssertEquals(3, liveDocs.DeletedCount);
         AssertFalse("Doc 10 should be deleted", liveDocs[10]);
         AssertFalse("Doc 50 should be deleted", liveDocs[50]);
         AssertFalse("Doc 100 should be deleted", liveDocs[100]);
@@ -67,9 +67,9 @@ public class TestLiveDocs : LuceneTestCase
             sparseSet.Set(doc);
         }
 
-        SparseLiveDocs liveDocs = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
+        SparseLiveDocs liveDocs = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.DeletedDocsIterator();
+        DocIdSetIterator it = liveDocs.GetDeletedDocsIterator();
         IList<int> iteratedDocs = new List<int>();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
@@ -77,7 +77,7 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // THEN
-        AssertEquals("Iterator cost should match deleted count", deletedDocs.Length, it.Cost());
+        AssertEquals("Iterator cost should match deleted count", deletedDocs.Length, it.Cost);
         AssertEquals("Should iterate exact number of deleted docs", deletedDocs.Length, iteratedDocs.Count);
         for (int i = 0; i < deletedDocs.Length; i++)
         {
@@ -105,9 +105,9 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(doc);
         }
 
-        DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        DenseLiveDocs liveDocs = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.DeletedDocsIterator();
+        DocIdSetIterator it = liveDocs.GetDeletedDocsIterator();
         IList<int> iteratedDocs = new List<int>();
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
@@ -115,7 +115,7 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // THEN
-        AssertEquals("Iterator cost should match deleted count", deletedDocs.Length, it.Cost());
+        AssertEquals("Iterator cost should match deleted count", deletedDocs.Length, it.Cost);
         AssertEquals("Should iterate exact number of deleted docs", deletedDocs.Length, iteratedDocs.Count);
         for (int i = 0; i < deletedDocs.Length; i++)
         {
@@ -148,13 +148,13 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        DocIdSetIterator sparseIt = sparse.DeletedDocsIterator();
-        DocIdSetIterator denseIt = dense.DeletedDocsIterator();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        DocIdSetIterator sparseIt = sparse.GetDeletedDocsIterator();
+        DocIdSetIterator denseIt = dense.GetDeletedDocsIterator();
         // THEN
-        AssertEquals("Deleted counts should match", sparse.DeletedCount(), dense.DeletedCount());
-        AssertEquals("Lengths should match", sparse.Length(), dense.Length());
+        AssertEquals("Deleted counts should match", sparse.DeletedCount, dense.DeletedCount);
+        AssertEquals("Lengths should match", sparse.Length, dense.Length);
         for (int i = 0; i < maxDoc; i++)
         {
             AssertEquals("get(" + i + ") should match", sparse[i], dense[i]);
@@ -177,11 +177,11 @@ public class TestLiveDocs : LuceneTestCase
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
         fixedSet.Set(0, maxDoc);
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator sparseIt = sparse.DeletedDocsIterator();
-        DocIdSetIterator denseIt = dense.DeletedDocsIterator();
+        DocIdSetIterator sparseIt = sparse.GetDeletedDocsIterator();
+        DocIdSetIterator denseIt = dense.GetDeletedDocsIterator();
         // THEN
         AssertEquals(DocIdSetIterator.NoMoreDocs, sparseIt.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, denseIt.NextDoc());
@@ -198,9 +198,9 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(i);
         }
 
-        DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        DenseLiveDocs liveDocs = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.DeletedDocsIterator();
+        DocIdSetIterator it = liveDocs.GetDeletedDocsIterator();
         // THEN
         AssertEquals(20, it.Advance(15));
         AssertEquals(30, it.NextDoc());
@@ -228,13 +228,13 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        IList<int> sparseDeleted = CollectDocs(sparse.DeletedDocsIterator());
-        IList<int> denseDeleted = CollectDocs(dense.DeletedDocsIterator());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        IList<int> sparseDeleted = CollectDocs(sparse.GetDeletedDocsIterator());
+        IList<int> denseDeleted = CollectDocs(dense.GetDeletedDocsIterator());
         // THEN
-        AssertEquals("Deleted counts should match expected", expectedDeleted.Count, sparse.DeletedCount());
-        AssertEquals("Sparse and dense counts should match", sparse.DeletedCount(), dense.DeletedCount());
+        AssertEquals("Deleted counts should match expected", expectedDeleted.Count, sparse.DeletedCount);
+        AssertEquals("Sparse and dense counts should match", sparse.DeletedCount, dense.DeletedCount);
         for (int i = 0; i < maxDoc; i++)
         {
             bool expectedLive = !expectedDeleted.Contains(i);
@@ -260,10 +260,10 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        long sparseBytes = sparse.RamBytesUsed();
-        long denseBytes = dense.RamBytesUsed();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        long sparseBytes = sparse.RamBytesUsed;
+        long denseBytes = dense.RamBytesUsed;
         // THEN
         AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ", ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes);
         AssertTrue("Sparse should use significantly less memory (< 50%) for very sparse deletions (ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
@@ -283,14 +283,14 @@ public class TestLiveDocs : LuceneTestCase
         liveSet.Clear(50);
         liveSet.Clear(100);
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseDeleted, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(liveSet, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseDeleted, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(liveSet, maxDoc).Build();
         // THEN
-        AssertEquals(3, sparse.DeletedCount());
+        AssertEquals(3, sparse.DeletedCount);
         AssertFalse(sparse[10]);
         AssertFalse(sparse[50]);
         AssertTrue(sparse[11]);
-        AssertEquals(3, dense.DeletedCount());
+        AssertEquals(3, dense.DeletedCount);
         AssertFalse(dense[10]);
         AssertFalse(dense[50]);
         AssertTrue(dense[11]);
@@ -313,12 +313,12 @@ public class TestLiveDocs : LuceneTestCase
             sparseSet.Set(doc);
         }
 
-        SparseLiveDocs liveDocs = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
+        SparseLiveDocs liveDocs = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.LiveDocsIterator();
+        DocIdSetIterator it = liveDocs.GetLiveDocsIterator();
         IList<int> iteratedDocs = CollectDocs(it);
         // THEN
-        AssertEquals("Iterator cost should match live count", maxDoc - deletedDocs.Length, it.Cost());
+        AssertEquals("Iterator cost should match live count", maxDoc - deletedDocs.Length, it.Cost);
         AssertEquals("Should iterate exact number of live docs", maxDoc - deletedDocs.Length, iteratedDocs.Count);
         foreach (int deletedDoc in deletedDocs)
         {
@@ -349,12 +349,12 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(doc);
         }
 
-        DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        DenseLiveDocs liveDocs = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.LiveDocsIterator();
+        DocIdSetIterator it = liveDocs.GetLiveDocsIterator();
         IList<int> iteratedDocs = CollectDocs(it);
         // THEN
-        AssertEquals("Iterator cost should match live count", maxDoc - deletedDocs.Length, it.Cost());
+        AssertEquals("Iterator cost should match live count", maxDoc - deletedDocs.Length, it.Cost);
         AssertEquals("Should iterate exact number of live docs", maxDoc - deletedDocs.Length, iteratedDocs.Count);
         foreach (int deletedDoc in deletedDocs)
         {
@@ -391,11 +391,11 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(doc);
         }
 
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator sparseIt = sparse.LiveDocsIterator();
-        DocIdSetIterator denseIt = dense.LiveDocsIterator();
+        DocIdSetIterator sparseIt = sparse.GetLiveDocsIterator();
+        DocIdSetIterator denseIt = dense.GetLiveDocsIterator();
         // THEN
         int sparseDoc, denseDoc;
         do
@@ -414,11 +414,11 @@ public class TestLiveDocs : LuceneTestCase
         SparseFixedBitSet sparseSet = new SparseFixedBitSet(maxDoc);
         FixedBitSet fixedSet = new FixedBitSet(maxDoc);
         fixedSet.Set(0, maxDoc);
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator sparseIt = sparse.LiveDocsIterator();
-        DocIdSetIterator denseIt = dense.LiveDocsIterator();
+        DocIdSetIterator sparseIt = sparse.GetLiveDocsIterator();
+        DocIdSetIterator denseIt = dense.GetLiveDocsIterator();
         IList<int> sparseDocs = CollectDocs(sparseIt);
         IList<int> denseDocs = CollectDocs(denseIt);
         // THEN
@@ -442,9 +442,9 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(i);
         }
 
-        DenseLiveDocs liveDocs = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
+        DenseLiveDocs liveDocs = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
         // WHEN
-        DocIdSetIterator it = liveDocs.LiveDocsIterator();
+        DocIdSetIterator it = liveDocs.GetLiveDocsIterator();
         // THEN
         AssertEquals(11, it.Advance(10));
         AssertEquals(12, it.NextDoc());
@@ -476,10 +476,10 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        IList<int> sparseLive = CollectDocs(sparse.LiveDocsIterator());
-        IList<int> denseLive = CollectDocs(dense.LiveDocsIterator());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        IList<int> sparseLive = CollectDocs(sparse.GetLiveDocsIterator());
+        IList<int> denseLive = CollectDocs(dense.GetLiveDocsIterator());
         // THEN
         AssertEquals("Sparse live iterator should return all live docs", expectedLive, sparseLive);
         AssertEquals("Dense live iterator should return all live docs", expectedLive, denseLive);
@@ -506,17 +506,17 @@ public class TestLiveDocs : LuceneTestCase
         sparseSet.Set(0);
         fixedSet.Clear(0);
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        IList<int> sparseDeleted = CollectDocs(sparse.DeletedDocsIterator());
-        IList<int> denseDeleted = CollectDocs(dense.DeletedDocsIterator());
-        IList<int> sparseLive = CollectDocs(sparse.LiveDocsIterator());
-        IList<int> denseLive = CollectDocs(dense.LiveDocsIterator());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        IList<int> sparseDeleted = CollectDocs(sparse.GetDeletedDocsIterator());
+        IList<int> denseDeleted = CollectDocs(dense.GetDeletedDocsIterator());
+        IList<int> sparseLive = CollectDocs(sparse.GetLiveDocsIterator());
+        IList<int> denseLive = CollectDocs(dense.GetLiveDocsIterator());
         // THEN
         AssertFalse("Doc 0 should be deleted", sparse[0]);
         AssertFalse("Doc 0 should be deleted", dense[0]);
-        AssertEquals(1, sparse.DeletedCount());
-        AssertEquals(1, dense.DeletedCount());
+        AssertEquals(1, sparse.DeletedCount);
+        AssertEquals(1, dense.DeletedCount);
         AssertEquals(ListUtils.Of(0), sparseDeleted);
         AssertEquals(ListUtils.Of(0), denseDeleted);
         AssertEquals(0, sparseLive.Count);
@@ -537,15 +537,15 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        IList<int> sparseDeleted = CollectDocs(sparse.DeletedDocsIterator());
-        IList<int> denseDeleted = CollectDocs(dense.DeletedDocsIterator());
-        IList<int> sparseLive = CollectDocs(sparse.LiveDocsIterator());
-        IList<int> denseLive = CollectDocs(dense.LiveDocsIterator());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        IList<int> sparseDeleted = CollectDocs(sparse.GetDeletedDocsIterator());
+        IList<int> denseDeleted = CollectDocs(dense.GetDeletedDocsIterator());
+        IList<int> sparseLive = CollectDocs(sparse.GetLiveDocsIterator());
+        IList<int> denseLive = CollectDocs(dense.GetLiveDocsIterator());
         // THEN
-        AssertEquals(maxDoc, sparse.DeletedCount());
-        AssertEquals(maxDoc, dense.DeletedCount());
+        AssertEquals(maxDoc, sparse.DeletedCount);
+        AssertEquals(maxDoc, dense.DeletedCount);
         for (int i = 0; i < maxDoc; i++)
         {
             AssertFalse("Doc " + i + " should be deleted", sparse[i]);
@@ -578,17 +578,17 @@ public class TestLiveDocs : LuceneTestCase
         }
 
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        DocIdSetIterator sparseIt = sparse.DeletedDocsIterator();
-        long sparseBytes = sparse.RamBytesUsed();
-        long denseBytes = dense.RamBytesUsed();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        DocIdSetIterator sparseIt = sparse.GetDeletedDocsIterator();
+        long sparseBytes = sparse.RamBytesUsed;
+        long denseBytes = dense.RamBytesUsed;
         // THEN
-        AssertEquals(10000, sparse.DeletedCount());
-        AssertEquals(10000, dense.DeletedCount());
+        AssertEquals(10000, sparse.DeletedCount);
+        AssertEquals(10000, dense.DeletedCount);
         AssertEquals(0, sparseIt.NextDoc());
         sparseIt.Advance(maxDoc - 1000);
-        AssertEquals(maxDoc - 1000, sparseIt.DocID());
+        AssertEquals(maxDoc - 1000, sparseIt.DocID);
         AssertTrue("Sparse should use less memory than dense for 0.1% deletions (sparse=" + sparseBytes + ", dense=" + denseBytes + ")", sparseBytes < denseBytes);
         AssertTrue("Sparse should use significantly less memory (<50%) for very sparse deletions (ratio=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * sparseBytes / denseBytes) + ")", sparseBytes < denseBytes / 2);
     }
@@ -605,12 +605,12 @@ public class TestLiveDocs : LuceneTestCase
         fixedSet.Clear(0);
         fixedSet.Clear(maxDoc - 1);
         // WHEN
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(sparseSet, maxDoc).Build();
-        DenseLiveDocs dense = DenseLiveDocs.Builder(fixedSet, maxDoc).Build();
-        IList<int> sparseDeleted = CollectDocs(sparse.DeletedDocsIterator());
-        IList<int> denseDeleted = CollectDocs(dense.DeletedDocsIterator());
-        IList<int> sparseLive = CollectDocs(sparse.LiveDocsIterator());
-        IList<int> denseLive = CollectDocs(dense.LiveDocsIterator());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build();
+        IList<int> sparseDeleted = CollectDocs(sparse.GetDeletedDocsIterator());
+        IList<int> denseDeleted = CollectDocs(dense.GetDeletedDocsIterator());
+        IList<int> sparseLive = CollectDocs(sparse.GetLiveDocsIterator());
+        IList<int> denseLive = CollectDocs(dense.GetLiveDocsIterator());
         // THEN
         AssertFalse("First doc should be deleted", sparse[0]);
         AssertFalse("Last doc should be deleted", sparse[maxDoc - 1]);
@@ -811,10 +811,7 @@ public class TestLiveDocs : LuceneTestCase
             return @in.Get(index);
         }
 
-        public int Length()
-        {
-            return @in.Length();
-        }
+        public int Length => @in.Length;
     }
 
     /// <summary>
@@ -831,7 +828,7 @@ public class TestLiveDocs : LuceneTestCase
             fixedSet.Clear(doc);
         }
 
-        return ListUtils.Of<ILiveDocs>(SparseLiveDocs.Builder(sparseSet, maxDoc).Build(), DenseLiveDocs.Builder(fixedSet, maxDoc).Build());
+        return ListUtils.Of<ILiveDocs>(SparseLiveDocs.CreateBuilder(sparseSet, maxDoc).Build(), DenseLiveDocs.CreateBuilder(fixedSet, maxDoc).Build());
     }
 
     private static FixedBitSet RandomBitSet(int length, double setRate)

@@ -21,17 +21,17 @@ public abstract class DocIDMerger<T>
         /// <summary>
         /// Mapped doc ID
         /// </summary>
-        public int mappedDocID;
+        public int MappedDocID;
         /// <summary>
         /// Map from old to new doc IDs
         /// </summary>
-        public readonly MergeState.DocMap docMap;
+        public readonly MergeState.DocMap DocMap;
         /// <summary>
         /// Sole constructor
         /// </summary>
         protected Sub(MergeState.DocMap docMap)
         {
-            this.docMap = docMap;
+            this.DocMap = docMap;
         }
 
         /// <summary>
@@ -51,13 +51,13 @@ public abstract class DocIDMerger<T>
                 int doc = NextDoc();
                 if (doc == NoMoreDocs)
                 {
-                    return this.mappedDocID = NoMoreDocs;
+                    return this.MappedDocID = NoMoreDocs;
                 }
 
-                int mappedDoc = docMap(doc);
+                int mappedDoc = DocMap(doc);
                 if (mappedDoc != -1)
                 {
-                    return this.mappedDocID = mappedDoc;
+                    return this.MappedDocID = mappedDoc;
                 }
             }
         }
@@ -160,18 +160,18 @@ public abstract class DocIDMerger<T>
             this.subs = subs;
             queue = PriorityQueue<T>.UsingComparator(maxCount - 1, WrapperUtils.Create<T>((a, b) =>
             {
-                if (Asserts.Enabled && !(a.mappedDocID != b.mappedDocID))
+                if (Asserts.Enabled && !(a.MappedDocID != b.MappedDocID))
                     throw new InvalidOperationException("a.mappedDocID!=b.mappedDocID");
-                return a.mappedDocID.CompareTo(b.mappedDocID);
+                return a.MappedDocID.CompareTo(b.MappedDocID);
             }));
             Reset();
         }
 
         private void SetQueueMinDocID()
         {
-            if (queue.Size() > 0)
+            if (queue.Count > 0)
             {
-                queueMinDocID = queue.Top().mappedDocID;
+                queueMinDocID = queue.Top.MappedDocID;
             }
             else
             {
@@ -191,7 +191,7 @@ public abstract class DocIDMerger<T>
                 {
                     // by setting mappedDocID = -1, this entry is guaranteed to be the top of the queue
                     // so the first call to next() will advance it
-                    sub.mappedDocID = -1;
+                    sub.MappedDocID = -1;
                     current = sub;
                     first = false;
                 }
@@ -216,7 +216,7 @@ public abstract class DocIDMerger<T>
 
             if (nextDoc == NoMoreDocs)
             {
-                if (queue.Size() == 0)
+                if (queue.Count == 0)
                 {
                     current = null;
                 }
@@ -229,11 +229,11 @@ public abstract class DocIDMerger<T>
             {
                 // queue cannot be empty here: if it were, queueMinDocID == NoMoreDocs, and any valid
                 // nextDoc would satisfy nextDoc < queueMinDocID, taking the fast path above
-                if (Asserts.Enabled && !(queueMinDocID == queue.Top().mappedDocID))
+                if (Asserts.Enabled && !(queueMinDocID == queue.Top.MappedDocID))
                     throw new InvalidOperationException("queueMinDocID==queue.Top().mappedDocID");
                 if (Asserts.Enabled && !(nextDoc > queueMinDocID))
                     throw new InvalidOperationException("nextDoc>queueMinDocID");
-                T newCurrent = queue.Top();
+                T newCurrent = queue.Top;
                 queue.UpdateTop(current);
                 current = newCurrent;
             }

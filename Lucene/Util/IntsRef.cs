@@ -16,21 +16,21 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// <summary>
     /// The contents of the IntsRef. Should never be <c>null</c>.
     /// </summary>
-    public int[] ints;
+    public int[] Ints;
     /// <summary>
     /// Offset of first valid integer.
     /// </summary>
-    public int offset;
+    public int Offset;
     /// <summary>
     /// Length of used ints.
     /// </summary>
-    public int length;
+    public int Length;
     /// <summary>
     /// Create a IntsRef with <see cref="EmptyInts"/>
     /// </summary>
     public IntsRef()
     {
-        ints = EmptyInts;
+        Ints = EmptyInts;
     }
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public IntsRef(int capacity)
     {
-        ints = new int[capacity];
+        Ints = new int[capacity];
     }
 
     /// <summary>
@@ -47,9 +47,9 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public IntsRef(int[] ints, int offset, int length)
     {
-        this.ints = ints;
-        this.offset = offset;
-        this.length = length;
+        this.Ints = ints;
+        this.Offset = offset;
+        this.Length = length;
         if (Asserts.Enabled && !IsValid())
             throw new InvalidOperationException("IsValid()");
     }
@@ -61,17 +61,17 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// <seealso cref="DeepCopyOf"/>
     public IntsRef Clone()
     {
-        return new IntsRef(ints, offset, length);
+        return new IntsRef(Ints, Offset, Length);
     }
 
     public override int GetHashCode()
     {
         int prime = 31;
         int result = 0;
-        int end = offset + length;
-        for (int i = offset; i < end; i++)
+        int end = Offset + Length;
+        for (int i = Offset; i < end; i++)
         {
-            result = prime * result + ints[i];
+            result = prime * result + Ints[i];
         }
 
         return result;
@@ -94,7 +94,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
 
     public bool IntsEquals(IntsRef other)
     {
-        return Arrays.Equals(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.Ints, this.Offset, this.Offset + this.Length, other.Ints, other.Offset, other.Offset + other.Length);
     }
 
     /// <summary>
@@ -102,22 +102,22 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public int CompareTo(IntsRef other)
     {
-        return Arrays.Compare(this.ints, this.offset, this.offset + this.length, other.ints, other.offset, other.offset + other.length);
+        return Arrays.Compare(this.Ints, this.Offset, this.Offset + this.Length, other.Ints, other.Offset, other.Offset + other.Length);
     }
 
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
         sb.Append('[');
-        int end = offset + length;
-        for (int i = offset; i < end; i++)
+        int end = Offset + Length;
+        for (int i = Offset; i < end; i++)
         {
-            if (i > offset)
+            if (i > Offset)
             {
                 sb.Append(' ');
             }
 
-            sb.Append(Integer.ToHexString(ints[i]));
+            sb.Append(Integer.ToHexString(Ints[i]));
         }
 
         sb.Append(']');
@@ -134,7 +134,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public static IntsRef DeepCopyOf(IntsRef other)
     {
-        return new IntsRef(ArrayUtil.CopyOfSubArray(other.ints, other.offset, other.offset + other.length), 0, other.length);
+        return new IntsRef(ArrayUtil.CopyOfSubArray(other.Ints, other.Offset, other.Offset + other.Length), 0, other.Length);
     }
 
     /// <summary>
@@ -142,39 +142,39 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
     /// </summary>
     public bool IsValid()
     {
-        if (ints == null)
+        if (Ints == null)
         {
             throw new InvalidOperationException("ints is null");
         }
 
-        if (length < 0)
+        if (Length < 0)
         {
-            throw new InvalidOperationException("length is negative: " + length);
+            throw new InvalidOperationException("length is negative: " + Length);
         }
 
-        if (length > ints.Length)
+        if (Length > Ints.Length)
         {
-            throw new InvalidOperationException("length is out of bounds: " + length + ",ints.length=" + ints.Length);
+            throw new InvalidOperationException("length is out of bounds: " + Length + ",ints.length=" + Ints.Length);
         }
 
-        if (offset < 0)
+        if (Offset < 0)
         {
-            throw new InvalidOperationException("offset is negative: " + offset);
+            throw new InvalidOperationException("offset is negative: " + Offset);
         }
 
-        if (offset > ints.Length)
+        if (Offset > Ints.Length)
         {
-            throw new InvalidOperationException("offset out of bounds: " + offset + ",ints.length=" + ints.Length);
+            throw new InvalidOperationException("offset out of bounds: " + Offset + ",ints.length=" + Ints.Length);
         }
 
-        if (offset + length < 0)
+        if (Offset + Length < 0)
         {
-            throw new InvalidOperationException("offset+length is negative: offset=" + offset + ",length=" + length);
+            throw new InvalidOperationException("offset+length is negative: offset=" + Offset + ",length=" + Length);
         }
 
-        if (offset + length > ints.Length)
+        if (Offset + Length > Ints.Length)
         {
-            throw new InvalidOperationException("offset+length out of bounds: offset=" + offset + ",length=" + length + ",ints.length=" + ints.Length);
+            throw new InvalidOperationException("offset+length out of bounds: offset=" + Offset + ",length=" + Length + ",ints.length=" + Ints.Length);
         }
 
         return true;

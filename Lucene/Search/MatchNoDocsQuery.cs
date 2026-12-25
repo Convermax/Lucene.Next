@@ -43,7 +43,7 @@ public class MatchNoDocsQuery : Query
             return Explanation.NoMatch(this.pclass.reason);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             return null;
         }
@@ -82,6 +82,6 @@ public class MatchNoDocsQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash();
+        return ClassHash;
     }
 }

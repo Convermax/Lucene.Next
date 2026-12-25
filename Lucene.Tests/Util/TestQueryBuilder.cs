@@ -189,7 +189,7 @@ public class TestQueryBuilder : LuceneTestCase
             BooleanQuery synQuery = new BooleanQuery.Builder().Add(syn1, Occur.Should).Add(syn2, Occur.Should).Build();
             BooleanQuery expectedGraphQuery = new BooleanQuery.Builder().Add(synQuery, occur).Build();
             QueryBuilder queryBuilder = new QueryBuilder(new MockSynonymAnalyzer());
-            queryBuilder.SetAutoGenerateMultiTermSynonymsPhraseQuery(true);
+            queryBuilder.AutoGenerateMultiTermSynonymsPhraseQuery = true;
             AssertEquals(expectedGraphQuery, queryBuilder.CreateBooleanQuery("field", "guinea pig", occur));
             BooleanQuery expectedBooleanQuery = new BooleanQuery.Builder().Add(synQuery, occur).Add(new TermQuery(new Term("field", "story")), occur).Build();
             AssertEquals(expectedBooleanQuery, queryBuilder.CreateBooleanQuery("field", "guinea pig story", occur));
@@ -277,7 +277,7 @@ public class TestQueryBuilder : LuceneTestCase
                 // inject our synonym
                 ClearAttributes();
                 termAtt.SetEmpty().Append("國");
-                posIncAtt.SetPositionIncrement(0);
+                posIncAtt.PositionIncrement = 0;
                 addSynonym = false;
                 return true;
             }
@@ -475,7 +475,7 @@ public class TestQueryBuilder : LuceneTestCase
 
             if (termAtt.Length == 3)
             {
-                boostAtt.SetBoost(0.5F);
+                boostAtt.Boost = 0.5F;
             }
 
             return true;
@@ -485,7 +485,7 @@ public class TestQueryBuilder : LuceneTestCase
     public virtual void TestTokenStreamBoosts()
     {
         Analyzer msa = new MockSynonymAnalyzer();
-        Analyzer a = new AnonymousAnalyzerWrapper(msa.GetReuseStrategy(), msa);
+        Analyzer a = new AnonymousAnalyzerWrapper(msa.ReuseStrategy, msa);
         QueryBuilder builder = new QueryBuilder(a);
         Query q = builder.CreateBooleanQuery("field", "hot dogs");
         Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field", "hot")), 0.5F), Occur.Should).Add(new SynonymQuery.Builder("field").AddTerm(new Term("field", "dogs")).AddTerm(new Term("field", "dog"), 0.5F).Build(), Occur.Should).Build();
@@ -501,7 +501,7 @@ public class TestQueryBuilder : LuceneTestCase
 
         protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
         {
-            return new TokenStreamComponents(components.GetSource(), new MockBoostTokenFilter(components.GetTokenStream()));
+            return new TokenStreamComponents(components.Source, new MockBoostTokenFilter(components.GetTokenStream()));
         }
 
         private readonly Analyzer msa;

@@ -26,7 +26,7 @@ public class MemoryAccountingBitsetCollectorManager : ICollectorManager<MemoryAc
     /// <c>FixedBitSet.Length()</c> before calling <c>FixedBitSet.Get(int)</c>.
     /// </para>
     /// </summary>
-    public record Result(FixedBitSet bitSet, long totalBytesUsed)
+    public record Result(FixedBitSet BitSet, long TotalBytesUsed)
     {
     }
 
@@ -50,10 +50,10 @@ public class MemoryAccountingBitsetCollectorManager : ICollectorManager<MemoryAc
         int resultSize = 0;
         foreach (MemoryAccountingBitsetCollector collector in collectors)
         {
-            int last = collector.GetHighestSetBit();
+            int last = collector.HighestSetBit;
             if (last >= 0)
             {
-                resultSize = Math.Max(resultSize, collector.GetMinDocBase() + last + 1);
+                resultSize = Math.Max(resultSize, collector.MinDocBase + last + 1);
             }
         }
 
@@ -61,16 +61,16 @@ public class MemoryAccountingBitsetCollectorManager : ICollectorManager<MemoryAc
         // (FixedBitSet#nextSetBit(0)) on the result remains safe rather than reading past an empty
         // long[] backing array.
         FixedBitSet result = new FixedBitSet(Math.Max(1, resultSize));
-        tracker.UpdateBytes(result.RamBytesUsed());
+        tracker.UpdateBytes(result.RamBytesUsed);
         foreach (MemoryAccountingBitsetCollector collector in collectors)
         {
-            int last = collector.GetHighestSetBit();
+            int last = collector.HighestSetBit;
             if (last >= 0)
             {
-                FixedBitSet.OrRange(collector.bitSet, 0, result, collector.GetMinDocBase(), last + 1);
+                FixedBitSet.OrRange(collector.bitSet, 0, result, collector.MinDocBase, last + 1);
             }
         }
 
-        return new Result(result, tracker.GetBytes());
+        return new Result(result, tracker.Bytes);
     }
 }

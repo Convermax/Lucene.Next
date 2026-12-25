@@ -56,14 +56,17 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
         }
     }
 
-    public override long LongValue()
+    public override long LongValue
     {
-        if (fromDelta)
+        get
         {
-            return DeltaValue();
-        }
+            if (fromDelta)
+            {
+                return DeltaValue();
+            }
 
-        return @base.LongValue();
+            return @base.LongValue;
+        }
     }
 
     public override bool AdvanceExact(int target)
@@ -91,10 +94,7 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
         return baseDoc == target && baseHasValue;
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
     public override int NextDoc()
     {
@@ -179,31 +179,37 @@ internal sealed class OverlayNumericDocValues : NumericDocValues
     {
         if (singleDelta != null)
         {
-            return singleDelta.LongValue();
+            return singleDelta.LongValue;
         }
 
-        return deltas[deltaMerger.ValueLayer()].LongValue();
+        return deltas[deltaMerger.ValueLayer()].LongValue;
     }
 
-    public override int DocIDRunEnd()
+    public override int DocIDRunEnd
     {
-        if (baseDoc == doc && baseHasValue)
+        get
         {
-            // every doc in the base's run has a value in the union too
-            return Math.Max(doc + 1, @base.DocIDRunEnd());
-        }
+            if (baseDoc == doc && baseHasValue)
+            {
+                // every doc in the base's run has a value in the union too
+                return Math.Max(doc + 1, @base.DocIDRunEnd);
+            }
 
-        return base.DocIDRunEnd();
+            return base.DocIDRunEnd;
+        }
     }
 
-    public override long Cost()
+    public override long Cost
     {
-        long cost = @base.Cost();
-        foreach (NumericDocValues delta in deltas)
+        get
         {
-            cost += delta.Cost();
-        }
+            long cost = @base.Cost;
+            foreach (NumericDocValues delta in deltas)
+            {
+                cost += delta.Cost;
+            }
 
-        return cost;
+            return cost;
+        }
     }
 }

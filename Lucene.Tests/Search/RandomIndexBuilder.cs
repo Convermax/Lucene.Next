@@ -167,41 +167,41 @@ internal class RandomIndexBuilder
 
     private void AddFieldValue(Document doc, FieldSpec spec, int docId)
     {
-        switch (spec.kind)
+        switch (spec.Kind)
         {
             case FieldSpec.FieldKind.IndexedKeyword:
                 {
-                    BytesRef term = spec.terms[OrdinalFor(docId, spec.terms.Count)];
-                    doc.Add(new StringField(spec.name, term.Utf8ToString(), Field.Store.No));
+                    BytesRef term = spec.Terms[OrdinalFor(docId, spec.Terms.Count)];
+                    doc.Add(new StringField(spec.Name, term.Utf8ToString(), Field.Store.No));
                 }
 
                 break;
             case FieldSpec.FieldKind.DvKeyword:
                 {
-                    BytesRef term = spec.terms[OrdinalFor(docId, spec.terms.Count)];
+                    BytesRef term = spec.Terms[OrdinalFor(docId, spec.Terms.Count)];
                     if (Present(dvKeywordMissingOneIn))
                     {
-                        doc.Add(SortedSetDocValuesField.IndexedField(spec.name, term));
+                        doc.Add(SortedSetDocValuesField.IndexedField(spec.Name, term));
                     }
                 }
 
                 break;
             case FieldSpec.FieldKind.DvNumeric:
                 {
-                    long val = spec.minValue + OrdinalFor(docId, (int)(spec.maxValue - spec.minValue + 1));
+                    long val = spec.MinValue + OrdinalFor(docId, (int)(spec.MaxValue - spec.MinValue + 1));
                     if (Present(dvNumericMissingOneIn))
                     {
                         // POINT_LONG's DV field below stays plain, covering the no-skipper variant
-                        doc.Add(SortedNumericDocValuesField.IndexedField(spec.name, val));
+                        doc.Add(SortedNumericDocValuesField.IndexedField(spec.Name, val));
                     }
                 }
 
                 break;
             case FieldSpec.FieldKind.PointLong:
                 {
-                    long val = spec.minValue + OrdinalFor(docId, (int)(spec.maxValue - spec.minValue + 1));
-                    doc.Add(new LongPoint(spec.name + "_point", val));
-                    doc.Add(new SortedNumericDocValuesField(spec.name + "_dv", val));
+                    long val = spec.MinValue + OrdinalFor(docId, (int)(spec.MaxValue - spec.MinValue + 1));
+                    doc.Add(new LongPoint(spec.Name + "_point", val));
+                    doc.Add(new SortedNumericDocValuesField(spec.Name + "_dv", val));
                 }
 
                 break;

@@ -22,7 +22,7 @@ public class TestBooleanOr : LuceneTestCase
     private long Search(Query q)
     {
         QueryUtils.Check(Random(), q, searcher);
-        return searcher.Search(q, 1000).totalHits.value;
+        return searcher.Search(q, 1000).TotalHits.Value;
     }
 
     public virtual void TestElements()
@@ -143,14 +143,14 @@ public class TestBooleanOr : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "a")), Occur.Should);
         bq.Add(new TermQuery(new Term("field", "a")), Occur.Should);
         Weight w = s.CreateWeight(s.Rewrite(bq.Build()), ScoreMode.Complete, 1);
-        AssertEquals(1, s.GetIndexReader().Leaves().Count);
-        BulkScorer scorer = w.BulkScorer(s.GetIndexReader().Leaves()[0]);
+        AssertEquals(1, s.IndexReader.Leaves.Count);
+        BulkScorer scorer = w.GetBulkScorer(s.IndexReader.Leaves[0]);
         FixedBitSet hits = new FixedBitSet(docCount);
         AtomicInt32 end = new AtomicInt32();
         ILeafCollector c = new AnonymousSimpleCollector(end, hits);
-        while (end.IntValue() < docCount)
+        while (end.IntValue < docCount)
         {
-            int min = end.IntValue();
+            int min = end.IntValue;
             int inc = TestUtil.NextInt(Random(), 1, 1000);
             int max = end.AddAndGet(inc);
             scorer.Score(c, null, min, max);
@@ -165,14 +165,11 @@ public class TestBooleanOr : LuceneTestCase
     {
         public override void Collect(int doc)
         {
-            AssertTrue("collected doc=" + doc + " beyond max=" + end, doc < end.IntValue());
+            AssertTrue("collected doc=" + doc + " beyond max=" + end, doc < end.IntValue);
             hits.Set(doc);
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
 
         private readonly AtomicInt32 end;
         private readonly FixedBitSet hits;
@@ -187,21 +184,18 @@ public class TestBooleanOr : LuceneTestCase
     {
         matches = ArrayUtil.GrowExact(matches, matches.Length + 1);
         matches[matches.Length - 1] = DocIdSetIterator.NoMoreDocs;
-        DocIdSetIterator it = new IntArrayDocIdSet(matches, matches.Length - 1).GetEnumerator();
+        DocIdSetIterator it = new IntArrayDocIdSet(matches, matches.Length - 1).GetIterator();
         return new AnonymousScorer(it);
     }
 
     private sealed class AnonymousScorer : Scorer
     {
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return it;
         }
 
-        public override int DocID()
-        {
-            return it.DocID();
-        }
+        public override int DocID => it.DocID;
 
         public override float GetMaxScore(int upTo)
         {

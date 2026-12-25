@@ -23,9 +23,9 @@ public sealed class OfflinePointReader : IPointReader
     public OfflinePointReader(BKDConfig config, Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
     {
         this.config = config;
-        if ((start + length) * config.BytesPerDoc() + CodecUtil.FooterLength() > tempDir.FileLength(tempFileName))
+        if ((start + length) * config.BytesPerDoc + CodecUtil.FooterLength > tempDir.GetFileLength(tempFileName))
         {
-            throw new ArgumentException("requested slice is beyond the length of this file: start=" + start + " length=" + length + " bytesPerDoc=" + config.BytesPerDoc() + " fileLength=" + tempDir.FileLength(tempFileName) + " tempFileName=" + tempFileName);
+            throw new ArgumentException("requested slice is beyond the length of this file: start=" + start + " length=" + length + " bytesPerDoc=" + config.BytesPerDoc + " fileLength=" + tempDir.GetFileLength(tempFileName) + " tempFileName=" + tempFileName);
         }
 
         if (reusableBuffer == null)
@@ -33,14 +33,14 @@ public sealed class OfflinePointReader : IPointReader
             throw new ArgumentException("[reusableBuffer] cannot be null");
         }
 
-        if (reusableBuffer.Length < config.BytesPerDoc())
+        if (reusableBuffer.Length < config.BytesPerDoc)
         {
-            throw new ArgumentException("Length of [reusableBuffer] must be bigger than " + config.BytesPerDoc());
+            throw new ArgumentException("Length of [reusableBuffer] must be bigger than " + config.BytesPerDoc);
         }
 
-        this.maxPointOnHeap = reusableBuffer.Length / config.BytesPerDoc();
+        this.maxPointOnHeap = reusableBuffer.Length / config.BytesPerDoc;
         // Best-effort checksumming:
-        if (start == 0 && length * config.BytesPerDoc() == tempDir.FileLength(tempFileName) - CodecUtil.FooterLength())
+        if (start == 0 && length * config.BytesPerDoc == tempDir.GetFileLength(tempFileName) - CodecUtil.FooterLength)
         {
             // If we are going to read the entire file, e.g. because BKDWriter is now
             // partitioning it, we open with checksums:
@@ -56,7 +56,7 @@ public sealed class OfflinePointReader : IPointReader
         }
 
         name = tempFileName;
-        long seekFP = start * config.BytesPerDoc();
+        long seekFP = start * config.BytesPerDoc;
         @in.Seek(seekFP);
         countLeft = length;
         this.onHeapBuffer = reusableBuffer;
@@ -79,13 +79,13 @@ public sealed class OfflinePointReader : IPointReader
             {
                 if (countLeft > maxPointOnHeap)
                 {
-                    @in.ReadBytes(onHeapBuffer, 0, maxPointOnHeap * config.BytesPerDoc());
+                    @in.ReadBytes(onHeapBuffer, 0, maxPointOnHeap * config.BytesPerDoc);
                     pointsInBuffer = maxPointOnHeap - 1;
                     countLeft -= maxPointOnHeap;
                 }
                 else
                 {
-                    @in.ReadBytes(onHeapBuffer, 0, (int)countLeft * config.BytesPerDoc());
+                    @in.ReadBytes(onHeapBuffer, 0, (int)countLeft * config.BytesPerDoc);
                     pointsInBuffer = checked((int)(countLeft - 1));
                     countLeft = 0;
                 }
@@ -102,16 +102,19 @@ public sealed class OfflinePointReader : IPointReader
         else
         {
             this.pointsInBuffer--;
-            this.offset += config.BytesPerDoc();
+            this.offset += config.BytesPerDoc;
         }
 
         return true;
     }
 
-    public IPointValue PointValue()
+    public IPointValue PointValue
     {
-        pointValue.SetOffset(offset);
-        return pointValue;
+        get
+        {
+            pointValue.SetOffset(offset);
+            return pointValue;
+        }
     }
 
     public void Dispose()
@@ -141,9 +144,9 @@ public sealed class OfflinePointReader : IPointReader
         internal readonly int packedValueLength;
         internal OfflinePointValue(BKDConfig config, byte[] value)
         {
-            this.packedValueLength = config.PackedBytesLength();
+            this.packedValueLength = config.PackedBytesLength;
             this.packedValue = new BytesRef(value, 0, packedValueLength);
-            this.packedValueDocID = new BytesRef(value, 0, config.BytesPerDoc());
+            this.packedValueDocID = new BytesRef(value, 0, config.BytesPerDoc);
         }
 
         /// <summary>
@@ -151,24 +154,21 @@ public sealed class OfflinePointReader : IPointReader
         /// </summary>
         public virtual void SetOffset(int offset)
         {
-            packedValue.offset = offset;
-            packedValueDocID.offset = offset;
+            packedValue.Offset = offset;
+            packedValueDocID.Offset = offset;
         }
 
-        public virtual BytesRef PackedValue()
+        public virtual BytesRef PackedValue => packedValue;
+
+        public virtual int DocID
         {
-            return packedValue;
+            get
+            {
+                int position = packedValueDocID.Offset + packedValueLength;
+                return (int)BitUtil.VhBeInt.Get(packedValueDocID.Bytes, position);
+            }
         }
 
-        public virtual int DocID()
-        {
-            int position = packedValueDocID.offset + packedValueLength;
-            return (int)BitUtil.VhBeInt.Get(packedValueDocID.bytes, position);
-        }
-
-        public virtual BytesRef PackedValueDocIDBytes()
-        {
-            return packedValueDocID;
-        }
+        public virtual BytesRef PackedValueDocIDBytes => packedValueDocID;
     }
 }

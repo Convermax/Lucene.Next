@@ -99,7 +99,7 @@ public class DirectIODirectory : FilterDirectory
     /// <exception cref="IOException">If there is a low-level I/O error</exception>
     public DirectIODirectory(FSDirectory @delegate, int mergeBufferSize, long minBytesDirect) : base(@delegate)
     {
-        this.blockSize = checked((int)(Files.GetFileStore(@delegate.GetDirectory()).GetBlockSize()));
+        this.blockSize = checked((int)(Files.GetFileStore(@delegate.Directory).GetBlockSize()));
         this.mergeBufferSize = mergeBufferSize;
         this.minBytesDirect = minBytesDirect;
     }
@@ -116,10 +116,7 @@ public class DirectIODirectory : FilterDirectory
     /// <summary>
     /// </summary>
     /// <returns>the underlying file system directory</returns>
-    public virtual System.IO.FileSystemInfo GetDirectory()
-    {
-        return ((FSDirectory)(@in)).GetDirectory();
-    }
+    public virtual System.IO.FileSystemInfo Directory => ((FSDirectory)(@in)).Directory;
 
     public override void EnsureOpen()
     {
@@ -142,15 +139,15 @@ public class DirectIODirectory : FilterDirectory
     ///     requested from delegate directory.</returns>
     protected virtual bool UseDirectIO(string name, Lucene.Store.IOContext context, OptionalLong fileLength)
     {
-        return context.context == UsageContext.Merge && (context.MergeInfo() == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
+        return context.context == UsageContext.Merge && (context.MergeInfo == null || context.mergeInfo.estimatedMergeBytes >= minBytesDirect) && fileLength.OrElse(minBytesDirect) >= minBytesDirect;
     }
 
     public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
     {
         EnsureOpen();
-        if (UseDirectIO(name, context, OptionalLong.Of(FileLength(name))))
+        if (UseDirectIO(name, context, OptionalLong.Of(GetFileLength(name))))
         {
-            return new DirectIOIndexInput(GetDirectory().Resolve(name), blockSize, mergeBufferSize);
+            return new DirectIOIndexInput(Directory.Resolve(name), blockSize, mergeBufferSize);
         }
         else
         {
@@ -163,7 +160,7 @@ public class DirectIODirectory : FilterDirectory
         EnsureOpen();
         if (UseDirectIO(name, context, OptionalLong.Empty()))
         {
-            return new DirectIOIndexOutput(GetDirectory().Resolve(name), name, blockSize, mergeBufferSize);
+            return new DirectIOIndexOutput(Directory.Resolve(name), name, blockSize, mergeBufferSize);
         }
         else
         {
@@ -177,14 +174,17 @@ public class DirectIODirectory : FilterDirectory
         base.Dispose();
     }
 
-    private static OpenOption GetDirectOpenOption()
+    private static OpenOption DirectOpenOption
     {
-        if (ExtendedOpenOption_DIRECT == null)
+        get
         {
-            throw new NotSupportedException("com.sun.nio.file.ExtendedOpenOption.DIRECT is not available in the current JDK version.");
-        }
+            if (ExtendedOpenOption_DIRECT == null)
+            {
+                throw new NotSupportedException("com.sun.nio.file.ExtendedOpenOption.DIRECT is not available in the current JDK version.");
+            }
 
-        return ExtendedOpenOption_DIRECT.Value;
+            return ExtendedOpenOption_DIRECT.Value;
+        }
     }
 
     private sealed class DirectIOIndexOutput : Lucene.Store.IndexOutput
@@ -203,7 +203,7 @@ public class DirectIODirectory : FilterDirectory
         ///     sufficient equivalent.</exception>
         public DirectIOIndexOutput(System.IO.DirectoryInfo path, string name, int blockSize, int bufferSize) : base("DirectIOIndexOutput(path=\"" + path.ToString() + "\")", name)
         {
-            channel = FileChannel.Open(path, OpenOption.Write, OpenOption.CreateNew, GetDirectOpenOption());
+            channel = FileChannel.Open(path, OpenOption.Write, OpenOption.CreateNew, DirectOpenOption);
             buffer = ByteBuffer.Allocate(bufferSize + blockSize - 1).AlignedSlice(blockSize);
             digest = new BufferedChecksum(new CRC32());
             isOpen = true;
@@ -252,15 +252,9 @@ public class DirectIODirectory : FilterDirectory
             buffer.Clear();
         }
 
-        public override long GetFilePointer()
-        {
-            return filePos + buffer.Position;
-        }
+        public override long FilePointer => filePos + buffer.Position;
 
-        public override long GetChecksum()
-        {
-            return digest.GetValue();
-        }
+        public override long Checksum => digest.Value;
 
         public override void Dispose()
         {
@@ -275,7 +269,7 @@ public class DirectIODirectory : FilterDirectory
                 {
                     using (FileChannel ch = channel)
                     {
-                        ch.Truncate(GetFilePointer());
+                        ch.Truncate(FilePointer);
                     }
                 }
             }
@@ -302,12 +296,12 @@ public class DirectIODirectory : FilterDirectory
         ///     or a sufficient equivalent.</exception>
         public DirectIOIndexInput(System.IO.FileSystemInfo path, int blockSize, int bufferSize) : base("DirectIOIndexInput(path=\"" + path + "\")")
         {
-            this.channel = FileChannel.Open(path, StandardOpenOption.READ, GetDirectOpenOption());
+            this.channel = FileChannel.Open(path, StandardOpenOption.READ, DirectOpenOption);
             this.blockSize = blockSize;
             this.buffer = AllocateBuffer(bufferSize, blockSize);
             this.isOpen = true;
             this.isClosable = true;
-            this.length = channel.Count();
+            this.length = channel.Count;
             this.offset = 0L;
             this.filePos = -bufferSize;
             this.buffer.Limit(0);
@@ -316,7 +310,7 @@ public class DirectIODirectory : FilterDirectory
         // for clone/slice
         private DirectIOIndexInput(string description, DirectIOIndexInput other, long offset, long length) : base(description)
         {
-            Objects.CheckFromIndexSize(offset, length, other.channel.Count);
+            Objects.CheckFromIndexSize(offset, length, () => other.channel.Count);
             int bufferSize = other.buffer.Capacity();
             this.buffer = AllocateBuffer(bufferSize, other.blockSize);
             this.blockSize = other.blockSize;
@@ -343,21 +337,24 @@ public class DirectIODirectory : FilterDirectory
             }
         }
 
-        public override long GetFilePointer()
+        public override long FilePointer
         {
-            long filePointer = filePos + buffer.Position() - offset;
-            // opening the input and immediately calling getFilePointer without calling readX (and thus
-            // refill) first,
-            // will result in negative value equal to bufferSize being returned,
-            // due to the initialization method filePos = -bufferSize used in constructor.
-            if (Asserts.Enabled && !(filePointer == -buffer.Capacity() - offset || filePointer >= 0))
-                throw new InvalidOperationException("filePointer should either be initial value equal to negative buffer capacity, or larger than or equal to 0");
-            return Math.Max(filePointer, 0);
+            get
+            {
+                long filePointer = filePos + buffer.Position() - offset;
+                // opening the input and immediately calling getFilePointer without calling readX (and thus
+                // refill) first,
+                // will result in negative value equal to bufferSize being returned,
+                // due to the initialization method filePos = -bufferSize used in constructor.
+                if (Asserts.Enabled && !(filePointer == -buffer.Capacity() - offset || filePointer >= 0))
+                    throw new InvalidOperationException("filePointer should either be initial value equal to negative buffer capacity, or larger than or equal to 0");
+                return Math.Max(filePointer, 0);
+            }
         }
 
         public override void Seek(long pos)
         {
-            if (pos != GetFilePointer())
+            if (pos != FilePointer)
             {
                 long absolutePos = pos + offset;
                 if (absolutePos >= filePos && absolutePos <= filePos + buffer.Limit())
@@ -372,7 +369,7 @@ public class DirectIODirectory : FilterDirectory
                 }
             }
 
-            if (Asserts.Enabled && !(pos == GetFilePointer()))
+            if (Asserts.Enabled && !(pos == FilePointer))
                 throw new InvalidOperationException("pos==GetFilePointer()");
         }
 
@@ -386,10 +383,7 @@ public class DirectIODirectory : FilterDirectory
             buffer.Position(delta);
         }
 
-        public override long Length()
-        {
-            return length;
-        }
+        public override long Length => length;
 
         public override byte ReadByte()
         {
@@ -561,7 +555,7 @@ public class DirectIODirectory : FilterDirectory
             try
             {
                 var clone = new DirectIOIndexInput("clone:" + this, this, offset, length);
-                clone.SeekInternal(GetFilePointer());
+                clone.SeekInternal(FilePointer);
                 return clone;
             }
             catch (System.IO.IOException ioe)

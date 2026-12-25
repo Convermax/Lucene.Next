@@ -11,5 +11,5 @@ public interface IHasKnnVectorValues
     /// <summary>
     /// Returns the backing vector values, or null.
     /// </summary>
-    KnnVectorValues Values();
+    KnnVectorValues Values { get; }
 }

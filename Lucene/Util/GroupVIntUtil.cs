@@ -104,8 +104,8 @@ public sealed class GroupVIntUtil
         // we use a branch-less implementation:
         if (@in is IRandomAccessInput rin && @in is IndexInput iin)
         {
-            long pos = iin.GetFilePointer();
-            if (iin.Length() - pos >= 4 * sizeof(int))
+            long pos = iin.FilePointer;
+            if (iin.Length - pos >= 4 * sizeof(int))
             {
                 dst[offset] = rin.ReadInt(pos) & IntMasks[n1Minus1];
                 pos += 1 + n1Minus1;

@@ -11,9 +11,9 @@ public class TestNeighborQueue : LuceneTestCase
         AssertTrue(nn.InsertWithOverflow(2, 0.5F));
         AssertTrue(nn.InsertWithOverflow(1, 0.2F));
         AssertTrue(nn.InsertWithOverflow(3, 1F));
-        AssertEquals(0.5F, nn.TopScore(), 0);
+        AssertEquals(0.5F, nn.TopScore, 0);
         nn.Pop();
-        AssertEquals(1F, nn.TopScore(), 0);
+        AssertEquals(1F, nn.TopScore, 0);
         nn.Pop();
     }
 
@@ -23,9 +23,9 @@ public class TestNeighborQueue : LuceneTestCase
         AssertTrue(nn.InsertWithOverflow(2, 2));
         AssertTrue(nn.InsertWithOverflow(1, 1));
         AssertFalse(nn.InsertWithOverflow(3, 3));
-        AssertEquals(2F, nn.TopScore(), 0);
+        AssertEquals(2F, nn.TopScore, 0);
         nn.Pop();
-        AssertEquals(1F, nn.TopScore(), 0);
+        AssertEquals(1F, nn.TopScore, 0);
     }
 
     public virtual void TestTopMaxHeap()
@@ -34,8 +34,8 @@ public class TestNeighborQueue : LuceneTestCase
         nn.Add(1, 2);
         nn.Add(2, 1);
         // lower scores are better; highest score on top
-        AssertEquals(2, nn.TopScore(), 0);
-        AssertEquals(1, nn.TopNode());
+        AssertEquals(2, nn.TopScore, 0);
+        AssertEquals(1, nn.TopNode);
     }
 
     public virtual void TestTopMinHeap()
@@ -44,15 +44,15 @@ public class TestNeighborQueue : LuceneTestCase
         nn.Add(1, 0.5F);
         nn.Add(2, -0.5F);
         // higher scores are better; lowest score on top
-        AssertEquals(-0.5F, nn.TopScore(), 0);
-        AssertEquals(2, nn.TopNode());
+        AssertEquals(-0.5F, nn.TopScore, 0);
+        AssertEquals(2, nn.TopNode);
     }
 
     public virtual void TestVisitedCount()
     {
         NeighborQueue nn = new NeighborQueue(2, false);
-        nn.SetVisitedCount(100);
-        AssertEquals(100, nn.VisitedCount());
+        nn.VisitedCount = 100;
+        AssertEquals(100, nn.VisitedCount);
     }
 
     public virtual void TestClear()
@@ -60,12 +60,12 @@ public class TestNeighborQueue : LuceneTestCase
         NeighborQueue nn = new NeighborQueue(2, false);
         nn.Add(1, 1.1F);
         nn.Add(2, -2.2F);
-        nn.SetVisitedCount(42);
+        nn.VisitedCount = 42;
         nn.MarkIncomplete();
         nn.Clear();
-        AssertEquals(0, nn.Size());
-        AssertEquals(0, nn.VisitedCount());
-        AssertFalse(nn.Incomplete());
+        AssertEquals(0, nn.Count);
+        AssertEquals(0, nn.VisitedCount);
+        AssertFalse(nn.Incomplete);
     }
 
     public virtual void TestMaxSizeQueue()
@@ -73,15 +73,15 @@ public class TestNeighborQueue : LuceneTestCase
         NeighborQueue nn = new NeighborQueue(2, false);
         nn.Add(1, 1);
         nn.Add(2, 2);
-        AssertEquals(2, nn.Size());
-        AssertEquals(1, nn.TopNode());
+        AssertEquals(2, nn.Count);
+        AssertEquals(1, nn.TopNode);
         // insertWithOverflow does not extend the queue
         nn.InsertWithOverflow(3, 3);
-        AssertEquals(2, nn.Size());
-        AssertEquals(2, nn.TopNode());
+        AssertEquals(2, nn.Count);
+        AssertEquals(2, nn.TopNode);
         // add does extend the queue beyond maxSize
         nn.Add(4, 1);
-        AssertEquals(3, nn.Size());
+        AssertEquals(3, nn.Count);
     }
 
     public virtual void TestUnboundedQueue()
@@ -102,8 +102,8 @@ public class TestNeighborQueue : LuceneTestCase
             nn.Add(i, score);
         }
 
-        AssertEquals(maxScore, nn.TopScore(), 0);
-        AssertEquals(maxNode, nn.TopNode());
+        AssertEquals(maxScore, nn.TopScore, 0);
+        AssertEquals(maxNode, nn.TopNode);
     }
 
     public virtual void TestInvalidArguments()

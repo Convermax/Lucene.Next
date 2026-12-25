@@ -41,12 +41,12 @@ public class NormalizationH2 : Normalization
 
     public override double Tfn(BasicStats stats, double tf, double len)
     {
-        return tf * Log2(1 + c * stats.GetAvgFieldLength() / len);
+        return tf * Log2(1 + c * stats.AvgFieldLength / len);
     }
 
     public override Explanation Explain(BasicStats stats, double tf, double len)
     {
-        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as tf * log2(1 + c * avgfl / fl) from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(c, "c, hyper-parameter"), Explanation.Match((float)stats.GetAvgFieldLength(), "avgfl, average length of field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
+        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as tf * log2(1 + c * avgfl / fl) from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(c, "c, hyper-parameter"), Explanation.Match((float)stats.AvgFieldLength, "avgfl, average length of field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
     }
 
     public override string ToString()
@@ -58,8 +58,5 @@ public class NormalizationH2 : Normalization
     /// Returns the <c>c</c> parameter.
     /// </summary>
     /// <seealso cref="NormalizationH2"/>
-    public virtual float GetC()
-    {
-        return c;
-    }
+    public virtual float C => c;
 }

@@ -15,8 +15,8 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     /// </summary>
     public class InputOutput<T>
     {
-        public BytesRef input;
-        public T output;
+        public BytesRef Input;
+        public T Output;
     }
 
     /// <summary>
@@ -25,14 +25,11 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     /// </summary>
     public BytesRefFSTEnum(FST<T> fst) : base(fst)
     {
-        result.input = current;
-        current.offset = 1;
+        result.Input = current;
+        current.Offset = 1;
     }
 
-    public InputOutput<T> Current()
-    {
-        return result;
-    }
+    public InputOutput<T> Current => result;
 
     public InputOutput<T> Next()
     {
@@ -47,7 +44,7 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekCeil(BytesRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         base.DoSeekCeil();
         return SetResult();
     }
@@ -58,7 +55,7 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekFloor(BytesRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         base.DoSeekFloor();
         return SetResult();
     }
@@ -71,10 +68,10 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekExact(BytesRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         if (DoSeekExact())
         {
-            if (Asserts.Enabled && !(upto == 1 + target.length))
+            if (Asserts.Enabled && !(upto == 1 + target.Length))
                 throw new InvalidOperationException("upto==1+target.length");
             return SetResult();
         }
@@ -84,32 +81,34 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
         }
     }
 
-    protected override int GetTargetLabel()
+    protected override int TargetLabel
     {
-        if (upto - 1 == target.length)
+        get
         {
-            return FST.EndLabel;
-        }
-        else
-        {
-            return target.bytes[target.offset + upto - 1] & 0xFF;
+            if (upto - 1 == target.Length)
+            {
+                return FST.EndLabel;
+            }
+            else
+            {
+                return target.Bytes[target.Offset + upto - 1] & 0xFF;
+            }
         }
     }
 
-    protected override int GetCurrentLabel()
+    protected override int CurrentLabel
     {
-        // current.offset fixed at 1
-        return current.bytes[upto] & 0xFF;
-    }
-
-    protected override void SetCurrentLabel(int label)
-    {
-        current.bytes[upto] = (byte)label;
+        get
+        {
+            // current.offset fixed at 1
+            return current.Bytes[upto] & 0xFF;
+        }
+        set => current.Bytes[upto] = (byte)value;
     }
 
     protected override void Grow()
     {
-        current.bytes = ArrayUtil.Grow(current.bytes, upto + 1);
+        current.Bytes = ArrayUtil.Grow(current.Bytes, upto + 1);
     }
 
     private InputOutput<T> SetResult()
@@ -120,8 +119,8 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
         }
         else
         {
-            current.length = upto - 1;
-            result.output = output[upto];
+            current.Length = upto - 1;
+            result.Output = output[upto];
             return result;
         }
     }

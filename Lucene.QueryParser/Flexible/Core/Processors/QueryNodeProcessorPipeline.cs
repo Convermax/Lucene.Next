@@ -51,13 +51,20 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
 
     /// <summary>
     /// For reference about this method check: <c>QueryNodeProcessor.GetQueryConfigHandler()</c>.
+    /// <para>For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.</para>
     /// </summary>
-    /// <returns>QueryConfigHandler the query configuration handler to be set.</returns>
-    /// <remarks>See <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c></remarks>
-    /// <seealso cref="QueryConfigHandler"/>
-    public virtual QueryConfigHandler GetQueryConfigHandler()
+    /// <value>The query configuration handler to be set.</value>
+    public virtual QueryConfigHandler QueryConfigHandler
     {
-        return this.queryConfig;
+        get => this.queryConfig;
+        set
+        {
+            this.queryConfig = value;
+            foreach (IQueryNodeProcessor processor in this.processors)
+            {
+                processor.QueryConfigHandler = this.queryConfig;
+            }
+        }
     }
 
     /// <summary>
@@ -76,28 +83,13 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         return queryTree;
     }
 
-    /// <summary>
-    /// For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.
-    /// </summary>
-    /// <param name="queryConfigHandler">the query configuration handler to be set.</param>
-    /// <remarks>See <c>QueryNodeProcessor.GetQueryConfigHandler()</c></remarks>
-    /// <seealso cref="QueryConfigHandler"/>
-    public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
-    {
-        this.queryConfig = queryConfigHandler;
-        foreach (IQueryNodeProcessor processor in this.processors)
-        {
-            processor.SetQueryConfigHandler(this.queryConfig);
-        }
-    }
-
     /// <remarks>See <c>IList.Add(object)</c></remarks>
     public virtual bool Add(IQueryNodeProcessor processor)
     {
         bool added = this.processors.Add(processor);
         if (added)
         {
-            processor.SetQueryConfigHandler(this.queryConfig);
+            processor.QueryConfigHandler = this.queryConfig;
         }
 
         return added;
@@ -107,7 +99,7 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
     public virtual void Add(int index, IQueryNodeProcessor processor)
     {
         this.processors.Add(index, processor);
-        processor.SetQueryConfigHandler(this.queryConfig);
+        processor.QueryConfigHandler = this.queryConfig;
     }
 
     /// <remarks>See <c>IList.AddAll(ICollection)</c></remarks>
@@ -116,7 +108,7 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         bool anyAdded = this.processors.AddAll(c);
         foreach (IQueryNodeProcessor processor in c)
         {
-            processor.SetQueryConfigHandler(this.queryConfig);
+            processor.QueryConfigHandler = this.queryConfig;
         }
 
         return anyAdded;
@@ -128,7 +120,7 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         bool anyAdded = this.processors.AddAll(index, c);
         foreach (IQueryNodeProcessor processor in c)
         {
-            processor.SetQueryConfigHandler(this.queryConfig);
+            processor.QueryConfigHandler = this.queryConfig;
         }
 
         return anyAdded;
@@ -165,10 +157,7 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
     }
 
     /// <remarks>See <c>IList.IsEmpty()</c></remarks>
-    public virtual bool IsEmpty()
-    {
-        return this.processors.IsEmpty();
-    }
+    public virtual bool IsEmpty => this.processors.IsEmpty();
 
     /// <remarks>See <c>IList.GetEnumerator()</c></remarks>
     public virtual IEnumerator<IQueryNodeProcessor> GetEnumerator()
@@ -228,17 +217,14 @@ public class QueryNodeProcessorPipeline : IQueryNodeProcessor, IList<IQueryNodeP
         IQueryNodeProcessor oldProcessor = this.processors[index] = processor;
         if (oldProcessor != processor)
         {
-            processor.SetQueryConfigHandler(this.queryConfig);
+            processor.QueryConfigHandler = this.queryConfig;
         }
 
         return oldProcessor;
     }
 
     /// <remarks>See <c>IList.Size()</c></remarks>
-    public virtual int Size()
-    {
-        return this.processors.Count;
-    }
+    public virtual int Count => this.processors.Count;
 
     /// <remarks>See <c>IList.SubList(int, int)</c></remarks>
     public virtual IList<IQueryNodeProcessor> SubList(int fromIndex, int toIndex)

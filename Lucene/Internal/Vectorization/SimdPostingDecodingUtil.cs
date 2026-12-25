@@ -15,7 +15,7 @@ internal sealed class SimdPostingDecodingUtil : PostingDecodingUtil
 
     public override void SplitInts(int count, int[] b, int bShift, int dec, int bMask, int[] c, int cIndex, int cMask)
     {
-        @in.ReadInts(c, cIndex, count);
+        In.ReadInts(c, cIndex, count);
         var ints = c.AsSpan(cIndex, count);
         var vectors = MemoryMarshal.Cast<int, Vector<int>>(ints);
         int tail = vectors.Length * Vector<int>.Count;

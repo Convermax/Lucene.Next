@@ -69,7 +69,7 @@ public class TestFilterIndexInput : TestIndexInput
         IndexOutput ignored = dir.CreateOutput("test", IOContext.Default);
         IndexInput indexInput = dir.OpenInput("test", IOContext.Default);
         FilterIndexInput filterIndexInput = new FilterIndexInput("wrapper of test", indexInput);
-        AssertEquals(indexInput, filterIndexInput.GetDelegate());
+        AssertEquals(indexInput, filterIndexInput.Delegate);
         AssertEquals(indexInput, FilterIndexInput.Unwrap(filterIndexInput));
         ignored.Dispose();
         filterIndexInput.Dispose();

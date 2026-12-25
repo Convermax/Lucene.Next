@@ -19,7 +19,7 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
     /// </para>
     /// <code>
     /// PriorityQueue&lt;ScoreDoc&gt; pq = new HitQueue(10, true); // pre-populate.
-    /// ScoreDoc top = pq.top();
+    /// ScoreDoc top = pq.Top;
     ///
     /// // Add/Update one element.
     /// top.score = 1.0f;
@@ -55,10 +55,10 @@ public sealed class HitQueue : PriorityQueue<ScoreDoc>
 
     private static bool LessThan(ScoreDoc hitA, ScoreDoc hitB)
     {
-        int cmp = FloatUtils.Compare(hitA.score, hitB.score);
+        int cmp = FloatUtils.Compare(hitA.Score, hitB.Score);
         if (cmp == 0)
         {
-            return hitA.doc > hitB.doc;
+            return hitA.Doc > hitB.Doc;
         }
 
         return cmp < 0;

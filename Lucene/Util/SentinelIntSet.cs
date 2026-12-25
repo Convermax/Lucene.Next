@@ -27,13 +27,13 @@ public class SentinelIntSet
     /// <summary>
     /// A power-of-2 over-sized array holding the integers in the set along with empty values.
     /// </summary>
-    public int[] keys;
-    public int count;
-    public readonly int emptyVal;
+    public int[] Keys;
+    public int Count;
+    public readonly int EmptyVal;
     /// <summary>
     /// the count at which a rehash should be done
     /// </summary>
-    public int rehashCount;
+    public int RehashCount;
     /// <summary>
     /// </summary>
     /// <param name = "size">The minimum number of elements this set should be able to hold without rehashing
@@ -41,25 +41,25 @@ public class SentinelIntSet
     /// <param name = "emptyVal">The integer value to use for EMPTY</param>
     public SentinelIntSet(int size, int emptyVal)
     {
-        this.emptyVal = emptyVal;
+        this.EmptyVal = emptyVal;
         int tsize = Math.Max(BitUtil.NextHighestPowerOfTwo(size), 1);
-        rehashCount = tsize - (tsize >> 2);
-        if (size >= rehashCount)
+        RehashCount = tsize - (tsize >> 2);
+        if (size >= RehashCount)
         {
             // should be able to hold "size" w/o re-hashing
             tsize <<= 1;
-            rehashCount = tsize - (tsize >> 2);
+            RehashCount = tsize - (tsize >> 2);
         }
 
-        keys = new int[tsize];
+        Keys = new int[tsize];
         if (emptyVal != 0)
             Clear();
     }
 
     public virtual void Clear()
     {
-        Arrays.Fill(keys, emptyVal);
-        count = 0;
+        Arrays.Fill(Keys, EmptyVal);
+        Count = 0;
     }
 
     /// <summary>
@@ -72,30 +72,22 @@ public class SentinelIntSet
     }
 
     /// <summary>
-    /// The number of integers in this set.
-    /// </summary>
-    public virtual int Size()
-    {
-        return count;
-    }
-
-    /// <summary>
     /// (internal) Returns the slot for this key
     /// </summary>
     public virtual int GetSlot(int key)
     {
-        if (Asserts.Enabled && !(key != emptyVal))
+        if (Asserts.Enabled && !(key != EmptyVal))
             throw new InvalidOperationException("key!=emptyVal");
         int h = Hash(key);
-        int s = h & (keys.Length - 1);
-        if (keys[s] == key || keys[s] == emptyVal)
+        int s = h & (Keys.Length - 1);
+        if (Keys[s] == key || Keys[s] == EmptyVal)
             return s;
         int increment = (h >> 7) | 1;
         do
         {
-            s = (s + increment) & (keys.Length - 1);
+            s = (s + increment) & (Keys.Length - 1);
         }
-        while (keys[s] != key && keys[s] != emptyVal);
+        while (Keys[s] != key && Keys[s] != EmptyVal);
         return s;
     }
 
@@ -104,21 +96,21 @@ public class SentinelIntSet
     /// </summary>
     public virtual int Find(int key)
     {
-        if (Asserts.Enabled && !(key != emptyVal))
+        if (Asserts.Enabled && !(key != EmptyVal))
             throw new InvalidOperationException("key!=emptyVal");
         int h = Hash(key);
-        int s = h & (keys.Length - 1);
-        if (keys[s] == key)
+        int s = h & (Keys.Length - 1);
+        if (Keys[s] == key)
             return s;
-        if (keys[s] == emptyVal)
+        if (Keys[s] == EmptyVal)
             return -s - 1;
         int increment = (h >> 7) | 1;
         for (; ; )
         {
-            s = (s + increment) & (keys.Length - 1);
-            if (keys[s] == key)
+            s = (s + increment) & (Keys.Length - 1);
+            if (Keys[s] == key)
                 return s;
-            if (keys[s] == emptyVal)
+            if (Keys[s] == EmptyVal)
                 return -s - 1;
         }
     }
@@ -140,8 +132,8 @@ public class SentinelIntSet
         int s = Find(key);
         if (s < 0)
         {
-            count++;
-            if (count >= rehashCount)
+            Count++;
+            if (Count >= RehashCount)
             {
                 Rehash();
                 s = GetSlot(key);
@@ -151,7 +143,7 @@ public class SentinelIntSet
                 s = -s - 1;
             }
 
-            keys[s] = key;
+            Keys[s] = key;
         }
 
         return s;
@@ -162,27 +154,24 @@ public class SentinelIntSet
     /// </summary>
     public virtual void Rehash()
     {
-        int newSize = keys.Length << 1;
-        int[] oldKeys = keys;
-        keys = new int[newSize];
-        if (emptyVal != 0)
-            Arrays.Fill(keys, emptyVal);
+        int newSize = Keys.Length << 1;
+        int[] oldKeys = Keys;
+        Keys = new int[newSize];
+        if (EmptyVal != 0)
+            Arrays.Fill(Keys, EmptyVal);
         foreach (int key in oldKeys)
         {
-            if (key == emptyVal)
+            if (key == EmptyVal)
                 continue;
             int newSlot = GetSlot(key);
-            keys[newSlot] = key;
+            Keys[newSlot] = key;
         }
 
-        rehashCount = newSize - (newSize >> 2);
+        RehashCount = newSize - (newSize >> 2);
     }
 
     /// <summary>
     /// Return the memory footprint of this class in bytes.
     /// </summary>
-    public virtual long RamBytesUsed()
-    {
-        return RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(keys);
-    }
+    public virtual long RamBytesUsed => RamUsageEstimator.AlignObjectSize(sizeof(int) * 3 + RamUsageEstimator.NumBytesObjectRef) + RamUsageEstimator.SizeOf(Keys);
 }

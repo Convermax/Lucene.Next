@@ -18,7 +18,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         }
 
         IndexWriter writer = new IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2))));
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         // start pooling readers
         IndexReader reader = DirectoryReader.Open(writer);
         reader.Dispose();
@@ -28,7 +28,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         for (int x = 0; x < indexThreads.Length; x++)
         {
             indexThreads[x] = new RunThread(this, x % 2, writer, numIterations);
-            indexThreads[x].SetName("Thread " + x);
+            indexThreads[x].Name = "Thread " + x;
             indexThreads[x].Start();
         }
 
@@ -84,7 +84,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
                         // we may or may not delete because the term may not exist,
                         // however we're opening and closing the reader rapidly
                         IndexReader reader = DirectoryReader.Open(writer);
-                        int id = r.NextInt(this.pclass.seq.IntValue());
+                        int id = r.NextInt(this.pclass.seq.IntValue);
                         Term term = new Term("id", Convert.ToString(id));
                         int count = TestIndexWriterReader.Count(term, reader);
                         writer.DeleteDocuments(term);

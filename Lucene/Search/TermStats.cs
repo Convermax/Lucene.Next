@@ -33,16 +33,16 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public record TermStats
 {
-    public BytesRef term;
-    public long docFreq;
-    public long totalTermFreq;
+    public BytesRef Term;
+    public long DocFreq;
+    public long TotalTermFreq;
 
     /// <summary>
     /// Creates statistics instance for a term.
     /// </summary>
     /// <param name="term">Term bytes. Never <c>null</c>.</param>
-    /// <param name="docFreq">Number of documents containing the term in the field, in the range [1 .. <c>totalTermFreq</c>]. Always positive and never exceeds <c>totalTermFreq</c> or <c>FieldStats.sumDocFreq</c>. See <c>TermsEnum.DocFreq()</c>.</param>
-    /// <param name="totalTermFreq">Number of occurrences of the term in the field, in the range [<c>docFreq</c> .. <c>FieldStats.sumTotalTermFreq</c>]. Always positive, at least <c>docFreq</c>, and never exceeds <c>FieldStats.sumTotalTermFreq</c>. See <c>TermsEnum.TotalTermFreq()</c>.</param>
+    /// <param name="docFreq">Number of documents containing the term in the field, in the range [1 .. <c>totalTermFreq</c>]. Always positive and never exceeds <c>totalTermFreq</c> or <c>FieldStats.sumDocFreq</c>. See <c>TermsEnum.DocFreq</c>.</param>
+    /// <param name="totalTermFreq">Number of occurrences of the term in the field, in the range [<c>docFreq</c> .. <c>FieldStats.sumTotalTermFreq</c>]. Always positive, at least <c>docFreq</c>, and never exceeds <c>FieldStats.sumTotalTermFreq</c>. See <c>TermsEnum.TotalTermFreq</c>.</param>
     /// <exception cref="NullReferenceException">if <c>term</c> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException">if <c>docFreq</c> is negative or zero.</exception>
     /// <exception cref="ArgumentException">if <c>totalTermFreq</c> is less than <c>docFreq</c>.</exception>
@@ -64,8 +64,8 @@ public record TermStats
             throw new ArgumentException("totalTermFreq must be at least docFreq, totalTermFreq: " + totalTermFreq + ", docFreq: " + docFreq);
         }
 
-        this.term = term;
-        this.docFreq = docFreq;
-        this.totalTermFreq = totalTermFreq;
+        this.Term = term;
+        this.DocFreq = docFreq;
+        this.TotalTermFreq = totalTermFreq;
     }
 }

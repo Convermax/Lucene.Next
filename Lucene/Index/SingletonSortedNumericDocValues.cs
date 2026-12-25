@@ -16,9 +16,9 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
     private readonly NumericDocValues @in;
     public SingletonSortedNumericDocValues(NumericDocValues @in)
     {
-        if (@in.DocID() != -1)
+        if (@in.DocID != -1)
         {
-            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID());
+            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID);
         }
 
         this.@in = @in;
@@ -27,20 +27,20 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
     /// <summary>
     /// Return the wrapped <see cref="NumericDocValues"/>
     /// </summary>
-    public NumericDocValues GetNumericDocValues()
+    public NumericDocValues NumericDocValues
     {
-        if (@in.DocID() != -1)
+        get
         {
-            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID());
+            if (@in.DocID != -1)
+            {
+                throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID);
+            }
+
+            return @in;
         }
-
-        return @in;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -62,28 +62,19 @@ internal sealed class SingletonSortedNumericDocValues : SortedNumericDocValues
         @in.IntoBitSet(upTo, bitSet, offset);
     }
 
-    public override int DocIDRunEnd()
-    {
-        return @in.DocIDRunEnd();
-    }
+    public override int DocIDRunEnd => @in.DocIDRunEnd;
 
     public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         @in.RangeIntoBitSet(fromDoc, toDoc, minValue, maxValue, bitSet, offset);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
     public override long NextValue()
     {
-        return @in.LongValue();
+        return @in.LongValue;
     }
 
-    public override int DocValueCount()
-    {
-        return 1;
-    }
+    public override int DocValueCount => 1;
 }

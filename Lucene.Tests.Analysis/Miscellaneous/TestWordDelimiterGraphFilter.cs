@@ -110,7 +110,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         // test that subwords and catenated subwords have
         // the correct offsets.
         Token token = new Token("foo-bar", 5, 12);
-        token.SetType("mytype");
+        token.Type = "mytype";
         WordDelimiterGraphFilter wdf = new WordDelimiterGraphFilter(new CannedTokenStream(token), flags, null);
         AssertTokenStreamContents(wdf, new string[] { "foobar", "foo", "bar" }, new string[] { "mytype", "mytype", "mytype" });
     }
@@ -133,7 +133,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             if (input.IncrementToken())
             {
                 if (termAtt.ToString().Equals("largegap") || termAtt.ToString().Equals("/"))
-                    posIncAtt.SetPositionIncrement(10);
+                    posIncAtt.PositionIncrement = 10;
                 return true;
             }
             else
@@ -312,12 +312,12 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         Analyzer a = new AnonymousAnalyzer6(flags);
         // input starts with a number, but we don't generate numbers.
         //   Nonetheless preserve-original and concatenate-all show up first.
-        AssertTokenStreamContents(a.TokenStream("dummy", "8-other"), new string[] { "8-other", "8other", "other" }, new int[] { 0, 0, 2 }, new int[] { 7, 7, 7 }, new int[] { 1, 0, 0 });
+        AssertTokenStreamContents(a.GetTokenStream("dummy", "8-other"), new string[] { "8-other", "8other", "other" }, new int[] { 0, 0, 2 }, new int[] { 7, 7, 7 }, new int[] { 1, 0, 0 });
         CheckAnalysisConsistency(Random(), a, useCharFilter, "8-other", graphOffsetsAreCorrect);
         // uses getAnalyzer which uses adjustInternalOffsets=false which works
         Verify("8-other", flags);
         // input ends with a number, but we don't generate numbers
-        AssertTokenStreamContents(a.TokenStream("dummy", "other-9"), new string[] { "other-9", "other9", "other" }, new int[] { 0, 0, 0 }, new int[] { 7, 7, 5 }, new int[] { 1, 0, 0 });
+        AssertTokenStreamContents(a.GetTokenStream("dummy", "other-9"), new string[] { "other-9", "other9", "other" }, new int[] { 0, 0, 0 }, new int[] { 7, 7, 5 }, new int[] { 1, 0, 0 });
         CheckAnalysisConsistency(Random(), a, useCharFilter, "other-9", graphOffsetsAreCorrect);
         // uses getAnalyzer which uses adjustInternalOffsets=false which works
         Verify("9-other", flags);
@@ -374,7 +374,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
      while (ts1.incrementToken()) { // modified WDF sorter compare() contains assertion check
      //do-nothing
      }
-     ts1.end();
+     ts1.End;
      } catch (AssertionError e) {
      System.out.println("failed input: " + input);
      throw e;

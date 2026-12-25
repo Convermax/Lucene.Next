@@ -46,7 +46,7 @@ internal abstract class FlushPolicy
         lock (this)
         {
             this.indexWriterConfig = indexWriterConfig;
-            infoStream = indexWriterConfig.GetInfoStream();
+            infoStream = indexWriterConfig.InfoStream;
         }
     }
 
@@ -61,7 +61,7 @@ internal abstract class FlushPolicy
     /// </summary>
     protected virtual DocumentsWriterPerThread FindLargestNonPendingWriter(DocumentsWriterFlushControl control, DocumentsWriterPerThread perThread)
     {
-        if (Asserts.Enabled && !(perThread.GetNumDocsInRAM() > 0))
+        if (Asserts.Enabled && !(perThread.NumDocsInRAM > 0))
             throw new InvalidOperationException("perThread.GetNumDocsInRAM()>0");
         // the dwpt which needs to be flushed eventually
         DocumentsWriterPerThread maxRamUsingWriter = control.FindLargestNonPendingWriter();

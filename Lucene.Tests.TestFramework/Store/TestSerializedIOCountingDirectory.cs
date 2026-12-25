@@ -26,7 +26,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
             {
                 @in.ReadByte();
                 long count = dir.Count();
-                while (@in.GetFilePointer() < @in.Length())
+                while (@in.FilePointer < @in.Length)
                 {
                     @in.ReadByte();
                 }
@@ -39,7 +39,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
             {
                 @in.ReadByte();
                 long count = dir.Count();
-                while (@in.GetFilePointer() < @in.Length())
+                while (@in.FilePointer < @in.Length)
                 {
                     @in.ReadByte();
                 }

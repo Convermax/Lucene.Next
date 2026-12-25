@@ -40,9 +40,9 @@ internal class BufferedUpdates : IAccountable
         else
         {
             string s = "gen=" + gen;
-            if (!deleteTerms.IsEmpty())
+            if (!deleteTerms.IsEmpty)
             {
-                s += " " + deleteTerms.Size() + " unique deleted terms ";
+                s += " " + deleteTerms.Count + " unique deleted terms ";
             }
 
             if (deleteQueries.Count != 0)
@@ -97,7 +97,7 @@ internal class BufferedUpdates : IAccountable
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, (_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto));
         if (update.hasValue)
         {
-            buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
+            buffer.AddUpdate(update.term, update.Value, docIDUpto);
         }
         else
         {
@@ -112,7 +112,7 @@ internal class BufferedUpdates : IAccountable
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, (_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto));
         if (update.hasValue)
         {
-            buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
+            buffer.AddUpdate(update.term, update.Value, docIDUpto);
         }
         else
         {
@@ -139,13 +139,10 @@ internal class BufferedUpdates : IAccountable
 
     internal virtual bool Any()
     {
-        return deleteTerms.Size() > 0 || deleteQueries.Count() > 0 || numFieldUpdates.Get() > 0;
+        return deleteTerms.Count > 0 || deleteQueries.Count() > 0 || numFieldUpdates.Get() > 0;
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return bytesUsed.Get() + fieldUpdatesBytesUsed.Get() + deleteTerms.RamBytesUsed();
-    }
+    public virtual long RamBytesUsed => bytesUsed.Get() + fieldUpdatesBytesUsed.Get() + deleteTerms.RamBytesUsed;
 
     internal class DeletedTerms : IAccountable
     {
@@ -201,22 +198,16 @@ internal class BufferedUpdates : IAccountable
             termsSize = 0;
         }
 
-        internal virtual int Size()
-        {
-            return termsSize;
-        }
+        internal virtual int Count => termsSize;
 
-        internal virtual bool IsEmpty()
-        {
-            return termsSize == 0;
-        }
+        internal virtual bool IsEmpty => termsSize == 0;
 
         /// <summary>
         /// Just for test, not efficient.
         /// </summary>
         internal virtual HashSet<Term> KeySet()
         {
-            return deleteTerms.EntrySet().Stream().FlatMap((entry) => entry.GetValue().KeySet().Stream().Map((b) => new Term(entry.GetKey(), b))).Collect(Collectors.ToSet<Term>());
+            return deleteTerms.GetEntrySet().Stream().FlatMap((entry) => entry.GetValue().KeySet().Stream().Map((b) => new Term(entry.GetKey(), b))).Collect(Collectors.ToSet<Term>());
         }
 
         internal delegate void DeletedTermConsumer<E>(Term term, int docId);
@@ -232,7 +223,7 @@ internal class BufferedUpdates : IAccountable
         /// <remarks>See <c>BytesRefHash.Sort</c></remarks>
         internal virtual void ForEachOrdered<E>(DeletedTermConsumer<E> consumer)
         {
-            IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List<KeyValuePair<string, BytesRefIntMap>>(deleteTerms.EntrySet());
+            IList<KeyValuePair<string, BytesRefIntMap>> deleteFields = new List<KeyValuePair<string, BytesRefIntMap>>(deleteTerms.GetEntrySet());
             deleteFields.Sort(Map.Entry.ComparingByKey<string, BytesRefIntMap>());
             Term scratch = new Term("", new BytesRef());
             foreach (KeyValuePair<string, BufferedUpdates.BytesRefIntMap> deleteFieldEntry in deleteFields)
@@ -240,7 +231,7 @@ internal class BufferedUpdates : IAccountable
                 scratch.field = deleteFieldEntry.GetKey();
                 BufferedUpdates.BytesRefIntMap terms = deleteFieldEntry.GetValue();
                 int[] indices = terms.bytesRefHash.Sort();
-                for (int i = 0; i < terms.bytesRefHash.Size(); i++)
+                for (int i = 0; i < terms.bytesRefHash.Count; i++)
                 {
                     int index = indices[i];
                     terms.bytesRefHash.Get(index, scratch.bytes);
@@ -252,15 +243,9 @@ internal class BufferedUpdates : IAccountable
         /// <summary>
         /// Visible for testing.
         /// </summary>
-        internal virtual ByteBlockPool GetPool()
-        {
-            return pool;
-        }
+        internal virtual ByteBlockPool Pool => pool;
 
-        public virtual long RamBytesUsed()
-        {
-            return bytesUsed.Get();
-        }
+        public virtual long RamBytesUsed => bytesUsed.Get();
 
         /// <summary>
         /// Used for <see cref="BufferedUpdates.VerboseDeletes"/>.
@@ -297,7 +282,7 @@ internal class BufferedUpdates : IAccountable
         {
             BytesRef scratch = new BytesRef();
             HashSet<BytesRef> set = new HashSet<BytesRef>();
-            for (int i = 0; i < bytesRefHash.Size(); i++)
+            for (int i = 0; i < bytesRefHash.Count; i++)
             {
                 bytesRefHash.Get(i, scratch);
                 set.Add(BytesRef.DeepCopyOf(scratch));

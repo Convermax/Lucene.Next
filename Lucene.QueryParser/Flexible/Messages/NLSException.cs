@@ -28,5 +28,5 @@ public interface INLSException
     /// <summary>
     /// </summary>
     /// <returns>a instance of a class that implements the Message interface</returns>
-    IMessage GetMessageObject();
+    IMessage MessageObject { get; }
 }

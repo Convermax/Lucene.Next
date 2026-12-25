@@ -183,14 +183,14 @@ public class AutomatonTestUtil : JUnitAssert
         private readonly Dictionary<Transition, bool> leadsToAccept;
         private readonly Lucene.Util.Automaton.Automaton a;
         private readonly Transition[][] transitions;
-        private record ArrivingTransition(int from, Transition t)
+        private record ArrivingTransition(int From, Transition T)
         {
         }
 
         public RandomAcceptedStrings(Lucene.Util.Automaton.Automaton a)
         {
             this.a = a;
-            if (a.GetNumStates() == 0)
+            if (a.NumStates == 0)
             {
                 throw new ArgumentException("this automaton accepts nothing");
             }
@@ -202,16 +202,16 @@ public class AutomatonTestUtil : JUnitAssert
             HashSet<int> seen = new HashSet<int>();
             // reverse map the transitions, so we can quickly look
             // up all arriving transitions to a given state
-            int numStates = a.GetNumStates();
+            int numStates = a.NumStates;
             for (int s = 0; s < numStates; s++)
             {
                 foreach (Transition t in transitions[s])
                 {
-                    IList<ArrivingTransition>? tl = allArriving.GetValueOrDefault(t.dest);
+                    IList<ArrivingTransition>? tl = allArriving.GetValueOrDefault(t.Dest);
                     if (tl == null)
                     {
                         tl = new List<ArrivingTransition>();
-                        allArriving.Put(t.dest, tl);
+                        allArriving.Put(t.Dest, tl);
                     }
 
                     tl.Add(new ArrivingTransition(s, t));
@@ -226,7 +226,7 @@ public class AutomatonTestUtil : JUnitAssert
 
             // Breadth-first search, from accept states,
             // backwards:
-            while (q.IsEmpty() == false)
+            while (q.IsEmpty == false)
             {
                 int s = q.Remove();
                 IList<ArrivingTransition>? arriving = allArriving.GetValueOrDefault(s);
@@ -234,12 +234,12 @@ public class AutomatonTestUtil : JUnitAssert
                 {
                     foreach (ArrivingTransition at in arriving)
                     {
-                        int from = at.from;
+                        int from = at.From;
                         if (!seen.Contains(from))
                         {
                             q.Add(from);
                             seen.Add(from);
-                            leadsToAccept.Put(at.t, true);
+                            leadsToAccept.Put(at.T, true);
                         }
                     }
                 }
@@ -305,8 +305,8 @@ public class AutomatonTestUtil : JUnitAssert
                 }
 
                 codePoints = ArrayUtil.Grow(codePoints, codepointCount + 1);
-                codePoints[codepointCount++] = GetRandomCodePoint(r, t.min, t.max);
-                s = t.dest;
+                codePoints[codepointCount++] = GetRandomCodePoint(r, t.Min, t.Max);
+                s = t.Dest;
             }
 
             return ArrayUtil.CopyOfSubArray(codePoints, 0, codepointCount);
@@ -398,7 +398,7 @@ public class AutomatonTestUtil : JUnitAssert
             return new Lucene.Util.Automaton.Automaton();
         }
 
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         // Build a new automaton with all edges reversed
         Lucene.Util.Automaton.Automaton.Builder builder = new Lucene.Util.Automaton.Automaton.Builder();
         // Initial node; we'll add epsilon transitions in the end:
@@ -418,13 +418,13 @@ public class AutomatonTestUtil : JUnitAssert
             for (int i = 0; i < numTransitions; i++)
             {
                 a.GetNextTransition(t);
-                builder.AddTransition(t.dest + 1, st + 1, t.min, t.max);
+                builder.AddTransition(t.Dest + 1, st + 1, t.Min, t.Max);
             }
         }
 
         Lucene.Util.Automaton.Automaton result = builder.Finish();
         int s = 0;
-        JavaBitSet acceptStates = a.GetAcceptStates();
+        JavaBitSet acceptStates = a.AcceptStates;
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
         {
             result.AddEpsilon(0, s + 1);
@@ -459,7 +459,7 @@ public class AutomatonTestUtil : JUnitAssert
     {
         AssertCleanDFA(automaton);
         Lucene.Util.Automaton.Automaton minimized = MinimizeSimple(automaton);
-        AssertEquals(minimized.GetNumStates(), automaton.GetNumStates());
+        AssertEquals(minimized.NumStates, automaton.NumStates);
     }
 
     /// <summary>
@@ -468,7 +468,7 @@ public class AutomatonTestUtil : JUnitAssert
     public static void AssertCleanDFA(Lucene.Util.Automaton.Automaton automaton)
     {
         AssertCleanNFA(automaton);
-        AssertTrue("must be deterministic", automaton.IsDeterministic());
+        AssertTrue("must be deterministic", automaton.IsDeterministic);
     }
 
     /// <summary>
@@ -497,7 +497,7 @@ public class AutomatonTestUtil : JUnitAssert
     /// </summary>
     public static Lucene.Util.Automaton.Automaton DeterminizeSimple(Lucene.Util.Automaton.Automaton a, HashSet<int> initialset)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             return a;
         }
@@ -535,9 +535,9 @@ public class AutomatonTestUtil : JUnitAssert
                     for (int i = 0; i < count; i++)
                     {
                         a.GetNextTransition(t);
-                        if (t.min <= points[n] && points[n] <= t.max)
+                        if (t.Min <= points[n] && points[n] <= t.Max)
                         {
-                            p.Add(t.dest);
+                            p.Add(t.Dest);
                         }
                     }
                 }
@@ -601,15 +601,15 @@ public class AutomatonTestUtil : JUnitAssert
         for (int i = 0; i < count; i++)
         {
             a.GetNextTransition(t);
-            if (pathstates.Contains(t.dest))
+            if (pathstates.Contains(t.Dest))
             {
                 return false;
             }
 
-            for (int n = t.min; n <= t.max; n++)
+            for (int n = t.Min; n <= t.Max; n++)
             {
                 path.Append(n);
-                if (a.IsAccept(t.dest))
+                if (a.IsAccept(t.Dest))
                 {
                     strings.Add(path.ToIntsRef());
                     if (limit >= 0 && strings.Count > limit)
@@ -618,12 +618,12 @@ public class AutomatonTestUtil : JUnitAssert
                     }
                 }
 
-                if (!GetFiniteStrings(a, t.dest, pathstates, strings, path, limit))
+                if (!GetFiniteStrings(a, t.Dest, pathstates, strings, path, limit))
                 {
                     return false;
                 }
 
-                path.SetLength(path.Length() - 1);
+                path.Length = path.Length - 1;
             }
         }
 
@@ -637,12 +637,12 @@ public class AutomatonTestUtil : JUnitAssert
     /// </summary>
     public static bool IsFinite(Lucene.Util.Automaton.Automaton a)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             return true;
         }
 
-        return IsFinite(new Transition(), a, 0, new JavaBitSet(a.GetNumStates()), new JavaBitSet(a.GetNumStates()), 0);
+        return IsFinite(new Transition(), a, 0, new JavaBitSet(a.NumStates), new JavaBitSet(a.NumStates), 0);
     }
 
     /// <summary>
@@ -663,7 +663,7 @@ public class AutomatonTestUtil : JUnitAssert
         for (int t = 0; t < numTransitions; t++)
         {
             a.GetTransition(state, t, scratch);
-            if (path[scratch.dest] || (!visited[scratch.dest] && !IsFinite(scratch, a, scratch.dest, path, visited, level + 1)))
+            if (path[scratch.Dest] || (!visited[scratch.Dest] && !IsFinite(scratch, a, scratch.Dest, path, visited, level + 1)))
             {
                 return false;
             }
@@ -680,8 +680,8 @@ public class AutomatonTestUtil : JUnitAssert
     public static void AssertNoDetachedStates(Lucene.Util.Automaton.Automaton a)
     {
         Lucene.Util.Automaton.Automaton a2 = Operations.RemoveDeadStates(a);
-        if (Asserts.Enabled && !(a.GetNumStates() == a2.GetNumStates()))
-            throw new InvalidOperationException("automaton has " + (a.GetNumStates() - a2.GetNumStates()) + " detached states");
+        if (Asserts.Enabled && !(a.NumStates == a2.NumStates))
+            throw new InvalidOperationException("automaton has " + (a.NumStates - a2.NumStates) + " detached states");
     }
 
     /// <summary>
@@ -690,7 +690,7 @@ public class AutomatonTestUtil : JUnitAssert
     public static bool IsDeterministicSlow(Lucene.Util.Automaton.Automaton a)
     {
         Transition t = new Transition();
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int s = 0; s < numStates; s++)
         {
             int count = a.InitTransition(s, t);
@@ -698,18 +698,18 @@ public class AutomatonTestUtil : JUnitAssert
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(t);
-                if (t.min <= lastMax)
+                if (t.Min <= lastMax)
                 {
-                    if (Asserts.Enabled && !(a.IsDeterministic() == false))
+                    if (Asserts.Enabled && !(a.IsDeterministic == false))
                         throw new InvalidOperationException("a.IsDeterministic()==false");
                     return false;
                 }
 
-                lastMax = t.max;
+                lastMax = t.Max;
             }
         }
 
-        if (Asserts.Enabled && !(a.IsDeterministic() == true))
+        if (Asserts.Enabled && !(a.IsDeterministic == true))
             throw new InvalidOperationException("a.IsDeterministic()==true");
         return true;
     }
@@ -736,12 +736,12 @@ public class AutomatonTestUtil : JUnitAssert
     /// </summary>
     public static bool SubsetOf(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
     {
-        if (a1.IsDeterministic() == false)
+        if (a1.IsDeterministic == false)
         {
             throw new ArgumentException("a1 must be deterministic");
         }
 
-        if (a2.IsDeterministic() == false)
+        if (a2.IsDeterministic == false)
         {
             throw new ArgumentException("a2 must be deterministic");
         }
@@ -750,12 +750,12 @@ public class AutomatonTestUtil : JUnitAssert
             throw new InvalidOperationException("Operations.HasDeadStatesFromInitial(a1)==false");
         if (Asserts.Enabled && !(Operations.HasDeadStatesFromInitial(a2) == false))
             throw new InvalidOperationException("Operations.HasDeadStatesFromInitial(a2)==false");
-        if (a1.GetNumStates() == 0)
+        if (a1.NumStates == 0)
         {
             // Empty language is always a subset of any other language
             return true;
         }
-        else if (a2.GetNumStates() == 0)
+        else if (a2.NumStates == 0)
         {
             return Operations.IsEmpty(a1);
         }
@@ -771,31 +771,31 @@ public class AutomatonTestUtil : JUnitAssert
         while (worklist.Count > 0)
         {
             p = worklist.RemoveFirst();
-            if (a1.IsAccept(p.s1) && a2.IsAccept(p.s2) == false)
+            if (a1.IsAccept(p.S1) && a2.IsAccept(p.S2) == false)
             {
                 return false;
             }
 
-            Transition[] t1 = transitions1[p.s1];
-            Transition[] t2 = transitions2[p.s2];
+            Transition[] t1 = transitions1[p.S1];
+            Transition[] t2 = transitions2[p.S2];
             for (int n1 = 0, b2 = 0; n1 < t1.Length; n1++)
             {
-                while (b2 < t2.Length && t2[b2].max < t1[n1].min)
+                while (b2 < t2.Length && t2[b2].Max < t1[n1].Min)
                 {
                     b2++;
                 }
 
-                int min1 = t1[n1].min, max1 = t1[n1].max;
-                for (int n2 = b2; n2 < t2.Length && t1[n1].max >= t2[n2].min; n2++)
+                int min1 = t1[n1].Min, max1 = t1[n1].Max;
+                for (int n2 = b2; n2 < t2.Length && t1[n1].Max >= t2[n2].Min; n2++)
                 {
-                    if (t2[n2].min > min1)
+                    if (t2[n2].Min > min1)
                     {
                         return false;
                     }
 
-                    if (t2[n2].max < Character.MaxCodePoint)
+                    if (t2[n2].Max < Character.MaxCodePoint)
                     {
-                        min1 = t2[n2].max + 1;
+                        min1 = t2[n2].Max + 1;
                     }
                     else
                     {
@@ -803,7 +803,7 @@ public class AutomatonTestUtil : JUnitAssert
                         max1 = Character.MinCodePoint;
                     }
 
-                    StatePair q = new StatePair(t1[n1].dest, t2[n2].dest);
+                    StatePair q = new StatePair(t1[n1].Dest, t2[n2].Dest);
                     if (!visited.Contains(q))
                     {
                         worklist.Add(q);

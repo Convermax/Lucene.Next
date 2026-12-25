@@ -78,7 +78,7 @@ public sealed class ShapeField
             }
             else
             {
-                bytes = ((BytesRef)fieldsData).bytes;
+                bytes = ((BytesRef)fieldsData).Bytes;
             }
 
             EncodeTriangle(bytes, aY, aX, abFromShape, bY, bX, bcFromShape, cY, cX, caFromShape);
@@ -378,40 +378,40 @@ public sealed class ShapeField
 
     internal static void ResolveTriangleType(DecodedTriangle triangle)
     {
-        if (triangle.aX == triangle.bX && triangle.aY == triangle.bY)
+        if (triangle.AX == triangle.BX && triangle.AY == triangle.BY)
         {
-            if (triangle.aX == triangle.cX && triangle.aY == triangle.cY)
+            if (triangle.AX == triangle.CX && triangle.AY == triangle.CY)
             {
-                triangle.type = DecodedTriangle.TYPE.Point;
+                triangle.Type = DecodedTriangle.TYPE.Point;
             }
             else
             {
                 // a and b are identical, remove ab, and merge bc and ca
-                triangle.ab = triangle.bc | triangle.ca;
-                triangle.bX = triangle.cX;
-                triangle.bY = triangle.cY;
-                triangle.cX = triangle.aX;
-                triangle.cY = triangle.aY;
-                triangle.type = DecodedTriangle.TYPE.Line;
+                triangle.Ab = triangle.Bc | triangle.Ca;
+                triangle.BX = triangle.CX;
+                triangle.BY = triangle.CY;
+                triangle.CX = triangle.AX;
+                triangle.CY = triangle.AY;
+                triangle.Type = DecodedTriangle.TYPE.Line;
             }
         }
-        else if (triangle.aX == triangle.cX && triangle.aY == triangle.cY)
+        else if (triangle.AX == triangle.CX && triangle.AY == triangle.CY)
         {
             // a and c are identical, remove ac, and merge ab and bc
-            triangle.ab = triangle.ab | triangle.bc;
-            triangle.type = DecodedTriangle.TYPE.Line;
+            triangle.Ab = triangle.Ab | triangle.Bc;
+            triangle.Type = DecodedTriangle.TYPE.Line;
         }
-        else if (triangle.bX == triangle.cX && triangle.bY == triangle.cY)
+        else if (triangle.BX == triangle.CX && triangle.BY == triangle.CY)
         {
             // b and c are identical, remove bc, and merge ab and ca
-            triangle.ab = triangle.ab | triangle.ca;
-            triangle.cX = triangle.aX;
-            triangle.cY = triangle.aY;
-            triangle.type = DecodedTriangle.TYPE.Line;
+            triangle.Ab = triangle.Ab | triangle.Ca;
+            triangle.CX = triangle.AX;
+            triangle.CY = triangle.AY;
+            triangle.Type = DecodedTriangle.TYPE.Line;
         }
         else
         {
-            triangle.type = DecodedTriangle.TYPE.Triangle;
+            triangle.Type = DecodedTriangle.TYPE.Triangle;
         }
     }
 
@@ -442,43 +442,43 @@ public sealed class ShapeField
         /// <summary>
         /// x coordinate, vertex one
         /// </summary>
-        public int aX;
+        public int AX;
         /// <summary>
         /// y coordinate, vertex one
         /// </summary>
-        public int aY;
+        public int AY;
         /// <summary>
         /// x coordinate, vertex two
         /// </summary>
-        public int bX;
+        public int BX;
         /// <summary>
         /// y coordinate, vertex two
         /// </summary>
-        public int bY;
+        public int BY;
         /// <summary>
         /// x coordinate, vertex three
         /// </summary>
-        public int cX;
+        public int CX;
         /// <summary>
         /// y coordinate, vertex three
         /// </summary>
-        public int cY;
+        public int CY;
         /// <summary>
         /// represent if edge ab belongs to original shape
         /// </summary>
-        public bool ab;
+        public bool Ab;
         /// <summary>
         /// represent if edge bc belongs to original shape
         /// </summary>
-        public bool bc;
+        public bool Bc;
         /// <summary>
         /// represent if edge ca belongs to original shape
         /// </summary>
-        public bool ca;
+        public bool Ca;
         /// <summary>
         /// triangle type
         /// </summary>
-        public ShapeField.DecodedTriangle.TYPE type;
+        public ShapeField.DecodedTriangle.TYPE Type;
         /// <summary>
         /// default xtor
         /// </summary>
@@ -491,26 +491,26 @@ public sealed class ShapeField
         /// </summary>
         internal virtual void SetValues(int aX, int aY, bool ab, int bX, int bY, bool bc, int cX, int cY, bool ca)
         {
-            this.aX = aX;
-            this.aY = aY;
-            this.ab = ab;
-            this.bX = bX;
-            this.bY = bY;
-            this.bc = bc;
-            this.cX = cX;
-            this.cY = cY;
-            this.ca = ca;
+            this.AX = aX;
+            this.AY = aY;
+            this.Ab = ab;
+            this.BX = bX;
+            this.BY = bY;
+            this.Bc = bc;
+            this.CX = cX;
+            this.CY = cY;
+            this.Ca = ca;
         }
 
         public override int GetHashCode()
         {
-            return Objects.Hash(aX, aY, bX, bY, cX, cY, ab.GetHashCode(), bc.GetHashCode(), ca.GetHashCode());
+            return Objects.Hash(AX, AY, BX, BY, CX, CY, Ab.GetHashCode(), Bc.GetHashCode(), Ca.GetHashCode());
         }
 
         public override bool Equals(object o)
         {
             DecodedTriangle other = (DecodedTriangle)o;
-            return (aX == other.aX && bX == other.bX && cX == other.cX) && (aY == other.aY && bY == other.bY && cY == other.cY) && (ab == other.ab && bc == other.bc && ca == other.ca);
+            return (AX == other.AX && BX == other.BX && CX == other.CX) && (AY == other.AY && BY == other.BY && CY == other.CY) && (Ab == other.Ab && Bc == other.Bc && Ca == other.Ca);
         }
 
         /// <summary>
@@ -518,7 +518,7 @@ public sealed class ShapeField
         /// </summary>
         public override string ToString()
         {
-            string result = (aX + ", " + aY) + " " + (bX + ", " + bY) + " " + (cX + ", " + cY) + " " + ("[" + JavaText.Format(ab) + "," + JavaText.Format(bc) + "," + JavaText.Format(ca) + "]");
+            string result = (AX + ", " + AY) + " " + (BX + ", " + BY) + " " + (CX + ", " + CY) + " " + ("[" + JavaText.Format(Ab) + "," + JavaText.Format(Bc) + "," + JavaText.Format(Ca) + "]");
             return result;
         }
     }

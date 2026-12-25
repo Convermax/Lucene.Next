@@ -39,7 +39,7 @@ public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcess
                 IQueryNode child = children[0];
                 if (child is ModifierQueryNode modNode)
                 {
-                    if (modNode is BooleanModifierNode || modNode.GetModifier() == Modifier.MOD_NONE)
+                    if (modNode is BooleanModifierNode || modNode.Modifier == Modifier.MOD_NONE)
                     {
                         return child;
                     }

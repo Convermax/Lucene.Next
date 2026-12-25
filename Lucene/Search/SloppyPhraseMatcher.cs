@@ -96,10 +96,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             impactBuffer.Add(int.MaxValue, 1);
         }
 
-        public override int NumLevels()
-        {
-            return 1;
-        }
+        public override int NumLevels => 1;
 
         public override FreqAndNormBuffer GetImpacts(int level)
         {
@@ -124,10 +121,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         }
     }
 
-    internal override DocIdSetIterator Approximation()
-    {
-        return approximation;
-    }
+    internal override DocIdSetIterator Approximation => approximation;
 
     internal override ImpactsDISI ImpactsApproximation()
     {
@@ -142,7 +136,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         float maxFreq = 0;
         foreach (PhrasePositions phrasePosition in phrasePositions)
         {
-            phrasePosition.freq = phrasePosition.postings.Freq();
+            phrasePosition.freq = phrasePosition.postings.Freq;
             maxFreq += phrasePosition.freq;
         }
 
@@ -162,7 +156,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             // Freqs not yet loaded. Load them now.
             foreach (PhrasePositions phrasePosition in phrasePositions)
             {
-                phrasePosition.freq = phrasePosition.postings.Freq();
+                phrasePosition.freq = phrasePosition.postings.Freq;
             }
         }
 
@@ -189,7 +183,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             throw new InvalidOperationException("pp!=null");
         CaptureLead(pp);
         matchLength = end - pp.position;
-        int next = pq.Top().position;
+        int next = pq.Top.position;
         while (AdvancePP(pp))
         {
             if (hasRpts && !AdvanceRpts(pp))
@@ -208,7 +202,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
                 }
 
                 pp = pq.Pop();
-                next = pq.Top().position;
+                next = pq.Top.position;
                 // if the pq is not full, then positioned == false
                 if (Asserts.Enabled && !(pp != null))
                     throw new InvalidOperationException("pp!=null");
@@ -239,70 +233,82 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
 
         leadOrd = pp.ord;
         leadPosition = pp.position + pp.offset;
-        leadOffset = pp.postings.StartOffset();
-        leadEndOffset = pp.postings.EndOffset();
+        leadOffset = pp.postings.StartOffset;
+        leadEndOffset = pp.postings.EndOffset;
     }
 
-    internal override int StartPosition()
+    internal override int StartPosition
     {
-        // when a match is detected, the top postings is advanced until it has moved
-        // beyond its successor, to ensure that the match is of minimal width.  This
-        // means that we need to record the lead position before it is advanced.
-        // However, the priority queue doesn't guarantee that the top postings is in fact the
-        // earliest in the list, so we need to cycle through all terms to check.
-        // this is slow, but Matches is slow anyway...
-        int leadPosition = this.leadPosition;
-        foreach (PhrasePositions pp in phrasePositions)
+        get
         {
-            leadPosition = Math.Min(leadPosition, pp.position + pp.offset);
-        }
-
-        return leadPosition;
-    }
-
-    internal override int EndPosition()
-    {
-        int endPosition = leadPosition;
-        foreach (PhrasePositions pp in phrasePositions)
-        {
-            if (pp.ord != leadOrd)
+            // when a match is detected, the top postings is advanced until it has moved
+            // beyond its successor, to ensure that the match is of minimal width.  This
+            // means that we need to record the lead position before it is advanced.
+            // However, the priority queue doesn't guarantee that the top postings is in fact the
+            // earliest in the list, so we need to cycle through all terms to check.
+            // this is slow, but Matches is slow anyway...
+            int leadPosition = this.leadPosition;
+            foreach (PhrasePositions pp in phrasePositions)
             {
-                endPosition = Math.Max(endPosition, pp.position + pp.offset);
+                leadPosition = Math.Min(leadPosition, pp.position + pp.offset);
             }
-        }
 
-        return endPosition;
+            return leadPosition;
+        }
     }
 
-    internal override int StartOffset()
+    internal override int EndPosition
     {
-        // when a match is detected, the top postings is advanced until it has moved
-        // beyond its successor, to ensure that the match is of minimal width.  This
-        // means that we need to record the lead offset before it is advanced.
-        // However, the priority queue doesn't guarantee that the top postings is in fact the
-        // earliest in the list, so we need to cycle through all terms to check
-        // this is slow, but Matches is slow anyway...
-        int leadOffset = this.leadOffset;
-        foreach (PhrasePositions pp in phrasePositions)
+        get
         {
-            leadOffset = Math.Min(leadOffset, pp.postings.StartOffset());
-        }
-
-        return leadOffset;
-    }
-
-    internal override int EndOffset()
-    {
-        int endOffset = leadEndOffset;
-        foreach (PhrasePositions pp in phrasePositions)
-        {
-            if (pp.ord != leadOrd)
+            int endPosition = leadPosition;
+            foreach (PhrasePositions pp in phrasePositions)
             {
-                endOffset = Math.Max(endOffset, pp.postings.EndOffset());
+                if (pp.ord != leadOrd)
+                {
+                    endPosition = Math.Max(endPosition, pp.position + pp.offset);
+                }
             }
-        }
 
-        return endOffset;
+            return endPosition;
+        }
+    }
+
+    internal override int StartOffset
+    {
+        get
+        {
+            // when a match is detected, the top postings is advanced until it has moved
+            // beyond its successor, to ensure that the match is of minimal width.  This
+            // means that we need to record the lead offset before it is advanced.
+            // However, the priority queue doesn't guarantee that the top postings is in fact the
+            // earliest in the list, so we need to cycle through all terms to check
+            // this is slow, but Matches is slow anyway...
+            int leadOffset = this.leadOffset;
+            foreach (PhrasePositions pp in phrasePositions)
+            {
+                leadOffset = Math.Min(leadOffset, pp.postings.StartOffset);
+            }
+
+            return leadOffset;
+        }
+    }
+
+    internal override int EndOffset
+    {
+        get
+        {
+            int endOffset = leadEndOffset;
+            foreach (PhrasePositions pp in phrasePositions)
+            {
+                if (pp.ord != leadOrd)
+                {
+                    endOffset = Math.Max(endOffset, pp.postings.EndOffset);
+                }
+            }
+
+            return endOffset;
+        }
     }
 
     /// <summary>
@@ -365,7 +371,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         int n = 0;
         // TODO would be good if we can avoid calling cardinality() in each iteration!
         // largest bit we set
-        int numBits = bits.Length();
+        int numBits = bits.Length;
         while (bits.Cardinality() > 0)
         {
             PhrasePositions pp2 = pq.Pop();
@@ -708,7 +714,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             List<FixedBitSet> bb = PpTermsBitSets(rpp, rptTerms);
             UnionTermGroups(bb);
             Dictionary<Term, int> tg = TermGroups(rptTerms, bb);
-            int numDistinctGroupIds = new IntHashSet(tg.Values()).Size();
+            int numDistinctGroupIds = new IntHashSet(tg.Values()).Count;
             for (int i = 0; i < numDistinctGroupIds; i++)
             {
                 tmp.Add(new HashSet<PhrasePositions>());
@@ -853,7 +859,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             // i is the group no.
             FixedBitSet bits = bb[i];
-            for (int ord = bits.NextSetBit(0); ord != DocIdSetIterator.NoMoreDocs; ord = ord + 1 >= bits.Length() ? DocIdSetIterator.NoMoreDocs : bits.NextSetBit(ord + 1))
+            for (int ord = bits.NextSetBit(0); ord != DocIdSetIterator.NoMoreDocs; ord = ord + 1 >= bits.Length ? DocIdSetIterator.NoMoreDocs : bits.NextSetBit(ord + 1))
             {
                 tg.Put(t[ord], i);
             }

@@ -46,107 +46,107 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     internal static readonly BytesRef Parent = new BytesRef("  parent ");
     public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext iocontext)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FieldInfosExtension);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.Name, segmentSuffix, FieldInfosExtension);
         BytesRefBuilder scratch = new BytesRefBuilder();
         using (ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Numfields))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUMFIELDS)");
-            int size = int.Parse(ReadString(Numfields.length, scratch), CultureInfo.InvariantCulture);
+            int size = int.Parse(ReadString(Numfields.Length, scratch), CultureInfo.InvariantCulture);
             FieldInfo[] infos = new FieldInfo[size];
             for (int i = 0; i < size; i++)
             {
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Name))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NAME)");
-                string name = ReadString(Name.length, scratch);
+                string name = ReadString(Name.Length, scratch);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), number))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUMBER)");
-                int fieldNumber = int.Parse(ReadString(number.length, scratch), CultureInfo.InvariantCulture);
+                int fieldNumber = int.Parse(ReadString(number.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Indexoptions))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),INDEXOPTIONS)");
-                string s = ReadString(Indexoptions.length, scratch);
+                string s = ReadString(Indexoptions.Length, scratch);
                 IndexOptions indexOptions = EnumUtils.ValueOf<IndexOptions>(s);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Storetv))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),STORETV)");
-                bool storeTermVector = bool.Parse(ReadString(Storetv.length, scratch));
+                bool storeTermVector = bool.Parse(ReadString(Storetv.Length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Payloads))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),PAYLOADS)");
-                bool storePayloads = bool.Parse(ReadString(Payloads.length, scratch));
+                bool storePayloads = bool.Parse(ReadString(Payloads.Length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Norms))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NORMS)");
-                bool omitNorms = !bool.Parse(ReadString(Norms.length, scratch));
+                bool omitNorms = !bool.Parse(ReadString(Norms.Length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Docvalues))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOCVALUES)");
-                string dvType = ReadString(Docvalues.length, scratch);
+                string dvType = ReadString(Docvalues.Length, scratch);
                 DocValuesType docValuesType = DocValuesType(dvType);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), DocvaluesSkipIndex))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOCVALUES_SKIP_INDEX)");
-                DocValuesSkipIndexType docValueSkipper = DocValuesSkipIndexType(ReadString(DocvaluesSkipIndex.length, scratch));
+                DocValuesSkipIndexType docValueSkipper = DocValuesSkipIndexType(ReadString(DocvaluesSkipIndex.Length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), DocvaluesGen))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOCVALUES_GEN)");
-                long dvGen = long.Parse(ReadString(DocvaluesGen.length, scratch), CultureInfo.InvariantCulture);
+                long dvGen = long.Parse(ReadString(DocvaluesGen.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), NumAtts))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NUM_ATTS)");
-                int numAtts = int.Parse(ReadString(NumAtts.length, scratch), CultureInfo.InvariantCulture);
+                int numAtts = int.Parse(ReadString(NumAtts.Length, scratch), CultureInfo.InvariantCulture);
                 Dictionary<string, string> atts = new Dictionary<string, string>();
                 for (int j = 0; j < numAtts; j++)
                 {
                     SimpleTextUtil.ReadLine(input, scratch);
                     if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), AttKey))
                         throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),ATT_KEY)");
-                    string key = ReadString(AttKey.length, scratch);
+                    string key = ReadString(AttKey.Length, scratch);
                     SimpleTextUtil.ReadLine(input, scratch);
                     if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), AttValue))
                         throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),ATT_VALUE)");
-                    string value = ReadString(AttValue.length, scratch);
+                    string value = ReadString(AttValue.Length, scratch);
                     atts.Put(key, value);
                 }
 
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), DataDimCount))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DATA_DIM_COUNT)");
-                int dimensionalCount = int.Parse(ReadString(DataDimCount.length, scratch), CultureInfo.InvariantCulture);
+                int dimensionalCount = int.Parse(ReadString(DataDimCount.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), IndexDimCount))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),INDEX_DIM_COUNT)");
-                int indexDimensionalCount = int.Parse(ReadString(IndexDimCount.length, scratch), CultureInfo.InvariantCulture);
+                int indexDimensionalCount = int.Parse(ReadString(IndexDimCount.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), DimNumBytes))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DIM_NUM_BYTES)");
-                int dimensionalNumBytes = int.Parse(ReadString(DimNumBytes.length, scratch), CultureInfo.InvariantCulture);
+                int dimensionalNumBytes = int.Parse(ReadString(DimNumBytes.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VectorNumDims))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VECTOR_NUM_DIMS)");
-                int vectorNumDimensions = int.Parse(ReadString(VectorNumDims.length, scratch), CultureInfo.InvariantCulture);
+                int vectorNumDimensions = int.Parse(ReadString(VectorNumDims.Length, scratch), CultureInfo.InvariantCulture);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SimpleTextFieldInfosFormat.vectorEncoding))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VECTOR_ENCODING)");
-                string encoding = ReadString(SimpleTextFieldInfosFormat.vectorEncoding.length, scratch);
+                string encoding = ReadString(SimpleTextFieldInfosFormat.vectorEncoding.Length, scratch);
                 VectorEncoding vectorEncoding = VectorEncoding(encoding);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VectorSimilarity))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VECTOR_SIMILARITY)");
-                string scoreFunction = ReadString(VectorSimilarity.length, scratch);
+                string scoreFunction = ReadString(VectorSimilarity.Length, scratch);
                 VectorSimilarityFunction vectorDistFunc = DistanceFunction(scoreFunction);
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SoftDeletes))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SOFT_DELETES)");
-                bool isSoftDeletesField = bool.Parse(ReadString(SoftDeletes.length, scratch));
+                bool isSoftDeletesField = bool.Parse(ReadString(SoftDeletes.Length, scratch));
                 SimpleTextUtil.ReadLine(input, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Parent))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),PARENT)");
-                bool isParentField = bool.Parse(ReadString(Parent.length, scratch));
+                bool isParentField = bool.Parse(ReadString(Parent.Length, scratch));
                 infos[i] = new FieldInfo(name, fieldNumber, storeTermVector, omitNorms, storePayloads, indexOptions, docValuesType, docValueSkipper, dvGen, Collections.UnmodifiableMap(atts), dimensionalCount, indexDimensionalCount, dimensionalNumBytes, vectorNumDimensions, vectorEncoding, vectorDistFunc, isSoftDeletesField, isParentField);
             }
 
@@ -177,58 +177,58 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
 
     private string ReadString(int offset, BytesRefBuilder scratch)
     {
-        return Encoding.UTF8.GetString(scratch.Bytes(), offset, scratch.Length() - offset);
+        return Encoding.UTF8.GetString(scratch.Bytes, offset, scratch.Length - offset);
     }
 
     public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FieldInfosExtension);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.Name, segmentSuffix, FieldInfosExtension);
         BytesRefBuilder scratch = new BytesRefBuilder();
         using (IndexOutput @out = directory.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, Numfields);
-            SimpleTextUtil.Write(@out, Convert.ToString(infos.Size(), CultureInfo.InvariantCulture), scratch);
+            SimpleTextUtil.Write(@out, Convert.ToString(infos.Count, CultureInfo.InvariantCulture), scratch);
             SimpleTextUtil.WriteNewline(@out);
             foreach (FieldInfo fi in infos)
             {
                 SimpleTextUtil.Write(@out, Name);
-                SimpleTextUtil.Write(@out, fi.name, scratch);
+                SimpleTextUtil.Write(@out, fi.Name, scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, number);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.number, CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.Number, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Indexoptions);
-                IndexOptions indexOptions = fi.GetIndexOptions();
-                if (Asserts.Enabled && !(indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) || !fi.HasPayloads()))
+                IndexOptions indexOptions = fi.IndexOptions;
+                if (Asserts.Enabled && !(indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) || !fi.HasPayloads))
                     throw new InvalidOperationException("indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)||!fi.HasPayloads()");
                 SimpleTextUtil.Write(@out, indexOptions.Name(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Storetv);
-                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasTermVectors()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasTermVectors), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Payloads);
-                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasPayloads()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.HasPayloads), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Norms);
-                SimpleTextUtil.Write(@out, JavaText.Format(!fi.OmitsNorms()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(!fi.OmitsNorms), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Docvalues);
-                SimpleTextUtil.Write(@out, GetDocValuesType(fi.GetDocValuesType()), scratch);
+                SimpleTextUtil.Write(@out, GetDocValuesType(fi.DocValuesType), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DocvaluesSkipIndex);
-                SimpleTextUtil.Write(@out, GetDocValuesSkipIndexType(fi.DocValuesSkipIndexType()), scratch);
+                SimpleTextUtil.Write(@out, GetDocValuesSkipIndexType(fi.DocValuesSkipIndexType), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DocvaluesGen);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetDocValuesGen(), CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.DocValuesGen, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
-                IDictionary<string, string> atts = fi.Attributes();
+                IDictionary<string, string> atts = fi.Attributes;
                 int numAtts = atts == null ? 0 : atts.Count;
                 SimpleTextUtil.Write(@out, NumAtts);
                 SimpleTextUtil.Write(@out, Convert.ToString(numAtts, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 if (numAtts > 0)
                 {
-                    foreach (KeyValuePair<string, string> entry in atts.EntrySet())
+                    foreach (KeyValuePair<string, string> entry in atts.GetEntrySet())
                     {
                         SimpleTextUtil.Write(@out, AttKey);
                         SimpleTextUtil.Write(@out, entry.GetKey(), scratch);
@@ -240,28 +240,28 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
                 }
 
                 SimpleTextUtil.Write(@out, DataDimCount);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointDimensionCount(), CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.PointDimensionCount, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, IndexDimCount);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointIndexDimensionCount(), CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.PointIndexDimensionCount, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, DimNumBytes);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetPointNumBytes(), CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.PointNumBytes, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, VectorNumDims);
-                SimpleTextUtil.Write(@out, Convert.ToString(fi.GetVectorDimension(), CultureInfo.InvariantCulture), scratch);
+                SimpleTextUtil.Write(@out, Convert.ToString(fi.VectorDimension, CultureInfo.InvariantCulture), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, vectorEncoding);
-                SimpleTextUtil.Write(@out, fi.GetVectorEncoding().Name(), scratch);
+                SimpleTextUtil.Write(@out, fi.VectorEncoding.Name(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, VectorSimilarity);
-                SimpleTextUtil.Write(@out, fi.GetVectorSimilarityFunction().Name(), scratch);
+                SimpleTextUtil.Write(@out, fi.VectorSimilarityFunction.Name(), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, SoftDeletes);
-                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsSoftDeletesField()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsSoftDeletesField), scratch);
                 SimpleTextUtil.WriteNewline(@out);
                 SimpleTextUtil.Write(@out, Parent);
-                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsParentField()), scratch);
+                SimpleTextUtil.Write(@out, JavaText.Format(fi.IsParentField), scratch);
                 SimpleTextUtil.WriteNewline(@out);
             }
 

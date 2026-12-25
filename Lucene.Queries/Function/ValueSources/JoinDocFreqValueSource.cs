@@ -17,17 +17,14 @@ public class JoinDocFreqValueSource : FieldCacheSource
         this.qfield = qfield;
     }
 
-    public override string Description()
-    {
-        return Name + "(" + field + ":(" + qfield + "))";
-    }
+    public override string Description => Name + "(" + this.field + ":(" + qfield + "))";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        SortedDocValues terms = Index.DocValues.GetSorted(readerContext.Reader(), field);
-        IndexReader top = ReaderUtil.GetTopLevelContext(readerContext).Reader();
+        SortedDocValues terms = Index.DocValues.GetSorted(readerContext.Reader, field);
+        IndexReader top = ReaderUtil.GetTopLevelContext(readerContext).Reader;
         Terms t = MultiTerms.GetTerms(top, qfield);
-        TermsEnum termsEnum = t == null ? TermsEnum.Empty : t.GetEnumerator();
+        TermsEnum termsEnum = t == null ? TermsEnum.Empty : t.GetIterator();
         return new AnonymousIntDocValues(this, terms, termsEnum);
     }
 
@@ -42,7 +39,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = terms.DocID();
+            int curDocID = terms.DocID;
             if (doc > curDocID)
             {
                 curDocID = terms.Advance(doc);
@@ -50,10 +47,10 @@ public class JoinDocFreqValueSource : FieldCacheSource
 
             if (doc == curDocID)
             {
-                BytesRef term = terms.LookupOrd(terms.OrdValue());
+                BytesRef term = terms.LookupOrd(terms.OrdValue);
                 if (termsEnum.SeekExact(term))
                 {
-                    return termsEnum.DocFreq();
+                    return termsEnum.DocFreq;
                 }
             }
 

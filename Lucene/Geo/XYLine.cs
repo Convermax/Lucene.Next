@@ -20,19 +20,19 @@ public class XYLine : XYGeometry
     /// <summary>
     /// minimum x of this line's bounding box
     /// </summary>
-    public readonly float minX;
+    public readonly float MinX;
     /// <summary>
     /// maximum y of this line's bounding box
     /// </summary>
-    public readonly float maxX;
+    public readonly float MaxX;
     /// <summary>
     /// minimum y of this line's bounding box
     /// </summary>
-    public readonly float minY;
+    public readonly float MinY;
     /// <summary>
     /// maximum y of this line's bounding box
     /// </summary>
-    public readonly float maxY;
+    public readonly float MaxY;
     /// <summary>
     /// Creates a new Line from the supplied X/Y array.
     /// </summary>
@@ -73,19 +73,16 @@ public class XYLine : XYGeometry
 
         this.x = (float[])x.Clone();
         this.y = (float[])y.Clone();
-        this.minX = minX;
-        this.maxX = maxX;
-        this.minY = minY;
-        this.maxY = maxY;
+        this.MinX = minX;
+        this.MaxX = maxX;
+        this.MinY = minY;
+        this.MaxY = maxY;
     }
 
     /// <summary>
     /// returns the number of vertex points
     /// </summary>
-    public virtual int NumPoints()
-    {
-        return x.Length;
-    }
+    public virtual int NumPoints => x.Length;
 
     /// <summary>
     /// Returns x value at given index
@@ -106,18 +103,12 @@ public class XYLine : XYGeometry
     /// <summary>
     /// Returns a copy of the internal x array
     /// </summary>
-    public virtual float[] GetX()
-    {
-        return (float[])x.Clone();
-    }
+    public virtual float[] X => (float[])x.Clone();
 
     /// <summary>
     /// Returns a copy of the internal y array
     /// </summary>
-    public virtual float[] GetY()
-    {
-        return (float[])y.Clone();
-    }
+    public virtual float[] Y => (float[])y.Clone();
 
     protected internal override IComponent2D ToComponent2D()
     {

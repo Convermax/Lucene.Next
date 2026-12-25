@@ -66,7 +66,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             using (IndexReader reader = DirectoryReader.Open(d))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                searcher.SetTimeout(() => true);
+                searcher.Timeout = () => true;
                 int k = Random().NextInt(80) + 1;
                 for (int i = 0; i < numIters; i++)
                 {
@@ -127,18 +127,18 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     // verify timeout collector wrapping is used
                     if (Random().NextBoolean())
                     {
-                        searcher.SetTimeout(() => false);
+                        searcher.Timeout = () => false;
                     }
                     else
                     {
-                        searcher.SetTimeout(null);
+                        searcher.Timeout = null;
                     }
 
                     int k = Random().NextInt(10) + 1;
                     int n = Random().NextInt(100) + 1;
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // check that
-                    if (Asserts.Enabled && !(reader.HasDeletions() == false))
+                    if (Asserts.Enabled && !(reader.HasDeletions == false))
                         throw new InvalidOperationException("reader.HasDeletions()==false");
                     // All documents as seeds
                     AtomicInt32 seedCalls = new AtomicInt32();
@@ -149,14 +149,14 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     TopDocs results = searcher.Search(query, n);
                     AssertEquals(seedCalls.Get(), 1);
                     int expected = Math.Min(Math.Min(n, k), numDocsWithVector);
-                    AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
+                    AssertEquals(expected, results.ScoreDocs.Length);
+                    AssertTrue(results.TotalHits.Value >= results.ScoreDocs.Length);
                     // verify the results are in descending score order
                     float last = float.MaxValue;
-                    foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                    foreach (ScoreDoc scoreDoc in results.ScoreDocs)
                     {
-                        AssertTrue(scoreDoc.score <= last);
-                        last = scoreDoc.score;
+                        AssertTrue(scoreDoc.Score <= last);
+                        last = scoreDoc.Score;
                     }
 
                     // Restrictive seed query -- 6 documents
@@ -165,30 +165,30 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                     query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed2, null, seedCount > 0 ? seedCalls : null);
                     results = searcher.Search(query, n);
                     AssertEquals(seedCalls.Get(), seedCount > 0 ? 2 : 1);
-                    expected = Math.Min(Math.Min(n, k), reader.NumDocs());
-                    AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
+                    expected = Math.Min(Math.Min(n, k), reader.NumDocs);
+                    AssertEquals(expected, results.ScoreDocs.Length);
+                    AssertTrue(results.TotalHits.Value >= results.ScoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
-                    foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                    foreach (ScoreDoc scoreDoc in results.ScoreDocs)
                     {
-                        AssertTrue(scoreDoc.score <= last);
-                        last = scoreDoc.score;
+                        AssertTrue(scoreDoc.Score <= last);
+                        last = scoreDoc.Score;
                     }
 
                     // No seed documents -- falls back on full approx search
                     Query seed3 = MatchNoDocsQuery.Instance;
                     query = new TestSeededKnnByteVectorQuery.AssertingSeededKnnVectorQuery(knnFloatVectorQuery, seed3, null, null);
                     results = searcher.Search(query, n);
-                    expected = Math.Min(Math.Min(n, k), reader.NumDocs());
-                    AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
+                    expected = Math.Min(Math.Min(n, k), reader.NumDocs);
+                    AssertEquals(expected, results.ScoreDocs.Length);
+                    AssertTrue(results.TotalHits.Value >= results.ScoreDocs.Length);
                     // verify the results are in descending score order
                     last = float.MaxValue;
-                    foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                    foreach (ScoreDoc scoreDoc in results.ScoreDocs)
                     {
-                        AssertTrue(scoreDoc.score <= last);
-                        last = scoreDoc.score;
+                        AssertTrue(scoreDoc.Score <= last);
+                        last = scoreDoc.Score;
                     }
                 }
             }

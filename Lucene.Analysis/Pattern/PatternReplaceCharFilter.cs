@@ -82,9 +82,9 @@ public class PatternReplaceCharFilter : BaseCharFilter
         int lastMatchEnd = 0;
         while (m.Find())
         {
-            int groupSize = m.End() - m.Start();
-            int skippedSize = m.Start() - lastMatchEnd;
-            lastMatchEnd = m.End();
+            int groupSize = m.End - m.Start;
+            int skippedSize = m.Start - lastMatchEnd;
+            lastMatchEnd = m.End;
             int lengthBeforeReplacement = cumulativeOutput.Length + skippedSize;
             m.AppendReplacement(cumulativeOutput, replacement);
             // Matcher doesn't tell us how many characters have been appended before the replacement.

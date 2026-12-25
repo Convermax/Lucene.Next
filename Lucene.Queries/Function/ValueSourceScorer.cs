@@ -7,7 +7,7 @@ namespace Lucene.Queries.Function;
 /// <para>
 /// <see cref="Scorer"/> which returns the result of <see cref="FunctionValues.FloatVal(int)"/> as the score for
 /// a document, and which filters out documents that don't match <c>Matches(int)</c>. This Scorer
-/// has a <see cref="TwoPhaseIterator"/>. This is similar to <see cref="FunctionQuery"/>, with an added filter.
+/// has a <see cref="GetTwoPhaseIterator"/>. This is similar to <see cref="FunctionQuery"/>, with an added filter.
 /// </para>
 /// <para>
 /// Note: If the scores are needed, then the underlying value will probably be fetched/computed
@@ -27,7 +27,7 @@ public abstract class ValueSourceScorer : Scorer
     protected ValueSourceScorer(LeafReaderContext readerContext, FunctionValues values)
     {
         this.values = values;
-        DocIdSetIterator approximation = DocIdSetIterator.All(readerContext.Reader().MaxDoc()); // no approximation!
+        DocIdSetIterator approximation = DocIdSetIterator.All(readerContext.Reader.MaxDoc); // no approximation!
         this.twoPhaseIterator = new AnonymousTwoPhaseIterator(this, approximation);
         this.disi = Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhaseIterator);
     }
@@ -41,13 +41,10 @@ public abstract class ValueSourceScorer : Scorer
 
         public override bool Matches()
         {
-            return this.pclass.Matches(approximation.DocID());
+            return this.pclass.Matches(approximation.DocID);
         }
 
-        public override float MatchCost()
-        {
-            return pclass.MatchCost();
-        }
+        public override float MatchCost => pclass.MatchCost;
 
         private readonly ValueSourceScorer pclass;
     }
@@ -56,25 +53,22 @@ public abstract class ValueSourceScorer : Scorer
     /// Override to decide if this document matches. It's called by <see cref="Lucene.Search.TwoPhaseIterator.Matches()"/>.
     /// </summary>
     public abstract bool Matches(int doc);
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return disi;
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return twoPhaseIterator;
     }
 
-    public override int DocID()
-    {
-        return disi.DocID();
-    }
+    public override int DocID => disi.DocID;
 
     public override float Score()
     {
         // (same as FunctionQuery, but no qWeight)  TODO consider adding configurable qWeight
-        float score = values.FloatVal(disi.DocID());
+        float score = values.FloatVal(disi.DocID);
         // Current Lucene priority queues can't handle NaN and -Infinity, so
         // map to -float.MaxValue. This conditional handles both -infinity
         // and NaN since comparisons with NaN are always false.
@@ -88,13 +82,16 @@ public abstract class ValueSourceScorer : Scorer
 
     /// <summary>
     /// Cost evaluation function which defines the cost of access for the TwoPhaseIterator for this
-    /// class This method should be overridden for specifying custom cost methods. Used by <see cref="Lucene.Search.TwoPhaseIterator.MatchCost()"/> for the instance owned by this class
+    /// class This method should be overridden for specifying custom cost methods. Used by <see cref="Lucene.Search.TwoPhaseIterator.MatchCost"/> for the instance owned by this class
     /// </summary>
     /// <returns>cost of access</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    protected virtual float MatchCost()
+    protected virtual float MatchCost
     {
-        // Cost of iteration is fixed cost + cost exposed by delegated FunctionValues instance
-        return DefCost + values.Cost();
+        get
+        {
+            // Cost of iteration is fixed cost + cost exposed by delegated FunctionValues instance
+            return DefCost + values.Cost;
+        }
     }
 }

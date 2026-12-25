@@ -12,12 +12,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher empty = NewSearcher(new MultiReader());
         Query query = new TermQuery(new Term("contents", "foo"));
         TopDocs td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.Long)), true);
-        AssertEquals(0, td.totalHits.value);
+        AssertEquals(0, td.TotalHits.Value);
         // for an empty index, any selector should work
         foreach (SortedNumericSelector.Type v in Enum.GetValues<SortedNumericSelector.Type>())
         {
             td = empty.Search(query, 10, new Sort(new SortedNumericSortField("sortednumeric", SortFieldType.Long, false, v)), true);
-            AssertEquals(0, td.totalHits.value);
+            AssertEquals(0, td.TotalHits.Value);
         }
     }
 
@@ -54,10 +54,10 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
         // 3 comes before 5
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -80,10 +80,10 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int, true));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
         // 'bar' comes before 'baz'
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -110,12 +110,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         SortField sortField = new SortedNumericSortField("value", SortFieldType.Int, false, SortedNumericSelector.Type.Min, int.MinValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // 3 comes before 5
         // null comes first
-        AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[2].doc)["id"]);
+        AssertEquals("3", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[2].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -142,12 +142,12 @@ public class TestSortedNumericSortField : LuceneTestCase
         SortField sortField = new SortedNumericSortField("value", SortFieldType.Int, false, SortedNumericSelector.Type.Min, int.MaxValue);
         Sort sort = new Sort(sortField);
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // 3 comes before 5
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         // null comes last
-        AssertEquals("3", searcher.StoredFields().Document(td.scoreDocs[2].doc)["id"]);
+        AssertEquals("3", searcher.GetStoredFields().GetDocument(td.ScoreDocs[2].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -169,10 +169,10 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Int));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
         // 3 comes before 5
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -195,10 +195,10 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Float));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
         // -5 comes before -3
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -221,10 +221,10 @@ public class TestSortedNumericSortField : LuceneTestCase
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(new SortedNumericSortField("value", SortFieldType.Double));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
         // -5 comes before -3
-        AssertEquals("1", searcher.StoredFields().Document(td.scoreDocs[0].doc)["id"]);
-        AssertEquals("2", searcher.StoredFields().Document(td.scoreDocs[1].doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(td.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("2", searcher.GetStoredFields().GetDocument(td.ScoreDocs[1].Doc)["id"]);
         ir.Dispose();
         dir.Dispose();
     }

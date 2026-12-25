@@ -49,7 +49,7 @@ public abstract class DocValuesProducer : IDisposable
     public abstract SortedSetDocValues GetSortedSet(FieldInfo field);
     /// <summary>
     /// Returns a <see cref="DocValuesSkipper"/> for this field. The returned instance need not be
-    /// thread-safe: it will only be used by a single thread. The return value is undefined if <c>FieldInfo.DocValuesSkipIndexType()</c> returns <c>DocValuesSkipIndexType.NONE</c>.
+    /// thread-safe: it will only be used by a single thread. The return value is undefined if <c>FieldInfo.DocValuesSkipIndexType</c> returns <c>DocValuesSkipIndexType.NONE</c>.
     /// </summary>
     public abstract DocValuesSkipper GetSkipper(FieldInfo field);
     /// <summary>

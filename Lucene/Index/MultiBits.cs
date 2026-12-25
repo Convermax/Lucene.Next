@@ -40,15 +40,15 @@ public sealed class MultiBits : IBits
     /// </summary>
     public static IBits GetLiveDocs(IndexReader reader)
     {
-        if (reader.HasDeletions())
+        if (reader.HasDeletions)
         {
-            IList<LeafReaderContext> leaves = reader.Leaves();
+            IList<LeafReaderContext> leaves = reader.Leaves;
             int size = leaves.Count;
             if (Asserts.Enabled && !(size > 0))
                 throw new InvalidOperationException("A reader with deletions must have at least one leave");
             if (size == 1)
             {
-                return leaves[0].Reader().GetLiveDocs();
+                return leaves[0].Reader.LiveDocs;
             }
 
             IBits[] liveDocs = new IBits[size];
@@ -57,11 +57,11 @@ public sealed class MultiBits : IBits
             {
                 // record all liveDocs, even if they are null
                 LeafReaderContext ctx = leaves[i];
-                liveDocs[i] = ctx.Reader().GetLiveDocs();
-                starts[i] = ctx.docBase;
+                liveDocs[i] = ctx.Reader.LiveDocs;
+                starts[i] = ctx.DocBase;
             }
 
-            starts[size] = reader.MaxDoc();
+            starts[size] = reader.MaxDoc;
             return new MultiBits(liveDocs, starts, true);
         }
         else
@@ -80,7 +80,7 @@ public sealed class MultiBits : IBits
 
     public bool Get(int doc)
     {
-        int reader = ReaderUtil.SubIndex(doc, starts);
+        int reader = ReaderUtil.GetSubIndex(doc, starts);
         if (Asserts.Enabled && !(reader != -1))
             throw new InvalidOperationException("reader!=-1");
         IBits bits = subs[reader];
@@ -113,7 +113,7 @@ public sealed class MultiBits : IBits
             }
             else
             {
-                b.Append("s=").Append(starts[i]).Append(" l=").Append(subs[i].Length()).Append(" b=").Append(subs[i]);
+                b.Append("s=").Append(starts[i]).Append(" l=").Append(subs[i].Length).Append(" b=").Append(subs[i]);
             }
         }
 
@@ -121,8 +121,5 @@ public sealed class MultiBits : IBits
         return b.ToString();
     }
 
-    public int Length()
-    {
-        return starts[starts.Length - 1];
-    }
+    public int Length => starts[starts.Length - 1];
 }

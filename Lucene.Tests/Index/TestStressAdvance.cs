@@ -56,11 +56,11 @@ public class TestStressAdvance : LuceneTestCase
             IList<int> aDocIDs = new List<int>();
             IList<int> bDocIDs = new List<int>();
             DirectoryReader r = w.GetReader();
-            StoredFields storedFields = r.StoredFields();
-            int[] idToDocID = new int[r.MaxDoc()];
+            StoredFields storedFields = r.GetStoredFields();
+            int[] idToDocID = new int[r.MaxDoc];
             for (int docID = 0; docID < idToDocID.Length; docID++)
             {
-                int id = int.Parse(storedFields.Document(docID)["id"]);
+                int id = int.Parse(storedFields.GetDocument(docID)["id"]);
                 if (aDocs.Contains(id))
                 {
                     aDocIDs.Add(docID);
@@ -71,7 +71,7 @@ public class TestStressAdvance : LuceneTestCase
                 }
             }
 
-            TermsEnum te = GetOnlyLeafReader(r).Terms("field").GetEnumerator();
+            TermsEnum te = GetOnlyLeafReader(r).GetTerms("field").GetIterator();
             PostingsEnum de = null;
             for (int iter2 = 0; iter2 < 10; iter2++)
             {

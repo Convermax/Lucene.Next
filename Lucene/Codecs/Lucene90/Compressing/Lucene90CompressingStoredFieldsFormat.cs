@@ -95,12 +95,12 @@ public class Lucene90CompressingStoredFieldsFormat : StoredFieldsFormat
         this.blockShift = blockShift;
     }
 
-    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
+    public override StoredFieldsReader GetFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         return new Lucene90CompressingStoredFieldsReader(directory, si, segmentSuffix, fn, context, formatName, compressionMode);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
+    public override StoredFieldsWriter GetFieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         return new Lucene90CompressingStoredFieldsWriter(directory, si, segmentSuffix, context, formatName, compressionMode, chunkSize, maxDocsPerChunk, blockShift);
     }

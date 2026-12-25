@@ -36,9 +36,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader, true, false);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         scorerSearcher = new ScorerIndexSearcher(reader);
-        scorerSearcher.SetSimilarity(new RawTFSimilarity());
+        scorerSearcher.Similarity = new RawTFSimilarity();
     }
 
     public override void Dispose()
@@ -142,7 +142,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
         public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            int docBase = context.docBase;
+            int docBase = context.DocBase;
             return new AnonymousFilterLeafCollector(base.GetLeafCollector(context), this, docBase);
         }
 
@@ -160,7 +160,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
                 int freq = 0;
                 foreach (Scorer scorer in this.pclass.tqsSet)
                 {
-                    if (doc == scorer.DocID())
+                    if (doc == scorer.DocID)
                     {
                         freq += (int)scorer.Score();
                     }
@@ -189,14 +189,14 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             {
                 foreach (Scorable.ChildScorable child in scorer.GetChildren())
                 {
-                    FillLeaves(child.child, set);
+                    FillLeaves(child.Child, set);
                 }
             }
         }
 
         public virtual TopDocs TopDocs()
         {
-            return ((TopDocsCollector<ScoreDoc>)@in).TopDocs();
+            return ((TopDocsCollector<ScoreDoc>)@in).GetTopDocs();
         }
 
         public virtual int Freq(int doc)
@@ -211,15 +211,15 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         bq1.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
         bq1.Add(new PhraseQuery(F2, "search", "engine"), Occur.Should);
         Weight w1 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq1.Build()), ScoreMode.Complete, 1);
-        Scorer s1 = w1.Scorer(reader.Leaves()[0]);
-        AssertEquals(0, s1.GetEnumerator().NextDoc());
+        Scorer s1 = w1.GetScorer(reader.Leaves[0]);
+        AssertEquals(0, s1.GetIterator().NextDoc());
         AssertEquals(2, s1.GetChildren().Count);
         BooleanQuery.Builder bq2 = new BooleanQuery.Builder();
         bq2.Add(new TermQuery(new Term(F1, "lucene")), Occur.Should);
         bq2.Add(new PhraseQuery(F2, "search", "library"), Occur.Should);
         Weight w2 = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq2.Build()), ScoreMode.Complete, 1);
-        Scorer s2 = w2.Scorer(reader.Leaves()[0]);
-        AssertEquals(0, s2.GetEnumerator().NextDoc());
+        Scorer s2 = w2.GetScorer(reader.Leaves[0]);
+        AssertEquals(0, s2.GetIterator().NextDoc());
         AssertEquals(1, s2.GetChildren().Count);
     }
 
@@ -231,8 +231,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         bq.Add(new PhraseQuery(F2, "search", "library"), Occur.Should);
         bq.SetMinimumNumberShouldMatch(2);
         Weight w = scorerSearcher.CreateWeight(scorerSearcher.Rewrite(bq.Build()), ScoreMode.Complete, 1);
-        Scorer s = w.Scorer(reader.Leaves()[0]);
-        AssertEquals(0, s.GetEnumerator().NextDoc());
+        Scorer s = w.GetScorer(reader.Leaves[0]);
+        AssertEquals(0, s.GetIterator().NextDoc());
         AssertEquals(2, s.GetChildren().Count);
     }
 
@@ -288,10 +288,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     private class ScorerSummarizingCollector : ICollector
     {
         internal readonly ScoreSummary scoreSummary = new ScoreSummary();
-        public virtual ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public virtual ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
 
         public virtual ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
@@ -324,8 +321,8 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
             builder.Append(scorer.GetType().GetSimpleName());
             foreach (Scorable.ChildScorable childScorer in scorer.GetChildren())
             {
-                Indent(builder, indent + 1).Append(childScorer.relationship).Append(" ");
-                SummarizeScorer(builder, childScorer.child, indent + 2);
+                Indent(builder, indent + 1).Append(childScorer.Relationship).Append(" ");
+                SummarizeScorer(builder, childScorer.Child, indent + 2);
             }
         }
 

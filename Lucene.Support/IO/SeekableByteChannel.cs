@@ -4,12 +4,12 @@ public abstract class SeekableByteChannel : IDisposable
 {
     public abstract void Dispose();
 
-    public abstract bool IsOpen();
-    public abstract long Size();
+    public abstract bool IsOpen { get; }
+    public abstract long Count { get; }
 
-    public abstract SeekableByteChannel Position(long seekTo);
+    public abstract SeekableByteChannel SetPosition(long seekTo);
 
-    public abstract long Position();
+    public abstract long Position { get; }
 
     public abstract int Read(ByteBuffer dst);
 
@@ -30,17 +30,17 @@ internal sealed class FileStreamSeekableByteChannel : SeekableByteChannel
         stream.Dispose();
     }
 
-    public override bool IsOpen() => open;
+    public override bool IsOpen => open;
 
-    public override long Size() => stream.Length;
+    public override long Count => stream.Length;
 
-    public override SeekableByteChannel Position(long seekTo)
+    public override SeekableByteChannel SetPosition(long seekTo)
     {
         stream.Position = seekTo;
         return this;
     }
 
-    public override long Position() => stream.Position;
+    public override long Position => stream.Position;
 
     public override int Read(ByteBuffer dst)
     {

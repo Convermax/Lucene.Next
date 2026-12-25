@@ -44,22 +44,22 @@ public class TestAllFilesHaveCodecHeader : LuceneTestCase
     private void CheckHeaders(Directory dir, Dictionary<string, string> namesToExtensions)
     {
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        CheckHeader(dir, sis.GetSegmentsFileName(), namesToExtensions, sis.GetId());
+        CheckHeader(dir, sis.SegmentsFileName, namesToExtensions, sis.Id);
         foreach (SegmentCommitInfo si in sis)
         {
-            AssertNotNull(si.info.GetId());
-            foreach (string file in si.Files())
+            AssertNotNull(si.Info.Id);
+            foreach (string file in si.GetFiles())
             {
-                CheckHeader(dir, file, namesToExtensions, si.info.GetId());
+                CheckHeader(dir, file, namesToExtensions, si.Info.Id);
             }
 
-            if (si.info.GetUseCompoundFile())
+            if (si.Info.UseCompoundFile)
             {
-                using (Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
+                using (Directory cfsDir = si.Info.Codec.CompoundFormat.GetCompoundReader(dir, si.Info))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {
-                        CheckHeader(cfsDir, cfsFile, namesToExtensions, si.info.GetId());
+                        CheckHeader(cfsDir, cfsFile, namesToExtensions, si.Info.Id);
                     }
                 }
             }

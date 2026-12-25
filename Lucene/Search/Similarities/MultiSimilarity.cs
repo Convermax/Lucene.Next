@@ -26,12 +26,12 @@ public class MultiSimilarity : Similarity
         return sims[0].ComputeNorm(state);
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Similarity.SimScorer[] subScorers = new Similarity.SimScorer[sims.Length];
         for (int i = 0; i < subScorers.Length; i++)
         {
-            subScorers[i] = sims[i].Scorer(boost, fieldStats, termStats);
+            subScorers[i] = sims[i].GetScorer(boost, fieldStats, termStats);
         }
 
         return new MultiSimScorer(subScorers);
@@ -64,7 +64,7 @@ public class MultiSimilarity : Similarity
                 subs.Add(subScorer.Explain(freq, norm));
             }
 
-            return Explanation.Match(Score(freq.GetValue().FloatValue(), norm), "sum of:", subs);
+            return Explanation.Match(Score(freq.Value.FloatValue, norm), "sum of:", subs);
         }
     }
 }

@@ -42,7 +42,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         reader = DirectoryReader.Open(writer);
         writer.Dispose();
         searcher = new IndexSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
     }
 
     public override void TearDown()
@@ -58,17 +58,17 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         QueryUtils.Check(Random(), loq, searcher);
-        ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
         AssertTrue("should have at least 1 hit", hits.Length >= 1);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score should be > 0, got " + hit.score, hit.score > 0);
-            AssertTrue("score should be < 1, got " + hit.score, hit.score < 1);
+            AssertTrue("score should be > 0, got " + hit.Score, hit.Score > 0);
+            AssertTrue("score should be < 1, got " + hit.Score, hit.Score < 1);
         }
 
         if (hits.Length >= 2)
         {
-            AssertTrue("doc matching both terms should score higher than doc matching one", hits[0].score >= hits[1].score);
+            AssertTrue("doc matching both terms should score higher than doc matching one", hits[0].Score >= hits[1].Score);
         }
     }
 
@@ -142,8 +142,8 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery result = (LogOddsFusionQuery)rewritten;
-        AssertEquals(2, result.GetClauses().Count);
-        float[] resultWeights = result.GetWeights();
+        AssertEquals(2, result.Clauses.Count);
+        float[] resultWeights = result.Weights;
         AssertNotNull(resultWeights);
         AssertEquals(2, resultWeights.Length);
         AssertEquals(0.5F, resultWeights[0], 1E-6F);
@@ -177,7 +177,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery result = (LogOddsFusionQuery)rewritten;
-        AssertEquals(2, result.GetClauses().Count);
+        AssertEquals(2, result.Clauses.Count);
     }
 
     public virtual void TestAlphaValues()
@@ -194,12 +194,12 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         )
         {
             LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), alpha);
-            ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+            ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
             AssertTrue("alpha=" + alpha + " should have hits", hits.Length > 0);
             foreach (ScoreDoc hit in hits)
             {
-                AssertTrue("score should be finite and > 0", Float.IsFinite(hit.score) && hit.score > 0);
-                AssertTrue("score should be < 1", hit.score < 1);
+                AssertTrue("score should be finite and > 0", Float.IsFinite(hit.Score) && hit.Score > 0);
+                AssertTrue("score should be < 1", hit.Score < 1);
             }
         }
     }
@@ -216,7 +216,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q1 = Bayesian(new TermQuery(new Term("body", "nonexistent1")));
         Query q2 = Bayesian(new TermQuery(new Term("body", "nonexistent2")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
-        AssertEquals("no docs should match", 0, searcher.Search(loq, 10).scoreDocs.Length);
+        AssertEquals("no docs should match", 0, searcher.Search(loq, 10).ScoreDocs.Length);
     }
 
     public virtual void TestExplanation()
@@ -225,12 +225,12 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
         Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.Complete, 1);
-        LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+        LeafReaderContext context = searcher.IndexReader.Leaves[0];
         Explanation expl = w.Explain(context, 0);
-        AssertTrue("doc0 should match", expl.IsMatch());
-        AssertTrue("should mention log-odds", expl.GetDescription().Contains("log-odds"));
+        AssertTrue("doc0 should match", expl.IsMatch);
+        AssertTrue("should mention log-odds", expl.Description.Contains("log-odds"));
         Explanation noMatch = w.Explain(context, 3);
-        AssertFalse("doc3 should not match", noMatch.IsMatch());
+        AssertFalse("doc3 should not match", noMatch.IsMatch);
     }
 
     public virtual void TestEqualsAndHashCode()
@@ -280,11 +280,11 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q3 = Bayesian(new TermQuery(new Term("body", "gamma")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F);
         QueryUtils.Check(Random(), loq, searcher);
-        ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score in (0,1)", hit.score > 0 && hit.score < 1);
+            AssertTrue("score in (0,1)", hit.Score > 0 && hit.Score < 1);
         }
     }
 
@@ -308,20 +308,20 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         writer.Dispose();
         IndexReader hybridReader = DirectoryReader.Open(hybridDir);
         IndexSearcher hybridSearcher = new IndexSearcher(hybridReader);
-        hybridSearcher.SetSimilarity(new BM25Similarity());
+        hybridSearcher.Similarity = new BM25Similarity();
         Query titleQuery = Bayesian(new TermQuery(new Term("title", "lucene")));
         Query bodyQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
         LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(titleQuery, bodyQuery), 0.5F);
-        ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).scoreDocs;
+        ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).ScoreDocs;
         AssertEquals("should have 2 hits", 2, hits.Length);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score in (0,1)", hit.score > 0F && hit.score < 1F);
+            AssertTrue("score in (0,1)", hit.Score > 0F && hit.Score < 1F);
         }
 
         // doc0 matches both fields, doc1 matches title only
-        AssertEquals("doc0 should rank first", 0, hits[0].doc);
-        AssertTrue("doc0 (" + hits[0].score + ") > doc1 (" + hits[1].score + ")", hits[0].score > hits[1].score);
+        AssertEquals("doc0 should rank first", 0, hits[0].Doc);
+        AssertTrue("doc0 (" + hits[0].Score + ") > doc1 (" + hits[1].Score + ")", hits[0].Score > hits[1].Score);
         hybridReader.Dispose();
         hybridDir.Dispose();
     }
@@ -339,15 +339,15 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         writer.Dispose();
         IndexReader signalReader = DirectoryReader.Open(signalDir);
         IndexSearcher signalSearcher = new IndexSearcher(signalReader);
-        signalSearcher.SetSimilarity(new BM25Similarity());
+        signalSearcher.Similarity = new BM25Similarity();
         Query q1 = Bayesian(new TermQuery(new Term("f1", "search")));
         Query q2 = Bayesian(new TermQuery(new Term("f2", "search")));
         Query q3 = Bayesian(new TermQuery(new Term("f3", "search")));
-        float score1 = signalSearcher.Search(q1, 1).scoreDocs[0].score;
+        float score1 = signalSearcher.Search(q1, 1).ScoreDocs[0].Score;
         LogOddsFusionQuery twoSignals = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F);
-        float score2 = signalSearcher.Search(twoSignals, 1).scoreDocs[0].score;
+        float score2 = signalSearcher.Search(twoSignals, 1).ScoreDocs[0].Score;
         LogOddsFusionQuery threeSignals = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F);
-        float score3 = signalSearcher.Search(threeSignals, 1).scoreDocs[0].score;
+        float score3 = signalSearcher.Search(threeSignals, 1).ScoreDocs[0].Score;
         // With softplus gating, more matching signals always produce >= score.
         AssertTrue("3 >= 2 signals", score3 >= score2);
         AssertTrue("2 >= 1 signal", score2 >= score1);
@@ -402,7 +402,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         writer.Dispose();
         hybridReader = DirectoryReader.Open(hybridDir);
         hybridSearcher = new IndexSearcher(hybridReader);
-        hybridSearcher.SetSimilarity(new BM25Similarity());
+        hybridSearcher.Similarity = new BM25Similarity();
     }
 
     private void CloseHybridIndex()
@@ -421,17 +421,17 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             // KNN COSINE already produces (0,1) scores via (1+cos)/2
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
-            ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 10).ScoreDocs;
             AssertTrue("should have hits", hits.Length >= 3);
             foreach (ScoreDoc hit in hits)
             {
-                AssertTrue("score > 0", hit.score > 0F);
-                AssertTrue("score < 1", hit.score < 1F);
+                AssertTrue("score > 0", hit.Score > 0F);
+                AssertTrue("score < 1", hit.Score < 1F);
             }
 
             // doc0 matches both text and vector
-            AssertEquals("doc0 (text+vector) should rank first", 0, hits[0].doc);
-            AssertTrue("doc0 > second", hits[0].score > hits[1].score);
+            AssertEquals("doc0 (text+vector) should rank first", 0, hits[0].Doc);
+            AssertTrue("doc0 > second", hits[0].Score > hits[1].Score);
         }
         finally
         {
@@ -447,28 +447,28 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query textQuery = Bayesian(new TermQuery(new Term("body", "lucene")));
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             // Verify KNN returns doc0 and doc2
-            ScoreDoc[] knnHits = hybridSearcher.Search(vectorQuery, 10).scoreDocs;
+            ScoreDoc[] knnHits = hybridSearcher.Search(vectorQuery, 10).ScoreDocs;
             bool knnFoundDoc0 = false;
             bool knnFoundDoc2 = false;
             foreach (ScoreDoc hit in knnHits)
             {
-                if (hit.doc == 0)
+                if (hit.Doc == 0)
                     knnFoundDoc0 = true;
-                if (hit.doc == 2)
+                if (hit.Doc == 2)
                     knnFoundDoc2 = true;
             }
 
             AssertTrue("KNN should return doc0", knnFoundDoc0);
             AssertTrue("KNN should return doc2", knnFoundDoc2);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
-            ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 20).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(hybridQuery, 20).ScoreDocs;
             bool foundTextOnly = false;
             bool foundVectorOnly = false;
             foreach (ScoreDoc hit in hits)
             {
-                if (hit.doc == 1)
+                if (hit.Doc == 1)
                     foundTextOnly = true;
-                if (hit.doc == 2)
+                if (hit.Doc == 2)
                     foundVectorOnly = true;
             }
 
@@ -508,9 +508,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query vecQueryA = new KnnFloatVectorQuery("emb_a", queryA, 3);
         Query vecQueryB = new KnnFloatVectorQuery("emb_b", queryB, 3);
         LogOddsFusionQuery multiVecQuery = new LogOddsFusionQuery(Arrays.AsList(vecQueryA, vecQueryB), 0.5F);
-        ScoreDoc[] hits = testSearcher.Search(multiVecQuery, 3).scoreDocs;
+        ScoreDoc[] hits = testSearcher.Search(multiVecQuery, 3).ScoreDocs;
         AssertEquals("all 3 docs should match", 3, hits.Length);
-        AssertEquals("doc0 (close to both) should rank first", 0, hits[0].doc);
+        AssertEquals("doc0 (close to both) should rank first", 0, hits[0].Doc);
         testReader.Dispose();
         testDir.Dispose();
     }
@@ -524,10 +524,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query vectorQuery = new KnnFloatVectorQuery("embedding", QueryA, 10);
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             BooleanQuery filtered = new BooleanQuery.Builder().Add(new TermQuery(new Term("body", "lucene")), Occur.Filter).Add(hybridQuery, Occur.Must).Build();
-            ScoreDoc[] hits = hybridSearcher.Search(filtered, 10).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(filtered, 10).ScoreDocs;
             foreach (ScoreDoc hit in hits)
             {
-                AssertTrue("only docs 0 and 1 match text", hit.doc == 0 || hit.doc == 1);
+                AssertTrue("only docs 0 and 1 match text", hit.Doc == 0 || hit.Doc == 1);
             }
 
             AssertTrue("should have at least 1 hit", hits.Length >= 1);
@@ -548,10 +548,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             LogOddsFusionQuery hybridQuery = new LogOddsFusionQuery(Arrays.AsList(textQuery, vectorQuery), 0.5F);
             Query excludeFilter = new TermQuery(new Term("body", "cooking"));
             BooleanQuery excludeQuery = new BooleanQuery.Builder().Add(hybridQuery, Occur.Must).Add(excludeFilter, Occur.MustNot).Build();
-            ScoreDoc[] hits = hybridSearcher.Search(excludeQuery, 10).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(excludeQuery, 10).ScoreDocs;
             foreach (ScoreDoc hit in hits)
             {
-                AssertNotEquals("doc2 (cooking) should be excluded", 2, hit.doc);
+                AssertNotEquals("doc2 (cooking) should be excluded", 2, hit.Doc);
             }
         }
         finally
@@ -571,15 +571,15 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             LogOddsFusionQuery hybrid1 = new LogOddsFusionQuery(Arrays.AsList(textLucene, vecA), 0.5F);
             LogOddsFusionQuery hybrid2 = new LogOddsFusionQuery(Arrays.AsList(textCooking, vecA), 0.5F);
             BooleanQuery orQuery = new BooleanQuery.Builder().Add(hybrid1, Occur.Should).Add(hybrid2, Occur.Should).Build();
-            ScoreDoc[] hits = hybridSearcher.Search(orQuery, 20).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(orQuery, 20).ScoreDocs;
             AssertTrue("should have hits", hits.Length > 0);
             bool foundDoc0 = false;
             bool foundDoc2 = false;
             foreach (ScoreDoc hit in hits)
             {
-                if (hit.doc == 0)
+                if (hit.Doc == 0)
                     foundDoc0 = true;
-                if (hit.doc == 2)
+                if (hit.Doc == 2)
                     foundDoc2 = true;
             }
 
@@ -616,9 +616,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query vecX = new KnnFloatVectorQuery("emb", queryX, 3);
         Query vecY = new KnnFloatVectorQuery("emb", queryY, 3);
         BooleanQuery vecAnd = new BooleanQuery.Builder().Add(vecX, Occur.Must).Add(vecY, Occur.Must).Build();
-        ScoreDoc[] hits = testSearcher.Search(vecAnd, 3).scoreDocs;
+        ScoreDoc[] hits = testSearcher.Search(vecAnd, 3).ScoreDocs;
         AssertEquals("all 3 docs should match", 3, hits.Length);
-        AssertEquals("doc0 (near both) should rank first", 0, hits[0].doc);
+        AssertEquals("doc0 (near both) should rank first", 0, hits[0].Doc);
         testReader.Dispose();
         testDir.Dispose();
     }
@@ -631,10 +631,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
             Query textQuery = new TermQuery(new Term("body", "lucene"));
             Query vecNear = new KnnFloatVectorQuery("embedding", QueryA, 10);
             BooleanQuery textNotVector = new BooleanQuery.Builder().Add(textQuery, Occur.Must).Add(vecNear, Occur.MustNot).Build();
-            ScoreDoc[] hits = hybridSearcher.Search(textNotVector, 10).scoreDocs;
+            ScoreDoc[] hits = hybridSearcher.Search(textNotVector, 10).ScoreDocs;
             foreach (ScoreDoc hit in hits)
             {
-                AssertNotEquals("doc0 should be excluded (near QUERY_A)", 0, hit.doc);
+                AssertNotEquals("doc0 should be excluded (near QUERY_A)", 0, hit.Doc);
             }
         }
         finally
@@ -649,12 +649,12 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.7F, 0.3F });
         QueryUtils.Check(Random(), loq, searcher);
-        ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
         AssertTrue("should have at least 1 hit", hits.Length >= 1);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score should be > 0", hit.score > 0);
-            AssertTrue("score should be < 1", hit.score < 1);
+            AssertTrue("score should be > 0", hit.Score > 0);
+            AssertTrue("score should be < 1", hit.Score < 1);
         }
     }
 
@@ -667,27 +667,27 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         // doc2: beta gamma delta -> matches beta only
         // Heavy weight on alpha: doc1 (alpha-only) should rank above doc2 (beta-only)
         LogOddsFusionQuery alphaHeavy = new LogOddsFusionQuery(Arrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.9F, 0.1F });
-        ScoreDoc[] hitsAlpha = searcher.Search(alphaHeavy, 10).scoreDocs;
+        ScoreDoc[] hitsAlpha = searcher.Search(alphaHeavy, 10).ScoreDocs;
         // Heavy weight on beta: doc2 (beta-only) should rank above doc1 (alpha-only)
         LogOddsFusionQuery betaHeavy = new LogOddsFusionQuery(Arrays.AsList(qAlpha, qBeta), 0.5F, new float[] { 0.1F, 0.9F });
-        ScoreDoc[] hitsBeta = searcher.Search(betaHeavy, 10).scoreDocs;
+        ScoreDoc[] hitsBeta = searcher.Search(betaHeavy, 10).ScoreDocs;
         // Find scores of doc1 and doc2 in each case
         float doc1AlphaHeavy = 0, doc2AlphaHeavy = 0;
         float doc1BetaHeavy = 0, doc2BetaHeavy = 0;
         foreach (ScoreDoc hit in hitsAlpha)
         {
-            if (hit.doc == 1)
-                doc1AlphaHeavy = hit.score;
-            if (hit.doc == 2)
-                doc2AlphaHeavy = hit.score;
+            if (hit.Doc == 1)
+                doc1AlphaHeavy = hit.Score;
+            if (hit.Doc == 2)
+                doc2AlphaHeavy = hit.Score;
         }
 
         foreach (ScoreDoc hit in hitsBeta)
         {
-            if (hit.doc == 1)
-                doc1BetaHeavy = hit.score;
-            if (hit.doc == 2)
-                doc2BetaHeavy = hit.score;
+            if (hit.Doc == 1)
+                doc1BetaHeavy = hit.Score;
+            if (hit.Doc == 2)
+                doc2BetaHeavy = hit.Score;
         }
 
         AssertTrue("alpha-heavy: doc1 (alpha) > doc2 (beta)", doc1AlphaHeavy > doc2AlphaHeavy);
@@ -700,10 +700,10 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F });
         Weight w = searcher.CreateWeight(searcher.Rewrite(loq), ScoreMode.Complete, 1);
-        LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+        LeafReaderContext context = searcher.IndexReader.Leaves[0];
         Explanation expl = w.Explain(context, 0);
-        AssertTrue("doc0 should match", expl.IsMatch());
-        AssertTrue("should mention weighted", expl.GetDescription().Contains("weighted"));
+        AssertTrue("doc0 should match", expl.IsMatch);
+        AssertTrue("should mention weighted", expl.Description.Contains("weighted"));
     }
 
     public virtual void TestWeightedEqualsAndHashCode()
@@ -747,9 +747,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("weighted rewrite should produce LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
         LogOddsFusionQuery rewrittenLoq = (LogOddsFusionQuery)rewritten;
-        AssertNotNull("weights should be preserved", rewrittenLoq.GetWeights());
-        AssertEquals(0.6F, rewrittenLoq.GetWeights()[0], 1E-6F);
-        AssertEquals(0.4F, rewrittenLoq.GetWeights()[1], 1E-6F);
+        AssertNotNull("weights should be preserved", rewrittenLoq.Weights);
+        AssertEquals(0.6F, rewrittenLoq.Weights[0], 1E-6F);
+        AssertEquals(0.4F, rewrittenLoq.Weights[1], 1E-6F);
     }
 
     public virtual void TestIllegalWeights()
@@ -782,11 +782,11 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q3 = Bayesian(new TermQuery(new Term("body", "gamma")));
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, new float[] { 0.5F, 0.3F, 0.2F });
         QueryUtils.Check(Random(), loq, searcher);
-        ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score in (0,1)", hit.score > 0 && hit.score < 1);
+            AssertTrue("score in (0,1)", hit.Score > 0 && hit.Score < 1);
         }
     }
 
@@ -796,11 +796,11 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = Bayesian(new TermQuery(new Term("body", "beta")));
         // logit bounds: signal 0 range [-3, 3], signal 1 range [-1, 1]
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2), 0.5F, new float[] { 0.6F, 0.4F }, new float[] { -3F, -1F }, new float[] { 3F, 1F });
-        ScoreDoc[] hits = searcher.Search(loq, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(loq, 10).ScoreDocs;
         AssertTrue("should have hits", hits.Length > 0);
         foreach (ScoreDoc hit in hits)
         {
-            AssertTrue("score in (0,1): " + hit.score, hit.score > 0 && hit.score < 1);
+            AssertTrue("score in (0,1): " + hit.Score, hit.Score > 0 && hit.Score < 1);
         }
     }
 

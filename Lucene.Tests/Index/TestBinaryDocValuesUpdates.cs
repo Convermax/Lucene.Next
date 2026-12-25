@@ -15,15 +15,15 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 {
     internal static long GetValue(BinaryDocValues bdv)
     {
-        BytesRef term = bdv.BinaryValue();
-        int idx = term.offset;
-        if (Asserts.Enabled && !(term.length > 0))
+        BytesRef term = bdv.BinaryValue;
+        int idx = term.Offset;
+        if (Asserts.Enabled && !(term.Length > 0))
             throw new InvalidOperationException("term.length>0");
-        byte b = term.bytes[idx++];
+        byte b = term.Bytes[idx++];
         long value = b & 0x7FL;
         for (int shift = 7; (b & 0x80L) != 0; shift += 7)
         {
-            b = term.bytes[idx++];
+            b = term.Bytes[idx++];
             value |= (b & 0x7FL) << shift;
         }
 
@@ -39,12 +39,12 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int upto = 0;
         while ((value & ~0x7FL) != 0L)
         {
-            bytes.bytes[bytes.offset + upto++] = (byte)((value & 0x7FL) | 0x80L);
+            bytes.Bytes[bytes.Offset + upto++] = (byte)((value & 0x7FL) | 0x80L);
             value >>>= 7;
         }
 
-        bytes.bytes[bytes.offset + upto++] = (byte)value;
-        bytes.length = upto;
+        bytes.Bytes[bytes.Offset + upto++] = (byte)value;
+        bytes.Length = upto;
         //    System.err.println("[" + Thread.currentThread().getName() + "] value=" + orig + ", bytes="
         // + bytes);
         return bytes;
@@ -69,16 +69,16 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         // val=2
         writer.AddDocument(Doc(3));
         writer.Commit();
-        AssertEquals(1, writer.GetFlushDeletesCount());
+        AssertEquals(1, writer.FlushDeletesCount);
         writer.UpdateBinaryDocValue(new Term("id", "doc-0"), "val", ToBytes(5));
-        AssertEquals(2, writer.GetFlushDeletesCount());
+        AssertEquals(2, writer.FlushDeletesCount);
         writer.UpdateBinaryDocValue(new Term("id", "doc-1"), "val", ToBytes(6));
-        AssertEquals(3, writer.GetFlushDeletesCount());
+        AssertEquals(3, writer.FlushDeletesCount);
         writer.UpdateBinaryDocValue(new Term("id", "doc-2"), "val", ToBytes(7));
-        AssertEquals(4, writer.GetFlushDeletesCount());
-        writer.GetConfig().SetRAMBufferSizeMB(1000D);
+        AssertEquals(4, writer.FlushDeletesCount);
+        writer.Config.SetRAMBufferSizeMB(1000D);
         writer.UpdateBinaryDocValue(new Term("id", "doc-2"), "val", ToBytes(7));
-        AssertEquals(4, writer.GetFlushDeletesCount());
+        AssertEquals(4, writer.FlushDeletesCount);
         writer.Dispose();
         dir.Dispose();
     }
@@ -117,8 +117,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Dispose();
         }
 
-        AssertEquals(1, reader.Leaves().Count);
-        LeafReader r = reader.Leaves()[0].Reader();
+        AssertEquals(1, reader.Leaves.Count);
+        LeafReader r = reader.Leaves[0].Reader;
         BinaryDocValues bdv = r.GetBinaryDocValues("val");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(2, GetValue(bdv));
@@ -170,15 +170,15 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Dispose();
         }
 
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             BinaryDocValues bdv = r.GetBinaryDocValues("val");
             AssertNotNull(bdv);
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
                 AssertEquals(i, bdv.NextDoc());
-                long expected = expectedValues[i + context.docBase];
+                long expected = expectedValues[i + context.DocBase];
                 long actual = GetValue(bdv);
                 AssertEquals(expected, actual);
             }
@@ -220,8 +220,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
         AssertNotNull(reader2);
         AssertTrue(reader1 != reader2);
-        BinaryDocValues bdv1 = reader1.Leaves()[0].Reader().GetBinaryDocValues("val");
-        BinaryDocValues bdv2 = reader2.Leaves()[0].Reader().GetBinaryDocValues("val");
+        BinaryDocValues bdv1 = reader1.Leaves[0].Reader.GetBinaryDocValues("val");
+        BinaryDocValues bdv2 = reader2.Leaves[0].Reader.GetBinaryDocValues("val");
         AssertEquals(0, bdv1.NextDoc());
         AssertEquals(1, GetValue(bdv1));
         AssertEquals(0, bdv2.NextDoc());
@@ -335,8 +335,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Dispose();
         }
 
-        LeafReader r = reader.Leaves()[0].Reader();
-        AssertFalse(r.GetLiveDocs()[0]);
+        LeafReader r = reader.Leaves[0].Reader;
+        AssertFalse(r.LiveDocs[0]);
         BinaryDocValues bdv = r.GetBinaryDocValues("val");
         AssertEquals(1, bdv.Advance(1));
         AssertEquals(17, GetValue(bdv));
@@ -368,19 +368,19 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("dvUpdateKey", "dv"), "bdv", ToBytes(17L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader r = reader.Leaves()[0].Reader();
+        LeafReader r = reader.Leaves[0].Reader;
         NumericDocValues ndv = r.GetNumericDocValues("ndv");
         BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
         SortedDocValues sdv = r.GetSortedDocValues("sdv");
         SortedSetDocValues ssdv = r.GetSortedSetDocValues("ssdv");
-        for (int i = 0; i < r.MaxDoc(); i++)
+        for (int i = 0; i < r.MaxDoc; i++)
         {
             AssertEquals(i, ndv.NextDoc());
-            AssertEquals(i, ndv.LongValue());
+            AssertEquals(i, ndv.LongValue);
             AssertEquals(i, bdv.NextDoc());
             AssertEquals(17, GetValue(bdv));
             AssertEquals(i, sdv.NextDoc());
-            BytesRef term = sdv.LookupOrd(sdv.OrdValue());
+            BytesRef term = sdv.LookupOrd(sdv.OrdValue);
             AssertEquals(NewBytesRef(Convert.ToString(i)), term);
             AssertEquals(i, ssdv.NextDoc());
             long ord = ssdv.NextOrd();
@@ -390,11 +390,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             // only one value:
             if (i == 0)
             {
-                AssertEquals(1, ssdv.DocValueCount());
+                AssertEquals(1, ssdv.DocValueCount);
             }
             else
             {
-                AssertEquals(2, ssdv.DocValueCount());
+                AssertEquals(2, ssdv.DocValueCount);
                 ord = ssdv.NextOrd();
                 term = ssdv.LookupOrd(ord);
                 AssertEquals(i * 2, int.Parse(term.Utf8ToString()));
@@ -426,10 +426,10 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("dvUpdateKey", "dv"), "bdv1", ToBytes(17L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader r = reader.Leaves()[0].Reader();
+        LeafReader r = reader.Leaves[0].Reader;
         BinaryDocValues bdv1 = r.GetBinaryDocValues("bdv1");
         BinaryDocValues bdv2 = r.GetBinaryDocValues("bdv2");
-        for (int i = 0; i < r.MaxDoc(); i++)
+        for (int i = 0; i < r.MaxDoc; i++)
         {
             AssertEquals(i, bdv1.NextDoc());
             AssertEquals(17, GetValue(bdv1));
@@ -464,9 +464,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("dvUpdateKey", "dv"), "bdv", ToBytes(17L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader r = reader.Leaves()[0].Reader();
+        LeafReader r = reader.Leaves[0].Reader;
         BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
-        for (int i = 0; i < r.MaxDoc(); i++)
+        for (int i = 0; i < r.MaxDoc; i++)
         {
             AssertEquals(i, bdv.NextDoc());
             AssertEquals(17, GetValue(bdv));
@@ -526,12 +526,12 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(dir);
         BinaryDocValues bdv = MultiDocValues.GetBinaryValues(reader, "bdv");
         SortedDocValues sdv = MultiDocValues.GetSortedValues(reader, "sorted");
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, bdv.NextDoc());
             AssertEquals(17, GetValue(bdv));
             AssertEquals(i, sdv.NextDoc());
-            BytesRef term = sdv.LookupOrd(sdv.OrdValue());
+            BytesRef term = sdv.LookupOrd(sdv.OrdValue);
             AssertEquals(NewBytesRef("value"), term);
         }
 
@@ -565,7 +565,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         BinaryDocValues bdv = MultiDocValues.GetBinaryValues(reader, "bdv");
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, bdv.NextDoc());
             AssertEquals(3, GetValue(bdv));
@@ -639,12 +639,12 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 reader = DirectoryReader.Open(writer);
             }
 
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader r = reader.Leaves()[0].Reader();
-            AssertNull("index should have no deletes after forceMerge", r.GetLiveDocs());
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader r = reader.Leaves[0].Reader;
+            AssertNull("index should have no deletes after forceMerge", r.LiveDocs);
             BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
             AssertNotNull(bdv);
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
                 AssertEquals(i, bdv.NextDoc());
                 AssertEquals(value, GetValue(bdv));
@@ -677,7 +677,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         BinaryDocValues bdv = MultiDocValues.GetBinaryValues(reader, "bdv");
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, bdv.NextDoc());
             AssertEquals(3, GetValue(bdv));
@@ -793,17 +793,17 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 }
 
                 int liveCount = 0;
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    LeafReader leafReader = ctx.Reader();
+                    LeafReader leafReader = ctx.Reader;
                     BinaryDocValues values = leafReader.GetBinaryDocValues("number");
                     NumericDocValues sortValues = leafReader.GetNumericDocValues("sort");
-                    IBits liveDocs = leafReader.GetLiveDocs();
-                    StoredFields storedFields = leafReader.StoredFields();
+                    IBits liveDocs = leafReader.LiveDocs;
+                    StoredFields storedFields = leafReader.GetStoredFields();
                     long lastSortValue = long.MinValue;
-                    for (int i = 0; i < leafReader.MaxDoc(); i++)
+                    for (int i = 0; i < leafReader.MaxDoc; i++)
                     {
-                        Document doc = storedFields.Document(i);
+                        Document doc = storedFields.GetDocument(i);
                         OneSortDoc sortDoc = docs[int.Parse(doc["id"])];
                         AssertEquals(i, values.NextDoc());
                         AssertEquals(i, sortValues.NextDoc());
@@ -814,8 +814,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                         }
 
                         AssertFalse(sortDoc.deleted);
-                        AssertEquals(sortDoc.value, values.BinaryValue());
-                        long sortValue = sortValues.LongValue();
+                        AssertEquals(sortDoc.value, values.BinaryValue);
+                        long sortValue = sortValues.LongValue;
                         AssertEquals(sortDoc.sortValue, sortValue);
                         AssertTrue(sortValue >= lastSortValue);
                         lastSortValue = sortValue;
@@ -837,7 +837,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
-        lmp.SetMergeFactor(3);
+        lmp.MergeFactor = 3;
         conf.SetMergePolicy(lmp);
         IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
@@ -912,18 +912,18 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             //      System.out.println("[" + Thread.currentThread().getName() + "]: reopened reader: " +
             // reader);
             // we delete at most one document per round
-            AssertTrue(reader.NumDocs() > 0);
-            foreach (LeafReaderContext context in reader.Leaves())
+            AssertTrue(reader.NumDocs > 0);
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                LeafReader r = context.Reader();
-                //        System.out.println(((SegmentReader) r).getSegmentName());
-                IBits liveDocs = r.GetLiveDocs();
+                LeafReader r = context.Reader;
+                //        System.out.println(((SegmentReader) r).SegmentName);
+                IBits liveDocs = r.LiveDocs;
                 for (int field = 0; field < fieldValues.Length; field++)
                 {
                     string f = "f" + field;
                     BinaryDocValues bdv = r.GetBinaryDocValues(f);
                     AssertNotNull(bdv);
-                    int maxDoc = r.MaxDoc();
+                    int maxDoc = r.MaxDoc;
                     for (int doc = 0; doc < maxDoc; doc++)
                     {
                         if (liveDocs == null || liveDocs[doc])
@@ -975,9 +975,9 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("id", "doc1"), "bdv", ToBytes(5L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
             AssertEquals(0, bdv.NextDoc());
             AssertEquals(5L, GetValue(bdv));
@@ -1019,11 +1019,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        LeafReader r1 = reader.Leaves()[0].Reader();
+        LeafReader r1 = reader.Leaves[0].Reader;
         BinaryDocValues bdv1 = r1.GetBinaryDocValues("bdv");
         AssertEquals(0, bdv1.NextDoc());
         AssertEquals(5L, GetValue(bdv1));
-        LeafReader r2 = reader.Leaves()[1].Reader();
+        LeafReader r2 = reader.Leaves[1].Reader;
         BinaryDocValues bdv2 = r2.GetBinaryDocValues("bdv");
         AssertEquals(1, bdv2.NextDoc());
         AssertEquals(10L, GetValue(bdv2));
@@ -1048,7 +1048,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        BinaryDocValues bdv = r.Leaves()[0].Reader().GetBinaryDocValues("f");
+        BinaryDocValues bdv = r.Leaves[0].Reader.GetBinaryDocValues("f");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(5, GetValue(bdv));
         r.Dispose();
@@ -1103,15 +1103,15 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         done.Await();
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             for (int i = 0; i < numFields; i++)
             {
                 BinaryDocValues bdv = r.GetBinaryDocValues("f" + i);
                 BinaryDocValues control = r.GetBinaryDocValues("cf" + i);
-                IBits liveDocs = r.GetLiveDocs();
-                for (int j = 0; j < r.MaxDoc(); j++)
+                IBits liveDocs = r.LiveDocs;
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     if (liveDocs == null || liveDocs[j])
                     {
@@ -1268,12 +1268,12 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             long value = Random().NextLong();
             writer.UpdateDocValues(t, new BinaryDocValuesField("f", ToBytes(value)), new BinaryDocValuesField("cf", ToBytes(value * 2)));
             DirectoryReader reader = DirectoryReader.Open(writer);
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                LeafReader r = context.Reader();
+                LeafReader r = context.Reader;
                 BinaryDocValues fbdv = r.GetBinaryDocValues("f");
                 BinaryDocValues cfbdv = r.GetBinaryDocValues("cf");
-                for (int j = 0; j < r.MaxDoc(); j++)
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     AssertEquals(j, fbdv.NextDoc());
                     AssertEquals(j, cfbdv.NextDoc());
@@ -1393,12 +1393,12 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir2);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             BinaryDocValues bdv = r.GetBinaryDocValues("bdv");
             BinaryDocValues control = r.GetBinaryDocValues("control");
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
                 AssertEquals(i, bdv.NextDoc());
                 AssertEquals(i, control.NextDoc());
@@ -1494,7 +1494,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
-        writer.GetConfig().SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
+        writer.Config.SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
         int numUpdates = AtLeast(100);
         //    System.out.println("numUpdates=" + numUpdates);
         for (int i = 0; i < numUpdates; i++)
@@ -1507,14 +1507,14 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
 
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
             for (int i = 0; i < numBinaryFields; i++)
             {
-                LeafReader r = context.Reader();
+                LeafReader r = context.Reader;
                 BinaryDocValues f = r.GetBinaryDocValues("f" + i);
                 BinaryDocValues cf = r.GetBinaryDocValues("cf" + i);
-                for (int j = 0; j < r.MaxDoc(); j++)
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     AssertEquals(j, f.NextDoc());
                     AssertEquals(j, cf.NextDoc());
@@ -1549,10 +1549,10 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("upd", "t1"), "f1", ToBytes(4L)); // update f1 to 4 (but not f2)
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        BinaryDocValues bdv = reader.Leaves()[0].Reader().GetBinaryDocValues("f1");
+        BinaryDocValues bdv = reader.Leaves[0].Reader.GetBinaryDocValues("f1");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(4, GetValue(bdv));
-        bdv = reader.Leaves()[0].Reader().GetBinaryDocValues("f2");
+        bdv = reader.Leaves[0].Reader.GetBinaryDocValues("f2");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(3, GetValue(bdv));
         reader.Dispose();
@@ -1576,8 +1576,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("id", "doc"), "f1", ToBytes(2L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        BinaryDocValues bdv = reader.Leaves()[0].Reader().GetBinaryDocValues("f1");
+        AssertEquals(1, reader.Leaves.Count);
+        BinaryDocValues bdv = reader.Leaves[0].Reader.GetBinaryDocValues("f1");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(2L, GetValue(bdv));
         reader.Dispose();
@@ -1598,8 +1598,8 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.UpdateBinaryDocValue(new Term("c", "bar"), "f1", ToBytes(2L));
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        BinaryDocValues bdv = reader.Leaves()[0].Reader().GetBinaryDocValues("f1");
+        AssertEquals(1, reader.Leaves.Count);
+        BinaryDocValues bdv = reader.Leaves[0].Reader.GetBinaryDocValues("f1");
         AssertEquals(0, bdv.NextDoc());
         AssertEquals(1L, GetValue(bdv));
         reader.Dispose();

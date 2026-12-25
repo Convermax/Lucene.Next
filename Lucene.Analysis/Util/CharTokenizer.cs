@@ -183,7 +183,7 @@ public abstract class CharTokenizer : Tokenizer
                 offset += dataLen;
                 // read supplementary char aware with CharacterUtils
                 CharacterUtils.Fill(ioBuffer, input);
-                if (ioBuffer.GetLength() == 0)
+                if (ioBuffer.Length == 0)
                 {
                     // so next offset += dataLen won't decrement offset
                     dataLen = 0;
@@ -198,13 +198,13 @@ public abstract class CharTokenizer : Tokenizer
                     }
                 }
 
-                dataLen = ioBuffer.GetLength();
+                dataLen = ioBuffer.Length;
                 bufferIndex = 0;
             }
 
             // use CharacterUtils here to support < 3.1 UTF-16 code unit behavior if the char based
             // methods are gone
-            int c = Character.CodePointAt(ioBuffer.GetBuffer(), bufferIndex, ioBuffer.GetLength());
+            int c = Character.CodePointAt(ioBuffer.Buffer, bufferIndex, ioBuffer.Length);
             int charCount = Character.CharCount(c);
             bufferIndex += charCount;
             if (IsTokenChar(c))

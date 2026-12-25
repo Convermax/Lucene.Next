@@ -39,7 +39,7 @@ public interface IHnswBuilder
     /// <exception cref="InvalidOperationException">if the check was already set</exception>
     void SetAbortCheck(IORunnable abortCheck);
 
-    OnHeapHnswGraph GetGraph();
+    OnHeapHnswGraph Graph { get; }
     /// <summary>
     /// Once this method is called, no further updates to the graph are accepted (addGraphNode will
     /// throw IllegalStateException). Final modifications to the graph (eg patching up disconnected

@@ -27,7 +27,7 @@ public sealed class DoubleField : Field
     static DoubleField()
     {
         fieldType.SetDimensions(1, sizeof(double));
-        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.DocValuesType = DocValuesType.SortedNumeric;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
         FieldTypeStored.SetStored(true);
@@ -56,23 +56,23 @@ public sealed class DoubleField : Field
         }
     }
 
-    public override BytesRef BinaryValue()
+    public override BytesRef BinaryValue
     {
-        byte[] encodedPoint = new byte[sizeof(double)];
-        double value = GetValueAsDouble();
-        DoublePoint.EncodeDimension(value, encodedPoint, 0);
-        return new BytesRef(encodedPoint);
+        get
+        {
+            byte[] encodedPoint = new byte[sizeof(double)];
+            double value = GetValueAsDouble();
+            DoublePoint.EncodeDimension(value, encodedPoint, 0);
+            return new BytesRef(encodedPoint);
+        }
     }
 
     private double GetValueAsDouble()
     {
-        return NumericUtils.SortableLongToDouble(NumericValue().LongValue());
+        return NumericUtils.SortableLongToDouble(NumericValue.LongValue);
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 
     public override string ToString()
     {
@@ -84,7 +84,7 @@ public sealed class DoubleField : Field
         base.SetLongValue(NumericUtils.DoubleToSortableLong(value));
         if (storedValue != null)
         {
-            storedValue.SetDoubleValue(value);
+            storedValue.DoubleValue = value;
         }
     }
 

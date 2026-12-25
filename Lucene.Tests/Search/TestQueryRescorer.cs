@@ -17,7 +17,7 @@ public class TestQueryRescorer : LuceneTestCase
     {
         IndexSearcher searcher = NewSearcher(r);
         // We rely on more tokens = lower score:
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         return searcher;
     }
 
@@ -66,7 +66,7 @@ public class TestQueryRescorer : LuceneTestCase
         string wordOne = dictionary[0];
         TermQuery termQuery = new TermQuery(new Term(fieldName, wordOne));
         IndexSearcher searcher = GetSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
         TopDocs hits = searcher.Search(termQuery, numDocs);
         // Next, use a more specific phrase query that will return different scores
         // from the above term query
@@ -75,10 +75,10 @@ public class TestQueryRescorer : LuceneTestCase
         // rescore, requesting a smaller topN
         int topN = Random().NextInt(numDocs - 1);
         TopDocs phraseQueryHits = QueryRescorer.Rescore(searcher, hits, phraseQuery, 2.0, topN);
-        AssertEquals(topN, phraseQueryHits.scoreDocs.Length);
-        for (int i = 1; i < phraseQueryHits.scoreDocs.Length; i++)
+        AssertEquals(topN, phraseQueryHits.ScoreDocs.Length);
+        for (int i = 1; i < phraseQueryHits.ScoreDocs.Length; i++)
         {
-            AssertTrue(phraseQueryHits.scoreDocs[i].score <= phraseQueryHits.scoreDocs[i - 1].score);
+            AssertTrue(phraseQueryHits.ScoreDocs[i].Score <= phraseQueryHits.ScoreDocs[i - 1].Score);
         }
 
         reader.Dispose();
@@ -95,7 +95,7 @@ public class TestQueryRescorer : LuceneTestCase
         string wordOne = dictionary[0];
         TermQuery termQuery = new TermQuery(new Term(fieldName, wordOne));
         IndexSearcher searcher = GetSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
         TopDocs hits1 = searcher.Search(termQuery, numDocs);
         TopDocs hits2 = searcher.Search(termQuery, numDocs);
         // Next, use a more specific phrase query that will return different scores
@@ -107,8 +107,8 @@ public class TestQueryRescorer : LuceneTestCase
         TopDocs firstRescoreHits = QueryRescorer.Rescore(searcher, hits1, phraseQuery, 2.0, topN);
         // now rescore again, where topN is less than numDocs
         topN = Random().NextInt(numDocs - 1);
-        ScoreDoc[] secondRescoreHits = QueryRescorer.Rescore(searcher, hits2, phraseQuery, 2.0, topN).scoreDocs;
-        ScoreDoc[] expectedTopNScoreDocs = ArrayUtil.CopyOfSubArray(firstRescoreHits.scoreDocs, 0, topN);
+        ScoreDoc[] secondRescoreHits = QueryRescorer.Rescore(searcher, hits2, phraseQuery, 2.0, topN).ScoreDocs;
+        ScoreDoc[] expectedTopNScoreDocs = ArrayUtil.CopyOfSubArray(firstRescoreHits.ScoreDocs, 0, topN);
         CheckHits.CheckEqual(phraseQuery, expectedTopNScoreDocs, secondRescoreHits);
         reader.Dispose();
         dir.Dispose();
@@ -134,18 +134,18 @@ public class TestQueryRescorer : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Now, resort using PhraseQuery:
         PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
         TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits2.totalHits.value);
-        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
-        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits2.TotalHits.Value);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[1].Doc)["id"]);
         r.Dispose();
         dir.Dispose();
     }
@@ -171,16 +171,16 @@ public class TestQueryRescorer : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "wizard")), Occur.Should);
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Now, resort using TermQuery on term that does not exist.
         TermQuery tq = new TermQuery(new Term("field", "gold"));
         TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, tq, 2.0, 10);
         // Just testing that null scorer is handled.
-        AssertEquals(2, hits2.totalHits.value);
+        AssertEquals(2, hits2.TotalHits.Value);
         r.Dispose();
         dir.Dispose();
     }
@@ -206,17 +206,17 @@ public class TestQueryRescorer : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Now, resort using PhraseQuery, but with an
         // opposite-world combine:
         PhraseQuery pq = new PhraseQuery(5, "field", "wizard", "oz");
         TopDocs hits2 = new AnonymousQueryRescorer(pq).Rescore(searcher, hits, 10);
         // Resorting didn't change the order:
-        AssertEquals(2, hits2.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits2.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[1].Doc)["id"]);
         r.Dispose();
         dir.Dispose();
     }
@@ -260,26 +260,26 @@ public class TestQueryRescorer : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Now, resort using PhraseQuery:
         PhraseQuery pq = new PhraseQuery("field", "wizard", "oz");
         Rescorer rescorer = new AnonymousQueryRescorer1(pq);
         TopDocs hits2 = rescorer.Rescore(searcher, hits, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits2.totalHits.value);
-        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
-        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
-        int docID = hits2.scoreDocs[0].doc;
+        AssertEquals(2, hits2.TotalHits.Value);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[1].Doc)["id"]);
+        int docID = hits2.ScoreDocs[0].Doc;
         Explanation explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         string s = explain.ToString();
         AssertThat(s, ContainsString("TestQueryRescorer+"));
         AssertThat(s, ContainsString("combined first and second pass score"));
         AssertThat(s, ContainsString("first pass score"));
         AssertThat(s, ContainsString("= second pass score"));
-        AssertEquals(hits2.scoreDocs[0].score, explain.GetValue().DoubleValue(), 0.0F);
-        docID = hits2.scoreDocs[1].doc;
+        AssertEquals(hits2.ScoreDocs[0].Score, explain.Value.DoubleValue, 0.0F);
+        docID = hits2.ScoreDocs[1].Doc;
         explain = rescorer.Explain(searcher, searcher.Explain(bq.Build(), docID), docID);
         s = explain.ToString();
         AssertThat(s, ContainsString("TestQueryRescorer+"));
@@ -287,7 +287,7 @@ public class TestQueryRescorer : LuceneTestCase
         AssertThat(s, ContainsString("first pass score"));
         AssertThat(s, ContainsString("no second pass score"));
         AssertThat(s, Not(ContainsString("= second pass score")));
-        AssertEquals(hits2.scoreDocs[1].score, explain.GetValue().DoubleValue(), 0.0F);
+        AssertEquals(hits2.ScoreDocs[1].Score, explain.Value.DoubleValue, 0.0F);
         r.Dispose();
         dir.Dispose();
     }
@@ -331,16 +331,16 @@ public class TestQueryRescorer : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Now, resort using PhraseQuery, no slop:
         PhraseQuery pq = new PhraseQuery("field", "wizard", "oz");
         TopDocs hits2 = QueryRescorer.Rescore(searcher, hits, pq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits2.totalHits.value);
-        AssertEquals("1", searcher.StoredFields().Document(hits2.scoreDocs[0].doc)["id"]);
-        AssertEquals("0", searcher.StoredFields().Document(hits2.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits2.TotalHits.Value);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits2.ScoreDocs[1].Doc)["id"]);
         r.Dispose();
         dir.Dispose();
     }
@@ -380,7 +380,7 @@ public class TestQueryRescorer : LuceneTestCase
         int[] expected = new int[numHits];
         for (int i = 0; i < numHits; i++)
         {
-            expected[i] = hits.scoreDocs[i].doc;
+            expected[i] = hits.ScoreDocs[i].Doc;
         }
 
         int reverseInt = reverse ? -1 : 1;
@@ -389,8 +389,8 @@ public class TestQueryRescorer : LuceneTestCase
         for (int i = 0; i < numHits; i++)
         {
             // System.out.println("expected=" + expected[i] + " vs " + hits2.scoreDocs[i].doc + " v=" +
-            // idToNum[Integer.parseInt(r.storedFields().document(expected[i]).get("id"))]);
-            if (expected[i] != hits2.scoreDocs[i].doc)
+            // idToNum[Integer.parseInt(r.GetStoredFields().document(expected[i]).get("id"))]);
+            if (expected[i] != hits2.ScoreDocs[i].Doc)
             {
                 // System.out.println("  diff!");
                 fail = true;
@@ -431,8 +431,8 @@ public class TestQueryRescorer : LuceneTestCase
         {
             try
             {
-                int av = idToNum[int.Parse(r.StoredFields().Document(a)["id"])];
-                int bv = idToNum[int.Parse(r.StoredFields().Document(b)["id"])];
+                int av = idToNum[int.Parse(r.GetStoredFields().GetDocument(a)["id"])];
+                int bv = idToNum[int.Parse(r.GetStoredFields().GetDocument(b)["id"])];
                 if (av < bv)
                 {
                     return -reverseInt;
@@ -483,20 +483,14 @@ public class TestQueryRescorer : LuceneTestCase
                 this.context = context;
             }
 
-            public override int DocID()
-            {
-                return this.aclass.docID;
-            }
+            public override int DocID => this.aclass.docID;
 
-            public override long Cost()
-            {
-                return 1;
-            }
+            public override long Cost => 1;
 
             public override int NextDoc()
             {
                 this.aclass.docID++;
-                if (this.aclass.docID >= context.Reader().MaxDoc())
+                if (this.aclass.docID >= context.Reader.MaxDoc)
                 {
                     return NoMoreDocs;
                 }
@@ -514,19 +508,16 @@ public class TestQueryRescorer : LuceneTestCase
         private sealed class AnonymousScorer : Scorer
         {
             internal int docID = -1;
-            public override int DocID()
-            {
-                return docID;
-            }
+            public override int DocID => docID;
 
-            public override DocIdSetIterator GetEnumerator()
+            public override DocIdSetIterator GetIterator()
             {
                 return new AnonymousDocIdSetIterator(this, context);
             }
 
             public override float Score()
             {
-                int num = this.pclass.idToNum[int.Parse(context.Reader().StoredFields().Document(docID)["id"])];
+                int num = this.pclass.idToNum[int.Parse(context.Reader.GetStoredFields().GetDocument(docID)["id"])];
                 if (this.pclass.reverse)
                 {
                     // System.out.println("score doc=" + docID + " num=" + num);
@@ -562,7 +553,7 @@ public class TestQueryRescorer : LuceneTestCase
                 this.pclass = query;
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new AnonymousScorer(pclass, context);
                 return new DefaultScorerSupplier(scorer);
@@ -600,7 +591,7 @@ public class TestQueryRescorer : LuceneTestCase
 
         public override int GetHashCode()
         {
-            int hash = ClassHash();
+            int hash = ClassHash;
             hash = 31 * hash + (reverse ? 0 : 1);
             hash = 31 * hash + Arrays.GetHashCode(idToNum);
             return hash;

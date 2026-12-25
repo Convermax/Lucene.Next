@@ -56,7 +56,7 @@ public class TestConstantScoreQuery : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + @in.GetHashCode();
+            return 31 * ClassHash + @in.GetHashCode();
         }
     }
 
@@ -99,12 +99,12 @@ public class TestConstantScoreQuery : LuceneTestCase
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         // to still have approximations
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         PhraseQuery pq = new PhraseQuery("field", "a", "b");
         Query q = searcher.Rewrite(new ConstantScoreQuery(pq));
         Weight weight = searcher.CreateWeight(q, ScoreMode.Complete, 1);
-        Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
-        AssertNotNull(scorer.TwoPhaseIterator());
+        Scorer scorer = weight.GetScorer(searcher.IndexReader.Leaves[0]);
+        AssertNotNull(scorer.GetTwoPhaseIterator());
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -139,10 +139,7 @@ public class TestConstantScoreQuery : LuceneTestCase
             return DocIdSetIterator.NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
     }
 
     private sealed class StreamCollector(int[] collected, int[] count) : ILeafCollector

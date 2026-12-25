@@ -28,16 +28,16 @@ public class TestManyFields : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(100, reader.MaxDoc());
-        AssertEquals(100, reader.NumDocs());
+        AssertEquals(100, reader.MaxDoc);
+        AssertEquals(100, reader.NumDocs);
         for (int j = 0; j < 100; j++)
         {
-            AssertEquals(1, reader.DocFreq(new Term("a" + j, "aaa" + j)));
-            AssertEquals(1, reader.DocFreq(new Term("b" + j, "aaa" + j)));
-            AssertEquals(1, reader.DocFreq(new Term("c" + j, "aaa" + j)));
-            AssertEquals(1, reader.DocFreq(new Term("d" + j, "aaa")));
-            AssertEquals(1, reader.DocFreq(new Term("e" + j, "aaa")));
-            AssertEquals(1, reader.DocFreq(new Term("f" + j, "aaa")));
+            AssertEquals(1, reader.GetDocFreq(new Term("a" + j, "aaa" + j)));
+            AssertEquals(1, reader.GetDocFreq(new Term("b" + j, "aaa" + j)));
+            AssertEquals(1, reader.GetDocFreq(new Term("c" + j, "aaa" + j)));
+            AssertEquals(1, reader.GetDocFreq(new Term("d" + j, "aaa")));
+            AssertEquals(1, reader.GetDocFreq(new Term("e" + j, "aaa")));
+            AssertEquals(1, reader.GetDocFreq(new Term("f" + j, "aaa")));
         }
 
         reader.Dispose();
@@ -114,9 +114,9 @@ public class TestManyFields : LuceneTestCase
         int firstDocCount = -1;
         for (int iter = 0; iter < 10; iter++)
         {
-            int startFlushCount = w.GetFlushCount();
+            int startFlushCount = w.FlushCount;
             int docCount = 0;
-            while (w.GetFlushCount() == startFlushCount)
+            while (w.FlushCount == startFlushCount)
             {
                 Document doc = new Document();
                 for (int i = 0; i < 10; i++)

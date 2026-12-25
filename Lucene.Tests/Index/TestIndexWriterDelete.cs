@@ -87,16 +87,16 @@ public class TestIndexWriterDelete : LuceneTestCase
         }
 
         modifier.Commit();
-        AssertEquals(0, modifier.GetNumBufferedDocuments());
-        AssertTrue(0 < modifier.GetSegmentCount());
+        AssertEquals(0, modifier.NumBufferedDocuments);
+        AssertTrue(0 < modifier.SegmentCount);
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
         modifier.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         modifier.Dispose();
         dir.Dispose();
@@ -125,15 +125,15 @@ public class TestIndexWriterDelete : LuceneTestCase
             if (0 == t)
             {
                 modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
-                AssertEquals(1, modifier.GetBufferedDeleteTermsSize());
+                AssertEquals(1, modifier.BufferedDeleteTermsSize);
             }
             else
                 modifier.DeleteDocuments(new TermQuery(new Term("value", Convert.ToString(value))));
             AddDoc(modifier, ++id, value);
-            AssertEquals(0, modifier.GetSegmentCount());
+            AssertEquals(0, modifier.SegmentCount);
             modifier.Commit();
             IndexReader reader = DirectoryReader.Open(dir);
-            AssertEquals(1, reader.NumDocs());
+            AssertEquals(1, reader.NumDocs);
             long hitCount = GetHitCount(dir, new Term("id", Convert.ToString(id)));
             AssertEquals(1, hitCount);
             reader.Dispose();
@@ -169,7 +169,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.DeleteDocuments(new Term("value", Convert.ToString(value)));
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(5, reader.NumDocs());
+        AssertEquals(5, reader.NumDocs);
         modifier.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -189,14 +189,14 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         id = 0;
         modifier.DeleteDocuments(new Term("id", Convert.ToString(++id)));
         modifier.DeleteDocuments(new Term("id", Convert.ToString(++id)));
         modifier.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(5, reader.NumDocs());
+        AssertEquals(5, reader.NumDocs);
         reader.Dispose();
         Term[] terms = new Term[3];
         for (int i = 0; i < terms.Length; i++)
@@ -207,7 +207,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.DeleteDocuments(terms);
         modifier.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(2, reader.NumDocs());
+        AssertEquals(2, reader.NumDocs);
         reader.Dispose();
         modifier.Dispose();
         dir.Dispose();
@@ -237,7 +237,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         // Add 1 doc (so we will have something buffered)
         AddDoc(modifier, 99, value);
@@ -250,7 +250,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.DeleteAll();
         // Delete all shouldn't be on disk yet
         reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         // Add a doc and update a doc (after the deleteAll, before the commit)
         AddDoc(modifier, 101, value);
@@ -264,7 +264,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.Commit();
         // Validate there are no docs left
         reader = DirectoryReader.Open(dir);
-        AssertEquals(2, reader.NumDocs());
+        AssertEquals(2, reader.NumDocs);
         reader.Dispose();
         modifier.Dispose();
         dir.Dispose();
@@ -323,9 +323,9 @@ public class TestIndexWriterDelete : LuceneTestCase
             JavaSystem.Out.Println("\nTEST: got reader=" + reader);
         }
 
-        AssertEquals(0, reader.MaxDoc());
-        AssertEquals(0, reader.NumDocs());
-        AssertEquals(0, reader.NumDeletedDocs(), 0);
+        AssertEquals(0, reader.MaxDoc);
+        AssertEquals(0, reader.NumDocs);
+        AssertEquals(0, reader.NumDeletedDocs, 0);
         reader.Dispose();
         dir.Dispose();
     }
@@ -395,7 +395,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.Commit();
         AddDoc(modifier, ++id, value);
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         // Delete all
         modifier.DeleteAll();
@@ -403,7 +403,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         modifier.Rollback();
         // Validate that the docs are still there
         reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -422,20 +422,20 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         modifier.Commit();
         IndexReader reader = DirectoryReader.Open(modifier);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         AddDoc(modifier, ++id, value);
         AddDoc(modifier, ++id, value);
         // Delete all
         modifier.DeleteAll();
         reader = DirectoryReader.Open(modifier);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         // Roll it back
         modifier.Rollback();
         // Validate that the docs are still there
         reader = DirectoryReader.Open(dir);
-        AssertEquals(7, reader.NumDocs());
+        AssertEquals(7, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -520,7 +520,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        long hitCount = searcher.Search(new TermQuery(term), 1000).totalHits.value;
+        long hitCount = searcher.Search(new TermQuery(term), 1000).TotalHits.Value;
         reader.Dispose();
         return hitCount;
     }
@@ -578,7 +578,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
             dir.SetAllowRandomFileNotFoundException(false);
             IndexWriter modifier = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).SetMaxBufferedDocs(1000).SetMergeScheduler(new ConcurrentMergeScheduler()));
-            ((ConcurrentMergeScheduler)modifier.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)modifier.Config.MergeScheduler).SetSuppressExceptions();
             // For each disk size, first try to commit against
             // dir that will hit random IOExceptions & disk
             // full; after, give it infinite disk space & turn
@@ -738,7 +738,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 ScoreDoc[] hits = null;
                 try
                 {
-                    hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+                    hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
                 }
                 catch (IOException e)
                 {
@@ -1006,7 +1006,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             }
         }
 
-        AssertTrue(modifier.IsDeleterClosed());
+        AssertTrue(modifier.IsDeleterClosed);
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "docsWriter.abort() failed to delete unreferenced files");
         dir.Dispose();
     }
@@ -1041,7 +1041,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         modifier.DeleteDocuments(new TermQuery(new Term("nada", "nada")));
         modifier.Commit();
-        AssertEquals(5, modifier.GetDocStats().numDocs);
+        AssertEquals(5, modifier.GetDocStats().NumDocs);
         modifier.Dispose();
         dir.Dispose();
     }
@@ -1088,7 +1088,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             }
 
             IndexReader r = w.GetReader();
-            AssertEquals(NUM_DOCS - upto, r.NumDocs());
+            AssertEquals(NUM_DOCS - upto, r.NumDocs);
             r.Dispose();
         }
 
@@ -1125,8 +1125,8 @@ public class TestIndexWriterDelete : LuceneTestCase
             if (doIndexing)
             {
                 // Add docs until a flush is triggered
-                int startFlushCount = w.GetFlushCount();
-                while (w.GetFlushCount() == startFlushCount)
+                int startFlushCount = w.FlushCount;
+                while (w.FlushCount == startFlushCount)
                 {
                     w.AddDocument(doc);
                     count++;
@@ -1135,8 +1135,8 @@ public class TestIndexWriterDelete : LuceneTestCase
             else
             {
                 // Delete docs until a flush is triggered
-                int startFlushCount = w.GetFlushCount();
-                while (w.GetFlushCount() == startFlushCount)
+                int startFlushCount = w.FlushCount;
+                while (w.FlushCount == startFlushCount)
                 {
                     w.DeleteDocuments(new Term("foo", "" + count));
                     count++;
@@ -1304,16 +1304,16 @@ public class TestIndexWriterDelete : LuceneTestCase
         doc.Add(NewField("field", "1", StringField.TypeNotStored));
         w.AddDocument(doc);
         w.Commit();
-        AssertEquals(1, w.GetSegmentCount());
+        AssertEquals(1, w.SegmentCount);
         w.DeleteDocuments(new Term("field", "0"));
         w.Commit();
-        AssertEquals(1, w.GetSegmentCount());
+        AssertEquals(1, w.SegmentCount);
         w.Dispose();
         MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
         checker.SetInfoStream(new StreamWriter(bos, Encoding.UTF8).WithFlush(), false);
         CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
-        AssertTrue(indexStatus.clean);
+        AssertTrue(indexStatus.Clean);
         checker.Dispose();
         string s = bos.ToString(Encoding.UTF8);
         // Segment should have deletions:
@@ -1326,7 +1326,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         checker = new CheckIndex(dir);
         checker.SetInfoStream(new StreamWriter(bos, Encoding.UTF8), false);
         indexStatus = checker.DoCheckIndex(null);
-        AssertTrue(indexStatus.clean);
+        AssertTrue(indexStatus.Clean);
         checker.Dispose();
         s = bos.ToString(Encoding.UTF8);
         AssertFalse(s.Contains("has deletions"));
@@ -1349,12 +1349,12 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexReader r = DirectoryReader.Open(w, false, false);
         AssertTrue(w.TryDeleteDocument(r, 1) != -1);
         AssertFalse(((StandardDirectoryReader)r).IsCurrent());
-        AssertTrue(w.TryDeleteDocument(r.Leaves()[0].Reader(), 0) != -1);
+        AssertTrue(w.TryDeleteDocument(r.Leaves[0].Reader, 0) != -1);
         AssertFalse(((StandardDirectoryReader)r).IsCurrent());
         r.Dispose();
         w.Dispose();
         r = DirectoryReader.Open(d);
-        AssertEquals(2, r.NumDeletedDocs());
+        AssertEquals(2, r.NumDeletedDocs);
         AssertNotNull(MultiBits.GetLiveDocs(r));
         r.Dispose();
         d.Dispose();
@@ -1391,7 +1391,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMinMergeDocs(1);
+        mp.MinMergeDocs = 1;
         iwc.SetMergePolicy(mp);
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -1410,7 +1410,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
+        AssertEquals(1, r.Leaves.Count);
         r.Dispose();
         dir.Dispose();
     }
@@ -1421,7 +1421,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMinMergeDocs(1);
+        mp.MinMergeDocs = 1;
         iwc.SetMergePolicy(mp);
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -1446,7 +1446,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         DirectoryReader.Open(w).Dispose();
         IndexReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.Leaves().Count);
+        AssertEquals(1, r.Leaves.Count);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1458,7 +1458,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMinMergeDocs(1);
+        mp.MinMergeDocs = 1;
         iwc.SetMergePolicy(mp);
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -1494,7 +1494,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
+        AssertEquals(1, r.Leaves.Count);
         r.Dispose();
         dir.Dispose();
     }
@@ -1505,7 +1505,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMinMergeDocs(1);
+        mp.MinMergeDocs = 1;
         iwc.SetMergePolicy(mp);
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -1523,8 +1523,8 @@ public class TestIndexWriterDelete : LuceneTestCase
         }
 
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(0, r.Leaves().Count);
-        AssertEquals(0, r.MaxDoc());
+        AssertEquals(0, r.Leaves.Count);
+        AssertEquals(0, r.MaxDoc);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1537,7 +1537,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(2);
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMinMergeDocs(1);
+        mp.MinMergeDocs = 1;
         iwc.SetMergePolicy(mp);
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         IndexWriter w = new IndexWriter(dir, iwc);
@@ -1559,7 +1559,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.Leaves().Count);
+        AssertEquals(1, r.Leaves.Count);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1568,7 +1568,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     private static Document SoftUpdateDoc(Term term)
     {
         Document doc = new Document();
-        doc.Add(new StringField("id", term.Bytes(), Field.Store.No));
+        doc.Add(new StringField("id", term.Bytes, Field.Store.No));
         return doc;
     }
 
@@ -1597,7 +1597,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 for (int i = 0; i < 2000; i++)
                 {
                     w.SoftUpdateDocument(term, doc, new NumericDocValuesField("soft", 1));
-                    max = Math.Max(max, w.docWriter.flushControl.GetDeleteBytesUsed());
+                    max = Math.Max(max, w.docWriter.flushControl.DeleteBytesUsed);
                 }
                 // allow slack for the update that crosses the limit and for block granularity
                 AssertTrue("max delete bytes " + max, max < limit + 128 * 1024);
@@ -1642,7 +1642,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             indexer.Start();
             AssertTrue("indexing never stalled", stalled.Await(30, TimeUnit.Seconds));
             AssertTrue(done.Get() < 2000);
-            AssertTrue(w.docWriter.flushControl.GetDeleteBytesUsed() < 512 * 1024);
+            AssertTrue(w.docWriter.flushControl.DeleteBytesUsed < 512 * 1024);
             release.CountDown();
             flusher.Join();
             indexer.Join();

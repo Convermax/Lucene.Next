@@ -48,8 +48,8 @@ public sealed class MultiPostingsEnum : PostingsEnum
         this.numSubs = numSubs;
         for (int i = 0; i < numSubs; i++)
         {
-            this.subs[i].postingsEnum = subs[i].postingsEnum;
-            this.subs[i].slice = subs[i].slice;
+            this.subs[i].PostingsEnum = subs[i].PostingsEnum;
+            this.subs[i].Slice = subs[i].Slice;
         }
 
         upto = -1;
@@ -61,31 +61,25 @@ public sealed class MultiPostingsEnum : PostingsEnum
     /// <summary>
     /// How many sub-readers we are merging.
     /// </summary>
-    /// <seealso cref="GetSubs"/>
-    public int GetNumSubs()
-    {
-        return numSubs;
-    }
+    /// <seealso cref="Subs"/>
+    public int NumSubs => numSubs;
 
     /// <summary>
     /// Returns sub-readers we are merging.
     /// </summary>
-    public EnumWithSlice[] GetSubs()
+    public EnumWithSlice[] Subs => subs;
+
+    public override int Freq
     {
-        return subs;
+        get
+        {
+            if (Asserts.Enabled && !(current != null))
+                throw new InvalidOperationException("current!=null");
+            return current.Freq;
+        }
     }
 
-    public override int Freq()
-    {
-        if (Asserts.Enabled && !(current != null))
-            throw new InvalidOperationException("current!=null");
-        return current.Freq();
-    }
-
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
     public override int Advance(int target)
     {
@@ -122,8 +116,8 @@ public sealed class MultiPostingsEnum : PostingsEnum
             else
             {
                 upto++;
-                current = subs[upto].postingsEnum;
-                currentBase = subs[upto].slice.start;
+                current = subs[upto].PostingsEnum;
+                currentBase = subs[upto].Slice.Start;
             }
         }
     }
@@ -141,8 +135,8 @@ public sealed class MultiPostingsEnum : PostingsEnum
                 else
                 {
                     upto++;
-                    current = subs[upto].postingsEnum;
-                    currentBase = subs[upto].slice.start;
+                    current = subs[upto].PostingsEnum;
+                    currentBase = subs[upto].Slice.Start;
                 }
             }
 
@@ -163,15 +157,9 @@ public sealed class MultiPostingsEnum : PostingsEnum
         return current.NextPosition();
     }
 
-    public override int StartOffset()
-    {
-        return current.StartOffset();
-    }
+    public override int StartOffset => current.StartOffset;
 
-    public override int EndOffset()
-    {
-        return current.EndOffset();
-    }
+    public override int EndOffset => current.EndOffset;
 
     public override BytesRef GetPayload()
     {
@@ -187,34 +175,37 @@ public sealed class MultiPostingsEnum : PostingsEnum
         /// <summary>
         /// <see cref="PostingsEnum"/> for this sub-reader.
         /// </summary>
-        public PostingsEnum postingsEnum;
+        public PostingsEnum PostingsEnum;
         /// <summary>
         /// <see cref="ReaderSlice"/> describing how this sub-reader fits into the composite reader.
         /// </summary>
-        public ReaderSlice slice;
+        public ReaderSlice Slice;
         internal EnumWithSlice()
         {
         }
 
         public override string ToString()
         {
-            return slice.ToString() + ":" + postingsEnum;
+            return Slice.ToString() + ":" + PostingsEnum;
         }
     }
 
-    public override long Cost()
+    public override long Cost
     {
-        long cost = 0;
-        for (int i = 0; i < numSubs; i++)
+        get
         {
-            cost += subs[i].postingsEnum.Cost();
-        }
+            long cost = 0;
+            for (int i = 0; i < numSubs; i++)
+            {
+                cost += subs[i].PostingsEnum.Cost;
+            }
 
-        return cost;
+            return cost;
+        }
     }
 
     public override string ToString()
     {
-        return "MultiDocsAndPositionsEnum(" + Arrays.ToString(GetSubs()) + ")";
+        return "MultiDocsAndPositionsEnum(" + Arrays.ToString(Subs) + ")";
     }
 }

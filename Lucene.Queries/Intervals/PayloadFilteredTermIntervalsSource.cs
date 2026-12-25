@@ -14,46 +14,43 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         this.filter = filter;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
         }
 
-        if (terms.HasPositions() == false)
+        if (terms.HasPositions == false)
         {
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        if (terms.HasPayloads() == false)
+        if (terms.HasPayloads == false)
         {
             throw new ArgumentException("Cannot create a payload-filtered iterator over field " + field + " because it has no indexed payloads");
         }
 
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         if (te.SeekExact(term) == false)
         {
             return null;
         }
 
-        return Intervals(te);
+        return GetIntervals(te);
     }
 
-    private IntervalIterator Intervals(TermsEnum te)
+    private IntervalIterator GetIntervals(TermsEnum te)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.Payloads);
-        float cost = TermIntervalsSource.TermPositionsCost(te);
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.Payloads);
+        float cost = TermIntervalsSource.GetTermPositionsCost(te);
         return new AnonymousIntervalIterator(this, pe, cost);
     }
 
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
-        public override int DocID()
-        {
-            return pe.DocID();
-        }
+        public override int DocID => pe.DocID;
 
         public override int NextDoc()
         {
@@ -69,26 +66,14 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             return doc;
         }
 
-        public override long Cost()
-        {
-            return pe.Cost();
-        }
+        public override long Cost => pe.Cost;
 
         internal int pos = -1, upto;
-        public override int Start()
-        {
-            return pos;
-        }
+        public override int Start => pos;
 
-        public override int End()
-        {
-            return pos;
-        }
+        public override int End => pos;
 
-        public override int Gaps()
-        {
-            return 0;
-        }
+        public override int Gaps => 0;
 
         public override int NextInterval()
         {
@@ -106,21 +91,18 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             return pos;
         }
 
-        public override float MatchCost()
-        {
-            return cost;
-        }
+        public override float MatchCost => cost;
 
         private void Reset()
         {
-            if (pe.DocID() == NoMoreDocs)
+            if (pe.DocID == NoMoreDocs)
             {
                 upto = -1;
                 pos = NoMoreIntervals;
             }
             else
             {
-                upto = pe.Freq();
+                upto = pe.Freq;
                 pos = -1;
             }
         }
@@ -143,23 +125,23 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
         }
 
-        if (terms.HasPositions() == false)
+        if (terms.HasPositions == false)
         {
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        if (terms.HasPayloads() == false)
+        if (terms.HasPayloads == false)
         {
             throw new ArgumentException("Cannot create a payload-filtered iterator over field " + field + " because it has no indexed payloads");
         }
 
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -175,7 +157,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
     private IIntervalMatchesIterator Matches(TermsEnum te, int doc)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.All);
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.All);
         if (pe.Advance(doc) != doc)
         {
             return null;
@@ -186,15 +168,9 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
-        public int Gaps()
-        {
-            return 0;
-        }
+        public int Gaps => 0;
 
-        public int Width()
-        {
-            return 1;
-        }
+        public int Width => 1;
 
         internal int upto;
         internal int pos = -1;
@@ -215,34 +191,25 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             return true;
         }
 
-        public int StartPosition()
-        {
-            return pos;
-        }
+        public int StartPosition => pos;
 
-        public int EndPosition()
-        {
-            return pos;
-        }
+        public int EndPosition => pos;
 
-        public int StartOffset()
-        {
-            return pe.StartOffset();
-        }
+        public int StartOffset => pe.StartOffset;
 
-        public int EndOffset()
-        {
-            return pe.EndOffset();
-        }
+        public int EndOffset => pe.EndOffset;
 
         public IMatchesIterator GetSubMatches()
         {
             return null;
         }
 
-        public Query GetQuery()
+        public Query Query
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         private readonly PayloadFilteredTermIntervalsSource pclass;
@@ -251,19 +218,13 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         {
             this.pclass = pclass;
             this.pe = pe;
-            upto = pe.Freq();
+            upto = pe.Freq;
         }
     }
 
-    public override int MinExtent()
-    {
-        return 1;
-    }
+    public override int MinExtent => 1;
 
-    public override int MaxExtent()
-    {
-        return 1;
-    }
+    public override int MaxExtent => 1;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

@@ -35,7 +35,7 @@ public class DefaultPhraseSlopQueryNodeProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        QueryConfigHandler queryConfig = GetQueryConfigHandler();
+        QueryConfigHandler queryConfig = QueryConfigHandler;
         if (queryConfig != null)
         {
             int defaultPhraseSlop = queryConfig[ConfigurationKeys.PhraseSlop];

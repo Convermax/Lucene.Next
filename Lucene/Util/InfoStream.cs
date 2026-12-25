@@ -43,31 +43,28 @@ public abstract class InfoStream : IDisposable
     public abstract bool IsEnabled(string component);
     private static InfoStream defaultInfoStream = NoOutput;
     /// <summary>
-    /// The default <c>InfoStream</c> used by a newly instantiated classes.
+    /// Gets or sets the default <c>InfoStream</c> used by a newly instantiated classes. It cannot be <c>null</c>, to disable logging use <see cref="NoOutput"/>.
     /// </summary>
-    /// <seealso cref="SetDefault"/>
-    public static InfoStream GetDefault()
+    public static InfoStream Default
     {
-        lock (typeof(InfoStream))
+        get
         {
-            return defaultInfoStream;
-        }
-    }
-
-    /// <summary>
-    /// Sets the default <c>InfoStream</c> used by a newly instantiated classes. It cannot be <c>null</c>, to disable logging use <see cref="NoOutput"/>.
-    /// </summary>
-    /// <seealso cref="GetDefault"/>
-    public static void SetDefault(InfoStream infoStream)
-    {
-        lock (typeof(InfoStream))
-        {
-            if (infoStream == null)
+            lock (typeof(InfoStream))
             {
-                throw new ArgumentException("Cannot set InfoStream default implementation to null. " + "To disable logging use InfoStream.NO_OUTPUT");
+                return defaultInfoStream;
             }
+        }
+        set
+        {
+            lock (typeof(InfoStream))
+            {
+                if (value == null)
+                {
+                    throw new ArgumentException("Cannot set InfoStream default implementation to null. " + "To disable logging use InfoStream.NO_OUTPUT");
+                }
 
-            defaultInfoStream = infoStream;
+                defaultInfoStream = value;
+            }
         }
     }
 

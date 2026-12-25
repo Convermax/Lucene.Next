@@ -8,7 +8,7 @@ public class TestPrefixCodedTerms : LuceneTestCase
     {
         PrefixCodedTerms.Builder b = new PrefixCodedTerms.Builder();
         PrefixCodedTerms pb = b.Finish();
-        PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = pb.GetIterator();
         AssertNull(iter.Next());
     }
 
@@ -18,9 +18,9 @@ public class TestPrefixCodedTerms : LuceneTestCase
         PrefixCodedTerms.Builder b = new PrefixCodedTerms.Builder();
         b.Add(term);
         PrefixCodedTerms pb = b.Finish();
-        PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = pb.GetIterator();
         AssertNotNull(iter.Next());
-        AssertEquals("foo", iter.Field());
+        AssertEquals("foo", iter.Field);
         AssertEquals("bogus", iter.bytes.Utf8ToString());
         AssertNull(iter.Next());
     }
@@ -42,14 +42,14 @@ public class TestPrefixCodedTerms : LuceneTestCase
         }
 
         PrefixCodedTerms pb = b.Finish();
-        PrefixCodedTerms.TermIterator iter = pb.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = pb.GetIterator();
         IEnumerator<Term> expected = terms.GetEnumerator();
-        AssertEquals(terms.Count, pb.Size());
+        AssertEquals(terms.Count, pb.Count);
         // System.out.println("TEST: now iter");
         while (iter.Next() != null)
         {
             AssertTrue(expected.MoveNext());
-            AssertEquals(expected.Current, new Term(iter.Field(), iter.bytes));
+            AssertEquals(expected.Current, new Term(iter.Field, iter.bytes));
         }
 
         AssertFalse(expected.MoveNext());

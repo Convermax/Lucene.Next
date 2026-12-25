@@ -11,16 +11,16 @@ public class StatePair
     /// <summary>
     /// first state
     /// </summary>
-    public readonly int s1;
+    public readonly int S1;
     /// <summary>
     /// second state
     /// </summary>
-    public readonly int s2;
+    public readonly int S2;
     internal StatePair(int s, int s1, int s2)
     {
         this.s = s;
-        this.s1 = s1;
-        this.s2 = s2;
+        this.S1 = s1;
+        this.S2 = s2;
     }
 
     /// <summary>
@@ -30,8 +30,8 @@ public class StatePair
     /// <param name = "s2">second state</param>
     public StatePair(int s1, int s2)
     {
-        this.s1 = s1;
-        this.s2 = s2;
+        this.S1 = s1;
+        this.S2 = s2;
         this.s = -1;
     }
 
@@ -44,7 +44,7 @@ public class StatePair
     {
         if (obj is StatePair p)
         {
-            return p.s1 == s1 && p.s2 == s2;
+            return p.S1 == S1 && p.S2 == S2;
         }
         else
         {
@@ -61,11 +61,11 @@ public class StatePair
         // Don't use s1 ^ s2 since it's vulnerable to the case where s1 == s2 always --> hashCode = 0,
         // e.g. if you call AutomatonTestUtil.sameLanguage,
         // passing the same automaton against itself:
-        return s1 * 31 + s2;
+        return S1 * 31 + S2;
     }
 
     public override string ToString()
     {
-        return "StatePair(s1=" + s1 + " s2=" + s2 + ")";
+        return "StatePair(s1=" + S1 + " s2=" + S2 + ")";
     }
 }

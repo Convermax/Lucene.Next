@@ -33,7 +33,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
         dictionaryEncoded = false;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState segmentWriteState)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState segmentWriteState)
     {
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(segmentWriteState);
         bool success = false;
@@ -117,10 +117,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     private sealed class AnonymousWritableBytes : IWritableBytes
     {
-        public long Size()
-        {
-            return encodedBytes.LongLength;
-        }
+        public long Count => encodedBytes.LongLength;
 
         public void WriteTo(DataOutput dataOutput)
         {
@@ -135,7 +132,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState segmentReadState)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState segmentReadState)
     {
         PostingsReaderBase postingsReader = new Lucene104PostingsReader(segmentReadState);
         bool success = false;

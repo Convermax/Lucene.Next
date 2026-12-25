@@ -74,7 +74,7 @@ internal sealed class IndexFileDeleter : IDisposable
         Objects.RequireNonNull(writer);
         this.infoStream = infoStream;
         this.writer = writer;
-        string currentSegmentsFile = segmentInfos.GetSegmentsFileName();
+        string currentSegmentsFile = segmentInfos.SegmentsFileName;
         if (infoStream.IsEnabled("IFD"))
         {
             infoStream.Message("IFD", "init: current segments file is \"" + currentSegmentsFile + "\"; deletionPolicy=" + policy);
@@ -109,14 +109,14 @@ internal sealed class IndexFileDeleter : IDisposable
 
                         SegmentInfos sis = SegmentInfos.ReadCommit(directoryOrig, fileName);
                         CommitPoint commitPoint = new CommitPoint(commitsToDelete, directoryOrig, sis);
-                        if (sis.GetGeneration() == segmentInfos.GetGeneration())
+                        if (sis.Generation == segmentInfos.Generation)
                         {
                             currentCommitPoint = commitPoint;
                         }
 
                         commits.Add(commitPoint);
                         IncRef(sis, true);
-                        if (lastSegmentInfos == null || sis.GetGeneration() > lastSegmentInfos.GetGeneration())
+                        if (lastSegmentInfos == null || sis.Generation > lastSegmentInfos.Generation)
                         {
                             lastSegmentInfos = sis;
                         }
@@ -146,7 +146,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
             if (infoStream.IsEnabled("IFD"))
             {
-                infoStream.Message("IFD", "forced open of current segments file " + segmentInfos.GetSegmentsFileName());
+                infoStream.Message("IFD", "forced open of current segments file " + segmentInfos.SegmentsFileName);
             }
 
             currentCommitPoint = new CommitPoint(commitsToDelete, directoryOrig, sis);
@@ -163,7 +163,7 @@ internal sealed class IndexFileDeleter : IDisposable
 
         // We keep commits list in sorted order (oldest to newest):
         CollectionUtil.TimSort(commits);
-        ICollection<string> relevantFiles = new HashSet<string>(fileDeleter.GetAllFiles());
+        ICollection<string> relevantFiles = new HashSet<string>(fileDeleter.AllFiles);
         ISet<string> pendingDeletions = directoryOrig.GetPendingDeletions();
         if (pendingDeletions.IsEmpty() == false)
         {
@@ -202,7 +202,7 @@ internal sealed class IndexFileDeleter : IDisposable
         }
         else
         {
-            startingCommitDeleted = currentCommitPoint.IsDeleted();
+            startingCommitDeleted = currentCommitPoint.IsDeleted;
         }
 
         DeleteCommits();
@@ -279,49 +279,49 @@ internal sealed class IndexFileDeleter : IDisposable
         }
 
         // Generation is advanced before write:
-        infos.SetNextWriteGeneration(Math.Max(infos.GetGeneration(), maxSegmentGen));
-        if (infos.counter < 1 + maxSegmentName)
+        infos.SetNextWriteGeneration(Math.Max(infos.Generation, maxSegmentGen));
+        if (infos.Counter < 1 + maxSegmentName)
         {
             if (infoStream.IsEnabled("IFD"))
             {
-                infoStream.Message("IFD", "init: inflate infos.counter to " + (1 + maxSegmentName) + " vs current=" + infos.counter);
+                infoStream.Message("IFD", "init: inflate infos.counter to " + (1 + maxSegmentName) + " vs current=" + infos.Counter);
             }
 
-            infos.counter = 1 + maxSegmentName;
+            infos.Counter = 1 + maxSegmentName;
         }
 
         foreach (SegmentCommitInfo info in infos)
         {
-            long gen = maxPerSegmentGen[info.info.name];
+            long gen = maxPerSegmentGen[info.Info.Name];
             long genLong = gen;
-            if (info.GetNextWriteDelGen() < genLong + 1)
+            if (info.NextWriteDelGen < genLong + 1)
             {
                 if (infoStream.IsEnabled("IFD"))
                 {
-                    infoStream.Message("IFD", "init: seg=" + info.info.name + " set nextWriteDelGen=" + (genLong + 1) + " vs current=" + info.GetNextWriteDelGen());
+                    infoStream.Message("IFD", "init: seg=" + info.Info.Name + " set nextWriteDelGen=" + (genLong + 1) + " vs current=" + info.NextWriteDelGen);
                 }
 
-                info.SetNextWriteDelGen(genLong + 1);
+                info.NextWriteDelGen = genLong + 1;
             }
 
-            if (info.GetNextWriteFieldInfosGen() < genLong + 1)
+            if (info.NextWriteFieldInfosGen < genLong + 1)
             {
                 if (infoStream.IsEnabled("IFD"))
                 {
-                    infoStream.Message("IFD", "init: seg=" + info.info.name + " set nextWriteFieldInfosGen=" + (genLong + 1) + " vs current=" + info.GetNextWriteFieldInfosGen());
+                    infoStream.Message("IFD", "init: seg=" + info.Info.Name + " set nextWriteFieldInfosGen=" + (genLong + 1) + " vs current=" + info.NextWriteFieldInfosGen);
                 }
 
-                info.SetNextWriteFieldInfosGen(genLong + 1);
+                info.NextWriteFieldInfosGen = genLong + 1;
             }
 
-            if (info.GetNextWriteDocValuesGen() < genLong + 1)
+            if (info.NextWriteDocValuesGen < genLong + 1)
             {
                 if (infoStream.IsEnabled("IFD"))
                 {
-                    infoStream.Message("IFD", "init: seg=" + info.info.name + " set nextWriteDocValuesGen=" + (genLong + 1) + " vs current=" + info.GetNextWriteDocValuesGen());
+                    infoStream.Message("IFD", "init: seg=" + info.Info.Name + " set nextWriteDocValuesGen=" + (genLong + 1) + " vs current=" + info.NextWriteDocValuesGen);
                 }
 
-                info.SetNextWriteDocValuesGen(genLong + 1);
+                info.NextWriteDocValuesGen = genLong + 1;
             }
         }
     }
@@ -331,23 +331,26 @@ internal sealed class IndexFileDeleter : IDisposable
         writer.EnsureOpen(false);
         // since we allow 'closing' state, we must still check this, we could be closing because we hit
         // e.g. OOM
-        if (writer.GetTragicException() != null)
+        if (writer.TragicException != null)
         {
-            throw new ObjectDisposedException("refusing to delete any files: this IndexWriter hit an unrecoverable exception", writer.GetTragicException());
+            throw new ObjectDisposedException("refusing to delete any files: this IndexWriter hit an unrecoverable exception", writer.TragicException);
         }
     }
 
     // for testing
-    internal bool IsClosed()
+    internal bool IsClosed
     {
-        try
+        get
         {
-            EnsureOpen();
-            return false;
-        }
-        catch (ObjectDisposedException)
-        {
-            return true;
+            try
+            {
+                EnsureOpen();
+                return false;
+            }
+            catch (ObjectDisposedException)
+            {
+                return true;
+            }
         }
     }
 
@@ -368,7 +371,7 @@ internal sealed class IndexFileDeleter : IDisposable
                 CommitPoint commit = commitsToDelete[i];
                 if (infoStream.IsEnabled("IFD"))
                 {
-                    infoStream.Message("IFD", "deleteCommits: now decRef commit \"" + commit.GetSegmentsFileName() + "\"");
+                    infoStream.Message("IFD", "deleteCommits: now decRef commit \"" + commit.SegmentsFileName + "\"");
                 }
 
                 try
@@ -468,7 +471,7 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         foreach (CommitPoint commit in commits)
         {
-            if (Asserts.Enabled && !(commit.IsDeleted() == false))
+            if (Asserts.Enabled && !(commit.IsDeleted == false))
                 throw new InvalidOperationException("Commit [" + commit + "] was deleted already");
         }
 
@@ -557,7 +560,7 @@ internal sealed class IndexFileDeleter : IDisposable
             }
 
             // Save files so we can decr on next checkpoint/commit:
-            lastFiles.AddAll(segmentInfos.Files(false));
+            lastFiles.AddAll(segmentInfos.GetFiles(false));
         }
 
         if (infoStream.IsEnabled("IFD"))
@@ -587,7 +590,7 @@ internal sealed class IndexFileDeleter : IDisposable
             throw new InvalidOperationException("Locked()");
         // If this is a commit point, also incRef the
         // segments_N file:
-        foreach (string fileName in segmentInfos.Files(isCommit))
+        foreach (string fileName in segmentInfos.GetFiles(isCommit))
         {
             fileDeleter.IncRef(fileName);
         }
@@ -616,7 +619,7 @@ internal sealed class IndexFileDeleter : IDisposable
     {
         if (Asserts.Enabled && !Locked())
             throw new InvalidOperationException("Locked()");
-        DecRef(segmentInfos.Files(false));
+        DecRef(segmentInfos.GetFiles(false));
     }
 
     public bool Exists(string fileName)
@@ -654,10 +657,10 @@ internal sealed class IndexFileDeleter : IDisposable
         {
             this.directoryOrig = directoryOrig;
             this.commitsToDelete = commitsToDelete;
-            userData = segmentInfos.GetUserData();
-            segmentsFileName = segmentInfos.GetSegmentsFileName();
-            generation = segmentInfos.GetGeneration();
-            files = Collections.UnmodifiableCollection(segmentInfos.Files(true));
+            userData = segmentInfos.UserData;
+            segmentsFileName = segmentInfos.SegmentsFileName;
+            generation = segmentInfos.Generation;
+            files = Collections.UnmodifiableCollection(segmentInfos.GetFiles(true));
             segmentCount = segmentInfos.Count();
         }
 
@@ -666,35 +669,17 @@ internal sealed class IndexFileDeleter : IDisposable
             return "IndexFileDeleter.CommitPoint(" + segmentsFileName + ")";
         }
 
-        public override int GetSegmentCount()
-        {
-            return segmentCount;
-        }
+        public override int SegmentCount => segmentCount;
 
-        public override string GetSegmentsFileName()
-        {
-            return segmentsFileName;
-        }
+        public override string SegmentsFileName => segmentsFileName;
 
-        public override ICollection<string> GetFileNames()
-        {
-            return files;
-        }
+        public override ICollection<string> FileNames => files;
 
-        public override Directory GetDirectory()
-        {
-            return directoryOrig;
-        }
+        public override Directory Directory => directoryOrig;
 
-        public override long GetGeneration()
-        {
-            return generation;
-        }
+        public override long Generation => generation;
 
-        public override IDictionary<string, string> GetUserData()
-        {
-            return userData;
-        }
+        public override IDictionary<string, string> UserData => userData;
 
         /// <summary>
         /// Called only be the deletion policy, to remove this commit point from the index.
@@ -708,9 +693,6 @@ internal sealed class IndexFileDeleter : IDisposable
             }
         }
 
-        public override bool IsDeleted()
-        {
-            return deleted;
-        }
+        public override bool IsDeleted => deleted;
     }
 }

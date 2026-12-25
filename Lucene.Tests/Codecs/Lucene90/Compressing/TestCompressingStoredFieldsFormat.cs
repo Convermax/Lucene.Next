@@ -44,13 +44,13 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
                 using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
-                    AssertEquals(1, reader.Leaves().Count);
-                    var fields = reader.StoredFields();
+                    AssertEquals(1, reader.Leaves.Count);
+                    var fields = reader.GetStoredFields();
                     // Docs 0 and 1 share one chunk; docs 2 (empty) and 3 share the next; docs 4 and 5 share
                     // the next.
                     foreach (int doc in new int[] { 0, 1, 2, 3, 4, 5, 3, 0, 2, 3 })
                     {
-                        AssertEquals(values[doc], fields.Document(doc).Get("text"));
+                        AssertEquals(values[doc], fields.GetDocument(doc).Get("text"));
                     }
                 }
             }
@@ -82,15 +82,15 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             float f = (float)i;
             Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            @in.Reset(buffer, 0, @out.Position);
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             // check that compression actually works
             if (i >= -1 && i <= 123)
             {
                 // single byte compression
-                AssertEquals(1, @out.GetPosition());
+                AssertEquals(1, @out.Position);
             }
 
             @out.Reset(buffer);
@@ -110,9 +110,9 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         foreach (float f in special)
         {
             Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            @in.Reset(buffer, 0, @out.Position);
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             @out.Reset(buffer);
         }
@@ -123,10 +123,10 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             float f = r.NextFloat() * (Random().NextInt(100) - 50);
             Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
-            AssertTrue("length=" + @out.GetPosition() + ", f=" + f, @out.GetPosition() <= ((FloatUtils.FloatToIntBits(f) >>> 31) == 1 ? 5 : 4));
-            @in.Reset(buffer, 0, @out.GetPosition());
+            AssertTrue("length=" + @out.Position + ", f=" + f, @out.Position <= ((FloatUtils.FloatToIntBits(f) >>> 31) == 1 ? 5 : 4));
+            @in.Reset(buffer, 0, @out.Position);
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(FloatUtils.FloatToIntBits(f), FloatUtils.FloatToIntBits(g));
             @out.Reset(buffer);
         }
@@ -143,15 +143,15 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             double x = (double)i;
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            @in.Reset(buffer, 0, @out.Position);
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(DoubleUtils.DoubleToInt64Bits(x), DoubleUtils.DoubleToInt64Bits(y));
             // check that compression actually works
             if (i >= -1 && i <= 124)
             {
                 // single byte compression
-                AssertEquals(1, @out.GetPosition());
+                AssertEquals(1, @out.Position);
             }
 
             @out.Reset(buffer);
@@ -171,9 +171,9 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         foreach (double x in special)
         {
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            @in.Reset(buffer, 0, @out.Position);
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(DoubleUtils.DoubleToInt64Bits(x), DoubleUtils.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
@@ -184,10 +184,10 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             double x = r.NextDouble() * (Random().NextInt(100) - 50);
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
-            AssertTrue("length=" + @out.GetPosition() + ", d=" + x, @out.GetPosition() <= (x < 0 ? 9 : 8));
-            @in.Reset(buffer, 0, @out.GetPosition());
+            AssertTrue("length=" + @out.Position + ", d=" + x, @out.Position <= (x < 0 ? 9 : 8));
+            @in.Reset(buffer, 0, @out.Position);
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(DoubleUtils.DoubleToInt64Bits(x), DoubleUtils.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
@@ -197,10 +197,10 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         {
             double x = (double)(r.NextFloat() * (Random().NextInt(100) - 50));
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
-            AssertTrue("length=" + @out.GetPosition() + ", d=" + x, @out.GetPosition() <= 5);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            AssertTrue("length=" + @out.Position + ", d=" + x, @out.Position <= 5);
+            @in.Reset(buffer, 0, @out.Position);
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(DoubleUtils.DoubleToInt64Bits(x), DoubleUtils.DoubleToInt64Bits(y));
             @out.Reset(buffer);
         }
@@ -226,15 +226,15 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             {
                 long l1 = (long)i * mul;
                 Lucene90CompressingStoredFieldsWriter.WriteTLong(@out, l1);
-                @in.Reset(buffer, 0, @out.GetPosition());
+                @in.Reset(buffer, 0, @out.Position);
                 long l2 = Lucene90CompressingStoredFieldsReader.ReadTLong(@in);
-                AssertTrue(@in.Eof());
+                AssertTrue(@in.Eof);
                 AssertEquals(l1, l2);
                 // check that compression actually works
                 if (i >= -16 && i <= 15)
                 {
                     // single byte compression
-                    AssertEquals(1, @out.GetPosition());
+                    AssertEquals(1, @out.Position);
                 }
 
                 @out.Reset(buffer);
@@ -263,9 +263,9 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             }
 
             Lucene90CompressingStoredFieldsWriter.WriteTLong(@out, l1);
-            @in.Reset(buffer, 0, @out.GetPosition());
+            @in.Reset(buffer, 0, @out.Position);
             long l2 = Lucene90CompressingStoredFieldsReader.ReadTLong(@in);
-            AssertTrue(@in.Eof());
+            AssertTrue(@in.Eof);
             AssertEquals(l1, l2);
             @out.Reset(buffer);
         }
@@ -295,18 +295,18 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             ir.Dispose();
             ir = subir2;
             // examine dirty counts:
-            foreach (LeafReaderContext leaf in subir2.Leaves())
+            foreach (LeafReaderContext leaf in subir2.Leaves)
             {
-                CodecReader subsr = (CodecReader)leaf.Reader();
-                Lucene90CompressingStoredFieldsReader subreader = (Lucene90CompressingStoredFieldsReader)subsr.GetFieldsReader();
-                AssertTrue(subreader.GetNumDirtyDocs() > 0);
+                CodecReader subsr = (CodecReader)leaf.Reader;
+                Lucene90CompressingStoredFieldsReader subreader = (Lucene90CompressingStoredFieldsReader)subsr.FieldsReader;
+                AssertTrue(subreader.NumDirtyDocs > 0);
                 // can't be gte the number of docs per chunk
-                AssertTrue(subreader.GetNumDirtyDocs() < 100);
-                AssertEquals(1, subreader.GetNumDirtyChunks());
+                AssertTrue(subreader.NumDirtyDocs < 100);
+                AssertEquals(1, subreader.NumDirtyChunks);
             }
         }
 
-        iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
+        iw.Config.SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add a single doc and merge again
         Document doc = new Document();
@@ -318,9 +318,9 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         ir.Dispose();
         ir = ir2;
         CodecReader sr = (CodecReader)GetOnlyLeafReader(ir);
-        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)sr.GetFieldsReader();
+        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)sr.FieldsReader;
         // at most 2: the 5 chunks from 5 doc segment will be collapsed into a single chunk
-        AssertTrue(reader.GetNumDirtyChunks() <= 2);
+        AssertTrue(reader.NumDirtyChunks <= 2);
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();

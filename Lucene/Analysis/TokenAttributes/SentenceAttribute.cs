@@ -7,14 +7,7 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface ISentenceAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Get the sentence index for the current token
+    /// Gets or sets the sentence of the current token
     /// </summary>
-    /// <returns>The index of the sentence</returns>
-    /// <remarks>See <c>GetSentenceIndex()</c></remarks>
-    int GetSentenceIndex();
-    /// <summary>
-    /// Set the sentence of the current token
-    /// </summary>
-    /// <remarks>See <c>SetSentenceIndex(int)</c></remarks>
-    void SetSentenceIndex(int sentenceIndex);
+    int SentenceIndex { get; set; }
 }

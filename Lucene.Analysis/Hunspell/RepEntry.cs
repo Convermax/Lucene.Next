@@ -16,10 +16,7 @@ internal class RepEntry
         patternLen = pattern.Length;
     }
 
-    internal virtual bool IsMiddle()
-    {
-        return !mustStart && !mustEnd;
-    }
+    internal virtual bool IsMiddle => !mustStart && !mustEnd;
 
     internal virtual IList<string> Substitute(string word)
     {

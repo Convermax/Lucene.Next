@@ -22,7 +22,7 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
 {
     public MultiPhraseQueryNode()
     {
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
     }
 
@@ -63,16 +63,19 @@ public class MultiPhraseQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence GetField()
+    public virtual ICharSequence Field
     {
-        IList<IQueryNode> children = GetChildren();
-        if (children == null || children.Count == 0)
+        get
         {
-            return null;
-        }
-        else
-        {
-            return ((IFieldableNode)(children[0])).GetField();
+            IList<IQueryNode> children = GetChildren();
+            if (children == null || children.Count == 0)
+            {
+                return null;
+            }
+            else
+            {
+                return ((IFieldableNode)(children[0])).Field;
+            }
         }
     }
 

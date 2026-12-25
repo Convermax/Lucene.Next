@@ -40,7 +40,7 @@ public class TestSpanQueryParser : LuceneTestCase
         this.spanQueryConfigHandler = new SpansQueryConfigHandler();
         this.spansQueryTreeBuilder = new SpansQueryTreeBuilder();
         // set up the processor pipeline
-        this.spanProcessorPipeline.SetQueryConfigHandler(this.spanQueryConfigHandler);
+        this.spanProcessorPipeline.QueryConfigHandler = this.spanQueryConfigHandler;
         this.spanProcessorPipeline.Add(new WildcardQueryNodeProcessor());
         this.spanProcessorPipeline.Add(new SpansValidatorQueryNodeProcessor());
         this.spanProcessorPipeline.Add(new UniqueFieldQueryNodeProcessor());

@@ -173,7 +173,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, IResourceLoaderAwa
         byte[] types = new byte[Math.Max(typeMap.LastKey() + 1, WordDelimiterIterator.DefaultWordDelimTable.Length)];
         for (int i = 0; i < types.Length; i++)
             types[i] = WordDelimiterIterator.GetType(i);
-        foreach (KeyValuePair<char, byte> mapping in typeMap.EntrySet())
+        foreach (KeyValuePair<char, byte> mapping in typeMap.GetEntrySet())
             types[mapping.GetKey()] = mapping.GetValue();
         return types;
     }

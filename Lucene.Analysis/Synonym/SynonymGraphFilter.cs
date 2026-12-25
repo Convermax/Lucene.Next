@@ -82,8 +82,8 @@ public sealed class SynonymGraphFilter : TokenFilter
 
     /// <summary>
     /// </summary>
-    /// <param name = "state">Non-null if this was an incoming token:</param>
-    record BufferedOutputToken(State state, string term, int startNode, int endNode)
+    /// <param name = "State">Non-null if this was an incoming token:</param>
+    record BufferedOutputToken(State State, string Term, int StartNode, int EndNode)
     {
     }
 
@@ -103,7 +103,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         typeAtt = AddAttribute<ITypeAttribute>(typeof(ITypeAttribute));
         offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         this.synonyms = synonyms;
-        this.fst = synonyms.fst;
+        this.fst = synonyms.Fst;
         if (fst == null)
         {
             throw new ArgumentException("fst must be non-null");
@@ -168,43 +168,43 @@ public sealed class SynonymGraphFilter : TokenFilter
             lookaheadNextRead++;
             RestoreState(token.state);
             lookahead.FreeBefore(lookaheadNextRead);
-            // System.out.println("  after restore offset=" + offsetAtt.startOffset() + "-" +
-            // offsetAtt.endOffset());
+            // System.out.println("  after restore offset=" + offsetAtt.StartOffset + "-" +
+            // offsetAtt.EndOffset);
             if (Asserts.Enabled && !(liveToken == false))
                 throw new InvalidOperationException("liveToken==false");
         }
 
-        lastNodeOut += posIncrAtt.GetPositionIncrement();
-        nextNodeOut = lastNodeOut + posLenAtt.GetPositionLength();
+        lastNodeOut += posIncrAtt.PositionIncrement;
+        nextNodeOut = lastNodeOut + posLenAtt.PositionLength;
         return true;
     }
 
     private void ReleaseBufferedToken()
     {
         BufferedOutputToken token = outputBuffer.PollFirst();
-        if (token.state != null)
+        if (token.State != null)
         {
             // This is an original input token (keepOrig=true case):
             // System.out.println("    hasState");
-            RestoreState(token.state); // System.out.println("    startOffset=" + offsetAtt.startOffset() + " endOffset=" +
-                                       // offsetAtt.endOffset());
+            RestoreState(token.State); // System.out.println("    startOffset=" + offsetAtt.StartOffset + " endOffset=" +
+                                       // offsetAtt.EndOffset);
         }
         else
         {
             ClearAttributes();
             // System.out.println("    no state");
-            termAtt.Append(token.term);
+            termAtt.Append(token.Term);
             // We better have a match already:
             if (Asserts.Enabled && !(matchStartOffset != -1))
                 throw new InvalidOperationException("matchStartOffset!=-1");
             offsetAtt.SetOffset(matchStartOffset, matchEndOffset);
             // System.out.println("    startOffset=" + matchStartOffset + " endOffset=" + matchEndOffset);
-            typeAtt.SetType(TypeSynonym);
+            typeAtt.Type = TypeSynonym;
         }
 
-        posIncrAtt.SetPositionIncrement(token.startNode - lastNodeOut);
-        lastNodeOut = token.startNode;
-        posLenAtt.SetPositionLength(token.endNode - token.startNode);
+        posIncrAtt.PositionIncrement = token.StartNode - lastNodeOut;
+        lastNodeOut = token.StartNode;
+        posLenAtt.PositionLength = token.EndNode - token.StartNode;
     }
 
     /// <summary>
@@ -217,9 +217,9 @@ public sealed class SynonymGraphFilter : TokenFilter
         // Holds the longest match we've seen so far:
         BytesRef matchOutput = null;
         int matchInputLength = 0;
-        BytesRef pendingOutput = fst.outputs.GetNoOutput();
+        BytesRef pendingOutput = fst.Outputs.NoOutput;
         fst.GetFirstArc(scratchArc);
-        if (Asserts.Enabled && !(scratchArc.Output() == fst.outputs.GetNoOutput()))
+        if (Asserts.Enabled && !(scratchArc.Output == fst.Outputs.NoOutput))
             throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         // How many tokens in the current match
         int matchLength = 0;
@@ -230,20 +230,20 @@ public sealed class SynonymGraphFilter : TokenFilter
         while (true)
         {
             // System.out.println("  cycle lookaheadUpto=" + lookaheadUpto + " maxPos=" +
-            // lookahead.getMaxPos());
+            // lookahead.MaxPos);
             // Pull next token's chars:
             char[] buffer;
             int bufferLen;
             int inputEndOffset;
-            if (lookaheadUpto <= lookahead.GetMaxPos())
+            if (lookaheadUpto <= lookahead.MaxPos)
             {
                 // Still in our lookahead buffer
                 BufferedInputToken token = lookahead[lookaheadUpto];
                 lookaheadUpto++;
-                buffer = token.term.Chars();
-                bufferLen = token.term.Length();
+                buffer = token.term.Chars;
+                bufferLen = token.term.Length;
                 inputEndOffset = token.endOffset;
-                // System.out.println("    use buffer now max=" + lookahead.getMaxPos());
+                // System.out.println("    use buffer now max=" + lookahead.MaxPos);
                 if (matchStartOffset == -1)
                 {
                     matchStartOffset = token.startOffset;
@@ -266,10 +266,10 @@ public sealed class SynonymGraphFilter : TokenFilter
                     bufferLen = termAtt.Length;
                     if (matchStartOffset == -1)
                     {
-                        matchStartOffset = offsetAtt.StartOffset();
+                        matchStartOffset = offsetAtt.StartOffset;
                     }
 
-                    inputEndOffset = offsetAtt.EndOffset();
+                    inputEndOffset = offsetAtt.EndOffset;
                     lookaheadUpto++;
                 }
                 else
@@ -294,7 +294,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 }
 
                 // Accum the output
-                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                pendingOutput = fst.Outputs.Add(pendingOutput, scratchArc.Output);
                 bufUpto += Character.CharCount(codePoint);
             }
 
@@ -302,9 +302,9 @@ public sealed class SynonymGraphFilter : TokenFilter
                 throw new InvalidOperationException("bufUpto==bufferLen");
             // OK, entire token matched; now see if this is a final
             // state in the FST (a match):
-            if (scratchArc.IsFinal())
+            if (scratchArc.IsFinal)
             {
-                matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
+                matchOutput = fst.Outputs.Add(pendingOutput, scratchArc.NextFinalOutput);
                 matchInputLength = matchLength;
                 matchEndOffset = inputEndOffset; // System.out.println("    ** match");
             }
@@ -322,7 +322,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             {
                 // More matching is possible -- accum the output (if
                 // any) of the WORD_SEP arc:
-                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                pendingOutput = fst.Outputs.Add(pendingOutput, scratchArc.Output);
                 doFinalCapture = true;
                 if (liveToken)
                 {
@@ -351,10 +351,10 @@ public sealed class SynonymGraphFilter : TokenFilter
             BufferOutputTokens(matchOutput, matchInputLength);
             lookaheadNextRead += matchInputLength;
             // System.out.println("  precmatch; set lookaheadNextRead=" + lookaheadNextRead + " now max="
-            // + lookahead.getMaxPos());
+            // + lookahead.MaxPos);
             lookahead.FreeBefore(lookaheadNextRead);
             // System.out.println("  match; set lookaheadNextRead=" + lookaheadNextRead + " now max=" +
-            // lookahead.getMaxPos());
+            // lookahead.MaxPos);
             return true;
         }
         else
@@ -371,7 +371,7 @@ public sealed class SynonymGraphFilter : TokenFilter
     /// </summary>
     private void BufferOutputTokens(BytesRef bytes, int matchInputLength)
     {
-        bytesReader.Reset(bytes.bytes, bytes.offset, bytes.length);
+        bytesReader.Reset(bytes.Bytes, bytes.Offset, bytes.Length);
         int code = bytesReader.ReadVInt();
         bool keepOrig = (code & 0x1) == 0;
         // System.out.println("  buffer: keepOrig=" + keepOrig + " matchInputLength=" +
@@ -398,17 +398,17 @@ public sealed class SynonymGraphFilter : TokenFilter
         for (int outputIDX = 0; outputIDX < count; outputIDX++)
         {
             int wordID = bytesReader.ReadVInt();
-            synonyms.words.Get(wordID, scratchBytes);
+            synonyms.Words.Get(wordID, scratchBytes);
             scratchChars.CopyUTF8Bytes(scratchBytes);
             int lastStart = 0;
             IList<string> path = new List<string>();
             paths.Add(path);
-            int chEnd = scratchChars.Length();
+            int chEnd = scratchChars.Length;
             for (int chUpto = 0; chUpto <= chEnd; chUpto++)
             {
                 if (chUpto == chEnd || scratchChars.CharAt(chUpto) == SynonymMap.WordSeparator)
                 {
-                    path.Add(new string(scratchChars.Chars(), lastStart, chUpto - lastStart));
+                    path.Add(new string(scratchChars.Chars, lastStart, chUpto - lastStart));
                     lastStart = 1 + chUpto;
                 }
             }
@@ -466,7 +466,7 @@ public sealed class SynonymGraphFilter : TokenFilter
             IList<string> path = paths[pathID];
             if (path.Count > 1)
             {
-                int lastNode = outputBuffer.ElementAt(pathID).endNode;
+                int lastNode = outputBuffer.ElementAt(pathID).EndNode;
                 for (int i = 1; i < path.Count - 1; i++)
                 {
                     outputBuffer.Add(new BufferedOutputToken(null, path[i], lastNode, lastNode + 1));
@@ -480,7 +480,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         if (keepOrig && matchInputLength > 1)
         {
             // Do full "side path" with the original tokens:
-            int lastNode = outputBuffer.ElementAt(paths.Count).endNode;
+            int lastNode = outputBuffer.ElementAt(paths.Count).EndNode;
             for (int i = 1; i < matchInputLength - 1; i++)
             {
                 BufferedInputToken subtoken = lookahead[lookaheadNextRead + i];
@@ -509,13 +509,13 @@ public sealed class SynonymGraphFilter : TokenFilter
         BufferedInputToken token = lookahead[lookaheadNextWrite];
         lookaheadNextWrite++;
         token.state = CaptureState();
-        token.startOffset = offsetAtt.StartOffset();
-        token.endOffset = offsetAtt.EndOffset();
-        if (Asserts.Enabled && !(token.term.Length() == 0))
+        token.startOffset = offsetAtt.StartOffset;
+        token.endOffset = offsetAtt.EndOffset;
+        if (Asserts.Enabled && !(token.term.Length == 0))
             throw new InvalidOperationException("token.term.Length()==0");
         token.term.Append(termAtt);
         captureCount++;
-        maxLookaheadUsed = Math.Max(maxLookaheadUsed, lookahead.GetBufferSize()); // System.out.println("  maxLookaheadUsed=" + maxLookaheadUsed);
+        maxLookaheadUsed = Math.Max(maxLookaheadUsed, lookahead.BufferSize); // System.out.println("  maxLookaheadUsed=" + maxLookaheadUsed);
     }
 
     public override void Reset()
@@ -536,14 +536,8 @@ public sealed class SynonymGraphFilter : TokenFilter
     }
 
     // for testing
-    internal int GetCaptureCount()
-    {
-        return captureCount;
-    }
+    internal int CaptureCount => captureCount;
 
     // for testing
-    internal int GetMaxLookaheadUsed()
-    {
-        return maxLookaheadUsed;
-    }
+    internal int MaxLookaheadUsed => maxLookaheadUsed;
 }

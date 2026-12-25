@@ -63,8 +63,8 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         // land in q1's stripe, depending on its class hash, and push q1's earlier uses out of it.
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(31);
         LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, (_) => true, Float.PositiveInfinity, 1, null);
-        searcher.SetQueryCache(cache);
-        searcher.SetQueryCachingPolicy(policy);
+        searcher.QueryCache = cache;
+        searcher.QueryCachingPolicy = policy;
         DummyQuery q1 = new DummyQuery(1);
         DummyQuery q2 = new DummyQuery(2);
         BooleanQuery bq = new BooleanQuery.Builder().Add(q1, Occur.Should).Add(q2, Occur.Should).Build();
@@ -74,19 +74,19 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         }
 
         // nothing cached yet, too early
-        AssertEquals(0, cache.GetCacheSize());
+        AssertEquals(0, cache.CacheSize);
         searcher.Count(bq);
         // the bq got cached, but not q1 and q2
-        AssertEquals(1, cache.GetCacheSize());
+        AssertEquals(1, cache.CacheSize);
         for (int i = 0; i < 10; ++i)
         {
             searcher.Count(bq);
         }
 
-        AssertEquals(1, cache.GetCacheSize()); // q1 and q2 still not cached since we do not pull scorers on them
+        AssertEquals(1, cache.CacheSize); // q1 and q2 still not cached since we do not pull scorers on them
         searcher.Count(q1);
         // q1 used on its own -> cached
-        AssertEquals(2, cache.GetCacheSize());
+        AssertEquals(2, cache.CacheSize);
         reader.Dispose();
         dir.Dispose();
     }
@@ -105,7 +105,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         {
             UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(historySize);
             DummyQuery q = new DummyQuery(Random().NextInt());
-            int minFrequency = policy.MinFrequencyToCache(q);
+            int minFrequency = policy.GetMinFrequencyToCache(q);
             for (int i = 0; i < minFrequency; ++i)
             {
                 AssertFalse("historySize=" + historySize, policy.ShouldCache(q));
@@ -147,7 +147,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new ConstantScoreScorer(Score(), scoreMode, DocIdSetIterator.All(1));
                 return new DefaultScorerSupplier(scorer);

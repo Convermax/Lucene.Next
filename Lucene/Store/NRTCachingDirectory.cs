@@ -64,7 +64,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
                 return null;
             }
 
-            cacheSize.AddAndGet(content.Size());
+            cacheSize.AddAndGet(content.Count);
             return ByteBuffersDirectory.OutputAsManyBuffers.Apply(fileName, content);
         });
     }
@@ -96,7 +96,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
 
             if (cacheDirectory.FileExists(name))
             {
-                long size = cacheDirectory.FileLength(name);
+                long size = cacheDirectory.GetFileLength(name);
                 cacheDirectory.DeleteFile(name);
                 long newSize = cacheSize.AddAndGet(-size);
                 if (Asserts.Enabled && !(newSize >= 0))
@@ -109,17 +109,17 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
         }
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
         lock (this)
         {
             if (cacheDirectory.FileExists(name))
             {
-                return cacheDirectory.FileLength(name);
+                return cacheDirectory.GetFileLength(name);
             }
             else
             {
-                return @in.FileLength(name);
+                return @in.GetFileLength(name);
             }
         }
     }
@@ -239,13 +239,13 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
     protected virtual bool DoCacheWrite(string name, IOContext context)
     {
         long bytes = 0;
-        if (context.MergeInfo() != null)
+        if (context.MergeInfo != null)
         {
-            bytes = context.MergeInfo().estimatedMergeBytes;
+            bytes = context.MergeInfo.EstimatedMergeBytes;
         }
-        else if (context.FlushInfo() != null)
+        else if (context.FlushInfo != null)
         {
-            bytes = context.FlushInfo().estimatedSegmentSize;
+            bytes = context.FlushInfo.EstimatedSegmentSize;
         }
         else
         {
@@ -286,7 +286,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
                 while (true)
                 {
                     @out = first.CreateTempOutput(prefix, suffix, context);
-                    string name = @out.GetName();
+                    string name = @out.Name;
                     toDelete.Add(name);
                     if (SlowFileExists(second, name))
                     {
@@ -317,7 +317,7 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
     {
         try
         {
-            dir.FileLength(fileName);
+            dir.GetFileLength(fileName);
             return true;
         }
         catch (FileNotFoundException)
@@ -354,13 +354,10 @@ public class NRTCachingDirectory : FilterDirectory, IAccountable
             if (Asserts.Enabled && !(SlowFileExists(@in, fileName) == false))
                 throw new InvalidOperationException("fileName=" + fileName + " exists both in cache and in delegate");
             @in.CopyFrom(cacheDirectory, fileName, fileName, IOContext.Default);
-            cacheSize.AddAndGet(-cacheDirectory.FileLength(fileName));
+            cacheSize.AddAndGet(-cacheDirectory.GetFileLength(fileName));
             cacheDirectory.DeleteFile(fileName);
         }
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return cacheSize.Get();
-    }
+    public virtual long RamBytesUsed => cacheSize.Get();
 }

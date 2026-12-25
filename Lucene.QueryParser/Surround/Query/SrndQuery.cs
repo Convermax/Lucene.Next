@@ -14,49 +14,40 @@ public abstract class SrndQuery : ICloneable
 
     private float weight = (float)1.0;
     private bool weighted = false;
-    public virtual void SetWeight(float w)
+
+    public virtual bool IsWeighted => weighted;
+
+    public virtual float Weight
     {
-        weight = w;
-        /* as parsed from the query text */
-        weighted = true;
+        get => weight;
+        set
+        {
+            weight = value;
+            /* as parsed from the query text */
+            weighted = true;
+        }
     }
 
-    public virtual bool IsWeighted()
-    {
-        return weighted;
-    }
+    public virtual string WeightString => JavaText.Format(Weight);
 
-    public virtual float GetWeight()
-    {
-        return weight;
-    }
-
-    public virtual string GetWeightString()
-    {
-        return JavaText.Format(GetWeight());
-    }
-
-    public virtual string GetWeightOperator()
-    {
-        return "^";
-    }
+    public virtual string WeightOperator => "^";
 
     protected virtual void WeightToString(StringBuilder r)
     {
         /* append the weight part of a query */
-        if (IsWeighted())
+        if (IsWeighted)
         {
-            r.Append(GetWeightOperator());
-            r.Append(GetWeightString());
+            r.Append(WeightOperator);
+            r.Append(WeightString);
         }
     }
 
     public virtual Lucene.Search.Query MakeLuceneQueryField(string fieldName, BasicQueryFactory qf)
     {
         Lucene.Search.Query q = MakeLuceneQueryFieldNoBoost(fieldName, qf);
-        if (IsWeighted())
+        if (IsWeighted)
         {
-            q = new BoostQuery(q, GetWeight()); /* weight may be at any level in a SrndQuery */
+            q = new BoostQuery(q, Weight); /* weight may be at any level in a SrndQuery */
         }
 
         return q;
@@ -67,10 +58,7 @@ public abstract class SrndQuery : ICloneable
     /// This method is used by <see cref="GetHashCode()"/> and <see cref="Equals(object)"/>, see LUCENE-2945.
     /// </summary>
     public abstract override string ToString();
-    public virtual bool IsFieldsSubQueryAcceptable()
-    {
-        return true;
-    }
+    public virtual bool IsFieldsSubQueryAcceptable => true;
 
     public virtual SrndQuery Clone()
     {

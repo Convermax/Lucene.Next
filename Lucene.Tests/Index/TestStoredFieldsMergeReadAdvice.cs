@@ -22,7 +22,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             // open the segments first, so the merge reuses readers that read at random
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(2, reader.Leaves().Count);
+                AssertEquals(2, reader.Leaves.Count);
                 opens.Clear();
                 w.ForceMerge(1);
 
@@ -50,8 +50,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         AssertEquals("two flushes and a merge: " + JavaText.Format(dataWrites), 3, dataWrites.Count);
         foreach (IOContext context in dataWrites)
         {
-            AssertTrue(context.ToString(), context.Hints().Contains(DataAccessHint.Sequential));
-            AssertTrue(context.ToString(), context.Hints().Contains(NoReuseHint.Instance));
+            AssertTrue(context.ToString(), context.Hints.Contains(DataAccessHint.Sequential));
+            AssertTrue(context.ToString(), context.Hints.Contains(NoReuseHint.Instance));
         }
     }
 
@@ -78,7 +78,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir))
         {
-            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).FieldsReader;
             opens.Clear();
 
             fields.GetMergeInstance().FinishMerge();
@@ -100,7 +100,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         using (Directory dir = new RecordingDirectory(NewDirectory(), opens, false))
         using (DirectoryReader reader = OpenReader(dir))
         {
-            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).FieldsReader;
             opens.Clear();
             fields.GetMergeInstance();
             AssertEquals(JavaText.Format(opens), ListUtils.Of(), opens);
@@ -115,7 +115,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         using (dir)
         using (DirectoryReader reader = OpenReader(dir))
         {
-            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
+            StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).FieldsReader;
             opens.Clear();
 
             fail.Set(true);
@@ -133,7 +133,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     {
         public override IndexInput OpenInput(string name, IOContext context)
         {
-            if (fail.Get() && name.EndsWith(".fdt") && context.Hints().Contains(DataAccessHint.Sequential))
+            if (fail.Get() && name.EndsWith(".fdt") && context.Hints.Contains(DataAccessHint.Sequential))
             {
                 throw new IOException("injected");
             }
@@ -183,11 +183,11 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     /// </summary>
     private static IList<Open> SequentialOpens(IList<Open> opens)
     {
-        IList<Open> sequential = opens.Stream().Filter(o => o.name.EndsWith(".fdt")).Filter(o => o.context.Hints().Contains(DataAccessHint.Sequential)).Filter(o => o.context.Hints().Contains(ReadOnceHint.Instance) == false).ToList();
+        IList<Open> sequential = opens.Stream().Filter(o => o.name.EndsWith(".fdt")).Filter(o => o.context.Hints.Contains(DataAccessHint.Sequential)).Filter(o => o.context.Hints.Contains(ReadOnceHint.Instance) == false).ToList();
         foreach (Open open in sequential)
         {
-            AssertTrue(open.ToString(), open.context.Hints().Contains(NoReuseHint.Instance));
-            AssertEquals(open.ToString(), UsageContext.Merge, open.context.DoContext());
+            AssertTrue(open.ToString(), open.context.Hints.Contains(NoReuseHint.Instance));
+            AssertEquals(open.ToString(), UsageContext.Merge, open.context.Context);
         }
 
         return sequential;
@@ -210,7 +210,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
         public override string ToString()
         {
-            return name + JavaText.Format(context.Hints()) + (closed ? " closed" : "");
+            return name + JavaText.Format(context.Hints) + (closed ? " closed" : "");
         }
     }
 

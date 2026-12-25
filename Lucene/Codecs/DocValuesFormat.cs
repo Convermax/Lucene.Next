@@ -68,7 +68,7 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
     /// <summary>
     /// Returns a <see cref="DocValuesConsumer"/> to write docvalues to the index.
     /// </summary>
-    public abstract DocValuesConsumer FieldsConsumer(SegmentWriteState state);
+    public abstract DocValuesConsumer GetFieldsConsumer(SegmentWriteState state);
     /// <summary>
     /// <para>
     /// Returns a <see cref="DocValuesProducer"/> to read docvalues from the index.
@@ -81,11 +81,8 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
     /// a retry of the segment opening logic with the newly revised segments.
     /// </para>
     /// </summary>
-    public abstract DocValuesProducer FieldsProducer(SegmentReadState state);
-    public string GetName()
-    {
-        return name;
-    }
+    public abstract DocValuesProducer GetFieldsProducer(SegmentReadState state);
+    public string Name => name;
 
     public override string ToString()
     {
@@ -103,15 +100,12 @@ public abstract class DocValuesFormat : NamedSPILoader<DocValuesFormat>.INamedSP
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static ISet<string> AvailableDocValuesFormats()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableDocValuesFormats => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// <para>
     /// Reloads the DocValues format list from the given <see cref="ClassLoader"/>. Changes to the docvalues
-    /// formats are visible after the method ends, all iterators (<see cref="AvailableDocValuesFormats()"/>,...) stay consistent.
+    /// formats are visible after the method ends, all iterators (<see cref="AvailableDocValuesFormats"/>,...) stay consistent.
     /// </para>
     /// <para>
     /// <b>NOTE:</b> Only new docvalues formats are added, existing ones are never removed or

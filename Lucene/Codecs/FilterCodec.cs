@@ -15,7 +15,7 @@ namespace Lucene.Codecs;
 ///       super("CustomCodec", new LuceneMNCodec());
 ///     }
 ///
-///     public LiveDocsFormat liveDocsFormat() {
+///     public LiveDocsFormat LiveDocsFormat {
 ///       return new CustomLiveDocsFormat();
 ///     }
 ///
@@ -44,58 +44,25 @@ public abstract class FilterCodec : Codec
         this.@delegate = @delegate;
     }
 
-    public override DocValuesFormat DocValuesFormat()
-    {
-        return @delegate.DocValuesFormat();
-    }
+    public override DocValuesFormat DocValuesFormat => @delegate.DocValuesFormat;
 
-    public override FieldInfosFormat FieldInfosFormat()
-    {
-        return @delegate.FieldInfosFormat();
-    }
+    public override FieldInfosFormat FieldInfosFormat => @delegate.FieldInfosFormat;
 
-    public override LiveDocsFormat LiveDocsFormat()
-    {
-        return @delegate.LiveDocsFormat();
-    }
+    public override LiveDocsFormat LiveDocsFormat => @delegate.LiveDocsFormat;
 
-    public override NormsFormat NormsFormat()
-    {
-        return @delegate.NormsFormat();
-    }
+    public override NormsFormat NormsFormat => @delegate.NormsFormat;
 
-    public override PostingsFormat PostingsFormat()
-    {
-        return @delegate.PostingsFormat();
-    }
+    public override PostingsFormat PostingsFormat => @delegate.PostingsFormat;
 
-    public override SegmentInfoFormat SegmentInfoFormat()
-    {
-        return @delegate.SegmentInfoFormat();
-    }
+    public override SegmentInfoFormat SegmentInfoFormat => @delegate.SegmentInfoFormat;
 
-    public override StoredFieldsFormat StoredFieldsFormat()
-    {
-        return @delegate.StoredFieldsFormat();
-    }
+    public override StoredFieldsFormat StoredFieldsFormat => @delegate.StoredFieldsFormat;
 
-    public override TermVectorsFormat TermVectorsFormat()
-    {
-        return @delegate.TermVectorsFormat();
-    }
+    public override TermVectorsFormat TermVectorsFormat => @delegate.TermVectorsFormat;
 
-    public override CompoundFormat CompoundFormat()
-    {
-        return @delegate.CompoundFormat();
-    }
+    public override CompoundFormat CompoundFormat => @delegate.CompoundFormat;
 
-    public override PointsFormat PointsFormat()
-    {
-        return @delegate.PointsFormat();
-    }
+    public override PointsFormat PointsFormat => @delegate.PointsFormat;
 
-    public override KnnVectorsFormat KnnVectorsFormat()
-    {
-        return @delegate.KnnVectorsFormat();
-    }
+    public override KnnVectorsFormat KnnVectorsFormat => @delegate.KnnVectorsFormat;
 }

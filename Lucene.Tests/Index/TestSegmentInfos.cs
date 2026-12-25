@@ -14,20 +14,20 @@ public class TestSegmentInfos : LuceneTestCase
     {
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SegmentInfos(5));
         AssertEquals("indexCreatedVersionMajor must be >= 6, got: 5", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SegmentInfos(Version.Latest.major + 1));
-        AssertEquals("indexCreatedVersionMajor is in the future: " + (Version.Latest.major + 1), e.GetMessage());
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SegmentInfos(Version.Latest.Major + 1));
+        AssertEquals("indexCreatedVersionMajor is in the future: " + (Version.Latest.Major + 1), e.GetMessage());
     }
 
     // LUCENE-5954
     public virtual void TestVersionsNoSegments()
     {
-        SegmentInfos sis = new SegmentInfos(Version.Latest.major);
+        SegmentInfos sis = new SegmentInfos(Version.Latest.Major);
         BaseDirectoryWrapper dir = NewDirectory();
         dir.SetCheckIndexOnClose(false);
         sis.Commit(dir);
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertNull(sis.GetMinSegmentLuceneVersion());
-        AssertEquals(Version.Latest, sis.GetCommitLuceneVersion());
+        AssertNull(sis.MinSegmentLuceneVersion);
+        AssertEquals(Version.Latest, sis.CommitLuceneVersion);
         dir.Dispose();
     }
 
@@ -37,17 +37,17 @@ public class TestSegmentInfos : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         dir.SetCheckIndexOnClose(false);
         byte[] id = StringHelper.RandomId();
-        Codec codec = Codec.GetDefault();
-        SegmentInfos sis = new SegmentInfos(Version.Latest.major);
-        SegmentInfo info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        Codec codec = Codec.Default;
+        SegmentInfos sis = new SegmentInfos(Version.Latest.Major);
+        SegmentInfo info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_0", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
         sis.Commit(dir);
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(Version.Lucene11_0_0, sis.GetMinSegmentLuceneVersion());
-        AssertEquals(Version.Latest, sis.GetCommitLuceneVersion());
+        AssertEquals(Version.Lucene11_0_0, sis.MinSegmentLuceneVersion);
+        AssertEquals(Version.Latest, sis.CommitLuceneVersion);
         dir.Dispose();
     }
 
@@ -57,26 +57,26 @@ public class TestSegmentInfos : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         dir.SetCheckIndexOnClose(false);
         byte[] id = StringHelper.RandomId();
-        Codec codec = Codec.GetDefault();
-        SegmentInfos sis = new SegmentInfos(Version.Latest.major);
-        SegmentInfo info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        Codec codec = Codec.Default;
+        SegmentInfos sis = new SegmentInfos(Version.Latest.Major);
+        SegmentInfo info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_0", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
-        info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        info = new SegmentInfo(dir, Version.Lucene11_0_0, Version.Lucene11_0_0, "_1", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
         sis.Commit(dir);
-        byte[] commitInfoId0 = sis.Info(0).GetId();
-        byte[] commitInfoId1 = sis.Info(1).GetId();
+        byte[] commitInfoId0 = sis.GetInfo(0).Id;
+        byte[] commitInfoId1 = sis.GetInfo(1).Id;
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(Version.Lucene11_0_0, sis.GetMinSegmentLuceneVersion());
-        AssertEquals(Version.Latest, sis.GetCommitLuceneVersion());
-        AssertEquals(StringHelper.IdToString(commitInfoId0), StringHelper.IdToString(sis.Info(0).GetId()));
-        AssertEquals(StringHelper.IdToString(commitInfoId1), StringHelper.IdToString(sis.Info(1).GetId()));
+        AssertEquals(Version.Lucene11_0_0, sis.MinSegmentLuceneVersion);
+        AssertEquals(Version.Latest, sis.CommitLuceneVersion);
+        AssertEquals(StringHelper.IdToString(commitInfoId0), StringHelper.IdToString(sis.GetInfo(0).Id));
+        AssertEquals(StringHelper.IdToString(commitInfoId1), StringHelper.IdToString(sis.GetInfo(1).Id));
         dir.Dispose();
     }
 
@@ -87,7 +87,7 @@ public class TestSegmentInfos : LuceneTestCase
     {
         SegmentInfo si;
         Directory dir = NewDirectory();
-        Codec codec = Codec.GetDefault();
+        Codec codec = Codec.Default;
         // diagnostics map
         Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
         // attributes map
@@ -117,24 +117,24 @@ public class TestSegmentInfos : LuceneTestCase
         {
             dir.SetCheckIndexOnClose(false);
             byte[] id = StringHelper.RandomId();
-            SegmentInfo info = new SegmentInfo(dir, Version.Lucene10_0_0, Version.Lucene10_0_0, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+            SegmentInfo info = new SegmentInfo(dir, Version.Lucene10_0_0, Version.Lucene10_0_0, "_0", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
             SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, id);
-            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
             commitInfo.AdvanceDelGen();
-            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
-            id = commitInfo.GetId();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
+            id = commitInfo.Id;
             commitInfo.AdvanceDocValuesGen();
-            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
-            id = commitInfo.GetId();
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
+            id = commitInfo.Id;
             commitInfo.AdvanceFieldInfosGen();
-            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
             SegmentCommitInfo clone = commitInfo.Clone();
-            id = commitInfo.GetId();
-            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
-            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(clone.GetId()));
+            id = commitInfo.Id;
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
+            AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(clone.Id));
             commitInfo.AdvanceFieldInfosGen();
-            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.GetId()));
-            AssertEquals("clone changed but shouldn't", StringHelper.IdToString(id), StringHelper.IdToString(clone.GetId()));
+            AssertNotEquals(StringHelper.IdToString(id), StringHelper.IdToString(commitInfo.Id));
+            AssertEquals("clone changed but shouldn't", StringHelper.IdToString(id), StringHelper.IdToString(clone.Id));
         }
     }
 
@@ -143,16 +143,16 @@ public class TestSegmentInfos : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         dir.SetCheckIndexOnClose(false);
         byte[] id = StringHelper.RandomId();
-        Codec codec = Codec.GetDefault();
-        SegmentInfos sis = new SegmentInfos(Version.Latest.major);
-        SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        Codec codec = Codec.Default;
+        SegmentInfos sis = new SegmentInfos(Version.Latest.Major);
+        SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
-        info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_1", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_1", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
-        codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+        codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
         commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
         sis.Add(commitInfo);
         sis.Commit(dir);
@@ -166,11 +166,11 @@ public class TestSegmentInfos : LuceneTestCase
                 using (IndexInput @in = dir.OpenInput(file, IOContext.Readonce))
                 using (IndexOutput @out = corruptDir.CreateOutput(file, IOContext.Default))
                 {
-                    long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length() - 1);
+                    long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length - 1);
                     @out.CopyBytes(@in, corruptIndex);
                     int b = (int)(uint)@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xff);
                     @out.WriteByte((byte)b);
-                    @out.CopyBytes(@in, @in.Length() - @in.GetFilePointer());
+                    @out.CopyBytes(@in, @in.Length - @in.FilePointer);
                 }
 
                 try
@@ -212,29 +212,29 @@ public class TestSegmentInfos : LuceneTestCase
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
             dir.SetCheckIndexOnClose(false);
-            Codec codec = Codec.GetDefault();
+            Codec codec = Codec.Default;
             SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
             info.SetFiles(Collections.EmptySet<string>());
-            codec.SegmentInfoFormat().Write(dir, info, IOContext.Default);
+            codec.SegmentInfoFormat.Write(dir, info, IOContext.Default);
             SegmentCommitInfo commitInfo = new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
             commitInfo.SetDocValuesOverlay(0, 1, new long[] { 2 });
-            SegmentInfos sis = new SegmentInfos(Version.Latest.major);
+            SegmentInfos sis = new SegmentInfos(Version.Latest.Major);
             sis.Add(commitInfo);
             sis.Commit(dir);
 
             byte[] bytes;
-            using (IndexInput @in = dir.OpenInput(sis.GetSegmentsFileName(), IOContext.Readonce))
+            using (IndexInput @in = dir.OpenInput(sis.SegmentsFileName, IOContext.Readonce))
             {
-                bytes = new byte[MathUtils.ToIntExact(@in.Length())];
+                bytes = new byte[MathUtils.ToIntExact(@in.Length)];
                 @in.ReadBytes(bytes, 0, bytes.Length);
             }
             // The delta count is followed by one delta, the empty commit user data and the footer.
-            int pos = bytes.Length - CodecUtil.FooterLength() - 1 - sizeof(long) - sizeof(int);
+            int pos = bytes.Length - CodecUtil.FooterLength - 1 - sizeof(long) - sizeof(int);
             AssertEquals(1, (int)BitUtil.VhBeInt.Get(bytes, pos));
             BitUtil.VhBeInt.Set(bytes, pos, int.MaxValue);
 
             ChecksumIndexInput corrupt = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(new ByteBuffersDataInput(ListUtils.Of(ByteBuffer.Wrap(bytes))), "corrupt"));
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => SegmentInfos.ReadCommit(dir, corrupt, sis.GetGeneration()));
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => SegmentInfos.ReadCommit(dir, corrupt, sis.Generation));
             // The checksum failure is thrown, with the delta count check suppressed.
             AssertTrue(Arrays.Stream(e.GetSuppressed()).AnyMatch(t => t.GetMessage().Contains("doc-values overlay delta count")));
         }
@@ -247,17 +247,17 @@ public class TestSegmentInfos : LuceneTestCase
     {
         SegmentInfo si;
         Directory dir = NewDirectory();
-        Codec codec = Codec.GetDefault();
+        Codec codec = Codec.Default;
         // diagnostics map
         Dictionary<string, string> diagnostics = Map.Of("key1", "value1", "key2", "value2");
         // adds an additional key/value pair
         si = new SegmentInfo(dir, Version.Latest, Version.Latest, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary<string, string>(), Sort.Indexorder);
         si.AddDiagnostics(Map.Of("key3", "value3"));
-        AssertEquals(Map.Of("key1", "value1", "key2", "value2", "key3", "value3"), si.GetDiagnostics());
+        AssertEquals(Map.Of("key1", "value1", "key2", "value2", "key3", "value3"), si.Diagnostics);
         // modifies an existing key/value pair
         si = new SegmentInfo(dir, Version.Latest, Version.Latest, "TEST", 10000, false, false, codec, diagnostics, StringHelper.RandomId(), new Dictionary<string, string>(), Sort.Indexorder);
         si.AddDiagnostics(Map.Of("key2", "foo"));
-        AssertEquals(Map.Of("key1", "value1", "key2", "foo"), si.GetDiagnostics());
+        AssertEquals(Map.Of("key1", "value1", "key2", "foo"), si.Diagnostics);
         dir.Dispose();
     }
 }

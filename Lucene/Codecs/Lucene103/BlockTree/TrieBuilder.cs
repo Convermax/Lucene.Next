@@ -31,11 +31,11 @@ internal class TrieBuilder
     /// <summary>
     /// The output describing the term block the prefix point to.
     /// </summary>
-    /// <param name = "fp">the file pointer to the on-disk terms block which a trie node points to.</param>
-    /// <param name = "hasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
-    /// <param name = "floorData">will be non-null when a large block of terms sharing a single trie prefix is
+    /// <param name = "Fp">the file pointer to the on-disk terms block which a trie node points to.</param>
+    /// <param name = "HasTerms">false if this on-disk block consists entirely of pointers to child blocks.</param>
+    /// <param name = "FloorData">will be non-null when a large block of terms sharing a single trie prefix is
     ///     split into multiple on-disk blocks.</param>
-    internal record Output(long fp, bool hasTerms, BytesRef floorData)
+    internal record Output(long Fp, bool HasTerms, BytesRef FloorData)
     {
     }
 
@@ -79,8 +79,8 @@ internal class TrieBuilder
     private TrieBuilder(BytesRef k, Output v)
     {
         minKey = BytesRef.DeepCopyOf(k);
-        maxKeyDepth = k.length;
-        if (k.length == 0)
+        maxKeyDepth = k.Length;
+        if (k.Length == 0)
         {
             emptyOutput = v;
         }
@@ -111,23 +111,23 @@ internal class TrieBuilder
                 // Encode and append the min entry in 'other' into the buffer, prefix-encoded against
                 // lastKey.
                 BytesRef lastKeyRef = lastKey.Get();
-                int mismatch = Arrays.Mismatch(lastKeyRef.bytes, lastKeyRef.offset, lastKeyRef.offset + lastKeyRef.length, other.minKey.bytes, other.minKey.offset, other.minKey.offset + other.minKey.length);
+                int mismatch = Arrays.Mismatch(lastKeyRef.Bytes, lastKeyRef.Offset, lastKeyRef.Offset + lastKeyRef.Length, other.minKey.Bytes, other.minKey.Offset, other.minKey.Offset + other.minKey.Length);
                 if (mismatch == -1)
                 {
-                    mismatch = Math.Min(lastKeyRef.length, other.minKey.length);
+                    mismatch = Math.Min(lastKeyRef.Length, other.minKey.Length);
                 }
 
-                int suffixLen = other.minKey.length - mismatch;
+                int suffixLen = other.minKey.Length - mismatch;
                 buffer.WriteVInt(mismatch);
                 buffer.WriteVInt(suffixLen);
-                buffer.WriteBytes(other.minKey.bytes, other.minKey.offset + mismatch, suffixLen);
-                buffer.WriteVLong(other.minOutput.fp);
-                buffer.WriteByte((byte)(other.minOutput.hasTerms ? 1 : 0));
-                if (other.minOutput.floorData != null)
+                buffer.WriteBytes(other.minKey.Bytes, other.minKey.Offset + mismatch, suffixLen);
+                buffer.WriteVLong(other.minOutput.Fp);
+                buffer.WriteByte((byte)(other.minOutput.HasTerms ? 1 : 0));
+                if (other.minOutput.FloorData != null)
                 {
-                    BytesRef floorData = other.minOutput.floorData;
-                    buffer.WriteVInt(floorData.length);
-                    buffer.WriteBytes(floorData.bytes, floorData.offset, floorData.length);
+                    BytesRef floorData = other.minOutput.FloorData;
+                    buffer.WriteVInt(floorData.Length);
+                    buffer.WriteBytes(floorData.Bytes, floorData.Offset, floorData.Length);
                 }
                 else
                 {
@@ -136,10 +136,10 @@ internal class TrieBuilder
 
                 // Remaining buffer entries in 'other' are prefix-encoded against other.minKey which now
                 // equals our lastKey, so bulk-copy is safe without re-encoding.
-                if (other.buffer.Size() > 0)
+                if (other.buffer.Count > 0)
                 {
                     ByteBuffersDataInput otherIn = other.buffer.ToDataInput();
-                    buffer.CopyBytes(otherIn, otherIn.Length());
+                    buffer.CopyBytes(otherIn, otherIn.Length);
                 }
             }
             catch (IOException e)
@@ -152,10 +152,7 @@ internal class TrieBuilder
         this.maxKeyDepth = Math.Max(this.maxKeyDepth, other.maxKeyDepth);
     }
 
-    internal virtual Output GetEmptyOutput()
-    {
-        return emptyOutput;
-    }
+    internal virtual Output EmptyOutput => emptyOutput;
 
     // ====== Entry iteration (shared by visit and saveNodes) ======
     /// <summary>
@@ -188,17 +185,17 @@ internal class TrieBuilder
         {
             this.pclass = pclass;
             key = new byte[Math.Max(this.pclass.maxKeyDepth, 1)];
-            Array.Copy(this.pclass.minKey.bytes, this.pclass.minKey.offset, key, 0, this.pclass.minKey.length);
+            Array.Copy(this.pclass.minKey.Bytes, this.pclass.minKey.Offset, key, 0, this.pclass.minKey.Length);
             keyLen = 0;
             minKeyConsumed = this.pclass.minOutput == null;
-            @in = this.pclass.buffer.Size() > 0 ? this.pclass.buffer.ToDataInput() : null;
+            @in = this.pclass.buffer.Count > 0 ? this.pclass.buffer.ToDataInput() : null;
         }
 
         internal virtual bool HasNext()
         {
             if (!minKeyConsumed)
                 return true;
-            return @in != null && @in.Position() < @in.Length();
+            return @in != null && @in.Position < @in.Length;
         }
 
         /// <summary>
@@ -219,7 +216,7 @@ internal class TrieBuilder
             if (!minKeyConsumed)
             {
                 prefixLen = 0;
-                suffixLen = this.pclass.minKey.length;
+                suffixLen = this.pclass.minKey.Length;
                 return;
             }
 
@@ -242,7 +239,7 @@ internal class TrieBuilder
             headerRead = false;
             if (!minKeyConsumed)
             {
-                keyLen = this.pclass.minKey.length;
+                keyLen = this.pclass.minKey.Length;
                 output = this.pclass.minOutput;
                 minKeyConsumed = true;
                 return;
@@ -267,11 +264,11 @@ internal class TrieBuilder
 
     internal virtual void Save(DataOutput meta, IndexOutput index)
     {
-        meta.WriteVLong(index.GetFilePointer());
+        meta.WriteVLong(index.FilePointer);
         meta.WriteVLong(SaveNodes(index));
         // additional 8 bytes for over-reading
         index.WriteLong(0L);
-        meta.WriteVLong(index.GetFilePointer());
+        meta.WriteVLong(index.FilePointer);
     }
 
     // ====== Frontier-based save ======
@@ -320,7 +317,7 @@ internal class TrieBuilder
     /// </summary>
     internal virtual long SaveNodes(IndexOutput index)
     {
-        long startFP = index.GetFilePointer();
+        long startFP = index.FilePointer;
         FrontierNode[] frontier = new FrontierNode[maxKeyDepth + 1];
         for (int i = 0; i <= maxKeyDepth; i++)
         {
@@ -371,15 +368,15 @@ internal class TrieBuilder
         {
             if (Asserts.Enabled && !(node.output != null))
                 throw new InvalidOperationException("leaf nodes should have output.");
-            long bottomFpOne = index.GetFilePointer() - startFP;
+            long bottomFpOne = index.FilePointer - startFP;
             Output output = node.output;
-            int outputFpBytes = BytesRequiredVLong(output.fp);
-            int headerOne = SignNoChildren | ((outputFpBytes - 1) << 2) | (output.hasTerms ? LeafNodeHasTerms : 0) | (output.floorData != null ? LeafNodeHasFloor : 0);
+            int outputFpBytes = BytesRequiredVLong(output.Fp);
+            int headerOne = SignNoChildren | ((outputFpBytes - 1) << 2) | (output.HasTerms ? LeafNodeHasTerms : 0) | (output.FloorData != null ? LeafNodeHasFloor : 0);
             index.WriteByte((byte)headerOne);
-            WriteLongNBytes(output.fp, outputFpBytes, index);
-            if (output.floorData != null)
+            WriteLongNBytes(output.Fp, outputFpBytes, index);
+            if (output.FloorData != null)
             {
-                index.WriteBytes(output.floorData.bytes, output.floorData.offset, output.floorData.length);
+                index.WriteBytes(output.FloorData.Bytes, output.FloorData.Offset, output.FloorData.Length);
             }
 
             return bottomFpOne;
@@ -387,12 +384,12 @@ internal class TrieBuilder
 
         if (childrenNum == 1)
         {
-            long bottomFpAnother = index.GetFilePointer() - startFP;
+            long bottomFpAnother = index.FilePointer - startFP;
             long childDeltaFp = bottomFpAnother - node.childFps[0];
             if (Asserts.Enabled && !(childDeltaFp > 0))
                 throw new InvalidOperationException("parent node is always written after children: " + childDeltaFp);
             int childFpBytes = BytesRequiredVLong(childDeltaFp);
-            int encodedOutputFpBytesAnother = node.output == null ? 0 : BytesRequiredVLong(node.output.fp << 2);
+            int encodedOutputFpBytesAnother = node.output == null ? 0 : BytesRequiredVLong(node.output.Fp << 2);
             int sign = node.output != null ? SignSingleChildWithOutput : SignSingleChildWithoutOutput;
             int headerAnother = sign | ((childFpBytes - 1) << 2) | ((encodedOutputFpBytesAnother - 1) << 5);
             index.WriteByte((byte)headerAnother);
@@ -403,9 +400,9 @@ internal class TrieBuilder
                 Output output = node.output;
                 long encodedFp = EncodeFP(output);
                 WriteLongNBytes(encodedFp, encodedOutputFpBytesAnother, index);
-                if (output.floorData != null)
+                if (output.FloorData != null)
                 {
-                    index.WriteBytes(output.floorData.bytes, output.floorData.offset, output.floorData.length);
+                    index.WriteBytes(output.FloorData.Bytes, output.FloorData.Offset, output.FloorData.Length);
                 }
             }
 
@@ -413,7 +410,7 @@ internal class TrieBuilder
         }
 
         // Multi-children
-        long bottomFp = index.GetFilePointer() - startFP;
+        long bottomFp = index.FilePointer - startFP;
         int minLabel = node.childLabels[0];
         int maxLabel = node.childLabels[childrenNum - 1];
         if (Asserts.Enabled && !(maxLabel > minLabel))
@@ -426,7 +423,7 @@ internal class TrieBuilder
         if (Asserts.Enabled && !(maxChildDeltaFp > 0))
             throw new InvalidOperationException("parent always written after all children");
         int childrenFpBytes = BytesRequiredVLong(maxChildDeltaFp);
-        int encodedOutputFpBytes = node.output == null ? 1 : BytesRequiredVLong(node.output.fp << 2);
+        int encodedOutputFpBytes = node.output == null ? 1 : BytesRequiredVLong(node.output.Fp << 2);
         int header = SignMultiChildren | ((childrenFpBytes - 1) << 2) | ((node.output != null ? 1 : 0) << 5) | ((encodedOutputFpBytes - 1) << 6) | (((int)childSaveStrategy) << 9) | ((strategyBytes - 1) << 11) | (minLabel << 16);
         WriteLongNBytes(header, 3, index);
         if (node.output != null)
@@ -434,16 +431,16 @@ internal class TrieBuilder
             Output output = node.output;
             long encodedFp = EncodeFP(output);
             WriteLongNBytes(encodedFp, encodedOutputFpBytes, index);
-            if (output.floorData != null)
+            if (output.FloorData != null)
             {
                 index.WriteByte((byte)(childrenNum - 1));
             }
         }
 
-        long strategyStartFp = index.GetFilePointer();
+        long strategyStartFp = index.FilePointer;
         childSaveStrategy.Save(node.childLabels, childrenNum, strategyBytes, index);
-        if (Asserts.Enabled && !(index.GetFilePointer() == strategyStartFp + strategyBytes))
-            throw new InvalidOperationException(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.GetFilePointer() - strategyStartFp));
+        if (Asserts.Enabled && !(index.FilePointer == strategyStartFp + strategyBytes))
+            throw new InvalidOperationException(childSaveStrategy.Name() + " strategy bytes compute error, computed: " + strategyBytes + " actual: " + (index.FilePointer - strategyStartFp));
         for (int i = 0; i < childrenNum; i++)
         {
             if (Asserts.Enabled && !(bottomFp > node.childFps[i]))
@@ -451,10 +448,10 @@ internal class TrieBuilder
             WriteLongNBytes(bottomFp - node.childFps[i], childrenFpBytes, index);
         }
 
-        if (node.output != null && node.output.floorData != null)
+        if (node.output != null && node.output.FloorData != null)
         {
-            BytesRef floorData = node.output.floorData;
-            index.WriteBytes(floorData.bytes, floorData.offset, floorData.length);
+            BytesRef floorData = node.output.FloorData;
+            index.WriteBytes(floorData.Bytes, floorData.Offset, floorData.Length);
         }
 
         return bottomFp;
@@ -462,9 +459,9 @@ internal class TrieBuilder
 
     private long EncodeFP(Output output)
     {
-        if (Asserts.Enabled && !(output.fp < 1L << 62))
+        if (Asserts.Enabled && !(output.Fp < 1L << 62))
             throw new InvalidOperationException("output.fp<1L<<62");
-        return (output.floorData != null ? NonLeafNodeHasFloor : 0) | (output.hasTerms ? NonLeafNodeHasTerms : 0) | (output.fp << 2);
+        return (output.FloorData != null ? NonLeafNodeHasFloor : 0) | (output.HasTerms ? NonLeafNodeHasTerms : 0) | (output.Fp << 2);
     }
 
     private static int BytesRequiredVLong(long v)

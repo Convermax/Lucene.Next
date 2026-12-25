@@ -142,12 +142,12 @@ public sealed class Lucene90DocValuesFormat : DocValuesFormat
         this.skipIndexIntervalSize = skipIndexIntervalSize;
     }
 
-    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         return new Lucene90DocValuesConsumer(state, skipIndexIntervalSize, DataCodec, DataExtension, MetaCodec, MetaExtension, SkipIndexCodec, SkipIndexExtension, DisiCodec, DisiExtension);
     }
 
-    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
     {
         return new Lucene90DocValuesProducer(state, DataCodec, DataExtension, MetaCodec, MetaExtension, SkipIndexCodec, SkipIndexExtension, DisiCodec, DisiExtension);
     }

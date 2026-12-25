@@ -76,25 +76,25 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
     public Lucene103BlockTreeTermsReader(PostingsReaderBase postingsReader, SegmentReadState state)
     {
         this.postingsReader = postingsReader;
-        this.segment = state.segmentInfo.name;
+        this.segment = state.SegmentInfo.Name;
         try
         {
-            string termsName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsExtension);
-            termsIn = state.directory.OpenInput(termsName, state.context.WithHints(FileTypeHint.Data));
-            version = CodecUtil.CheckIndexHeader(termsIn, TermsCodecName, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsIndexExtension);
-            indexIn = state.directory.OpenInput(indexName, state.context.WithHints(FileTypeHint.Index));
-            CodecUtil.CheckIndexHeader(indexIn, TermsIndexCodecName, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            string termsName = IndexFileNames.SegmentFileName(segment, state.SegmentSuffix, TermsExtension);
+            termsIn = state.Directory.OpenInput(termsName, state.Context.WithHints(FileTypeHint.Data));
+            version = CodecUtil.CheckIndexHeader(termsIn, TermsCodecName, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string indexName = IndexFileNames.SegmentFileName(segment, state.SegmentSuffix, TermsIndexExtension);
+            indexIn = state.Directory.OpenInput(indexName, state.Context.WithHints(FileTypeHint.Index));
+            CodecUtil.CheckIndexHeader(indexIn, TermsIndexCodecName, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
             // Read per-field details
-            string metaName = IndexFileNames.SegmentFileName(segment, state.segmentSuffix, TermsMetaExtension);
+            string metaName = IndexFileNames.SegmentFileName(segment, state.SegmentSuffix, TermsMetaExtension);
             IntObjectHashMap<FieldReader> fieldMap = null;
             Exception priorE = null;
             long indexLength = -1, termsLength = -1;
-            using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
+            using (ChecksumIndexInput metaIn = state.Directory.OpenChecksumInput(metaName))
             {
                 try
                 {
-                    CodecUtil.CheckIndexHeader(metaIn, TermsMetaCodecName, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(metaIn, TermsMetaCodecName, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
                     postingsReader.Init(metaIn, state);
                     int numFields = metaIn.ReadVInt();
                     if (numFields < 0)
@@ -112,7 +112,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                             throw new CorruptIndexException("Illegal numTerms for field number: " + field, metaIn);
                         }
 
-                        FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
+                        FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
                         if (fieldInfo == null)
                         {
                             throw new CorruptIndexException("invalid field number: " + field, metaIn);
@@ -121,7 +121,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                         long sumTotalTermFreq = metaIn.ReadVLong();
                         // when frequencies are omitted, sumDocFreq=sumTotalTermFreq and only one value is
                         // written.
-                        long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : metaIn.ReadVLong();
+                        long sumDocFreq = fieldInfo.IndexOptions == IndexOptions.Docs ? sumTotalTermFreq : metaIn.ReadVLong();
                         int docCount = metaIn.ReadVInt();
                         BytesRef minTerm = ReadBytesRef(metaIn);
                         BytesRef maxTerm = ReadBytesRef(metaIn);
@@ -133,10 +133,10 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                             maxTerm = minTerm;
                         }
 
-                        if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
+                        if (docCount < 0 || docCount > state.SegmentInfo.MaxDoc)
                         {
                             // #docs with field must be <= #docs
-                            throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), metaIn);
+                            throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.SegmentInfo.MaxDoc, metaIn);
                         }
 
                         if (sumDocFreq < docCount)
@@ -151,10 +151,10 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                             throw new CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, metaIn);
                         }
 
-                        FieldReader previous = fieldMap.Put(fieldInfo.number, new FieldReader(this, fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, metaIn, indexIn, minTerm, maxTerm));
+                        FieldReader previous = fieldMap.Put(fieldInfo.Number, new FieldReader(this, fieldInfo, numTerms, sumTotalTermFreq, sumDocFreq, docCount, metaIn, indexIn, minTerm, maxTerm));
                         if (previous != null)
                         {
-                            throw new CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
+                            throw new CorruptIndexException("duplicate field: " + fieldInfo.Name, metaIn);
                         }
                     }
 
@@ -182,9 +182,9 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
             // correct
             CodecUtil.RetrieveChecksum(indexIn, indexLength);
             CodecUtil.RetrieveChecksum(termsIn, termsLength);
-            fieldInfos = state.fieldInfos;
+            fieldInfos = state.FieldInfos;
             this.fieldMap = fieldMap;
-            this.fieldList = SortFieldNames(fieldMap, state.fieldInfos);
+            this.fieldList = SortFieldNames(fieldMap, state.FieldInfos);
         }
         catch (Exception t)
         {
@@ -202,17 +202,17 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
         }
 
         BytesRef bytes = new BytesRef(numBytes);
-        bytes.length = numBytes;
-        @in.ReadBytes(bytes.bytes, 0, numBytes);
+        bytes.Length = numBytes;
+        @in.ReadBytes(bytes.Bytes, 0, numBytes);
         return bytes;
     }
 
     private static IList<string> SortFieldNames(IntObjectHashMap<FieldReader> fieldMap, FieldInfos fieldInfos)
     {
-        List<string> fieldNames = new List<string>(fieldMap.Size());
-        foreach (IntCursor fieldNumber in fieldMap.Keys())
+        List<string> fieldNames = new List<string>(fieldMap.Count);
+        foreach (IntCursor fieldNumber in fieldMap.Keys)
         {
-            fieldNames.Add(fieldInfos.FieldInfo(fieldNumber.value).name);
+            fieldNames.Add(fieldInfos.GetFieldInfo(fieldNumber.value).Name);
         }
 
         ((IList<string>)fieldNames).Sort(StringComparer.Ordinal);
@@ -238,18 +238,15 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
         return fieldList.GetEnumerator();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
-        FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
-        return fieldInfo == null ? null : fieldMap[fieldInfo.number];
+        FieldInfo fieldInfo = fieldInfos.GetFieldInfo(field);
+        return fieldInfo == null ? null : fieldMap[fieldInfo.Number];
     }
 
-    public override int Size()
-    {
-        return fieldMap.Count();
-    }
+    public override int Count => fieldMap.Count();
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
@@ -263,6 +260,6 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(fields=" + fieldMap.Size() + ",delegate=" + postingsReader + ")";
+        return GetType().GetSimpleName() + "(fields=" + fieldMap.Count + ",delegate=" + postingsReader + ")";
     }
 }

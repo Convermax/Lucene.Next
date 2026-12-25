@@ -27,7 +27,7 @@ public abstract class StrDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + "='" + StrVal(doc) + "'";
+        return vs.Description + "='" + StrVal(doc) + "'";
     }
 
     public override ValueFiller GetValueFiller()
@@ -45,14 +45,11 @@ public abstract class StrDocValues : FunctionValues
             this.pclass = pclass;
         }
 
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.exists = this.pclass.BytesVal(doc, mval.value);
+            mval.Exists = this.pclass.BytesVal(doc, mval.Value);
         }
     }
 }

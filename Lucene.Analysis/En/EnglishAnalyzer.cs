@@ -15,7 +15,7 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// </summary>
     public static readonly CharArraySet EnglishStopWordsSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopSet"/>.
     /// </summary>
     static EnglishAnalyzer()
     {
@@ -29,13 +29,10 @@ public sealed class EnglishAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return EnglishStopWordsSet;
-    }
+    public static CharArraySet DefaultStopSet => EnglishStopWordsSet;
 
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopSet"/>.
     /// </summary>
     public EnglishAnalyzer() : this(EnglishStopWordsSet)
     {

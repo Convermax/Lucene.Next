@@ -65,11 +65,14 @@ internal sealed class BufferedUpdatesStream : IAccountable
         }
     }
 
-    internal int GetPendingUpdatesCount()
+    internal int PendingUpdatesCount
     {
-        lock (this)
+        get
         {
-            return updates.Count;
+            lock (this)
+            {
+                return updates.Count;
+            }
         }
     }
 
@@ -92,16 +95,13 @@ internal sealed class BufferedUpdatesStream : IAccountable
         return bytesUsed.Get() != 0;
     }
 
-    public long RamBytesUsed()
-    {
-        return bytesUsed.Get();
-    }
+    public long RamBytesUsed => bytesUsed.Get();
 
     /// <summary>
     /// </summary>
-    /// <param name = "anyDeletes">True if any actual deletes took place:</param>
-    /// <param name = "allDeleted">If non-null, contains segments that are 100% deleted</param>
-    internal record ApplyDeletesResult(bool anyDeletes, IList<SegmentCommitInfo> allDeleted)
+    /// <param name = "AnyDeletes">True if any actual deletes took place:</param>
+    /// <param name = "AllDeleted">If non-null, contains segments that are 100% deleted</param>
+    internal record ApplyDeletesResult(bool AnyDeletes, IList<SegmentCommitInfo> AllDeleted)
     {
     }
 
@@ -150,9 +150,9 @@ internal sealed class BufferedUpdatesStream : IAccountable
             // it, rather than only recording here, across all segments.  But, more complex code, and more
             // CPU, and maybe not so much impact in
             // practice?
-            if (Asserts.Enabled && !(packet.applied.GetCount() == 1))
+            if (Asserts.Enabled && !(packet.Applied.Count == 1))
                 throw new InvalidOperationException("packet=" + packet);
-            packet.applied.CountDown();
+            packet.Applied.CountDown();
             updates.Remove(packet);
             bytesUsed.AddAndGet(-packet.bytesUsed);
             FinishedSegment(packet.DelGen());
@@ -162,10 +162,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
     /// <summary>
     /// All frozen packets up to and including this del gen are guaranteed to be finished.
     /// </summary>
-    internal long GetCompletedDelGen()
-    {
-        return finishedSegments.GetCompletedDelGen();
-    }
+    internal long CompletedDelGen => finishedSegments.CompletedDelGen;
 
     /// <summary>
     /// Waits only for those in-flight packets that apply to these merge segments. This is called when
@@ -176,7 +173,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
         long maxDelGen = long.MinValue;
         foreach (SegmentCommitInfo info in mergeInfos)
         {
-            maxDelGen = Math.Max(maxDelGen, info.GetBufferedDeletesGen());
+            maxDelGen = Math.Max(maxDelGen, info.BufferedDeletesGen);
         }
 
         HashSet<FrozenBufferedUpdates> waitFor = new HashSet<FrozenBufferedUpdates>();
@@ -233,7 +230,7 @@ internal sealed class BufferedUpdatesStream : IAccountable
                 pendingPackets.Add(packet);
             }
 
-            totalDelCount += packet.totalDelCount;
+            totalDelCount += packet.TotalDelCount;
         }
 
         foreach (FrozenBufferedUpdates packet in pendingPackets)
@@ -274,8 +271,8 @@ internal sealed class BufferedUpdatesStream : IAccountable
         {
             this.rld = rld;
             reader = rld.GetReader(IOContext.Default);
-            startDelCount = rld.GetDelCount();
-            delGen = info.GetBufferedDeletesGen();
+            startDelCount = rld.DelCount;
+            delGen = info.BufferedDeletesGen;
             this.onClose = onClose;
         }
 
@@ -343,11 +340,14 @@ internal sealed class BufferedUpdatesStream : IAccountable
             }
         }
 
-        internal virtual long GetCompletedDelGen()
+        internal virtual long CompletedDelGen
         {
-            lock (this)
+            get
             {
-                return completedDelGen;
+                lock (this)
+                {
+                    return completedDelGen;
+                }
             }
         }
 

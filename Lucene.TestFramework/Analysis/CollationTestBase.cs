@@ -34,12 +34,12 @@ public abstract class CollationTestBase : LuceneTestCase
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         bq.Add(query, Occur.Must);
         bq.Add(new TermRangeQuery("content", firstBeg, firstEnd, true, true), Occur.Filter);
-        ScoreDoc[] result = searcher.Search(bq.Build(), 1).scoreDocs;
+        ScoreDoc[] result = searcher.Search(bq.Build(), 1).ScoreDocs;
         AssertEquals("The index Term should not be included.", 0, result.Length);
         bq = new BooleanQuery.Builder();
         bq.Add(query, Occur.Must);
         bq.Add(new TermRangeQuery("content", secondBeg, secondEnd, true, true), Occur.Filter);
-        result = searcher.Search(bq.Build(), 1).scoreDocs;
+        result = searcher.Search(bq.Build(), 1).ScoreDocs;
         AssertEquals("The index Term should be included.", 1, result.Length);
         reader.Dispose();
         dir.Dispose();
@@ -60,10 +60,10 @@ public abstract class CollationTestBase : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
         Query query = new TermRangeQuery("content", firstBeg, firstEnd, true, true);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("The index Term should not be included.", 0, hits.Length);
         query = new TermRangeQuery("content", secondBeg, secondEnd, true, true);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("The index Term should be included.", 1, hits.Length);
         reader.Dispose();
         dir.Dispose();
@@ -86,10 +86,10 @@ public abstract class CollationTestBase : LuceneTestCase
         // with a Farsi Collator (or an Arabic one for the case when Farsi is
         // not supported).
         Query csrq = new TermRangeQuery("content", firstBeg, firstEnd, true, true);
-        ScoreDoc[] result = search.Search(csrq, 1000).scoreDocs;
+        ScoreDoc[] result = search.Search(csrq, 1000).ScoreDocs;
         AssertEquals("The index Term should not be included.", 0, result.Length);
         csrq = new TermRangeQuery("content", secondBeg, secondEnd, true, true);
-        result = search.Search(csrq, 1000).scoreDocs;
+        result = search.Search(csrq, 1000).ScoreDocs;
         AssertEquals("The index Term should be included.", 1, result.Length);
         reader.Dispose();
         farsiIndex.Dispose();
@@ -103,13 +103,13 @@ public abstract class CollationTestBase : LuceneTestCase
         for (int i = 0; i < numTestPoints; i++)
         {
             string term = TestUtil.RandomSimpleString(Random());
-            using (TokenStream ts = analyzer.TokenStream("fake", term))
+            using (TokenStream ts = analyzer.GetTokenStream("fake", term))
             {
                 ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
                 AssertTrue(ts.IncrementToken());
                 // ensure we make a copy of the actual bytes too
-                map.Put(term, BytesRef.DeepCopyOf(termAtt.GetBytesRef()));
+                map.Put(term, BytesRef.DeepCopyOf(termAtt.BytesRef));
                 AssertFalse(ts.IncrementToken());
                 ts.End();
             }
@@ -138,16 +138,16 @@ public abstract class CollationTestBase : LuceneTestCase
         {
             try
             {
-                foreach (KeyValuePair<string, BytesRef> mapping in map.EntrySet())
+                foreach (KeyValuePair<string, BytesRef> mapping in map.GetEntrySet())
                 {
                     string term = mapping.GetKey();
                     BytesRef expected = mapping.GetValue();
-                    using (TokenStream ts = analyzer.TokenStream("fake", term))
+                    using (TokenStream ts = analyzer.GetTokenStream("fake", term))
                     {
                         ITermToBytesRefAttribute termAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                         ts.Reset();
                         AssertTrue(ts.IncrementToken());
-                        AssertEquals(expected, termAtt.GetBytesRef());
+                        AssertEquals(expected, termAtt.BytesRef);
                         AssertFalse(ts.IncrementToken());
                         ts.End();
                     }

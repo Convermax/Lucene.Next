@@ -68,11 +68,14 @@ public class RunnableFuture<T1> : IFuture<T1>
         return val!;
     }
 
-    public bool IsDone()
+    public bool IsDone
     {
-        lock (sync)
+        get
         {
-            return done;
+            lock (sync)
+            {
+                return done;
+            }
         }
     }
 

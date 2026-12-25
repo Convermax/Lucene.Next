@@ -127,7 +127,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     {
         Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, vs);
         Weight w = searcher.CreateWeight(q, ScoreMode.Complete, 1);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         AssertEquals(expected, w.IsCacheable(ctx));
     }
 
@@ -135,7 +135,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     {
         Query q = new FunctionScoreQuery(MatchAllDocsQuery.Instance, vs.ToDoubleValuesSource());
         Weight w = searcher.CreateWeight(q, ScoreMode.Complete, 1);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         AssertEquals(expected, w.IsCacheable(ctx));
     }
 
@@ -152,7 +152,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
 
         TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.String)), true);
         CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
-        CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
+        CheckHits.CheckHitsQuery(q, expected, docs.ScoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         AssertSort(vs, expected);
     }
@@ -160,14 +160,14 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal virtual void AssertSort(DoubleValuesSource vs, ScoreDoc[] expected)
     {
         bool reversed = Random().NextBoolean();
-        Arrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)(b.score - a.score) : (int)(a.score - b.score)));
+        Arrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)(b.Score - a.Score) : (int)(a.Score - b.Score)));
         int[] expectedDocs = new int[expected.Length];
         for (int i = 0; i < expected.Length; i++)
         {
-            expectedDocs[i] = expected[i].doc;
+            expectedDocs[i] = expected[i].Doc;
         }
 
         TopDocs docs = searcher.Search(MatchAllDocsQuery.Instance, expected.Length, new Sort(vs.GetSortField(reversed)));
-        CheckHits.CheckHitsQuery(MatchAllDocsQuery.Instance, expected, docs.scoreDocs, expectedDocs);
+        CheckHits.CheckHitsQuery(MatchAllDocsQuery.Instance, expected, docs.ScoreDocs, expectedDocs);
     }
 }

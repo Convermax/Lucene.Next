@@ -143,8 +143,8 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
             while (stream.IncrementToken())
             {
                 count++;
-                AssertNotNull(attr.GetBytesRef());
-                AssertTrue(attr.GetBytesRef().length > 0);
+                AssertNotNull(attr.BytesRef);
+                AssertTrue(attr.BytesRef.Length > 0);
             }
         }
 

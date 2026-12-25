@@ -16,35 +16,35 @@ internal class MergeReaderWrapper : LeafReader
     internal MergeReaderWrapper(CodecReader @in)
     {
         this.@in = @in;
-        FieldsProducer fields = @in.GetPostingsReader();
+        FieldsProducer fields = @in.PostingsReader;
         if (fields != null)
         {
             fields = fields.GetMergeInstance();
         }
 
         this.fields = fields;
-        NormsProducer norms = @in.GetNormsReader();
+        NormsProducer norms = @in.NormsReader;
         if (norms != null)
         {
             norms = norms.GetMergeInstance();
         }
 
         this.norms = norms;
-        DocValuesProducer docValues = @in.GetDocValuesReader();
+        DocValuesProducer docValues = @in.DocValuesReader;
         if (docValues != null)
         {
             docValues = docValues.GetMergeInstance();
         }
 
         this.docValues = docValues;
-        StoredFieldsReader store = @in.GetFieldsReader();
+        StoredFieldsReader store = @in.FieldsReader;
         if (store != null)
         {
             store = store.GetMergeInstance();
         }
 
         this.store = store;
-        TermVectorsReader vectors = @in.GetTermVectorsReader();
+        TermVectorsReader vectors = @in.TermVectorsReader;
         if (vectors != null)
         {
             vectors = vectors.GetMergeInstance();
@@ -53,7 +53,7 @@ internal class MergeReaderWrapper : LeafReader
         this.vectors = vectors;
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         EnsureOpen();
         // We could check the FieldInfo IndexOptions but there's no point since
@@ -64,20 +64,20 @@ internal class MergeReaderWrapper : LeafReader
             return null;
         }
 
-        return fields.Terms(field);
+        return fields.GetTerms(field);
     }
 
     public override NumericDocValues GetNumericDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.Numeric)
+        if (fi.DocValuesType != DocValuesType.Numeric)
         {
             // Field was not indexed with doc values
             return null;
@@ -89,14 +89,14 @@ internal class MergeReaderWrapper : LeafReader
     public override BinaryDocValues GetBinaryDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.Binary)
+        if (fi.DocValuesType != DocValuesType.Binary)
         {
             // Field was not indexed with doc values
             return null;
@@ -108,14 +108,14 @@ internal class MergeReaderWrapper : LeafReader
     public override SortedDocValues GetSortedDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.Sorted)
+        if (fi.DocValuesType != DocValuesType.Sorted)
         {
             // Field was not indexed with doc values
             return null;
@@ -127,14 +127,14 @@ internal class MergeReaderWrapper : LeafReader
     public override SortedNumericDocValues GetSortedNumericDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.SortedNumeric)
+        if (fi.DocValuesType != DocValuesType.SortedNumeric)
         {
             // Field was not indexed with doc values
             return null;
@@ -146,14 +146,14 @@ internal class MergeReaderWrapper : LeafReader
     public override SortedSetDocValues GetSortedSetDocValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
             return null;
         }
 
-        if (fi.GetDocValuesType() != DocValuesType.SortedSet)
+        if (fi.DocValuesType != DocValuesType.SortedSet)
         {
             // Field was not indexed with doc values
             return null;
@@ -165,8 +165,8 @@ internal class MergeReaderWrapper : LeafReader
     public override NumericDocValues GetNormValues(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
-        if (fi == null || !fi.HasNorms())
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
+        if (fi == null || !fi.HasNorms)
         {
             // Field does not exist or does not index norms
             return null;
@@ -178,7 +178,7 @@ internal class MergeReaderWrapper : LeafReader
     public override DocValuesSkipper GetDocValuesSkipper(string field)
     {
         EnsureOpen();
-        FieldInfo fi = GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = FieldInfos.GetFieldInfo(field);
         if (fi == null)
         {
             // Field does not exist
@@ -188,22 +188,16 @@ internal class MergeReaderWrapper : LeafReader
         return docValues.GetSkipper(fi);
     }
 
-    public override FieldInfos GetFieldInfos()
-    {
-        return @in.GetFieldInfos();
-    }
+    public override FieldInfos FieldInfos => @in.FieldInfos;
 
-    public override IBits GetLiveDocs()
-    {
-        return @in.GetLiveDocs();
-    }
+    public override IBits LiveDocs => @in.LiveDocs;
 
     public override void CheckIntegrity()
     {
         @in.CheckIntegrity();
     }
 
-    public override TermVectors TermVectors()
+    public override TermVectors GetTermVectors()
     {
         EnsureOpen();
         if (vectors == null)
@@ -251,17 +245,11 @@ internal class MergeReaderWrapper : LeafReader
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override int NumDocs()
-    {
-        return @in.NumDocs();
-    }
+    public override int NumDocs => @in.NumDocs;
 
-    public override int MaxDoc()
-    {
-        return @in.MaxDoc();
-    }
+    public override int MaxDoc => @in.MaxDoc;
 
-    public override StoredFields StoredFields()
+    public override StoredFields GetStoredFields()
     {
         EnsureOpen();
         return store;
@@ -272,23 +260,14 @@ internal class MergeReaderWrapper : LeafReader
         @in.Dispose();
     }
 
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return @in.GetCoreCacheHelper();
-    }
+    public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return @in.GetReaderCacheHelper();
-    }
+    public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
     public override string ToString()
     {
         return "MergeReaderWrapper(" + @in + ")";
     }
 
-    public override LeafMetaData GetMetaData()
-    {
-        return @in.GetMetaData();
-    }
+    public override LeafMetaData MetaData => @in.MetaData;
 }

@@ -133,7 +133,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
 
         if (gotToken)
         {
-            inputPos += posIncAtt.GetPositionIncrement();
+            inputPos += posIncAtt.PositionIncrement;
             if (Asserts.Enabled && !(inputPos >= 0))
                 throw new InvalidOperationException("inputPos>=0");
             if (Debug)
@@ -142,8 +142,8 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
             }
 
             Position startPosData = positions[inputPos];
-            Position endPosData = positions[inputPos + posLenAtt.GetPositionLength()];
-            int startOffset = offsetAtt.StartOffset();
+            Position endPosData = positions[inputPos + posLenAtt.PositionLength];
+            int startOffset = offsetAtt.StartOffset;
             if (startPosData.startOffset == -1)
             {
                 startPosData.startOffset = startOffset;
@@ -155,7 +155,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                     throw new InvalidOperationException("prev startOffset=" + startPosData.startOffset + " vs new startOffset=" + startOffset + " inputPos=" + inputPos);
             }
 
-            int endOffset = offsetAtt.EndOffset();
+            int endOffset = offsetAtt.EndOffset;
             if (endPosData.endOffset == -1)
             {
                 endPosData.endOffset = endOffset;
@@ -306,12 +306,12 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
     // looked ahead enough:
     private bool InsertedTokenConsistent()
     {
-        int posLen = posLenAtt.GetPositionLength();
+        int posLen = posLenAtt.PositionLength;
         Position endPosData = positions[outputPos + posLen];
         if (Asserts.Enabled && !(endPosData.endOffset != -1))
             throw new InvalidOperationException("endPosData.endOffset!=-1");
-        if (Asserts.Enabled && !(offsetAtt.EndOffset() == endPosData.endOffset))
-            throw new InvalidOperationException("offsetAtt.endOffset=" + offsetAtt.EndOffset() + " vs expected=" + endPosData.endOffset);
+        if (Asserts.Enabled && !(offsetAtt.EndOffset == endPosData.endOffset))
+            throw new InvalidOperationException("offsetAtt.endOffset=" + offsetAtt.EndOffset + " vs expected=" + endPosData.endOffset);
         return true;
     }
 

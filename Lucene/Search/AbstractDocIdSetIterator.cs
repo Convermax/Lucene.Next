@@ -2,7 +2,7 @@ namespace Lucene.Search;
 
 /// <summary>
 /// Abstract implementation of a <see cref="DocIdSetIterator"/> that tracks the current doc ID.
-/// Implementing <see cref="DocIdSetIterator"/> by extending either this class or <see cref="FilterDocIdSetIterator"/> is a good idea in order to reduce polymorphism of call sites to <see cref="DocIdSetIterator.DocID()"/>.
+/// Implementing <see cref="DocIdSetIterator"/> by extending either this class or <see cref="FilterDocIdSetIterator"/> is a good idea in order to reduce polymorphism of call sites to <see cref="DocIdSetIterator.DocID"/>.
 /// </summary>
 public abstract class AbstractDocIdSetIterator : DocIdSetIterator
 {
@@ -17,8 +17,5 @@ public abstract class AbstractDocIdSetIterator : DocIdSetIterator
     {
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 }

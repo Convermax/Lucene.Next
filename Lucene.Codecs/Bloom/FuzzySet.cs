@@ -156,7 +156,7 @@ public class FuzzySet : IAccountable
     {
         @out.WriteVInt(hashCount);
         @out.WriteInt(bloomSize);
-        long[] bits = filter.GetBits();
+        long[] bits = filter.Bits;
         @out.WriteInt(bits.Length);
         for (int i = 0; i < bits.Length; i++)
         {
@@ -249,34 +249,34 @@ public class FuzzySet : IAccountable
         return new FuzzySet(rightSizedBitSet, rightSizedBitSetSize, hashCount);
     }
 
-    public virtual int GetEstimatedUniqueValues()
+    public virtual int EstimatedUniqueValues
     {
-        double setSizeAsDouble = bloomSize;
-        double numRecordedBitsAsDouble = filter.Cardinality();
-        double hashCountAsDouble = hashCount;
-        double saturation = numRecordedBitsAsDouble / setSizeAsDouble;
-        double logInverseSaturation = Math.Log(1 - saturation) * -1;
-        return (int)(setSizeAsDouble * logInverseSaturation / hashCountAsDouble);
+        get
+        {
+            double setSizeAsDouble = bloomSize;
+            double numRecordedBitsAsDouble = filter.Cardinality();
+            double hashCountAsDouble = hashCount;
+            double saturation = numRecordedBitsAsDouble / setSizeAsDouble;
+            double logInverseSaturation = Math.Log(1 - saturation) * -1;
+            return (int)(setSizeAsDouble * logInverseSaturation / hashCountAsDouble);
+        }
     }
 
-    public virtual float GetTargetMaxSaturation()
+    public virtual float TargetMaxSaturation => 0.5F;
+
+    public virtual float Saturation
     {
-        return 0.5F;
+        get
+        {
+            int numBitsSet = filter.Cardinality();
+            return (float)numBitsSet / (float)bloomSize;
+        }
     }
 
-    public virtual float GetSaturation()
-    {
-        int numBitsSet = filter.Cardinality();
-        return (float)numBitsSet / (float)bloomSize;
-    }
-
-    public virtual long RamBytesUsed()
-    {
-        return RamUsageEstimator.SizeOf(filter.GetBits());
-    }
+    public virtual long RamBytesUsed => RamUsageEstimator.SizeOf(filter.Bits);
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(k=" + hashCount + ", bits=" + filter.Cardinality() + "/" + filter.Length() + ")";
+        return GetType().GetSimpleName() + "(k=" + hashCount + ", bits=" + filter.Cardinality() + "/" + filter.Length + ")";
     }
 }

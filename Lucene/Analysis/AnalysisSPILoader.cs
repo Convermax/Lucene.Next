@@ -39,7 +39,7 @@ public sealed class AnalysisSPILoader<S>
     /// <summary>
     /// <para>
     /// Reloads the internal SPI list from the given <see cref="ClassLoader"/>. Changes to the service list
-    /// are visible after the method ends, all iterators (e.g., from <see cref="AvailableServices()"/>,...)
+    /// are visible after the method ends, all iterators (e.g., from <see cref="AvailableServices"/>,...)
     /// stay consistent.
     /// </para>
     /// <para>
@@ -134,14 +134,11 @@ public sealed class AnalysisSPILoader<S>
         }
         else
         {
-            throw new ArgumentException("A SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist. " + "You need to add the corresponding JAR file supporting this SPI to your classpath. " + "The current classpath supports the following names: [" + string.Join(", ", AvailableServices()) + "]");
+            throw new ArgumentException("A SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist. " + "You need to add the corresponding JAR file supporting this SPI to your classpath. " + "The current classpath supports the following names: [" + string.Join(", ", AvailableServices) + "]");
         }
     }
 
-    public ISet<string> AvailableServices()
-    {
-        return originalNames;
-    }
+    public ISet<string> AvailableServices => originalNames;
 
     /// <summary>
     /// Looks up SPI name (static "Name" field) with appropriate modifiers. Also it must be a String

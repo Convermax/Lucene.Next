@@ -43,24 +43,24 @@ internal abstract class DocValuesUpdate
     }
 
     internal abstract long ValueSizeInBytes();
-    internal long SizeInBytes()
+    internal long SizeInBytes
     {
-        long sizeInBytes = RawSizeInBytes;
-        sizeInBytes += term.field.Length * (long)sizeof(char);
-        sizeInBytes += term.bytes.bytes.Length;
-        sizeInBytes += field.Length * (long)sizeof(char);
-        sizeInBytes += ValueSizeInBytes();
-        // hasValue
-        sizeInBytes += 1;
-        return sizeInBytes;
+        get
+        {
+            long sizeInBytes = RawSizeInBytes;
+            sizeInBytes += term.field.Length * (long)sizeof(char);
+            sizeInBytes += term.bytes.Bytes.Length;
+            sizeInBytes += this.field.Length * (long)sizeof(char);
+            sizeInBytes += ValueSizeInBytes();
+            // hasValue
+            sizeInBytes += 1;
+            return sizeInBytes;
+        }
     }
 
     internal abstract string ValueToString();
     internal abstract void WriteTo(DataOutput output);
-    internal virtual bool HasValue()
-    {
-        return hasValue;
-    }
+    internal virtual bool HasValue => hasValue;
 
     public override string ToString()
     {
@@ -97,7 +97,7 @@ internal abstract class DocValuesUpdate
 
         internal override long ValueSizeInBytes()
         {
-            return RawValueSizeInBytes + (value == null ? 0 : value.bytes.Length);
+            return RawValueSizeInBytes + (value == null ? 0 : value.Bytes.Length);
         }
 
         internal override string ValueToString()
@@ -105,30 +105,33 @@ internal abstract class DocValuesUpdate
             return value.ToString();
         }
 
-        internal BytesRef GetValue()
+        internal BytesRef Value
         {
-            if (Asserts.Enabled && !hasValue)
-                throw new InvalidOperationException("getValue should only be called if this update has a value");
-            return value;
+            get
+            {
+                if (Asserts.Enabled && !hasValue)
+                    throw new InvalidOperationException("getValue should only be called if this update has a value");
+                return value;
+            }
         }
 
         internal override void WriteTo(DataOutput @out)
         {
             if (Asserts.Enabled && !hasValue)
                 throw new InvalidOperationException("hasValue");
-            @out.WriteVInt(value.length);
-            @out.WriteBytes(value.bytes, value.offset, value.length);
+            @out.WriteVInt(value.Length);
+            @out.WriteBytes(value.Bytes, value.Offset, value.Length);
         }
 
         internal static BytesRef ReadFrom(DataInput @in, BytesRef scratch)
         {
-            scratch.length = @in.ReadVInt();
-            if (scratch.bytes.Length < scratch.length)
+            scratch.Length = @in.ReadVInt();
+            if (scratch.Bytes.Length < scratch.Length)
             {
-                scratch.bytes = ArrayUtil.Grow(scratch.bytes, scratch.length);
+                scratch.Bytes = ArrayUtil.Grow(scratch.Bytes, scratch.Length);
             }
 
-            @in.ReadBytes(scratch.bytes, 0, scratch.length);
+            @in.ReadBytes(scratch.Bytes, 0, scratch.Length);
             return scratch;
         }
     }
@@ -203,11 +206,14 @@ internal abstract class DocValuesUpdate
             return @in.ReadZLong();
         }
 
-        internal long GetValue()
+        internal long Value
         {
-            if (Asserts.Enabled && !hasValue)
-                throw new InvalidOperationException("getValue should only be called if this update has a value");
-            return value;
+            get
+            {
+                if (Asserts.Enabled && !hasValue)
+                    throw new InvalidOperationException("getValue should only be called if this update has a value");
+                return value;
+            }
         }
     }
 }

@@ -41,11 +41,11 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetIterator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {
-            string s = te.Term().Utf8ToString();
+            string s = te.Term.Utf8ToString();
             if (s.StartsWith(prefix))
             {
                 termsWithPrefix.Add(new Term("body", s));
@@ -59,9 +59,9 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         query1builder.Add(termsWithPrefix.ToArray());
         query2builder.Add(termsWithPrefix.ToArray());
         ScoreDoc[] result;
-        result = searcher.Search(query1builder.Build(), 1000).scoreDocs;
+        result = searcher.Search(query1builder.Build(), 1000).ScoreDocs;
         AssertEquals(2, result.Length);
-        result = searcher.Search(query2builder.Build(), 1000).scoreDocs;
+        result = searcher.Search(query2builder.Build(), 1000).ScoreDocs;
         AssertEquals(0, result.Length);
         reader.Dispose();
         indexStore.Dispose();

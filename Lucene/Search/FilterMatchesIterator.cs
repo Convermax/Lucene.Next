@@ -23,33 +23,18 @@ public abstract class FilterMatchesIterator : IMatchesIterator
         return @in.Next();
     }
 
-    public virtual int StartPosition()
-    {
-        return @in.StartPosition();
-    }
+    public virtual int StartPosition => @in.StartPosition;
 
-    public virtual int EndPosition()
-    {
-        return @in.EndPosition();
-    }
+    public virtual int EndPosition => @in.EndPosition;
 
-    public virtual int StartOffset()
-    {
-        return @in.StartOffset();
-    }
+    public virtual int StartOffset => @in.StartOffset;
 
-    public virtual int EndOffset()
-    {
-        return @in.EndOffset();
-    }
+    public virtual int EndOffset => @in.EndOffset;
 
     public virtual IMatchesIterator GetSubMatches()
     {
         return @in.GetSubMatches();
     }
 
-    public virtual Query GetQuery()
-    {
-        return @in.GetQuery();
-    }
+    public virtual Query Query => @in.Query;
 }

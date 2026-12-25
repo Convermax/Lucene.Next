@@ -14,10 +14,7 @@ public class JavaPriorityQueue<T>
         holder = new PriorityQueue<T, T>(comparer);
     }
 
-    public int Count()
-    {
-        return holder.Count;
-    }
+    public int Count => holder.Count;
 
     public void Offer(T cell)
     {
@@ -36,10 +33,7 @@ public class JavaPriorityQueue<T>
         return holder.TryDequeue(out T? element, out _) ? element : default!;
     }
 
-    public bool IsEmpty()
-    {
-        return holder.Count == 0;
-    }
+    public bool IsEmpty => holder.Count == 0;
 
     public T[] ToArray()
     {

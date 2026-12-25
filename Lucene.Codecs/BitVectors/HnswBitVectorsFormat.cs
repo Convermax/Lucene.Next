@@ -91,14 +91,14 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
         this.flatVectorsFormat = new Lucene99FlatVectorsFormat(new FlatBitVectorsScorer());
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new FlatBitVectorsWriter(new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), numMergeWorkers, mergeExec));
+        return new FlatBitVectorsWriter(new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.GetFieldsWriter(state), numMergeWorkers, mergeExec));
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.GetFieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -131,7 +131,7 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
 
         public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
         {
-            if (fieldInfo.GetVectorEncoding() != VectorEncoding.Byte)
+            if (fieldInfo.VectorEncoding != VectorEncoding.Byte)
             {
                 throw new ArgumentException("HnswBitVectorsFormat only supports BYTE encoding");
             }
@@ -149,9 +149,6 @@ public sealed class HnswBitVectorsFormat : KnnVectorsFormat
             @delegate.Dispose();
         }
 
-        public override long RamBytesUsed()
-        {
-            return @delegate.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @delegate.RamBytesUsed;
     }
 }

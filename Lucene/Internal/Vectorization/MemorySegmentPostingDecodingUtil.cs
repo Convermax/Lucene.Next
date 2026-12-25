@@ -42,7 +42,7 @@ internal sealed class MemorySegmentPostingDecodingUtil : PostingDecodingUtil
         }
 
         int maxIter = (bShift - 1) / dec;
-        long offset = @in.GetFilePointer();
+        long offset = In.FilePointer;
         long endOffset = offset + count * sizeof(int);
         int loopBound = IntSpecies.LoopBound(count - 1);
         for (int i = 0; i < loopBound; i += IntSpecies.Length, offset += IntSpecies.Length * sizeof(int))
@@ -58,6 +58,6 @@ internal sealed class MemorySegmentPostingDecodingUtil : PostingDecodingUtil
         IntVector vector = IntVector.FromMemorySegment(IntSpecies, memorySegment, offset, ByteOrder.LittleEndian);
         Shift(vector, bShift, dec, maxIter, bMask, b, count, i);
         vector.Lanewise(VectorOperators.AND, cMask).IntoArray(c, cIndex + i);
-        @in.Seek(endOffset);
+        In.Seek(endOffset);
     }
 }

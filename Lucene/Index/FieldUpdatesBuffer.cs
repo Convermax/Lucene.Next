@@ -59,7 +59,7 @@ internal sealed class FieldUpdatesBuffer
         if (initialValue.hasValue == false)
         {
             hasValues = new FixedBitSet(1);
-            bytesUsed.AddAndGet(hasValues.RamBytesUsed());
+            bytesUsed.AddAndGet(hasValues.RamBytesUsed);
         }
 
         this.type = type;
@@ -76,13 +76,13 @@ internal sealed class FieldUpdatesBuffer
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, initialValue.type)
     {
         // NUMERIC and SortedNumeric share this buffer; the update carries which one.
-        if (initialValue.HasValue())
+        if (initialValue.HasValue)
         {
             numericValues = new long[]
             {
-                initialValue.GetValue()
+                initialValue.Value
             };
-            maxNumeric = minNumeric = initialValue.GetValue();
+            maxNumeric = minNumeric = initialValue.Value;
         }
         else
         {
@@ -97,9 +97,9 @@ internal sealed class FieldUpdatesBuffer
 
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.BinaryDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, DocValuesType.Binary)
     {
-        if (initialValue.HasValue())
+        if (initialValue.HasValue)
         {
-            byteValues.Append(initialValue.GetValue());
+            byteValues.Append(initialValue.Value);
         }
     }
 
@@ -108,30 +108,36 @@ internal sealed class FieldUpdatesBuffer
         return type;
     }
 
-    internal long GetMaxNumeric()
+    internal long MaxNumeric
     {
-        if (Asserts.Enabled && !isNumeric)
-            throw new InvalidOperationException("isNumeric");
-        if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+        get
         {
-            // we don't have any value;
-            return 0;
-        }
+            if (Asserts.Enabled && !isNumeric)
+                throw new InvalidOperationException("isNumeric");
+            if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+            {
+                // we don't have any value;
+                return 0;
+            }
 
-        return maxNumeric;
+            return maxNumeric;
+        }
     }
 
-    internal long GetMinNumeric()
+    internal long MinNumeric
     {
-        if (Asserts.Enabled && !isNumeric)
-            throw new InvalidOperationException("isNumeric");
-        if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+        get
         {
-            // we don't have any value
-            return 0;
-        }
+            if (Asserts.Enabled && !isNumeric)
+                throw new InvalidOperationException("isNumeric");
+            if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
+            {
+                // we don't have any value
+                return 0;
+            }
 
-        return minNumeric;
+            return minNumeric;
+        }
     }
 
     internal void Add(string field, int docUpTo, int ord, bool hasValue)
@@ -184,12 +190,12 @@ internal sealed class FieldUpdatesBuffer
             {
                 hasValues = new FixedBitSet(ord + 1);
                 hasValues.Set(0, ord);
-                bytesUsed.AddAndGet(hasValues.RamBytesUsed());
+                bytesUsed.AddAndGet(hasValues.RamBytesUsed);
             }
-            else if (hasValues.Length() <= ord)
+            else if (hasValues.Length <= ord)
             {
                 FixedBitSet fixedBitSet = FixedBitSet.EnsureCapacity(hasValues, ArrayUtil.Oversize(ord + 1, 1));
-                bytesUsed.AddAndGet(fixedBitSet.RamBytesUsed() - hasValues.RamBytesUsed());
+                bytesUsed.AddAndGet(fixedBitSet.RamBytesUsed - hasValues.RamBytesUsed);
                 hasValues = fixedBitSet;
             }
 
@@ -256,13 +262,13 @@ internal sealed class FieldUpdatesBuffer
         }
 
         finished = true;
-        bool sortedTerms = HasSingleValue() && hasValues == null && fields.Length == 1;
+        bool sortedTerms = HasSingleValue && hasValues == null && fields.Length == 1;
         if (sortedTerms)
         {
             termSortState = termValues.Sort(BytesRefComparator.Natural, true);
             if (Asserts.Enabled && !AssertTermAndDocInOrder())
                 throw new InvalidOperationException("AssertTermAndDocInOrder()");
-            bytesUsed.AddAndGet(termSortState.RamBytesUsed());
+            bytesUsed.AddAndGet(termSortState.RamBytesUsed);
         }
     }
 
@@ -281,12 +287,12 @@ internal sealed class FieldUpdatesBuffer
                     int cmp = current.CompareTo(last);
                     if (Asserts.Enabled && !(cmp >= 0))
                         throw new InvalidOperationException("term in reverse order");
-                    if (Asserts.Enabled && !(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord())]))
+                    if (Asserts.Enabled && !(cmp != 0 || docsUpTo[GetArrayIndex(docsUpTo.Length, lastOrd)] <= docsUpTo[GetArrayIndex(docsUpTo.Length, iterator.Ord)]))
                         throw new InvalidOperationException("doc id in reverse order");
                 }
 
                 last = BytesRef.DeepCopyOf(current);
-                lastOrd = iterator.Ord();
+                lastOrd = iterator.Ord;
             }
         }
         catch (IOException e)
@@ -298,7 +304,7 @@ internal sealed class FieldUpdatesBuffer
         return true;
     }
 
-    internal BufferedUpdateIterator GetEnumerator()
+    internal BufferedUpdateIterator GetIterator()
     {
         if (finished == false)
         {
@@ -308,17 +314,23 @@ internal sealed class FieldUpdatesBuffer
         return new BufferedUpdateIterator(this);
     }
 
-    internal bool IsNumeric()
+    internal bool IsNumeric
     {
-        if (Asserts.Enabled && !(isNumeric || byteValues != null))
-            throw new InvalidOperationException("isNumeric||byteValues!=null");
-        return isNumeric;
+        get
+        {
+            if (Asserts.Enabled && !(isNumeric || byteValues != null))
+                throw new InvalidOperationException("isNumeric||byteValues!=null");
+            return isNumeric;
+        }
     }
 
-    internal bool HasSingleValue()
+    internal bool HasSingleValue
     {
-        // we only do this optimization for numerics so far.
-        return isNumeric && numericValues.Length == 1;
+        get
+        {
+            // we only do this optimization for numerics so far.
+            return isNumeric && numericValues.Length == 1;
+        }
     }
 
     internal long GetNumericValue(int idx)
@@ -390,7 +402,7 @@ internal sealed class FieldUpdatesBuffer
             this.pclass = pclass;
             this.termValuesIterator = this.pclass.termValues.GetEnumerator(this.pclass.termSortState);
             this.lookAheadTermIterator = this.pclass.termSortState != null ? this.pclass.termValues.GetEnumerator(this.pclass.termSortState) : null;
-            this.byteValuesIterator = this.pclass.isNumeric ? null : this.pclass.byteValues.GetEnumerator();
+            this.byteValuesIterator = this.pclass.isNumeric ? null : this.pclass.byteValues.GetIterator();
             updatesWithValue = this.pclass.hasValues == null ? new IBits.MatchAllBits(this.pclass.numUpdates) : this.pclass.hasValues;
         }
 
@@ -399,10 +411,7 @@ internal sealed class FieldUpdatesBuffer
         /// the term order instead of the request order as both will yield the same result. This
         /// optimization allows us to iterate the term dictionary faster and de-duplicate updates.
         /// </summary>
-        internal virtual bool IsSortedTerms()
-        {
-            return this.pclass.termSortState != null;
-        }
+        internal virtual bool IsSortedTerms => this.pclass.termSortState != null;
 
         /// <summary>
         /// Moves to the next BufferedUpdate or return null if all updates are consumed. The returned
@@ -413,7 +422,7 @@ internal sealed class FieldUpdatesBuffer
             BytesRef next = NextTerm();
             if (next != null)
             {
-                int idx = termValuesIterator.Ord();
+                int idx = termValuesIterator.Ord;
                 bufferedUpdate.termValue = next;
                 bufferedUpdate.hasValue = updatesWithValue[idx];
                 bufferedUpdate.termField = this.pclass.fields[GetArrayIndex(this.pclass.fields.Length, idx)];
@@ -459,7 +468,7 @@ internal sealed class FieldUpdatesBuffer
                     aheadTerm = lookAheadTermIterator.Next();
                     lastTerm = termValuesIterator.Next();
                 }
-                while (aheadTerm != null && lookAheadTermIterator.Ord() > termValuesIterator.Ord() && aheadTerm.Equals(lastTerm));
+                while (aheadTerm != null && lookAheadTermIterator.Ord > termValuesIterator.Ord && aheadTerm.Equals(lastTerm));
                 return lastTerm;
             }
             else

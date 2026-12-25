@@ -49,18 +49,12 @@ public sealed class LatLonShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// retrieves the centroid location for the geometry
     /// </summary>
-    public override Point GetCentroid()
-    {
-        return (Point)shapeDocValues.GetCentroid();
-    }
+    public override Point Centroid => (Point)shapeDocValues.Centroid;
 
     /// <summary>
     /// retrieves the bounding box for the geometry
     /// </summary>
-    public override Rectangle GetBoundingBox()
-    {
-        return (Rectangle)shapeDocValues.GetBoundingBox();
-    }
+    public override Rectangle BoundingBox => (Rectangle)shapeDocValues.BoundingBox;
 
     protected override double DecodeX(int encoded)
     {

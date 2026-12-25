@@ -47,14 +47,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
         catch (ParseException tme)
         {
-            tme.SetQuery(query);
+            tme.Query = query;
             throw;
         }
         catch (Exception tme)
         {
             IMessage message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, query, tme.GetMessage());
             QueryNodeParseException e = new QueryNodeParseException(tme);
-            e.SetQuery(query);
+            e.Query = query;
             e.SetNonLocalizedMessage(message);
             throw e;
         }
@@ -62,12 +62,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     public static float ParseFloat(Token token)
     {
-        return Float.ParseFloat(token.image);
+        return Float.ParseFloat(token.Image);
     }
 
     public static int ParseInt(Token token)
     {
-        return int.Parse(token.image);
+        return int.Parse(token.Image);
     }
 
     public IQueryNode TopLevelQuery(ICharSequence field)
@@ -122,7 +122,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         if (clauses.Count == 1)
         {
             IQueryNode first = clauses[0];
-            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).GetModifier() == ModifierQueryNode.Modifier.ModNot)
+            if (first is ModifierQueryNode && ((ModifierQueryNode)(first)).Modifier == ModifierQueryNode.Modifier.ModNot)
             {
                 clauses[0] = new BooleanQueryNode(Collections.SingletonList(first));
             }
@@ -386,7 +386,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         name = JjConsumeToken(term);
         {
             if ("" != null)
-                return DiscardEscapeChar(name.image);
+                return DiscardEscapeChar(name.Image);
         }
 
         throw new Exception("Missing return statement in function");
@@ -1120,14 +1120,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             break;
                     }
 
-                    wildcard = token.image;
+                    wildcard = Token.Image;
                     break;
                 }
 
             case Quoted:
                 {
                     JjConsumeToken(Quoted);
-                    wildcard = token.image.Substring(1, token.image.Length() - 1);
+                    wildcard = Token.Image.Substring(1, Token.Image.Length() - 1);
                     break;
                 }
 
@@ -1194,14 +1194,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             break;
                     }
 
-                    term = token.image;
+                    term = Token.Image;
                     break;
                 }
 
             case Quoted:
                 {
                     JjConsumeToken(Quoted);
-                    term = token.image.Substring(1, token.image.Length() - 1);
+                    term = Token.Image.Substring(1, Token.Image.Length() - 1);
                     break;
                 }
 
@@ -1246,7 +1246,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                     JjConsumeToken(Quoted);
                     {
                         if ("" != null)
-                            return new AnalyzedText(token.image.Substring(1, token.image.Length() - 1));
+                            return new AnalyzedText(Token.Image.Substring(1, Token.Image.Length() - 1));
                     }
 
                     break;
@@ -1278,7 +1278,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
                     {
                         if ("" != null)
-                            return new AnalyzedText(token.image);
+                            return new AnalyzedText(Token.Image);
                     }
 
                     break;
@@ -1341,7 +1341,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
         {
             if ("" != null)
-                return new FuzzyQueryNode(field, DiscardEscapeChar(term.image), fms, term.beginColumn, term.endColumn);
+                return new FuzzyQueryNode(field, DiscardEscapeChar(term.Image), fms, term.BeginColumn, term.EndColumn);
         }
 
         throw new Exception("Missing return statement in function");
@@ -1386,7 +1386,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        @operator = token;
+        @operator = Token;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case IStandardSyntaxParserConstants.term:
@@ -1414,37 +1414,37 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        term = token;
-        if (term.kind == Quoted)
+        term = Token;
+        if (term.Kind == Quoted)
         {
-            term.image = term.image.Substring(1, term.image.Length() - 1);
+            term.Image = term.Image.Substring(1, term.Image.Length() - 1);
         }
 
-        switch (@operator.kind)
+        switch (@operator.Kind)
         {
             case OpLessthan:
                 lowerInclusive = true;
                 upperInclusive = false;
-                qLower = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
+                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                 break;
             case OpLessthaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
-                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
+                qLower = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethan:
                 lowerInclusive = false;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
-                qUpper = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
                 break;
             case OpMorethaneq:
                 lowerInclusive = true;
                 upperInclusive = true;
-                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
-                qUpper = new FieldQueryNode(field, "*", term.beginColumn, term.endColumn);
+                qLower = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
+                qUpper = new FieldQueryNode(field, "*", term.BeginColumn, term.EndColumn);
                 break;
             default:
                 {
@@ -1472,7 +1472,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             case Regexpterm:
                 {
                     term = JjConsumeToken(Regexpterm);
-                    string v = term.image.Substring(1, term.image.Length() - 1);
+                    string v = term.Image.Substring(1, term.Image.Length() - 1);
                     q = new RegexpQueryNode(field, v, 0, v.Length());
                     break;
                 }
@@ -1501,7 +1501,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                             break;
                     }
 
-                    q = new FieldQueryNode(field, DiscardEscapeChar(term.image), term.beginColumn, term.endColumn);
+                    q = new FieldQueryNode(field, DiscardEscapeChar(term.Image), term.BeginColumn, term.EndColumn);
                     switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case Tilde:
@@ -1564,8 +1564,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         IQueryNode q;
         Token term, slop;
         term = JjConsumeToken(Quoted);
-        string image = term.image.Substring(1, term.image.Length() - 1);
-        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(image), term.beginColumn + 1, term.endColumn - 1);
+        string image = term.Image.Substring(1, term.Image.Length() - 1);
+        q = new QuotedFieldQueryNode(field, DiscardEscapeChar(image), term.BeginColumn + 1, term.EndColumn - 1);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case Tilde:
@@ -1643,7 +1643,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        left = token;
+        left = Token;
         JjConsumeToken(RangeTo);
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
@@ -1672,7 +1672,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        right = token;
+        right = Token;
         switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case RangeinEnd:
@@ -1695,18 +1695,18 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 break;
         }
 
-        if (left.kind == RangeQuoted)
+        if (left.Kind == RangeQuoted)
         {
-            left.image = left.image.Substring(1, left.image.Length() - 1);
+            left.Image = left.Image.Substring(1, left.Image.Length() - 1);
         }
 
-        if (right.kind == RangeQuoted)
+        if (right.Kind == RangeQuoted)
         {
-            right.image = right.image.Substring(1, right.image.Length() - 1);
+            right.Image = right.Image.Substring(1, right.Image.Length() - 1);
         }
 
-        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(left.image), left.beginColumn, left.endColumn);
-        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(right.image), right.beginColumn, right.endColumn);
+        FieldQueryNode qLower = new FieldQueryNode(field, DiscardEscapeChar(left.Image), left.BeginColumn, left.EndColumn);
+        FieldQueryNode qUpper = new FieldQueryNode(field, DiscardEscapeChar(right.Image), right.BeginColumn, right.EndColumn);
         {
             if ("" != null)
                 return new TermRangeQueryNode(qLower, qUpper, leftInclusive, rightInclusive);
@@ -1718,7 +1718,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_1(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_1());
@@ -1736,7 +1736,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_2(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_2());
@@ -1754,7 +1754,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_3(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_3());
@@ -1772,7 +1772,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_4(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_4());
@@ -1790,7 +1790,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_5(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_5());
@@ -1808,7 +1808,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_6(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_6());
@@ -1826,7 +1826,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_7(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_7());
@@ -1844,7 +1844,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_8(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_8());
@@ -1862,7 +1862,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_9(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_9());
@@ -1880,7 +1880,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_10(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_10());
@@ -1898,7 +1898,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_11(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_11());
@@ -1916,7 +1916,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_12(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_12());
@@ -1934,7 +1934,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_13(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_13());
@@ -1952,7 +1952,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_14(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_14());
@@ -1970,7 +1970,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_15(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_15());
@@ -1988,7 +1988,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_16(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_16());
@@ -2006,7 +2006,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_17(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_17());
@@ -2024,7 +2024,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_18(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_18());
@@ -2042,7 +2042,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_19(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_19());
@@ -2060,7 +2060,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_20(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_20());
@@ -2078,7 +2078,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_21(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_21());
@@ -2096,7 +2096,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_22(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_22());
@@ -2114,7 +2114,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_23(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_23());
@@ -2132,7 +2132,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_24(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_24());
@@ -2150,7 +2150,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_25(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_25());
@@ -2168,7 +2168,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_26(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_26());
@@ -2186,7 +2186,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_27(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_27());
@@ -2204,7 +2204,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private bool Jj_2_28(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_28());
@@ -2824,15 +2824,15 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// <summary>
     /// Generated Token Manager.
     /// </summary>
-    public StandardSyntaxParserTokenManager token_source;
+    public StandardSyntaxParserTokenManager Token_source;
     /// <summary>
     /// Current token.
     /// </summary>
-    public Token token;
+    public Token Token;
     /// <summary>
     /// Next token.
     /// </summary>
-    public Token jj_nt;
+    public Token Jj_nt;
     private int jj_ntk;
     private Token jj_scanpos, jj_lastpos;
     private int jj_la;
@@ -2936,8 +2936,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public StandardSyntaxParser(ICharStream stream)
     {
-        token_source = new StandardSyntaxParserTokenManager(stream);
-        token = new Token();
+        Token_source = new StandardSyntaxParserTokenManager(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 34; i++)
@@ -2951,8 +2951,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public virtual void ReInit(ICharStream stream)
     {
-        token_source.ReInit(stream);
-        token = new Token();
+        Token_source.ReInit(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 34; i++)
@@ -2966,8 +2966,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public StandardSyntaxParser(StandardSyntaxParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 34; i++)
@@ -2981,8 +2981,8 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public virtual void ReInit(StandardSyntaxParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 34; i++)
@@ -2994,12 +2994,12 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     private Token JjConsumeToken(int kind)
     {
         Token oldToken;
-        if ((oldToken = token).next != null)
-            token = token.next;
+        if ((oldToken = Token).Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
-        if (token.kind == kind)
+        if (Token.Kind == kind)
         {
             jj_gen++;
             if (++jj_gc > 100)
@@ -3017,10 +3017,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
                 }
             }
 
-            return token;
+            return Token;
         }
 
-        token = oldToken;
+        Token = oldToken;
         jj_kind = kind;
         throw GenerateParseException();
     }
@@ -3039,35 +3039,35 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         if (jj_scanpos == jj_lastpos)
         {
             jj_la--;
-            if (jj_scanpos.next == null)
+            if (jj_scanpos.Next == null)
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next = token_source.GetNextToken();
+                jj_lastpos = jj_scanpos = jj_scanpos.Next = Token_source.GetNextToken();
             }
             else
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next;
+                jj_lastpos = jj_scanpos = jj_scanpos.Next;
             }
         }
         else
         {
-            jj_scanpos = jj_scanpos.next;
+            jj_scanpos = jj_scanpos.Next;
         }
 
         if (jj_rescan)
         {
             int i = 0;
-            Token tok = token;
+            Token tok = Token;
             while (tok != null && tok != jj_scanpos)
             {
                 i++;
-                tok = tok.next;
+                tok = tok.Next;
             }
 
             if (tok != null)
                 JjAddErrorToken(kind, i);
         }
 
-        if (jj_scanpos.kind != kind)
+        if (jj_scanpos.Kind != kind)
             return true;
         if (jj_la == 0 && jj_scanpos == jj_lastpos)
             throw jj_ls;
@@ -3079,13 +3079,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public Token GetNextToken()
     {
-        if (token.next != null)
-            token = token.next;
+        if (Token.Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
         jj_gen++;
-        return token;
+        return Token;
     }
 
     /// <summary>
@@ -3093,13 +3093,13 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
     /// </summary>
     public Token GetToken(int index)
     {
-        Token t = token;
+        Token t = Token;
         for (int i = 0; i < index; i++)
         {
-            if (t.next != null)
-                t = t.next;
+            if (t.Next != null)
+                t = t.Next;
             else
-                t = t.next = token_source.GetNextToken();
+                t = t.Next = Token_source.GetNextToken();
         }
 
         return t;
@@ -3107,10 +3107,10 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
 
     private int JjNtkF()
     {
-        if ((jj_nt = token.next) == null)
-            return (jj_ntk = (token.next = token_source.GetNextToken()).kind);
+        if ((Jj_nt = Token.Next) == null)
+            return (jj_ntk = (Token.Next = Token_source.GetNextToken()).Kind);
         else
-            return (jj_ntk = jj_nt.kind);
+            return (jj_ntk = Jj_nt.Kind);
     }
 
     private List<int[]> jj_expentries = new List<int[]>();
@@ -3217,17 +3217,14 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
             exptokseq[i] = jj_expentries[i];
         }
 
-        return new ParseException(token, exptokseq, tokenImage);
+        return new ParseException(Token, exptokseq, tokenImage);
     }
 
     private bool trace_enabled;
     /// <summary>
     /// Trace enabled.
     /// </summary>
-    public bool TraceEnabled()
-    {
-        return trace_enabled;
-    }
+    public bool TraceEnabled => trace_enabled;
 
     /// <summary>
     /// Enable tracing.
@@ -3373,7 +3370,7 @@ public class StandardSyntaxParser : ISyntaxParser, IStandardSyntaxParserConstant
         }
 
         p.gen = jj_gen + xla - jj_la;
-        p.first = token;
+        p.first = Token;
         p.arg = xla;
     }
 

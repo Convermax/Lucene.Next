@@ -45,10 +45,10 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     private static SpanRewriteMethod SelectRewriteMethod(MultiTermQuery query)
     {
-        RewriteMethod method = query.GetRewriteMethod();
+        RewriteMethod method = query.RewriteMethod;
         if (method is ITopTermsRewrite topTerms)
         {
-            int pqsize = topTerms.GetSize();
+            int pqsize = topTerms.Size;
             return new TopTermsSpanBooleanQueryRewrite(pqsize);
         }
         else
@@ -58,25 +58,15 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     }
 
     /// <summary>
-    /// Expert: returns the rewriteMethod
+    /// Expert: Gets or sets the rewrite method. This only makes sense to be a span rewrite method.
     /// </summary>
-    public SpanRewriteMethod GetRewriteMethod()
+    public SpanRewriteMethod RewriteMethod
     {
-        return rewriteMethod;
+        get => rewriteMethod;
+        set => this.rewriteMethod = value;
     }
 
-    /// <summary>
-    /// Expert: sets the rewrite method. This only makes sense to be a span rewrite method.
-    /// </summary>
-    public void SetRewriteMethod(SpanRewriteMethod rewriteMethod)
-    {
-        this.rewriteMethod = rewriteMethod;
-    }
-
-    public override string GetField()
-    {
-        return query.GetField();
-    }
+    public override string Field => query.Field;
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
@@ -86,10 +76,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// <summary>
     /// Returns the wrapped query
     /// </summary>
-    public virtual Query GetWrappedQuery()
-    {
-        return query;
-    }
+    public virtual Query WrappedQuery => query;
 
     public override string ToString(string field)
     {
@@ -111,7 +98,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(query.GetField()))
+        if (visitor.AcceptField(query.Field))
         {
             query.Visit(visitor.GetSubVisitor(Occur.Must, this));
         }
@@ -119,7 +106,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     public override int GetHashCode()
     {
-        return ClassHash() * 31 + query.GetHashCode();
+        return ClassHash * 31 + query.GetHashCode();
     }
 
     public override bool Equals(Query other)
@@ -139,7 +126,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// A rewrite method that first translates each term into a SpanTermQuery in a <c>Occur.SHOULD</c>
     /// clause in a BooleanQuery, and keeps the scores as computed by the query.
     /// </summary>
-    /// <seealso cref="SetRewriteMethod"/>
+    /// <seealso cref="RewriteMethod"/>
     public static readonly SpanRewriteMethod ScoringSpanQueryRewrite = new AnonymousSpanRewriteMethod();
     private sealed class AnonymousScoringRewrite : ScoringRewrite<IList<SpanQuery>>
     {
@@ -183,7 +170,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// clause count.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetRewriteMethod"/>
+    /// <seealso cref="RewriteMethod"/>
     public sealed class TopTermsSpanBooleanQueryRewrite : SpanRewriteMethod
     {
         private readonly TopTermsRewrite<IList<SpanQuery>> @delegate;
@@ -201,10 +188,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
             {
             }
 
-            protected override int GetMaxSize()
-            {
-                return int.MaxValue;
-            }
+            protected override int MaxSize => int.MaxValue;
 
             protected override IList<SpanQuery> GetTopLevelBuilder()
             {
@@ -226,10 +210,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         /// <summary>
         /// return the maximum priority queue size
         /// </summary>
-        public int GetSize()
-        {
-            return @delegate.GetSize();
-        }
+        public int Size => @delegate.Size;
 
         public override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -265,7 +246,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
     /// ties by total term frequency — and keeps the <c>maxSize</c> most frequent ones.
     /// </para>
     /// </summary>
-    /// <seealso cref="SetRewriteMethod"/>
+    /// <seealso cref="RewriteMethod"/>
     public sealed class FrequentTermsSpanBooleanQueryRewrite : SpanRewriteMethod
     {
         /// <summary>
@@ -273,25 +254,25 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         /// </summary>
         public sealed class ScoreTerm
         {
-            public readonly Term term;
-            public readonly TermStates termState;
+            public readonly Term Term;
+            public readonly TermStates TermState;
 
             public ScoreTerm(Term term, TermStates termState)
             {
-                this.term = term;
-                this.termState = termState;
+                this.Term = term;
+                this.TermState = termState;
             }
         }
 
         /// <summary>
         /// Ranks terms by document frequency; the least frequent term is dropped first.
         /// </summary>
-        public static readonly IComparer<ScoreTerm> DfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq());
+        public static readonly IComparer<ScoreTerm> DfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.TermState.DocFreq);
 
         /// <summary>
         /// Ranks terms by document frequency, breaking ties by total term frequency.
         /// </summary>
-        public static readonly IComparer<ScoreTerm> DfThenTtfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.termState.DocFreq()).ThenComparingLong(st => st.termState.TotalTermFreq());
+        public static readonly IComparer<ScoreTerm> DfThenTtfOrder = Comparator.ComparingInt<ScoreTerm>(st => st.TermState.DocFreq).ThenComparingLong(st => st.TermState.TotalTermFreq);
 
         private readonly int maxSize;
         private readonly IComparer<ScoreTerm> order;
@@ -332,11 +313,11 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
             protected override Query Build(PriorityQueue<ScoreTerm> builder)
             {
-                SpanQuery[] result = new SpanQuery[builder.Size()];
+                SpanQuery[] result = new SpanQuery[builder.Count];
                 for (int pos = 0; pos < result.Length; pos++)
                 {
                     ScoreTerm st = builder.Pop();
-                    result[pos] = new SpanTermQuery(st.term, st.termState);
+                    result[pos] = new SpanTermQuery(st.Term, st.TermState);
                 }
                 return new SpanOrQuery(result);
             }
@@ -355,10 +336,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         /// <summary>
         /// Returns the maximum number of terms retained by this rewrite.
         /// </summary>
-        public int GetMaxSize()
-        {
-            return maxSize;
-        }
+        public int MaxSize => maxSize;
 
         public override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {

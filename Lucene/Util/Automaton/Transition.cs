@@ -20,19 +20,19 @@ public class Transition : IAccountable
     /// <summary>
     /// Source state.
     /// </summary>
-    public int source;
+    public int Source;
     /// <summary>
     /// Destination state.
     /// </summary>
-    public int dest;
+    public int Dest;
     /// <summary>
     /// Minimum accepted label (inclusive).
     /// </summary>
-    public int min;
+    public int Min;
     /// <summary>
     /// Maximum accepted label (inclusive).
     /// </summary>
-    public int max;
+    public int Max;
     /// <summary>
     /// Remembers where we are in the iteration; init to -1 to provoke exception if nextTransition is
     /// called without first initTransition.
@@ -40,11 +40,8 @@ public class Transition : IAccountable
     internal int transitionUpto = -1;
     public override string ToString()
     {
-        return source + " --> " + dest + " " + (char)min + "-" + (char)max;
+        return Source + " --> " + Dest + " " + (char)Min + "-" + (char)Max;
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BytesUsed;
-    }
+    public virtual long RamBytesUsed => BytesUsed;
 }

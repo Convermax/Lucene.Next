@@ -49,13 +49,13 @@ internal sealed class MultiNormsLeafSimScorer
             HashSet<string> duplicateCheckingSet = new HashSet<string>();
             foreach (FieldAndWeight field in normFields)
             {
-                if (Asserts.Enabled && !duplicateCheckingSet.Add(field.field))
-                    throw new InvalidOperationException("There is a duplicated field [" + field.field + "] used to construct MultiNormsLeafSimScorer");
-                NumericDocValues norms = reader.GetNormValues(field.field);
+                if (Asserts.Enabled && !duplicateCheckingSet.Add(field.Field))
+                    throw new InvalidOperationException("There is a duplicated field [" + field.Field + "] used to construct MultiNormsLeafSimScorer");
+                NumericDocValues norms = reader.GetNormValues(field.Field);
                 if (norms != null)
                 {
                     normsList.Add(norms);
-                    weightList.Add(field.weight);
+                    weightList.Add(field.Weight);
                 }
             }
 
@@ -81,10 +81,7 @@ internal sealed class MultiNormsLeafSimScorer
         }
     }
 
-    internal Similarity.SimScorer GetSimScorer()
-    {
-        return scorer;
-    }
+    internal Similarity.SimScorer SimScorer => scorer;
 
     private long GetNormValue(int doc)
     {
@@ -93,7 +90,7 @@ internal sealed class MultiNormsLeafSimScorer
             bool found = norms.AdvanceExact(doc);
             if (Asserts.Enabled && !found)
                 throw new InvalidOperationException("found");
-            return norms.LongValue();
+            return norms.LongValue;
         }
         else
         {
@@ -119,17 +116,17 @@ internal sealed class MultiNormsLeafSimScorer
     /// <remarks>See <c>SimScorer.Score(float, long)</c></remarks>
     public void ScoreRange(DocAndFloatFeatureBuffer buffer)
     {
-        normValues = ArrayUtil.GrowNoCopy(normValues, buffer.size);
+        normValues = ArrayUtil.GrowNoCopy(normValues, buffer.Size);
         if (norms != null)
         {
-            norms.LongValues(buffer.size, buffer.docs, normValues, 1L);
+            norms.LongValues(buffer.Size, buffer.Docs, normValues, 1L);
         }
         else
         {
-            Arrays.Fill(normValues, 0, buffer.size, 1L);
+            Arrays.Fill(normValues, 0, buffer.Size, 1L);
         }
 
-        bulkScorer.Score(buffer.size, buffer.features, normValues, buffer.features);
+        bulkScorer.Score(buffer.Size, buffer.Features, normValues, buffer.Features);
     }
 
     /// <summary>
@@ -155,10 +152,7 @@ internal sealed class MultiNormsLeafSimScorer
             this.weightArr = weightArr;
         }
 
-        public override long LongValue()
-        {
-            return current;
-        }
+        public override long LongValue => current;
 
         public override bool AdvanceExact(int target)
         {
@@ -168,7 +162,7 @@ internal sealed class MultiNormsLeafSimScorer
             {
                 if (normsArr[i].AdvanceExact(target))
                 {
-                    normValue += weightArr[i] * LengthTable[(uint)(byte)normsArr[i].LongValue()];
+                    normValue += weightArr[i] * LengthTable[(uint)(byte)normsArr[i].LongValue];
                     found = true;
                 }
             }
@@ -177,10 +171,7 @@ internal sealed class MultiNormsLeafSimScorer
             return found;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -192,9 +183,12 @@ internal sealed class MultiNormsLeafSimScorer
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)

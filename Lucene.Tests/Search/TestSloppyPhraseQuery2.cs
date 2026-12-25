@@ -15,8 +15,8 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
         Term t2 = RandomTerm();
         for (int i = 0; i < 10; i++)
         {
-            PhraseQuery q1 = new PhraseQuery(i, t1.Field(), t1.Bytes(), t2.Bytes());
-            PhraseQuery q2 = new PhraseQuery(i + 1, t1.Field(), t1.Bytes(), t2.Bytes());
+            PhraseQuery q1 = new PhraseQuery(i, t1.Field, t1.Bytes, t2.Bytes);
+            PhraseQuery q2 = new PhraseQuery(i + 1, t1.Field, t1.Bytes, t2.Bytes);
             AssertSubsetOf(q1, q2);
         }
     }
@@ -51,8 +51,8 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
         Term t3 = RandomTerm();
         for (int i = 0; i < 10; i++)
         {
-            PhraseQuery q1 = new PhraseQuery(i, t1.Field(), t1.Bytes(), t2.Bytes(), t3.Bytes());
-            PhraseQuery q2 = new PhraseQuery(i + 1, t1.Field(), t1.Bytes(), t2.Bytes(), t3.Bytes());
+            PhraseQuery q1 = new PhraseQuery(i, t1.Field, t1.Bytes, t2.Bytes, t3.Bytes);
+            PhraseQuery q2 = new PhraseQuery(i + 1, t1.Field, t1.Bytes, t2.Bytes, t3.Bytes);
             AssertSubsetOf(q1, q2);
             AssertSubsetOf(q1, q2);
         }
@@ -90,8 +90,8 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
         Term t = RandomTerm();
         for (int i = 0; i < 10; i++)
         {
-            PhraseQuery q1 = new PhraseQuery(i, t.Field(), t.Bytes(), t.Bytes());
-            PhraseQuery q2 = new PhraseQuery(i + 1, t.Field(), t.Bytes(), t.Bytes());
+            PhraseQuery q1 = new PhraseQuery(i, t.Field, t.Bytes, t.Bytes);
+            PhraseQuery q2 = new PhraseQuery(i + 1, t.Field, t.Bytes, t.Bytes);
             AssertSubsetOf(q1, q2);
         }
     }
@@ -123,8 +123,8 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
         Term t = RandomTerm();
         for (int i = 0; i < 10; i++)
         {
-            PhraseQuery q1 = new PhraseQuery(i, t.Field(), t.Bytes(), t.Bytes(), t.Bytes());
-            PhraseQuery q2 = new PhraseQuery(i + 1, t.Field(), t.Bytes(), t.Bytes(), t.Bytes());
+            PhraseQuery q1 = new PhraseQuery(i, t.Field, t.Bytes, t.Bytes, t.Bytes);
+            PhraseQuery q2 = new PhraseQuery(i + 1, t.Field, t.Bytes, t.Bytes, t.Bytes);
             AssertSubsetOf(q1, q2);
             AssertSubsetOf(q1, q2);
         }

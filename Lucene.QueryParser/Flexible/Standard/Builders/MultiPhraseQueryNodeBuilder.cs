@@ -39,11 +39,11 @@ public class MultiPhraseQueryNodeBuilder : IStandardQueryBuilder
             {
                 FieldQueryNode termNode = (FieldQueryNode)(child);
                 TermQuery termQuery = (TermQuery)(termNode.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
-                IList<Term> termList = positionTermMap.ComputeIfAbsent(termNode.GetPositionIncrement(), ((_) => new List()));
-                termList.Add(termQuery.GetTerm());
+                IList<Term> termList = positionTermMap.ComputeIfAbsent(termNode.PositionIncrement, ((_) => new List()));
+                termList.Add(termQuery.Term);
             }
 
-            foreach (KeyValuePair<int, IList<Term>> entry in positionTermMap.EntrySet())
+            foreach (KeyValuePair<int, IList<Term>> entry in positionTermMap.GetEntrySet())
             {
                 IList<Term> termList = entry.GetValue();
                 phraseQueryBuilder.Add(termList.ToArray<Term[]>(), entry.GetKey());

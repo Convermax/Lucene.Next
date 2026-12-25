@@ -74,15 +74,12 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
     /// <summary>
     /// Returns this posting format's name
     /// </summary>
-    public string GetName()
-    {
-        return name;
-    }
+    public string Name => name;
 
     /// <summary>
     /// Writes a new segment
     /// </summary>
-    public abstract FieldsConsumer FieldsConsumer(SegmentWriteState state);
+    public abstract FieldsConsumer GetFieldsConsumer(SegmentWriteState state);
     /// <summary>
     /// Reads a segment. NOTE: by the time this call returns, it must hold open any files it will need
     /// to use; else, those files may be deleted. Additionally, required files may be deleted during
@@ -90,7 +87,7 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
     /// IOException should be thrown by the implementation. IOExceptions are expected and will
     /// automatically cause a retry of the segment opening logic with the newly revised segments.
     /// </summary>
-    public abstract FieldsProducer FieldsProducer(SegmentReadState state);
+    public abstract FieldsProducer GetFieldsProducer(SegmentReadState state);
     public override string ToString()
     {
         return "PostingsFormat(name=" + name + ")";
@@ -107,15 +104,12 @@ public abstract class PostingsFormat : NamedSPILoader<PostingsFormat>.INamedSPI
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static ISet<string> AvailablePostingsFormats()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailablePostingsFormats => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// <para>
     /// Reloads the postings format list from the given <see cref="ClassLoader"/>. Changes to the postings
-    /// formats are visible after the method ends, all iterators (<see cref="AvailablePostingsFormats()"/>,...) stay consistent.
+    /// formats are visible after the method ends, all iterators (<see cref="AvailablePostingsFormats"/>,...) stay consistent.
     /// </para>
     /// <para>
     /// <b>NOTE:</b> Only new postings formats are added, existing ones are never removed or

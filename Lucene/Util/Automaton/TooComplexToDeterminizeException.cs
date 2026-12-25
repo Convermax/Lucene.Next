@@ -11,7 +11,7 @@ public class TooComplexToDeterminizeException : Exception
     /// <summary>
     /// Use this constructor when the RegExp failed to convert to an automaton.
     /// </summary>
-    public TooComplexToDeterminizeException(RegExp regExp, TooComplexToDeterminizeException cause) : base("Determinizing " + regExp.GetOriginalString() + " would require more than " + cause.determinizeWorkLimit + " effort.", cause)
+    public TooComplexToDeterminizeException(RegExp regExp, TooComplexToDeterminizeException cause) : base("Determinizing " + regExp.OriginalString + " would require more than " + cause.determinizeWorkLimit + " effort.", cause)
     {
         this.regExp = regExp;
         this.automaton = cause.automaton;
@@ -21,7 +21,7 @@ public class TooComplexToDeterminizeException : Exception
     /// <summary>
     /// Use this constructor when the automaton failed to determinize.
     /// </summary>
-    public TooComplexToDeterminizeException(Automaton automaton, int determinizeWorkLimit) : base("Determinizing automaton with " + automaton.GetNumStates() + " states and " + automaton.GetNumTransitions() + " transitions would require more than " + determinizeWorkLimit + " effort.")
+    public TooComplexToDeterminizeException(Automaton automaton, int determinizeWorkLimit) : base("Determinizing automaton with " + automaton.NumStates + " states and " + automaton.NumTransitions + " transitions would require more than " + determinizeWorkLimit + " effort.")
     {
         this.automaton = automaton;
         this.regExp = null;
@@ -31,24 +31,15 @@ public class TooComplexToDeterminizeException : Exception
     /// <summary>
     /// Returns the automaton that caused this exception, if any.
     /// </summary>
-    public virtual Automaton GetAutomaton()
-    {
-        return automaton;
-    }
+    public virtual Automaton Automaton => automaton;
 
     /// <summary>
     /// Return the RegExp that caused this exception if any.
     /// </summary>
-    public virtual RegExp GetRegExp()
-    {
-        return regExp;
-    }
+    public virtual RegExp RegExp => regExp;
 
     /// <summary>
     /// Get the maximum allowed determinize effort.
     /// </summary>
-    public virtual int GetDeterminizeWorkLimit()
-    {
-        return determinizeWorkLimit;
-    }
+    public virtual int DeterminizeWorkLimit => determinizeWorkLimit;
 }

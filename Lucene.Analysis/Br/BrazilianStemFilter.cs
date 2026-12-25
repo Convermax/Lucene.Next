@@ -37,7 +37,7 @@ public sealed class BrazilianStemFilter : TokenFilter
         {
             string term = termAtt.ToString();
             // Check the exclusion table.
-            if (!keywordAttr.IsKeyword() && (exclusions == null || !exclusions.Contains(term)))
+            if (!keywordAttr.IsKeyword && (exclusions == null || !exclusions.Contains(term)))
             {
                 string s = stemmer.Stem(term);
                 // If not stemmed, don't waste the time adjusting the token.

@@ -33,13 +33,9 @@ internal sealed class ReverseRandomAccessReader : FST.BytesReader
         pos -= count;
     }
 
-    public override long GetPosition()
+    public override long Position
     {
-        return pos;
-    }
-
-    public override void SetPosition(long pos)
-    {
-        this.pos = pos;
+        get => pos;
+        set => this.pos = value;
     }
 }

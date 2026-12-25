@@ -10,15 +10,15 @@ public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
         IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         KeepWordFilterFactory factory = (KeepWordFilterFactory)TokenFilterFactory("KeepWord", "words", "keep-1.txt", "ignoreCase", "true");
-        CharArraySet words = factory.GetWords();
+        CharArraySet words = factory.Words;
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         factory = (KeepWordFilterFactory)TokenFilterFactory("KeepWord", "words", "keep-1.txt, keep-2.txt", "ignoreCase", "true");
-        words = factory.GetWords();
+        words = factory.Words;
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         factory = (KeepWordFilterFactory)TokenFilterFactory("KeepWord", "words", "keep-snowball.txt", "format", "snowball", "ignoreCase", "true");
-        words = factory.GetWords();
+        words = factory.Words;
         AssertEquals(8, words.Count);
         AssertTrue(words.Contains("he"));
         AssertTrue(words.Contains("him"));
@@ -30,8 +30,8 @@ public class TestKeepFilterFactory : BaseTokenStreamFactoryTestCase
         AssertTrue(words.Contains("herself"));
         // defaults
         factory = (KeepWordFilterFactory)TokenFilterFactory("KeepWord");
-        AssertTrue(factory.GetWords() == null);
-        AssertEquals(false, factory.IsIgnoreCase());
+        AssertTrue(factory.Words == null);
+        AssertEquals(false, factory.IsIgnoreCase);
     }
 
     /// <summary>

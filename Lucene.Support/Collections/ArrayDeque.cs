@@ -29,7 +29,7 @@ public sealed class ArrayDeque<T> : ICollection<T>, IReadOnlyCollection<T>
 
     public int Count => count;
 
-    public bool IsEmpty() => count == 0;
+    public bool IsEmpty => count == 0;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddLast(T item)
@@ -84,18 +84,24 @@ public sealed class ArrayDeque<T> : ICollection<T>, IReadOnlyCollection<T>
     /// <summary>The first element, which stays, or null (0 for a number) if there is none</summary>
     public T? Peek() => count == 0 ? default : ring[head].Value;
 
-    public T GetFirst()
+    public T First
     {
-        if (count == 0)
-            ThrowEmpty();
-        return ring[head].Value;
+        get
+        {
+            if (count == 0)
+                ThrowEmpty();
+            return ring[head].Value;
+        }
     }
 
-    public T GetLast()
+    public T Last
     {
-        if (count == 0)
-            ThrowEmpty();
-        return At(count - 1);
+        get
+        {
+            if (count == 0)
+                ThrowEmpty();
+            return At(count - 1);
+        }
     }
 
     public bool Contains(T item) => IndexOf(item) >= 0;

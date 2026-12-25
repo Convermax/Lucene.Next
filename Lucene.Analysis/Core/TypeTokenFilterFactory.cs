@@ -63,10 +63,7 @@ public class TypeTokenFilterFactory : TokenFilterFactory, IResourceLoaderAware
         }
     }
 
-    public virtual HashSet<string> GetStopTypes()
-    {
-        return stopTypes;
-    }
+    public virtual HashSet<string> StopTypes => stopTypes;
 
     public override TokenStream Create(TokenStream input)
     {

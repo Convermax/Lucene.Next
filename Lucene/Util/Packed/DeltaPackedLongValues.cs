@@ -38,10 +38,7 @@ internal class DeltaPackedLongValues : PackedLongValues
             ramBytesUsed += RamUsageEstimator.SizeOf(mins);
         }
 
-        internal override long BaseRamBytesUsed()
-        {
-            return baseRamBytesUsed;
-        }
+        internal override long BaseRamBytesUsed => baseRamBytesUsed;
 
         public override DeltaPackedLongValues Build()
         {

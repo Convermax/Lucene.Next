@@ -23,7 +23,7 @@ internal sealed class ByteSlicePool
     /// The underlying structure consists of fixed-size blocks. We overlay variable-length slices on
     /// top. Each slice is contiguous in memory, i.e. it does not straddle multiple blocks.
     /// </summary>
-    public readonly ByteBlockPool pool;
+    public readonly ByteBlockPool Pool;
     /// <summary>
     /// An array holding the level sizes for byte slices. The first slice is 5 bytes, the second is 14,
     /// and so on.
@@ -70,7 +70,7 @@ internal sealed class ByteSlicePool
     public static readonly int FirstLevelSize = LevelSizeArray[0];
     public ByteSlicePool(ByteBlockPool pool)
     {
-        this.pool = pool;
+        this.Pool = pool;
     }
 
     /// <summary>
@@ -84,15 +84,15 @@ internal sealed class ByteSlicePool
             throw new ArgumentException("Slice size " + size + " should be less than the block size " + ByteBlockPool.ByteBlockSize);
         }
 
-        if (pool.byteUpto > ByteBlockPool.ByteBlockSize - size)
+        if (Pool.ByteUpto > ByteBlockPool.ByteBlockSize - size)
         {
-            pool.NextBuffer();
+            Pool.NextBuffer();
         }
 
-        int upto = pool.byteUpto;
-        pool.byteUpto += size;
+        int upto = Pool.ByteUpto;
+        Pool.ByteUpto += size;
         // This codifies level 0.
-        pool.buffer[pool.byteUpto - 1] = 16;
+        Pool.Buffer[Pool.ByteUpto - 1] = 16;
         return upto;
     }
 
@@ -125,26 +125,26 @@ internal sealed class ByteSlicePool
         int newLevel = NextLevelArray[level];
         int newSize = LevelSizeArray[newLevel];
         // Maybe allocate another block
-        if (pool.byteUpto > ByteBlockPool.ByteBlockSize - newSize)
+        if (Pool.ByteUpto > ByteBlockPool.ByteBlockSize - newSize)
         {
-            pool.NextBuffer();
+            Pool.NextBuffer();
         }
 
-        int newUpto = pool.byteUpto;
-        int offset = newUpto + pool.byteOffset;
-        pool.byteUpto += newSize;
+        int newUpto = Pool.ByteUpto;
+        int offset = newUpto + Pool.ByteOffset;
+        Pool.ByteUpto += newSize;
         // Copy forward the past 3 bytes (which we are about to overwrite with the forwarding address).
         // We actually copy 4 bytes at once since VarHandles make it cheap.
         int past3Bytes = ((int)BitUtil.VhLeInt.Get(slice, upto - 3)) & 0xFFFFFF;
         // Ensure we're not changing the content of `buffer` by setting 4 bytes instead of 3. This
         // should never happen since the next `newSize` bytes must be equal to 0.
-        if (Asserts.Enabled && !(pool.buffer[newUpto + 3] == 0))
+        if (Asserts.Enabled && !(Pool.Buffer[newUpto + 3] == 0))
             throw new InvalidOperationException("pool.buffer[newUpto+3]==0");
-        BitUtil.VhLeInt.Set(pool.buffer, newUpto, past3Bytes);
+        BitUtil.VhLeInt.Set(Pool.Buffer, newUpto, past3Bytes);
         // Write forwarding address at end of last slice:
         BitUtil.VhLeInt.Set(slice, upto - 3, offset);
         // Write new level:
-        pool.buffer[pool.byteUpto - 1] = (byte)(16 | newLevel);
+        Pool.Buffer[Pool.ByteUpto - 1] = (byte)(16 | newLevel);
         return ((newUpto + 3) << 8) | (newSize - 3);
     }
 }

@@ -75,38 +75,34 @@ public sealed class StandardTokenizer : Tokenizer
     public static readonly int MaxTokenLengthLimit = 1024 * 1024;
     private int skippedPositions;
     private int maxTokenLength = StandardAnalyzer.DefaultMaxTokenLength;
+
     /// <summary>
-    /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
+    /// Gets or sets the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
     /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
     /// is <see cref="StandardAnalyzer.DefaultMaxTokenLength"/>.
     /// </summary>
     /// <exception cref="ArgumentException">if the given length is outside of the range [1, <see cref="MaxTokenLengthLimit"/>].</exception>
-    public void SetMaxTokenLength(int length)
+    public int MaxTokenLength
     {
-        if (length < 1)
+        get => maxTokenLength;
+        set
         {
-            throw new ArgumentException("maxTokenLength must be greater than zero");
-        }
-        else if (length > MaxTokenLengthLimit)
-        {
-            throw new ArgumentException("maxTokenLength may not exceed " + MaxTokenLengthLimit);
-        }
+            if (value < 1)
+            {
+                throw new ArgumentException("maxTokenLength must be greater than zero");
+            }
+            else if (value > MaxTokenLengthLimit)
+            {
+                throw new ArgumentException("maxTokenLength may not exceed " + MaxTokenLengthLimit);
+            }
 
-        if (length != maxTokenLength)
-        {
-            maxTokenLength = length;
-            scanner.SetBufferSize(length);
+            if (value != maxTokenLength)
+            {
+                maxTokenLength = value;
+                scanner.SetBufferSize(value);
+            }
         }
-    }
-
-    /// <summary>
-    /// Returns the current maximum token length
-    /// </summary>
-    /// <seealso cref="SetMaxTokenLength"/>
-    public int GetMaxTokenLength()
-    {
-        return maxTokenLength;
     }
 
     /// <summary>
@@ -165,11 +161,11 @@ public sealed class StandardTokenizer : Tokenizer
 
             if (scanner.Yylength() <= maxTokenLength)
             {
-                posIncrAtt.SetPositionIncrement(skippedPositions + 1);
+                posIncrAtt.PositionIncrement = skippedPositions + 1;
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
                 offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
-                typeAtt.SetType(StandardTokenizer.TokenTypes[tokenType]);
+                typeAtt.Type = StandardTokenizer.TokenTypes[tokenType];
                 return true;
             }
             else
@@ -186,7 +182,7 @@ public sealed class StandardTokenizer : Tokenizer
         int finalOffset = CorrectOffset(scanner.Yychar() + scanner.Yylength());
         offsetAtt.SetOffset(finalOffset, finalOffset);
         // adjust any skipped tokens
-        posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+        posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
     }
 
     public override void Dispose()

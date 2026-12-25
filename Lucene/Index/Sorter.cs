@@ -16,7 +16,7 @@ public sealed class Sorter
     /// </summary>
     internal Sorter(Sort sort)
     {
-        if (sort.NeedsScores())
+        if (sort.NeedsScores)
         {
             throw new ArgumentException("Cannot sort an index with a Sort that refers to the relevance score");
         }
@@ -25,7 +25,7 @@ public sealed class Sorter
     }
 
     /// <summary>
-    /// A permutation of doc IDs. For every document ID between <c>0</c> and <see cref="IndexReader.MaxDoc()"/>, <c>oldToNew(newToOld(docID))</c> must return <c>docID</c>.
+    /// A permutation of doc IDs. For every document ID between <c>0</c> and <see cref="IndexReader.MaxDoc"/>, <c>oldToNew(newToOld(docID))</c> must return <c>docID</c>.
     /// </summary>
     public abstract class DocMap
     {
@@ -47,7 +47,7 @@ public sealed class Sorter
         /// <summary>
         /// Return the number of documents in this map. This must be equal to the number of documents of the <c>lucene.index.LeafReader</c> which is sorted.
         /// </summary>
-        public abstract int Size();
+        public abstract int Count { get; }
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class Sorter
     /// </summary>
     internal static bool IsConsistent(DocMap docMap)
     {
-        int maxDoc = docMap.Size();
+        int maxDoc = docMap.Count;
         for (int i = 0; i < maxDoc; ++i)
         {
             int newID = docMap.OldToNew(i);
@@ -190,17 +190,17 @@ public sealed class Sorter
         SortField[] fields = sort.GetSort();
         IIndexSorter.DocComparator[] comparators = new IIndexSorter.DocComparator[fields.Length];
         Func<IIndexSorter.DocComparator, IIndexSorter.DocComparator> comparatorWrapper = (@in) => @in;
-        LeafMetaData metaData = reader.GetMetaData();
-        FieldInfos fieldInfos = reader.GetFieldInfos();
-        if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
+        LeafMetaData metaData = reader.MetaData;
+        FieldInfos fieldInfos = reader.FieldInfos;
+        if (metaData.HasBlocks && fieldInfos.ParentField != null)
         {
-            BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
+            BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.ParentField), reader.MaxDoc);
             comparatorWrapper = (@in) => (docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2));
         }
 
-        if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.Lucene10_0_0.major)
+        if (metaData.HasBlocks && fieldInfos.ParentField == null && metaData.CreatedVersionMajor >= Version.Lucene10_0_0.Major)
         {
-            throw new CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "Sorter");
+            throw new CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor, "Sorter");
         }
 
         for (int i = 0; i < fields.Length; i++)
@@ -211,10 +211,10 @@ public sealed class Sorter
                 throw new ArgumentException("Cannot use sortfield + " + fields[i] + " to sort indexes");
             }
 
-            comparators[i] = comparatorWrapper.Apply(sorter.GetDocComparator(reader, reader.MaxDoc()));
+            comparators[i] = comparatorWrapper.Apply(sorter.GetDocComparator(reader, reader.MaxDoc));
         }
 
-        return Sort(reader.MaxDoc(), comparators);
+        return Sort(reader.MaxDoc, comparators);
     }
 
     internal DocMap Sort(int maxDoc, IIndexSorter.DocComparator[] comparators)
@@ -252,14 +252,11 @@ public sealed class Sorter
     /// contrary, this identifier should be different on different <see cref="Lucene.Search.Sort">sorts</see>.
     /// </para>
     /// </summary>
-    public string GetID()
-    {
-        return sort.ToString();
-    }
+    public string ID => sort.ToString();
 
     public override string ToString()
     {
-        return GetID();
+        return ID;
     }
 
     /// <summary>
@@ -323,9 +320,6 @@ public sealed class Sorter
             return new PackableDocMap(oldToNewBuilder.Build(), newToOld, maxDoc);
         }
 
-        public override int Size()
-        {
-            return maxDoc;
-        }
+        public override int Count => maxDoc;
     }
 }

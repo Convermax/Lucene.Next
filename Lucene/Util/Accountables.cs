@@ -46,8 +46,8 @@ public class Accountables
 
         dest.Append(a.ToString());
         dest.Append(": ");
-        dest.Append(RamUsageEstimator.HumanReadableUnits(a.RamBytesUsed()));
-        dest.Append(JavaSystem.LineSeparator());
+        dest.Append(RamUsageEstimator.HumanReadableUnits(a.RamBytesUsed));
+        dest.Append(JavaSystem.LineSeparator);
         foreach (IAccountable child in a.GetChildResources())
         {
             ToString(dest, child, depth + 1);
@@ -70,7 +70,7 @@ public class Accountables
     /// </summary>
     public static IAccountable NamedAccountable(string description, IAccountable @in)
     {
-        return NamedAccountable(description + " [" + @in + "]", @in.GetChildResources(), @in.RamBytesUsed());
+        return NamedAccountable(description + " [" + @in + "]", @in.GetChildResources(), @in.RamBytesUsed);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public class Accountables
         where TV : IAccountable
     {
         IList<IAccountable> resources = new List<IAccountable>(@in.Count);
-        foreach (KeyValuePair<T, TV> kv in @in.EntrySet())
+        foreach (KeyValuePair<T, TV> kv in @in.GetEntrySet())
         {
             resources.Add(NamedAccountable(prefix + " '" + kv.GetKey() + "'", kv.GetValue()));
         }
@@ -126,10 +126,7 @@ public class Accountables
 
     private sealed class AnonymousAccountable : IAccountable
     {
-        public long RamBytesUsed()
-        {
-            return bytes;
-        }
+        public long RamBytesUsed => bytes;
 
         public ICollection<IAccountable> GetChildResources()
         {

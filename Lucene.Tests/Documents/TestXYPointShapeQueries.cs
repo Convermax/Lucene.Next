@@ -31,8 +31,8 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
                 XYPoint p = (XYPoint)shapes[i];
                 if (random.NextBoolean() && p != null)
                 {
-                    x[j] = p.GetX();
-                    y[j] = p.GetY();
+                    x[j] = p.X;
+                    y[j] = p.Y;
                 }
                 else
                 {
@@ -50,7 +50,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
     protected override Field[] CreateIndexableFields(string field, object point)
     {
         XYPoint p = (XYPoint)point;
-        return XYShape.CreateIndexableFields(field, p.GetX(), p.GetY());
+        return XYShape.CreateIndexableFields(field, p.X, p.Y);
     }
 
     protected override Validator GetValidator()
@@ -69,10 +69,10 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
             XYPoint point = (XYPoint)shape;
             if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY())) == IComponent2D.WithinRelation.Candidate;
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", point.X, point.Y)) == IComponent2D.WithinRelation.Candidate;
             }
 
-            return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY()));
+            return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", point.X, point.Y));
         }
     }
 }

@@ -163,15 +163,15 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
 
                 Batch batch = RandomBatch();
                 long defaultValue = random.NextLong();
-                long[] actual = new long[batch.valuesOffset + batch.size];
-                numeric.LongValues(batch.size, batch.docs, batch.docsOffset, actual, batch.valuesOffset, defaultValue);
-                for (int i = 0; i < batch.size; i++)
+                long[] actual = new long[batch.ValuesOffset + batch.Size];
+                numeric.LongValues(batch.Size, batch.Docs, batch.DocsOffset, actual, batch.ValuesOffset, defaultValue);
+                for (int i = 0; i < batch.Size; i++)
                 {
-                    int doc = batch.docs[batch.docsOffset + i];
+                    int doc = batch.Docs[batch.DocsOffset + i];
                     if (IsLive(doc))
                     {
                         long expected = outer.HasValue(ids[doc]) ? outer.values[ids[doc]][0] : defaultValue;
-                        AssertEquals("bulk value of doc " + doc, expected, actual[batch.valuesOffset + i]);
+                        AssertEquals("bulk value of doc " + doc, expected, actual[batch.ValuesOffset + i]);
                     }
                 }
             }
@@ -209,11 +209,11 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
                 FixedBitSet actual = preset.Clone();
                 if (sortedNumeric)
                 {
-                    sortedNumericValues.RangeIntoBitSet(range.fromDoc, range.toDoc, bounds.Min(), bounds.Max(), actual, range.offset);
+                    sortedNumericValues.RangeIntoBitSet(range.FromDoc, range.ToDoc, bounds.Min, bounds.Max, actual, range.Offset);
                 }
                 else
                 {
-                    numericValues.RangeIntoBitSet(range.fromDoc, range.toDoc, bounds.Min(), bounds.Max(), actual, range.offset);
+                    numericValues.RangeIntoBitSet(range.FromDoc, range.ToDoc, bounds.Min, bounds.Max, actual, range.Offset);
                 }
 
                 AssertMatches("rangeIntoBitSet " + bounds, range, preset, actual, doc => AnyValueIn(outer.values[ids[doc]], bounds));

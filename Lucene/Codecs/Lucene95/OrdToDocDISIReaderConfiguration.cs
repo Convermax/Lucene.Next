@@ -70,28 +70,28 @@ public class OrdToDocDISIReaderConfiguration
         }
         else
         {
-            long offset = vectorData.GetFilePointer();
+            long offset = vectorData.FilePointer;
             // docsWithFieldOffset
             outputMeta.WriteLong(offset);
-            short jumpTableEntryCount = IndexedDISI.WriteBitSet(docsWithField.GetEnumerator(), vectorData, IndexedDISI.DefaultDenseRankPower);
+            short jumpTableEntryCount = IndexedDISI.WriteBitSet(docsWithField.GetIterator(), vectorData, IndexedDISI.DefaultDenseRankPower);
             // docsWithFieldLength
-            outputMeta.WriteLong(vectorData.GetFilePointer() - offset);
+            outputMeta.WriteLong(vectorData.FilePointer - offset);
             outputMeta.WriteShort(jumpTableEntryCount);
             outputMeta.WriteByte(IndexedDISI.DefaultDenseRankPower);
             // write ordToDoc mapping
-            long start = vectorData.GetFilePointer();
+            long start = vectorData.FilePointer;
             outputMeta.WriteLong(start);
             outputMeta.WriteVInt(directMonotonicBlockShift);
             // dense case and empty case do not need to store ordToMap mapping
             DirectMonotonicWriter ordToDocWriter = DirectMonotonicWriter.GetInstance(outputMeta, vectorData, count, directMonotonicBlockShift);
-            DocIdSetIterator iterator = docsWithField.GetEnumerator();
+            DocIdSetIterator iterator = docsWithField.GetIterator();
             for (int doc = iterator.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iterator.NextDoc())
             {
                 ordToDocWriter.Add(doc);
             }
 
             ordToDocWriter.Finish();
-            outputMeta.WriteLong(vectorData.GetFilePointer() - start);
+            outputMeta.WriteLong(vectorData.FilePointer - start);
         }
     }
 
@@ -169,7 +169,7 @@ public class OrdToDocDISIReaderConfiguration
     {
         if (Asserts.Enabled && !(docsWithFieldOffset > -1))
             throw new InvalidOperationException("docsWithFieldOffset>-1");
-        IRandomAccessInput addressesData = dataIn.RandomAccessSlice(addressesOffset, addressesLength);
+        IRandomAccessInput addressesData = dataIn.GetRandomAccessSlice(addressesOffset, addressesLength);
         return DirectMonotonicReader.GetInstance(meta, addressesData);
     }
 
@@ -177,23 +177,14 @@ public class OrdToDocDISIReaderConfiguration
     /// </summary>
     /// <returns>If true, the field is empty, no vector values. If false, the field is either dense or
     ///     sparse.</returns>
-    public virtual bool IsEmpty()
-    {
-        return docsWithFieldOffset == -2;
-    }
+    public virtual bool IsEmpty => docsWithFieldOffset == -2;
 
     /// <summary>
     /// </summary>
     /// <returns>If true, the field is dense, all documents have values for a field. If false, the field
     ///     is sparse, some documents missing values.</returns>
-    public virtual bool IsDense()
-    {
-        return docsWithFieldOffset == -1;
-    }
+    public virtual bool IsDense => docsWithFieldOffset == -1;
 
     /// <returns>the number of documents that have a value for the field</returns>
-    public virtual int Size()
-    {
-        return size;
-    }
+    public virtual int Count => size;
 }

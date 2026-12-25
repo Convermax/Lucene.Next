@@ -17,7 +17,7 @@ public sealed class LuceneFixedGap : PostingsFormat
         this.termIndexInterval = termIndexInterval;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase docs = new Lucene104PostingsWriter(state);
         // TODO: should we make the terms index more easily
@@ -64,7 +64,7 @@ public sealed class LuceneFixedGap : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         PostingsReaderBase postings = new Lucene104PostingsReader(state);
         TermsIndexReaderBase indexReader;

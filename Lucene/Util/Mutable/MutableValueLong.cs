@@ -7,56 +7,56 @@ namespace Lucene.Util.Mutable;
 /// </summary>
 public class MutableValueLong : MutableValue
 {
-    public long value;
+    public long Value;
     public override object ToObject()
     {
-        if (Asserts.Enabled && !(exists || 0L == value))
+        if (Asserts.Enabled && !(Exists || 0L == Value))
             throw new InvalidOperationException("exists||0L==value");
-        return exists ? value : null;
+        return Exists ? Value : null;
     }
 
     public override void Copy(MutableValue source)
     {
         MutableValueLong s = (MutableValueLong)source;
-        exists = s.exists;
-        value = s.value;
+        Exists = s.Exists;
+        Value = s.Value;
     }
 
     public override MutableValue Duplicate()
     {
         MutableValueLong v = new MutableValueLong();
-        v.value = this.value;
-        v.exists = this.exists;
+        v.Value = this.Value;
+        v.Exists = this.Exists;
         return v;
     }
 
     public override bool EqualsSameType(object other)
     {
-        if (Asserts.Enabled && !(exists || 0L == value))
+        if (Asserts.Enabled && !(Exists || 0L == Value))
             throw new InvalidOperationException("exists||0L==value");
         MutableValueLong b = (MutableValueLong)other;
-        return value == b.value && exists == b.exists;
+        return Value == b.Value && Exists == b.Exists;
     }
 
     public override int CompareSameType(object other)
     {
-        if (Asserts.Enabled && !(exists || 0L == value))
+        if (Asserts.Enabled && !(Exists || 0L == Value))
             throw new InvalidOperationException("exists||0L==value");
         MutableValueLong b = (MutableValueLong)other;
-        long bv = b.value;
-        if (value < bv)
+        long bv = b.Value;
+        if (Value < bv)
             return -1;
-        if (value > bv)
+        if (Value > bv)
             return 1;
-        if (exists == b.exists)
+        if (Exists == b.Exists)
             return 0;
-        return exists ? 1 : -1;
+        return Exists ? 1 : -1;
     }
 
     public override int GetHashCode()
     {
-        if (Asserts.Enabled && !(exists || 0L == value))
+        if (Asserts.Enabled && !(Exists || 0L == Value))
             throw new InvalidOperationException("exists||0L==value");
-        return (int)value + (int)(value >> 32);
+        return (int)Value + (int)(Value >> 32);
     }
 }

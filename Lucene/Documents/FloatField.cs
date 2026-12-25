@@ -27,7 +27,7 @@ public sealed class FloatField : Field
     static FloatField()
     {
         fieldType.SetDimensions(1, sizeof(float));
-        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.DocValuesType = DocValuesType.SortedNumeric;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
         FieldTypeStored.SetStored(true);
@@ -68,23 +68,23 @@ public sealed class FloatField : Field
         }
     }
 
-    public override BytesRef BinaryValue()
+    public override BytesRef BinaryValue
     {
-        byte[] encodedPoint = new byte[sizeof(float)];
-        float value = GetValueAsFloat();
-        FloatPoint.EncodeDimension(value, encodedPoint, 0);
-        return new BytesRef(encodedPoint);
+        get
+        {
+            byte[] encodedPoint = new byte[sizeof(float)];
+            float value = GetValueAsFloat();
+            FloatPoint.EncodeDimension(value, encodedPoint, 0);
+            return new BytesRef(encodedPoint);
+        }
     }
 
     private float GetValueAsFloat()
     {
-        return NumericUtils.SortableIntToFloat(NumericValue().IntValue());
+        return NumericUtils.SortableIntToFloat(NumericValue.IntValue);
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 
     public override string ToString()
     {
@@ -96,7 +96,7 @@ public sealed class FloatField : Field
         base.SetLongValue(NumericUtils.FloatToSortableInt(value));
         if (storedValue != null)
         {
-            storedValue.SetFloatValue(value);
+            storedValue.FloatValue = value;
         }
     }
 

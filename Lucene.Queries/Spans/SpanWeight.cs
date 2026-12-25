@@ -43,46 +43,46 @@ public abstract class SpanWeight : Weight
     /// <exception cref="IOException">on error</exception>
     public SpanWeight(SpanQuery query, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, float boost) : base(query)
     {
-        this.field = query.GetField();
-        this.similarity = searcher.GetSimilarity();
+        this.field = query.Field;
+        this.similarity = searcher.Similarity;
         this.simScorer = BuildSimWeight(query, searcher, termStates, boost);
     }
 
     private Similarity.SimScorer BuildSimWeight(SpanQuery query, IndexSearcher searcher, IDictionary<Term, TermStates> termStates, float boost)
     {
-        if (termStates == null || termStates.Count == 0 || query.GetField() == null)
+        if (termStates == null || termStates.Count == 0 || query.Field == null)
             return null;
         TermStats[] termStats = new TermStats[termStates.Count];
         int termUpTo = 0;
-        foreach (KeyValuePair<Term, TermStates> entry in termStates.EntrySet())
+        foreach (KeyValuePair<Term, TermStates> entry in termStates.GetEntrySet())
         {
             TermStates ts = entry.GetValue();
-            if (ts.DocFreq() > 0)
+            if (ts.DocFreq > 0)
             {
-                termStats[termUpTo++] = searcher.TermStats(entry.GetKey(), ts.DocFreq(), ts.TotalTermFreq());
+                termStats[termUpTo++] = searcher.GetTermStats(entry.GetKey(), ts.DocFreq, ts.TotalTermFreq);
             }
         }
 
         if (termUpTo > 0)
         {
             termStats = ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo);
-            FieldStats fieldStats = searcher.FieldStats(query.GetField());
+            FieldStats fieldStats = searcher.GetFieldStats(query.Field);
             if (fieldStats == null)
             {
                 // the query field and term fields can be different (see FieldMaskingSpanQuery);
                 // if the query field has no indexed documents then the stats will be missing.
                 // Use the stats of the fields the terms come from, as the query field stands in for those.
-                fieldStats = FieldStatsFromTermFields(query.GetField(), searcher, termStates);
+                fieldStats = FieldStatsFromTermFields(query.Field, searcher, termStates);
             }
 
             if (fieldStats == null)
             {
                 // an IndexSearcher subclass can return null stats for the term fields too,
                 // so calculate some stats that are roughly right from the term stats
-                fieldStats = FieldStatsFromTerms(query.GetField(), searcher, termStats);
+                fieldStats = FieldStatsFromTerms(query.Field, searcher, termStats);
             }
 
-            return similarity.Scorer(boost, fieldStats, termStats);
+            return similarity.GetScorer(boost, fieldStats, termStats);
         }
         else
         {
@@ -98,16 +98,16 @@ public abstract class SpanWeight : Weight
         long sumTotalTermFreq = 0;
         long sumDocFreq = 0;
         ISet<string> termFields = new HashSet<string>();
-        foreach (KeyValuePair<Term, TermStates> entry in termStates.EntrySet())
+        foreach (KeyValuePair<Term, TermStates> entry in termStates.GetEntrySet())
         {
             // process each field once, if it actually has docs
             FieldStats fs;
-            if (entry.GetValue().DocFreq() > 0 && termFields.Add(entry.GetKey().Field()) && (fs = searcher.FieldStats(entry.GetKey().Field())) != null)
+            if (entry.GetValue().DocFreq > 0 && termFields.Add(entry.GetKey().Field) && (fs = searcher.GetFieldStats(entry.GetKey().Field)) != null)
             {
-                maxDoc = Math.Max(maxDoc, fs.maxDoc);
-                docCount = Math.Max(docCount, fs.docCount);
-                sumTotalTermFreq = Math.Max(sumTotalTermFreq, fs.sumTotalTermFreq);
-                sumDocFreq = Math.Max(sumDocFreq, fs.sumDocFreq);
+                maxDoc = Math.Max(maxDoc, fs.MaxDoc);
+                docCount = Math.Max(docCount, fs.DocCount);
+                sumTotalTermFreq = Math.Max(sumTotalTermFreq, fs.SumTotalTermFreq);
+                sumDocFreq = Math.Max(sumDocFreq, fs.SumDocFreq);
             }
         }
 
@@ -126,14 +126,14 @@ public abstract class SpanWeight : Weight
         long sumTotalTermFreq = 0;
         foreach (TermStats ts in termStats)
         {
-            docCount = Math.Max(docCount, ts.docFreq);
-            sumDocFreq += ts.docFreq;
-            sumTotalTermFreq += ts.totalTermFreq;
+            docCount = Math.Max(docCount, ts.DocFreq);
+            sumDocFreq += ts.DocFreq;
+            sumTotalTermFreq += ts.TotalTermFreq;
         }
 
         // term stats might be overridden, so need to make sure the doc count is within the index reader
         // docs
-        long maxDoc = Math.Max(searcher.GetIndexReader().MaxDoc(), docCount);
+        long maxDoc = Math.Max(searcher.IndexReader.MaxDoc, docCount);
         return new FieldStats(field, maxDoc, docCount, sumTotalTermFreq, sumDocFreq);
     }
 
@@ -149,7 +149,7 @@ public abstract class SpanWeight : Weight
     /// <returns>a Spans</returns>
     /// <exception cref = "IOException">on error</exception>
     public abstract Spans GetSpans(LeafReaderContext ctx, Postings requiredPostings);
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
         Spans spans = GetSpans(context, Postings.Positions);
         if (spans == null)
@@ -157,7 +157,7 @@ public abstract class SpanWeight : Weight
             return null;
         }
 
-        NumericDocValues norms = context.Reader().GetNormValues(field);
+        NumericDocValues norms = context.Reader.GetNormValues(field);
         var scorer = new SpanScorer(spans, simScorer, norms);
         return new AnonymousScorerSupplier(scorer);
     }
@@ -169,10 +169,7 @@ public abstract class SpanWeight : Weight
             return scorer;
         }
 
-        public override long Cost()
-        {
-            return scorer.GetEnumerator().Cost();
-        }
+        public override long Cost => scorer.GetIterator().Cost;
 
         private readonly SpanScorer scorer;
         public AnonymousScorerSupplier(SpanScorer scorer)
@@ -184,37 +181,34 @@ public abstract class SpanWeight : Weight
     /// <summary>
     /// Return the SimScorer
     /// </summary>
-    public virtual Similarity.SimScorer GetSimScorer()
-    {
-        return simScorer;
-    }
+    public virtual Similarity.SimScorer SimScorer => simScorer;
 
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
-        SpanScorer scorer = (SpanScorer)Scorer(context);
+        SpanScorer scorer = (SpanScorer)GetScorer(context);
         if (scorer != null)
         {
-            int newDoc = scorer.GetEnumerator().Advance(doc);
+            int newDoc = scorer.GetIterator().Advance(doc);
             if (newDoc == doc)
             {
                 if (simScorer != null)
                 {
                     float freq = scorer.SloppyFreq();
                     Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + JavaText.Format(freq));
-                    NumericDocValues norms = context.Reader().GetNormValues(field);
+                    NumericDocValues norms = context.Reader.GetNormValues(field);
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))
                     {
-                        norm = norms.LongValue();
+                        norm = norms.LongValue;
                     }
 
                     Explanation scoreExplanation = simScorer.Explain(freqExplanation, norm);
-                    return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
+                    return Explanation.Match(scoreExplanation.Value, "weight(" + Query + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
                 else
                 {
                     // simScorer won't be set when scoring isn't needed
-                    return Explanation.Match(0F, String.Format(Locale.Root, "match {0} in {1} without score", GetQuery(), doc));
+                    return Explanation.Match(0F, String.Format(Locale.Root, "match {0} in {1} without score", Query, doc));
                 }
             }
         }
@@ -230,7 +224,7 @@ public abstract class SpanWeight : Weight
         internal int endOffset;
     }
 
-    public override IMatches Matches(LeafReaderContext context, int doc)
+    public override IMatches GetMatches(LeafReaderContext context, int doc)
     {
         return MatchesUtils.ForField(field, () =>
         {
@@ -266,8 +260,8 @@ public abstract class SpanWeight : Weight
 
             this.pclass.innerTerms[this.pclass.innerTermCount - 1].term = term;
             this.pclass.innerTerms[this.pclass.innerTermCount - 1].position = position;
-            this.pclass.innerTerms[this.pclass.innerTermCount - 1].startOffset = postings.StartOffset();
-            this.pclass.innerTerms[this.pclass.innerTermCount - 1].endOffset = postings.EndOffset();
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].startOffset = postings.StartOffset;
+            this.pclass.innerTerms[this.pclass.innerTermCount - 1].endOffset = postings.EndOffset;
         }
 
         public void Reset()
@@ -292,35 +286,20 @@ public abstract class SpanWeight : Weight
             return upto < this.aclass.innerTermCount;
         }
 
-        public int StartPosition()
-        {
-            return this.aclass.innerTerms[upto].position;
-        }
+        public int StartPosition => this.aclass.innerTerms[upto].position;
 
-        public int EndPosition()
-        {
-            return this.aclass.innerTerms[upto].position;
-        }
+        public int EndPosition => this.aclass.innerTerms[upto].position;
 
-        public int StartOffset()
-        {
-            return this.aclass.innerTerms[upto].startOffset;
-        }
+        public int StartOffset => this.aclass.innerTerms[upto].startOffset;
 
-        public int EndOffset()
-        {
-            return this.aclass.innerTerms[upto].endOffset;
-        }
+        public int EndOffset => this.aclass.innerTerms[upto].endOffset;
 
         public IMatchesIterator GetSubMatches()
         {
             return null;
         }
 
-        public Query GetQuery()
-        {
-            return new TermQuery(this.aclass.innerTerms[upto].term);
-        }
+        public Query Query => new TermQuery(this.aclass.innerTerms[upto].term);
     }
 
     private sealed class AnonymousMatchesIterator : IMatchesIterator
@@ -334,34 +313,34 @@ public abstract class SpanWeight : Weight
             return spans.NextStartPosition() != Spans.NoMorePositions;
         }
 
-        public int StartPosition()
-        {
-            return spans.StartPosition();
-        }
+        public int StartPosition => spans.StartPosition;
 
-        public int EndPosition()
-        {
-            return spans.EndPosition() - 1;
-        }
+        public int EndPosition => spans.EndPosition - 1;
 
-        public int StartOffset()
+        public int StartOffset
         {
-            if (innerTermCount == 0)
+            get
             {
-                CollectInnerTerms();
-            }
+                if (innerTermCount == 0)
+                {
+                    CollectInnerTerms();
+                }
 
-            return innerTerms[0].startOffset;
+                return innerTerms[0].startOffset;
+            }
         }
 
-        public int EndOffset()
+        public int EndOffset
         {
-            if (innerTermCount == 0)
+            get
             {
-                CollectInnerTerms();
-            }
+                if (innerTermCount == 0)
+                {
+                    CollectInnerTerms();
+                }
 
-            return innerTerms[innerTermCount - 1].endOffset;
+                return innerTerms[innerTermCount - 1].endOffset;
+            }
         }
 
         public IMatchesIterator GetSubMatches()
@@ -374,10 +353,7 @@ public abstract class SpanWeight : Weight
             return new AnonymousMatchesIterator1(this);
         }
 
-        public Query GetQuery()
-        {
-            return this.pclass.GetQuery();
-        }
+        public Query Query => this.pclass.Query;
 
         internal void CollectInnerTerms()
         {

@@ -38,15 +38,15 @@ public class PointRangeQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         PointRangeQueryNode numericRangeNode = (PointRangeQueryNode)(queryNode);
-        PointQueryNode lowerNumericNode = numericRangeNode.GetLowerBound();
-        PointQueryNode upperNumericNode = numericRangeNode.GetUpperBound();
-        Number lowerNumber = lowerNumericNode.GetValue();
-        Number upperNumber = upperNumericNode.GetValue();
-        PointsConfig pointsConfig = numericRangeNode.GetPointsConfig();
+        PointQueryNode lowerNumericNode = numericRangeNode.LowerBound;
+        PointQueryNode upperNumericNode = numericRangeNode.UpperBound;
+        Number lowerNumber = lowerNumericNode.Value;
+        Number upperNumber = upperNumericNode.Value;
+        PointsConfig pointsConfig = numericRangeNode.PointsConfig;
         Type numberType = pointsConfig.GetType();
-        string field = StringUtils.ToString(numericRangeNode.GetField());
-        bool minInclusive = numericRangeNode.IsLowerInclusive();
-        bool maxInclusive = numericRangeNode.IsUpperInclusive();
+        string field = StringUtils.ToString(numericRangeNode.Field);
+        bool minInclusive = numericRangeNode.IsLowerInclusive;
+        bool maxInclusive = numericRangeNode.IsUpperInclusive;
         // TODO: push down cleaning up of crazy nulls and inclusive/exclusive elsewhere
         if (typeof(int).Equals(numberType))
         {

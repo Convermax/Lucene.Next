@@ -14,19 +14,19 @@ public sealed class XYPolygon : XYGeometry
     /// <summary>
     /// minimum x of this polygon's bounding box area
     /// </summary>
-    public readonly float minX;
+    public readonly float MinX;
     /// <summary>
     /// maximum x of this polygon's bounding box area
     /// </summary>
-    public readonly float maxX;
+    public readonly float MaxX;
     /// <summary>
     /// minimum y of this polygon's bounding box area
     /// </summary>
-    public readonly float minY;
+    public readonly float MinY;
     /// <summary>
     /// maximum y of this polygon's bounding box area
     /// </summary>
-    public readonly float maxY;
+    public readonly float MaxY;
     /// <summary>
     /// winding order of the vertices
     /// </summary>
@@ -100,28 +100,22 @@ public sealed class XYPolygon : XYGeometry
             windingSum += (x[j] - x[numPts]) * (y[i] - y[numPts]) - (y[j] - y[numPts]) * (x[i] - x[numPts]);
         }
 
-        this.minX = minX;
-        this.maxX = maxX;
-        this.minY = minY;
-        this.maxY = maxY;
+        this.MinX = minX;
+        this.MaxX = maxX;
+        this.MinY = minY;
+        this.MaxY = maxY;
         this.windingOrder = (windingSum < 0) ? GeoUtils.WindingOrder.Ccw : GeoUtils.WindingOrder.Cw;
     }
 
     /// <summary>
     /// returns the number of vertex points
     /// </summary>
-    public int NumPoints()
-    {
-        return x.Length;
-    }
+    public int NumPoints => x.Length;
 
     /// <summary>
     /// Returns a copy of the internal x array
     /// </summary>
-    public float[] GetPolyX()
-    {
-        return (float[])x.Clone();
-    }
+    public float[] PolyX => (float[])x.Clone();
 
     /// <summary>
     /// Returns x value at given index
@@ -134,10 +128,7 @@ public sealed class XYPolygon : XYGeometry
     /// <summary>
     /// Returns a copy of the internal y array
     /// </summary>
-    public float[] GetPolyY()
-    {
-        return (float[])y.Clone();
-    }
+    public float[] PolyY => (float[])y.Clone();
 
     /// <summary>
     /// Returns y value at given index
@@ -150,10 +141,7 @@ public sealed class XYPolygon : XYGeometry
     /// <summary>
     /// Returns a copy of the internal holes array
     /// </summary>
-    public XYPolygon[] GetHoles()
-    {
-        return (XYPolygon[])holes.Clone();
-    }
+    public XYPolygon[] Holes => (XYPolygon[])holes.Clone();
 
     internal XYPolygon GetHole(int i)
     {
@@ -163,18 +151,12 @@ public sealed class XYPolygon : XYGeometry
     /// <summary>
     /// Returns the winding order (CW, COLLINEAR, CCW) for the polygon shell
     /// </summary>
-    public GeoUtils.WindingOrder GetWindingOrder()
-    {
-        return this.windingOrder;
-    }
+    public GeoUtils.WindingOrder WindingOrder => this.windingOrder;
 
     /// <summary>
     /// returns the number of holes for the polygon
     /// </summary>
-    public int NumHoles()
-    {
-        return holes.Length;
-    }
+    public int NumHoles => holes.Length;
 
     protected internal override IComponent2D ToComponent2D()
     {

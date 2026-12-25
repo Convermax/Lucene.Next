@@ -154,7 +154,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
 
     protected override bool IncrementWord()
     {
-        int start = wordBreaker.Current();
+        int start = wordBreaker.Current;
         if (start == BreakIterator.Done)
         {
             // BreakIterator exhausted

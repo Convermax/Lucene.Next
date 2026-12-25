@@ -35,7 +35,7 @@ public class TestDirectory : LuceneTestCase
             {
                 d2.EnsureOpen();
                 AssertTrue(SlowFileExists(d2, fname));
-                AssertEquals(1 + largeBuffer.Length, d2.FileLength(fname));
+                AssertEquals(1 + largeBuffer.Length, d2.GetFileLength(fname));
                 IndexInput input = d2.OpenInput(fname, NewIOContext(Random()));
                 AssertEquals((byte)i, input.ReadByte());
                 // read array with buffering enabled
@@ -93,7 +93,7 @@ public class TestDirectory : LuceneTestCase
     public virtual void TestListAll()
     {
         FileSystemInfo dir = CreateTempDir("testdir");
-        AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider() is ExtrasFS);
+        AssumeFalse("this test does not expect extra files", dir.GetFileSystem().Provider is ExtrasFS);
         FileSystemInfo file1 = Files.CreateFile(dir.Resolve("tempfile1"));
         FileSystemInfo file2 = Files.CreateFile(dir.Resolve("tempfile2"));
         HashSet<string> files = new HashSet<string>(Arrays.AsList(FSDirectory.ListAll(dir)));

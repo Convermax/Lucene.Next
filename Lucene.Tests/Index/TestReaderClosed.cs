@@ -34,7 +34,7 @@ public class TestReaderClosed : LuceneTestCase
 
     public virtual void Test()
     {
-        AssertTrue(reader.GetRefCount() > 0);
+        AssertTrue(reader.RefCount > 0);
         IndexSearcher searcher = NewSearcher(reader);
         TermRangeQuery query = TermRangeQuery.NewStringRange("field", "a", "z", true, true);
         searcher.Search(query, 5);

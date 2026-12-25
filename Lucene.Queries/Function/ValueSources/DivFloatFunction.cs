@@ -13,10 +13,7 @@ public class DivFloatFunction : DualFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "div";
-    }
+    protected override string Name => "div";
 
     protected override float Func(int doc, FunctionValues aVals, FunctionValues bVals)
     {

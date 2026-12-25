@@ -24,14 +24,14 @@ public class TestNLS : LuceneTestCase
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
          */
-        if (!Locale.GetDefault().GetLanguage().Equals("ja"))
-            AssertEquals("Syntax Error: XXX", invalidSyntax.GetLocalizedMessage(Locale.English));
+        if (!Locale.Default.GetLanguage().Equals("ja"))
+            AssertEquals("Syntax Error: XXX", invalidSyntax.LocalizedMessage);
     }
 
     public virtual void TestMessageLoading_ja()
     {
         IMessage invalidSyntax = new MessageImpl(MessagesTestBundle.Q0001eInvalidSyntax, "XXX");
-        AssertEquals("構文エラー: XXX", invalidSyntax.GetLocalizedMessage(Locale.JAPANESE));
+        AssertEquals("構文エラー: XXX", invalidSyntax.LocalizedMessage);
     }
 
     public virtual void TestNLSLoading()
@@ -41,14 +41,14 @@ public class TestNLS : LuceneTestCase
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
          */
-        if (!Locale.GetDefault().GetLanguage().Equals("ja"))
+        if (!Locale.Default.GetLanguage().Equals("ja"))
             AssertEquals("Truncated unicode escape sequence.", message);
         message = NLS.GetLocalizedMessage(MessagesTestBundle.Q0001eInvalidSyntax, Locale.English, "XXX");
         /*
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
          */
-        if (!Locale.GetDefault().GetLanguage().Equals("ja"))
+        if (!Locale.Default.GetLanguage().Equals("ja"))
             AssertEquals("Syntax Error: XXX", message);
     }
 
@@ -68,14 +68,14 @@ public class TestNLS : LuceneTestCase
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
          */
-        if (!Locale.GetDefault().GetLanguage().Equals("ja"))
+        if (!Locale.Default.GetLanguage().Equals("ja"))
             AssertEquals("Truncated unicode escape sequence.", message);
         message = NLS.GetLocalizedMessage(MessagesTestBundle.Q0001eInvalidSyntax, locale, "XXX");
         /*
          * if the default locale is ja, you get ja as a fallback:
          * see ResourceBundle.html#getBundle(java.lang.String, java.util.Locale, java.lang.ClassLoader)
          */
-        if (!Locale.GetDefault().GetLanguage().Equals("ja"))
+        if (!Locale.Default.GetLanguage().Equals("ja"))
             AssertEquals("Syntax Error: XXX", message);
     }
 

@@ -111,14 +111,14 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, Extension);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.Name, segmentSuffix, Extension);
         using (ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
             FieldInfo[] infos = null;
             try
             {
-                int format = CodecUtil.CheckIndexHeader(input, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatStart, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.GetId(), segmentSuffix);
+                int format = CodecUtil.CheckIndexHeader(input, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatStart, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.Id, segmentSuffix);
                 // read in the size
                 int size = input.ReadVInt();
                 infos = new FieldInfo[size];
@@ -398,44 +398,44 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
 
     public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, Extension);
+        string fileName = IndexFileNames.SegmentFileName(segmentInfo.Name, segmentSuffix, Extension);
         using (IndexOutput output = directory.CreateOutput(fileName, context))
         {
-            CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.GetId(), segmentSuffix);
-            output.WriteVInt(infos.Size());
+            CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CodecName, Lucene94FieldInfosFormat.FormatCurrent, segmentInfo.Id, segmentSuffix);
+            output.WriteVInt(infos.Count);
             foreach (FieldInfo fi in infos)
             {
                 fi.CheckConsistency();
-                output.WriteString(fi.name);
-                output.WriteVInt(fi.number);
+                output.WriteString(fi.Name);
+                output.WriteVInt(fi.Number);
                 byte bits = 0x0;
-                if (fi.HasTermVectors())
+                if (fi.HasTermVectors)
                     bits |= StoreTermvector;
-                if (fi.OmitsNorms())
+                if (fi.OmitsNorms)
                     bits |= OmitNorms;
-                if (fi.HasPayloads())
+                if (fi.HasPayloads)
                     bits |= StorePayloads;
-                if (fi.IsSoftDeletesField())
+                if (fi.IsSoftDeletesField)
                     bits |= SoftDeletesField;
-                if (fi.IsParentField())
+                if (fi.IsParentField)
                     bits |= ParentFieldField;
                 output.WriteByte(bits);
-                output.WriteByte(IndexOptionsByte(fi.GetIndexOptions()));
+                output.WriteByte(IndexOptionsByte(fi.IndexOptions));
                 // pack the DV type and hasNorms in one byte
-                output.WriteByte(DocValuesByte(fi.GetDocValuesType()));
-                output.WriteByte(DocValuesSkipIndexByte(fi.DocValuesSkipIndexType()));
-                output.WriteLong(fi.GetDocValuesGen());
-                output.WriteMapOfStrings(fi.Attributes());
-                output.WriteVInt(fi.GetPointDimensionCount());
-                if (fi.GetPointDimensionCount() != 0)
+                output.WriteByte(DocValuesByte(fi.DocValuesType));
+                output.WriteByte(DocValuesSkipIndexByte(fi.DocValuesSkipIndexType));
+                output.WriteLong(fi.DocValuesGen);
+                output.WriteMapOfStrings(fi.Attributes);
+                output.WriteVInt(fi.PointDimensionCount);
+                if (fi.PointDimensionCount != 0)
                 {
-                    output.WriteVInt(fi.GetPointIndexDimensionCount());
-                    output.WriteVInt(fi.GetPointNumBytes());
+                    output.WriteVInt(fi.PointIndexDimensionCount);
+                    output.WriteVInt(fi.PointNumBytes);
                 }
 
-                output.WriteVInt(fi.GetVectorDimension());
-                output.WriteByte((byte)fi.GetVectorEncoding().Ordinal());
-                output.WriteByte(DistFuncToOrd(fi.GetVectorSimilarityFunction()));
+                output.WriteVInt(fi.VectorDimension);
+                output.WriteByte((byte)fi.VectorEncoding.Ordinal());
+                output.WriteByte(DistFuncToOrd(fi.VectorSimilarityFunction));
             }
 
             CodecUtil.WriteFooter(output);

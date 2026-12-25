@@ -63,10 +63,7 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return FirstDocWithValueOnOrAfter(target) == target;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -78,37 +75,37 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return doc = FirstDocWithValueOnOrAfter(target);
         }
 
-        public override long LongValue()
+        public override long LongValue
         {
-            int d = doc % 1024;
-            if (d < 128)
+            get
             {
-                return (queryMin + queryMax) >> 1;
-            }
-            else if (d < 256)
-            {
-                return queryMax + 1;
-            }
-            else if (d < 512)
-            {
-                return queryMin - 1;
-            }
-            else
-            {
-                return ((d / 2) % 3) switch
+                int d = doc % 1024;
+                if (d < 128)
                 {
-                    0 => queryMin - 1,
-                    1 => queryMax + 1,
-                    2 => (queryMin + queryMax) >> 1,
-                    _ => throw new InvalidOperationException()
-                };
+                    return (queryMin + queryMax) >> 1;
+                }
+                else if (d < 256)
+                {
+                    return queryMax + 1;
+                }
+                else if (d < 512)
+                {
+                    return queryMin - 1;
+                }
+                else
+                {
+                    return ((d / 2) % 3) switch
+                    {
+                        0 => queryMin - 1,
+                        1 => queryMax + 1,
+                        2 => (queryMin + queryMax) >> 1,
+                        _ => throw new InvalidOperationException()
+                    };
+                }
             }
         }
 
-        public override long Cost()
-        {
-            return 42;
-        }
+        public override long Cost => 42;
 
         private readonly long queryMin;
         private readonly long queryMax;
@@ -138,14 +135,11 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             doc = target;
         }
 
-        public override int NumLevels()
-        {
-            return doLevels ? 3 : 1;
-        }
+        public override int NumLevels => doLevels ? 3 : 1;
 
-        public override int MinDocID(int level)
+        public override int GetMinDocID(int level)
         {
-            int rangeLog = 9 - NumLevels() + level;
+            int rangeLog = 9 - NumLevels + level;
             // the level is the log2 of the interval
             if (doc < 0)
             {
@@ -163,10 +157,10 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             }
         }
 
-        public override int MaxDocID(int level)
+        public override int GetMaxDocID(int level)
         {
-            int rangeLog = 9 - NumLevels() + level;
-            int minDocID = MinDocID(level);
+            int rangeLog = 9 - NumLevels + level;
+            int minDocID = GetMinDocID(level);
             return minDocID switch
             {
                 -1 => -1,
@@ -175,10 +169,10 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             };
         }
 
-        public override long MinValue(int level)
+        public override long GetMinValue(int level)
         {
-            int dStart = MinDocID(level) % 1024;
-            int dEnd = MaxDocID(level) % 1024;
+            int dStart = GetMinDocID(level) % 1024;
+            int dEnd = GetMaxDocID(level) % 1024;
             long min = long.MaxValue;
             if (dStart <= 127 && dEnd >= 0)
                 min = Math.Min(min, queryMin);
@@ -191,10 +185,10 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return min;
         }
 
-        public override long MaxValue(int level)
+        public override long GetMaxValue(int level)
         {
-            int dStart = MinDocID(level) % 1024;
-            int dEnd = MaxDocID(level) % 1024;
+            int dStart = GetMinDocID(level) % 1024;
+            int dEnd = GetMaxDocID(level) % 1024;
             long max = long.MinValue;
             if (dStart <= 127 && dEnd >= 0)
                 max = Math.Max(max, queryMax);
@@ -207,11 +201,11 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return max;
         }
 
-        public override int DocCount(int level)
+        public override int GetDocCount(int level)
         {
-            int rangeLog = 9 - NumLevels() + level;
+            int rangeLog = 9 - NumLevels + level;
             int blockSize = 1 << rangeLog;
-            int minDoc = MinDocID(level);
+            int minDoc = GetMinDocID(level);
             if (minDoc < 0 || minDoc >= MaxDoc)
             {
                 return 0;
@@ -228,26 +222,20 @@ public abstract class BaseDocValuesSkipperTests : LuceneTestCase
             return denseCount + sparseCount;
         }
 
-        public override long MinValue()
+        public override long MinValue => long.MinValue;
+
+        public override long MaxValue => long.MaxValue;
+
+        public override int DocCount
         {
-            return long.MinValue;
+            get
+            {
+                // 1088 + 480 = 1568
+                return DenseEnd + (MaxDoc - DenseEnd) / 2;
+            }
         }
 
-        public override long MaxValue()
-        {
-            return long.MaxValue;
-        }
-
-        public override int DocCount()
-        {
-            // 1088 + 480 = 1568
-            return DenseEnd + (MaxDoc - DenseEnd) / 2;
-        }
-
-        public override int MaxValueCount()
-        {
-            return 1;
-        }
+        public override int MaxValueCount => 1;
 
         private readonly bool doLevels;
         private readonly long queryMin;

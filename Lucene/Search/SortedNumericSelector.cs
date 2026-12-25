@@ -90,10 +90,7 @@ public class SortedNumericSelector
         {
         }
 
-        public override long LongValue()
-        {
-            return NumericUtils.SortableFloatBits((int)@in.LongValue());
-        }
+        public override long LongValue => NumericUtils.SortableFloatBits((int)@in.LongValue);
     }
 
     private sealed class AnonymousFilterNumericDocValues1 : FilterNumericDocValues
@@ -102,10 +99,7 @@ public class SortedNumericSelector
         {
         }
 
-        public override long LongValue()
-        {
-            return NumericUtils.SortableDoubleBits(@in.LongValue());
-        }
+        public override long LongValue => NumericUtils.SortableDoubleBits(@in.LongValue);
     }
 
     /// <summary>
@@ -120,10 +114,7 @@ public class SortedNumericSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
@@ -158,15 +149,9 @@ public class SortedNumericSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override long LongValue()
-        {
-            return value;
-        }
+        public override long LongValue => value;
     }
 
     /// <summary>
@@ -181,14 +166,11 @@ public class SortedNumericSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         private void SetValue()
         {
-            int count = @in.DocValueCount();
+            int count = @in.DocValueCount;
             for (int i = 0; i < count; i++)
             {
                 value = @in.NextValue();
@@ -228,14 +210,8 @@ public class SortedNumericSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override long LongValue()
-        {
-            return value;
-        }
+        public override long LongValue => value;
     }
 }

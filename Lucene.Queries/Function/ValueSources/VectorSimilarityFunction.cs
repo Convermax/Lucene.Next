@@ -48,7 +48,7 @@ public abstract class VectorSimilarityFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description() + " = " + StrVal(doc);
+            return this.pclass.Description + " = " + StrVal(doc);
         }
 
         private readonly VectorSimilarityFunction pclass;
@@ -78,8 +78,5 @@ public abstract class VectorSimilarityFunction : ValueSource
         return Objects.Hash(similarityFunction.GetHashCode(), vector1?.GetHashCode() ?? 0, vector2?.GetHashCode() ?? 0);
     }
 
-    public override string Description()
-    {
-        return similarityFunction.Name() + "(" + vector1.Description() + ", " + vector2.Description() + ")";
-    }
+    public override string Description => similarityFunction.Name() + "(" + vector1.Description + ", " + vector2.Description + ")";
 }

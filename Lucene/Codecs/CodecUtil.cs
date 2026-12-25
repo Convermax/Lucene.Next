@@ -46,7 +46,7 @@ public sealed class CodecUtil
     /// </list>
     /// <para>
     /// Note that the length of a codec header depends only upon the name of the codec, so this
-    /// length can be computed at any time with <see cref="HeaderLength(string)"/>.
+    /// length can be computed at any time with <see cref="GetHeaderLength(string)"/>.
     /// </para>
     /// </summary>
     /// <param name="out">Output stream</param>
@@ -59,7 +59,7 @@ public sealed class CodecUtil
     public static void WriteHeader(DataOutput @out, string codec, int version)
     {
         BytesRef bytes = new BytesRef(codec);
-        if (bytes.length != codec.Length || bytes.length >= 128)
+        if (bytes.Length != codec.Length || bytes.Length >= 128)
         {
             throw new ArgumentException("codec must be simple ASCII, less than 128 characters in length [got " + codec + "]");
         }
@@ -90,7 +90,7 @@ public sealed class CodecUtil
     /// </list>
     /// <para>
     /// Note that the length of an index header depends only upon the name of the codec and suffix,
-    /// so this length can be computed at any time with <see cref="IndexHeaderLength(string, string)"/>.
+    /// so this length can be computed at any time with <see cref="GetIndexHeaderLength(string, string)"/>.
     /// </para>
     /// </summary>
     /// <param name="out">Output stream</param>
@@ -114,13 +114,13 @@ public sealed class CodecUtil
         WriteHeader(@out, codec, version);
         @out.WriteBytes(id, 0, id.Length);
         BytesRef suffixBytes = new BytesRef(suffix);
-        if (suffixBytes.length != suffix.Length || suffixBytes.length >= 256)
+        if (suffixBytes.Length != suffix.Length || suffixBytes.Length >= 256)
         {
             throw new ArgumentException("suffix must be simple ASCII, less than 256 characters in length [got " + suffix + "]");
         }
 
-        @out.WriteByte((byte)suffixBytes.length);
-        @out.WriteBytes(suffixBytes.bytes, suffixBytes.offset, suffixBytes.length);
+        @out.WriteByte((byte)suffixBytes.Length);
+        @out.WriteBytes(suffixBytes.Bytes, suffixBytes.Offset, suffixBytes.Length);
     }
 
     /// <summary>
@@ -129,7 +129,7 @@ public sealed class CodecUtil
     /// <param name="codec">Codec name.</param>
     /// <returns>length of the entire codec header.</returns>
     /// <seealso cref="WriteHeader(DataOutput, string, int)"/>
-    public static int HeaderLength(string codec)
+    public static int GetHeaderLength(string codec)
     {
         return 9 + codec.Length;
     }
@@ -140,9 +140,9 @@ public sealed class CodecUtil
     /// <param name="codec">Codec name.</param>
     /// <returns>length of the entire index header.</returns>
     /// <seealso cref="WriteIndexHeader(DataOutput, string, int, byte[], string)"/>
-    public static int IndexHeaderLength(string codec, string suffix)
+    public static int GetIndexHeaderLength(string codec, string suffix)
     {
-        return HeaderLength(codec) + StringHelper.IdLength + 1 + suffix.Length;
+        return GetHeaderLength(codec) + StringHelper.IdLength + 1 + suffix.Length;
     }
 
     /// <summary>
@@ -253,9 +253,9 @@ public sealed class CodecUtil
     public static void VerifyAndCopyIndexHeader(IndexInput @in, DataOutput @out, byte[] expectedID)
     {
         // make sure it's large enough to have a header and footer
-        if (@in.Length() < FooterLength() + HeaderLength(""))
+        if (@in.Length < FooterLength + GetHeaderLength(""))
         {
-            throw new CorruptIndexException("compound sub-files must have a valid codec header and footer: file is too small (" + @in.Length() + " bytes)", @in);
+            throw new CorruptIndexException("compound sub-files must have a valid codec header and footer: file is too small (" + @in.Length + " bytes)", @in);
         }
 
         int actualHeader = ReadBEInt(@in);
@@ -296,9 +296,9 @@ public sealed class CodecUtil
 
         string codec = @in.ReadString();
         ReadBEInt(@in);
-        @in.Seek(@in.GetFilePointer() + StringHelper.IdLength);
+        @in.Seek(@in.FilePointer + StringHelper.IdLength);
         int suffixLength = @in.ReadByte() & 0xFF;
-        byte[] bytes = new byte[HeaderLength(codec) + StringHelper.IdLength + 1 + suffixLength];
+        byte[] bytes = new byte[GetHeaderLength(codec) + StringHelper.IdLength + 1 + suffixLength];
         @in.Seek(0);
         @in.ReadBytes(bytes, 0, bytes.Length);
         return bytes;
@@ -309,15 +309,15 @@ public sealed class CodecUtil
     /// </summary>
     public static byte[] ReadFooter(IndexInput @in)
     {
-        if (@in.Length() < FooterLength())
+        if (@in.Length < FooterLength)
         {
-            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length() + " but footerLength==" + FooterLength(), @in);
+            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length + " but footerLength==" + FooterLength, @in);
         }
 
-        @in.Seek(@in.Length() - FooterLength());
+        @in.Seek(@in.Length - FooterLength);
         ValidateFooter(@in);
-        @in.Seek(@in.Length() - FooterLength());
-        byte[] bytes = new byte[FooterLength()];
+        @in.Seek(@in.Length - FooterLength);
+        byte[] bytes = new byte[FooterLength];
         @in.ReadBytes(bytes, 0, bytes.Length);
         return bytes;
     }
@@ -385,10 +385,7 @@ public sealed class CodecUtil
     /// </summary>
     /// <returns>length of the entire codec footer.</returns>
     /// <seealso cref="WriteFooter(IndexOutput)"/>
-    public static int FooterLength()
-    {
-        return 16;
-    }
+    public static int FooterLength => 16;
 
     /// <summary>
     /// Validates the codec footer previously written by <see cref="WriteFooter"/>.
@@ -399,7 +396,7 @@ public sealed class CodecUtil
     public static long CheckFooter(ChecksumIndexInput @in)
     {
         ValidateFooter(@in);
-        long actualChecksum = @in.GetChecksum();
+        long actualChecksum = @in.Checksum;
         long expectedChecksum = ReadCRC(@in);
         if (expectedChecksum != actualChecksum)
         {
@@ -449,8 +446,8 @@ public sealed class CodecUtil
                 // main exception and the prior exception gets suppressed. Otherwise we
                 // return the prior exception with a suppressed exception that notifies
                 // the user that checksums matched.
-                long remaining = @in.Length() - @in.GetFilePointer();
-                if (remaining < FooterLength())
+                long remaining = @in.Length - @in.FilePointer;
+                if (remaining < FooterLength)
                 {
                     // corruption caused us to read into the checksum footer already: we can't proceed
                     throw new CorruptIndexException("checksum status indeterminate: remaining=" + remaining + "; please run checkindex for more details", @in);
@@ -458,7 +455,7 @@ public sealed class CodecUtil
                 else
                 {
                     // otherwise, skip any unread bytes.
-                    @in.SkipBytes(remaining - FooterLength());
+                    @in.SkipBytes(remaining - FooterLength);
                     // now check the footer
                     long checksum = CheckFooter(@in);
                     if (!(priorException is IndexFormatTooOldException))
@@ -492,12 +489,12 @@ public sealed class CodecUtil
     /// <exception cref="IOException">if the footer is invalid</exception>
     public static long RetrieveChecksum(IndexInput @in)
     {
-        if (@in.Length() < FooterLength())
+        if (@in.Length < FooterLength)
         {
-            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length() + " but footerLength==" + FooterLength(), @in);
+            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + @in.Length + " but footerLength==" + FooterLength, @in);
         }
 
-        @in.Seek(@in.Length() - FooterLength());
+        @in.Seek(@in.Length - FooterLength);
         ValidateFooter(@in);
         return ReadCRC(@in);
     }
@@ -509,18 +506,18 @@ public sealed class CodecUtil
     /// <exception cref="IOException">if the footer is invalid</exception>
     public static long RetrieveChecksum(IndexInput @in, long expectedLength)
     {
-        if (expectedLength < FooterLength())
+        if (expectedLength < FooterLength)
         {
             throw new ArgumentException("expectedLength cannot be less than the footer length");
         }
 
-        if (@in.Length() < expectedLength)
+        if (@in.Length < expectedLength)
         {
-            throw new CorruptIndexException("truncated file: length=" + @in.Length() + " but expectedLength==" + expectedLength, @in);
+            throw new CorruptIndexException("truncated file: length=" + @in.Length + " but expectedLength==" + expectedLength, @in);
         }
-        else if (@in.Length() > expectedLength)
+        else if (@in.Length > expectedLength)
         {
-            throw new CorruptIndexException("file too long: length=" + @in.Length() + " but expectedLength==" + expectedLength, @in);
+            throw new CorruptIndexException("file too long: length=" + @in.Length + " but expectedLength==" + expectedLength, @in);
         }
 
         return RetrieveChecksum(@in);
@@ -528,15 +525,15 @@ public sealed class CodecUtil
 
     private static void ValidateFooter(IndexInput @in)
     {
-        long remaining = @in.Length() - @in.GetFilePointer();
-        long expected = FooterLength();
+        long remaining = @in.Length - @in.FilePointer;
+        long expected = FooterLength;
         if (remaining < expected)
         {
-            throw new CorruptIndexException("misplaced codec footer (file truncated?): remaining=" + remaining + ", expected=" + expected + ", fp=" + @in.GetFilePointer(), @in);
+            throw new CorruptIndexException("misplaced codec footer (file truncated?): remaining=" + remaining + ", expected=" + expected + ", fp=" + @in.FilePointer, @in);
         }
         else if (remaining > expected)
         {
-            throw new CorruptIndexException("misplaced codec footer (file extended?): remaining=" + remaining + ", expected=" + expected + ", fp=" + @in.GetFilePointer(), @in);
+            throw new CorruptIndexException("misplaced codec footer (file extended?): remaining=" + remaining + ", expected=" + expected + ", fp=" + @in.FilePointer, @in);
         }
 
         int magic = ReadBEInt(@in);
@@ -587,7 +584,7 @@ public sealed class CodecUtil
 
     internal static long ChecksumEntireFile(IndexInput input, MergePolicy.OneMerge merge, long abortCheckInterval)
     {
-        if (merge != null && merge.AreInputsVerified())
+        if (merge != null && merge.AreInputsVerified)
         {
             // This merge read this file end to end once already, and a second pass over the same bytes
             // cannot find anything the first one missed. Reading the footer still catches a truncated
@@ -599,24 +596,24 @@ public sealed class CodecUtil
         IndexInput clone = input.Clone();
         clone.Seek(0);
         ChecksumIndexInput @in = new BufferedChecksumIndexInput(clone);
-        if (Asserts.Enabled && !(@in.GetFilePointer() == 0))
+        if (Asserts.Enabled && !(@in.FilePointer == 0))
             throw new InvalidOperationException("@in.GetFilePointer()==0");
-        long len = @in.Length();
-        if (len < FooterLength())
+        long len = @in.Length;
+        if (len < FooterLength)
         {
-            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + len + " but footerLength==" + FooterLength(), input);
+            throw new CorruptIndexException("misplaced codec footer (file truncated?): length=" + len + " but footerLength==" + FooterLength, input);
         }
 
-        long target = len - FooterLength();
+        long target = len - FooterLength;
         if (merge == null || target <= abortCheckInterval)
         {
             @in.Seek(target);
         }
         else
         {
-            while (@in.GetFilePointer() < target)
+            while (@in.FilePointer < target)
             {
-                @in.Seek(Math.Min(@in.GetFilePointer() + abortCheckInterval, target));
+                @in.Seek(Math.Min(@in.FilePointer + abortCheckInterval, target));
                 merge.CheckAborted();
             }
         }
@@ -647,7 +644,7 @@ public sealed class CodecUtil
     /// <exception cref="IOException">if an i/o error occurs</exception>
     internal static void WriteCRC(IndexOutput output)
     {
-        long value = output.GetChecksum();
+        long value = output.Checksum;
         if ((value & unchecked((long)0xFFFFFFFF00000000)) != 0)
         {
             throw new InvalidOperationException("Illegal CRC-32 checksum: " + value + " (resource=" + output + ")");

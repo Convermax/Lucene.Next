@@ -195,7 +195,7 @@ public class TestIndexInput : LuceneTestCase
 
     internal virtual void CheckSeeksAndSkips(IndexInput @is, Random random)
     {
-        long len = @is.Length();
+        long len = @is.Length;
         int iterations = LuceneTestCase.TestNightly ? 1000 : 10;
         for (int i = 0; i < iterations; i++)
         {
@@ -220,8 +220,8 @@ public class TestIndexInput : LuceneTestCase
                 AssertEquals(startByte1, startByte2);
                 AssertEquals(endByte1, endByte2);
                 // +1 since we read the byte we seek/skip to
-                AssertEquals(curr + skipDelta + 1, @is.GetFilePointer());
-                curr = @is.GetFilePointer();
+                AssertEquals(curr + skipDelta + 1, @is.FilePointer);
+                curr = @is.FilePointer;
             }
         }
     }
@@ -264,12 +264,12 @@ public class TestIndexInput : LuceneTestCase
         long len = LuceneTestCase.TestNightly ? long.MaxValue : 1000000;
         long maxSeekPos = len - 1;
         IndexInput @is = GetIndexInput(len);
-        while (@is.GetFilePointer() < maxSeekPos)
+        while (@is.FilePointer < maxSeekPos)
         {
-            long seekPos = TestUtil.NextLong(Random(), @is.GetFilePointer(), maxSeekPos);
-            long skipDelta = seekPos - @is.GetFilePointer();
+            long seekPos = TestUtil.NextLong(Random(), @is.FilePointer, maxSeekPos);
+            long skipDelta = seekPos - @is.FilePointer;
             @is.SkipBytes(skipDelta);
-            AssertEquals(seekPos, @is.GetFilePointer());
+            AssertEquals(seekPos, @is.FilePointer);
         }
     }
 
@@ -296,15 +296,9 @@ public class TestIndexInput : LuceneTestCase
             this.pos = pos;
         }
 
-        public override long GetFilePointer()
-        {
-            return pos;
-        }
+        public override long FilePointer => pos;
 
-        public override long Length()
-        {
-            return len;
-        }
+        public override long Length => len;
 
         public override byte ReadByte()
         {

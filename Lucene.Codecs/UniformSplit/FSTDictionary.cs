@@ -41,8 +41,8 @@ public class FSTDictionary : IIndexDictionary
         {
             ByteBuffersDataOutput bytesDataOutput = ByteBuffersDataOutput.NewResettableInstance();
             fst.Save(bytesDataOutput, bytesDataOutput);
-            IWritableBytes encodedBytes = blockEncoder(bytesDataOutput.ToDataInput(), bytesDataOutput.Size());
-            output.WriteVLong(encodedBytes.Size());
+            IWritableBytes encodedBytes = blockEncoder(bytesDataOutput.ToDataInput(), bytesDataOutput.Count);
+            output.WriteVLong(encodedBytes.Count);
             encodedBytes.WriteTo(output);
         }
     }
@@ -62,13 +62,13 @@ public class FSTDictionary : IIndexDictionary
         {
             long numBytes = input.ReadVLong();
             BytesRef decodedBytes = blockDecoder(input, numBytes);
-            fstDataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
+            fstDataInput = new ByteArrayDataInput(decodedBytes.Bytes, 0, decodedBytes.Length);
             // OffHeapFSTStore.init() requires a DataInput which is an instance of IndexInput.
             // When the block is decoded we must load the FST on heap.
             isFSTOnHeap = true;
         }
 
-        PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
+        PositiveIntOutputs fstOutputs = PositiveIntOutputs.Singleton;
         FST.FSTMetadata<Long> metadata = FST.ReadMetadata(fstDataInput, fstOutputs);
         FST<Long> fst;
         if (isFSTOnHeap)
@@ -78,32 +78,32 @@ public class FSTDictionary : IIndexDictionary
         else
         {
             IndexInput indexInput = (IndexInput)fstDataInput;
-            fst = FST.FromFSTReader(metadata, new OffHeapFSTStore<Long>(indexInput, indexInput.GetFilePointer(), metadata));
+            fst = FST.FromFSTReader(metadata, new OffHeapFSTStore<Long>(indexInput, indexInput.FilePointer, metadata));
         }
 
         return new FSTDictionary(fst);
     }
 
-    public virtual BrowserClass Browser()
+    public virtual Browser GetBrowser()
     {
-        return new BrowserClass(this);
+        return new Browser(this);
     }
 
     /// <summary>
-    /// Stateful <see cref="Browser"/> to seek a term in this <see cref="FSTDictionary"/> and get its corresponding
+    /// Stateful <see cref="GetBrowser"/> to seek a term in this <see cref="FSTDictionary"/> and get its corresponding
     /// block file pointer in the block file.
     /// </summary>
-    public class BrowserClass : IIndexDictionary.BrowserInterface
+    public class Browser : IIndexDictionary.IBrowserInterface
     {
         protected readonly BytesRefFSTEnum<Long> fstEnum;
         public virtual long SeekBlock(BytesRef term)
         {
             BytesRefFSTEnum<Long>.InputOutput<Long> seekFloor = fstEnum.SeekFloor(term);
-            return seekFloor == null ? -1 : seekFloor.output;
+            return seekFloor == null ? -1 : seekFloor.Output;
         }
 
         private readonly FSTDictionary pclass;
-        public BrowserClass(FSTDictionary pclass)
+        public Browser(FSTDictionary pclass)
         {
             this.pclass = pclass;
             fstEnum = new BytesRefFSTEnum<Long>(this.pclass.fst);
@@ -111,7 +111,7 @@ public class FSTDictionary : IIndexDictionary
     }
 
     /// <summary>
-    /// Provides stateful <see cref="Browser"/> to seek in the <see cref="FSTDictionary"/>.
+    /// Provides stateful <see cref="GetBrowser"/> to seek in the <see cref="FSTDictionary"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class BrowserSupplier/* : IndexDictionary.BrowserSupplier*/
@@ -132,7 +132,7 @@ public class FSTDictionary : IIndexDictionary
             this.isFSTOnHeap = isFSTOnHeap;
         }
 
-        public virtual IIndexDictionary.BrowserInterface Get()
+        public virtual IIndexDictionary.IBrowserInterface Get()
         {
             // This double-check idiom does not require the dictionary to be volatile
             // because it is immutable. See section "Double-Checked Locking Immutable Objects"
@@ -148,7 +148,7 @@ public class FSTDictionary : IIndexDictionary
                 }
             }
 
-            return dictionary.Browser();
+            return dictionary.GetBrowser();
         }
     }
 
@@ -162,7 +162,7 @@ public class FSTDictionary : IIndexDictionary
         protected readonly IntsRefBuilder scratchInts;
         public Builder()
         {
-            PositiveIntOutputs outputs = PositiveIntOutputs.GetSingleton();
+            PositiveIntOutputs outputs = PositiveIntOutputs.Singleton;
             fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, outputs).Build();
             scratchInts = new IntsRefBuilder();
         }
@@ -174,7 +174,7 @@ public class FSTDictionary : IIndexDictionary
 
         public virtual FSTDictionary Build()
         {
-            return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
+            return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader));
         }
 
         IIndexDictionary IIndexDictionary.IBuilder.Build()
@@ -183,8 +183,8 @@ public class FSTDictionary : IIndexDictionary
         }
     }
 
-    IIndexDictionary.BrowserInterface IIndexDictionary.Browser()
+    IIndexDictionary.IBrowserInterface IIndexDictionary.GetBrowser()
     {
-        return Browser();
+        return GetBrowser();
     }
 }

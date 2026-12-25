@@ -62,8 +62,8 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     float[] queryVector = RandomVector(dims);
                     Query q = new KnnFloatVectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
-                    AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.totalHits.relation);
+                    AssertEquals(k, collectedDocs.TotalHits.Value);
+                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.TotalHits.Relation);
                 }
             }
         }
@@ -99,8 +99,8 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     // Routes scoring through Lucene104ScalarQuantizedVectorScorer's short[] (fp16) branch.
                     Query q = new KnnFloat16VectorQuery(fieldName, queryVector, k);
                     TopDocs collectedDocs = searcher.Search(q, k);
-                    AssertEquals(k, collectedDocs.totalHits.value);
-                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.totalHits.relation);
+                    AssertEquals(k, collectedDocs.TotalHits.Value);
+                    AssertEquals(TotalHitsRelation.EqualTo, collectedDocs.TotalHits.Relation);
                 }
             }
         }
@@ -108,11 +108,11 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
 
     public virtual void TestToString()
     {
-        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
+        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.Default);
         string expectedPattern = "Lucene104ScalarQuantizedVectorsFormat(" + "name=Lucene104ScalarQuantizedVectorsFormat, " + "encoding=UNSIGNED_BYTE, " + "flatVectorScorer=Lucene104ScalarQuantizedVectorScorer(nonQuantizedDelegate={0}()), " + "rawVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer={1}()))";
         var defaultScorer = String.Format(Locale.Root, expectedPattern, "DefaultFlatVectorScorer", "DefaultFlatVectorScorer");
         var memSegScorer = String.Format(Locale.Root, expectedPattern, "Lucene99MemorySegmentFlatVectorsScorer", "Lucene99MemorySegmentFlatVectorsScorer");
-        AssertThat(customCodec.KnnVectorsFormat().ToString(), Is(OneOf(defaultScorer, memSegScorer)));
+        AssertThat(customCodec.KnnVectorsFormat.ToString(), Is(OneOf(defaultScorer, memSegScorer)));
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
@@ -121,10 +121,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
         }
 
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            return new Lucene104ScalarQuantizedVectorsFormat();
-        }
+        public override KnnVectorsFormat KnnVectorsFormat => new Lucene104ScalarQuantizedVectorsFormat();
     }
 
     public override void TestRandomWithUpdatesAndGraph()
@@ -203,10 +200,10 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 {
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
-                    AssertEquals(numKeep, vectorValues.Size());
+                    AssertEquals(numKeep, vectorValues.Count);
 
                     QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)vectorValues).GetQuantizedVectorValues();
-                    float[] centroid = qvectorValues.GetCentroid();
+                    float[] centroid = qvectorValues.Centroid;
                     AssertEquals(dims, centroid.Length);
 
                     // The correct centroid is exactly the all-ones vector.
@@ -264,9 +261,9 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 {
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
-                    AssertEquals(vectorValues.Size(), numVectors);
+                    AssertEquals(vectorValues.Count, numVectors);
                     QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)vectorValues).GetQuantizedVectorValues();
-                    float[] centroid = qvectorValues.GetCentroid();
+                    float[] centroid = qvectorValues.Centroid;
                     AssertEquals(centroid.Length, dims);
                     OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(similarityFunction);
                     byte[] scratch = new byte[encoding.GetDiscreteDimensions(dims)];
@@ -276,10 +273,10 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                         vectorValues = new NormalizedFloatVectorValues(vectorValues);
                     }
 
-                    KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetIterator();
                     while (docIndexIterator.NextDoc() != NoMoreDocs)
                     {
-                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.VectorValue(docIndexIterator.Index()), scratch, encoding.GetBits(), centroid);
+                        OptimizedScalarQuantizer.QuantizationResult corrections = quantizer.ScalarQuantize(vectorValues.GetVectorValue(docIndexIterator.Index), scratch, encoding.GetBits(), centroid);
                         switch (encoding)
                         {
                             case ScalarEncoding.UnsignedByte:
@@ -297,12 +294,12 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                                 break;
                         }
 
-                        AssertArrayEquals(expectedVector, qvectorValues.VectorValue(docIndexIterator.Index()));
-                        var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index());
-                        AssertEquals(corrections.lowerInterval, actualCorrections.lowerInterval, 0.00001F);
-                        AssertEquals(corrections.upperInterval, actualCorrections.upperInterval, 0.00001F);
-                        AssertEquals(corrections.additionalCorrection, actualCorrections.additionalCorrection, 0.00001F);
-                        AssertEquals(corrections.quantizedComponentSum, actualCorrections.quantizedComponentSum);
+                        AssertArrayEquals(expectedVector, qvectorValues.GetVectorValue(docIndexIterator.Index));
+                        var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index);
+                        AssertEquals(corrections.LowerInterval, actualCorrections.LowerInterval, 0.00001F);
+                        AssertEquals(corrections.UpperInterval, actualCorrections.UpperInterval, 0.00001F);
+                        AssertEquals(corrections.AdditionalCorrection, actualCorrections.AdditionalCorrection, 0.00001F);
+                        AssertEquals(corrections.QuantizedComponentSum, actualCorrections.QuantizedComponentSum);
                     }
                 }
             }
@@ -328,7 +325,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     QuantizedByteVectorValues values = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)GetOnlyLeafReader(reader).GetFloatVectorValues("field")).GetQuantizedVectorValues();
                     OptimizedScalarQuantizer.QuantizationResult expected = values.GetCorrectiveTerms(0);
                     // cache vector 0, then read only the corrective terms of vector 1
-                    values.VectorValue(0);
+                    values.GetVectorValue(0);
                     values.GetCorrectiveTerms(1);
                     AssertEquals(expected, values.GetCorrectiveTerms(0));
                 }
@@ -373,9 +370,9 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 {
                     LeafReader r = GetOnlyLeafReader(reader);
                     Float16VectorValues vectorValues = r.GetFloat16VectorValues(fieldName);
-                    AssertEquals(vectorValues.Size(), numVectors);
+                    AssertEquals(vectorValues.Count, numVectors);
                     QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedFloat16VectorValues)vectorValues).GetQuantizedVectorValues();
-                    float[] centroid = qvectorValues.GetCentroid();
+                    float[] centroid = qvectorValues.Centroid;
                     AssertEquals(centroid.Length, dims);
 
                     OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(similarityFunction);
@@ -383,11 +380,11 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     byte[] expectedVector = new byte[encoding.GetDocPackedLength(scratch.Length)];
                     float[] inflated = new float[dims];
 
-                    KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetIterator();
                     while (docIndexIterator.NextDoc() != NoMoreDocs)
                     {
                         // Reproduce the writer's fp16 reference: inflate to fp32, normalize for COSINE.
-                        short[] raw = vectorValues.VectorValue(docIndexIterator.Index());
+                        short[] raw = vectorValues.GetVectorValue(docIndexIterator.Index);
                         for (int i = 0; i < dims; i++)
                         {
                             inflated[i] = FloatUtils.Float16ToFloat(raw[i]);
@@ -416,12 +413,12 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                                 break;
                         }
 
-                        AssertArrayEquals(expectedVector, qvectorValues.VectorValue(docIndexIterator.Index()));
-                        var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index());
-                        AssertEquals(corrections.lowerInterval, actualCorrections.lowerInterval, 0.00001F);
-                        AssertEquals(corrections.upperInterval, actualCorrections.upperInterval, 0.00001F);
-                        AssertEquals(corrections.additionalCorrection, actualCorrections.additionalCorrection, 0.00001F);
-                        AssertEquals(corrections.quantizedComponentSum, actualCorrections.quantizedComponentSum);
+                        AssertArrayEquals(expectedVector, qvectorValues.GetVectorValue(docIndexIterator.Index));
+                        var actualCorrections = qvectorValues.GetCorrectiveTerms(docIndexIterator.Index);
+                        AssertEquals(corrections.LowerInterval, actualCorrections.LowerInterval, 0.00001F);
+                        AssertEquals(corrections.UpperInterval, actualCorrections.UpperInterval, 0.00001F);
+                        AssertEquals(corrections.AdditionalCorrection, actualCorrections.AdditionalCorrection, 0.00001F);
+                        AssertEquals(corrections.QuantizedComponentSum, actualCorrections.QuantizedComponentSum);
                     }
                 }
             }
@@ -472,16 +469,16 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                 LeafReader r = GetOnlyLeafReader(reader);
                 if (r is CodecReader codecReader)
                 {
-                    KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader();
+                    KnnVectorsReader knnVectorsReader = codecReader.VectorReader;
                     knnVectorsReader = knnVectorsReader.UnwrapReaderForField(vectorFieldName);
                     // With raw vectors dropped this routes through OffHeapScalarQuantizedFloat16VectorValues.
                     Float16VectorValues float16VectorValues = knnVectorsReader.GetFloat16VectorValues(vectorFieldName);
-                    if (float16VectorValues.Size() > 0)
+                    if (float16VectorValues.Count > 0)
                     {
-                        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
+                        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetIterator();
                         for (int docId = iter.NextDoc(); docId != NoMoreDocs; docId = iter.NextDoc())
                         {
-                            short[] dequantizedVector = float16VectorValues.VectorValue(iter.Index());
+                            short[] dequantizedVector = float16VectorValues.GetVectorValue(iter.Index);
                             short[] originalVector = vectors[docId];
                             float mae = 0;
                             for (int i = 0; i < dim; i++)
@@ -544,7 +541,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             // match exactly rather than merely within a quantization-error tolerance.
             Dictionary<int, float> actualScores = ScoreAllFloat16Docs(dir, vectorFieldName, query);
             AssertEquals(expectedScores.KeySet(), actualScores.KeySet());
-            foreach (KeyValuePair<int, float> entry in expectedScores.EntrySet())
+            foreach (KeyValuePair<int, float> entry in expectedScores.GetEntrySet())
             {
                 AssertEquals("score changed for doc " + entry.Key + " after dropping raw vectors", entry.Value, actualScores[entry.Key], 0F);
             }
@@ -564,12 +561,12 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             LeafReader leafReader = GetOnlyLeafReader(reader);
             if (leafReader is CodecReader codecReader)
             {
-                KnnVectorsReader knnVectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(field);
+                KnnVectorsReader knnVectorsReader = codecReader.VectorReader.UnwrapReaderForField(field);
                 Float16VectorValues float16VectorValues = knnVectorsReader.GetFloat16VectorValues(field);
                 AssertNotNull(float16VectorValues);
-                IVectorScorer scorer = float16VectorValues.Scorer(query);
+                IVectorScorer scorer = float16VectorValues.GetScorer(query);
                 AssertNotNull(scorer);
-                DocIdSetIterator iterator = scorer.GetEnumerator();
+                DocIdSetIterator iterator = scorer.GetIterator();
                 for (int doc = iterator.NextDoc(); doc != NoMoreDocs; doc = iterator.NextDoc())
                 {
                     scores.Put(doc, scorer.Score());

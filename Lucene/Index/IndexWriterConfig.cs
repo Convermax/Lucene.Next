@@ -10,7 +10,7 @@ namespace Lucene.Index;
 
 /// <summary>
 /// <para>
-/// Holds all the configuration that is used to create an <see cref="IndexWriter"/>. Once <see cref="IndexWriter"/> has been created with this object, changes to this object will not affect the <see cref="IndexWriter"/> instance. For that, use <see cref="LiveIndexWriterConfig"/> that is returned from <see cref="IndexWriter.GetConfig()"/>.
+/// Holds all the configuration that is used to create an <see cref="IndexWriter"/>. Once <see cref="IndexWriter"/> has been created with this object, changes to this object will not affect the <see cref="IndexWriter"/> instance. For that, use <see cref="LiveIndexWriterConfig"/> that is returned from <see cref="IndexWriter.Config"/>.
 /// </para>
 /// <para>
 /// All setter methods return <see cref="IndexWriterConfig"/> to allow chaining settings conveniently,
@@ -22,7 +22,7 @@ namespace Lucene.Index;
 /// </code>
 /// </summary>
 /// <remarks>Since: 3.1</remarks>
-/// <seealso cref="IndexWriter.GetConfig()"/>
+/// <seealso cref="IndexWriter.Config"/>
 public sealed class IndexWriterConfig : LiveIndexWriterConfig
 {
     /// <summary>
@@ -124,10 +124,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override OpenMode GetOpenMode()
-    {
-        return openMode;
-    }
+    public override OpenMode OpenMode => openMode;
 
     /// <summary>
     /// <para>
@@ -146,9 +143,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <param name="indexCreatedVersionMajor">the major version to use for compatibility</param>
     public IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Version.Latest.major)
+        if (indexCreatedVersionMajor > Version.Latest.Major)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.major + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.Latest.Major + ", but got: " + indexCreatedVersionMajor);
         }
 
         if (indexCreatedVersionMajor < Version.MinSupportedMajor)
@@ -188,16 +185,13 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override IndexDeletionPolicy GetIndexDeletionPolicy()
-    {
-        return delPolicy;
-    }
+    public override IndexDeletionPolicy IndexDeletionPolicy => delPolicy;
 
     /// <summary>
     /// <para>
     /// Expert: allows to open a certain commit point. The default is null which opens the latest
     /// commit point. This can also be used to open <see cref="IndexWriter"/> from a near-real-time reader,
-    /// if you pass the reader's <see cref="DirectoryReader.GetIndexCommit"/>.
+    /// if you pass the reader's <see cref="DirectoryReader.IndexCommit"/>.
     /// </para>
     /// <para>
     /// Only takes effect when IndexWriter is first created.
@@ -209,10 +203,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override IndexCommit GetIndexCommit()
-    {
-        return commit;
-    }
+    public override IndexCommit IndexCommit => commit;
 
     /// <summary>
     /// <para>
@@ -236,10 +227,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override Similarity GetSimilarity()
-    {
-        return similarity;
-    }
+    public override Similarity Similarity => similarity;
 
     /// <summary>
     /// <para>
@@ -263,10 +251,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override MergeScheduler GetMergeScheduler()
-    {
-        return mergeScheduler;
-    }
+    public override MergeScheduler MergeScheduler => mergeScheduler;
 
     /// <summary>
     /// <para>
@@ -287,15 +272,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override Codec GetCodec()
-    {
-        return codec;
-    }
+    public override Codec Codec => codec;
 
-    public override MergePolicy GetMergePolicy()
-    {
-        return mergePolicy;
-    }
+    public override MergePolicy MergePolicy => mergePolicy;
 
     /// <summary>
     /// <para>
@@ -314,10 +293,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override bool GetReaderPooling()
-    {
-        return readerPooling;
-    }
+    public override bool ReaderPooling => readerPooling;
 
     /// <summary>
     /// <para>
@@ -367,7 +343,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Expert: Sets the maximum memory consumption per thread triggering a forced flush if exceeded. A
     /// <see cref="DocumentsWriterPerThread"/> is forcefully flushed once it exceeds this limit even if the
-    /// <see cref="GetRAMBufferSizeMB()"/> has not been exceeded. This is a safety limit to prevent a <see cref="DocumentsWriterPerThread"/> from address space exhaustion due to its internal 32 bit signed
+    /// <see cref="RAMBufferSizeMB"/> has not been exceeded. This is a safety limit to prevent a <see cref="DocumentsWriterPerThread"/> from address space exhaustion due to its internal 32 bit signed
     /// integer based memory addressing. The given value must be less that 2GB (2048MB)
     /// </summary>
     /// <seealso cref="DefaultRamPerThreadHardLimitMb"/>
@@ -382,40 +358,19 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override int GetRAMPerThreadHardLimitMB()
-    {
-        return perThreadHardLimitMB;
-    }
+    public override int RAMPerThreadHardLimitMB => perThreadHardLimitMB;
 
-    internal override FlushPolicy GetFlushPolicy()
-    {
-        return flushPolicy;
-    }
+    internal override FlushPolicy FlushPolicy => flushPolicy;
 
-    public override InfoStream GetInfoStream()
-    {
-        return infoStream;
-    }
+    public override InfoStream InfoStream => infoStream;
 
-    public override Analyzer GetAnalyzer()
-    {
-        return base.GetAnalyzer();
-    }
+    public override Analyzer Analyzer => base.Analyzer;
 
-    public override int GetMaxBufferedDocs()
-    {
-        return base.GetMaxBufferedDocs();
-    }
+    public override int MaxBufferedDocs => base.MaxBufferedDocs;
 
-    public override IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
-    {
-        return base.GetMergedSegmentWarmer();
-    }
+    public override IndexWriter.IndexReaderWarmer MergedSegmentWarmer => base.MergedSegmentWarmer;
 
-    public override double GetRAMBufferSizeMB()
-    {
-        return base.GetRAMBufferSizeMB();
-    }
+    public override double RAMBufferSizeMB => base.RAMBufferSizeMB;
 
     /// <summary>
     /// Information about merges, deletes and a message when maxFieldLength is reached will be printed
@@ -518,7 +473,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         }
 
         this.indexSort = sort;
-        this.indexSortFields = Arrays.Stream(sort.GetSort()).Map(v => v.GetField()).Collect(Collectors.ToSet<string>());
+        this.indexSortFields = Arrays.Stream(sort.GetSort()).Map(v => v.Field).Collect(Collectors.ToSet<string>());
         return this;
     }
 
@@ -574,7 +529,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// considered as soft-deleted even if they have a value in the soft-deletes field.
     /// </para>
     /// </summary>
-    /// <remarks>See <c>GetSoftDeletesField()</c></remarks>
+    /// <remarks>See <c>SoftDeletesField</c></remarks>
     public IndexWriterConfig SetSoftDeletesField(string softDeletesField)
     {
         this.softDeletesField = softDeletesField;

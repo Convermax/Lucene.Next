@@ -10,8 +10,8 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     private static Token Token(string term, int posInc, int posLength, int startOffset, int endOffset)
     {
         Token t = new Token(term, startOffset, endOffset);
-        t.SetPositionIncrement(posInc);
-        t.SetPositionLength(posLength);
+        t.PositionIncrement = posInc;
+        t.PositionLength = posLength;
         return t;
     }
 
@@ -347,7 +347,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
         // Until then converting to automaton will pull text through and check if we hit asserts.
         // checkAnalysisConsistency(random, withFlattenGraph, false, text);
         TokenStreamToAutomaton tsta = new TokenStreamToAutomaton();
-        TokenStream flattenedTokenStream = withFlattenGraph.TokenStream("field", text);
+        TokenStream flattenedTokenStream = withFlattenGraph.GetTokenStream("field", text);
         AssertFalse(Operations.HasDeadStates(tsta.ToAutomaton(flattenedTokenStream)));
         flattenedTokenStream.Dispose(); /*
      *  CheckGeneralization can get VERY slow as matching holes to tokens or other holes generates a lot of potentially valid paths.
@@ -400,11 +400,11 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
         {
             int wordLen = Random().NextInt(5) + 5;
             BytesRef @ref = new BytesRef(wordLen);
-            @ref.length = wordLen;
-            @ref.offset = 0;
+            @ref.Length = wordLen;
+            @ref.Offset = 0;
             for (int j = 0; j < wordLen; j++)
             {
-                @ref.bytes[j] = (byte)(Random().NextInt(5) + 65);
+                @ref.Bytes[j] = (byte)(Random().NextInt(5) + 65);
             }
 
             acceptStrings.Add(@ref);
@@ -435,15 +435,15 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
         IList<BytesRef> acceptStringsWithPosSep = new List<BytesRef>();
         foreach (BytesRef acceptString in acceptStrings)
         {
-            BytesRef withPosSep = new BytesRef(acceptString.length * 2 - 1);
-            withPosSep.length = acceptString.length * 2 - 1;
-            withPosSep.offset = 0;
-            for (int i = 0; i < acceptString.length; i++)
+            BytesRef withPosSep = new BytesRef(acceptString.Length * 2 - 1);
+            withPosSep.Length = acceptString.Length * 2 - 1;
+            withPosSep.Offset = 0;
+            for (int i = 0; i < acceptString.Length; i++)
             {
-                withPosSep.bytes[i * 2] = acceptString.bytes[i];
-                if (i * 2 + 1 < withPosSep.length)
+                withPosSep.Bytes[i * 2] = acceptString.Bytes[i];
+                if (i * 2 + 1 < withPosSep.Length)
                 {
-                    withPosSep.bytes[i * 2 + 1] = TokenStreamToAutomaton.PosSep;
+                    withPosSep.Bytes[i * 2 + 1] = TokenStreamToAutomaton.PosSep;
                 }
             }
 
@@ -463,7 +463,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <returns>true if acceptString is accepted by the automaton. otherwise false.</returns>
     public virtual bool RecursivelyValidate(BytesRef acceptString, int acceptStringIndex, int state, Automaton automaton)
     {
-        if (acceptStringIndex == acceptString.length)
+        if (acceptStringIndex == acceptString.Length)
         {
             return automaton.IsAccept(state);
         }
@@ -476,9 +476,9 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
         for (int i = 0; i < numTransitions; i++)
         {
             automaton.GetTransition(state, i, transition);
-            if (transition.min <= acceptString.bytes[acceptStringIndex] && transition.max >= acceptString.bytes[acceptStringIndex])
+            if (transition.Min <= acceptString.Bytes[acceptStringIndex] && transition.Max >= acceptString.Bytes[acceptStringIndex])
             {
-                accept = RecursivelyValidate(acceptString, acceptStringIndex + 1, transition.dest, automaton);
+                accept = RecursivelyValidate(acceptString, acceptStringIndex + 1, transition.Dest, automaton);
             }
 
             if (accept == true)

@@ -28,14 +28,11 @@ public class MultiValuedLongFieldSource : LongFieldSource
         return new SortedNumericSortField(field, SortFieldType.Long, reverse, selector, missingValue);
     }
 
-    public override string Description()
-    {
-        return "long(" + field + ',' + selector.Name() + ')';
-    }
+    public override string Description => "long(" + this.field + ',' + selector.Name() + ')';
 
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
+        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader, field);
         return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.Long);
     }
 

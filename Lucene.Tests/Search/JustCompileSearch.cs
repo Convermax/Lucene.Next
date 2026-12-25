@@ -24,30 +24,33 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override ScoreMode ScoreMode()
+        public override ScoreMode ScoreMode
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
     }
 
     internal sealed class JustCompileDocIdSet : DocIdSet
     {
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override long RamBytesUsed()
-        {
-            return 0L;
-        }
+        public override long RamBytesUsed => 0L;
     }
 
     internal sealed class JustCompileDocIdSetIterator : DocIdSetIterator
     {
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
         public override int NextDoc()
@@ -60,9 +63,12 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
     }
 
@@ -108,9 +114,12 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
     }
 
@@ -149,12 +158,15 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
@@ -162,7 +174,7 @@ internal sealed class JustCompileSearch
 
     internal sealed class JustCompileSimilarity : Similarity
     {
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
@@ -184,24 +196,27 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override TopDocs TopDocs()
+        public override TopDocs GetTopDocs()
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override TopDocs TopDocs(int start)
+        public override TopDocs GetTopDocs(int start)
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override TopDocs TopDocs(int start, int end)
+        public override TopDocs GetTopDocs(int start, int end)
         {
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override ScoreMode ScoreMode()
+        public override ScoreMode ScoreMode
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
     }
 
@@ -216,7 +231,7 @@ internal sealed class JustCompileSearch
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             return new AnonymousScorerSupplier();
         }
@@ -228,9 +243,12 @@ internal sealed class JustCompileSearch
                 throw new NotSupportedException(UnsupportedMsg);
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                throw new NotSupportedException(UnsupportedMsg);
+                get
+                {
+                    throw new NotSupportedException(UnsupportedMsg);
+                }
             }
         }
 

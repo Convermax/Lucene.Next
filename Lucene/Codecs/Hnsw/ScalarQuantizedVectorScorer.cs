@@ -38,7 +38,7 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
-            return new ScalarQuantizedRandomVectorScorerSupplier(similarityFunction, quantizedByteVectorValues.GetScalarQuantizer(), quantizedByteVectorValues);
+            return new ScalarQuantizedRandomVectorScorerSupplier(similarityFunction, quantizedByteVectorValues.ScalarQuantizer, quantizedByteVectorValues);
         }
 
         // It is possible to get to this branch during initial indexing and flush
@@ -49,10 +49,10 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         if (vectorValues is LegacyQuantizedByteVectorValues quantizedByteVectorValues)
         {
-            ScalarQuantizer scalarQuantizer = quantizedByteVectorValues.GetScalarQuantizer();
+            ScalarQuantizer scalarQuantizer = quantizedByteVectorValues.ScalarQuantizer;
             byte[] targetBytes = new byte[target.Length];
             float offsetCorrection = QuantizeQuery(target, targetBytes, similarityFunction, scalarQuantizer);
-            IScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             return new AnonymousAbstractRandomVectorScorer(quantizedByteVectorValues, scalarQuantizedVectorSimilarity, targetBytes, offsetCorrection);
         }
 
@@ -64,7 +64,7 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         public override float Score(int node)
         {
-            byte[] nodeVector = quantizedByteVectorValues.VectorValue(node);
+            byte[] nodeVector = quantizedByteVectorValues.GetVectorValue(node);
             float nodeOffset = quantizedByteVectorValues.GetScoreCorrectionConstant(node);
             return scalarQuantizedVectorSimilarity.Score(targetBytes, offsetCorrection, nodeVector, nodeOffset);
         }
@@ -108,7 +108,7 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
         private readonly VectorSimilarityFunction vectorSimilarityFunction;
         public ScalarQuantizedRandomVectorScorerSupplier(VectorSimilarityFunction similarityFunction, ScalarQuantizer scalarQuantizer, LegacyQuantizedByteVectorValues values)
         {
-            this.similarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            this.similarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(similarityFunction, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             this.values = values;
             this.vectorSimilarityFunction = similarityFunction;
         }
@@ -120,10 +120,10 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
             this.vectorSimilarityFunction = vectorSimilarityFunction;
         }
 
-        public virtual IUpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer GetScorer()
         {
             LegacyQuantizedByteVectorValues vectorsCopy = values.Copy();
-            byte[] queryVector = new byte[values.Dimension()];
+            byte[] queryVector = new byte[values.Dimension];
             return new AnonymousAbstractUpdateableRandomVectorScorer(this, vectorsCopy, queryVector);
         }
 
@@ -132,13 +132,13 @@ public class ScalarQuantizedVectorScorer : IFlatVectorsScorer
             internal float queryOffset = 0;
             public override void SetScoringOrdinal(int node)
             {
-                Array.Copy(vectorsCopy.VectorValue(node), 0, queryVector, 0, queryVector.Length);
+                Array.Copy(vectorsCopy.GetVectorValue(node), 0, queryVector, 0, queryVector.Length);
                 queryOffset = vectorsCopy.GetScoreCorrectionConstant(node);
             }
 
             public override float Score(int node)
             {
-                byte[] nodeVector = vectorsCopy.VectorValue(node);
+                byte[] nodeVector = vectorsCopy.GetVectorValue(node);
                 float nodeOffset = vectorsCopy.GetScoreCorrectionConstant(node);
                 return this.pclass.similarity.Score(queryVector, queryOffset, nodeVector, nodeOffset);
             }

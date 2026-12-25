@@ -24,10 +24,10 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         // exception handling to pass TestSimpleTextKnnVectorsFormat#testRandomExceptions
         try
         {
-            string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
-            meta = state.directory.CreateOutput(metaFileName, state.context);
-            string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
-            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context);
+            string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, SimpleTextKnnVectorsFormat.MetaExtension);
+            meta = state.Directory.CreateOutput(metaFileName, state.Context);
+            string vectorDataFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, SimpleTextKnnVectorsFormat.VectorExtension);
+            vectorData = state.Directory.CreateOutput(vectorDataFileName, state.Context);
         }
         catch (Exception t)
         {
@@ -38,24 +38,24 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     protected override void WriteField(FieldInfo fieldInfo, FloatVectorValues floatVectorValues, int maxDoc)
     {
-        long vectorDataOffset = vectorData.GetFilePointer();
+        long vectorDataOffset = vectorData.FilePointer;
         IList<int> docIds = new List<int>();
-        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetIterator();
         for (int docId = iter.NextDoc(); docId != NoMoreDocs; docId = iter.NextDoc())
         {
-            WriteFloatVectorValue(floatVectorValues, iter.Index());
+            WriteFloatVectorValue(floatVectorValues, iter.Index);
             docIds.Add(docId);
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
         WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
     }
 
     private void WriteFloatVectorValue(FloatVectorValues vectors, int ord)
     {
         // write vector value
-        float[] value = vectors.VectorValue(ord);
-        if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
+        float[] value = vectors.GetVectorValue(ord);
+        if (Asserts.Enabled && !(value.Length == vectors.Dimension))
             throw new InvalidOperationException("value.Length==vectors.Dimension()");
         Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
@@ -63,24 +63,24 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     protected override void WriteField(FieldInfo fieldInfo, Float16VectorValues float16VectorValues, int maxDoc)
     {
-        long vectorDataOffset = vectorData.GetFilePointer();
+        long vectorDataOffset = vectorData.FilePointer;
         IList<int> docIds = new List<int>();
-        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetIterator();
         for (int docV = iter.NextDoc(); docV != NoMoreDocs; docV = iter.NextDoc())
         {
-            WriteFloat16VectorValue(float16VectorValues, iter.Index());
+            WriteFloat16VectorValue(float16VectorValues, iter.Index);
             docIds.Add(docV);
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
         WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
     }
 
     private void WriteFloat16VectorValue(Float16VectorValues vectors, int ord)
     {
         // write vector value
-        short[] value = vectors.VectorValue(ord);
-        if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
+        short[] value = vectors.GetVectorValue(ord);
+        if (Asserts.Enabled && !(value.Length == vectors.Dimension))
             throw new InvalidOperationException("value.length==vectors.Dimension()");
         Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
@@ -88,24 +88,24 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     protected override void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc)
     {
-        long vectorDataOffset = vectorData.GetFilePointer();
+        long vectorDataOffset = vectorData.FilePointer;
         IList<int> docIds = new List<int>();
-        KnnVectorValues.DocIndexIterator it = byteVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = byteVectorValues.GetIterator();
         for (int docV = it.NextDoc(); docV != NoMoreDocs; docV = it.NextDoc())
         {
-            WriteByteVectorValue(byteVectorValues, it.Index());
+            WriteByteVectorValue(byteVectorValues, it.Index);
             docIds.Add(docV);
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
         WriteMeta(fieldInfo, vectorDataOffset, vectorDataLength, docIds);
     }
 
     private void WriteByteVectorValue(ByteVectorValues vectors, int ord)
     {
         // write vector value
-        byte[] value = vectors.VectorValue(ord);
-        if (Asserts.Enabled && !(value.Length == vectors.Dimension()))
+        byte[] value = vectors.GetVectorValue(ord);
+        if (Asserts.Enabled && !(value.Length == vectors.Dimension))
             throw new InvalidOperationException("value.length==vectors.Dimension()");
         Write(vectorData, Arrays.ToString(value));
         Newline(vectorData);
@@ -113,11 +113,11 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
 
     private void WriteMeta(FieldInfo field, long vectorDataOffset, long vectorDataLength, IList<int> docIds)
     {
-        WriteField(meta, FieldNumber, field.number);
-        WriteField(meta, FieldName, field.name);
+        WriteField(meta, FieldNumber, field.Number);
+        WriteField(meta, FieldName, field.Name);
         WriteField(meta, VectorDataOffset, vectorDataOffset);
         WriteField(meta, VectorDataLength, vectorDataLength);
-        WriteField(meta, VectorDimension, field.GetVectorDimension());
+        WriteField(meta, VectorDimension, field.VectorDimension);
         WriteField(meta, Size, docIds.Count);
         foreach (int docId in docIds)
         {

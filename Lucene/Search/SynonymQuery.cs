@@ -50,12 +50,12 @@ public sealed class SynonymQuery : Query
         /// </summary>
         public virtual Builder AddTerm(Term term, float boost)
         {
-            if (field.Equals(term.Field()) == false)
+            if (field.Equals(term.Field) == false)
             {
                 throw new ArgumentException("Synonyms must be across the same field");
             }
 
-            return AddTerm(term.Bytes(), boost);
+            return AddTerm(term.Bytes, boost);
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ public sealed class SynonymQuery : Query
             }
 
             terms.Add(new TermAndBoost(term, boost));
-            if (terms.Count > IndexSearcher.GetMaxClauseCount())
+            if (terms.Count > IndexSearcher.MaxClauseCount)
             {
                 throw new IndexSearcher.TooManyClauses();
             }
@@ -83,7 +83,7 @@ public sealed class SynonymQuery : Query
         /// </summary>
         public virtual SynonymQuery Build()
         {
-            terms.Sort(Comparator.Comparing<TermAndBoost, BytesRef>((a) => a.term));
+            terms.Sort(Comparator.Comparing<TermAndBoost, BytesRef>((a) => a.Term));
             return new SynonymQuery(terms.ToArray(), field);
         }
     }
@@ -105,18 +105,12 @@ public sealed class SynonymQuery : Query
     /// <summary>
     /// Returns the terms of this <see cref="SynonymQuery"/>
     /// </summary>
-    public IList<Term> GetTerms()
-    {
-        return Arrays.Stream(terms).Map((t) => new Term(field, t.term)).ToList();
-    }
+    public IList<Term> Terms => Arrays.Stream(terms).Map((t) => new Term(this.field, t.Term)).ToList();
 
     /// <summary>
     /// Returns the field name of this <see cref="SynonymQuery"/>
     /// </summary>
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     public override string ToString(string field)
     {
@@ -128,12 +122,12 @@ public sealed class SynonymQuery : Query
                 builder.Append(" ");
             }
 
-            Query termQuery = new TermQuery(new Term(this.field, terms[i].term));
+            Query termQuery = new TermQuery(new Term(this.field, terms[i].Term));
             builder.Append(termQuery.ToString(field));
-            if (terms[i].boost != 1F)
+            if (terms[i].Boost != 1F)
             {
                 builder.Append("^");
-                builder.Append(JavaText.Format(terms[i].boost));
+                builder.Append(JavaText.Format(terms[i].Boost));
             }
         }
 
@@ -143,7 +137,7 @@ public sealed class SynonymQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + Arrays.GetHashCode(terms) + field.GetHashCode();
+        return 31 * ClassHash + Arrays.GetHashCode(terms) + field.GetHashCode();
     }
 
     public override bool Equals(Query other)
@@ -159,9 +153,9 @@ public sealed class SynonymQuery : Query
             return new BooleanQuery.Builder().Build();
         }
 
-        if (terms.Length == 1 && terms[0].boost == 1F)
+        if (terms.Length == 1 && terms[0].Boost == 1F)
         {
-            return new TermQuery(new Term(field, terms[0].term));
+            return new TermQuery(new Term(field, terms[0].Term));
         }
 
         return this;
@@ -175,7 +169,7 @@ public sealed class SynonymQuery : Query
         }
 
         QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
-        Term[] ts = Arrays.Stream(terms).Map((t) => new Term(field, t.term)).ToArray();
+        Term[] ts = Arrays.Stream(terms).Map((t) => new Term(field, t.Term)).ToArray();
         v.ConsumeTerms(this, ts);
     }
 
@@ -191,7 +185,7 @@ public sealed class SynonymQuery : Query
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
             foreach (TermAndBoost term in terms)
             {
-                bq.Add(new TermQuery(new Term(field, term.term)), Occur.Should);
+                bq.Add(new TermQuery(new Term(field, term.Term)), Occur.Should);
             }
 
             return searcher.Rewrite(bq.Build()).CreateWeight(searcher, ScoreMode.CompleteNoScores, boost);
@@ -210,28 +204,28 @@ public sealed class SynonymQuery : Query
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.pclass = query;
             this.scoreMode = scoreMode;
-            FieldStats fieldStats = searcher.FieldStats(this.pclass.field);
+            FieldStats fieldStats = searcher.GetFieldStats(this.pclass.field);
             long docFreq = 0;
             long totalTermFreq = 0;
             termStates = new TermStates[this.pclass.terms.Length];
             for (int i = 0; i < termStates.Length; i++)
             {
-                Term term = new Term(this.pclass.field, this.pclass.terms[i].term);
+                Term term = new Term(this.pclass.field, this.pclass.terms[i].Term);
                 TermStates ts = TermStates.Build(searcher, term, true);
                 termStates[i] = ts;
-                if (ts.DocFreq() > 0)
+                if (ts.DocFreq > 0)
                 {
-                    TermStats termStats = searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq());
-                    docFreq = Math.Max(termStats.docFreq, docFreq);
-                    totalTermFreq += termStats.totalTermFreq;
+                    TermStats termStats = searcher.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq);
+                    docFreq = Math.Max(termStats.DocFreq, docFreq);
+                    totalTermFreq += termStats.TotalTermFreq;
                 }
             }
 
-            this.similarity = searcher.GetSimilarity();
+            this.similarity = searcher.Similarity;
             if (docFreq > 0)
             {
                 TermStats pseudoStats = new TermStats(new BytesRef("synonym pseudo-term"), docFreq, totalTermFreq);
-                this.simWeight = similarity.Scorer(boost, fieldStats, pseudoStats);
+                this.simWeight = similarity.GetScorer(boost, fieldStats, pseudoStats);
             }
             else
             {
@@ -240,59 +234,59 @@ public sealed class SynonymQuery : Query
             }
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
-            Terms indexTerms = context.Reader().Terms(this.pclass.field);
+            Terms indexTerms = context.Reader.GetTerms(this.pclass.field);
             if (indexTerms == null)
             {
-                return base.Matches(context, doc);
+                return base.GetMatches(context, doc);
             }
 
-            IList<Term> termList = Arrays.Stream(this.pclass.terms).Map((t) => new Term(this.pclass.field, t.term)).ToList();
-            return MatchesUtils.ForField(this.pclass.field, () => DisjunctionMatchesIterator.FromTerms(context, doc, GetQuery(), this.pclass.field, termList));
+            IList<Term> termList = Arrays.Stream(this.pclass.terms).Map((t) => new Term(this.pclass.field, t.Term)).ToList();
+            return MatchesUtils.ForField(this.pclass.field, () => DisjunctionMatchesIterator.FromTerms(context, doc, Query, this.pclass.field, termList));
         }
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            Scorer scorer = Scorer(context);
+            Scorer scorer = GetScorer(context);
             if (scorer != null)
             {
-                int newDoc = scorer.GetEnumerator().Advance(doc);
+                int newDoc = scorer.GetIterator().Advance(doc);
                 if (newDoc == doc)
                 {
                     float freq;
                     if (scorer is SynonymScorer ss)
                     {
-                        freq = ss.Freq();
+                        freq = ss.Freq;
                     }
                     else if (scorer is FreqBoostTermScorer fbts)
                     {
-                        freq = fbts.Freq();
+                        freq = fbts.Freq;
                     }
                     else
                     {
                         if (Asserts.Enabled && !(scorer is TermScorer))
                             throw new InvalidOperationException("scorerisTermScorer");
-                        freq = ((TermScorer)scorer).Freq();
+                        freq = ((TermScorer)scorer).Freq;
                     }
 
                     Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + JavaText.Format(freq));
-                    NumericDocValues norms = context.Reader().GetNormValues(this.pclass.field);
+                    NumericDocValues norms = context.Reader.GetNormValues(this.pclass.field);
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))
                     {
-                        norm = norms.LongValue();
+                        norm = norms.LongValue;
                     }
 
                     Explanation scoreExplanation = simWeight.Explain(freqExplanation, norm);
-                    return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
+                    return Explanation.Match(scoreExplanation.Value, "weight(" + Query + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
             }
 
             return Explanation.NoMatch("no matching term");
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             IOSupplier<TermState>[] termStateSuppliers = new IOSupplier<TermState>[this.pclass.terms.Length];
             for (int i = 0; i < this.pclass.terms.Length; i++)
@@ -330,28 +324,28 @@ public sealed class SynonymQuery : Query
                     TermState state = supplier == null ? null : supplier();
                     if (state != null)
                     {
-                        TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
-                        termsEnum.SeekExact(this.pclass.pclass.terms[i].term, state);
+                        TermsEnum termsEnum = context.Reader.GetTerms(this.pclass.pclass.field).GetIterator();
+                        termsEnum.SeekExact(this.pclass.pclass.terms[i].Term, state);
                         if (this.pclass.scoreMode == ScoreMode.TopScores)
                         {
-                            ImpactsEnum impactsEnum = termsEnum.Impacts(PostingsEnum.Freqs);
+                            ImpactsEnum impactsEnum = termsEnum.GetImpacts(PostingsEnum.Freqs);
                             iterators.Add(impactsEnum);
                             impacts.Add(impactsEnum);
                         }
                         else
                         {
-                            PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.Freqs);
+                            PostingsEnum postingsEnum = termsEnum.GetPostings(null, PostingsEnum.Freqs);
                             iterators.Add(postingsEnum);
                             impacts.Add(new SlowImpactsEnum(postingsEnum));
                         }
 
-                        termBoosts.Add(this.pclass.pclass.terms[i].boost);
+                        termBoosts.Add(this.pclass.pclass.terms[i].Boost);
                     }
                 }
 
                 foreach (DocIdSetIterator iterator in iterators)
                 {
-                    cost += iterator.Cost();
+                    cost += iterator.Cost;
                 }
             }
 
@@ -368,7 +362,7 @@ public sealed class SynonymQuery : Query
                     return new ConstantScoreScorer(0F, this.pclass.scoreMode, DocIdSetIterator.Empty());
                 }
 
-                NumericDocValues norms = context.Reader().GetNormValues(this.pclass.pclass.field);
+                NumericDocValues norms = context.Reader.GetNormValues(this.pclass.pclass.field);
                 // we must optimize this case (term not in segment), disjunctions require >= 2 subs
                 if (iterators.Count == 1)
                 {
@@ -423,11 +417,14 @@ public sealed class SynonymQuery : Query
                 }
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                Init();
+                get
+                {
+                    Init();
 
-                return cost;
+                    return cost;
+                }
             }
 
             private readonly SynonymWeight pclass;
@@ -472,7 +469,7 @@ public sealed class SynonymQuery : Query
 
         public void Next()
         {
-            previousFreq = current.freq;
+            previousFreq = current.Freq;
             if (iterator.MoveNext() == false)
             {
                 current = null;
@@ -486,10 +483,13 @@ public sealed class SynonymQuery : Query
 
     private sealed class AnonymousImpacts : Impacts
     {
-        public override int NumLevels()
+        public override int NumLevels
         {
-            // Delegate to the lead
-            return lead.NumLevels();
+            get
+            {
+                // Delegate to the lead
+                return lead.NumLevels;
+            }
         }
 
         public override int GetDocIdUpTo(int level)
@@ -504,7 +504,7 @@ public sealed class SynonymQuery : Query
         /// </summary>
         private int GetLevel(Impacts impacts, int docIdUpTo)
         {
-            for (int level = 0, numLevels = impacts.NumLevels(); level < numLevels; ++level)
+            for (int level = 0, numLevels = impacts.NumLevels; level < numLevels; ++level)
             {
                 if (impacts.GetDocIdUpTo(level) >= docIdUpTo)
                 {
@@ -522,7 +522,7 @@ public sealed class SynonymQuery : Query
             FreqAndNormBuffer mergedImpacts = new FreqAndNormBuffer();
             for (int i = 0; i < impactsEnums.Length; ++i)
             {
-                if (impactsEnums[i].DocID() <= docIdUpTo)
+                if (impactsEnums[i].DocID <= docIdUpTo)
                 {
                     int impactsLevel = GetLevel(impacts[i], docIdUpTo);
                     if (impactsLevel == -1)
@@ -530,9 +530,9 @@ public sealed class SynonymQuery : Query
                         // One instance doesn't have impacts that cover up to docIdUpTo
                         // Return impacts that trigger the maximum score
                         mergedImpacts.GrowNoCopy(1);
-                        mergedImpacts.freqs[0] = int.MaxValue;
-                        mergedImpacts.norms[0] = 1L;
-                        mergedImpacts.size = 1;
+                        mergedImpacts.Freqs[0] = int.MaxValue;
+                        mergedImpacts.Norms[0] = 1L;
+                        mergedImpacts.Size = 1;
                         return mergedImpacts;
                     }
 
@@ -541,13 +541,13 @@ public sealed class SynonymQuery : Query
                     {
                         FreqAndNormBuffer unboostedImpacts = impacts[i].GetImpacts(impactsLevel);
                         FreqAndNormBuffer boostedImpacts = new FreqAndNormBuffer();
-                        boostedImpacts.GrowNoCopy(unboostedImpacts.size);
-                        boostedImpacts.size = unboostedImpacts.size;
-                        Array.Copy(unboostedImpacts.norms, 0, boostedImpacts.norms, 0, unboostedImpacts.size);
+                        boostedImpacts.GrowNoCopy(unboostedImpacts.Size);
+                        boostedImpacts.Size = unboostedImpacts.Size;
+                        Array.Copy(unboostedImpacts.Norms, 0, boostedImpacts.Norms, 0, unboostedImpacts.Size);
                         float boost = boosts[i];
-                        for (int j = 0; j < unboostedImpacts.size; ++j)
+                        for (int j = 0; j < unboostedImpacts.Size; ++j)
                         {
-                            boostedImpacts.freqs[j] = (int)Math.Ceiling(unboostedImpacts.freqs[j] * boost);
+                            boostedImpacts.Freqs[j] = (int)Math.Ceiling(unboostedImpacts.Freqs[j] * boost);
                         }
 
                         impactList = boostedImpacts;
@@ -582,7 +582,7 @@ public sealed class SynonymQuery : Query
             pq.AddAll(toMerge.Stream().Map(impacts => new AnonymousImpactsSource.SubIterator(impacts)));
 
             long sumTf = 0;
-            AnonymousImpactsSource.SubIterator top = pq.Top();
+            AnonymousImpactsSource.SubIterator top = pq.Top;
             do
             {
                 long norm = top.norm;
@@ -594,14 +594,14 @@ public sealed class SynonymQuery : Query
                 }
                 while (top.exhausted == false && top.norm == norm);
                 int freqUpperBound = (int)Math.Min(int.MaxValue, sumTf);
-                if (mergedImpacts.size == 0)
+                if (mergedImpacts.Size == 0)
                 {
                     mergedImpacts.Add(freqUpperBound, norm);
                 }
                 else
                 {
-                    int prevFreq = mergedImpacts.freqs[mergedImpacts.size - 1];
-                    long prevNorm = mergedImpacts.norms[mergedImpacts.size - 1];
+                    int prevFreq = mergedImpacts.Freqs[mergedImpacts.Size - 1];
+                    long prevNorm = mergedImpacts.Norms[mergedImpacts.Size - 1];
                     if (Asserts.Enabled && !(LongUtils.CompareUnsigned(prevNorm, norm) < 0))
                         throw new InvalidOperationException("Long.CompareUnsigned(prevNorm,norm)<0");
                     if (freqUpperBound > prevFreq)
@@ -648,14 +648,14 @@ public sealed class SynonymQuery : Query
             internal virtual void Next()
             {
                 previousFreq = freq;
-                if (index >= buffer.size)
+                if (index >= buffer.Size)
                 {
                     exhausted = true;
                 }
                 else
                 {
-                    freq = buffer.freqs[index];
-                    norm = buffer.norms[index];
+                    freq = buffer.Freqs[index];
+                    norm = buffer.Norms[index];
                     index++;
                 }
             }
@@ -684,7 +684,7 @@ public sealed class SynonymQuery : Query
         {
             foreach (ImpactsEnum impactsEnum in impactsEnums)
             {
-                if (impactsEnum.DocID() < target)
+                if (impactsEnum.DocID < target)
                 {
                     impactsEnum.AdvanceShallow(target);
                 }
@@ -713,41 +713,41 @@ public sealed class SynonymQuery : Query
         {
             this.iterator = iterator;
             this.disjunctionDisi = disjunctionDisi;
-            this.maxScoreCache = impactsDisi.GetMaxScoreCache();
+            this.maxScoreCache = impactsDisi.MaxScoreCache;
             this.impactsDisi = impactsDisi;
             this.scorer = scorer;
             this.norms = norms;
         }
 
-        public override int DocID()
-        {
-            return iterator.DocID();
-        }
+        public override int DocID => iterator.DocID;
 
-        internal virtual float Freq()
+        internal virtual float Freq
         {
-            DisiWrapperFreq w = (DisiWrapperFreq)disjunctionDisi.TopList();
-            float freq = w.Freq();
-            for (w = (DisiWrapperFreq)w.next; w != null; w = (DisiWrapperFreq)w.next)
+            get
             {
-                freq += w.Freq();
-            }
+                DisiWrapperFreq w = (DisiWrapperFreq)disjunctionDisi.GetTopList();
+                float freq = w.Freq;
+                for (w = (DisiWrapperFreq)w.Next; w != null; w = (DisiWrapperFreq)w.Next)
+                {
+                    freq += w.Freq;
+                }
 
-            return freq;
+                return freq;
+            }
         }
 
         public override float Score()
         {
             long norm = 1L;
-            if (norms != null && norms.AdvanceExact(iterator.DocID()))
+            if (norms != null && norms.AdvanceExact(iterator.DocID))
             {
-                norm = norms.LongValue();
+                norm = norms.LongValue;
             }
 
-            return scorer.Score(Freq(), norm);
+            return scorer.Score(Freq, norm);
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return iterator;
         }
@@ -774,14 +774,11 @@ public sealed class SynonymQuery : Query
         internal readonly float boost;
         internal DisiWrapperFreq(Scorer scorer, float boost) : base(scorer, false)
         {
-            this.pe = (PostingsEnum)scorer.GetEnumerator();
+            this.pe = (PostingsEnum)scorer.GetIterator();
             this.boost = boost;
         }
 
-        internal virtual float Freq()
-        {
-            return boost * pe.Freq();
-        }
+        internal virtual float Freq => boost * pe.Freq;
     }
 
     private class FreqBoostTermScorer : FilterScorer
@@ -803,20 +800,17 @@ public sealed class SynonymQuery : Query
             this.norms = norms;
         }
 
-        internal virtual float Freq()
-        {
-            return boost * @in.Freq();
-        }
+        internal virtual float Freq => boost * @in.Freq;
 
         public override float Score()
         {
             long norm = 1L;
-            if (norms != null && norms.AdvanceExact(@in.DocID()))
+            if (norms != null && norms.AdvanceExact(@in.DocID))
             {
-                norm = norms.LongValue();
+                norm = norms.LongValue;
             }
 
-            return scorer.Score(Freq(), norm);
+            return scorer.Score(Freq, norm);
         }
 
         public override float GetMaxScore(int upTo)
@@ -835,7 +829,7 @@ public sealed class SynonymQuery : Query
         }
     }
 
-    private record TermAndBoost(BytesRef term, float boost) : IEquatable<TermAndBoost>, IEquatable<object>
+    private record TermAndBoost(BytesRef Term, float Boost) : IEquatable<TermAndBoost>, IEquatable<object>
     {
     }
 }

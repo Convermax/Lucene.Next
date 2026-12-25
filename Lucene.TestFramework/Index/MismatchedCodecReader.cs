@@ -11,33 +11,27 @@ public class MismatchedCodecReader : FilterCodecReader
     /// </summary>
     public MismatchedCodecReader(CodecReader @in, Random random) : base(@in)
     {
-        shuffled = MismatchedLeafReader.ShuffleInfos(@in.GetFieldInfos(), random);
+        shuffled = MismatchedLeafReader.ShuffleInfos(@in.FieldInfos, random);
     }
 
-    public override FieldInfos GetFieldInfos()
-    {
-        return shuffled;
-    }
+    public override FieldInfos FieldInfos => shuffled;
 
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return @in.GetCoreCacheHelper();
-    }
+    public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return @in.GetReaderCacheHelper();
-    }
+    public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
-    public override StoredFieldsReader GetFieldsReader()
+    public override StoredFieldsReader FieldsReader
     {
-        StoredFieldsReader @in = base.GetFieldsReader();
-        if (@in == null)
+        get
         {
-            return null;
-        }
+            StoredFieldsReader @in = base.FieldsReader;
+            if (@in == null)
+            {
+                return null;
+            }
 
-        return new MismatchedStoredFieldsReader(@in, shuffled);
+            return new MismatchedStoredFieldsReader(@in, shuffled);
+        }
     }
 
     private class MismatchedStoredFieldsReader : StoredFieldsReader
@@ -65,21 +59,24 @@ public class MismatchedCodecReader : FilterCodecReader
             @in.CheckIntegrity(merge);
         }
 
-        public override void Document(int docID, StoredFieldVisitor visitor)
+        public override void VisitDocument(int docID, StoredFieldVisitor visitor)
         {
-            @in.Document(docID, new MismatchedLeafReader.MismatchedVisitor(visitor, shuffled));
+            @in.VisitDocument(docID, new MismatchedLeafReader.MismatchedVisitor(visitor, shuffled));
         }
     }
 
-    public override DocValuesProducer GetDocValuesReader()
+    public override DocValuesProducer DocValuesReader
     {
-        DocValuesProducer @in = base.GetDocValuesReader();
-        if (@in == null)
+        get
         {
-            return null;
-        }
+            DocValuesProducer @in = base.DocValuesReader;
+            if (@in == null)
+            {
+                return null;
+            }
 
-        return new MismatchedDocValuesProducer(@in, shuffled, base.GetFieldInfos());
+            return new MismatchedDocValuesProducer(@in, shuffled, base.FieldInfos);
+        }
     }
 
     private class MismatchedDocValuesProducer : DocValuesProducer
@@ -101,10 +98,10 @@ public class MismatchedCodecReader : FilterCodecReader
 
         private FieldInfo RemapFieldInfo(FieldInfo field)
         {
-            FieldInfo fi = shuffled.FieldInfo(field.name);
-            if (Asserts.Enabled && !(fi != null && fi.number == field.number))
+            FieldInfo fi = shuffled.GetFieldInfo(field.Name);
+            if (Asserts.Enabled && !(fi != null && fi.Number == field.Number))
                 throw new InvalidOperationException("fi!=null&&fi.number==field.number");
-            return orig.FieldInfo(field.name);
+            return orig.GetFieldInfo(field.Name);
         }
 
         public override NumericDocValues GetNumeric(FieldInfo field)
@@ -143,15 +140,18 @@ public class MismatchedCodecReader : FilterCodecReader
         }
     }
 
-    public override NormsProducer GetNormsReader()
+    public override NormsProducer NormsReader
     {
-        NormsProducer @in = base.GetNormsReader();
-        if (@in == null)
+        get
         {
-            return null;
-        }
+            NormsProducer @in = base.NormsReader;
+            if (@in == null)
+            {
+                return null;
+            }
 
-        return new MismatchedNormsProducer(@in, shuffled, base.GetFieldInfos());
+            return new MismatchedNormsProducer(@in, shuffled, base.FieldInfos);
+        }
     }
 
     private class MismatchedNormsProducer : NormsProducer
@@ -173,10 +173,10 @@ public class MismatchedCodecReader : FilterCodecReader
 
         private FieldInfo RemapFieldInfo(FieldInfo field)
         {
-            FieldInfo fi = shuffled.FieldInfo(field.name);
-            if (Asserts.Enabled && !(fi != null && fi.number == field.number))
+            FieldInfo fi = shuffled.GetFieldInfo(field.Name);
+            if (Asserts.Enabled && !(fi != null && fi.Number == field.Number))
                 throw new InvalidOperationException("fi!=null&&fi.number==field.number");
-            return orig.FieldInfo(field.name);
+            return orig.GetFieldInfo(field.Name);
         }
 
         public override NumericDocValues GetNorms(FieldInfo field)

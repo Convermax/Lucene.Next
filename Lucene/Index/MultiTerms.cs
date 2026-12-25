@@ -34,10 +34,10 @@ public sealed class MultiTerms : Terms
         bool _hasPayloads = false;
         for (int i = 0; i < subs.Length; i++)
         {
-            _hasFreqs &= subs[i].HasFreqs();
-            _hasOffsets &= subs[i].HasOffsets();
-            _hasPositions &= subs[i].HasPositions();
-            _hasPayloads |= subs[i].HasPayloads();
+            _hasFreqs &= subs[i].HasFreqs;
+            _hasOffsets &= subs[i].HasOffsets;
+            _hasPositions &= subs[i].HasPositions;
+            _hasPayloads |= subs[i].HasPayloads;
         }
 
         hasFreqs = _hasFreqs;
@@ -51,10 +51,10 @@ public sealed class MultiTerms : Terms
     /// </summary>
     public static Terms GetTerms(IndexReader r, string field)
     {
-        IList<LeafReaderContext> leaves = r.Leaves();
+        IList<LeafReaderContext> leaves = r.Leaves;
         if (leaves.Count == 1)
         {
-            return leaves[0].Reader().Terms(field);
+            return leaves[0].Reader.GetTerms(field);
         }
 
         IList<Terms> termsPerLeaf = new List<Terms>(leaves.Count);
@@ -62,11 +62,11 @@ public sealed class MultiTerms : Terms
         for (int leafIdx = 0; leafIdx < leaves.Count; leafIdx++)
         {
             LeafReaderContext ctx = leaves[leafIdx];
-            Terms subTerms = ctx.Reader().Terms(field);
+            Terms subTerms = ctx.Reader.GetTerms(field);
             if (subTerms != null)
             {
                 termsPerLeaf.Add(subTerms);
-                slicePerLeaf.Add(new ReaderSlice(ctx.docBase, r.MaxDoc(), leafIdx));
+                slicePerLeaf.Add(new ReaderSlice(ctx.DocBase, r.MaxDoc, leafIdx));
             }
         }
 
@@ -94,7 +94,7 @@ public sealed class MultiTerms : Terms
     /// Returns <see cref="PostingsEnum"/> for the specified field and term, with control over whether freqs,
     /// positions, offsets or payloads are required. Some codecs may be able to optimize their
     /// implementation when offsets and/or payloads are not required. This will return null if the
-    /// field or term does not exist. See <see cref="TermsEnum.Postings(PostingsEnum, int)"/>.
+    /// field or term does not exist. See <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/>.
     /// </summary>
     public static PostingsEnum GetTermPostingsEnum(IndexReader r, string field, BytesRef term, int flags)
     {
@@ -105,10 +105,10 @@ public sealed class MultiTerms : Terms
         Terms terms = GetTerms(r, field);
         if (terms != null)
         {
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(term))
             {
-                return termsEnum.Postings(null, flags);
+                return termsEnum.GetPostings(null, flags);
             }
         }
 
@@ -118,18 +118,12 @@ public sealed class MultiTerms : Terms
     /// <summary>
     /// Expert: returns the Terms being merged.
     /// </summary>
-    public Terms[] GetSubTerms()
-    {
-        return subs;
-    }
+    public Terms[] SubTerms => subs;
 
     /// <summary>
     /// Expert: returns pointers to the sub-readers corresponding to the Terms being merged.
     /// </summary>
-    public ReaderSlice[] GetSubSlices()
-    {
-        return subSlices;
-    }
+    public ReaderSlice[] SubSlices => subSlices;
 
     public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
@@ -158,42 +152,48 @@ public sealed class MultiTerms : Terms
         }
     }
 
-    public override BytesRef GetMin()
+    public override BytesRef Min
     {
-        BytesRef minTerm = null;
-        foreach (Terms terms in subs)
+        get
         {
-            BytesRef term = terms.GetMin();
-            if (minTerm == null || term.CompareTo(minTerm) < 0)
+            BytesRef minTerm = null;
+            foreach (Terms terms in subs)
             {
-                minTerm = term;
+                BytesRef term = terms.Min;
+                if (minTerm == null || term.CompareTo(minTerm) < 0)
+                {
+                    minTerm = term;
+                }
             }
-        }
 
-        return minTerm;
+            return minTerm;
+        }
     }
 
-    public override BytesRef GetMax()
+    public override BytesRef Max
     {
-        BytesRef maxTerm = null;
-        foreach (Terms terms in subs)
+        get
         {
-            BytesRef term = terms.GetMax();
-            if (maxTerm == null || term.CompareTo(maxTerm) > 0)
+            BytesRef maxTerm = null;
+            foreach (Terms terms in subs)
             {
-                maxTerm = term;
+                BytesRef term = terms.Max;
+                if (maxTerm == null || term.CompareTo(maxTerm) > 0)
+                {
+                    maxTerm = term;
+                }
             }
-        }
 
-        return maxTerm;
+            return maxTerm;
+        }
     }
 
-    public override TermsEnum GetEnumerator()
+    public override TermsEnum GetIterator()
     {
         IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
-            TermsEnum termsEnum = subs[i].GetEnumerator();
+            TermsEnum termsEnum = subs[i].GetIterator();
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));
@@ -210,70 +210,64 @@ public sealed class MultiTerms : Terms
         }
     }
 
-    public override long Size()
-    {
-        return -1;
-    }
+    public override long Count => -1;
 
-    public override long GetSumTotalTermFreq()
+    public override long SumTotalTermFreq
     {
-        long sum = 0;
-        foreach (Terms terms in subs)
+        get
         {
-            long v = terms.GetSumTotalTermFreq();
-            if (Asserts.Enabled && !(v != -1))
-                throw new InvalidOperationException("v!=-1");
-            sum += v;
-        }
+            long sum = 0;
+            foreach (Terms terms in subs)
+            {
+                long v = terms.SumTotalTermFreq;
+                if (Asserts.Enabled && !(v != -1))
+                    throw new InvalidOperationException("v!=-1");
+                sum += v;
+            }
 
-        return sum;
+            return sum;
+        }
     }
 
-    public override long GetSumDocFreq()
+    public override long SumDocFreq
     {
-        long sum = 0;
-        foreach (Terms terms in subs)
+        get
         {
-            long v = terms.GetSumDocFreq();
-            if (Asserts.Enabled && !(v != -1))
-                throw new InvalidOperationException("v!=-1");
-            sum += v;
-        }
+            long sum = 0;
+            foreach (Terms terms in subs)
+            {
+                long v = terms.SumDocFreq;
+                if (Asserts.Enabled && !(v != -1))
+                    throw new InvalidOperationException("v!=-1");
+                sum += v;
+            }
 
-        return sum;
+            return sum;
+        }
     }
 
-    public override int GetDocCount()
+    public override int DocCount
     {
-        int sum = 0;
-        foreach (Terms terms in subs)
+        get
         {
-            int v = terms.GetDocCount();
-            if (Asserts.Enabled && !(v != -1))
-                throw new InvalidOperationException("v!=-1");
-            sum += v;
+            int sum = 0;
+            foreach (Terms terms in subs)
+            {
+                int v = terms.DocCount;
+                if (Asserts.Enabled && !(v != -1))
+                    throw new InvalidOperationException("v!=-1");
+                sum += v;
+            }
+
+            return sum;
         }
-
-        return sum;
     }
 
-    public override bool HasFreqs()
-    {
-        return hasFreqs;
-    }
+    public override bool HasFreqs => hasFreqs;
 
-    public override bool HasOffsets()
-    {
-        return hasOffsets;
-    }
+    public override bool HasOffsets => hasOffsets;
 
-    public override bool HasPositions()
-    {
-        return hasPositions;
-    }
+    public override bool HasPositions => hasPositions;
 
-    public override bool HasPayloads()
-    {
-        return hasPayloads;
-    }
+    public override bool HasPayloads => hasPayloads;
 }

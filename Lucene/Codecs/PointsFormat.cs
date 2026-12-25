@@ -18,7 +18,7 @@ public abstract class PointsFormat
     /// <summary>
     /// Writes a new segment
     /// </summary>
-    public abstract PointsWriter FieldsWriter(SegmentWriteState state);
+    public abstract PointsWriter GetFieldsWriter(SegmentWriteState state);
     /// <summary>
     /// Reads a segment. NOTE: by the time this call returns, it must hold open any files it will need
     /// to use; else, those files may be deleted. Additionally, required files may be deleted during
@@ -26,7 +26,7 @@ public abstract class PointsFormat
     /// IOException should be thrown by the implementation. IOExceptions are expected and will
     /// automatically cause a retry of the segment opening logic with the newly revised segments.
     /// </summary>
-    public abstract PointsReader FieldsReader(SegmentReadState state);
+    public abstract PointsReader GetFieldsReader(SegmentReadState state);
     /// <summary>
     /// A <c>PointsFormat</c> that has nothing indexed
     /// </summary>
@@ -49,12 +49,12 @@ public abstract class PointsFormat
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
-        public override PointsWriter FieldsWriter(SegmentWriteState state)
+        public override PointsWriter GetFieldsWriter(SegmentWriteState state)
         {
             throw new NotSupportedException();
         }
 
-        public override PointsReader FieldsReader(SegmentReadState state)
+        public override PointsReader GetFieldsReader(SegmentReadState state)
         {
             return new AnonymousPointsReader();
         }

@@ -11,7 +11,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: for composite readers, you'll get better performance by gathering the sub readers
-/// using <see cref="IndexReader.GetContext()"/> to get the atomic leaves and then operate per-LeafReader,
+/// using <see cref="IndexReader.Context"/> to get the atomic leaves and then operate per-LeafReader,
 /// instead of using this class.
 /// </para>
 /// </summary>
@@ -41,7 +41,7 @@ public sealed class MultiFields : Fields
         return new MergedIterator<string>(subIterators);
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         Terms? result = terms.GetValueOrDefault(field);
         if (result != null)
@@ -53,7 +53,7 @@ public sealed class MultiFields : Fields
         // Gather all sub-readers that share this field
         for (int i = 0; i < subs.Length; i++)
         {
-            Terms terms = subs[i].Terms(field);
+            Terms terms = subs[i].GetTerms(field);
             if (terms != null)
             {
                 subs2.Add(terms);
@@ -70,8 +70,5 @@ public sealed class MultiFields : Fields
         return result;
     }
 
-    public override int Size()
-    {
-        return -1;
-    }
+    public override int Count => -1;
 }

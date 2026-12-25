@@ -81,7 +81,7 @@ public abstract class MSBRadixSorter : Sorter
 
         protected override void SetPivot(int i)
         {
-            pivot.SetLength(0);
+            pivot.Length = 0;
             for (int o = k; o < this.pclass.maxLength; ++o)
             {
                 int b = this.pclass.ByteAt(i, o);
@@ -96,7 +96,7 @@ public abstract class MSBRadixSorter : Sorter
 
         protected override int ComparePivot(int j)
         {
-            for (int o = 0; o < pivot.Length(); ++o)
+            for (int o = 0; o < pivot.Length; ++o)
             {
                 int b1 = pivot.ByteAt(o) & 0xff;
                 int b2 = this.pclass.ByteAt(j, k + o);
@@ -106,12 +106,12 @@ public abstract class MSBRadixSorter : Sorter
                 }
             }
 
-            if (k + pivot.Length() == this.pclass.maxLength)
+            if (k + pivot.Length == this.pclass.maxLength)
             {
                 return 0;
             }
 
-            return -1 - this.pclass.ByteAt(j, k + pivot.Length());
+            return -1 - this.pclass.ByteAt(j, k + pivot.Length);
         }
 
         private readonly BytesRefBuilder pivot = new BytesRefBuilder();

@@ -224,7 +224,7 @@ namespace Lucene.Search.Similarities;
 /// <description>&lt;span style="font-size: larger"&gt;(&lt;/span&gt;
 ///       &lt;span style="color: #993399"&gt;tf(t in d)&lt;/span&gt;  ·
 ///       &lt;span style="color: #993399"&gt;idf(t)&lt;/span&gt;^2  ·
-///       &lt;span style="color: #CCCC00"&gt;t.getBoost()&lt;/span&gt; ·
+///       &lt;span style="color: #CCCC00"&gt;t.Boost&lt;/span&gt; ·
 ///       &lt;span style="color: #3399FF"&gt;norm(t,d)&lt;/span&gt;
 ///       &lt;span style="font-size: larger"&gt;)&lt;/span&gt;</description>
 /// </item>
@@ -299,11 +299,11 @@ namespace Lucene.Search.Similarities;
 ///      &lt;/table&gt;
 ///       <br/>
 ///        <br/></para></description></item>
-/// <item><description><b><i>t.getBoost()</i></b> is a search time boost of term
+/// <item><description><b><i>t.Boost</i></b> is a search time boost of term
 ///       <i>t</i> in the query <i>q</i> as specified in the query text (see query
 ///       syntax), or as set by wrapping with BoostQuery. Notice that there is really no direct API for accessing a boost of one term in
 ///       a multi term query, but rather multi terms are represented in a query as multi TermQuery objects, and so the boost of a term in the
-///       query is accessible by calling the sub-query getBoost(). <br/>
+///       query is accessible by calling the sub-query Boost. <br/>
 ///        <br/></description></item>
 /// <item><description><b><i>norm(t,d)</i></b> is an index-time boost factor that solely
 ///       depends on the number of tokens of this field in the document, so that shorter fields
@@ -312,7 +312,7 @@ namespace Lucene.Search.Similarities;
 ///
 /// </summary>
 /// <remarks>See <c>Lucene.Index.IndexWriterConfig.SetSimilarity(Similarity)</c></remarks>
-/// <seealso cref="Lucene.Search.IndexSearcher.SetSimilarity(Similarity)"/>
+/// <seealso cref="Lucene.Search.IndexSearcher.Similarity"/>
 public abstract class TFIDFSimilarity : Similarity
 {
     /// <summary>
@@ -355,7 +355,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// idf(docFreq, docCount);
     /// </code>
     /// <para>
-    /// Note that <c>FieldStats.DocCount()</c> is used instead of IndexReader#numDocs() because also <c>TermStats.DocFreq()</c> is used, and when the latter is inaccurate, so is <c>FieldStats.DocCount()</c>, and in the same direction. In addition, <c>FieldStats.DocCount()</c>
+    /// Note that <c>FieldStats.DocCount</c> is used instead of IndexReader#numDocs() because also <c>TermStats.DocFreq</c> is used, and when the latter is inaccurate, so is <c>FieldStats.DocCount</c>, and in the same direction. In addition, <c>FieldStats.DocCount</c>
     /// does not skew when fields are sparse.
     /// </para>
     /// </summary>
@@ -365,8 +365,8 @@ public abstract class TFIDFSimilarity : Similarity
     /// the     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
-        long df = termStats.docFreq;
-        long docCount = fieldStats.docCount;
+        long df = termStats.DocFreq;
+        long docCount = fieldStats.DocCount;
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf(docFreq, docCount)", Explanation.Match(df, "docFreq, number of documents containing term"), Explanation.Match(docCount, "docCount, total number of documents with field"));
     }
@@ -392,7 +392,7 @@ public abstract class TFIDFSimilarity : Similarity
         {
             Explanation idfExplain = IdfExplain(fieldStats, stat);
             subs.Add(idfExplain);
-            idf += idfExplain.GetValue().FloatValue();
+            idf += idfExplain.Value.FloatValue;
         }
 
         return Explanation.Match((float)idf, "idf(), sum of:", subs);
@@ -434,7 +434,7 @@ public abstract class TFIDFSimilarity : Similarity
         }
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float[] normTable = new float[256];
@@ -466,7 +466,7 @@ public abstract class TFIDFSimilarity : Similarity
             // TODO: Validate?
             this.idf = idf;
             this.boost = boost;
-            this.queryWeight = boost * idf.GetValue().FloatValue();
+            this.queryWeight = boost * idf.Value.FloatValue;
             this.normTable = normTable;
         }
 
@@ -493,12 +493,12 @@ public abstract class TFIDFSimilarity : Similarity
             }
 
             subs.Add(idf);
-            Explanation tf = Explanation.Match(this.pclass.Tf(freq.GetValue().FloatValue()), "tf(freq=" + freq.GetValue() + "), with freq of:", freq);
+            Explanation tf = Explanation.Match(this.pclass.Tf(freq.Value.FloatValue), "tf(freq=" + freq.Value + "), with freq of:", freq);
             subs.Add(tf);
             float norm = normTable[(int)(encodedNorm & 0xFF)];
             Explanation fieldNorm = Explanation.Match(norm, "fieldNorm");
             subs.Add(fieldNorm);
-            return Explanation.Match(queryWeight * tf.GetValue().FloatValue() * norm, "score(freq=" + freq.GetValue() + "), product of:", subs);
+            return Explanation.Match(queryWeight * tf.Value.FloatValue * norm, "score(freq=" + freq.Value + "), product of:", subs);
         }
 
         private readonly TFIDFSimilarity pclass;

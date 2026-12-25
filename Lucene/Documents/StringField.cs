@@ -75,15 +75,9 @@ public sealed class StringField : Field
         }
     }
 
-    public override InvertableType? InvertableType()
-    {
-        return Lucene.Documents.InvertableType.Binary;
-    }
+    public override InvertableType? InvertableType => Lucene.Documents.InvertableType.Binary;
 
-    public override BytesRef BinaryValue()
-    {
-        return binaryValue;
-    }
+    public override BytesRef BinaryValue => binaryValue;
 
     public override void SetStringValue(string value)
     {
@@ -91,7 +85,7 @@ public sealed class StringField : Field
         binaryValue = new BytesRef(value);
         if (storedValue != null)
         {
-            storedValue.SetStringValue(value);
+            storedValue.StringValue = value;
         }
     }
 
@@ -101,12 +95,9 @@ public sealed class StringField : Field
         binaryValue = value;
         if (storedValue != null)
         {
-            storedValue.SetBinaryValue(value);
+            storedValue.BinaryValue = value;
         }
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 }

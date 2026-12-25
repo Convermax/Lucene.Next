@@ -15,7 +15,7 @@ public class BooleanSimilarity : Similarity
     {
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         return new BooleanWeight(boost);
     }
@@ -36,7 +36,7 @@ public class BooleanSimilarity : Similarity
         public override Explanation Explain(Explanation freq, long norm)
         {
             Explanation queryBoostExpl = Explanation.Match(boost, "boost, query boost");
-            return Explanation.Match(queryBoostExpl.GetValue(), "score(" + GetType().GetSimpleName() + "), computed from:", queryBoostExpl);
+            return Explanation.Match(queryBoostExpl.Value, "score(" + GetType().GetSimpleName() + "), computed from:", queryBoostExpl);
         }
     }
 }

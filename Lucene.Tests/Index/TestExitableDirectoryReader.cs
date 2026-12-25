@@ -22,9 +22,9 @@ public class TestExitableDirectoryReader : LuceneTestCase
             {
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return new TestTermsEnum(base.GetEnumerator());
+                return new TestTermsEnum(base.GetIterator());
             }
         }
 
@@ -57,21 +57,15 @@ public class TestExitableDirectoryReader : LuceneTestCase
         {
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = base.Terms(field);
+            Terms terms = base.GetTerms(field);
             return terms == null ? null : new TestTerms(terms);
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     /// <summary>
@@ -273,12 +267,12 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 // Poll 1 is in the ExitableTermsEnum constructor; polls 2 and 3 come from inside next().
                 int[] polls = new int[1];
                 QueryTimeout exitOnThirdPoll = () => ++polls[0] >= 3;
-                TermsEnum te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, exitOnThirdPoll)).Terms("f").Intersect(matchNothing, null);
+                TermsEnum te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, exitOnThirdPoll)).GetTerms("f").Intersect(matchNothing, null);
                 ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), () => te.Next());
                 AssertEquals(3, polls[0]);
 
                 CountingQueryTimeout neverExit = new CountingQueryTimeout();
-                te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, neverExit.ShouldExit)).Terms("f").Intersect(matchNothing, null);
+                te = GetOnlyLeafReader(new ExitableDirectoryReader(reader, neverExit.ShouldExit)).GetTerms("f").Intersect(matchNothing, null);
                 AssertNull(te.Next());
                 AssertTrue("polls=" + neverExit.GetShouldExitCallCount(), neverExit.GetShouldExitCallCount() > numTerms / 1024);
 
@@ -287,7 +281,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 {
                     throw new CustomException();
                 };
-                TermsEnum customTe = GetOnlyLeafReader(reader).Terms("f").Intersect(matchNothing, null, custom);
+                TermsEnum customTe = GetOnlyLeafReader(reader).GetTerms("f").Intersect(matchNothing, null, custom);
                 ExpectThrows<CustomException>(typeof(CustomException), () => customTe.Next());
             }
             finally
@@ -307,11 +301,11 @@ public class TestExitableDirectoryReader : LuceneTestCase
         w.AddDocument(doc);
         w.Flush();
         DirectoryReader directoryReader = DirectoryReader.Open(w);
-        foreach (LeafReaderContext lfc in directoryReader.Leaves())
+        foreach (LeafReaderContext lfc in directoryReader.Leaves)
         {
-            ExitableDirectoryReader.ExitableTerms terms = new AnonymousExitableTerms(lfc.Reader().Terms("foo"), InfiniteQueryTimeout());
-            AssertEquals("bar", terms.GetMin().Utf8ToString());
-            AssertEquals("bar", terms.GetMax().Utf8ToString());
+            ExitableDirectoryReader.ExitableTerms terms = new AnonymousExitableTerms(lfc.Reader.GetTerms("foo"), InfiniteQueryTimeout());
+            AssertEquals("bar", terms.Min.Utf8ToString());
+            AssertEquals("bar", terms.Max.Utf8ToString());
         }
 
         w.Dispose();
@@ -325,7 +319,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         {
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             Fail("min and max should be retrieved from block tree, no need to iterate");
             return null;
@@ -384,7 +378,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 {
                     ExpectThrows(typeof(ExitingReaderException), () =>
                     {
-                        LeafReader leaf = reader.Leaves()[0].Reader();
+                        LeafReader leaf = reader.Leaves[0].Reader;
                         DocValuesIterator iter = dvFactory(leaf);
                         Scan(leaf, iter);
                     });
@@ -394,7 +388,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, InfiniteQueryTimeout());
                 using (IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader)))
                 {
-                    LeafReader leaf = reader.Leaves()[0].Reader();
+                    LeafReader leaf = reader.Leaves[0].Reader;
                     Scan(leaf, dvFactory(leaf));
                     AssertNull(leaf.GetNumericDocValues("absent"));
                     AssertNull(leaf.GetBinaryDocValues("absent"));
@@ -409,8 +403,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
             using (IndexReader reader = new TestReader(GetOnlyLeafReader(directoryReader)))
             using (IndexReader exitableReader = new TestReader(GetOnlyLeafReader(new ExitableDirectoryReader(DirectoryReader.Open(directory), InfiniteQueryTimeout()))))
             {
-                LeafReader leafReader = reader.Leaves().GetFirst().Reader();
-                LeafReader exitableLeafReader = exitableReader.Leaves().GetFirst().Reader();
+                LeafReader leafReader = reader.Leaves.GetFirst().Reader;
+                LeafReader exitableLeafReader = exitableReader.Leaves.GetFirst().Reader;
                 if (leafReader.GetSortedSetDocValues("sortedset") is SingletonSortedSetDocValues)
                 {
                     AssertThat(exitableLeafReader.GetSortedSetDocValues("sortedset"), Matchers.InstanceOf(typeof(SingletonSortedSetDocValues)));
@@ -468,8 +462,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
         DirectoryReader exitableDirectoryReader = directoryReader;
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout);
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
-        LeafReaderContext context = reader.Leaves()[0];
-        LeafReader leaf = context.Reader();
+        LeafReaderContext context = reader.Leaves[0];
+        LeafReader leaf = context.Reader;
         if (queryTimeout())
         {
             ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), () =>
@@ -477,13 +471,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 KnnVectorValues values = leaf.GetFloatVectorValues("vector");
                 ScanAndRetrieve(leaf, values);
             });
-            ExpectThrows(typeof(ExitingReaderException), () => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, AcceptDocs.FromLiveDocs(leaf.GetLiveDocs(), leaf.MaxDoc()), int.MaxValue));
+            ExpectThrows(typeof(ExitingReaderException), () => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, AcceptDocs.FromLiveDocs(leaf.LiveDocs, leaf.MaxDoc), int.MaxValue));
         }
         else
         {
             KnnVectorValues values = leaf.GetFloatVectorValues("vector");
             ScanAndRetrieve(leaf, values);
-            leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, AcceptDocs.FromLiveDocs(leaf.GetLiveDocs(), leaf.MaxDoc()), int.MaxValue);
+            leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVector(dimension), 5, AcceptDocs.FromLiveDocs(leaf.LiveDocs, leaf.MaxDoc), int.MaxValue);
         }
 
         reader.Dispose();
@@ -529,8 +523,8 @@ public class TestExitableDirectoryReader : LuceneTestCase
         DirectoryReader exitableDirectoryReader = directoryReader;
         exitableDirectoryReader = new ExitableDirectoryReader(directoryReader, queryTimeout);
         IndexReader reader = new TestReader(GetOnlyLeafReader(exitableDirectoryReader));
-        LeafReaderContext context = reader.Leaves()[0];
-        LeafReader leaf = context.Reader();
+        LeafReaderContext context = reader.Leaves[0];
+        LeafReader leaf = context.Reader;
         if (queryTimeout())
         {
             ExpectThrows<ExitingReaderException>(typeof(ExitingReaderException), () =>
@@ -538,13 +532,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 KnnVectorValues values = leaf.GetByteVectorValues("vector");
                 ScanAndRetrieve(leaf, values);
             });
-            ExpectThrows(typeof(ExitingReaderException), () => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, AcceptDocs.FromLiveDocs(leaf.GetLiveDocs(), leaf.MaxDoc()), int.MaxValue));
+            ExpectThrows(typeof(ExitingReaderException), () => leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, AcceptDocs.FromLiveDocs(leaf.LiveDocs, leaf.MaxDoc), int.MaxValue));
         }
         else
         {
             KnnVectorValues values = leaf.GetByteVectorValues("vector");
             ScanAndRetrieve(leaf, values);
-            leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, AcceptDocs.FromLiveDocs(leaf.GetLiveDocs(), leaf.MaxDoc()), int.MaxValue);
+            leaf.SearchNearestVectors("vector", TestVectorUtil.RandomVectorBytes(dimension), 5, AcceptDocs.FromLiveDocs(leaf.LiveDocs, leaf.MaxDoc), int.MaxValue);
         }
 
         reader.Dispose();
@@ -553,17 +547,17 @@ public class TestExitableDirectoryReader : LuceneTestCase
 
     private static void ScanAndRetrieve(LeafReader leaf, KnnVectorValues values)
     {
-        KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
-        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NoMoreDocs && iter.DocID() < leaf.MaxDoc();)
+        KnnVectorValues.DocIndexIterator iter = values.GetIterator();
+        for (iter.NextDoc(); iter.DocID != DocIdSetIterator.NoMoreDocs && iter.DocID < leaf.MaxDoc;)
         {
-            int docId = iter.DocID();
-            if (docId >= leaf.MaxDoc())
+            int docId = iter.DocID;
+            if (docId >= leaf.MaxDoc)
             {
                 break;
             }
 
             int nextDocId = docId + 1;
-            if (Random().NextBoolean() && nextDocId < leaf.MaxDoc())
+            if (Random().NextBoolean() && nextDocId < leaf.MaxDoc)
             {
                 iter.Advance(nextDocId);
             }
@@ -572,19 +566,19 @@ public class TestExitableDirectoryReader : LuceneTestCase
                 iter.NextDoc();
             }
 
-            if (Random().NextBoolean() && iter.DocID() != DocIdSetIterator.NoMoreDocs && values is FloatVectorValues)
+            if (Random().NextBoolean() && iter.DocID != DocIdSetIterator.NoMoreDocs && values is FloatVectorValues)
             {
-                ((FloatVectorValues)values).VectorValue(iter.Index());
+                ((FloatVectorValues)values).GetVectorValue(iter.Index);
             }
         }
     }
 
     private static void Scan(LeafReader leaf, DocValuesIterator iter)
     {
-        for (iter.NextDoc(); iter.DocID() != DocIdSetIterator.NoMoreDocs && iter.DocID() < leaf.MaxDoc();)
+        for (iter.NextDoc(); iter.DocID != DocIdSetIterator.NoMoreDocs && iter.DocID < leaf.MaxDoc;)
         {
-            int nextDocId = iter.DocID() + 1;
-            if (Random().NextBoolean() && nextDocId < leaf.MaxDoc())
+            int nextDocId = iter.DocID + 1;
+            if (Random().NextBoolean() && nextDocId < leaf.MaxDoc)
             {
                 if (Random().NextBoolean())
                 {

@@ -53,13 +53,13 @@ public sealed class MockGraphTokenFilter : LookaheadTokenFilter<LookaheadTokenFi
                 // Notify super class that we are injecting a token:
                 InsertToken();
                 ClearAttributes();
-                posLenAtt.SetPositionLength(posLength);
+                posLenAtt.PositionLength = posLength;
                 termAtt.Append(TestUtil.RandomUnicodeString(random));
-                posIncAtt.SetPositionIncrement(0);
+                posIncAtt.PositionIncrement = 0;
                 offsetAtt.SetOffset(positions[outputPos].startOffset, posEndData.endOffset);
                 if (Debug)
                 {
-                    JavaSystem.Out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset() + " endOffset=" + offsetAtt.EndOffset() + " posLength=" + posLenAtt.GetPositionLength());
+                    JavaSystem.Out.Println("  inject: outputPos=" + outputPos + " startOffset=" + offsetAtt.StartOffset + " endOffset=" + offsetAtt.EndOffset + " posLength=" + posLenAtt.PositionLength);
                 } // TODO: set TypeAtt too?
             }
             else

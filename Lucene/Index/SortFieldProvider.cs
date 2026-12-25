@@ -34,15 +34,12 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
     /// <summary>
     /// Lists all available SortFieldProviders
     /// </summary>
-    public static ISet<string> AvailableSortFieldProviders()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableSortFieldProviders => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// <para>
     /// Reloads the SortFieldProvider list from the given <see cref="ClassLoader"/>. Changes to the list are
-    /// visible after the method ends, all iterators (<see cref="AvailableSortFieldProviders()"/> ()},...)
+    /// visible after the method ends, all iterators (<see cref="AvailableSortFieldProviders"/> ()},...)
     /// stay consistent.
     /// </para>
     /// <para>
@@ -70,7 +67,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
             throw new ArgumentException("Cannot serialize sort field " + sf);
         }
 
-        SortFieldProvider provider = SortFieldProvider.ForName(sorter.GetProviderName());
+        SortFieldProvider provider = SortFieldProvider.ForName(sorter.ProviderName);
         provider.WriteSortField(sf, output);
     }
 
@@ -94,10 +91,7 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.INam
         this.name = name;
     }
 
-    public virtual string GetName()
-    {
-        return name;
-    }
+    public virtual string Name => name;
 
     /// <summary>
     /// Reads a SortField from serialized bytes

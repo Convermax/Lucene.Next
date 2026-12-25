@@ -20,7 +20,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private readonly SegmentWriteState segmentWriteState;
     private readonly IndexOutput meta, vectorData;
     private readonly IOFunction<FieldInfo, IFlatFieldVectorsWriter> fieldWriterFactory;
-    private record FieldData(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
+    private record FieldData(IFlatFieldVectorsWriter FieldWriter, FieldInfo FieldInfo)
     {
     }
 
@@ -56,15 +56,15 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         segmentWriteState = state;
         fieldWriterFactory = strategyFactory;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.MetaExtension);
-        string vectorDataFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.VectorDataExtension);
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene99FlatVectorsFormat.MetaExtension);
+        string vectorDataFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene99FlatVectorsFormat.VectorDataExtension);
         try
         {
-            meta = state.directory.CreateOutput(metaFileName, state.context);
+            meta = state.Directory.CreateOutput(metaFileName, state.Context);
             // how these are read is up to whoever wraps this format
-            vectorData = state.directory.CreateOutput(vectorDataFileName, state.context.Union(FileTypeHint.Data, FileDataHint.KnnVectors));
-            CodecUtil.WriteIndexHeader(meta, Lucene99FlatVectorsFormat.MetaCodecName, Lucene99FlatVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.WriteIndexHeader(vectorData, Lucene99FlatVectorsFormat.VectorDataCodecName, Lucene99FlatVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            vectorData = state.Directory.CreateOutput(vectorDataFileName, state.Context.Union(FileTypeHint.Data, FileDataHint.KnnVectors));
+            CodecUtil.WriteIndexHeader(meta, Lucene99FlatVectorsFormat.MetaCodecName, Lucene99FlatVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            CodecUtil.WriteIndexHeader(vectorData, Lucene99FlatVectorsFormat.VectorDataCodecName, Lucene99FlatVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
         }
         catch (Exception t)
         {
@@ -86,14 +86,14 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             if (sortMap == null)
             {
-                WriteField(field.fieldWriter, field.fieldInfo, maxDoc);
+                WriteField(field.FieldWriter, field.FieldInfo, maxDoc);
             }
             else
             {
-                WriteSortingField(field.fieldWriter, field.fieldInfo, maxDoc, sortMap);
+                WriteSortingField(field.FieldWriter, field.FieldInfo, maxDoc, sortMap);
             }
 
-            field.fieldWriter.Finish();
+            field.FieldWriter.Finish();
         }
     }
 
@@ -118,15 +118,18 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         }
     }
 
-    public override long RamBytesUsed()
+    public override long RamBytesUsed
     {
-        long total = ShallowRamBytesUsed;
-        foreach (var field in fields)
+        get
         {
-            total += field.fieldWriter.RamBytesUsed();
-        }
+            long total = ShallowRamBytesUsed;
+            foreach (var @field in fields)
+            {
+                total += @field.FieldWriter.RamBytesUsed;
+            }
 
-        return total;
+            return total;
+        }
     }
 
     /// <summary>
@@ -143,7 +146,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private void WriteField(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc)
     {
         // write vector values
-        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        VectorEncoding encoding = fieldInfo.VectorEncoding;
         long vectorDataOffset = AlignOutput(vectorData);
         switch (encoding)
         {
@@ -158,14 +161,14 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 break;
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-        WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, fieldWriter.GetDocsWithFieldSet());
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
+        WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, fieldWriter.DocsWithFieldSet);
     }
 
     private void WriteFloat32Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
-        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
-        foreach (object v in fieldWriter.GetVectors())
+        byte[] buffer = new byte[fieldInfo.VectorDimension * sizeof(float)];
+        foreach (object v in fieldWriter.Vectors)
         {
             MemoryMarshal.AsBytes<float>((float[])v).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
@@ -174,8 +177,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteFloat16Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
-        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
-        foreach (object v in fieldWriter.GetVectors())
+        byte[] buffer = new byte[fieldInfo.VectorDimension * sizeof(short)];
+        foreach (object v in fieldWriter.Vectors)
         {
             MemoryMarshal.AsBytes<short>((short[])v).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
@@ -184,7 +187,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteByteVectors(IFlatFieldVectorsWriter fieldWriter)
     {
-        foreach (object v in fieldWriter.GetVectors())
+        foreach (object v in fieldWriter.Vectors)
         {
             byte[] vector = (byte[])v;
             vectorData.WriteBytes(vector, vector.Length);
@@ -193,13 +196,13 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteSortingField(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int maxDoc, Lucene.Index.Sorter.DocMap sortMap)
     {
-        var docsWithFieldSet = fieldWriter.GetDocsWithFieldSet();
+        var docsWithFieldSet = fieldWriter.DocsWithFieldSet;
         // new ord to old ord
         int[] ordMap = new int[docsWithFieldSet.Cardinality()];
         DocsWithFieldSet newDocsWithField = new DocsWithFieldSet();
         MapOldOrdToNewOrd(docsWithFieldSet, sortMap, null, ordMap, newDocsWithField);
         // write vector values
-        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        VectorEncoding encoding = fieldInfo.VectorEncoding;
         long vectorDataOffset = AlignOutput(vectorData);
         switch (encoding)
         {
@@ -214,16 +217,16 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 break;
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
         WriteMeta(fieldInfo, maxDoc, vectorDataOffset, vectorDataLength, newDocsWithField);
     }
 
     private void WriteSortedFloat32Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
-        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
+        byte[] buffer = new byte[fieldInfo.VectorDimension * sizeof(float)];
         foreach (int ordinal in ordMap)
         {
-            float[] vector = (float[])(fieldWriter as FlatFieldVectorsWriter<float[]>).GetVectors()[ordinal];
+            float[] vector = (float[])(fieldWriter as FlatFieldVectorsWriter<float[]>).Vectors[ordinal];
             MemoryMarshal.AsBytes<float>(vector).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
         }
@@ -231,10 +234,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
     private void WriteSortedFloat16Vectors(IFlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo, int[] ordMap)
     {
-        byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
+        byte[] buffer = new byte[fieldInfo.VectorDimension * sizeof(short)];
         foreach (int ordinal in ordMap)
         {
-            short[] vector = (short[])(fieldWriter as FlatFieldVectorsWriter<short[]>).GetVectors()[ordinal];
+            short[] vector = (short[])(fieldWriter as FlatFieldVectorsWriter<short[]>).Vectors[ordinal];
             MemoryMarshal.AsBytes<short>(vector).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
         }
@@ -244,7 +247,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         foreach (int ordinal in ordMap)
         {
-            byte[] vector = (byte[])fieldWriter.GetVectors()[ordinal];
+            byte[] vector = (byte[])fieldWriter.Vectors[ordinal];
             vectorData.WriteBytes(vector, vector.Length);
         }
     }
@@ -253,7 +256,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         // Since we know we will not be searching for additional indexing, we can just write the
         // vectors directly to the new segment.
-        VectorEncoding encoding = fieldInfo.GetVectorEncoding();
+        VectorEncoding encoding = fieldInfo.VectorEncoding;
         long vectorDataOffset = AlignOutput(vectorData);
         // No need to use temporary file as we don't have to re-open for reading
         DocsWithFieldSet docsWithField = CopyRawVectorData(fieldInfo, mergeState);
@@ -267,8 +270,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             };
         }
 
-        long vectorDataLength = vectorData.GetFilePointer() - vectorDataOffset;
-        WriteMeta(fieldInfo, segmentWriteState.segmentInfo.MaxDoc(), vectorDataOffset, vectorDataLength, docsWithField);
+        long vectorDataLength = vectorData.FilePointer - vectorDataOffset;
+        WriteMeta(fieldInfo, segmentWriteState.SegmentInfo.MaxDoc, vectorDataOffset, vectorDataLength, docsWithField);
     }
 
     /// <summary>
@@ -287,54 +290,54 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// merge sorts documents or any source does not qualify</returns>
     private DocsWithFieldSet CopyRawVectorData(FieldInfo fieldInfo, MergeState mergeState)
     {
-        if (mergeState.needsIndexSort)
+        if (mergeState.NeedsIndexSort)
         {
             // documents of different segments interleave
             return null;
         }
 
-        int dimension = fieldInfo.GetVectorDimension();
-        long vectorByteLength = (long)dimension * fieldInfo.GetVectorEncoding().ByteSize();
+        int dimension = fieldInfo.VectorDimension;
+        long vectorByteLength = (long)dimension * fieldInfo.VectorEncoding.ByteSize();
         IList<KnnVectorValues> sources = new List<KnnVectorValues>();
         IList<MergeState.DocMap> docMaps = new List<MergeState.DocMap>();
-        for (int i = 0; i < mergeState.knnVectorsReaders.Length; i++)
+        for (int i = 0; i < mergeState.KnnVectorsReaders.Length; i++)
         {
-            if (MergedVectorValues.HasVectorValues(mergeState.fieldInfos[i], fieldInfo.name) == false)
+            if (MergedVectorValues.HasVectorValues(mergeState.FieldInfos[i], fieldInfo.Name) == false)
             {
                 continue;
             }
 
-            if (mergeState.liveDocs[i] != null)
+            if (mergeState.LiveDocs[i] != null)
             {
                 // deleted vectors split the copy into short runs, which are not worth it
                 return null;
             }
 
-            KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
+            KnnVectorsReader reader = mergeState.KnnVectorsReaders[i];
             if (reader == null)
             {
                 continue;
             }
 
-            KnnVectorValues values = fieldInfo.GetVectorEncoding() switch
+            KnnVectorValues values = fieldInfo.VectorEncoding switch
             {
-                VectorEncoding.Byte => reader.GetByteVectorValues(fieldInfo.name),
-                VectorEncoding.Float16 => reader.GetFloat16VectorValues(fieldInfo.name),
-                VectorEncoding.Float32 => reader.GetFloatVectorValues(fieldInfo.name)
+                VectorEncoding.Byte => reader.GetByteVectorValues(fieldInfo.Name),
+                VectorEncoding.Float16 => reader.GetFloat16VectorValues(fieldInfo.Name),
+                VectorEncoding.Float32 => reader.GetFloatVectorValues(fieldInfo.Name)
             };
-            if (values == null || values.Size() == 0)
+            if (values == null || values.Count == 0)
             {
                 continue; // contributes no vectors; empty off-heap values have no slice
             }
 
-            KnnVectorsReader fieldReader = reader.UnwrapReaderForField(fieldInfo.name);
+            KnnVectorsReader fieldReader = reader.UnwrapReaderForField(fieldInfo.Name);
             if (CanCopyRaw(fieldReader, values, dimension, vectorByteLength) == false)
             {
                 return null;
             }
 
             sources.Add(values);
-            docMaps.Add(mergeState.docMaps[i]);
+            docMaps.Add(mergeState.DocMaps[i]);
         }
 
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
@@ -342,10 +345,10 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         {
             KnnVectorValues values = sources[i];
             MergeState.DocMap docMap = docMaps[i];
-            IndexInput slice = ((IHasIndexSlice)values).GetSlice().Clone();
+            IndexInput slice = ((IHasIndexSlice)values).Slice.Clone();
             slice.Seek(0);
-            vectorData.CopyBytes(slice, slice.Length());
-            KnnVectorValues.DocIndexIterator iterator = values.GetEnumerator();
+            vectorData.CopyBytes(slice, slice.Length);
+            KnnVectorValues.DocIndexIterator iterator = values.GetIterator();
             for (int doc = iterator.NextDoc(); doc != NoMoreDocs; doc = iterator.NextDoc())
             {
                 int mappedDoc = docMap(doc);
@@ -369,26 +372,26 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         if (reader is Lucene99HnswVectorsReader hnswReader)
         {
-            reader = hnswReader.GetFlatVectorsReader();
+            reader = hnswReader.FlatVectorsReader;
         }
 
-        if ((reader is Lucene99FlatVectorsReader flatReader && flatReader.GetVersion() == Lucene99FlatVectorsFormat.VersionCurrent) == false)
+        if ((reader is Lucene99FlatVectorsReader flatReader && flatReader.Version == Lucene99FlatVectorsFormat.VersionCurrent) == false)
         {
             return false;
         }
 
         Type declaringClass = values.GetType().DeclaringType;
-        return (declaringClass == typeof(OffHeapFloatVectorValues) || declaringClass == typeof(OffHeapFloat16VectorValues) || declaringClass == typeof(OffHeapByteVectorValues)) && values.Dimension() == dimension && ((IHasIndexSlice)values).GetSlice().Length() == values.Size() * vectorByteLength;
+        return (declaringClass == typeof(OffHeapFloatVectorValues) || declaringClass == typeof(OffHeapFloat16VectorValues) || declaringClass == typeof(OffHeapByteVectorValues)) && values.Dimension == dimension && ((IHasIndexSlice)values).Slice.Length == values.Count * vectorByteLength;
     }
 
     private void WriteMeta(FieldInfo field, int maxDoc, long vectorDataOffset, long vectorDataLength, DocsWithFieldSet docsWithField)
     {
-        meta.WriteInt(field.number);
-        meta.WriteInt(field.GetVectorEncoding().Ordinal());
-        meta.WriteInt(field.GetVectorSimilarityFunction().Ordinal());
+        meta.WriteInt(field.Number);
+        meta.WriteInt(field.VectorEncoding.Ordinal());
+        meta.WriteInt(field.VectorSimilarityFunction.Ordinal());
         meta.WriteVLong(vectorDataOffset);
         meta.WriteVLong(vectorDataLength);
-        meta.WriteVInt(field.GetVectorDimension());
+        meta.WriteVInt(field.VectorDimension);
         // write docIDs
         int count = docsWithField.Cardinality();
         meta.WriteInt(count);
@@ -402,12 +405,12 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteByteVectorData(IndexOutput output, ByteVectorValues byteVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetIterator();
         for (int docV = iter.NextDoc(); docV != NoMoreDocs; docV = iter.NextDoc())
         {
             // write vector
-            byte[] binaryValue = byteVectorValues.VectorValue(iter.Index());
-            if (Asserts.Enabled && !(binaryValue.Length == byteVectorValues.Dimension() * VectorEncoding.Byte.ByteSize()))
+            byte[] binaryValue = byteVectorValues.GetVectorValue(iter.Index);
+            if (Asserts.Enabled && !(binaryValue.Length == byteVectorValues.Dimension * VectorEncoding.Byte.ByteSize()))
                 throw new InvalidOperationException("binaryValue.length==byteVectorValues.Dimension()*VectorEncoding.BYTE.byteSize");
             output.WriteBytes(binaryValue, binaryValue.Length);
             docsWithField.Add(docV);
@@ -422,12 +425,12 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteVectorData(IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        byte[] buffer = new byte[floatVectorValues.Dimension() * VectorEncoding.Float32.ByteSize()];
-        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetEnumerator();
+        byte[] buffer = new byte[floatVectorValues.Dimension * VectorEncoding.Float32.ByteSize()];
+        KnnVectorValues.DocIndexIterator iter = floatVectorValues.GetIterator();
         for (int docV = iter.NextDoc(); docV != NoMoreDocs; docV = iter.NextDoc())
         {
             // write vector
-            float[] value = floatVectorValues.VectorValue(iter.Index());
+            float[] value = floatVectorValues.GetVectorValue(iter.Index);
             MemoryMarshal.AsBytes<float>(value).CopyTo(buffer);
             output.WriteBytes(buffer, buffer.Length);
             docsWithField.Add(docV);
@@ -442,12 +445,12 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     private static DocsWithFieldSet WriteFloat16VectorData(IndexOutput output, Float16VectorValues float16VectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        byte[] buffer = new byte[float16VectorValues.Dimension() * VectorEncoding.Float16.ByteSize()];
-        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetEnumerator();
+        byte[] buffer = new byte[float16VectorValues.Dimension * VectorEncoding.Float16.ByteSize()];
+        KnnVectorValues.DocIndexIterator iter = float16VectorValues.GetIterator();
         for (int docV = iter.NextDoc(); docV != NoMoreDocs; docV = iter.NextDoc())
         {
             // write vector
-            short[] value = float16VectorValues.VectorValue(iter.Index());
+            short[] value = float16VectorValues.GetVectorValue(iter.Index);
             MemoryMarshal.AsBytes<short>(value).CopyTo(buffer);
             output.WriteBytes(buffer, buffer.Length);
             docsWithField.Add(docV);
@@ -477,8 +480,8 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         private int lastDocID = -1;
         internal static IFlatFieldVectorsWriter Create(FieldInfo fieldInfo)
         {
-            int dim = fieldInfo.GetVectorDimension();
-            return fieldInfo.GetVectorEncoding() switch
+            int dim = fieldInfo.VectorDimension;
+            return fieldInfo.VectorEncoding switch
             {
                 VectorEncoding.Byte => new AnonymousDefaultFieldWriter(fieldInfo, dim),
                 VectorEncoding.Float16 => new AnonymousDefaultFieldWriter1(fieldInfo, dim),
@@ -553,7 +556,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
             if (docID == lastDocID)
             {
-                throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+                throw new ArgumentException("VectorValuesField \"" + fieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
             if (Asserts.Enabled && !(docID > lastDocID))
@@ -583,7 +586,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 
             if (Asserts.Enabled && !(firstDocID > lastDocID))
                 throw new InvalidOperationException("firstDocID>lastDocID");
-            int count = values.Size();
+            int count = values.Count;
             if (count == 0)
             {
                 return;
@@ -602,23 +605,20 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             lastDocID = firstDocID + count - 1;
         }
 
-        public override long RamBytesUsed()
+        public override long RamBytesUsed
         {
-            long size = ShallowRamBytesUsed;
-            if (vectors.Count == 0)
-                return size;
-            return size + docsWithField.RamBytesUsed() + (long)vectors.Count * (RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + (long)vectors.Count * fieldInfo.GetVectorDimension() * fieldInfo.GetVectorEncoding().ByteSize();
+            get
+            {
+                long size = ShallowRamBytesUsed;
+                if (vectors.Count == 0)
+                    return size;
+                return size + docsWithField.RamBytesUsed + (long)vectors.Count * (RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + (long)vectors.Count * fieldInfo.VectorDimension * fieldInfo.VectorEncoding.ByteSize();
+            }
         }
 
-        public override IList<T> GetVectors()
-        {
-            return vectors;
-        }
+        public override IList<T> Vectors => vectors;
 
-        public override DocsWithFieldSet GetDocsWithFieldSet()
-        {
-            return docsWithField;
-        }
+        public override DocsWithFieldSet DocsWithFieldSet => docsWithField;
 
         public override void Finish()
         {
@@ -630,10 +630,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             this.finished = true;
         }
 
-        public override bool IsFinished()
-        {
-            return finished;
-        }
+        public override bool IsFinished => finished;
     }
 
     private interface IFieldWriter : IFlatFieldVectorsWriter

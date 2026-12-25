@@ -41,7 +41,7 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
         // to the
         // first token of the next sentence, maxPos will be the prev sentence's end token, and we'll go
         // again.
-        if (positions.GetMaxPos() < outputPos)
+        if (positions.MaxPos < outputPos)
         {
             PeekSentence();
         }
@@ -63,7 +63,7 @@ public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookahe
             // replace term with 'improved' term.
             ClearAttributes();
             termAtt.SetEmpty();
-            posIncAtt.SetPositionIncrement(0);
+            posIncAtt.PositionIncrement = 0;
             termAtt.Append(positions[outputPos].GetFact());
             offsetAtt.SetOffset(positions[outputPos].startOffset, positions[outputPos + 1].endOffset);
             insertUpto = outputPos;

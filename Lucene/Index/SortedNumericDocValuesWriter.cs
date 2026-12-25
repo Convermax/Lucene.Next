@@ -33,7 +33,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
         this.iwBytesUsed = iwBytesUsed;
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
-        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        bytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed + RamUsageEstimator.SizeOf(currentValues);
         iwBytesUsed.AddAndGet(bytesUsed);
     }
 
@@ -53,7 +53,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
 
     internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
     {
-        int numValues = cursor.Size();
+        int numValues = cursor.Count;
         if (numValues == 0)
         {
             return;
@@ -141,7 +141,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
 
     private void UpdateBytesUsed()
     {
-        long newBytesUsed = pending.RamBytesUsed() + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed()) + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        long newBytesUsed = pending.RamBytesUsed + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed) + docsWithField.RamBytesUsed + RamUsageEstimator.SizeOf(currentValues);
         iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
         bytesUsed = newBytesUsed;
     }
@@ -174,7 +174,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             while ((docID = oldValues.NextDoc()) != NoMoreDocs)
             {
                 int newDocID = sortMap.OldToNew(docID);
-                int numValues = oldValues.DocValueCount();
+                int numValues = oldValues.DocValueCount;
                 valuesBuilder.Add(numValues);
                 offsets[newDocID] = offsetIndex++;
                 for (int i = 0; i < numValues; i++)
@@ -192,11 +192,11 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
     {
         if (valueCounts == null)
         {
-            return DocValues.Singleton(new BufferedNumericDocValues(values, docsWithField.GetEnumerator()));
+            return DocValues.Singleton(new BufferedNumericDocValues(values, docsWithField.GetIterator()));
         }
         else
         {
-            return new BufferedSortedNumericDocValues(values, valueCounts, docsWithField.GetEnumerator());
+            return new BufferedSortedNumericDocValues(values, valueCounts, docsWithField.GetIterator());
         }
     }
 
@@ -226,7 +226,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
         LongValues sorted;
         if (sortMap != null)
         {
-            sorted = new LongValues(state.segmentInfo.MaxDoc(), sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.Fastest);
+            sorted = new LongValues(state.SegmentInfo.MaxDoc, sortMap, GetValues(values, valueCounts, docsWithField), PackedInts.Fastest);
         }
         else
         {
@@ -294,15 +294,12 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
         private int valueUpto;
         internal BufferedSortedNumericDocValues(PackedLongValues values, PackedLongValues valueCounts, DocIdSetIterator docsWithField)
         {
-            valuesIter = values.GetEnumerator();
-            valueCountsIter = valueCounts.GetEnumerator();
+            valuesIter = values.GetIterator();
+            valueCountsIter = valueCounts.GetIterator();
             this.docsWithField = docsWithField;
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
         public override int NextDoc()
         {
@@ -331,10 +328,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             throw new NotSupportedException();
         }
 
-        public override int DocValueCount()
-        {
-            return valueCount;
-        }
+        public override int DocValueCount => valueCount;
 
         public override long NextValue()
         {
@@ -342,20 +336,14 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             return valuesIter.Next();
         }
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             docsWithField.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return docsWithField.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => docsWithField.DocIDRunEnd;
     }
 
     internal class SortingSortedNumericDocValues : SortedNumericDocValues
@@ -371,10 +359,7 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             this.values = values;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -415,14 +400,8 @@ internal class SortedNumericDocValuesWriter : IDocValuesWriter<SortedNumericDocV
             return values.values[upto++];
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override int DocValueCount()
-        {
-            return numValues;
-        }
+        public override int DocValueCount => numValues;
     }
 }

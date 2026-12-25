@@ -30,10 +30,10 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         Query query = new TermQuery(new Term("default", "ones"));
         directoryReader = DirectoryReader.Open(directory);
         searcher = new IndexSearcher(directoryReader);
-        searcher.SetTimeout(CountingQueryTimeout(10));
+        searcher.Timeout = CountingQueryTimeout(10);
         top = searcher.Search(query, n);
-        hits = top.scoreDocs;
-        AssertTrue("Partial result and is aborted is true", hits.Length > 0 && hits.Length < n && searcher.TimedOut());
+        hits = top.ScoreDocs;
+        AssertTrue("Partial result and is aborted is true", hits.Length > 0 && hits.Length < n && searcher.TimedOut);
         directoryReader.Dispose();
         directory.Dispose();
     }
@@ -42,7 +42,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
     {
         int MAX_DOCS = DocIdSetIterator.NoMoreDocs - 1;
         var bulkScorer = new AnonymousBulkScorer(MAX_DOCS);
-        var scorer = new TimeLimitingBulkScorer(bulkScorer, new QueryTimeoutImpl(-1).ShouldExit);
+        var scorer = new TimeLimitingBulkScorer(bulkScorer, () => new QueryTimeoutImpl(-1).ShouldExit);
         scorer.Score(DummyCollector(), new IBits.MatchAllBits(int.MaxValue), 0, MAX_DOCS);
     }
 
@@ -75,10 +75,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
             return max;
         }
 
-        public override long Cost()
-        {
-            return 1;
-        }
+        public override long Cost => 1;
 
         private readonly int MaxDocs;
         public AnonymousBulkScorer(int MAX_DOCS)
@@ -120,10 +117,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 
     private sealed class AnonymousSimpleCollector : SimpleCollector
     {
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
 
         public override void Collect(int doc)
         {

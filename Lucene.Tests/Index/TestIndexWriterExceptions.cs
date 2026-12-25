@@ -17,7 +17,7 @@ namespace Lucene.Index;
 [SuppressCodecs("SimpleText")]
 public class TestIndexWriterExceptions : LuceneTestCase
 {
-    private record DocCopyIterator(Document doc, int count) : IEnumerable<Document>
+    private record DocCopyIterator(Document Doc, int Count) : IEnumerable<Document>
     {
         internal static readonly FieldType custom1 = new FieldType(TextField.TypeNotStored);
         internal static readonly FieldType custom2 = new FieldType();
@@ -28,16 +28,16 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             custom1.SetStoreTermVectors(true);
             custom1.SetStoreTermVectorPositions(true);
-            custom1.SetStoreTermVectorOffsets(true);
+            custom1.StoreTermVectorOffsets = true;
             custom2.SetStored(true);
             custom2.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
             custom3.SetStored(true);
             custom4.SetStoreTermVectors(true);
             custom4.SetStoreTermVectorPositions(true);
-            custom4.SetStoreTermVectorOffsets(true);
+            custom4.StoreTermVectorOffsets = true;
             custom5.SetStoreTermVectors(true);
             custom5.SetStoreTermVectorPositions(true);
-            custom5.SetStoreTermVectorOffsets(true);
+            custom5.StoreTermVectorOffsets = true;
         }
 
         public virtual IEnumerator<Document> GetEnumerator()
@@ -48,11 +48,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
         private sealed class AnonymousIEnumerator : IEnumerator<Document>
         {
             internal int upto;
-            public Document Current => this.pclass.doc;
+            public Document Current => this.pclass.Doc;
             object IEnumerator.Current => Current;
             public bool MoveNext()
             {
-                if (upto < this.pclass.count)
+                if (upto < this.pclass.Count)
                 {
                     upto++;
                     return true;
@@ -84,7 +84,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         public IndexerThread(TestIndexWriterExceptions pclass, int i, IndexWriter writer)
         {
             this.pclass = pclass;
-            SetName("Indexer " + i);
+            Name = "Indexer " + i;
             this.writer = writer;
         }
 
@@ -141,7 +141,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
                     try
                     {
-                        TestUtil.CheckIndex(writer.GetDirectory());
+                        TestUtil.CheckIndex(writer.Directory);
                     }
                     catch (IOException ioe)
                     {
@@ -220,7 +220,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetEnableChecks(false);// disable workflow checking as we forcefully close() in exceptional cases.
         IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.1).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1(this).Apply);
-        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+        ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
         if (Verbose)
         {
@@ -233,7 +233,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         if (thread.failure != null)
         {
             thread.failure.PrintStackTrace(JavaSystem.Out);
-            Fail("thread " + thread.GetName() + ": hit unexpected failure");
+            Fail("thread " + thread.Name + ": hit unexpected failure");
         }
 
         if (Verbose)
@@ -255,8 +255,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         // Confirm that when doc hits exception partway through tokenization, it's deleted:
         IndexReader r2 = DirectoryReader.Open(dir);
-        int count = r2.DocFreq(new Term("content4", "aaa"));
-        int count2 = r2.DocFreq(new Term("content4", "ddd"));
+        int count = r2.GetDocFreq(new Term("content4", "aaa"));
+        int count2 = r2.GetDocFreq(new Term("content4", "ddd"));
         AssertEquals(count, count2);
         r2.Dispose();
         dir.Dispose();
@@ -268,7 +268,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetEnableChecks(false);// disable workflow checking as we forcefully close() in exceptional cases.
         IndexWriter writer = RandomIndexWriter.MockIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(0.2).SetMergeScheduler(new ConcurrentMergeScheduler()), new TestPoint1(this).Apply);
-        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+        ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
         // writer.setMaxBufferedDocs(10);
         writer.Commit();
         int NUM_THREADS = 4;
@@ -284,7 +284,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         for (int i = 0; i < NUM_THREADS; i++)
             if (threads[i].failure != null)
             {
-                Fail("thread " + threads[i].GetName() + ": hit unexpected failure");
+                Fail("thread " + threads[i].Name + ": hit unexpected failure");
             }
 
         writer.Commit();
@@ -301,8 +301,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         // Confirm that when doc hits exception partway through tokenization, it's deleted:
         IndexReader r2 = DirectoryReader.Open(dir);
-        int count = r2.DocFreq(new Term("content4", "aaa"));
-        int count2 = r2.DocFreq(new Term("content4", "ddd"));
+        int count = r2.GetDocFreq(new Term("content4", "aaa"));
+        int count2 = r2.GetDocFreq(new Term("content4", "ddd"));
         AssertEquals(count, count2);
         r2.Dispose();
         dir.Dispose();
@@ -426,8 +426,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
         cms.SetSuppressExceptions();
         conf.SetMergeScheduler(cms);
-        ((LogMergePolicy)conf.GetMergePolicy()).SetMergeFactor(2);
-        ((LogMergePolicy)conf.GetMergePolicy()).SetTargetSearchConcurrency(1);
+        ((LogMergePolicy)conf.MergePolicy).MergeFactor = 2;
+        ((LogMergePolicy)conf.MergePolicy).TargetSearchConcurrency = 1;
         TestPoint3 testPoint = new TestPoint3();
         IndexWriter w = RandomIndexWriter.MockIndexWriter(Random(), dir, conf, testPoint.Apply);
         testPoint.doFail = true;
@@ -447,7 +447,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         try
         {
-            ((ConcurrentMergeScheduler)w.GetConfig().GetMergeScheduler()).Sync();
+            ((ConcurrentMergeScheduler)w.Config.MergeScheduler).Sync();
         }
         catch (InvalidOperationException)
         {
@@ -463,7 +463,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new AnonymousAnalyzer1(), NoMergePolicy.Instance);
-        conf.SetMaxBufferedDocs(Math.Max(3, conf.GetMaxBufferedDocs()));
+        conf.SetMaxBufferedDocs(Math.Max(3, conf.MaxBufferedDocs));
         IndexWriter writer = new IndexWriter(dir, conf);
         Document brokenDoc = new Document();
         string contents = "aa bb cc dd ee ff gg hh ii jj kk";
@@ -483,22 +483,22 @@ public class TestIndexWriterExceptions : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         Term t = new Term("content", "aa");
-        AssertEquals(3, reader.DocFreq(t));
+        AssertEquals(3, reader.GetDocFreq(t));
         // Make sure the doc that hit the exception was marked
         // as deleted:
-        PostingsEnum tdocs = TestUtil.Docs(Random(), reader, t.Field(), new BytesRef(t.Text()), null, 0);
+        PostingsEnum tdocs = TestUtil.Docs(Random(), reader, t.Field, new BytesRef(t.Text), null, 0);
         IBits liveDocs = MultiBits.GetLiveDocs(reader);
         int count = 0;
         while (tdocs.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            if (liveDocs == null || liveDocs[tdocs.DocID()])
+            if (liveDocs == null || liveDocs[tdocs.DocID])
             {
                 count++;
             }
         }
 
         AssertEquals(2, count);
-        AssertEquals(reader.DocFreq(new Term("content", "gg")), 0);
+        AssertEquals(reader.GetDocFreq(new Term("content", "gg")), 0);
         reader.Dispose();
         dir.Dispose();
     }
@@ -586,8 +586,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         // only one flush should fail:
         AssertFalse(hitError);
         hitError = true;
-        AssertTrue(writer.IsDeleterClosed());
-        AssertTrue(writer.IsClosed());
+        AssertTrue(writer.IsDeleterClosed);
+        AssertTrue(writer.IsClosed);
         AssertFalse(DirectoryReader.IndexExists(dir));
         dir.Dispose();
     }
@@ -606,8 +606,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
             // don't allow a sudden merge to clean up the deleted
             // doc below:
-            LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
-            lmp.SetMergeFactor(Math.Max(lmp.GetMergeFactor(), 5));
+            LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
+            lmp.MergeFactor = Math.Max(lmp.MergeFactor, 5);
             Document doc = new Document();
             doc.Add(NewField("contents", "here are some contents", DocCopyIterator.custom5));
             writer.AddDocument(doc);
@@ -641,20 +641,20 @@ public class TestIndexWriterExceptions : LuceneTestCase
             if (i == 0)
             {
                 int subexpected = 5;
-                AssertEquals(subexpected, reader.DocFreq(new Term("contents", "here")));
-                AssertEquals(subexpected, reader.MaxDoc());
+                AssertEquals(subexpected, reader.GetDocFreq(new Term("contents", "here")));
+                AssertEquals(subexpected, reader.MaxDoc);
                 int subnumDel = 0;
                 IBits liveDocs = MultiBits.GetLiveDocs(reader);
                 AssertNotNull(liveDocs);
-                StoredFields substoredFields = reader.StoredFields();
-                TermVectors subtermVectors = reader.TermVectors();
-                for (int j = 0; j < reader.MaxDoc(); j++)
+                StoredFields substoredFields = reader.GetStoredFields();
+                TermVectors subtermVectors = reader.GetTermVectors();
+                for (int j = 0; j < reader.MaxDoc; j++)
                 {
                     if (!liveDocs[j])
                         subnumDel++;
                     else
                     {
-                        substoredFields.Document(j);
+                        substoredFields.GetDocument(j);
                         Fields? dummy = subtermVectors[j];
                     }
                 }
@@ -672,15 +672,15 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.Dispose();
             reader = DirectoryReader.Open(dir);
             int expected = 19 + (1 - i) * 2;
-            AssertEquals(expected, reader.DocFreq(new Term("contents", "here")));
-            AssertEquals(expected, reader.MaxDoc());
+            AssertEquals(expected, reader.GetDocFreq(new Term("contents", "here")));
+            AssertEquals(expected, reader.MaxDoc);
             int numDel = 0;
             AssertNull(MultiBits.GetLiveDocs(reader));
-            StoredFields storedFields = reader.StoredFields();
-            TermVectors termVectors = reader.TermVectors();
-            for (int j = 0; j < reader.MaxDoc(); j++)
+            StoredFields storedFields = reader.GetStoredFields();
+            TermVectors termVectors = reader.GetTermVectors();
+            for (int j = 0; j < reader.MaxDoc; j++)
             {
-                storedFields.Document(j);
+                storedFields.GetDocument(j);
                 Fields? dummy = termVectors[j];
             }
 
@@ -724,9 +724,9 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 writer.Commit();
                 using (IndexReader reader = DirectoryReader.Open(dir))
                 {
-                    AssertEquals(2, reader.DocFreq(new Term("contents", "here")));
-                    AssertEquals(2, reader.MaxDoc());
-                    AssertEquals(1, reader.NumDocs());
+                    AssertEquals(2, reader.GetDocFreq(new Term("contents", "here")));
+                    AssertEquals(2, reader.MaxDoc);
+                    AssertEquals(1, reader.NumDocs);
                 }
             }
         }
@@ -783,20 +783,20 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
             IndexReader reader = DirectoryReader.Open(dir);
             int expected = (3 + (1 - i) * 2) * NUM_THREAD * NUM_ITER;
-            AssertEquals("i=" + i, expected, reader.DocFreq(new Term("contents", "here")));
-            AssertEquals(expected, reader.MaxDoc());
+            AssertEquals("i=" + i, expected, reader.GetDocFreq(new Term("contents", "here")));
+            AssertEquals(expected, reader.MaxDoc);
             int numDel = 0;
             IBits liveDocs = MultiBits.GetLiveDocs(reader);
             AssertNotNull(liveDocs);
-            StoredFields storedFields = reader.StoredFields();
-            TermVectors termVectors = reader.TermVectors();
-            for (int j = 0; j < reader.MaxDoc(); j++)
+            StoredFields storedFields = reader.GetStoredFields();
+            TermVectors termVectors = reader.GetTermVectors();
+            for (int j = 0; j < reader.MaxDoc; j++)
             {
                 if (!liveDocs[j])
                     numDel++;
                 else
                 {
-                    storedFields.Document(j);
+                    storedFields.GetDocument(j);
                     Fields? dummy = termVectors[j];
                 }
             }
@@ -812,14 +812,14 @@ public class TestIndexWriterExceptions : LuceneTestCase
             writer.Dispose();
             reader = DirectoryReader.Open(dir);
             expected += 17 - NUM_THREAD * NUM_ITER;
-            AssertEquals(expected, reader.DocFreq(new Term("contents", "here")));
-            AssertEquals(expected, reader.MaxDoc());
+            AssertEquals(expected, reader.GetDocFreq(new Term("contents", "here")));
+            AssertEquals(expected, reader.MaxDoc);
             AssertNull(MultiBits.GetLiveDocs(reader));
-            storedFields = reader.StoredFields();
-            termVectors = reader.TermVectors();
-            for (int j = 0; j < reader.MaxDoc(); j++)
+            storedFields = reader.GetStoredFields();
+            termVectors = reader.GetTermVectors();
+            for (int j = 0; j < reader.MaxDoc; j++)
             {
-                storedFields.Document(j);
+                storedFields.GetDocument(j);
                 Fields? dummy = termVectors[j];
             }
 
@@ -959,12 +959,12 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
         }
 
-        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).Sync();
+        ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).Sync();
         AssertTrue(failure.didFail);
         failure.ClearDoFail();
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(23, reader.NumDocs());
+        AssertEquals(23, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -1052,7 +1052,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
     {
         Directory startDir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
-        ((LogMergePolicy)conf.GetMergePolicy()).SetMergeFactor(100);
+        ((LogMergePolicy)conf.MergePolicy).MergeFactor = 100;
         IndexWriter w = new IndexWriter(startDir, conf);
         for (int i = 0; i < 27; i++)
         {
@@ -1070,7 +1070,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler());
-            ((ConcurrentMergeScheduler)conf.GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)conf.MergeScheduler).SetSuppressExceptions();
             w = new IndexWriter(dir, conf);
             dir.SetRandomIOExceptionRate(0.5);
             try
@@ -1252,7 +1252,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         string segmentsFileName = SegmentInfos.GetLastCommitSegmentsFileName(dir);
         IndexInput @in = dir.OpenInput(segmentsFileName, IOContext.Readonce);
         IndexOutput @out = dir.CreateOutput(IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", 1 + gen), NewIOContext(Random()));
-        @out.CopyBytes(@in, @in.Length() - 1);
+        @out.CopyBytes(@in, @in.Length - 1);
         byte b = @in.ReadByte();
         @out.WriteByte((byte)(1 + b));
         @out.Dispose();
@@ -1288,7 +1288,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         string fileNameOut = IndexFileNames.FileNameFromGeneration(IndexFileNames.Segments, "", 1 + gen);
         IndexInput @in = dir.OpenInput(fileNameIn, IOContext.Readonce);
         IndexOutput @out = dir.CreateOutput(fileNameOut, NewIOContext(Random()));
-        long length = @in.Length();
+        long length = @in.Length;
         for (int i = 0; i < length - 1; i++)
         {
             @out.WriteByte(@in.ReadByte());
@@ -1315,8 +1315,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         IndexWriter writer = null;
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetUseCompoundFile(true));
         // Force creation of CFS:
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
-        writer.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
+        writer.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         // add 100 documents
         for (int i = 0; i < 100; i++)
         {
@@ -1331,8 +1331,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         foreach (SegmentCommitInfo si in sis)
         {
-            AssertTrue(si.info.GetUseCompoundFile());
-            IList<string> victims = new List<string>(si.info.Files());
+            AssertTrue(si.Info.UseCompoundFile);
+            IList<string> victims = new List<string>(si.Info.GetFiles());
             Collections.Shuffle(victims, Random());
             dir.DeleteFile(victims[0]);
             corrupted = true;
@@ -1372,14 +1372,14 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     try
                     {
                         w.AddDocument(doc);
-                        AssertFalse(field.FieldType().StoreTermVectors);
+                        AssertFalse(field.FieldType.StoreTermVectors);
                     }
                     catch (Exception e)
                     {
                         AssertTrue(e.GetMessage().StartsWith(FailOnTermVectors.ExcMsg));
                         // This is an aborting exception, so writer is closed:
-                        AssertTrue(w.IsDeleterClosed());
-                        AssertTrue(w.IsClosed());
+                        AssertTrue(w.IsDeleterClosed);
+                        AssertTrue(w.IsClosed);
                         dir.Dispose();
                         goto continueIters;
                     }
@@ -1403,7 +1403,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     try
                     {
                         w.AddDocument(doc);
-                        AssertFalse(field.FieldType().StoreTermVectors);
+                        AssertFalse(field.FieldType.StoreTermVectors);
                     }
                     catch (Exception e)
                     {
@@ -1422,11 +1422,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 w.AddDocument(document);
                 w.Dispose();
                 IndexReader reader = DirectoryReader.Open(dir);
-                AssertTrue(reader.NumDocs() > 0);
+                AssertTrue(reader.NumDocs > 0);
                 SegmentInfos.ReadLatestCommit(dir);
-                foreach (LeafReaderContext context in reader.Leaves())
+                foreach (LeafReaderContext context in reader.Leaves)
                 {
-                    AssertFalse(context.Reader().GetFieldInfos().HasTermVectors());
+                    AssertFalse(context.Reader.FieldInfos.HasTermVectors);
                 }
 
                 reader.Dispose();
@@ -1604,11 +1604,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(new StoredField("foo", value));
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1632,11 +1632,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             theField.SetStringValue(null);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1660,11 +1660,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(theField);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1679,7 +1679,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(analyzer));
         // add good document
         Document doc = new Document();
-        Field theField = new StoredField("foo", new BytesRef("hello").bytes);
+        Field theField = new StoredField("foo", new BytesRef("hello").Bytes);
         doc.Add(theField);
         iw.AddDocument(doc);
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
@@ -1689,11 +1689,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             theField.SetBytesValue(v);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1717,11 +1717,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(theField);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1746,11 +1746,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             theField.SetBytesValue(v);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1774,11 +1774,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(theField);
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1797,11 +1797,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             doc.Add(NewTextField("foo", "bar", Field.Store.No));
             iw.AddDocument(doc);
         });
-        AssertNull(iw.GetTragicException());
+        AssertNull(iw.TragicException);
         iw.Dispose();
         // make sure we see our good doc
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -1877,7 +1877,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         iw.AddDocument(doc);
         iw.Commit();
         DirectoryReader ir = DirectoryReader.Open(dir);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iw.Dispose();
         // Open and close the index a few times
@@ -1907,14 +1907,14 @@ public class TestIndexWriterExceptions : LuceneTestCase
             failure.ClearDoFail();
             iw.Dispose();
             ir = DirectoryReader.Open(dir);
-            AssertEquals("lost document after iteration: " + i, 1, ir.NumDocs());
+            AssertEquals("lost document after iteration: " + i, 1, ir.NumDocs);
             ir.Dispose();
         }
 
         // Check if document is still there
         failure.ClearDoFail();
         ir = DirectoryReader.Open(dir);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         dir.Dispose();
     }
@@ -1980,11 +1980,11 @@ public class TestIndexWriterExceptions : LuceneTestCase
             ClearAttributes();
             if (num == 0)
             {
-                posIncAtt.SetPositionIncrement(1);
+                posIncAtt.PositionIncrement = 1;
             }
             else
             {
-                posIncAtt.SetPositionIncrement(0);
+                posIncAtt.PositionIncrement = 0;
             }
 
             termAtt.Append("a");
@@ -2033,10 +2033,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
         AssertEquals("BOOM!", expected.GetMessage());
         r.Dispose();
         // even though we hit exception: we are closed, no locks or files held, index in good state
-        AssertTrue(iw.IsClosed());
+        AssertTrue(iw.IsClosed);
         dir.ObtainLock(IndexWriter.WriteLockName).Dispose();
         r = DirectoryReader.Open(dir);
-        AssertEquals(10, r.MaxDoc());
+        AssertEquals(10, r.MaxDoc);
         r.Dispose();
         // no leaks
         dir.Dispose();
@@ -2076,10 +2076,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 
     public virtual void TestRandomExceptionDuringRollback()
@@ -2118,10 +2115,10 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
             r.Dispose();
             // even though we hit exception: we are closed, no locks or files held, index in good state
-            AssertTrue(iw.IsClosed());
+            AssertTrue(iw.IsClosed);
             dir.ObtainLock(IndexWriter.WriteLockName).Dispose();
             r = DirectoryReader.Open(dir);
-            AssertEquals(10, r.MaxDoc());
+            AssertEquals(10, r.MaxDoc);
             r.Dispose();
             // no leaks
             dir.Dispose();
@@ -2158,16 +2155,16 @@ public class TestIndexWriterExceptions : LuceneTestCase
         AtomicBoolean didFail = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure2(didFail));
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        MergePolicy mp = iwc.GetMergePolicy();
+        MergePolicy mp = iwc.MergePolicy;
         if (mp is TieredMergePolicy tmp)
         {
-            if (tmp.GetMaxMergedSegmentMB() < 0.2)
+            if (tmp.MaxMergedSegmentMB < 0.2)
             {
                 tmp.SetMaxMergedSegmentMB(0.2);
             }
         }
 
-        MergeScheduler ms = iwc.GetMergeScheduler();
+        MergeScheduler ms = iwc.MergeScheduler;
         if (ms is ConcurrentMergeScheduler)
         {
             ((ConcurrentMergeScheduler)ms).SetSuppressExceptions();
@@ -2204,8 +2201,8 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
         }
 
-        AssertNotNull(w.GetTragicException());
-        AssertFalse(w.IsOpen());
+        AssertNotNull(w.TragicException);
+        AssertFalse(w.IsOpen);
         AssertTrue(didFail.Get());
         if (ms is ConcurrentMergeScheduler)
         {
@@ -2309,10 +2306,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 
     public virtual void TestExceptionOnSyncMetadata()
@@ -2366,7 +2360,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             }
 
             maybeFailDelete.Set(false);
-            AssertTrue(writer.IsClosed());
+            AssertTrue(writer.IsClosed);
             AssertTrue(DirectoryReader.IndexExists(dir));
             DirectoryReader.Open(dir).Dispose();
         }
@@ -2423,7 +2417,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         Directory dir = NewDirectory();
         Analyzer analyzer = new AnonymousAnalyzer6(Analyzer.PerFieldReuseStrategy);
         IndexWriterConfig iwc = NewIndexWriterConfig(analyzer).SetCommitOnClose(false).SetMaxBufferedDocs(3);
-        MergePolicy mp = iwc.GetMergePolicy();
+        MergePolicy mp = iwc.MergePolicy;
         iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, mp));
         IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, iwc, Random());
         Document newdoc = new Document();
@@ -2433,7 +2427,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         DirectoryReader r = w.GetReader(false, false);
         LeafReader onlyReader = GetOnlyLeafReader(r);
         // we mark the failed doc as deleted
-        AssertEquals(onlyReader.NumDeletedDocs(), 1);
+        AssertEquals(onlyReader.NumDeletedDocs, 1);
         // there are not points values (rather than an empty set of values)
         AssertNull(onlyReader.GetPointValues("field"));
         onlyReader.Dispose();

@@ -98,7 +98,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
     public static InitializedHnswGraphBuilder FromGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
     {
-        InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), initializedNodes);
+        InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn, totalNumberOfVectors), initializedNodes);
 
         if (abortCheck != null)
         {
@@ -135,8 +135,8 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <exception cref="IOException">if an I/O error occurs during graph initialization</exception>
     public static OnHeapHnswGraph InitGraph(HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, int beamWidth, IRandomVectorScorerSupplier scorerSupplier, IORunnable abortCheck)
     {
-        InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, randSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors, abortCheck);
-        return builder.GetGraph();
+        InitializedHnswGraphBuilder builder = FromGraph(scorerSupplier, beamWidth, RandSeed, initializerGraph, newOrdMap, null, totalNumberOfVectors, abortCheck);
+        return builder.Graph;
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <exception cref = "IOException">if an I/O error occurs while pruning</exception>
     internal static PrunedGraph PruneGraph(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, HnswGraph initializerGraph, int[] newOrdMap, int totalNumberOfVectors, IORunnable abortCheck)
     {
-        InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, randSeed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), null);
+        InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, RandSeed, new OnHeapHnswGraph(initializerGraph.MaxConn, totalNumberOfVectors), null);
         if (abortCheck != null)
         {
             builder.SetAbortCheck(abortCheck);
@@ -182,17 +182,14 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// A pruned graph and the state needed to repair and rebalance it, as produced by <see cref="PruneGraph"/>. Repair and rebalance are deferred so a caller can parallelize the repair phase;
     /// the builder is retained because the serial rebalance runs on it.
     /// </summary>
-    internal record PrunedGraph(InitializedHnswGraphBuilder builder, IntsRef[] disconnectedNodesByLevel, bool hasDeletes)
+    internal record PrunedGraph(InitializedHnswGraphBuilder Builder, IntsRef[] DisconnectedNodesByLevel, bool HasDeletes)
     {
         internal virtual OnHeapHnswGraph Graph()
         {
-            return builder.GetGraph();
+            return Builder.Graph;
         }
 
-        internal virtual int NumLevels()
-        {
-            return disconnectedNodesByLevel.Length;
-        }
+        internal virtual int NumLevels => DisconnectedNodesByLevel.Length;
     }
 
     /// <summary>
@@ -217,7 +214,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         if (hasDeletes)
         {
             // Phase 2: Repair nodes with insufficient connections
-            RepairDisconnectedNodes(disconnectedNodesByLevel, initializerGraph.NumLevels());
+            RepairDisconnectedNodes(disconnectedNodesByLevel, initializerGraph.NumLevels);
             // Phase 3: Rebalance graph to maintain proper level distribution
             RebalanceGraph();
         }
@@ -247,7 +244,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// <exception cref="IOException">if an I/O error occurs during graph traversal</exception>
     private IntsRef[] CopyAndPruneGraphStructure(HnswGraph initializerGraph, int[] newOrdMap)
     {
-        int numLevels = initializerGraph.NumLevels();
+        int numLevels = initializerGraph.NumLevels;
         levelToNodes = new IntArrayList[numLevels];
         IntsRef[] disconnectedNodesByLevel = new IntsRef[numLevels];
         for (int level = numLevels - 1; level >= 0; level--)
@@ -287,8 +284,8 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                 }
 
                 // Flag a node that lost neighbors and crossed either disconnection threshold.
-                int maxConnOnLevel = newNeighbors.MaxSize() - 1; // M on upper levels, 2*M on level 0
-                if (newNeighbors.Size() < oldNeighbourCount * DisconnectedNodeFactor || (newNeighbors.Size() < oldNeighbourCount && newNeighbors.Size() < maxConnOnLevel * CumulativeDegreeFloorFactor))
+                int maxConnOnLevel = newNeighbors.MaxSize - 1; // M on upper levels, 2*M on level 0
+                if (newNeighbors.Count < oldNeighbourCount * DisconnectedNodeFactor || (newNeighbors.Count < oldNeighbourCount && newNeighbors.Count < maxConnOnLevel * CumulativeDegreeFloorFactor))
                 {
                     if (disconnectedNodes == null)
                     {
@@ -351,7 +348,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     internal void RebalanceGraph()
     {
         SplittableRandom random = new SplittableRandom(seed);
-        int size = hnsw.Size();
+        int size = hnsw.Count;
         double invMaxConn = 1.0 / M;
         // Process each level starting from level 1 (level 0 always contains all nodes)
         for (int level = 1; ; level++)
@@ -390,7 +387,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
                     // If this is the first node at this level, try to make it the entry point
                     if (currentNodesAtLevel == 0)
                     {
-                        hnsw.TryPromoteNewEntryNode(node, level, hnsw.NumLevels() - 1);
+                        hnsw.TryPromoteNewEntryNode(node, level, hnsw.NumLevels - 1);
                     }
                     else
                     {

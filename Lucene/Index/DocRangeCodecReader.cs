@@ -26,12 +26,12 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     {
         this.start = start;
         this.end = end;
-        if (Asserts.Enabled && !(start >= 0 && end <= @in.MaxDoc() && start <= end))
-            throw new InvalidOperationException("bad range [" + start + "," + end + ") maxDoc=" + @in.MaxDoc());
+        if (Asserts.Enabled && !(start >= 0 && end <= @in.MaxDoc && start <= end))
+            throw new InvalidOperationException("bad range [" + start + "," + end + ") maxDoc=" + @in.MaxDoc);
         // An output can legitimately own no document in this reader: a key missing here makes two cuts
         // land on the same offset.
-        IBits existing = @in.GetLiveDocs();
-        this.liveDocs = new RangeLiveDocs(existing, start, end, @in.MaxDoc());
+        IBits existing = @in.LiveDocs;
+        this.liveDocs = new RangeLiveDocs(existing, start, end, @in.MaxDoc);
         if (existing == null)
         {
             this.numDocs = end - start;
@@ -81,16 +81,13 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
             return index >= start && index < end && (liveDocs == null || liveDocs.Get(index));
         }
 
-        public int Length()
-        {
-            return maxDoc;
-        }
+        public int Length => maxDoc;
 
         public void ApplyMask(FixedBitSet bitSet, int offset)
         {
             // Clear what the range excludes, then let the reader's own deletions clear the rest. Both
             // ends are clamped into the window, so a window entirely outside the range clears fully.
-            int length = bitSet.Length();
+            int length = bitSet.Length;
             int from = Math.Max(0, Math.Min(length, start - offset));
             if (from > 0)
             {
@@ -116,28 +113,16 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     /// discard all of it. A null producer is what a reader with no postings looks like, and the merge
     /// already skips those.
     /// </summary>
-    public override FieldsProducer GetPostingsReader()
-    {
-        return start == end ? null : @in.GetPostingsReader();
-    }
+    public override FieldsProducer PostingsReader => start == end ? null : @in.PostingsReader;
 
     /// <summary>
     /// Points are traversed in value order, so the same applies.
     /// </summary>
-    public override PointsReader GetPointsReader()
-    {
-        return start == end ? null : @in.GetPointsReader();
-    }
+    public override PointsReader PointsReader => start == end ? null : @in.PointsReader;
 
-    public override IBits GetLiveDocs()
-    {
-        return liveDocs;
-    }
+    public override IBits LiveDocs => liveDocs;
 
-    public override int NumDocs()
-    {
-        return numDocs;
-    }
+    public override int NumDocs => numDocs;
 
     /// <summary>
     /// <para>
@@ -151,52 +136,55 @@ internal sealed class DocRangeCodecReader : FilterCodecReader
     /// to the range instead makes the outputs together read it once.
     /// </para>
     /// </summary>
-    public override DocValuesProducer GetDocValuesReader()
+    public override DocValuesProducer DocValuesReader
     {
-        DocValuesProducer values = @in.GetDocValuesReader();
-        if (values == null)
+        get
         {
-            return null;
-        }
+            DocValuesProducer values = @in.DocValuesReader;
+            if (values == null)
+            {
+                return null;
+            }
 
-        return new DocRangeDocValuesProducer(values, start, end);
+            return new DocRangeDocValuesProducer(values, start, end);
+        }
     }
 
     /// <summary>
     /// Norms restricted to the range, for the same reason as the doc values above.
     /// </summary>
-    public override NormsProducer GetNormsReader()
+    public override NormsProducer NormsReader
     {
-        NormsProducer norms = @in.GetNormsReader();
-        if (norms == null)
+        get
         {
-            return null;
-        }
+            NormsProducer norms = @in.NormsReader;
+            if (norms == null)
+            {
+                return null;
+            }
 
-        return new DocRangeNormsProducer(norms, start, end);
+            return new DocRangeNormsProducer(norms, start, end);
+        }
     }
 
     /// <summary>
     /// Vector values restricted to the range, for the same reason as the doc values above.
     /// </summary>
-    public override KnnVectorsReader GetVectorReader()
+    public override KnnVectorsReader VectorReader
     {
-        KnnVectorsReader vectors = @in.GetVectorReader();
-        if (vectors == null)
+        get
         {
-            return null;
+            KnnVectorsReader vectors = @in.VectorReader;
+            if (vectors == null)
+            {
+                return null;
+            }
+
+            return new DocRangeKnnVectorsReader(vectors, start, end);
         }
-
-        return new DocRangeKnnVectorsReader(vectors, start, end);
     }
 
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper CoreCacheHelper => null;
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper ReaderCacheHelper => null;
 }

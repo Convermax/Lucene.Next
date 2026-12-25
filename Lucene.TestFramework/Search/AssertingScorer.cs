@@ -44,7 +44,7 @@ public class AssertingScorer : Scorer
         this.@in = @in;
         this.canScore = canScore;
         this.canSetMinCompetitiveScore = canSetMinCompetitiveScore;
-        this.doc = @in.DocID();
+        this.doc = @in.DocID;
     }
 
     public virtual Scorer GetIn()
@@ -55,7 +55,7 @@ public class AssertingScorer : Scorer
     internal virtual bool Iterating()
     {
         // we cannot assert that state == ITERATING because of CachingScorerWrapper
-        switch (DocID())
+        switch (DocID)
         {
             case -1:
             case DocIdSetIterator.NoMoreDocs:
@@ -85,8 +85,8 @@ public class AssertingScorer : Scorer
             throw new InvalidOperationException("canScore");
         if (Asserts.Enabled && !(target >= lastShallowTarget))
             throw new InvalidOperationException("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
-        if (Asserts.Enabled && !(target >= DocID()))
-            throw new InvalidOperationException("target = " + target + " < docID = " + DocID());
+        if (Asserts.Enabled && !(target >= DocID))
+            throw new InvalidOperationException("target = " + target + " < docID = " + DocID);
         int upTo = @in.AdvanceShallow(target);
         if (Asserts.Enabled && !(upTo >= target))
             throw new InvalidOperationException("upTo = " + upTo + " < target = " + target);
@@ -101,7 +101,7 @@ public class AssertingScorer : Scorer
             throw new InvalidOperationException("canScore");
         if (Asserts.Enabled && !(upTo >= lastShallowTarget))
             throw new InvalidOperationException("uTo = " + upTo + " < last target = " + lastShallowTarget);
-        if (Asserts.Enabled && !(DocID() >= 0 || lastShallowTarget >= 0))
+        if (Asserts.Enabled && !(DocID >= 0 || lastShallowTarget >= 0))
             throw new InvalidOperationException("Cannot get max scores until the iterator is positioned or advanceShallow has been called");
         float maxScore = @in.GetMaxScore(upTo);
         return maxScore;
@@ -116,7 +116,7 @@ public class AssertingScorer : Scorer
         float score = @in.Score();
         if (Asserts.Enabled && !(!float.IsNaN(score)))
             throw new InvalidOperationException("NaN score for in=" + @in);
-        if (Asserts.Enabled && !(lastShallowTarget == -1 || score <= GetMaxScore(DocID())))
+        if (Asserts.Enabled && !(lastShallowTarget == -1 || score <= GetMaxScore(DocID)))
             throw new InvalidOperationException("lastShallowTarget==-1||score<=GetMaxScore(DocID())");
         if (Asserts.Enabled && !(FloatUtils.Compare(score, 0F) >= 0))
             throw new InvalidOperationException(Convert.ToString(score));
@@ -132,19 +132,16 @@ public class AssertingScorer : Scorer
         return Collections.SingletonList(new ChildScorable(@in, "SHOULD"));
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override string ToString()
     {
         return "AssertingScorer(" + @in + ")";
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        DocIdSetIterator @in = this.@in.GetEnumerator();
+        DocIdSetIterator @in = this.@in.GetIterator();
         if (Asserts.Enabled && !(@in != null))
             throw new InvalidOperationException("@in!=null");
         return new AnonymousFilterDocIdSetIterator(@in, this);
@@ -152,18 +149,21 @@ public class AssertingScorer : Scorer
 
     private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
     {
-        public override int DocID()
+        public override int DocID
         {
-            if (Asserts.Enabled && !(this.@in.DocID() == @in.DocID()))
-                throw new InvalidOperationException("this.@in.DocID()==@in.DocID()");
-            return @in.DocID();
+            get
+            {
+                if (Asserts.Enabled && !(this.@in.DocID == @in.DocID))
+                    throw new InvalidOperationException("this.@in.DocID()==@in.DocID()");
+                return @in.DocID;
+            }
         }
 
         public override int NextDoc()
         {
             if (Asserts.Enabled && !(this.pclass.state != IteratorState.Finished))
                 throw new InvalidOperationException("nextDoc() called after NO_MORE_DOCS");
-            if (Asserts.Enabled && !(DocID() + 1 >= this.pclass.lastShallowTarget))
+            if (Asserts.Enabled && !(DocID + 1 >= this.pclass.lastShallowTarget))
                 throw new InvalidOperationException("DocID()+1>=lastShallowTarget");
             int nextDoc = @in.NextDoc();
             if (Asserts.Enabled && !(nextDoc > this.pclass.doc))
@@ -177,9 +177,9 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.Iterating;
             }
 
-            if (Asserts.Enabled && !(@in.DocID() == nextDoc))
+            if (Asserts.Enabled && !(@in.DocID == nextDoc))
                 throw new InvalidOperationException("@in.DocID()==nextDoc");
-            if (Asserts.Enabled && !(this.@in.DocID() == @in.DocID()))
+            if (Asserts.Enabled && !(this.@in.DocID == @in.DocID))
                 throw new InvalidOperationException("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = nextDoc;
         }
@@ -204,32 +204,35 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.Iterating;
             }
 
-            if (Asserts.Enabled && !(@in.DocID() == advanced))
-                throw new InvalidOperationException(@in.DocID() + " != " + advanced + " in " + @in);
-            if (Asserts.Enabled && !(this.@in.DocID() == @in.DocID()))
+            if (Asserts.Enabled && !(@in.DocID == advanced))
+                throw new InvalidOperationException(@in.DocID + " != " + advanced + " in " + @in);
+            if (Asserts.Enabled && !(this.@in.DocID == @in.DocID))
                 throw new InvalidOperationException("this.@in.DocID()==@in.DocID()");
             return this.pclass.doc = advanced;
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (Asserts.Enabled && !(DocID() != -1))
+            if (Asserts.Enabled && !(DocID != -1))
                 throw new InvalidOperationException("DocID()!=-1");
-            if (Asserts.Enabled && !(offset <= DocID()))
+            if (Asserts.Enabled && !(offset <= DocID))
                 throw new InvalidOperationException("offset<=DocID()");
             @in.IntoBitSet(upTo, bitSet, offset);
-            if (Asserts.Enabled && !(DocID() >= upTo))
+            if (Asserts.Enabled && !(DocID >= upTo))
                 throw new InvalidOperationException("DocID()>=upTo");
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (Asserts.Enabled && !(this.pclass.state == IteratorState.Iterating))
-                throw new InvalidOperationException("state==IteratorState.ITERATING");
-            int nextNonMatchingDocID = @in.DocIDRunEnd();
-            if (Asserts.Enabled && !(nextNonMatchingDocID > DocID()))
-                throw new InvalidOperationException("nextNonMatchingDocID>DocID()");
-            return nextNonMatchingDocID;
+            get
+            {
+                if (Asserts.Enabled && !(this.pclass.state == IteratorState.Iterating))
+                    throw new InvalidOperationException("state==IteratorState.ITERATING");
+                int nextNonMatchingDocID = @in.DocIDRunEnd;
+                if (Asserts.Enabled && !(nextNonMatchingDocID > DocID))
+                    throw new InvalidOperationException("nextNonMatchingDocID>DocID()");
+                return nextNonMatchingDocID;
+            }
         }
 
         private new readonly DocIdSetIterator @in;
@@ -242,16 +245,16 @@ public class AssertingScorer : Scorer
         }
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
-        TwoPhaseIterator @in = this.@in.TwoPhaseIterator();
+        TwoPhaseIterator @in = this.@in.GetTwoPhaseIterator();
         if (@in == null)
         {
             return null;
         }
 
-        DocIdSetIterator inApproximation = @in.Approximation();
-        if (Asserts.Enabled && !(inApproximation.DocID() == doc))
+        DocIdSetIterator inApproximation = @in.Approximation;
+        if (Asserts.Enabled && !(inApproximation.DocID == doc))
             throw new InvalidOperationException("inApproximation.DocID()==doc");
         DocIdSetIterator assertingApproximation = new AnonymousFilterDocIdSetIterator1(inApproximation, this);
         return new AnonymousTwoPhaseIterator(assertingApproximation, this, inApproximation, @in);
@@ -263,7 +266,7 @@ public class AssertingScorer : Scorer
         {
             if (Asserts.Enabled && !(this.pclass.state != IteratorState.Finished))
                 throw new InvalidOperationException("advance() called after NO_MORE_DOCS");
-            if (Asserts.Enabled && !(DocID() + 1 >= this.pclass.lastShallowTarget))
+            if (Asserts.Enabled && !(DocID + 1 >= this.pclass.lastShallowTarget))
                 throw new InvalidOperationException("DocID()+1>=lastShallowTarget");
             int nextDoc = inApproximation.NextDoc();
             if (Asserts.Enabled && !(nextDoc > this.pclass.doc))
@@ -277,7 +280,7 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.Approximating;
             }
 
-            if (Asserts.Enabled && !(inApproximation.DocID() == nextDoc))
+            if (Asserts.Enabled && !(inApproximation.DocID == nextDoc))
                 throw new InvalidOperationException("inApproximation.DocID()==nextDoc");
             return this.pclass.doc = nextDoc;
         }
@@ -302,7 +305,7 @@ public class AssertingScorer : Scorer
                 this.pclass.state = IteratorState.Approximating;
             }
 
-            if (Asserts.Enabled && !(inApproximation.DocID() == advanced))
+            if (Asserts.Enabled && !(inApproximation.DocID == advanced))
                 throw new InvalidOperationException("inApproximation.DocID()==advanced");
             return this.pclass.doc = advanced;
         }
@@ -325,35 +328,41 @@ public class AssertingScorer : Scorer
             bool matches = @in.Matches();
             if (matches)
             {
-                if (Asserts.Enabled && !(this.pclass.@in.GetEnumerator().DocID() == inApproximation.DocID()))
+                if (Asserts.Enabled && !(this.pclass.@in.GetIterator().DocID == inApproximation.DocID))
                     throw new InvalidOperationException("Approximation and scorer don't advance synchronously");
-                this.pclass.doc = inApproximation.DocID();
+                this.pclass.doc = inApproximation.DocID;
                 this.pclass.state = IteratorState.Iterating;
             }
 
             return matches;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            float matchCost = @in.MatchCost();
-            if (Asserts.Enabled && !(!float.IsNaN(matchCost)))
-                throw new InvalidOperationException("!Float.IsNaN(matchCost)");
-            if (Asserts.Enabled && !(matchCost >= 0))
-                throw new InvalidOperationException("matchCost>=0");
-            return matchCost;
+            get
+            {
+                float matchCost = @in.MatchCost;
+                if (Asserts.Enabled && !(!float.IsNaN(matchCost)))
+                    throw new InvalidOperationException("!Float.IsNaN(matchCost)");
+                if (Asserts.Enabled && !(matchCost >= 0))
+                    throw new InvalidOperationException("matchCost>=0");
+                return matchCost;
+            }
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (Asserts.Enabled && !(this.pclass.state == IteratorState.Approximating || this.pclass.state == IteratorState.Iterating))
-                throw new InvalidOperationException(this.pclass.state.Name());
-            int runEnd = @in.DocIDRunEnd();
-            // >= not >: a two-phase iterator's current doc is not necessarily a match, so
-            // runEnd == docID() ("no known run") is legal, unlike the DocIdSetIterator variant.
-            if (Asserts.Enabled && !(runEnd >= inApproximation.DocID()))
-                throw new InvalidOperationException("docIDRunEnd() " + runEnd + " < approximation docID " + inApproximation.DocID());
-            return runEnd;
+            get
+            {
+                if (Asserts.Enabled && !(this.pclass.state == IteratorState.Approximating || this.pclass.state == IteratorState.Iterating))
+                    throw new InvalidOperationException(this.pclass.state.Name());
+                int runEnd = @in.DocIDRunEnd;
+                // >= not >: a two-phase iterator's current doc is not necessarily a match, so
+                // runEnd == docID() ("no known run") is legal, unlike the DocIdSetIterator variant.
+                if (Asserts.Enabled && !(runEnd >= inApproximation.DocID))
+                    throw new InvalidOperationException("docIDRunEnd() " + runEnd + " < approximation docID " + inApproximation.DocID);
+                return runEnd;
+            }
         }
 
         public override string ToString()
@@ -377,9 +386,9 @@ public class AssertingScorer : Scorer
         if (Asserts.Enabled && !(doc != -1))
             throw new InvalidOperationException("doc!=-1");
         @in.NextDocsAndScores(upTo, liveDocs, buffer);
-        if (doc != @in.GetEnumerator().DocID())
+        if (doc != @in.GetIterator().DocID)
         {
-            doc = @in.GetEnumerator().DocID();
+            doc = @in.GetIterator().DocID;
             if (doc == DocIdSetIterator.NoMoreDocs)
             {
                 state = IteratorState.Finished;
@@ -390,7 +399,7 @@ public class AssertingScorer : Scorer
             }
         }
 
-        if (Asserts.Enabled && !(buffer.size != 0 || doc >= upTo))
+        if (Asserts.Enabled && !(buffer.Size != 0 || doc >= upTo))
             throw new InvalidOperationException("An empty buffer means that no doc is left before upTo=" + upTo + ", but the iterator is on doc=" + doc + ". Implementations that filter the buffer, e.g. on liveDocs, must keep loading" + " batches until one is non-empty.");
     }
 }

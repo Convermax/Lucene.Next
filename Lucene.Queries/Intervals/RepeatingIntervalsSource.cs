@@ -11,7 +11,7 @@ namespace Lucene.Queries.Intervals;
 /// multiple iterators do not match on a single term.
 /// </para>
 /// <para>
-/// The generated iterators have a specialized <see cref="IntervalIterator.Width()"/> implementation
+/// The generated iterators have a specialized <see cref="IntervalIterator.Width"/> implementation
 /// that sums up the widths of the individual sub-iterators, rather than just returning the full span
 /// of the iterator.
 /// </para>
@@ -44,9 +44,9 @@ internal class RepeatingIntervalsSource : IntervalsSource
         this.name = name;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        IntervalIterator it = @in.Intervals(field, ctx);
+        IntervalIterator it = @in.GetIntervals(field, ctx);
         if (it == null)
         {
             return null;
@@ -77,15 +77,9 @@ internal class RepeatingIntervalsSource : IntervalsSource
         @in.Visit(field, visitor);
     }
 
-    public override int MinExtent()
-    {
-        return @in.MinExtent();
-    }
+    public override int MinExtent => @in.MinExtent;
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
@@ -139,32 +133,26 @@ internal class RepeatingIntervalsSource : IntervalsSource
             this.cache = new int[this.cacheLength * 2];
         }
 
-        public override int Start()
-        {
-            return exhausted ? NoMoreIntervals : cache[(cacheBase % cacheLength) * 2];
-        }
+        public override int Start => exhausted ? NoMoreIntervals : cache[(cacheBase % cacheLength) * 2];
 
-        public override int End()
-        {
-            return exhausted ? NoMoreIntervals : cache[(((cacheBase + cacheLength - 1) % cacheLength) * 2) + 1];
-        }
+        public override int End => exhausted ? NoMoreIntervals : cache[(((cacheBase + cacheLength - 1) % cacheLength) * 2) + 1];
 
-        public override int Width()
+        public override int Width
         {
-            int width = 0;
-            for (int i = 0; i < cacheLength; i++)
+            get
             {
-                int pos = (cacheBase + i) % cacheLength;
-                width += cache[pos * 2] - cache[pos * 2 + 1] + 1;
+                int width = 0;
+                for (int i = 0; i < cacheLength; i++)
+                {
+                    int pos = (cacheBase + i) % cacheLength;
+                    width += cache[pos * 2] - cache[pos * 2 + 1] + 1;
+                }
+
+                return width;
             }
-
-            return width;
         }
 
-        public override int Gaps()
-        {
-            return base.Width() - Width();
-        }
+        public override int Gaps => base.Width - Width;
 
         public override int NextInterval()
         {
@@ -185,7 +173,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
 
                 cacheBase = 0;
                 started = true;
-                return Start();
+                return Start;
             }
             else
             {
@@ -203,20 +191,14 @@ internal class RepeatingIntervalsSource : IntervalsSource
                 return NoMoreIntervals;
             }
 
-            cache[linePos * 2] = @in.Start();
-            cache[linePos * 2 + 1] = @in.End();
-            return Start();
+            cache[linePos * 2] = @in.Start;
+            cache[linePos * 2 + 1] = @in.End;
+            return Start;
         }
 
-        public override float MatchCost()
-        {
-            return @in.MatchCost();
-        }
+        public override float MatchCost => @in.MatchCost;
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
@@ -232,10 +214,7 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return @in.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
     }
 
     private class DuplicateMatchesIterator : IIntervalMatchesIterator
@@ -286,25 +265,13 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return true;
         }
 
-        public virtual int StartPosition()
-        {
-            return subs[0].StartPosition();
-        }
+        public virtual int StartPosition => subs[0].StartPosition;
 
-        public virtual int EndPosition()
-        {
-            return subs[subs.Count - 1].EndPosition();
-        }
+        public virtual int EndPosition => subs[subs.Count - 1].EndPosition;
 
-        public virtual int StartOffset()
-        {
-            return subs[0].StartOffset();
-        }
+        public virtual int StartOffset => subs[0].StartOffset;
 
-        public virtual int EndOffset()
-        {
-            return subs[subs.Count - 1].EndOffset();
-        }
+        public virtual int EndOffset => subs[subs.Count - 1].EndOffset;
 
         public virtual IMatchesIterator GetSubMatches()
         {
@@ -323,31 +290,40 @@ internal class RepeatingIntervalsSource : IntervalsSource
             return MatchesUtils.Disjunction(subMatches);
         }
 
-        public virtual Query GetQuery()
+        public virtual Query Query
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public virtual int Gaps()
+        public virtual int Gaps
         {
-            int width = EndPosition() - StartPosition() + 1;
-            foreach (IMatchesIterator mi in subs)
+            get
             {
-                width = width - (mi.EndPosition() - mi.StartPosition() + 1);
-            }
+                int width = EndPosition - StartPosition + 1;
+                foreach (IMatchesIterator mi in subs)
+                {
+                    width = width - (mi.EndPosition - mi.StartPosition + 1);
+                }
 
-            return width;
+                return width;
+            }
         }
 
-        public virtual int Width()
+        public virtual int Width
         {
-            int width = 0;
-            foreach (IMatchesIterator mi in subs)
+            get
             {
-                width += (mi.EndPosition() - mi.StartPosition() + 1);
-            }
+                int width = 0;
+                foreach (IMatchesIterator mi in subs)
+                {
+                    width += (mi.EndPosition - mi.StartPosition + 1);
+                }
 
-            return width;
+                return width;
+            }
         }
     }
 }

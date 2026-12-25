@@ -48,15 +48,15 @@ internal sealed class ReaderPool : IDisposable
             // Pre-enroll all segment readers into the reader pool; this is necessary so
             // any in-memory NRT live docs are correctly carried over, and so NRT readers
             // pulled from this IW share the same segment reader:
-            IList<LeafReaderContext> leaves = reader.Leaves();
+            IList<LeafReaderContext> leaves = reader.Leaves;
             if (Asserts.Enabled && !(segmentInfos.Count() == leaves.Count()))
                 throw new InvalidOperationException("segmentInfos.Count==leaves.Count");
             for (int i = 0; i < leaves.Count; i++)
             {
                 LeafReaderContext leaf = leaves[i];
-                SegmentReader segReader = (SegmentReader)leaf.Reader();
-                SegmentReader newReader = new SegmentReader(segmentInfos.Info(i), segReader, segReader.GetLiveDocs(), segReader.GetHardLiveDocs(), segReader.NumDocs(), true);
-                readerMap.Put(newReader.GetOriginalSegmentInfo(), new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), newReader, NewPendingDeletes(newReader, newReader.GetOriginalSegmentInfo()), config));
+                SegmentReader segReader = (SegmentReader)leaf.Reader;
+                SegmentReader newReader = new SegmentReader(segmentInfos.GetInfo(i), segReader, segReader.LiveDocs, segReader.HardLiveDocs, segReader.NumDocs, true);
+                readerMap.Put(newReader.OriginalSegmentInfo, new ReadersAndUpdates(segmentInfos.IndexCreatedVersionMajor, newReader, NewPendingDeletes(newReader, newReader.OriginalSegmentInfo), config));
             }
         }
     }
@@ -71,7 +71,7 @@ internal sealed class ReaderPool : IDisposable
             int idx = segmentInfos.IndexOf(info);
             if (Asserts.Enabled && !(idx != -1))
                 throw new InvalidOperationException("info=" + info + " isn't live");
-            if (Asserts.Enabled && !(segmentInfos.Info(idx) == info))
+            if (Asserts.Enabled && !(segmentInfos.GetInfo(idx) == info))
                 throw new InvalidOperationException("info=" + info + " doesn't match live info in segmentInfos");
             return true;
         }
@@ -102,17 +102,20 @@ internal sealed class ReaderPool : IDisposable
     /// <summary>
     /// Returns the sum of the ram used by all the buffered readers and updates in MB
     /// </summary>
-    internal long RamBytesUsed()
+    internal long RamBytesUsed
     {
-        lock (this)
+        get
         {
-            long bytes = 0;
-            foreach (ReadersAndUpdates rld in readerMap.Values())
+            lock (this)
             {
-                bytes += rld.ramBytesUsed.Get();
-            }
+                long bytes = 0;
+                foreach (ReadersAndUpdates rld in readerMap.Values())
+                {
+                    bytes += rld.ramBytesUsed.Get();
+                }
 
-            return bytes;
+                return bytes;
+            }
         }
     }
 
@@ -126,7 +129,7 @@ internal sealed class ReaderPool : IDisposable
         {
             foreach (ReadersAndUpdates rld in readerMap.Values())
             {
-                if (rld.GetDelCount() > 0)
+                if (rld.DelCount > 0)
                 {
                     return true;
                 }
@@ -146,10 +149,7 @@ internal sealed class ReaderPool : IDisposable
         poolReaders = true;
     }
 
-    internal bool IsReaderPoolingEnabled()
-    {
-        return poolReaders;
-    }
+    internal bool IsReaderPoolingEnabled => poolReaders;
 
     /// <summary>
     /// Releases the <see cref="ReadersAndUpdates"/>. This should only be called if the <see cref="Get(SegmentCommitInfo, bool)"/> is called with the 'create' parameter set to true.
@@ -162,7 +162,7 @@ internal sealed class ReaderPool : IDisposable
             bool changed = false;
             // Matches incRef in get:
             rld.DecRef();
-            if (rld.RefCount() == 0)
+            if (rld.RefCount == 0)
             {
                 // This happens if the segment was just merged away,
                 // while a buffered deletes packet was still applying deletes/updates to it.
@@ -172,9 +172,9 @@ internal sealed class ReaderPool : IDisposable
             else
             {
                 // Pool still holds a ref:
-                if (Asserts.Enabled && !(rld.RefCount() > 0))
-                    throw new InvalidOperationException("refCount=" + rld.RefCount() + " reader=" + rld.info);
-                if (poolReaders == false && rld.RefCount() == 1 && readerMap.ContainsKey(rld.info))
+                if (Asserts.Enabled && !(rld.RefCount > 0))
+                    throw new InvalidOperationException("refCount=" + rld.RefCount + " reader=" + rld.info);
+                if (poolReaders == false && rld.RefCount == 1 && readerMap.ContainsKey(rld.info))
                 {
                     // This is the last ref to this RLD, and we're not
                     // pooling, so remove it:
@@ -198,7 +198,7 @@ internal sealed class ReaderPool : IDisposable
                         changed = true;
                     }
 
-                    if (rld.GetNumDVUpdates() == 0)
+                    if (rld.NumDVUpdates == 0)
                     {
                         rld.DropReaders();
                         readerMap.Remove(rld.info);
@@ -320,7 +320,7 @@ internal sealed class ReaderPool : IDisposable
         lock (this)
         {
             Exception priorE = null;
-            IEnumerator<KeyValuePair<SegmentCommitInfo, ReadersAndUpdates>> it = readerMap.EntrySet().GetEnumerator();
+            IEnumerator<KeyValuePair<SegmentCommitInfo, ReadersAndUpdates>> it = readerMap.GetEntrySet().GetEnumerator();
             while (it.MoveNext())
             {
                 ReadersAndUpdates rld = it.Current.GetValue();
@@ -402,7 +402,7 @@ internal sealed class ReaderPool : IDisposable
             foreach (ReadersAndUpdates rld in readerMap.Values())
             {
                 // NOTE: we don't check for pending deletes because deletes carry over in RAM to NRT readers
-                if (rld.GetNumDVUpdates() != 0)
+                if (rld.NumDVUpdates != 0)
                 {
                     return true;
                 }
@@ -420,8 +420,8 @@ internal sealed class ReaderPool : IDisposable
     {
         lock (this)
         {
-            if (Asserts.Enabled && !(info.info.dir == originalDirectory))
-                throw new InvalidOperationException("info.dir=" + info.info.dir + " vs " + originalDirectory);
+            if (Asserts.Enabled && !(info.Info.Dir == originalDirectory))
+                throw new InvalidOperationException("info.dir=" + info.Info.Dir + " vs " + originalDirectory);
             if (closed.Get())
             {
                 if (Asserts.Enabled && !readerMap.IsEmpty())
@@ -437,7 +437,7 @@ internal sealed class ReaderPool : IDisposable
                     return null;
                 }
 
-                rld = new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), info, NewPendingDeletes(info), config);
+                rld = new ReadersAndUpdates(segmentInfos.IndexCreatedVersionMajor, info, NewPendingDeletes(info), config);
                 // Steal initial reference:
                 readerMap.Put(info, rld);
             }
@@ -476,9 +476,9 @@ internal sealed class ReaderPool : IDisposable
         HashSet<string> seen = new HashSet<string>();
         foreach (SegmentCommitInfo info in readerMap.KeySet())
         {
-            if (Asserts.Enabled && !(!seen.Contains(info.info.name)))
-                throw new InvalidOperationException("seen twice: " + info.info.name);
-            seen.Add(info.info.name);
+            if (Asserts.Enabled && !(!seen.Contains(info.Info.Name)))
+                throw new InvalidOperationException("seen twice: " + info.Info.Name);
+            seen.Add(info.Info.Name);
         }
 
         return true;

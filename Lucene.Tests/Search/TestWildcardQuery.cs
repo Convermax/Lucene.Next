@@ -36,12 +36,12 @@ public class TestWildcardQuery : LuceneTestCase
         Query query = new WildcardQuery(new Term("category", "re*"));
 
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
 
         query = new WildcardQuery(new Term("category", "tea*"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -69,12 +69,12 @@ public class TestWildcardQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         Query query = new WildcardQuery(new Term("category", "re*"));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(6, hits.Length);
 
         query = new WildcardQuery(new Term("category", "tea*"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -152,7 +152,7 @@ public class TestWildcardQuery : LuceneTestCase
         AssertMatches(searcher, wq, 2);
         wq = new WildcardQuery(new Term("field", "*"));
         AssertMatches(searcher, wq, 2);
-        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), "field");
+        Terms terms = MultiTerms.GetTerms(searcher.IndexReader, "field");
         AssertThat(wq.GetTermsEnum(terms), Not(InstanceOf(typeof(AutomatonTermsEnum))));
         reader.Dispose();
         indexStore.Dispose();
@@ -259,8 +259,8 @@ public class TestWildcardQuery : LuceneTestCase
         Automaton repeated = Det(WildcardQuery.ToAutomaton(new Term("field", "*".Repeat(1000))));
 
         AssertTrue(AutomatonTestUtil.SameLanguage(single, repeated));
-        AssertEquals(single.GetNumStates(), repeated.GetNumStates());
-        AssertEquals(single.GetNumTransitions(), repeated.GetNumTransitions());
+        AssertEquals(single.NumStates, repeated.NumStates);
+        AssertEquals(single.NumTransitions, repeated.NumTransitions);
     }
 
     public virtual void TestRepeatedAsterisksCollapseWithEscapesAndLiterals()
@@ -272,8 +272,8 @@ public class TestWildcardQuery : LuceneTestCase
         Automaton reference = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b*c?")));
 
         AssertTrue(AutomatonTestUtil.SameLanguage(reference, collapsed));
-        AssertEquals(reference.GetNumStates(), collapsed.GetNumStates());
-        AssertEquals(reference.GetNumTransitions(), collapsed.GetNumTransitions());
+        AssertEquals(reference.NumStates, collapsed.NumStates);
+        AssertEquals(reference.NumTransitions, collapsed.NumTransitions);
 
         // Escaped '\*' is a literal, so "\*\*\*" matches the string "***", not the
         // any-string '*' — it must NOT be collapsed.
@@ -289,7 +289,7 @@ public class TestWildcardQuery : LuceneTestCase
         // repeated '*' used to before this fix (GITHUB#16134).
         int n = 5000;
         Automaton a = WildcardQuery.ToAutomaton(new Term("field", "*?".Repeat(n)));
-        AssertTrue("expected roughly linear size, got " + a.GetNumTransitions() + " transitions for " + n, a.GetNumTransitions() < 100L * n);
+        AssertTrue("expected roughly linear size, got " + a.NumTransitions + " transitions for " + n, a.NumTransitions < 100L * n);
     }
 
     private Directory GetIndexStore(string field, string[] contents)
@@ -309,7 +309,7 @@ public class TestWildcardQuery : LuceneTestCase
 
     private void AssertMatches(IndexSearcher searcher, Query q, int expectedMatches)
     {
-        ScoreDoc[] result = searcher.Search(q, 1000).scoreDocs;
+        ScoreDoc[] result = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(expectedMatches, result.Length);
     }
 
@@ -423,7 +423,7 @@ public class TestWildcardQuery : LuceneTestCase
         {
             if (Verbose)
                 JavaSystem.Out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
-            ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
+            ScoreDoc[] hits = searcher.Search(q, 1000).ScoreDocs;
             AssertEquals(docs.Length, hits.Length);
         }
 
@@ -432,7 +432,7 @@ public class TestWildcardQuery : LuceneTestCase
         {
             if (Verbose)
                 JavaSystem.Out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
-            ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
+            ScoreDoc[] hits = searcher.Search(q, 1000).ScoreDocs;
             AssertEquals(0, hits.Length);
         }
 
@@ -444,9 +444,9 @@ public class TestWildcardQuery : LuceneTestCase
                 Query q = matchOneDocPrefix[i][j];
                 if (Verbose)
                     JavaSystem.Out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
-                ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
+                ScoreDoc[] hits = searcher.Search(q, 1000).ScoreDocs;
                 AssertEquals(1, hits.Length);
-                AssertEquals(i, hits[0].doc);
+                AssertEquals(i, hits[0].Doc);
             }
         }
 
@@ -458,9 +458,9 @@ public class TestWildcardQuery : LuceneTestCase
                 Query q = matchOneDocWild[i][j];
                 if (Verbose)
                     JavaSystem.Out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
-                ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
+                ScoreDoc[] hits = searcher.Search(q, 1000).ScoreDocs;
                 AssertEquals(1, hits.Length);
-                AssertEquals(i, hits[0].doc);
+                AssertEquals(i, hits[0].Doc);
             }
         }
 
@@ -511,26 +511,26 @@ public class TestWildcardQuery : LuceneTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        LeafReaderContext lrc = reader.Leaves()[0];
+        LeafReaderContext lrc = reader.Leaves[0];
         WildcardQuery query = new WildcardQuery(new Term("body", "foo*"));
         Query rewritten = searcher.Rewrite(query);
         Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
-        ScorerSupplier supplier = weight.ScorerSupplier(lrc);
+        ScorerSupplier supplier = weight.GetScorerSupplier(lrc);
         // Automaton queries have an unknown term count, so term collection is deferred to get() and the
         // cost is the worst-case estimate (sum of doc freqs across all terms) rather than the sum over
         // the matching terms only.
-        AssertEquals(3000, supplier.Cost());
+        AssertEquals(3000, supplier.Cost);
         query = new WildcardQuery(new Term("body", "bar*"));
         rewritten = searcher.Rewrite(query);
         weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
-        supplier = weight.ScorerSupplier(lrc);
+        supplier = weight.GetScorerSupplier(lrc);
         // Too many terms, assume worst-case all terms match
-        AssertEquals(3000, supplier.Cost());
+        AssertEquals(3000, supplier.Cost);
         reader.Dispose();
         dir.Dispose();
     }
 
-    // A leading wildcard is an automaton MultiTermQuery with an unknown term count (getTermsCount()
+    // A leading wildcard is an automaton MultiTermQuery with an unknown term count (TermsCount
     // == -1). Building its ScorerSupplier must not scan the term dictionary -- that is the cheap
     // "planning" phase, and a leading wildcard such as "*foo*" cannot seek, so collecting terms
     // there would walk the whole dictionary. The scan must be deferred to ScorerSupplier#get(), so a
@@ -552,13 +552,13 @@ public class TestWildcardQuery : LuceneTestCase
         AtomicInt32 termsEnumNextCalls = new AtomicInt32();
         DirectoryReader reader = new NextCountingReaderWrapper(DirectoryReader.Open(dir), termsEnumNextCalls);
         IndexSearcher searcher = new IndexSearcher(reader);
-        LeafReaderContext lrc = reader.Leaves()[0];
-        // Leading wildcard => automaton query, getTermsCount() == -1.
+        LeafReaderContext lrc = reader.Leaves[0];
+        // Leading wildcard => automaton query, TermsCount == -1.
         WildcardQuery query = new WildcardQuery(new Term("body", "*foo*"));
         Query rewritten = searcher.Rewrite(query);
         Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
         termsEnumNextCalls.Set(0);
-        ScorerSupplier supplier = weight.ScorerSupplier(lrc);
+        ScorerSupplier supplier = weight.GetScorerSupplier(lrc);
         AssertNotNull(supplier);
         AssertEquals("scorerSupplier() must not scan the term dictionary for an automaton MultiTermQuery", 0, termsEnumNextCalls.Get());
         // The scan is deferred to get(): building the scorer is where the terms are actually walked.
@@ -601,9 +601,9 @@ public class TestWildcardQuery : LuceneTestCase
 
         private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
         {
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return NextCountingTermsEnum(@in.GetEnumerator(), counter);
+                return NextCountingTermsEnum(@in.GetIterator(), counter);
             }
 
             public override TermsEnum Intersect(CompiledAutomaton automaton, BytesRef startTerm)
@@ -629,9 +629,9 @@ public class TestWildcardQuery : LuceneTestCase
                 this.counter = counter;
             }
 
-            public override Terms Terms(string field)
+            public override Terms GetTerms(string field)
             {
-                Terms terms = base.Terms(field);
+                Terms terms = base.GetTerms(field);
                 if (terms == null)
                 {
                     return null;
@@ -640,15 +640,9 @@ public class TestWildcardQuery : LuceneTestCase
                 return new AnonymousFilterTerms(terms, counter);
             }
 
-            public override ICacheHelper GetCoreCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper CoreCacheHelper => null;
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper ReaderCacheHelper => null;
         }
 
         private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
@@ -671,9 +665,6 @@ public class TestWildcardQuery : LuceneTestCase
             return new NextCountingReaderWrapper(@in, counter);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 }

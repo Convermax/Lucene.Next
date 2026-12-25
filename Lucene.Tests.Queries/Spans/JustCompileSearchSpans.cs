@@ -7,9 +7,12 @@ internal sealed class JustCompileSearchSpans
     private static readonly string UnsupportedMsg = "unsupported: used for back-compat testing only !";
     internal sealed class JustCompileSpans : Spans
     {
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
         public override int NextDoc()
@@ -22,19 +25,28 @@ internal sealed class JustCompileSearchSpans
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override int StartPosition()
+        public override int StartPosition
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
-        public override int EndPosition()
+        public override int EndPosition
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
-        public override int Width()
+        public override int Width
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
         public override void Collect(ISpanCollector collector)
@@ -46,22 +58,31 @@ internal sealed class JustCompileSearchSpans
             throw new NotSupportedException(UnsupportedMsg);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
-        public override float PositionsCost()
+        public override float PositionsCost
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
     }
 
     internal sealed class JustCompileSpanQuery : SpanQuery
     {
-        public override string GetField()
+        public override string Field
         {
-            throw new NotSupportedException(UnsupportedMsg);
+            get
+            {
+                throw new NotSupportedException(UnsupportedMsg);
+            }
         }
 
         public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)

@@ -27,7 +27,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.No);
         doc.Add(field);
@@ -46,14 +46,14 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (5.0 / (5.0 + 2.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 2.0)))) }, topHits.scoreDocs);
+        AssertEquals(2, topHits.ScoreDocs.Length);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (5.0 / (5.0 + 2.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 2.0)))) }, topHits.ScoreDocs);
         q = LongField.NewDistanceFeatureQuery("foo", 3, 7, 5);
         collectorManager = new TopScoreDocCollectorManager(2, 1);
         topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (5.0 / (5.0 + 0.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 1.0)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (5.0 / (5.0 + 0.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 1.0)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -63,7 +63,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.No);
         doc.Add(field);
@@ -82,13 +82,13 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, long.MaxValue - 1, 100);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(3, (float)(3F * (100.0 / (100.0 + 1.0)))), new ScoreDoc(0, (float)(3F * (100.0 / (100.0 + long.MaxValue)))) }, topHits.scoreDocs);
+        AssertEquals(2, topHits.ScoreDocs.Length);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(3, (float)(3F * (100.0 / (100.0 + 1.0)))), new ScoreDoc(0, (float)(3F * (100.0 / (100.0 + long.MaxValue)))) }, topHits.ScoreDocs);
         q = LongField.NewDistanceFeatureQuery("foo", 3, long.MinValue + 1, 100);
         topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (100.0 / (100.0 + 1.0)))), new ScoreDoc(0, (float)(3F * (100.0 / (100.0 + long.MaxValue)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (100.0 / (100.0 + 1.0)))), new ScoreDoc(0, (float)(3F * (100.0 / (100.0 + long.MaxValue)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -100,14 +100,14 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopDocs topHits = searcher.Search(q, 2);
-        AssertEquals(0, topHits.totalHits.value);
+        AssertEquals(0, topHits.TotalHits.Value);
     }
 
     public virtual void TestMissingValue()
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.No);
         doc.Add(field);
@@ -121,8 +121,8 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(3, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 3.0)))), new ScoreDoc(0, (float)(3F * (5.0 / (5.0 + 7.0)))) }, topHits.scoreDocs);
+        AssertEquals(2, topHits.ScoreDocs.Length);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 3.0)))), new ScoreDoc(0, (float)(3F * (5.0 / (5.0 + 7.0)))) }, topHits.ScoreDocs);
         CheckHits.CheckExplanations(q, "", searcher);
         reader.Dispose();
         w.Dispose();
@@ -133,7 +133,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         foreach (long v in new long[]
         {
@@ -206,14 +206,14 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
         TopDocs topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (5.0 / (5.0 + 2.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 2.0)))) }, topHits.scoreDocs);
+        AssertEquals(2, topHits.ScoreDocs.Length);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(1, (float)(3F * (5.0 / (5.0 + 2.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 2.0)))) }, topHits.ScoreDocs);
         q = LongField.NewDistanceFeatureQuery("foo", 3, 7, 5);
         collectorManager = new TopScoreDocCollectorManager(2, 1);
         topHits = searcher.Search(q, collectorManager);
-        AssertEquals(2, topHits.scoreDocs.Length);
+        AssertEquals(2, topHits.ScoreDocs.Length);
         CheckHits.CheckExplanations(q, "", searcher);
-        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (5.0 / (5.0 + 0.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 1.0)))) }, topHits.scoreDocs);
+        CheckHits.CheckEqual(q, new ScoreDoc[] { new ScoreDoc(4, (float)(3F * (5.0 / (5.0 + 0.0)))), new ScoreDoc(2, (float)(3F * (5.0 / (5.0 + 1.0)))) }, topHits.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -223,7 +223,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.No);
         doc.Add(field);

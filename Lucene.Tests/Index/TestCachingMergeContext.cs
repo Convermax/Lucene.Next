@@ -25,15 +25,15 @@ public class TestCachingMergeContext : LuceneTestCase
             Collections.EmptyMap<string, string>(),
             null);
         SegmentCommitInfo info = new SegmentCommitInfo(segmentInfo, 0, 0, 0, 0, 0, id);
-        AssertEquals(cachingMergeContext.NumDeletesToMerge(info), 1);
+        AssertEquals(cachingMergeContext.GetNumDeletesToMerge(info), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(info, -1), 1);
         AssertEquals(mergeContext.count, 1);
         // increase the mock count
-        mergeContext.NumDeletesToMerge(info);
+        mergeContext.GetNumDeletesToMerge(info);
         AssertEquals(mergeContext.count, 2);
         // assert the cache result still one
-        AssertEquals(cachingMergeContext.NumDeletesToMerge(info), 1);
+        AssertEquals(cachingMergeContext.GetNumDeletesToMerge(info), 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.Count, 1);
         AssertEquals(cachingMergeContext.cachedNumDeletesToMerge.GetOrDefault(info, -1), 1);
     }
@@ -41,25 +41,19 @@ public class TestCachingMergeContext : LuceneTestCase
     private sealed class MockMergeContext : MergePolicy.IMergeContext
     {
         internal int count = 0;
-        public int NumDeletesToMerge(SegmentCommitInfo info)
+        public int GetNumDeletesToMerge(SegmentCommitInfo info)
         {
             this.count += 1;
             return this.count;
         }
 
-        public int NumDeletedDocs(SegmentCommitInfo info)
+        public int GetNumDeletedDocs(SegmentCommitInfo info)
         {
             return 0;
         }
 
-        public InfoStream GetInfoStream()
-        {
-            return null;
-        }
+        public InfoStream InfoStream => null;
 
-        public ISet<SegmentCommitInfo> GetMergingSegments()
-        {
-            return null;
-        }
+        public ISet<SegmentCommitInfo> MergingSegments => null;
     }
 }

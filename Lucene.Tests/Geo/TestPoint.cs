@@ -26,11 +26,11 @@ public class TestPoint : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         Point point = GeoTestUtil.NextPoint();
-        Point copy = new Point(point.GetLat(), point.GetLon());
+        Point copy = new Point(point.Lat, point.Lon);
         AssertEquals(point, copy);
         AssertEquals(point.GetHashCode(), copy.GetHashCode());
         Point otherPoint = GeoTestUtil.NextPoint();
-        if (DoubleUtils.Compare(point.GetLat(), otherPoint.GetLat()) != 0 || DoubleUtils.Compare(point.GetLon(), otherPoint.GetLon()) != 0)
+        if (DoubleUtils.Compare(point.Lat, otherPoint.Lat) != 0 || DoubleUtils.Compare(point.Lon, otherPoint.Lon) != 0)
         {
             AssertNotEquals(point, otherPoint); // it is possible to have hashcode collisions
         }

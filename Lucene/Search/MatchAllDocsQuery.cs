@@ -27,9 +27,9 @@ public sealed class MatchAllDocsQuery : Query
             return "weight(" + this + ")";
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, context.Reader().MaxDoc());
+            return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, context.Reader.MaxDoc);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -39,7 +39,7 @@ public sealed class MatchAllDocsQuery : Query
 
         public override int Count(LeafReaderContext context)
         {
-            return context.Reader().NumDocs();
+            return context.Reader.NumDocs;
         }
 
         private readonly ScoreMode scoreMode;
@@ -61,7 +61,7 @@ public sealed class MatchAllDocsQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash();
+        return ClassHash;
     }
 
     public override void Visit(QueryVisitor visitor)

@@ -11,7 +11,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
+        if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
         }
@@ -133,7 +133,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig().SetMaxFullFlushMergeWaitMillis(mergeOnFlush ? 1000 : 0);
         // so we merge every 2 segments:
         LogMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMergeFactor(2);
+        mp.MergeFactor = 2;
         iwc.SetMergePolicy(mp);
         CountDownLatch done = new CountDownLatch(1);
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler(done);

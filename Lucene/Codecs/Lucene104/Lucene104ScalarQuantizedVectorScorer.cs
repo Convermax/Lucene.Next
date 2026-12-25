@@ -33,7 +33,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         if (vectorValues is QuantizedByteVectorValues qv)
         {
-            IFlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension());
+            IFlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension);
             // We make a copy as the quantization process mutates the input
             return GetRandomQuantizedVectorScorer(similarityFunction, qv, ArrayUtil.CopyArray(target));
         }
@@ -44,7 +44,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
     public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
     {
-        IFlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension());
+        IFlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension);
         return nonQuantizedDelegate.GetRandomVectorScorer(similarityFunction, vectorValues, target);
     }
 
@@ -52,7 +52,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
     {
         if (vectorValues is QuantizedByteVectorValues qv)
         {
-            IFlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension());
+            IFlatVectorsScorer.CheckDimensions(target.Length, qv.Dimension);
             // Quantization operates on fp32, so inflate the fp16 query first
             // TODO: quantize fp16 directly, see https://github.com/apache/lucene/issues/16533
             float[] inflated = new float[target.Length];
@@ -73,9 +73,9 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
     /// </summary>
     private IRandomVectorScorer GetRandomQuantizedVectorScorer(VectorSimilarityFunction similarityFunction, QuantizedByteVectorValues qv, float[] query)
     {
-        OptimizedScalarQuantizer quantizer = qv.GetQuantizer();
-        ScalarEncoding scalarEncoding = qv.GetScalarEncoding();
-        byte[] scratch = new byte[scalarEncoding.GetDiscreteDimensions(qv.Dimension())];
+        OptimizedScalarQuantizer quantizer = qv.Quantizer;
+        ScalarEncoding scalarEncoding = qv.ScalarEncoding;
+        byte[] scratch = new byte[scalarEncoding.GetDiscreteDimensions(qv.Dimension)];
         byte[] targetQuantized;
         if (scalarEncoding.IsAsymmetric() == false)
         {
@@ -92,7 +92,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             VectorUtil.L2normalize(query);
         }
 
-        var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.GetQueryBits(), qv.GetCentroid());
+        var targetCorrectiveTerms = quantizer.ScalarQuantize(query, scratch, scalarEncoding.GetQueryBits(), qv.Centroid);
         // for asymmetric encodings with 4-bit query, we need to transpose the nibbles for fast
         // scoring comparisons
         if (scalarEncoding == ScalarEncoding.SingleBitQueryNibble || scalarEncoding == ScalarEncoding.DibitQueryNibble)
@@ -140,14 +140,14 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         private readonly VectorSimilarityFunction similarityFunction;
         internal AsymmetricQuantizedRandomVectorScorerSupplier(QuantizedByteVectorValues queryVectors, QuantizedByteVectorValues targetVectors, VectorSimilarityFunction similarityFunction)
         {
-            if (Asserts.Enabled && !targetVectors.GetScalarEncoding().IsAsymmetric())
+            if (Asserts.Enabled && !targetVectors.ScalarEncoding.IsAsymmetric())
                 throw new InvalidOperationException("targetVectors.GetScalarEncoding().IsAsymmetric()");
             this.queryVectors = queryVectors;
             this.targetVectors = targetVectors;
             this.similarityFunction = similarityFunction;
         }
 
-        public virtual IUpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer GetScorer()
         {
             QuantizedByteVectorValues targetVectors = this.targetVectors.Copy();
             QuantizedByteVectorValues queryVectors = this.queryVectors.Copy();
@@ -160,7 +160,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
             private byte[] vector = null;
             public override void SetScoringOrdinal(int node)
             {
-                vector = queryVectors.VectorValue(node);
+                vector = queryVectors.GetVectorValue(node);
                 queryCorrections = queryVectors.GetCorrectiveTerms(node);
             }
 
@@ -198,14 +198,14 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         private readonly VectorSimilarityFunction similarity;
         public ScalarQuantizedVectorScorerSupplier(QuantizedByteVectorValues values, VectorSimilarityFunction similarity)
         {
-            if (Asserts.Enabled && !(values.GetScalarEncoding().IsAsymmetric() == false))
+            if (Asserts.Enabled && !(values.ScalarEncoding.IsAsymmetric() == false))
                 throw new InvalidOperationException("values.GetScalarEncoding().IsAsymmetric()==false");
             this.targetValues = values.Copy();
             this.values = values;
             this.similarity = similarity;
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer1(values, this);
         }
@@ -221,8 +221,8 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
             public override void SetScoringOrdinal(int node)
             {
-                var rawTargetVector = this.pclass.targetValues.VectorValue(node);
-                switch (this.pclass.values.GetScalarEncoding())
+                var rawTargetVector = this.pclass.targetValues.GetVectorValue(node);
+                switch (this.pclass.values.ScalarEncoding)
                 {
                     case ScalarEncoding.UnsignedByte:
                     case ScalarEncoding.SevenBit:
@@ -232,7 +232,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
                         {
                             if (targetVector == null)
                             {
-                                targetVector = new byte[OptimizedScalarQuantizer.Discretize(this.pclass.values.Dimension(), 2)];
+                                targetVector = new byte[OptimizedScalarQuantizer.Discretize(this.pclass.values.Dimension, 2)];
                             }
 
                             OffHeapScalarQuantizedVectorValues.UnpackNibbles(rawTargetVector, targetVector);
@@ -242,7 +242,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
                     case ScalarEncoding.SingleBitQueryNibble:
                     case ScalarEncoding.DibitQueryNibble:
                         {
-                            throw new InvalidOperationException(this.pclass.values.GetScalarEncoding().Name() + " encoding is not supported for symmetric quantization");
+                            throw new InvalidOperationException(this.pclass.values.ScalarEncoding.Name() + " encoding is not supported for symmetric quantization");
                         }
                 }
 
@@ -275,8 +275,8 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
     };
     private static float QuantizedScore(byte[] quantizedQuery, OptimizedScalarQuantizer.QuantizationResult queryCorrections, QuantizedByteVectorValues targetVectors, int targetOrd, VectorSimilarityFunction similarityFunction)
     {
-        var scalarEncoding = targetVectors.GetScalarEncoding();
-        byte[] quantizedDoc = targetVectors.VectorValue(targetOrd);
+        var scalarEncoding = targetVectors.ScalarEncoding;
+        byte[] quantizedDoc = targetVectors.GetVectorValue(targetOrd);
         float qcDist = scalarEncoding switch
         {
             ScalarEncoding.UnsignedByte => VectorUtil.Uint8DotProduct(quantizedQuery, quantizedDoc),
@@ -288,19 +288,19 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         OptimizedScalarQuantizer.QuantizationResult indexCorrections = targetVectors.GetCorrectiveTerms(targetOrd);
         float queryScale = ScaleLut[scalarEncoding.GetQueryBits() - 1];
         float scale = ScaleLut[scalarEncoding.GetBits() - 1];
-        float x1 = indexCorrections.quantizedComponentSum;
-        float ax = indexCorrections.lowerInterval;
+        float x1 = indexCorrections.QuantizedComponentSum;
+        float ax = indexCorrections.LowerInterval;
         // Here we must scale according to the bits
-        float lx = (indexCorrections.upperInterval - ax) * scale;
-        float ay = queryCorrections.lowerInterval;
-        float ly = (queryCorrections.upperInterval - ay) * queryScale;
-        float y1 = queryCorrections.quantizedComponentSum;
-        float score = ax * ay * targetVectors.Dimension() + ay * lx * x1 + ax * ly * y1 + lx * ly * qcDist;
+        float lx = (indexCorrections.UpperInterval - ax) * scale;
+        float ay = queryCorrections.LowerInterval;
+        float ly = (queryCorrections.UpperInterval - ay) * queryScale;
+        float y1 = queryCorrections.QuantizedComponentSum;
+        float score = ax * ay * targetVectors.Dimension + ay * lx * x1 + ax * ly * y1 + lx * ly * qcDist;
         // For euclidean, we need to invert the score and apply the additional correction, which is
         // assumed to be the squared l2norm of the centroid centered vectors.
         if (similarityFunction == VectorSimilarityFunction.Euclidean)
         {
-            score = queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - 2 * score;
+            score = queryCorrections.AdditionalCorrection + indexCorrections.AdditionalCorrection - 2 * score;
             // Ensure that 'score' (the squared euclidean distance) is non-negative. The computed value
             // may be negative as a result of quantization loss.
             return 1 / (1F + Math.Max(score, 0F));
@@ -309,7 +309,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
         {
             // For cosine and max inner product, we need to apply the additional correction, which is
             // assumed to be the non-centered dot-product between the vector and the centroid
-            score += queryCorrections.additionalCorrection + indexCorrections.additionalCorrection - targetVectors.GetCentroidDP();
+            score += queryCorrections.AdditionalCorrection + indexCorrections.AdditionalCorrection - targetVectors.CentroidDP;
             if (similarityFunction == VectorSimilarityFunction.MaximumInnerProduct)
             {
                 return VectorUtil.ScaleMaxInnerProductScore(score);

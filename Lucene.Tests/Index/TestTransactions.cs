@@ -97,11 +97,11 @@ public class TestTransactions : LuceneTestCase
         public override void DoWork()
         {
             IndexWriter writer1 = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(3).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(2)));
-            ((ConcurrentMergeScheduler)writer1.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer1.Config.MergeScheduler).SetSuppressExceptions();
             // Intentionally use different params so flush/merge
             // happen @ different times
             IndexWriter writer2 = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(3)));
-            ((ConcurrentMergeScheduler)writer2.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer2.Config.MergeScheduler).SetSuppressExceptions();
             Update(writer1);
             Update(writer2);
             this.pclass.doFail = true;
@@ -234,9 +234,9 @@ public class TestTransactions : LuceneTestCase
                 }
             }
 
-            if (r1.NumDocs() != r2.NumDocs())
+            if (r1.NumDocs != r2.NumDocs)
             {
-                throw new Exception("doc counts differ: r1=" + r1.NumDocs() + " r2=" + r2.NumDocs());
+                throw new Exception("doc counts differ: r1=" + r1.NumDocs + " r2=" + r2.NumDocs);
             }
 
             IOUtils.CloseWhileHandlingException(r1, r2);

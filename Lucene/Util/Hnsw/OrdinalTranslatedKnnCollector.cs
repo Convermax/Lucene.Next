@@ -18,9 +18,9 @@ public sealed class OrdinalTranslatedKnnCollector : IKnnCollector.Decorator
         return base.Collect(vectorOrdinalToDocId(vectorId), similarity);
     }
 
-    public override TopDocs TopDocs()
+    public override TopDocs GetTopDocs()
     {
-        TopDocs td = base.TopDocs();
-        return new TopDocs(new TotalHits(VisitedCount(), this.EarlyTerminated() ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo), td.scoreDocs);
+        TopDocs td = base.GetTopDocs();
+        return new TopDocs(new TotalHits(VisitedCount, this.EarlyTerminated ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo), td.ScoreDocs);
     }
 }

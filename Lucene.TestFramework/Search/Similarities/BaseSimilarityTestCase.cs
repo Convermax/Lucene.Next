@@ -31,7 +31,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
         IIndexableField field = NewField("field", "value", fieldType);
         RandomIndexWriter writer;
-        if (field.FieldType().IndexOptions == IndexOptions.DocsAndCustomFreqs)
+        if (field.FieldType.IndexOptions == IndexOptions.DocsAndCustomFreqs)
         {
             writer = new RandomIndexWriter(Random(), Dir, new MockAnalyzer(Random(), (_) => Random().NextBoolean() ? 100 : int.MaxValue));
         }
@@ -195,11 +195,11 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 break;
             case 1:
                 // common term
-                docFreq = corpus.docCount;
+                docFreq = corpus.DocCount;
                 break;
             default:
                 // random specificity
-                docFreq = TestUtil.NextLong(random, 1, corpus.docCount);
+                docFreq = TestUtil.NextLong(random, 1, corpus.DocCount);
                 break;
         }
 
@@ -208,14 +208,14 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         long upperBound;
         try
         {
-            upperBound = Math.Min(corpus.sumTotalTermFreq, checked(docFreq * int.MaxValue));
+            upperBound = Math.Min(corpus.SumTotalTermFreq, checked(docFreq * int.MaxValue));
         }
         catch (ArithmeticException)
         {
-            upperBound = corpus.sumTotalTermFreq;
+            upperBound = corpus.SumTotalTermFreq;
         }
 
-        if (corpus.sumTotalTermFreq == corpus.sumDocFreq)
+        if (corpus.SumTotalTermFreq == corpus.SumDocFreq)
         {
             // omitTF
             totalTermFreq = docFreq;
@@ -283,20 +283,20 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                     {
                         TermStats term = NewTerm(random, corpus);
                         float freq;
-                        if (term.totalTermFreq == term.docFreq)
+                        if (term.TotalTermFreq == term.DocFreq)
                         {
                             // omit TF
                             freq = 1;
                         }
-                        else if (term.docFreq == 1)
+                        else if (term.DocFreq == 1)
                         {
                             // only one document, all the instances must be here.
-                            freq = checked((int)term.totalTermFreq);
+                            freq = checked((int)term.TotalTermFreq);
                         }
                         else
                         {
                             // there is at least one other document, and those must have at least 1 instance each.
-                            int upperBound = checked((int)Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
+                            int upperBound = checked((int)Math.Min(term.TotalTermFreq - term.DocFreq + 1, int.MaxValue));
                             if (random.NextBoolean())
                             {
                                 // integer freq
@@ -389,7 +389,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     private static void DoTestScoring(Similarity similarity, FieldStats corpus, TermStats term, float boost, float freq, int norm)
     {
         bool success = false;
-        Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
+        Similarity.SimScorer scorer = similarity.GetScorer(boost, corpus, term);
         try
         {
             float maxScore = scorer.Score(float.MaxValue, 1);
@@ -405,7 +405,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             AssertTrue("greater than maxScore: " + score + ">" + maxScore, score <= maxScore);
             // check explanation matches
             Explanation explanation = scorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm);
-            if (score != explanation.GetValue().DoubleValue())
+            if (score != explanation.Value.DoubleValue)
             {
                 Fail("expected: " + score + ", got: " + explanation);
             }
@@ -418,7 +418,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             // check score(freq-1), given the same norm it should be <= score(freq) [scores non-decreasing
             // for more term occurrences]
             float prevFreq;
-            if (Random().NextBoolean() && freq == (int)freq && freq > 1 && term.docFreq > 1)
+            if (Random().NextBoolean() && freq == (int)freq && freq > 1 && term.DocFreq > 1)
             {
                 // previous in integer space
                 prevFreq = freq - 1;
@@ -439,7 +439,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
             // check explanation matches
             Explanation prevExplanation = scorer.Explain(Explanation.Match(prevFreq, "freq, occurrences of term within document"), norm);
-            if (prevScore != prevExplanation.GetValue().DoubleValue())
+            if (prevScore != prevExplanation.Value.DoubleValue)
             {
                 Fail("expected: " + prevScore + ", got: " + prevExplanation);
             }
@@ -470,7 +470,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 // check explanation matches
                 Explanation prevNormExplanation = scorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm - 1);
-                if (prevNormScore != prevNormExplanation.GetValue().DoubleValue())
+                if (prevNormScore != prevNormExplanation.Value.DoubleValue)
                 {
                     Fail("expected: " + prevNormScore + ", got: " + prevNormExplanation);
                 }
@@ -490,10 +490,10 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
             // check score(term-1), given the same freq/norm it should be >= score(term) [scores
             // non-decreasing as terms get rarer]
-            if (term.docFreq > 1 && freq < term.totalTermFreq)
+            if (term.DocFreq > 1 && freq < term.TotalTermFreq)
             {
-                TermStats prevTerm = new TermStats(term.term, term.docFreq - 1, term.totalTermFreq - 1);
-                Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
+                TermStats prevTerm = new TermStats(term.Term, term.DocFreq - 1, term.TotalTermFreq - 1);
+                Similarity.SimScorer prevTermScorer = similarity.GetScorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
                 AssertTrue(float.IsFinite(prevTermScore));
@@ -504,7 +504,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
 
                 // check explanation matches
                 Explanation prevTermExplanation = prevTermScorer.Explain(Explanation.Match(freq, "freq, occurrences of term within document"), norm);
-                if (prevTermScore != prevTermExplanation.GetValue().DoubleValue())
+                if (prevTermScore != prevTermExplanation.Value.DoubleValue)
                 {
                     Fail("expected: " + prevTermScore + ", got: " + prevTermExplanation);
                 }
@@ -551,9 +551,9 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         Similarity similarity = GetSimilarity(random);
         FieldStats corpus = NewCorpus(random, 1);
         TermStats term = NewTerm(random, corpus);
-        Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
+        Similarity.SimScorer scorer = similarity.GetScorer(Random().NextFloat(5F), corpus, term);
         IBulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
-        int freqUpperBound = MathUtils.ToIntExact(Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
+        int freqUpperBound = MathUtils.ToIntExact(Math.Min(term.TotalTermFreq - term.DocFreq + 1, int.MaxValue));
         float[] freqs = new float[0];
         long[] norms = new long[0];
         float[] scores = new float[0];

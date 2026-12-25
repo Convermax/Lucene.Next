@@ -58,7 +58,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         /// </summary>
         internal bool Remove(ScoreDocKey element)
         {
-            var heap = base.GetHeapArray();
+            var heap = base.HeapArray;
             for (int i = 1; i <= size; i++)
             {
                 if (heap[i] == element)
@@ -101,10 +101,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     /// Get a source of values used for grouping keys
     /// </summary>
     protected abstract NumericDocValues GetKeys(LeafReaderContext context);
-    public override ScoreMode ScoreMode()
-    {
-        return Lucene.Search.ScoreMode.Complete;
-    }
+    public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
 
     protected override TopDocs NewTopDocs(ScoreDoc[] results, int start)
     {
@@ -118,7 +115,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
 
     protected virtual ScoreDocKey Insert(ScoreDocKey addition, int docBase, NumericDocValues keys)
     {
-        if (globalQueue.Count() >= numHits && KeyComparator.Compare(addition, globalQueue.Top()) < 0)
+        if (globalQueue.Count() >= numHits && KeyComparator.Compare(addition, globalQueue.Top) < 0)
         {
             // Queue is full and proposed addition is not a globally
             // competitive score
@@ -130,11 +127,11 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         // We delay fetching the key until we are certain the score is globally
         // competitive. We need to adjust the ScoreDoc's global doc value to be
         // a leaf reader value when looking up keys
-        int leafDocID = addition.doc - docBase;
+        int leafDocID = addition.Doc - docBase;
         long value;
         if (keys.AdvanceExact(leafDocID))
         {
-            value = keys.LongValue();
+            value = keys.LongValue;
         }
         else
         {
@@ -147,7 +144,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         PriorityQueue<ScoreDocKey> thisKeyQ = perKeyQueues[addition.key];
         if (thisKeyQ == null)
         {
-            if (sparePerKeyQueues.IsEmpty())
+            if (sparePerKeyQueues.IsEmpty)
             {
                 thisKeyQ = PriorityQueue.UsingComparator(maxNumPerKey, KeyComparator);
             }
@@ -209,7 +206,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
 
     public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        int @base = context.docBase;
+        int @base = context.DocBase;
         NumericDocValues keySource = GetKeys(context);
         return new AnonymousLeafCollector(this, @base, keySource);
     }
@@ -236,8 +233,8 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
             }
             else
             {
-                this.pclass.spare.doc = doc;
-                this.pclass.spare.score = score;
+                this.pclass.spare.Doc = doc;
+                this.pclass.spare.Score = score;
             }
 
             this.pclass.spare = this.pclass.Insert(this.pclass.spare, @base, keySource);
@@ -254,7 +251,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    private static readonly IComparer<ScoreDocKey> KeyComparator = IFloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
+    private static readonly IComparer<ScoreDocKey> KeyComparator = IFloatComparator.Comparing<ScoreDocKey>((sd) => sd.Score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.Doc, Comparator.ReverseOrder<int>()));
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes
@@ -266,14 +263,11 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         {
         }
 
-        public virtual long GetKey()
-        {
-            return key;
-        }
+        public virtual long Key => key;
 
         public override string ToString()
         {
-            return "key:" + key + " doc=" + doc + " s=" + score;
+            return "key:" + key + " doc=" + Doc + " s=" + Score;
         }
     }
 }

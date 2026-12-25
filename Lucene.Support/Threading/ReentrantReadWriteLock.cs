@@ -50,7 +50,7 @@ public class ReentrantReadWriteLock : ReadWriteLock
 
     public abstract class Lock
     {
-        public abstract bool IsHeldByCurrentThread();
+        public abstract bool IsHeldByCurrentThread { get; }
 
         public abstract void Unlock();
     }
@@ -81,11 +81,14 @@ public class ReentrantReadWriteLock : ReadWriteLock
                 Thread.CurrentThread.Interrupt();
         }
 
-        public override bool IsHeldByCurrentThread()
+        public override bool IsHeldByCurrentThread
         {
-            lock (owner.sync)
+            get
             {
-                return owner.readHolds.ContainsKey(Environment.CurrentManagedThreadId);
+                lock (owner.sync)
+                {
+                    return owner.readHolds.ContainsKey(Environment.CurrentManagedThreadId);
+                }
             }
         }
 
@@ -136,11 +139,14 @@ public class ReentrantReadWriteLock : ReadWriteLock
                 Thread.CurrentThread.Interrupt();
         }
 
-        public override bool IsHeldByCurrentThread()
+        public override bool IsHeldByCurrentThread
         {
-            lock (owner.sync)
+            get
             {
-                return owner.writer == Environment.CurrentManagedThreadId;
+                lock (owner.sync)
+                {
+                    return owner.writer == Environment.CurrentManagedThreadId;
+                }
             }
         }
 

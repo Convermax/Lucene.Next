@@ -12,15 +12,15 @@ public class TestTestSecrets : LuceneTestCase
 
     private static void IllegalCaller()
     {
-        TestSecrets.GetIndexWriterAccess();
+        _ = TestSecrets.IndexWriterAccess;
     }
 
     public virtual void TestCannotSet()
     {
-        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetIndexWriterAccess(null));
-        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetConcurrentMergeSchedulerAccess(null));
-        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetIndexPackageAccess(null));
-        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetSegmentReaderAccess(null));
-        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetFilterInputIndexAccess(null));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.IndexWriterAccess = null);
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.ConcurrentMergeSchedulerAccess = null);
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.IndexPackageAccess = null);
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SegmentReaderAccess = null);
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.FilterInputIndexAccess = null);
     }
 }

@@ -28,7 +28,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         Field[] fields = new Field[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
-            fields[i] = new LatLonPoint(FieldName, points[i].GetLat(), points[i].GetLon());
+            fields[i] = new LatLonPoint(FieldName, points[i].Lat, points[i].Lon);
         }
 
         return fields;

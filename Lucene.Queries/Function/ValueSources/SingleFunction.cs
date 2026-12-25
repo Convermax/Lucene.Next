@@ -13,15 +13,12 @@ public abstract class SingleFunction : ValueSource
         this.source = source;
     }
 
-    protected abstract string Name();
-    public override string Description()
-    {
-        return Name() + '(' + source.Description() + ')';
-    }
+    protected abstract string Name { get; }
+    public override string Description => Name + '(' + source.Description + ')';
 
     public override int GetHashCode()
     {
-        return source.GetHashCode() + Name().GetHashCode();
+        return source.GetHashCode() + Name.GetHashCode();
     }
 
     public override bool Equals(object o)
@@ -29,7 +26,7 @@ public abstract class SingleFunction : ValueSource
         if (this.GetType() != o.GetType())
             return false;
         SingleFunction other = (SingleFunction)o;
-        return this.Name().Equals(other.Name()) && this.source.Equals(other.source);
+        return this.Name.Equals(other.Name) && this.source.Equals(other.source);
     }
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)

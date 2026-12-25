@@ -52,12 +52,12 @@ internal sealed class RangeBulkScorer : BulkScorer
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorer);
-        DocIdSetIterator competitiveIterator = collector.CompetitiveIterator();
+        DocIdSetIterator competitiveIterator = collector.GetCompetitiveIterator();
         if (competitiveIterator != null)
         {
-            if (competitiveIterator.DocID() > min)
+            if (competitiveIterator.DocID > min)
             {
-                min = competitiveIterator.DocID();
+                min = competitiveIterator.DocID;
                 // The competitive iterator may not match any docs in the range.
                 min = Math.Min(min, max);
             }
@@ -111,11 +111,8 @@ internal sealed class RangeBulkScorer : BulkScorer
             iterator.Advance(filteredMax);
         }
 
-        return iterator.DocID();
+        return iterator.DocID;
     }
 
-    public override long Cost()
-    {
-        return maxDocID - minDocID;
-    }
+    public override long Cost => maxDocID - minDocID;
 }

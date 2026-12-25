@@ -113,7 +113,7 @@ public abstract class FSDirectory : BaseDirectory
     /// </summary>
     public static FSDirectory Open(FileSystemInfo path)
     {
-        return Open(path, FSLockFactory.GetDefault());
+        return Open(path, FSLockFactory.Default);
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public abstract class FSDirectory : BaseDirectory
         return ListAll(directory, pendingDeletes);
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
         EnsureOpen();
         if (pendingDeletes.Contains(name))
@@ -176,7 +176,7 @@ public abstract class FSDirectory : BaseDirectory
             throw new FileNotFoundException("file \"" + name + "\" is pending delete");
         }
 
-        return Files.Size(directory.Resolve(name));
+        return Files.GetSize(directory.Resolve(name));
     }
 
     public override IndexOutput CreateOutput(string name, IOContext context)
@@ -276,10 +276,13 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// </summary>
     /// <returns>the underlying filesystem directory</returns>
-    public virtual FileSystemInfo GetDirectory()
+    public virtual FileSystemInfo Directory
     {
-        EnsureOpen();
-        return directory;
+        get
+        {
+            EnsureOpen();
+            return directory;
+        }
     }
 
     public override string ToString()
@@ -311,7 +314,7 @@ public abstract class FSDirectory : BaseDirectory
     {
         lock (this)
         {
-            if (pendingDeletes.IsEmpty() == false)
+            if (pendingDeletes.IsEmpty == false)
             {
                 // TODO: we could fix IndexInputs from FSDirectory subclasses to call this when they are
                 // closed?
@@ -326,7 +329,7 @@ public abstract class FSDirectory : BaseDirectory
 
     private void MaybeDeletePendingFiles()
     {
-        if (pendingDeletes.IsEmpty() == false)
+        if (pendingDeletes.IsEmpty == false)
         {
             // This is a silly heuristic to try to avoid O(N^2), where N = number of files pending
             // deletion, behaviour on Windows:
@@ -414,7 +417,7 @@ public abstract class FSDirectory : BaseDirectory
         lock (this)
         {
             DeletePendingFiles();
-            if (pendingDeletes.IsEmpty())
+            if (pendingDeletes.IsEmpty)
             {
                 return Collections.EmptySet<string>();
             }

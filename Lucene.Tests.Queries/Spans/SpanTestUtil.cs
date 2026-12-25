@@ -144,32 +144,32 @@ public class SpanTestUtil : JUnitAssert
     /// </summary>
     public static void AssertNext(Spans spans, int doc, int start, int end)
     {
-        if (spans.DocID() >= doc)
+        if (spans.DocID >= doc)
         {
-            AssertEquals("docId", doc, spans.DocID());
+            AssertEquals("docId", doc, spans.DocID);
         }
         else
         {
             // nextDoc needed before testing start/end
-            if (spans.DocID() >= 0)
+            if (spans.DocID >= 0)
             {
                 AssertEquals("nextStartPosition of previous doc", Spans.NoMorePositions, spans.NextStartPosition());
-                AssertEquals("endPosition of previous doc", Spans.NoMorePositions, spans.EndPosition());
+                AssertEquals("endPosition of previous doc", Spans.NoMorePositions, spans.EndPosition);
             }
 
             AssertEquals("nextDoc", doc, spans.NextDoc());
             if (doc != Spans.NoMoreDocs)
             {
-                AssertEquals("first startPosition", -1, spans.StartPosition());
-                AssertEquals("first endPosition", -1, spans.EndPosition());
+                AssertEquals("first startPosition", -1, spans.StartPosition);
+                AssertEquals("first endPosition", -1, spans.EndPosition);
             }
         }
 
         if (doc != Spans.NoMoreDocs)
         {
             AssertEquals("nextStartPosition", start, spans.NextStartPosition());
-            AssertEquals("startPosition", start, spans.StartPosition());
-            AssertEquals("endPosition", end, spans.EndPosition());
+            AssertEquals("startPosition", start, spans.StartPosition);
+            AssertEquals("endPosition", end, spans.EndPosition);
         }
     }
 

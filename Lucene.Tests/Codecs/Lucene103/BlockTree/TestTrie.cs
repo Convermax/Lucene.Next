@@ -71,7 +71,7 @@ public class TestTrie : LuceneTestCase
         }
 
         TrieBuilder trieBuilder = TrieBuilder.BytesRefToTrie(new BytesRef(""), new TrieBuilder.Output(0L, false, new BytesRef("emptyOutput")));
-        foreach (var entry in expected.EntrySet())
+        foreach (var entry in expected.GetEntrySet())
         {
             if (entry.GetKey().Equals(new BytesRef("")))
             {
@@ -102,7 +102,7 @@ public class TestTrie : LuceneTestCase
             }
 
             TrieBuilder trieBuilder = TrieBuilder.BytesRefToTrie(new BytesRef(""), new TrieBuilder.Output(0L, false, new BytesRef("emptyOutput")));
-            foreach (var entry in expected.EntrySet())
+            foreach (var entry in expected.GetEntrySet())
             {
                 if (entry.GetKey().Equals(new BytesRef("")))
                 {
@@ -128,7 +128,7 @@ public class TestTrie : LuceneTestCase
                     long rootFP = metaIn.ReadVLong();
                     long end = metaIn.ReadVLong();
                     TrieReader reader = new TrieReader(indexIn.Slice("outputs", start, end - start), rootFP);
-                    foreach (KeyValuePair<BytesRef, TrieBuilder.Output> entry in expected.EntrySet())
+                    foreach (KeyValuePair<BytesRef, TrieBuilder.Output> entry in expected.GetEntrySet())
                     {
                         AssertResult(reader, entry.GetKey(), entry.GetValue());
                     }
@@ -149,8 +149,8 @@ public class TestTrie : LuceneTestCase
                             {
                                 if (Asserts.Enabled && !(lastK.CompareTo(key) < 0))
                                     throw new InvalidOperationException("lastK.CompareTo(key)<0");
-                                int mismatch1 = Arrays.Mismatch(lastK.bytes, lastK.offset, lastK.offset + lastK.length, key.bytes, key.offset, key.offset + key.length);
-                                int mismatch2 = Arrays.Mismatch(k.bytes, k.offset, k.offset + k.length, key.bytes, key.offset, key.offset + key.length);
+                                int mismatch1 = Arrays.Mismatch(lastK.Bytes, lastK.Offset, lastK.Offset + lastK.Length, key.Bytes, key.Offset, key.Offset + key.Length);
+                                int mismatch2 = Arrays.Mismatch(k.Bytes, k.Offset, k.Offset + k.Length, key.Bytes, key.Offset, key.Offset + key.Length);
                                 AssertNotFoundOnLevelN(reader, key, Math.Max(mismatch1, mismatch2));
                                 break;
                             }
@@ -179,26 +179,26 @@ public class TestTrie : LuceneTestCase
     {
         TrieReader.Node parent = reader.root;
         TrieReader.Node child = new TrieReader.Node();
-        for (int i = 0; i < term.length; i++)
+        for (int i = 0; i < term.Length; i++)
         {
-            TrieReader.Node found = reader.LookupChild(term.bytes[i + term.offset] & 0xFF, parent, child);
+            TrieReader.Node found = reader.LookupChild(term.Bytes[i + term.Offset] & 0xFF, parent, child);
             JUnitAssert.AssertNotNull(found);
             parent = child;
             child = new TrieReader.Node();
         }
 
-        AssertTrue(parent.HasOutput());
-        AssertEquals(expected.fp, parent.outputFp);
-        AssertEquals(expected.hasTerms, parent.hasTerms);
-        if (expected.floorData == null)
+        AssertTrue(parent.HasOutput);
+        AssertEquals(expected.Fp, parent.outputFp);
+        AssertEquals(expected.HasTerms, parent.hasTerms);
+        if (expected.FloorData == null)
         {
-            AssertFalse(parent.IsFloor());
+            AssertFalse(parent.IsFloor);
         }
         else
         {
-            byte[] bytes = new byte[expected.floorData.length];
+            byte[] bytes = new byte[expected.FloorData.Length];
             parent.FloorData(reader).ReadBytes(bytes, 0, bytes.Length);
-            AssertArrayEquals(BytesRef.DeepCopyOf(expected.floorData).bytes, bytes);
+            AssertArrayEquals(BytesRef.DeepCopyOf(expected.FloorData).Bytes, bytes);
         }
     }
 
@@ -206,9 +206,9 @@ public class TestTrie : LuceneTestCase
     {
         TrieReader.Node parent = reader.root;
         TrieReader.Node child = new TrieReader.Node();
-        for (int i = 0; i < term.length; i++)
+        for (int i = 0; i < term.Length; i++)
         {
-            TrieReader.Node found = reader.LookupChild(term.bytes[i + term.offset] & 0xFF, parent, child);
+            TrieReader.Node found = reader.LookupChild(term.Bytes[i + term.Offset] & 0xFF, parent, child);
             if (i == n)
             {
                 AssertNull(found);

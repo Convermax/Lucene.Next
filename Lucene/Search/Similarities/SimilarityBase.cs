@@ -38,12 +38,12 @@ public abstract class SimilarityBase : Similarity
     {
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Similarity.SimScorer[] weights = new Similarity.SimScorer[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
-            BasicStats stats = NewStats(fieldStats.field, boost);
+            BasicStats stats = NewStats(fieldStats.Field, boost);
             FillBasicStats(stats, fieldStats, termStats[i]);
             weights[i] = new BasicSimScorer(stats, this);
         }
@@ -73,16 +73,16 @@ public abstract class SimilarityBase : Similarity
     protected virtual void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
         // TODO: validate this for real, somewhere else
-        if (Asserts.Enabled && !(termStats.totalTermFreq <= fieldStats.sumTotalTermFreq))
+        if (Asserts.Enabled && !(termStats.TotalTermFreq <= fieldStats.SumTotalTermFreq))
             throw new InvalidOperationException("termStats.TotalTermFreq()<=fieldStats.SumTotalTermFreq()");
-        if (Asserts.Enabled && !(termStats.docFreq <= fieldStats.sumDocFreq))
+        if (Asserts.Enabled && !(termStats.DocFreq <= fieldStats.SumDocFreq))
             throw new InvalidOperationException("termStats.DocFreq()<=fieldStats.SumDocFreq()");
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
-        stats.SetNumberOfDocuments(fieldStats.docCount);
-        stats.SetNumberOfFieldTokens(fieldStats.sumTotalTermFreq);
-        stats.SetAvgFieldLength(fieldStats.sumTotalTermFreq / (double)fieldStats.docCount);
-        stats.SetDocFreq(termStats.docFreq);
-        stats.SetTotalTermFreq(termStats.totalTermFreq);
+        stats.NumberOfDocuments = fieldStats.DocCount;
+        stats.NumberOfFieldTokens = fieldStats.SumTotalTermFreq;
+        stats.AvgFieldLength = fieldStats.SumTotalTermFreq / (double)fieldStats.DocCount;
+        stats.DocFreq = termStats.DocFreq;
+        stats.TotalTermFreq = termStats.TotalTermFreq;
     }
 
     /// <summary>
@@ -135,8 +135,8 @@ public abstract class SimilarityBase : Similarity
     protected internal virtual Explanation Explain(BasicStats stats, Explanation freq, double docLen)
     {
         IList<Explanation> subs = new List<Explanation>();
-        Explain(subs, stats, freq.GetValue().FloatValue(), docLen);
-        return Explanation.Match((float)Score(stats, freq.GetValue().FloatValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
+        Explain(subs, stats, freq.Value.FloatValue, docLen);
+        return Explanation.Match((float)Score(stats, freq.Value.FloatValue, docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.Value + "), computed from:", subs);
     }
 
     internal Explanation TestExplain(BasicStats stats, Explanation freq, double docLen)

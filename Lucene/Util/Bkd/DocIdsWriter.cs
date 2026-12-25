@@ -32,7 +32,7 @@ internal sealed class DocIdsWriter
     DocIdsWriter()
     {
         // This is here to not rely on the default constructor of IntsRef to set offset to 0
-        scratchIntsRef.offset = 0;
+        scratchIntsRef.Offset = 0;
     }
 
     internal DocIdsWriter(int maxPointsInLeaf, int version)
@@ -305,16 +305,16 @@ internal sealed class DocIdsWriter
     {
         int offsetWords = @in.ReadVInt();
         int longLen = @in.ReadVInt();
-        scratchLongs.longs = ArrayUtil.GrowNoCopy(scratchLongs.longs, longLen);
-        @in.ReadLongs(scratchLongs.longs, 0, longLen);
+        scratchLongs.Longs = ArrayUtil.GrowNoCopy(scratchLongs.Longs, longLen);
+        @in.ReadLongs(scratchLongs.Longs, 0, longLen);
         // make ghost bits clear for FixedBitSet.
-        if (longLen < scratchLongs.length)
+        if (longLen < scratchLongs.Length)
         {
-            Arrays.Fill(scratchLongs.longs, longLen, scratchLongs.longs.Length, 0);
+            Arrays.Fill(scratchLongs.Longs, longLen, scratchLongs.Longs.Length, 0);
         }
 
-        scratchLongs.length = longLen;
-        FixedBitSet bitSet = new FixedBitSet(scratchLongs.longs, longLen << 6);
+        scratchLongs.Length = longLen;
+        FixedBitSet bitSet = new FixedBitSet(scratchLongs.Longs, longLen << 6);
         return new DocBaseBitSetIterator(bitSet, count, offsetWords << 6);
     }
 
@@ -568,40 +568,40 @@ internal sealed class DocIdsWriter
     private void ReadDelta16(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         ReadDelta16(@in, count, scratch);
-        scratchIntsRef.ints = scratch;
-        scratchIntsRef.length = count;
+        scratchIntsRef.Ints = scratch;
+        scratchIntsRef.Length = count;
         visitor.Visit(scratchIntsRef);
     }
 
     private void ReadInts21(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {
         ReadInts21(@in, count, buffer);
-        scratchIntsRef.ints = buffer;
-        scratchIntsRef.length = count;
+        scratchIntsRef.Ints = buffer;
+        scratchIntsRef.Length = count;
         visitor.Visit(scratchIntsRef);
     }
 
     private void ReadInts24(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {
         ReadInts24(@in, count, buffer);
-        scratchIntsRef.ints = buffer;
-        scratchIntsRef.length = count;
+        scratchIntsRef.Ints = buffer;
+        scratchIntsRef.Length = count;
         visitor.Visit(scratchIntsRef);
     }
 
     private void ReadScalarInts24(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         ReadScalarInts24(@in, count, scratch);
-        scratchIntsRef.ints = scratch;
-        scratchIntsRef.length = count;
+        scratchIntsRef.Ints = scratch;
+        scratchIntsRef.Length = count;
         visitor.Visit(scratchIntsRef);
     }
 
     private void ReadInts32(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         @in.ReadInts(scratch, 0, count);
-        scratchIntsRef.ints = scratch;
-        scratchIntsRef.length = count;
+        scratchIntsRef.Ints = scratch;
+        scratchIntsRef.Length = count;
         visitor.Visit(scratchIntsRef);
     }
 }

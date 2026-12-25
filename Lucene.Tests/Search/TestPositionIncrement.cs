@@ -22,52 +22,52 @@ public class TestPositionIncrement : LuceneTestCase
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        PostingsEnum pos = MultiTerms.GetTermPostingsEnum(searcher.GetIndexReader(), "field", new BytesRef("1"));
+        PostingsEnum pos = MultiTerms.GetTermPostingsEnum(searcher.IndexReader, "field", new BytesRef("1"));
         pos.NextDoc();
         // first token should be at position 0
         AssertEquals(0, pos.NextPosition());
-        pos = MultiTerms.GetTermPostingsEnum(searcher.GetIndexReader(), "field", new BytesRef("2"));
+        pos = MultiTerms.GetTermPostingsEnum(searcher.IndexReader, "field", new BytesRef("2"));
         pos.NextDoc();
         // second token should be at position 2
         AssertEquals(2, pos.NextPosition());
         PhraseQuery q;
         ScoreDoc[] hits;
         q = new PhraseQuery("field", "1", "2");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // same as previous, using the builder with implicit positions
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "1"));
         builder.Add(new Term("field", "2"));
         q = builder.Build();
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // same as previous, just specify positions explicitly.
         builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "1"), 0);
         builder.Add(new Term("field", "2"), 1);
         q = builder.Build();
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // specifying correct positions should find the phrase.
         builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "1"), 0);
         builder.Add(new Term("field", "2"), 2);
         q = builder.Build();
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "2", "3");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "3", "4");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // phrase query would find it when correct positions are specified.
         builder = new PhraseQuery.Builder();
         builder.Add(new Term("field", "3"), 0);
         builder.Add(new Term("field", "4"), 0);
         q = builder.Build();
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         // phrase query should fail for non existing searched term
         // even if there exist another searched terms in the same searched position.
@@ -75,25 +75,25 @@ public class TestPositionIncrement : LuceneTestCase
         builder.Add(new Term("field", "3"), 0);
         builder.Add(new Term("field", "9"), 0);
         q = builder.Build();
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // multi-phrase query should succeed for non existing searched term
         // because there exist another searched terms in the same searched position.
         MultiPhraseQuery.Builder mqb = new MultiPhraseQuery.Builder();
         mqb.Add(new Term[] { new Term("field", "3"), new Term("field", "9") }, 0);
-        hits = searcher.Search(mqb.Build(), 1000).scoreDocs;
+        hits = searcher.Search(mqb.Build(), 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "2", "4");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "3", "5");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "4", "5");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         q = new PhraseQuery("field", "2", "5");
-        hits = searcher.Search(q, 1000).scoreDocs;
+        hits = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         reader.Dispose();
         store.Dispose();
@@ -137,7 +137,7 @@ public class TestPositionIncrement : LuceneTestCase
             ClearAttributes();
             termAtt.Append(Tokens[i]);
             offsetAtt.SetOffset(i, i);
-            posIncrAtt.SetPositionIncrement(Increments[i]);
+            posIncrAtt.PositionIncrement = Increments[i];
             i++;
             return true;
         }

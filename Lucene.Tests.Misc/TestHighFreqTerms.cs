@@ -39,7 +39,7 @@ public class TestHighFreqTerms : LuceneTestCase
         int numTerms = 12;
         string field = null;
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.DocFreqComparator());
-        AssertEquals("Term with highest docfreq is first", 20, terms[0].docFreq);
+        AssertEquals("Term with highest docfreq is first", 20, terms[0].DocFreq);
     }
 
     public virtual void TestFirstTermHighestDocFreq()
@@ -47,7 +47,7 @@ public class TestHighFreqTerms : LuceneTestCase
         int numTerms = 12;
         string field = "FIELD_1";
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.DocFreqComparator());
-        AssertEquals("Term with highest docfreq is first", 10, terms[0].docFreq);
+        AssertEquals("Term with highest docfreq is first", 10, terms[0].DocFreq);
     }
 
     public virtual void TestOrderedByDocFreqDescending()
@@ -59,7 +59,7 @@ public class TestHighFreqTerms : LuceneTestCase
         {
             if (i > 0)
             {
-                AssertTrue("out of order " + terms[i - 1].docFreq + " should be >= " + terms[i].docFreq, terms[i - 1].docFreq >= terms[i].docFreq);
+                AssertTrue("out of order " + terms[i - 1].DocFreq + " should be >= " + terms[i].DocFreq, terms[i - 1].DocFreq >= terms[i].DocFreq);
             }
         }
     }
@@ -79,23 +79,23 @@ public class TestHighFreqTerms : LuceneTestCase
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.DocFreqComparator());
         for (int i = 0; i < terms.Length; i++)
         {
-            string termtext = terms[i].termtext.Utf8ToString();
+            string termtext = terms[i].Termtext.Utf8ToString();
             // hardcoded highTF or highTFmedDF
             if (termtext.Contains("highTF"))
             {
                 if (termtext.Contains("medDF"))
                 {
-                    AssertEquals("doc freq is not as expected", 5, terms[i].docFreq);
+                    AssertEquals("doc freq is not as expected", 5, terms[i].DocFreq);
                 }
                 else
                 {
-                    AssertEquals("doc freq is not as expected", 1, terms[i].docFreq);
+                    AssertEquals("doc freq is not as expected", 1, terms[i].DocFreq);
                 }
             }
             else
             {
                 int n = int.Parse(termtext);
-                AssertEquals("doc freq is not as expected", GetExpectedDocFreq(n), terms[i].docFreq);
+                AssertEquals("doc freq is not as expected", GetExpectedDocFreq(n), terms[i].DocFreq);
             }
         }
     }
@@ -105,7 +105,7 @@ public class TestHighFreqTerms : LuceneTestCase
         int numTerms = 20;
         string field = null;
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.TotalTermFreqComparator());
-        AssertEquals("Term with highest totalTermFreq is first", 200, terms[0].totalTermFreq);
+        AssertEquals("Term with highest totalTermFreq is first", 200, terms[0].TotalTermFreq);
     }
 
     public virtual void TestFirstTermHighestTotalTermFreqDifferentField()
@@ -113,7 +113,7 @@ public class TestHighFreqTerms : LuceneTestCase
         int numTerms = 20;
         string field = "different_field";
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.TotalTermFreqComparator());
-        AssertEquals("Term with highest totalTermFreq is first" + terms[0].GetTermText(), 150, terms[0].totalTermFreq);
+        AssertEquals("Term with highest totalTermFreq is first" + terms[0].TermText, 150, terms[0].TotalTermFreq);
     }
 
     public virtual void TestOrderedByTermFreqDescending()
@@ -127,7 +127,7 @@ public class TestHighFreqTerms : LuceneTestCase
             // order
             if (i > 0)
             {
-                AssertTrue("out of order " + terms[i - 1] + " > " + terms[i], terms[i - 1].totalTermFreq >= terms[i].totalTermFreq);
+                AssertTrue("out of order " + terms[i - 1] + " > " + terms[i], terms[i - 1].TotalTermFreq >= terms[i].TotalTermFreq);
             }
         }
     }
@@ -139,23 +139,23 @@ public class TestHighFreqTerms : LuceneTestCase
         TermStats[] terms = HighFreqTerms.GetHighFreqTerms(reader, numTerms, field, new HighFreqTerms.TotalTermFreqComparator());
         for (int i = 0; i < terms.Length; i++)
         {
-            string text = terms[i].termtext.Utf8ToString();
+            string text = terms[i].Termtext.Utf8ToString();
             if (text.Contains("highTF"))
             {
                 if (text.Contains("medDF"))
                 {
-                    AssertEquals("total term freq is expected", 125, terms[i].totalTermFreq);
+                    AssertEquals("total term freq is expected", 125, terms[i].TotalTermFreq);
                 }
                 else
                 {
-                    AssertEquals("total term freq is expected", 200, terms[i].totalTermFreq);
+                    AssertEquals("total term freq is expected", 200, terms[i].TotalTermFreq);
                 }
             }
             else
             {
                 int n = int.Parse(text);
-                AssertEquals("doc freq is expected", GetExpectedDocFreq(n), terms[i].docFreq);
-                AssertEquals("total term freq is expected", GetExpectedTotalTermFreq(n), terms[i].totalTermFreq);
+                AssertEquals("doc freq is expected", GetExpectedDocFreq(n), terms[i].DocFreq);
+                AssertEquals("total term freq is expected", GetExpectedTotalTermFreq(n), terms[i].TotalTermFreq);
             }
         }
     }

@@ -19,14 +19,11 @@ public class SrndTruncQuery : SimpleTerm
 
     private readonly string truncated;
     private readonly CompiledAutomaton compiled;
-    public virtual string GetTruncated()
-    {
-        return truncated;
-    }
+    public virtual string Truncated => truncated;
 
     public override string ToStringUnquoted()
     {
-        return GetTruncated();
+        return Truncated;
     }
 
     public override void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv)

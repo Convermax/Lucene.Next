@@ -99,8 +99,8 @@ public class FileSystemProvider
     {
         if (string.Equals(Path.GetFullPath(path.FullName), Path.GetFullPath(other.FullName), StringComparison.Ordinal))
             return true;
-        var k1 = new BasicFileAttributes(new FileInfo(path.FullName)).FileKey();
-        var k2 = new BasicFileAttributes(new FileInfo(other.FullName)).FileKey();
+        var k1 = new BasicFileAttributes(new FileInfo(path.FullName)).FileKey;
+        var k2 = new BasicFileAttributes(new FileInfo(other.FullName)).FileKey;
         return k1 is not null && k1.Equals(k2);
     }
 
@@ -193,6 +193,6 @@ public class FileSystemProvider
 
     public virtual FileSystem GetFileSystem(Uri uri)
     {
-        return FileSystems.GetDefault();
+        return FileSystems.Default;
     }
 }

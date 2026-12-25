@@ -23,25 +23,16 @@ public sealed class SlowImpactsEnum : ImpactsEnum
         return @delegate.NextDoc();
     }
 
-    public override int DocID()
-    {
-        return @delegate.DocID();
-    }
+    public override int DocID => @delegate.DocID;
 
-    public override long Cost()
-    {
-        return @delegate.Cost();
-    }
+    public override long Cost => @delegate.Cost;
 
     public override int Advance(int target)
     {
         return @delegate.Advance(target);
     }
 
-    public override int StartOffset()
-    {
-        return @delegate.StartOffset();
-    }
+    public override int StartOffset => @delegate.StartOffset;
 
     public override int NextPosition()
     {
@@ -53,15 +44,9 @@ public sealed class SlowImpactsEnum : ImpactsEnum
         return @delegate.GetPayload();
     }
 
-    public override int Freq()
-    {
-        return @delegate.Freq();
-    }
+    public override int Freq => @delegate.Freq;
 
-    public override int EndOffset()
-    {
-        return @delegate.EndOffset();
-    }
+    public override int EndOffset => @delegate.EndOffset;
 
     public override void AdvanceShallow(int target)
     {
@@ -80,10 +65,7 @@ public sealed class SlowImpactsEnum : ImpactsEnum
             impacts.GrowNoCopy(1);
         }
 
-        public override int NumLevels()
-        {
-            return 1;
-        }
+        public override int NumLevels => 1;
 
         public override int GetDocIdUpTo(int level)
         {
@@ -92,9 +74,9 @@ public sealed class SlowImpactsEnum : ImpactsEnum
 
         public override FreqAndNormBuffer GetImpacts(int level)
         {
-            impacts.freqs[0] = int.MaxValue;
-            impacts.norms[0] = 1L;
-            impacts.size = 1;
+            impacts.Freqs[0] = int.MaxValue;
+            impacts.Norms[0] = 1L;
+            impacts.Size = 1;
             return impacts;
         }
     }

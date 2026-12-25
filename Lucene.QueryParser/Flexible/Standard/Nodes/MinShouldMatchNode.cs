@@ -19,19 +19,19 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// </summary>
 public class MinShouldMatchNode : QueryNodeImpl
 {
-    public readonly int minShouldMatch;
-    public readonly GroupQueryNode groupQueryNode;
+    public readonly int MinShouldMatch;
+    public readonly GroupQueryNode GroupQueryNode;
     public MinShouldMatchNode(int minShouldMatch, GroupQueryNode groupQueryNode)
     {
-        this.minShouldMatch = minShouldMatch;
-        this.groupQueryNode = groupQueryNode;
-        this.SetLeaf(false);
+        this.MinShouldMatch = minShouldMatch;
+        this.GroupQueryNode = groupQueryNode;
+        this.IsLeaf = false;
         this.Allocate();
         Add(groupQueryNode);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        return groupQueryNode.ToQueryString(escapeSyntaxParser) + "@" + minShouldMatch;
+        return GroupQueryNode.ToQueryString(escapeSyntaxParser) + "@" + MinShouldMatch;
     }
 }

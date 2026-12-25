@@ -38,7 +38,7 @@ public class TestCustomTermFreq : LuceneTestCase
 
             ClearAttributes();
             termAtt.Append(terms[upto]);
-            termFreqAtt.SetTermFrequency(termFreqs[upto]);
+            termFreqAtt.TermFrequency = termFreqs[upto];
             upto++;
             return true;
         }
@@ -64,12 +64,12 @@ public class TestCustomTermFreq : LuceneTestCase
                 PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.Freqs);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(128, postings.Freq());
+                AssertEquals(128, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
                 postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.Freqs);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(42, postings.Freq());
+                AssertEquals(42, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
             }
         }
@@ -95,7 +95,7 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(okDoc);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                AssertEquals(1, r.NumDocs());
+                AssertEquals(1, r.NumDocs);
             }
         }
     }
@@ -134,16 +134,16 @@ public class TestCustomTermFreq : LuceneTestCase
         PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.Freqs);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(128, postings.Freq());
+        AssertEquals(128, postings.Freq);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(50, postings.Freq());
+        AssertEquals(50, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.Freqs);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(42, postings.Freq());
+        AssertEquals(42, postings.Freq);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(50, postings.Freq());
+        AssertEquals(50, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         IOUtils.Dispose(r, w, dir);
     }
@@ -164,12 +164,12 @@ public class TestCustomTermFreq : LuceneTestCase
                 PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.Freqs);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(228, postings.Freq());
+                AssertEquals(228, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
                 postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.Freqs);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(59, postings.Freq());
+                AssertEquals(59, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
             }
         }
@@ -192,16 +192,16 @@ public class TestCustomTermFreq : LuceneTestCase
         PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.Freqs);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(228, postings.Freq());
+        AssertEquals(228, postings.Freq);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(140, postings.Freq());
+        AssertEquals(140, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.Freqs);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(59, postings.Freq());
+        AssertEquals(59, postings.Freq);
         AssertEquals(1, postings.NextDoc());
-        AssertEquals(120, postings.Freq());
+        AssertEquals(120, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         IOUtils.Dispose(r, w, dir);
     }
@@ -220,11 +220,11 @@ public class TestCustomTermFreq : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
-        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetIterator();
         AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-        AssertEquals(179, termsEnum.TotalTermFreq());
+        AssertEquals(179, termsEnum.TotalTermFreq);
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-        AssertEquals(368, termsEnum.TotalTermFreq());
+        AssertEquals(368, termsEnum.TotalTermFreq);
         IOUtils.Dispose(r, w, dir);
     }
 
@@ -244,11 +244,11 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(doc);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+                TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetIterator();
                 AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-                AssertEquals(92, termsEnum.TotalTermFreq());
+                AssertEquals(92, termsEnum.TotalTermFreq);
                 AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-                AssertEquals(188, termsEnum.TotalTermFreq());
+                AssertEquals(188, termsEnum.TotalTermFreq);
             }
         }
     }
@@ -306,7 +306,7 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(doc2);
         });
         IndexReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         IOUtils.Dispose(r, w, dir);
     }
 
@@ -324,21 +324,21 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(doc2);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                AssertEquals(1, r.NumDocs());
-                TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+                AssertEquals(1, r.NumDocs);
+                TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetIterator();
                 AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-                AssertEquals(3, termsEnum.TotalTermFreq());
-                PostingsEnum postings = termsEnum.Postings(null);
+                AssertEquals(3, termsEnum.TotalTermFreq);
+                PostingsEnum postings = termsEnum.GetPostings(null);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(3, postings.Freq());
+                AssertEquals(3, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
                 AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-                AssertEquals(int.MaxValue, termsEnum.TotalTermFreq());
-                postings = termsEnum.Postings(null);
+                AssertEquals(int.MaxValue, termsEnum.TotalTermFreq);
+                postings = termsEnum.GetPostings(null);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
-                AssertEquals(int.MaxValue, postings.Freq());
+                AssertEquals(int.MaxValue, postings.Freq);
                 AssertEquals(NoMoreDocs, postings.NextDoc());
             }
         }
@@ -369,7 +369,7 @@ public class TestCustomTermFreq : LuceneTestCase
         Document doc = new Document();
         FieldType fieldType = GetTermDocFieldType();
         fieldType.SetStoreTermVectors(true);
-        fieldType.SetStoreTermVectorOffsets(true);
+        fieldType.StoreTermVectorOffsets = true;
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -396,37 +396,37 @@ public class TestCustomTermFreq : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
-        Fields fields = r.TermVectors()[0];
-        TermsEnum termsEnum = fields.Terms("field").GetEnumerator();
+        Fields fields = r.GetTermVectors()[0];
+        TermsEnum termsEnum = fields.GetTerms("field").GetIterator();
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-        AssertEquals(128, termsEnum.TotalTermFreq());
-        PostingsEnum postings = termsEnum.Postings(null);
+        AssertEquals(128, termsEnum.TotalTermFreq);
+        PostingsEnum postings = termsEnum.GetPostings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(128, postings.Freq());
+        AssertEquals(128, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-        AssertEquals(42, termsEnum.TotalTermFreq());
-        postings = termsEnum.Postings(null);
+        AssertEquals(42, termsEnum.TotalTermFreq);
+        postings = termsEnum.GetPostings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(42, postings.Freq());
+        AssertEquals(42, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
-        fields = r.TermVectors()[1];
-        termsEnum = fields.Terms("field").GetEnumerator();
+        fields = r.GetTermVectors()[1];
+        termsEnum = fields.GetTerms("field").GetIterator();
         AssertTrue(termsEnum.SeekExact(NewBytesRef("bar")));
-        AssertEquals(60, termsEnum.TotalTermFreq());
-        postings = termsEnum.Postings(null);
+        AssertEquals(60, termsEnum.TotalTermFreq);
+        postings = termsEnum.GetPostings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(60, postings.Freq());
+        AssertEquals(60, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         AssertTrue(termsEnum.SeekExact(NewBytesRef("foo")));
-        AssertEquals(50, termsEnum.TotalTermFreq());
-        postings = termsEnum.Postings(null);
+        AssertEquals(50, termsEnum.TotalTermFreq);
+        postings = termsEnum.GetPostings(null);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
-        AssertEquals(50, postings.Freq());
+        AssertEquals(50, postings.Freq);
         AssertEquals(NoMoreDocs, postings.NextDoc());
         IOUtils.Dispose(r, w, dir);
     }
@@ -448,7 +448,7 @@ public class TestCustomTermFreq : LuceneTestCase
             return 1;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -466,10 +466,10 @@ public class TestCustomTermFreq : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.Instance.lastState;
-        AssertEquals(128, fis.GetMaxTermFrequency());
-        AssertEquals(2, fis.GetUniqueTermCount());
-        AssertEquals(0, fis.GetNumOverlap());
-        AssertEquals(2, fis.GetLength());
+        AssertEquals(128, fis.MaxTermFrequency);
+        AssertEquals(2, fis.UniqueTermCount);
+        AssertEquals(0, fis.NumOverlap);
+        AssertEquals(2, fis.Length);
         IOUtils.Dispose(w, dir);
     }
 }

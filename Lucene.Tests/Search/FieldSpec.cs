@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// Shared schema description used by {@link RandomIndexBuilder} (write side) and {@link
 /// RandomLuceneQueryGenerator} (query side).
 /// </summary>
-internal record FieldSpec(string name, FieldSpec.FieldKind kind, IList<BytesRef> terms, long minValue, long maxValue)
+internal record FieldSpec(string Name, FieldSpec.FieldKind Kind, IList<BytesRef> Terms, long MinValue, long MaxValue)
 {
     internal enum FieldKind
     {

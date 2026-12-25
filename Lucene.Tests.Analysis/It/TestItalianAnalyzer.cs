@@ -32,7 +32,7 @@ public class TestItalianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("abbandonata"), false);
-        Analyzer a = new ItalianAnalyzer(ItalianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new ItalianAnalyzer(ItalianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "abbandonata", "abbandonata");
         CheckOneTerm(a, "abbandonati", "abbandonat");
         a.Dispose();

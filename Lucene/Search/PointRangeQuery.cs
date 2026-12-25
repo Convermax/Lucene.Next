@@ -169,17 +169,17 @@ public abstract class PointRangeQuery : Query
         public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
-            cost[0] += iterator.Cost();
+            cost[0] += iterator.Cost;
         }
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = @ref.offset, to = @ref.offset + @ref.length; i < to; i++)
+            for (int i = @ref.Offset, to = @ref.Offset + @ref.Length; i < to; i++)
             {
-                result.Set(@ref.ints[i]);
+                result.Set(@ref.Ints[i]);
             }
 
-            cost[0] += @ref.length;
+            cost[0] += @ref.Length;
         }
 
         public override void Visit(int docID, byte[] packedValue)
@@ -235,17 +235,17 @@ public abstract class PointRangeQuery : Query
         internal long cost = -1;
         public override DocIdSetIterator GetEnumerator(long leadCost)
         {
-            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
+            if (values.DocCount == reader.MaxDoc && values.DocCount == values.Count && Cost > reader.MaxDoc / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
-                FixedBitSet result = new FixedBitSet(reader.MaxDoc());
+                FixedBitSet result = new FixedBitSet(reader.MaxDoc);
                 long[] cost = new long[1];
                 values.Intersect(this.aclass.GetInverseIntersectVisitor(result, cost));
                 // Flip the bit set and cost
-                result.Flip(0, reader.MaxDoc());
-                cost[0] = Math.Max(0, reader.MaxDoc() - cost[0]);
+                result.Flip(0, reader.MaxDoc);
+                cost[0] = Math.Max(0, reader.MaxDoc - cost[0]);
                 return new BitSetIterator(result, cost[0]);
             }
 
@@ -257,20 +257,23 @@ public abstract class PointRangeQuery : Query
             }
 
             values.Intersect(visitor);
-            return result.Build().GetEnumerator();
+            return result.Build().GetIterator();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                // Computing the cost may be expensive, so only do it if necessary
-                cost = values.EstimateDocCount(visitor);
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
-            }
+                if (cost == -1)
+                {
+                    // Computing the cost may be expensive, so only do it if necessary
+                    cost = values.EstimateDocCount(visitor);
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         private readonly AnonymousConstantScoreWeight aclass;
@@ -286,7 +289,7 @@ public abstract class PointRangeQuery : Query
             this.values = values;
             this.pclass = pclass;
             this.scoreMode = scoreMode;
-            result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            result = new DocIdSetBuilder(reader.MaxDoc, values);
             visitor = aclass.GetIntersectVisitor(result);
         }
     }
@@ -359,23 +362,23 @@ public abstract class PointRangeQuery : Query
             return new AnonymousIntersectVisitor1(this, result, cost, this.pclass);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (this.pclass.CheckValidPointValues(values) == false)
             {
                 return null;
             }
 
-            if (values.GetDocCount() == 0)
+            if (values.DocCount == 0)
             {
                 return null;
             }
             else
             {
-                byte[] fieldPackedLower = values.GetMinPackedValue();
-                byte[] fieldPackedUpper = values.GetMaxPackedValue();
+                byte[] fieldPackedLower = values.MinPackedValue;
+                byte[] fieldPackedUpper = values.MaxPackedValue;
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
                     int offset = i * this.pclass.bytesPerDim;
@@ -391,10 +394,10 @@ public abstract class PointRangeQuery : Query
             }
 
             bool allDocsMatch;
-            if (values.GetDocCount() == reader.MaxDoc())
+            if (values.DocCount == reader.MaxDoc)
             {
-                byte[] fieldPackedLower = values.GetMinPackedValue();
-                byte[] fieldPackedUpper = values.GetMaxPackedValue();
+                byte[] fieldPackedLower = values.MinPackedValue;
+                byte[] fieldPackedUpper = values.MaxPackedValue;
                 allDocsMatch = true;
                 for (int i = 0; i < this.pclass.numDims; ++i)
                 {
@@ -414,35 +417,35 @@ public abstract class PointRangeQuery : Query
             if (allDocsMatch)
             {
                 // all docs have a value and all points are within bounds, so everything matches
-                return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, reader.MaxDoc());
+                return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, reader.MaxDoc);
             }
             else
             {
-                return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, reader.MaxDoc(), reader, values, this.pclass, this);
+                return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, reader.MaxDoc, reader, values, this.pclass, this);
             }
         }
 
         public override int Count(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (this.pclass.CheckValidPointValues(values) == false)
             {
                 return 0;
             }
 
-            if (reader.HasDeletions() == false)
+            if (reader.HasDeletions == false)
             {
-                if (this.pclass.Relate(values.GetMinPackedValue(), values.GetMaxPackedValue()) == Relation.CellInsideQuery)
+                if (this.pclass.Relate(values.MinPackedValue, values.MaxPackedValue) == Relation.CellInsideQuery)
                 {
-                    return values.GetDocCount();
+                    return values.DocCount;
                 }
 
                 // only 1D: we have the guarantee that it will actually run fast since there are at most 2
                 // crossing leaves.
                 // docCount == size : counting according number of points in leaf node, so must be
                 // single-valued.
-                if (this.pclass.numDims == 1 && values.GetDocCount() == values.Size())
+                if (this.pclass.numDims == 1 && values.DocCount == values.Count)
                 {
                     return (int)PointCount(values.GetPointTree(), this.pclass.Relate, this.Matches);
                 }
@@ -477,7 +480,7 @@ public abstract class PointRangeQuery : Query
 
         private void PointCount(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long[] matchingNodeCount)
         {
-            PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+            PointValues.Relation r = visitor.Compare(pointTree.MinPackedValue, pointTree.MaxPackedValue);
             switch (r)
             {
                 case Relation.CellOutsideQuery:
@@ -486,7 +489,7 @@ public abstract class PointRangeQuery : Query
                 case Relation.CellInsideQuery:
                     // This cell is fully inside the query shape: return the size of the entire node as the
                     // count
-                    matchingNodeCount[0] += pointTree.Size();
+                    matchingNodeCount[0] += pointTree.Count;
                     return;
                 case Relation.CellCrossesQuery:
                     /*
@@ -528,34 +531,19 @@ public abstract class PointRangeQuery : Query
         }
     }
 
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
-    public virtual int GetNumDims()
-    {
-        return numDims;
-    }
+    public virtual int NumDims => numDims;
 
-    public virtual int GetBytesPerDim()
-    {
-        return bytesPerDim;
-    }
+    public virtual int BytesPerDim => bytesPerDim;
 
-    public virtual byte[] GetLowerPoint()
-    {
-        return (byte[])lowerPoint.Clone();
-    }
+    public virtual byte[] LowerPoint => (byte[])lowerPoint.Clone();
 
-    public virtual byte[] GetUpperPoint()
-    {
-        return (byte[])upperPoint.Clone();
-    }
+    public virtual byte[] UpperPoint => (byte[])upperPoint.Clone();
 
     public override int GetHashCode()
     {
-        int hash = ClassHash();
+        int hash = ClassHash;
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + Arrays.GetHashCode(lowerPoint);
         hash = 31 * hash + Arrays.GetHashCode(upperPoint);
@@ -612,15 +600,15 @@ public abstract class PointRangeQuery : Query
     protected abstract string ToString(int dimension, byte[] value);
     public override Query Rewrite(IndexSearcher searcher)
     {
-        IndexReader reader = searcher.GetIndexReader();
-        foreach (LeafReaderContext leaf in reader.Leaves())
+        IndexReader reader = searcher.IndexReader;
+        foreach (LeafReaderContext leaf in reader.Leaves)
         {
-            CheckValidPointValues(leaf.Reader().GetPointValues(field));
+            CheckValidPointValues(leaf.Reader.GetPointValues(field));
         }
 
         // fetch the global min/max packed values across all segments
-        byte[] globalMinPacked = PointValues.GetMinPackedValue(reader, GetField());
-        byte[] globalMaxPacked = PointValues.GetMaxPackedValue(reader, GetField());
+        byte[] globalMinPacked = PointValues.GetMinPackedValue(reader, Field);
+        byte[] globalMaxPacked = PointValues.GetMaxPackedValue(reader, Field);
         if (globalMinPacked == null || globalMaxPacked == null)
         {
             return MatchNoDocsQuery.Instance;
@@ -650,15 +638,15 @@ public abstract class PointRangeQuery : Query
 
     private bool CanRewriteToMatchAllQuery(IndexReader reader)
     {
-        return reader.MaxDoc() == PointValues.GetDocCount(reader, field);
+        return reader.MaxDoc == PointValues.GetDocCount(reader, field);
     }
 
     private bool CanRewriteToFieldExistsQuery(IndexReader reader)
     {
-        foreach (LeafReaderContext leaf in reader.Leaves())
+        foreach (LeafReaderContext leaf in reader.Leaves)
         {
-            FieldInfo info = leaf.Reader().GetFieldInfos().FieldInfo(field);
-            if (info != null && info.GetDocValuesType() == DocValuesType.None && !info.HasNorms() && info.GetVectorDimension() == 0)
+            FieldInfo info = leaf.Reader.FieldInfos.GetFieldInfo(field);
+            if (info != null && info.DocValuesType == DocValuesType.None && !info.HasNorms && info.VectorDimension == 0)
             {
                 // Can't use a FieldExistsQuery on this segment, so return false
                 return false;
@@ -705,14 +693,14 @@ public abstract class PointRangeQuery : Query
             return false;
         }
 
-        if (values.GetNumIndexDimensions() != numDims)
+        if (values.NumIndexDimensions != numDims)
         {
-            throw new ArgumentException("field=\"" + field + "\" was indexed with numIndexDimensions=" + values.GetNumIndexDimensions() + " but this query has numDims=" + numDims);
+            throw new ArgumentException("field=\"" + field + "\" was indexed with numIndexDimensions=" + values.NumIndexDimensions + " but this query has numDims=" + numDims);
         }
 
-        if (bytesPerDim != values.GetBytesPerDimension())
+        if (bytesPerDim != values.BytesPerDimension)
         {
-            throw new ArgumentException("field=\"" + field + "\" was indexed with bytesPerDim=" + values.GetBytesPerDimension() + " but this query has bytesPerDim=" + bytesPerDim);
+            throw new ArgumentException("field=\"" + field + "\" was indexed with bytesPerDim=" + values.BytesPerDimension + " but this query has bytesPerDim=" + bytesPerDim);
         }
 
         return true;

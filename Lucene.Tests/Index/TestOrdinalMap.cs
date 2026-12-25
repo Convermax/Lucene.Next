@@ -14,7 +14,7 @@ public class TestOrdinalMap : LuceneTestCase
     {
         try
         {
-            OrdinalMapOwnerField = typeof(OrdinalMap).GetField("owner");
+            OrdinalMapOwnerField = typeof(OrdinalMap).GetField(nameof(OrdinalMap.Owner));
         }
         catch (Exception e)
         {
@@ -75,15 +75,15 @@ public class TestOrdinalMap : LuceneTestCase
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         if (sdv is MultiDocValues.MultiSortedDocValues)
         {
-            OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
-            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed());
+            OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).Mapping;
+            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed);
         }
 
         SortedSetDocValues ssdv = MultiDocValues.GetSortedSetValues(r, "ssdv");
         if (ssdv is MultiDocValues.MultiSortedSetDocValues)
         {
-            OrdinalMap map = ((MultiDocValues.MultiSortedSetDocValues)ssdv).mapping;
-            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed());
+            OrdinalMap map = ((MultiDocValues.MultiSortedSetDocValues)ssdv).Mapping;
+            AssertEquals(RamUsageTester.RamUsed(map, OrdinalMapAccumulator), map.RamBytesUsed);
         }
 
         iw.Dispose();
@@ -124,11 +124,11 @@ public class TestOrdinalMap : LuceneTestCase
         AssertNotNull(sdv);
         AssertTrue(sdv is MultiDocValues.MultiSortedDocValues);
         // Check that the optimization kicks in.
-        OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
+        OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).Mapping;
         AssertEquals(LongValues.Zeroes, map.firstSegments);
         AssertEquals(LongValues.Zeroes, map.globalOrdDeltas);
         // Check the map's basic behavior.
-        AssertEquals(numTerms, (int)map.GetValueCount());
+        AssertEquals(numTerms, (int)map.ValueCount);
         for (int i = 0; i < numTerms; i++)
         {
             AssertEquals(0, map.GetFirstSegmentNumber(i));

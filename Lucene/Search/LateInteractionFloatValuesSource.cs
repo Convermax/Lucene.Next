@@ -63,7 +63,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
 
     public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
     {
-        BinaryDocValues values = ctx.Reader().GetBinaryDocValues(fieldName);
+        BinaryDocValues values = ctx.Reader.GetBinaryDocValues(fieldName);
         if (values == null)
         {
             return DoubleValues.Empty;
@@ -76,7 +76,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
     {
         public override double DoubleValue()
         {
-            return this.pclass.scoreFunction(this.pclass.queryVector, LateInteractionField.Decode(values.BinaryValue()), this.pclass.vectorSimilarityFunction);
+            return this.pclass.scoreFunction(this.pclass.queryVector, LateInteractionField.Decode(values.BinaryValue), this.pclass.vectorSimilarityFunction);
         }
 
         public override bool AdvanceExact(int doc)

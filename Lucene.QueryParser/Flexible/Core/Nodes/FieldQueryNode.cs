@@ -50,17 +50,17 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         this.text = text;
         this.begin = begin;
         this.end = end;
-        this.SetLeaf(true);
+        this.IsLeaf = true;
     }
 
     public virtual CharSequence GetTermEscaped(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.Normal);
+        return escaper.Escape(this.text, Locale.Default, IEscapeQuerySyntax.Type.Normal);
     }
 
     protected virtual ICharSequence GetTermEscapeQuoted(IEscapeQuerySyntax escaper)
     {
-        return escaper.Escape(this.text, Locale.GetDefault(), IEscapeQuerySyntax.Type.String);
+        return escaper.Escape(this.text, Locale.Default, IEscapeQuerySyntax.Type.String);
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
@@ -83,80 +83,62 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
     /// <summary>
     /// </summary>
     /// <returns>the term</returns>
-    public virtual string GetTextAsString()
+    public virtual string TextAsString
     {
-        if (this.text == null)
-            return null;
-        else
-            return this.text.ToString();
+        get
+        {
+            if (this.text == null)
+                return null;
+            else
+                return this.text.ToString();
+        }
     }
 
     /// <summary>
     /// returns null if the field was not specified in the query string
     /// </summary>
     /// <returns>the field</returns>
-    public virtual string GetFieldAsString()
+    public virtual string FieldAsString
     {
-        if (this.field == null)
-            return null;
-        else
-            return this.field.ToString();
+        get
+        {
+            if (this.field == null)
+                return null;
+            else
+                return this.field.ToString();
+        }
     }
 
-    public virtual int GetBegin()
+    public virtual int Begin
     {
-        return this.begin;
+        get => this.begin;
+        set => this.begin = value;
     }
 
-    public virtual void SetBegin(int begin)
+    public virtual int End
     {
-        this.begin = begin;
+        get => this.end;
+        set => this.end = value;
     }
 
-    public virtual int GetEnd()
-    {
-        return this.end;
-    }
-
-    public virtual void SetEnd(int end)
-    {
-        this.end = end;
-    }
-
-    public virtual ICharSequence GetField()
-    {
-        return this.field;
-    }
+    public virtual ICharSequence Field => this.field;
 
     public virtual void SetField(ICharSequence field)
     {
         this.field = field;
     }
 
-    public virtual int GetPositionIncrement()
+    public virtual int PositionIncrement
     {
-        return this.positionIncrement;
+        get => this.positionIncrement;
+        set => this.positionIncrement = value;
     }
 
-    public virtual void SetPositionIncrement(int pi)
-    {
-        this.positionIncrement = pi;
-    }
-
-    /// <summary>
-    /// </summary>
-    /// <returns>The "original" form of the term.</returns>
-    public virtual ICharSequence GetText()
-    {
-        return this.text;
-    }
-
-    /// <summary>
-    /// </summary>
     /// <param name = "text">the text to set</param>
-    public virtual void SetText(ICharSequence text)
+    public virtual ICharSequence Text
     {
-        this.text = text;
+        get => this.text;
+        set => this.text = value;
     }
 
     public override FieldQueryNode CloneTree()
@@ -171,13 +153,10 @@ public class FieldQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<ICharSeque
         return fqn;
     }
 
-    public virtual ICharSequence GetValue()
-    {
-        return GetText();
-    }
+    public virtual ICharSequence Value => Text;
 
     public virtual void SetValue(ICharSequence value)
     {
-        SetText(value);
+        Text = value;
     }
 }

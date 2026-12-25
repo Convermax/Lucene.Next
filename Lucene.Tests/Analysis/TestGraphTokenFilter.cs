@@ -29,7 +29,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         AssertEquals(0, graph.CachedTokenCount());
         AssertTrue(graph.IncrementBaseToken());
         AssertEquals("a", termAtt.ToString());
-        AssertEquals(1, posIncAtt.GetPositionIncrement());
+        AssertEquals(1, posIncAtt.PositionIncrement);
         AssertTrue(graph.IncrementGraphToken());
         AssertEquals("b", termAtt.ToString());
         AssertTrue(graph.IncrementGraphToken());
@@ -58,7 +58,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         AssertEquals(6, graph.CachedTokenCount());
         AssertTrue(graph.IncrementBaseToken());
         AssertEquals("c", termAtt.ToString());
-        AssertEquals(0, posIncAtt.GetPositionIncrement());
+        AssertEquals(0, posIncAtt.PositionIncrement);
         AssertTrue(graph.IncrementGraphToken());
         AssertEquals("d", termAtt.ToString());
         AssertFalse(graph.IncrementGraph());
@@ -121,7 +121,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         AssertTrue(graph.IncrementBaseToken());
         AssertEquals("k", termAtt.ToString());
         AssertFalse(graph.IncrementGraphToken());
-        AssertEquals(0, graph.GetTrailingPositions());
+        AssertEquals(0, graph.TrailingPositions);
         AssertFalse(graph.IncrementGraph());
         AssertFalse(graph.IncrementBaseToken());
         AssertEquals(8, graph.CachedTokenCount());
@@ -136,11 +136,11 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         AssertTrue(gts.IncrementBaseToken());
         AssertTrue(gts.IncrementGraphToken());
         AssertFalse(gts.IncrementGraphToken());
-        AssertEquals(1, gts.GetTrailingPositions());
+        AssertEquals(1, gts.TrailingPositions);
         AssertFalse(gts.IncrementGraph());
         AssertTrue(gts.IncrementBaseToken());
         AssertFalse(gts.IncrementGraphToken());
-        AssertEquals(1, gts.GetTrailingPositions());
+        AssertEquals(1, gts.TrailingPositions);
         AssertFalse(gts.IncrementGraph());
     }
 

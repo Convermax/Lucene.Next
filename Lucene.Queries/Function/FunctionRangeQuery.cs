@@ -39,30 +39,15 @@ public class FunctionRangeQuery : Query
         this.includeUpper = includeUpper;
     }
 
-    public virtual ValueSource GetValueSource()
-    {
-        return valueSource;
-    }
+    public virtual ValueSource ValueSource => valueSource;
 
-    public virtual string GetLowerVal()
-    {
-        return lowerVal;
-    }
+    public virtual string LowerVal => lowerVal;
 
-    public virtual string GetUpperVal()
-    {
-        return upperVal;
-    }
+    public virtual string UpperVal => upperVal;
 
-    public virtual bool IsIncludeLower()
-    {
-        return includeLower;
-    }
+    public virtual bool IsIncludeLower => includeLower;
 
-    public virtual bool IsIncludeUpper()
-    {
-        return includeUpper;
-    }
+    public virtual bool IsIncludeUpper => includeUpper;
 
     public override string ToString(string field)
     {
@@ -81,7 +66,7 @@ public class FunctionRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ Objects.Hash(valueSource?.GetHashCode() ?? 0, lowerVal?.GetHashCode() ?? 0, upperVal?.GetHashCode() ?? 0, includeLower.GetHashCode(), includeUpper.GetHashCode());
+        return ClassHash ^ Objects.Hash(valueSource?.GetHashCode() ?? 0, lowerVal?.GetHashCode() ?? 0, upperVal?.GetHashCode() ?? 0, includeLower.GetHashCode(), includeUpper.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -111,10 +96,10 @@ public class FunctionRangeQuery : Query
             // note: by using ValueSourceScorer directly, we avoid calling scorer.advance(doc) and
             // checking if true, which can be slow since if that doc doesn't match, it has to linearly
             // find the next matching
-            ValueSourceScorer scorer = (ValueSourceScorer)Scorer(context);
+            ValueSourceScorer scorer = (ValueSourceScorer)GetScorer(context);
             if (scorer.Matches(doc))
             {
-                scorer.GetEnumerator().Advance(doc);
+                scorer.GetIterator().Advance(doc);
                 return Explanation.Match(scorer.Score(), pclass.ToString(), functionValues.Explain(doc));
             }
             else
@@ -123,7 +108,7 @@ public class FunctionRangeQuery : Query
             }
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             FunctionValues functionValues = this.pclass.valueSource.GetValues(vsContext, context);
             var scorer = functionValues.GetRangeScorer(context, this.pclass.lowerVal, this.pclass.upperVal, this.pclass.includeLower, this.pclass.includeUpper);

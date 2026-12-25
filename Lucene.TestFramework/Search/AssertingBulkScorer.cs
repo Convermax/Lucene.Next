@@ -31,10 +31,7 @@ public sealed class AssertingBulkScorer : BulkScorer
         return @in;
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {

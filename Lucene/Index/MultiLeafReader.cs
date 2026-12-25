@@ -6,7 +6,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: for composite readers, you'll get better performance by gathering the sub readers
-/// using <see cref="IndexReader.GetContext()"/> to get the atomic leaves and then operate per-LeafReader,
+/// using <see cref="IndexReader.Context"/> to get the atomic leaves and then operate per-LeafReader,
 /// instead of using this class.
 /// </para>
 /// </summary>

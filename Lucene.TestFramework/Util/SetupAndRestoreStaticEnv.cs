@@ -78,7 +78,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
                 name = Thread.CurrentThread.GetName();
             }
 
-            stream.Println(component + " " + messageID + " [" + GetTimestamp() + "; " + name + "]: " + message);
+            stream.Println(component + " " + messageID + " [" + Timestamp + "; " + name + "]: " + message);
         }
     }
 
@@ -92,20 +92,20 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (Verbose)
         {
-            JavaSystem.Out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
-            JavaSystem.Out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
+            JavaSystem.Out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs));
+            JavaSystem.Out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats));
         }
 
-        savedInfoStream = InfoStream.GetDefault();
+        savedInfoStream = InfoStream.Default;
         Random random = randomSupplier.Get();
         bool v = random.NextBoolean();
         if (Infostream)
         {
-            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out));
+            InfoStream.Default = new ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out);
         }
         else if (v)
         {
-            InfoStream.SetDefault(new NullInfoStream());
+            InfoStream.Default = new NullInfoStream();
         }
 
         Type targetClass = targetClassSupplier.Get();
@@ -116,7 +116,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
             avoidCodecs.AddAll(Arrays.AsList(a.value));
         }
 
-        savedCodec = Codec.GetDefault();
+        savedCodec = Codec.Default;
         int randomVal = random.NextInt(11);
         if ("default".Equals(TestCodec))
         {
@@ -186,7 +186,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
                 throw new InvalidOperationException("false");
         }
 
-        Codec.SetDefault(codec);
+        Codec.Default = codec;
         // Initialize locale/ timezone.
         string testLocale = JavaSystem.GetProperty("tests.locale", "random");
         string testTimeZone = JavaSystem.GetProperty("tests.timezone", "random");
@@ -194,7 +194,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
         savedLocale = CultureInfo.CurrentCulture;
         CultureInfo randomLocale = LuceneTestCase.RandomLocale(random);
         locale = testLocale.Equals("random") ? randomLocale : LocaleForLanguageTag(testLocale);
-        Locale.SetDefault(locale);
+        Locale.Default = locale;
         savedTimeZone = TimeZoneInfo.Local;
         TimeZoneInfo randomTimeZone = RandomTimeZone(random);
         timeZone = testTimeZone.Equals("random", StringComparison.Ordinal) ? randomTimeZone : TimeZoneInfo.FindSystemTimeZoneById(testTimeZone);
@@ -257,7 +257,7 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
     /// <exception cref = "AssumptionViolatedException">if the class does not work with a given codec.</exception>
     private void CheckCodecRestrictions(Codec codec)
     {
-        AssumeFalse("Class not allowed to use codec: " + codec.GetName() + ".", ShouldAvoidCodec(codec.GetName()));
+        AssumeFalse("Class not allowed to use codec: " + codec.Name + ".", ShouldAvoidCodec(codec.Name));
         if (codec is RandomCodec && !avoidCodecs.IsEmpty())
         {
             foreach (string name in ((RandomCodec)codec).formatNames)
@@ -266,8 +266,8 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
             }
         }
 
-        PostingsFormat pf = codec.PostingsFormat();
-        AssumeFalse("Class not allowed to use postings format: " + pf.GetName() + ".", ShouldAvoidCodec(pf.GetName()));
+        PostingsFormat pf = codec.PostingsFormat;
+        AssumeFalse("Class not allowed to use postings format: " + pf.Name + ".", ShouldAvoidCodec(pf.Name));
         AssumeFalse("Class not allowed to use postings format: " + LuceneTestCase.TestPostingsformat + ".", ShouldAvoidCodec(LuceneTestCase.TestPostingsformat));
     }
 
@@ -277,9 +277,9 @@ public sealed class SetupAndRestoreStaticEnv : IBeforeAfterCallback
     public void After()
     {
         if (savedCodec != null)
-            Codec.SetDefault(savedCodec);
+            Codec.Default = savedCodec;
         if (savedInfoStream != null)
-            InfoStream.SetDefault(savedInfoStream);
+            InfoStream.Default = savedInfoStream;
         if (savedLocale != null)
         {
             locale = savedLocale;

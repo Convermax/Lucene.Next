@@ -19,7 +19,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS, which makes it harder to test due to its double checksumming
         conf.SetUseCompoundFile(false);
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
         Document doc = new Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TypeStored);
@@ -45,7 +45,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             long number = Random().NextInt(10);
             pointNumber.SetLongValue(number);
             dvNumber.SetLongValue(number);
-            Arrays.Fill(vector.VectorValue(), i % 4);
+            Arrays.Fill(vector.VectorValue, i % 4);
             riw.AddDocument(doc);
         }
 
@@ -71,8 +71,8 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         using (BaseDirectoryWrapper dirCopy = NewDirectory())
         {
             dirCopy.SetCheckIndexOnClose(false);
-            long victimLength = dir.FileLength(victim);
-            long flipOffset = TestUtil.NextLong(Random(), Math.Max(0, victimLength - CodecUtil.FooterLength()), victimLength - 1);
+            long victimLength = dir.GetFileLength(victim);
+            long flipOffset = TestUtil.NextLong(Random(), Math.Max(0, victimLength - CodecUtil.FooterLength), victimLength - 1);
             if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: now corrupt file " + victim + " by changing byte at offset " + flipOffset + " (length= " + victimLength + ")");
@@ -103,9 +103,9 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             {
                 using (IndexReader reader = DirectoryReader.Open(dirCopy))
                 {
-                    foreach (LeafReaderContext context in reader.Leaves())
+                    foreach (LeafReaderContext context in reader.Leaves)
                     {
-                        context.Reader().CheckIntegrity();
+                        context.Reader.CheckIntegrity();
                     }
                 }
             });

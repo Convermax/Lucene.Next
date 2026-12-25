@@ -11,7 +11,7 @@ public class AssertingPointsFormat : PointsFormat
     /// <summary>
     /// Create a new AssertingPointsFormat
     /// </summary>
-    public AssertingPointsFormat() : this(TestUtil.GetDefaultCodec().PointsFormat())
+    public AssertingPointsFormat() : this(TestUtil.GetDefaultCodec().PointsFormat)
     {
     }
 
@@ -23,14 +23,14 @@ public class AssertingPointsFormat : PointsFormat
         this.@delegate = @delegate;
     }
 
-    public override PointsWriter FieldsWriter(SegmentWriteState state)
+    public override PointsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new AssertingPointsWriter(state, @delegate.FieldsWriter(state));
+        return new AssertingPointsWriter(state, @delegate.GetFieldsWriter(state));
     }
 
-    public override PointsReader FieldsReader(SegmentReadState state)
+    public override PointsReader GetFieldsReader(SegmentReadState state)
     {
-        return new AssertingPointsReader(state.segmentInfo.MaxDoc(), @delegate.FieldsReader(state), state.fieldInfos, false);
+        return new AssertingPointsReader(state.SegmentInfo.MaxDoc, @delegate.GetFieldsReader(state), state.FieldInfos, false);
     }
 
     public override string ToString()
@@ -66,8 +66,8 @@ public class AssertingPointsFormat : PointsFormat
 
         public override PointValues GetValues(string field)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetPointDimensionCount() > 0))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.PointDimensionCount > 0))
                 throw new InvalidOperationException("fi!=null&&fi.GetPointDimensionCount()>0");
             if (merging)
             {
@@ -109,9 +109,9 @@ public class AssertingPointsFormat : PointsFormat
 
         public override void WriteField(FieldInfo fieldInfo, PointsReader values)
         {
-            if (fieldInfo.GetPointDimensionCount() == 0)
+            if (fieldInfo.PointDimensionCount == 0)
             {
-                throw new ArgumentException("writing field=\"" + fieldInfo.name + "\" but pointDimensionalCount is 0");
+                throw new ArgumentException("writing field=\"" + fieldInfo.Name + "\" but pointDimensionalCount is 0");
             }
 
             @in.WriteField(fieldInfo, values);
@@ -119,12 +119,12 @@ public class AssertingPointsFormat : PointsFormat
 
         public override void Merge(MergeState mergeState)
         {
-            PointsReader[] readers = mergeState.pointsReaders;
+            PointsReader[] readers = mergeState.PointsReaders;
             for (int i = 0; i < readers.Length; i++)
             {
                 if (readers[i] != null && readers[i] is AssertingPointsReader == false)
                 {
-                    readers[i] = new AssertingPointsReader(mergeState.maxDocs[i], readers[i], mergeState.fieldInfos[i], true);
+                    readers[i] = new AssertingPointsReader(mergeState.MaxDocs[i], readers[i], mergeState.FieldInfos[i], true);
                 }
             }
 

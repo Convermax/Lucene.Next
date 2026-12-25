@@ -19,10 +19,10 @@ public class SortRescorer : Rescorer
     public override TopDocs Rescore(IndexSearcher searcher, TopDocs firstPassTopDocs, int topN)
     {
         // Copy ScoreDoc[] and sort by ascending docID:
-        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>((sd) => sd.doc);
+        ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.ScoreDocs.Clone();
+        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>((sd) => sd.Doc);
         Arrays.Sort(hits, docIdComparator);
-        IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
+        IList<LeafReaderContext> leaves = searcher.IndexReader.Leaves;
         TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue).NewCollector();
         // Now merge sort docIDs from hits, with reader's leaves:
         int hitUpto = 0;
@@ -34,13 +34,13 @@ public class SortRescorer : Rescorer
         while (hitUpto < hits.Length)
         {
             ScoreDoc hit = hits[hitUpto];
-            int docID = hit.doc;
+            int docID = hit.Doc;
             LeafReaderContext readerContext = null;
             while (docID >= endDoc)
             {
                 readerUpto++;
                 readerContext = leaves[readerUpto];
-                endDoc = readerContext.docBase + readerContext.Reader().MaxDoc();
+                endDoc = readerContext.DocBase + readerContext.Reader.MaxDoc;
             }
 
             if (readerContext != null)
@@ -48,23 +48,23 @@ public class SortRescorer : Rescorer
                 // We advanced to another segment:
                 leafCollector = collector.GetLeafCollector(readerContext);
                 leafCollector.SetScorer(score);
-                docBase = readerContext.docBase;
+                docBase = readerContext.DocBase;
             }
 
-            score.score = hit.score;
+            score.score = hit.Score;
             leafCollector.Collect(docID - docBase);
             hitUpto++;
         }
 
-        TopDocs rescoredDocs = collector.TopDocs();
+        TopDocs rescoredDocs = collector.GetTopDocs();
         // set scores from the original score docs
-        if (Asserts.Enabled && !(hits.Length == rescoredDocs.scoreDocs.Length))
+        if (Asserts.Enabled && !(hits.Length == rescoredDocs.ScoreDocs.Length))
             throw new InvalidOperationException("hits.length==rescoredDocs.scoreDocs.length");
-        ScoreDoc[] rescoredDocsClone = (ScoreDoc[])rescoredDocs.scoreDocs.Clone();
+        ScoreDoc[] rescoredDocsClone = (ScoreDoc[])rescoredDocs.ScoreDocs.Clone();
         Arrays.Sort(rescoredDocsClone, docIdComparator);
         for (int i = 0; i < rescoredDocsClone.Length; ++i)
         {
-            rescoredDocsClone[i].score = hits[i].score;
+            rescoredDocsClone[i].Score = hits[i].Score;
         }
 
         return rescoredDocs;
@@ -72,20 +72,20 @@ public class SortRescorer : Rescorer
 
     public override Explanation Explain(IndexSearcher searcher, Explanation firstPassExplanation, int docID)
     {
-        TopDocs oneHit = new TopDocs(new TotalHits(1, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.GetValue().FloatValue()) });
+        TopDocs oneHit = new TopDocs(new TotalHits(1, TotalHitsRelation.EqualTo), new ScoreDoc[] { new ScoreDoc(docID, firstPassExplanation.Value.FloatValue) });
         TopDocs hits = Rescore(searcher, oneHit, 1);
-        if (Asserts.Enabled && !(hits.totalHits.value == 1))
+        if (Asserts.Enabled && !(hits.TotalHits.Value == 1))
             throw new InvalidOperationException("hits.totalHits.Value()==1");
         IList<Explanation> subs = new List<Explanation>();
         // Add first pass:
-        Explanation first = Explanation.Match(firstPassExplanation.GetValue(), "first pass score", firstPassExplanation);
+        Explanation first = Explanation.Match(firstPassExplanation.Value, "first pass score", firstPassExplanation);
         subs.Add(first);
-        FieldDoc fieldDoc = (FieldDoc)hits.scoreDocs[0];
+        FieldDoc fieldDoc = (FieldDoc)hits.ScoreDocs[0];
         // Add sort values:
         SortField[] sortFields = sort.GetSort();
         for (int i = 0; i < sortFields.Length; i++)
         {
-            subs.Add(Explanation.Match(0F, "sort field " + sortFields[i].ToString() + " value=" + JavaText.Format(fieldDoc.fields.GetValue(i))));
+            subs.Add(Explanation.Match(0F, "sort field " + sortFields[i].ToString() + " value=" + JavaText.Format(fieldDoc.Fields.GetValue(i))));
         }
 
         // TODO: if we could ask the Sort to explain itself then

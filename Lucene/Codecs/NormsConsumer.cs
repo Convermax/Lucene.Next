@@ -11,7 +11,7 @@ namespace Lucene.Codecs;
 /// The lifecycle is:
 /// </para>
 /// <list type="number">
-/// <item><description>NormsConsumer is created by <see cref="NormsFormat.NormsConsumer(SegmentWriteState)"/>.</description></item>
+/// <item><description>NormsConsumer is created by <see cref="NormsFormat.GetNormsConsumer(SegmentWriteState)"/>.</description></item>
 /// <item><description><c>AddNormsField</c> is called for each field with normalization values. The API is a
 ///       "pull" rather than "push", and the implementation is free to iterate over the values
 ///       multiple times (<c>IEnumerable.GetEnumerator()</c>).</description></item>
@@ -43,18 +43,18 @@ public abstract class NormsConsumer : IDisposable
     /// </summary>
     public virtual void Merge(MergeState mergeState)
     {
-        foreach (NormsProducer normsProducer in mergeState.normsProducers)
+        foreach (NormsProducer normsProducer in mergeState.NormsProducers)
         {
             if (normsProducer != null)
             {
                 mergeState.CheckAborted();
-                normsProducer.CheckIntegrity(mergeState.oneMerge);
+                normsProducer.CheckIntegrity(mergeState.OneMerge);
             }
         }
 
-        foreach (FieldInfo mergeFieldInfo in mergeState.mergeFieldInfos)
+        foreach (FieldInfo mergeFieldInfo in mergeState.MergeFieldInfos)
         {
-            if (mergeFieldInfo.HasNorms())
+            if (mergeFieldInfo.HasNorms)
             {
                 MergeNormsField(mergeFieldInfo, mergeState);
             }
@@ -70,7 +70,7 @@ public abstract class NormsConsumer : IDisposable
         public NumericDocValuesSub(MergeState.DocMap docMap, NumericDocValues values) : base(docMap)
         {
             this.values = values;
-            if (Asserts.Enabled && !(values.DocID() == -1))
+            if (Asserts.Enabled && !(values.DocID == -1))
                 throw new InvalidOperationException("values.DocID()==-1");
         }
 
@@ -101,10 +101,7 @@ public abstract class NormsConsumer : IDisposable
     {
         private int docID = -1;
         private NumericDocValuesSub current;
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -115,7 +112,7 @@ public abstract class NormsConsumer : IDisposable
             }
             else
             {
-                docID = current.mappedDocID;
+                docID = current.MappedDocID;
             }
 
             return docID;
@@ -131,15 +128,9 @@ public abstract class NormsConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
-        public override long LongValue()
-        {
-            return current.values.LongValue();
-        }
+        public override long LongValue => current.values.LongValue;
 
         private readonly DocIDMerger<NumericDocValuesSub> docIDMerger;
         public AnonymousNumericDocValues(DocIDMerger<NumericDocValuesSub> docIDMerger)
@@ -167,16 +158,16 @@ public abstract class NormsConsumer : IDisposable
             }
 
             IList<NumericDocValuesSub> subs = new List<NumericDocValuesSub>();
-            if (Asserts.Enabled && !(mergeState.docMaps.Length == mergeState.docValuesProducers.Length))
+            if (Asserts.Enabled && !(mergeState.DocMaps.Length == mergeState.DocValuesProducers.Length))
                 throw new InvalidOperationException("mergeState.docMaps.length==mergeState.docValuesProducers.length");
-            for (int i = 0; i < mergeState.docValuesProducers.Length; i++)
+            for (int i = 0; i < mergeState.DocValuesProducers.Length; i++)
             {
                 NumericDocValues norms = null;
-                NormsProducer normsProducer = mergeState.normsProducers[i];
+                NormsProducer normsProducer = mergeState.NormsProducers[i];
                 if (normsProducer != null)
                 {
-                    FieldInfo readerFieldInfo = mergeState.fieldInfos[i].FieldInfo(mergeFieldInfo.name);
-                    if (readerFieldInfo != null && readerFieldInfo.HasNorms())
+                    FieldInfo readerFieldInfo = mergeState.FieldInfos[i].GetFieldInfo(mergeFieldInfo.Name);
+                    if (readerFieldInfo != null && readerFieldInfo.HasNorms)
                     {
                         norms = normsProducer.GetNorms(readerFieldInfo);
                     }
@@ -184,11 +175,11 @@ public abstract class NormsConsumer : IDisposable
 
                 if (norms != null)
                 {
-                    subs.Add(new NumericDocValuesSub(mergeState.docMaps[i], norms));
+                    subs.Add(new NumericDocValuesSub(mergeState.DocMaps[i], norms));
                 }
             }
 
-            DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger<NumericDocValuesSub>.Of(subs, mergeState.needsIndexSort);
+            DocIDMerger<NumericDocValuesSub> docIDMerger = DocIDMerger<NumericDocValuesSub>.Of(subs, mergeState.NeedsIndexSort);
             return new AnonymousNumericDocValues(docIDMerger);
         }
 

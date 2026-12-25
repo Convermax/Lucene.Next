@@ -14,7 +14,7 @@ namespace Lucene.Analysis;
 /// </para>
 /// <para>
 /// <b>Please note:</b> This analyzer uses a private <see cref="Lucene.Analysis.ReuseStrategy"/>, which is
-/// returned by <c>GetReuseStrategy()</c>. This strategy is used when delegating. If you wrap this
+/// returned by <c>ReuseStrategy</c>. This strategy is used when delegating. If you wrap this
 /// analyzer again and reuse this strategy, no delegation is done and the given fallback is used.
 /// </para>
 /// </summary>
@@ -25,11 +25,11 @@ public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
     /// Constructor.
     /// </summary>
     /// <param name="fallbackStrategy">is the strategy to use if delegation is not possible This is to support
-    ///     the common pattern: <c>new OtherWrapper(thisWrapper.getReuseStrategy())</c></param>
+    ///     the common pattern: <c>new OtherWrapper(thisWrapper.ReuseStrategy)</c></param>
     protected DelegatingAnalyzerWrapper(ReuseStrategy fallbackStrategy) : base(new DelegatingReuseStrategy(fallbackStrategy))
     {
         // häckidy-hick-hack, because we cannot call super() with a reference to "this":
-        ((DelegatingReuseStrategy)GetReuseStrategy()).wrapper = this;
+        ((DelegatingReuseStrategy)ReuseStrategy).wrapper = this;
     }
 
     protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
@@ -66,7 +66,7 @@ public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
             if (analyzer == wrapper)
             {
                 Analyzer wrappedAnalyzer = wrapper.GetWrappedAnalyzer(fieldName);
-                return wrappedAnalyzer.GetReuseStrategy().GetReusableComponents(wrappedAnalyzer, fieldName);
+                return wrappedAnalyzer.ReuseStrategy.GetReusableComponents(wrappedAnalyzer, fieldName);
             }
             else
             {
@@ -79,7 +79,7 @@ public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
             if (analyzer == wrapper)
             {
                 Analyzer wrappedAnalyzer = wrapper.GetWrappedAnalyzer(fieldName);
-                wrappedAnalyzer.GetReuseStrategy().SetReusableComponents(wrappedAnalyzer, fieldName, components);
+                wrappedAnalyzer.ReuseStrategy.SetReusableComponents(wrappedAnalyzer, fieldName, components);
             }
             else
             {

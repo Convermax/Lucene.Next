@@ -25,23 +25,23 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
     /// </summary>
     private sealed class PagedHnswVectorsFormat : KnnVectorsFormat
     {
-        private static readonly IFlatVectorsScorer scorer = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
+        private static readonly IFlatVectorsScorer scorer = FlatVectorScorerUtil.Lucene99FlatVectorsScorer;
         private static readonly FlatVectorsFormat FlatFormat = new Lucene99FlatVectorsFormat(scorer);
         private static readonly Lucene99HnswVectorsFormat ReadFormat = new Lucene99HnswVectorsFormat();
         internal PagedHnswVectorsFormat() : base("Lucene99HnswVectorsFormat")
         {
         }
 
-        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
             // Build a flat writer with our paged strategy, and wrap it in the standard HNSW writer.
             var flatWriter = new Lucene99FlatVectorsWriter(state, scorer, PagedFieldVectorsWriter<object>.Create);
             return new Lucene99HnswVectorsWriter(state, Lucene99HnswVectorsFormat.DefaultMaxConn, Lucene99HnswVectorsFormat.DefaultBeamWidth, FlatFormat, flatWriter, Lucene99HnswVectorsFormat.DefaultNumMergeWorker, null);
         }
 
-        public override KnnVectorsReader FieldsReader(SegmentReadState state)
+        public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
         {
-            return ReadFormat.FieldsReader(state);
+            return ReadFormat.GetFieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)
@@ -71,7 +71,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         private bool finished;
         internal static IFlatFieldVectorsWriter Create(FieldInfo fi)
         {
-            return fi.GetVectorEncoding() switch
+            return fi.VectorEncoding switch
             {
                 VectorEncoding.Byte => new BytePaged(fi),
                 VectorEncoding.Float16 => new Float16Paged(fi),
@@ -112,7 +112,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
 
             if (docID == lastDocID)
             {
-                throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+                throw new ArgumentException("VectorValuesField \"" + fieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
             if (Asserts.Enabled && !(docID > lastDocID))
@@ -137,10 +137,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             throw new NotSupportedException();
         }
 
-        public override IList<T> GetVectors()
-        {
-            return new AnonymousAbstractList(this);
-        }
+        public override IList<T> Vectors => new AnonymousAbstractList(this);
 
         private sealed class AnonymousAbstractList : AbstractList<T>
         {
@@ -149,10 +146,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
                 return this.pclass.Deserialize(this.pclass.BufferFor(index));
             }
 
-            public override int Size()
-            {
-                return this.pclass.size;
-            }
+            public override int Count => this.pclass.size;
 
             private readonly PagedFieldVectorsWriter<T> pclass;
             public AnonymousAbstractList(PagedFieldVectorsWriter<T> pclass)
@@ -161,32 +155,23 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
             }
         }
 
-        public override DocsWithFieldSet GetDocsWithFieldSet()
-        {
-            return docsWithField;
-        }
+        public override DocsWithFieldSet DocsWithFieldSet => docsWithField;
 
         public override void Finish()
         {
             finished = true;
         }
 
-        public override bool IsFinished()
-        {
-            return finished;
-        }
+        public override bool IsFinished => finished;
 
-        public override long RamBytesUsed()
-        {
-            return ShallowRamBytesUsed + docsWithField.RamBytesUsed() + (long)pages.Count * (RamUsageEstimator.NumBytesObjectRef + VectorsPerPage * bytesPerVector);
-        }
+        public override long RamBytesUsed => ShallowRamBytesUsed + docsWithField.RamBytesUsed + (long)pages.Count * (RamUsageEstimator.NumBytesObjectRef + VectorsPerPage * bytesPerVector);
 
         private sealed class FloatPaged : PagedFieldVectorsWriter<float[]>
         {
             private readonly int dim;
-            internal FloatPaged(FieldInfo fi) : base(fi, fi.GetVectorDimension() * sizeof(float))
+            internal FloatPaged(FieldInfo fi) : base(fi, fi.VectorDimension * sizeof(float))
             {
-                this.dim = fi.GetVectorDimension();
+                this.dim = fi.VectorDimension;
             }
 
             internal override void Serialize(ByteBuffer buf, float[] vector)
@@ -205,9 +190,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         private sealed class BytePaged : PagedFieldVectorsWriter<byte[]>
         {
             private readonly int dim;
-            internal BytePaged(FieldInfo fi) : base(fi, fi.GetVectorDimension())
+            internal BytePaged(FieldInfo fi) : base(fi, fi.VectorDimension)
             {
-                this.dim = fi.GetVectorDimension();
+                this.dim = fi.VectorDimension;
             }
 
             internal override void Serialize(ByteBuffer buf, byte[] vector)
@@ -227,9 +212,9 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
         {
             private readonly int dim;
 
-            internal Float16Paged(FieldInfo fi) : base(fi, fi.GetVectorDimension() * sizeof(short))
+            internal Float16Paged(FieldInfo fi) : base(fi, fi.VectorDimension * sizeof(short))
             {
-                this.dim = fi.GetVectorDimension();
+                this.dim = fi.VectorDimension;
             }
 
             internal override void Serialize(ByteBuffer buf, short[] vector)

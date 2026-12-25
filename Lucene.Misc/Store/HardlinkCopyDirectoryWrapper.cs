@@ -35,8 +35,8 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
         bool tryCopy = true;
         if (fromUnwrapped is FSDirectory fromFsDir && toUnwrapped is FSDirectory toFsDir)
         {
-            FileSystemInfo fromPath = fromFsDir.GetDirectory();
-            FileSystemInfo toPath = toFsDir.GetDirectory();
+            FileSystemInfo fromPath = fromFsDir.Directory;
+            FileSystemInfo toPath = toFsDir.Directory;
             if (Files.Exists(fromPath.Resolve(srcFile)) && Files.Exists(toPath))
             {
                 // only try hardlinks if we have permission to access the files
@@ -85,7 +85,7 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
         {
             try
             {
-                GetDelegate().CopyFrom(from, srcFile, destFile, context);
+                Delegate.CopyFrom(from, srcFile, destFile, context);
             }
             catch (Exception ex)
             {

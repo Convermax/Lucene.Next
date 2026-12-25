@@ -21,25 +21,15 @@ public class CharsRefBuilder : IAppendable
     /// <summary>
     /// Return a reference to the chars of this builder.
     /// </summary>
-    public virtual char[] Chars()
-    {
-        return @ref.chars;
-    }
+    public virtual char[] Chars => @ref.Chars;
 
     /// <summary>
-    /// Return the number of chars in this buffer.
+    /// Gets or sets the length.
     /// </summary>
-    public virtual int Length()
+    public virtual int Length
     {
-        return @ref.length;
-    }
-
-    /// <summary>
-    /// Set the length.
-    /// </summary>
-    public virtual void SetLength(int length)
-    {
-        this.@ref.length = length;
+        get => @ref.Length;
+        set => this.@ref.Length = value;
     }
 
     /// <summary>
@@ -47,7 +37,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual char CharAt(int offset)
     {
-        return @ref.chars[offset];
+        return @ref.Chars[offset];
     }
 
     /// <summary>
@@ -55,7 +45,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual void SetCharAt(int offset, char b)
     {
-        @ref.chars[offset] = b;
+        @ref.Chars[offset] = b;
     }
 
     /// <summary>
@@ -63,7 +53,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual void Clear()
     {
-        @ref.length = 0;
+        @ref.Length = 0;
     }
 
     public virtual CharsRefBuilder Append(ICharSequence csq)
@@ -83,10 +73,10 @@ public class CharsRefBuilder : IAppendable
             return Append(NullString);
         }
 
-        Grow(@ref.length + end - start);
+        Grow(@ref.Length + end - start);
         for (int i = start; i < end; ++i)
         {
-            SetCharAt(@ref.length++, csq.CharAt(i));
+            SetCharAt(@ref.Length++, csq.CharAt(i));
         }
 
         return this;
@@ -94,8 +84,8 @@ public class CharsRefBuilder : IAppendable
 
     public virtual CharsRefBuilder Append(char c)
     {
-        Grow(@ref.length + 1);
-        SetCharAt(@ref.length++, c);
+        Grow(@ref.Length + 1);
+        SetCharAt(@ref.Length++, c);
         return this;
     }
 
@@ -104,7 +94,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual void CopyChars(CharsRef other)
     {
-        CopyChars(other.chars, other.offset, other.length);
+        CopyChars(other.Chars, other.Offset, other.Length);
     }
 
     /// <summary>
@@ -112,7 +102,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual void Grow(int newLength)
     {
-        @ref.chars = ArrayUtil.Grow(@ref.chars, newLength);
+        @ref.Chars = ArrayUtil.Grow(@ref.Chars, newLength);
     }
 
     /// <summary>
@@ -121,7 +111,7 @@ public class CharsRefBuilder : IAppendable
     public virtual void CopyUTF8Bytes(byte[] bytes, int offset, int length)
     {
         Grow(length);
-        @ref.length = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref.chars);
+        @ref.Length = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref.Chars);
     }
 
     /// <summary>
@@ -129,7 +119,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual void CopyUTF8Bytes(BytesRef bytes)
     {
-        CopyUTF8Bytes(bytes.bytes, bytes.offset, bytes.length);
+        CopyUTF8Bytes(bytes.Bytes, bytes.Offset, bytes.Length);
     }
 
     /// <summary>
@@ -138,8 +128,8 @@ public class CharsRefBuilder : IAppendable
     public virtual void CopyChars(char[] otherChars, int otherOffset, int otherLength)
     {
         Grow(otherLength);
-        Array.Copy(otherChars, otherOffset, @ref.chars, 0, otherLength);
-        @ref.length = otherLength;
+        Array.Copy(otherChars, otherOffset, @ref.Chars, 0, otherLength);
+        @ref.Length = otherLength;
     }
 
     /// <summary>
@@ -147,10 +137,10 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual IAppendable Append(char[] otherChars, int otherOffset, int otherLength)
     {
-        int newLen = @ref.length + otherLength;
+        int newLen = @ref.Length + otherLength;
         Grow(newLen);
-        Array.Copy(otherChars, otherOffset, @ref.chars, @ref.length, otherLength);
-        @ref.length = newLen;
+        Array.Copy(otherChars, otherOffset, @ref.Chars, @ref.Length, otherLength);
+        @ref.Length = newLen;
         return this;
     }
 
@@ -160,7 +150,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual CharsRef Get()
     {
-        if (Asserts.Enabled && !(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.Offset == 0))
             throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
@@ -170,7 +160,7 @@ public class CharsRefBuilder : IAppendable
     /// </summary>
     public virtual CharsRef ToCharsRef()
     {
-        return new CharsRef(ArrayUtil.CopyOfSubArray(@ref.chars, 0, @ref.length), 0, @ref.length);
+        return new CharsRef(ArrayUtil.CopyOfSubArray(@ref.Chars, 0, @ref.Length), 0, @ref.Length);
     }
 
     public override string ToString()
@@ -203,9 +193,9 @@ public class CharsRefBuilder : IAppendable
         if (value == null)
             return Append(NullString);
         int len = value.Length;
-        Grow(@ref.length + len);
-        value.CopyTo(0, @ref.chars, @ref.length, len);
-        @ref.length += len;
+        Grow(@ref.Length + len);
+        value.CopyTo(0, @ref.Chars, @ref.Length, len);
+        @ref.Length += len;
         return this;
     }
 
@@ -215,9 +205,9 @@ public class CharsRefBuilder : IAppendable
             return Append(NullString);
         Objects.CheckFromToIndex(start, end, value.Length);
         int len = end - start;
-        Grow(@ref.length + len);
-        value.CopyTo(start, @ref.chars, @ref.length, len);
-        @ref.length += len;
+        Grow(@ref.Length + len);
+        value.CopyTo(start, @ref.Chars, @ref.Length, len);
+        @ref.Length += len;
         return this;
     }
 

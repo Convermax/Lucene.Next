@@ -69,7 +69,7 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
             int queueIndex = -1;
             for (int i = 0; i < pq.queues.Length; ++i)
             {
-                if (pq.queues[i].IsEmpty() == false)
+                if (pq.queues[i].IsEmpty == false)
                 {
                     queueIndex = i;
                     break;

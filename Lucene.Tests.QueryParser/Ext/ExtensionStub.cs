@@ -7,6 +7,6 @@ internal class ExtensionStub : ParserExtension
 {
     public override Query Parse(ExtensionQuery components)
     {
-        return new TermQuery(new Term(components.field, components.rawQueryString));
+        return new TermQuery(new Term(components.Field, components.RawQueryString));
     }
 }

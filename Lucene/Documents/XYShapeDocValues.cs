@@ -31,26 +31,20 @@ public sealed class XYShapeDocValues : ShapeDocValues
     {
     }
 
-    public override XYPoint GetCentroid()
-    {
-        return (XYPoint)centroid;
-    }
+    public override XYPoint Centroid => (XYPoint)centroid;
 
-    public override XYRectangle GetBoundingBox()
-    {
-        return (XYRectangle)boundingBox;
-    }
+    public override XYRectangle BoundingBox => (XYRectangle)boundingBox;
 
     protected override XYPoint ComputeCentroid()
     {
         IEncoder encoder = GetEncoder();
-        return new XYPoint((float)encoder.DecodeX(GetEncodedCentroidX()), (float)encoder.DecodeY(GetEncodedCentroidY()));
+        return new XYPoint((float)encoder.DecodeX(EncodedCentroidX), (float)encoder.DecodeY(EncodedCentroidY));
     }
 
     protected override XYRectangle ComputeBoundingBox()
     {
         IEncoder encoder = GetEncoder();
-        return new XYRectangle((float)encoder.DecodeX(GetEncodedMinX()), (float)encoder.DecodeX(GetEncodedMaxX()), (float)encoder.DecodeY(GetEncodedMinY()), (float)encoder.DecodeY(GetEncodedMaxY()));
+        return new XYRectangle((float)encoder.DecodeX(EncodedMinX), (float)encoder.DecodeX(EncodedMaxX), (float)encoder.DecodeY(EncodedMinY), (float)encoder.DecodeY(EncodedMaxY));
     }
 
     protected override IEncoder GetEncoder()

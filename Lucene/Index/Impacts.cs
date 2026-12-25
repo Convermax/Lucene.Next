@@ -17,7 +17,7 @@ public abstract class Impacts
     /// 0 and may not always be the same, even on a single postings list, depending on the current doc
     /// ID.
     /// </summary>
-    public abstract int NumLevels();
+    public abstract int NumLevels { get; }
     /// <summary>
     /// Return the maximum inclusive doc ID until which the list of impacts returned by <see cref="GetImpacts(int)"/> is valid. This is a non-decreasing function of <c>level</c>.
     /// </summary>

@@ -209,20 +209,20 @@ public sealed class WordDelimiterFilter : TokenFilter
                     return false;
                 }
 
-                if (Has(IgnoreKeywords) && keywordAttribute.IsKeyword())
+                if (Has(IgnoreKeywords) && keywordAttribute.IsKeyword)
                 {
                     return true;
                 }
 
                 int termLength = termAttribute.Length;
                 char[] termBuffer = termAttribute.Buffer;
-                accumPosInc += posIncAttribute.GetPositionIncrement();
+                accumPosInc += posIncAttribute.PositionIncrement;
                 iterator.SetText(termBuffer, termLength);
                 iterator.Next();
                 // word of no delimiters, or protected word: just return it
                 if ((iterator.current == 0 && iterator.end == termLength) || (protWords != null && protWords.Contains(termBuffer, 0, termLength)))
                 {
-                    posIncAttribute.SetPositionIncrement(accumPosInc);
+                    posIncAttribute.PositionIncrement = accumPosInc;
                     accumPosInc = 0;
                     first = false;
                     return true;
@@ -234,7 +234,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                     // if the posInc is 1, simply ignore it in the accumulation
                     // TODO: proper hole adjustment (FilteringTokenFilter-like) instead of this previous
                     // logic!
-                    if (posIncAttribute.GetPositionIncrement() == 1 && !first)
+                    if (posIncAttribute.PositionIncrement == 1 && !first)
                     {
                         accumPosInc--;
                     }
@@ -248,7 +248,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                 lastConcatCount = 0;
                 if (Has(PreserveOriginal))
                 {
-                    posIncAttribute.SetPositionIncrement(accumPosInc);
+                    posIncAttribute.PositionIncrement = accumPosInc;
                     accumPosInc = 0;
                     first = false;
                     return true;
@@ -258,7 +258,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             // at the end of the string, output any concatenations
             if (iterator.end == WordDelimiterIterator.Done)
             {
-                if (!concat.IsEmpty())
+                if (!concat.IsEmpty)
                 {
                     if (FlushConcatenation(concat))
                     {
@@ -267,7 +267,7 @@ public sealed class WordDelimiterFilter : TokenFilter
                     }
                 }
 
-                if (!concatAll.IsEmpty())
+                if (!concatAll.IsEmpty)
                 {
                     // only if we haven't output this same combo above!
                     if (concatAll.subwordCount > lastConcatCount)
@@ -289,11 +289,11 @@ public sealed class WordDelimiterFilter : TokenFilter
 
                     ClearAttributes();
                     RestoreState(buffered[bufferedPos++]);
-                    if (first && posIncAttribute.GetPositionIncrement() == 0)
+                    if (first && posIncAttribute.PositionIncrement == 0)
                     {
                         // can easily happen with strange combinations (e.g. not outputting numbers, but
                         // concat-all)
-                        posIncAttribute.SetPositionIncrement(1);
+                        posIncAttribute.PositionIncrement = 1;
                     }
 
                     first = false;
@@ -307,7 +307,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             }
 
             // word surrounded by delimiters: always output
-            if (iterator.IsSingleWord())
+            if (iterator.IsSingleWord)
             {
                 GeneratePart(true);
                 iterator.Next();
@@ -315,9 +315,9 @@ public sealed class WordDelimiterFilter : TokenFilter
                 return true;
             }
 
-            int wordType = iterator.Type();
+            int wordType = iterator.Type;
             // do we already have queued up incompatible concatenations?
-            if (!concat.IsEmpty() && (concat.type & wordType) == 0)
+            if (!concat.IsEmpty && (concat.type & wordType) == 0)
             {
                 if (FlushConcatenation(concat))
                 {
@@ -332,7 +332,7 @@ public sealed class WordDelimiterFilter : TokenFilter
             // add subwords depending upon options
             if (ShouldConcatenate(wordType))
             {
-                if (concat.IsEmpty())
+                if (concat.IsEmpty)
                 {
                     concat.type = wordType;
                 }
@@ -417,8 +417,8 @@ public sealed class WordDelimiterFilter : TokenFilter
             posInc = ArrayUtil.GrowExact(posInc, newSize);
         }
 
-        startOff[bufferedLen] = offsetAttribute.StartOffset();
-        posInc[bufferedLen] = posIncAttribute.GetPositionIncrement();
+        startOff[bufferedLen] = offsetAttribute.StartOffset;
+        posInc[bufferedLen] = posIncAttribute.PositionIncrement;
         buffered[bufferedLen] = CaptureState();
         bufferedLen++;
     }
@@ -429,12 +429,12 @@ public sealed class WordDelimiterFilter : TokenFilter
     private void SaveState()
     {
         // otherwise, we have delimiters, save state
-        savedStartOffset = offsetAttribute.StartOffset();
-        savedEndOffset = offsetAttribute.EndOffset();
+        savedStartOffset = offsetAttribute.StartOffset;
+        savedEndOffset = offsetAttribute.EndOffset;
         // if length by start + end offsets doesn't match the term text then assume this is a synonym
         // and don't adjust the offsets.
         hasIllegalOffsets = savedEndOffset - savedStartOffset != termAttribute.Length;
-        savedType = typeAttribute.Type();
+        savedType = typeAttribute.Type;
         if (savedBuffer.Length < termAttribute.Length)
         {
             savedBuffer = new char[ArrayUtil.Oversize(termAttribute.Length, sizeof(char))];
@@ -491,7 +491,7 @@ public sealed class WordDelimiterFilter : TokenFilter
     /// <param name = "concatenation">WordDelimiterConcatenation to concatenate the buffer to</param>
     private void Concatenate(WordDelimiterConcatenation concatenation)
     {
-        if (concatenation.IsEmpty())
+        if (concatenation.IsEmpty)
         {
             concatenation.startOffset = savedStartOffset + iterator.current;
         }
@@ -528,8 +528,8 @@ public sealed class WordDelimiterFilter : TokenFilter
             offsetAttribute.SetOffset(startOffset, endOffset);
         }
 
-        posIncAttribute.SetPositionIncrement(Position(false));
-        typeAttribute.SetType(savedType);
+        posIncAttribute.PositionIncrement = Position(false);
+        typeAttribute.Type = savedType;
     }
 
     /// <summary>
@@ -654,8 +654,8 @@ public sealed class WordDelimiterFilter : TokenFilter
                 this.pclass.offsetAttribute.SetOffset(startOffset, endOffset);
             }
 
-            this.pclass.posIncAttribute.SetPositionIncrement(this.pclass.Position(true));
-            this.pclass.typeAttribute.SetType(this.pclass.savedType);
+            this.pclass.posIncAttribute.PositionIncrement = this.pclass.Position(true);
+            this.pclass.typeAttribute.Type = this.pclass.savedType;
             this.pclass.accumPosInc = 0;
         }
 
@@ -663,10 +663,7 @@ public sealed class WordDelimiterFilter : TokenFilter
         /// Determines if the concatenation is empty
         /// </summary>
         /// <returns><c>true</c> if the concatenation is empty, <c>false</c> otherwise</returns>
-        internal bool IsEmpty()
-        {
-            return buffer.Length == 0;
-        }
+        internal bool IsEmpty => buffer.Length == 0;
 
         /// <summary>
         /// Clears the concatenation and resets its state

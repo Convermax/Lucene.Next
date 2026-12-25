@@ -9,7 +9,7 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
 {
     private readonly AtomicInt64 flushedBytes = new AtomicInt64();
     private readonly AtomicInt64 mergedBytes = new AtomicInt64();
-    public readonly bool trackTempOutput;
+    public readonly bool TrackTempOutput;
     public ByteWritesTrackingDirectoryWrapper(Directory @in) : this(@in, false)
     {
     }
@@ -21,19 +21,19 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
     /// <param name = "trackTempOutput">if true, will also track temporary outputs created by this directory</param>
     public ByteWritesTrackingDirectoryWrapper(Directory @in, bool trackTempOutput) : base(@in)
     {
-        this.trackTempOutput = trackTempOutput;
+        this.TrackTempOutput = trackTempOutput;
     }
 
     public override IndexOutput CreateOutput(string name, IOContext ioContext)
     {
         IndexOutput output = @in.CreateOutput(name, ioContext);
-        return CreateByteTrackingOutput(output, ioContext.DoContext());
+        return CreateByteTrackingOutput(output, ioContext.Context);
     }
 
     public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext ioContext)
     {
         IndexOutput output = @in.CreateTempOutput(prefix, suffix, ioContext);
-        return trackTempOutput ? CreateByteTrackingOutput(output, ioContext.DoContext()) : output;
+        return TrackTempOutput ? CreateByteTrackingOutput(output, ioContext.Context) : output;
     }
 
     private IndexOutput CreateByteTrackingOutput(IndexOutput output, UsageContext context)
@@ -50,13 +50,7 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
         }
     }
 
-    public long GetFlushedBytes()
-    {
-        return flushedBytes.Get();
-    }
+    public long FlushedBytes => flushedBytes.Get();
 
-    public long GetMergedBytes()
-    {
-        return mergedBytes.Get();
-    }
+    public long MergedBytes => mergedBytes.Get();
 }

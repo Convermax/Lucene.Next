@@ -341,7 +341,7 @@ public class TestHnswUtil : LuceneTestCase
             // System.out.println("  isRooted level=" + level + " entryPoint=" + entryPoint);
             ArrayDeque<int> stack = new ArrayDeque<int>();
             stack.Push(entryPoint);
-            while (!stack.IsEmpty())
+            while (!stack.IsEmpty)
             {
                 int node = stack.Pop();
                 if (connected[node])
@@ -415,20 +415,11 @@ public class TestHnswUtil : LuceneTestCase
             currentNeighbor = 0;
         }
 
-        public override int Size()
-        {
-            return nodes[0].Length;
-        }
+        public override int Count => nodes[0].Length;
 
-        public override int NumLevels()
-        {
-            return nodes.Length;
-        }
+        public override int NumLevels => nodes.Length;
 
-        public override int EntryNode()
-        {
-            return 0;
-        }
+        public override int EntryNode => 0;
 
         public override string ToString()
         {
@@ -448,15 +439,9 @@ public class TestHnswUtil : LuceneTestCase
             return buf.ToString();
         }
 
-        public override int NeighborCount()
-        {
-            return nodes[currentLevel][currentNode].Length;
-        }
+        public override int NeighborCount => nodes[currentLevel][currentNode].Length;
 
-        public override int MaxConn()
-        {
-            return UnknownMaxConn;
-        }
+        public override int MaxConn => UnknownMaxConn;
 
         public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {

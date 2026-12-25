@@ -84,7 +84,7 @@ internal sealed class StateSet : IntSet
 
         arrayCache = new int[inner.Count()];
         int i = 0;
-        foreach (IntCursor key in inner.Keys())
+        foreach (IntCursor key in inner.Keys)
         {
             arrayCache[i++] = key.value;
         }
@@ -95,10 +95,7 @@ internal sealed class StateSet : IntSet
         return arrayCache;
     }
 
-    internal override int Size()
-    {
-        return inner.Count();
-    }
+    internal override int Count => inner.Count();
 
     internal override long LongHashCode()
     {
@@ -108,7 +105,7 @@ internal sealed class StateSet : IntSet
         }
 
         hashCode = inner.Count();
-        foreach (IntCursor key in inner.Keys())
+        foreach (IntCursor key in inner.Keys)
         {
             hashCode += BitMixer.Mix(key.value);
         }

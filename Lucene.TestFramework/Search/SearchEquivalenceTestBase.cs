@@ -60,9 +60,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         s1 = NewSearcher(reader);
         // Disable the query cache, which converts two-phase iterators to normal iterators, while we
         // want to make sure two-phase iterators are exercised.
-        s1.SetQueryCache(null);
+        s1.QueryCache = null;
         s2 = NewSearcher(reader);
-        s2.SetQueryCache(null);
+        s2.QueryCache = null;
         iw.Dispose();
     }
 
@@ -199,20 +199,20 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         )
         {
             // not efficient, but simple!
-            TopDocs td1 = s1.Search(q1, reader.MaxDoc(), sort);
-            TopDocs td2 = s2.Search(q2, reader.MaxDoc(), sort);
-            AssertTrue("too many hits: " + td1.totalHits.value + " > " + td2.totalHits.value, td1.totalHits.value <= td2.totalHits.value);
+            TopDocs td1 = s1.Search(q1, reader.MaxDoc, sort);
+            TopDocs td2 = s2.Search(q2, reader.MaxDoc, sort);
+            AssertTrue("too many hits: " + td1.TotalHits.Value + " > " + td2.TotalHits.Value, td1.TotalHits.Value <= td2.TotalHits.Value);
             // fill the superset into a bitset
             JavaBitSet bitset = new JavaBitSet();
-            for (int i = 0; i < td2.scoreDocs.Length; i++)
+            for (int i = 0; i < td2.ScoreDocs.Length; i++)
             {
-                bitset.Set(td2.scoreDocs[i].doc);
+                bitset.Set(td2.ScoreDocs[i].Doc);
             }
 
             // check in the subset, that every bit was set by the super
-            for (int i = 0; i < td1.scoreDocs.Length; i++)
+            for (int i = 0; i < td1.ScoreDocs.Length; i++)
             {
-                AssertTrue(bitset[td1.scoreDocs[i].doc]);
+                AssertTrue(bitset[td1.ScoreDocs[i].Doc]);
             }
         }
     }
@@ -244,13 +244,13 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
             q2 = new BooleanQuery.Builder().Add(q2, Occur.Must).Add(filter, Occur.Filter).Build();
         }
 
-        TopDocs td1 = s1.Search(q1, reader.MaxDoc());
-        TopDocs td2 = s2.Search(q2, reader.MaxDoc());
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        TopDocs td1 = s1.Search(q1, reader.MaxDoc);
+        TopDocs td2 = s2.Search(q2, reader.MaxDoc);
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+        for (int i = 0; i < td1.ScoreDocs.Length; ++i)
         {
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
-            AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-5);
+            AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
+            AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-5);
         }
     }
 

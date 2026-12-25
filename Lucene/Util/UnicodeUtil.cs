@@ -284,9 +284,9 @@ public sealed class UnicodeUtil
     ///     prematurely truncated.</exception>
     public static int CodePointCount(BytesRef utf8)
     {
-        int pos = utf8.offset;
-        int limit = pos + utf8.length;
-        byte[] bytes = utf8.bytes;
+        int pos = utf8.Offset;
+        int limit = pos + utf8.Length;
+        byte[] bytes = utf8.Bytes;
         int codePointCount = 0;
         for (; pos < limit; codePointCount++)
         {
@@ -340,15 +340,15 @@ public sealed class UnicodeUtil
     {
         // TODO: ints must not be null, should be an assert
         int utf32Count = 0;
-        int utf8Upto = utf8.offset;
-        byte[] bytes = utf8.bytes;
-        int utf8Limit = utf8.offset + utf8.length;
+        int utf8Upto = utf8.Offset;
+        byte[] bytes = utf8.Bytes;
+        int utf8Limit = utf8.Offset + utf8.Length;
         UTF8CodePoint reuse = null;
         while (utf8Upto < utf8Limit)
         {
             reuse = CodePointAt(bytes, utf8Upto, reuse);
-            ints[utf32Count++] = reuse.codePoint;
-            utf8Upto += reuse.numBytes;
+            ints[utf32Count++] = reuse.CodePoint;
+            utf8Upto += reuse.NumBytes;
         }
 
         return utf32Count;
@@ -370,13 +370,13 @@ public sealed class UnicodeUtil
 
         int leadByte = utf8[pos] & 0xFF;
         int numBytes = utf8CodeLength[leadByte];
-        reuse.numBytes = numBytes;
+        reuse.NumBytes = numBytes;
         int v;
         switch (numBytes)
         {
             case 1:
                 {
-                    reuse.codePoint = leadByte;
+                    reuse.CodePoint = leadByte;
                     return reuse;
                 }
 
@@ -401,7 +401,7 @@ public sealed class UnicodeUtil
             v = v << 6 | utf8[pos++] & 63;
         }
 
-        reuse.codePoint = v;
+        reuse.CodePoint = v;
         return reuse;
     }
 
@@ -410,8 +410,8 @@ public sealed class UnicodeUtil
     /// </summary>
     public sealed class UTF8CodePoint
     {
-        public int codePoint;
-        public int numBytes;
+        public int CodePoint;
+        public int NumBytes;
     }
 
     /// <summary>
@@ -610,7 +610,7 @@ public sealed class UnicodeUtil
     /// <seealso cref="UTF8toUTF16(byte[], int, int, char[])"/>
     public static int UTF8toUTF16(BytesRef bytesRef, char[] chars)
     {
-        return UTF8toUTF16(bytesRef.bytes, bytesRef.offset, bytesRef.length, chars);
+        return UTF8toUTF16(bytesRef.Bytes, bytesRef.Offset, bytesRef.Length, chars);
     }
 
     /// <summary>

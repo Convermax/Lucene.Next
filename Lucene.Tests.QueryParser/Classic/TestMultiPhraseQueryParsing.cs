@@ -8,7 +8,7 @@ namespace Lucene.QueryParsers.Classic;
 
 public class TestMultiPhraseQueryParsing : LuceneTestCase
 {
-    private record TokenAndPos(string token, int pos)
+    private record TokenAndPos(string Token, int Pos)
     {
     }
 
@@ -47,9 +47,9 @@ public class TestMultiPhraseQueryParsing : LuceneTestCase
             {
                 TokenAndPos token = tokens[upto++];
                 termAtt.SetEmpty();
-                termAtt.Append(token.token);
-                posIncrAtt.SetPositionIncrement(token.pos - lastPos);
-                lastPos = token.pos;
+                termAtt.Append(token.Token);
+                posIncrAtt.PositionIncrement = token.Pos - lastPos;
+                lastPos = token.Pos;
                 return true;
             }
             else

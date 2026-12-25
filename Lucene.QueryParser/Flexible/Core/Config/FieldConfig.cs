@@ -37,10 +37,7 @@ public class FieldConfig : AbstractQueryConfig
     /// Returns the field name this configuration represents.
     /// </summary>
     /// <returns>the field name</returns>
-    public virtual string GetField()
-    {
-        return this.fieldName;
-    }
+    public virtual string Field => this.fieldName;
 
     public override string ToString()
     {

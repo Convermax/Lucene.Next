@@ -38,7 +38,7 @@ public sealed class IndonesianStemFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAtt.IsKeyword())
+            if (!keywordAtt.IsKeyword)
             {
                 int newlen = stemmer.Stem(termAtt.Buffer, termAtt.Length, stemDerivational);
                 termAtt.SetLength(newlen);

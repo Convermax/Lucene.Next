@@ -40,18 +40,18 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
 
     public void Add(IQueryNode child)
     {
-        if (IsLeaf() || this.clauses == null || child == null)
+        if (IsLeaf || this.clauses == null || child == null)
         {
             throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NodeActionNotSupported));
         }
 
         this.clauses.Add(child);
-        ((QueryNodeImpl)(child)).SetParent(this);
+        ((QueryNodeImpl)(child)).Parent = this;
     }
 
     public void Add(IList<IQueryNode> children)
     {
-        if (IsLeaf() || this.clauses == null)
+        if (IsLeaf || this.clauses == null)
         {
             throw new ArgumentException(NLS.GetLocalizedMessage(QueryParserMessages.NodeActionNotSupported));
         }
@@ -62,16 +62,17 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
         }
     }
 
-    public virtual bool IsLeaf()
+    public virtual bool IsLeaf
     {
-        return this.isLeaf;
+        get => this.isLeaf;
+        protected set => this.isLeaf = value;
     }
 
     public void Set(IList<IQueryNode> children)
     {
-        if (IsLeaf() || this.clauses == null)
+        if (IsLeaf || this.clauses == null)
         {
-            ResourceBundle bundle = ResourceBundle.GetBundle("org.apache.lucene.queryParser.messages.QueryParserMessages", Locale.GetDefault());
+            ResourceBundle bundle = ResourceBundle.GetBundle("org.apache.lucene.queryParser.messages.QueryParserMessages", Locale.Default);
             string message = bundle.GetObject("Q0008E.NODE_ACTION_NOT_SUPPORTED").ToString();
             throw new ArgumentException(message);
         }
@@ -120,18 +121,13 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
         return CloneTree();
     }
 
-    protected virtual void SetLeaf(bool isLeaf)
-    {
-        this.isLeaf = isLeaf;
-    }
-
     /// <summary>
     /// </summary>
     /// <returns>a List for QueryNode object. Returns null, for nodes that do not contain children. All
     ///     leaf Nodes return null.</returns>
     public IList<IQueryNode> GetChildren()
     {
-        if (IsLeaf() || this.clauses == null)
+        if (IsLeaf || this.clauses == null)
         {
             return null;
         }
@@ -163,24 +159,21 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
     }
 
     private IQueryNode parent = null;
-    private void SetParent(IQueryNode parent)
+
+    public virtual IQueryNode Parent
     {
-        if (this.parent != parent)
+        get => this.parent;
+        private set
         {
-            this.RemoveFromParent();
-            this.parent = parent;
+            if (this.parent != value)
+            {
+                this.RemoveFromParent();
+                this.parent = value;
+            }
         }
     }
 
-    public virtual IQueryNode GetParent()
-    {
-        return this.parent;
-    }
-
-    protected virtual bool IsRoot()
-    {
-        return GetParent() == null;
-    }
+    protected virtual bool IsRoot => Parent == null;
 
     /// <summary>
     /// If set to true the method toQueryString will not write field names
@@ -225,10 +218,7 @@ public abstract class QueryNodeImpl : IQueryNode, ICloneable
     /// Returns a map containing all tags attached to this query node.
     /// </summary>
     /// <returns>a map containing all tags attached to this query node</returns>
-    public virtual Dictionary<string, object> GetTagMap()
-    {
-        return (Dictionary<string, object>)(this.tags.Clone());
-    }
+    public virtual Dictionary<string, object> TagMap => (Dictionary<string, object>)(this.tags.Clone());
 
     public virtual void RemoveChildren(IQueryNode childNode)
     {

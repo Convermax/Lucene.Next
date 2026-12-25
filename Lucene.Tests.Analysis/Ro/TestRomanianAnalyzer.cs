@@ -34,7 +34,7 @@ public class TestRomanianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("absența"), false);
-        Analyzer a = new RomanianAnalyzer(RomanianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new RomanianAnalyzer(RomanianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "absența", "absența");
         CheckOneTerm(a, "absenți", "absenț");
         a.Dispose();

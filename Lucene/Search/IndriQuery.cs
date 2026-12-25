@@ -22,8 +22,8 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         int i = 0;
         foreach (BooleanClause c in this)
         {
-            buffer.Append(c.occur.Name());
-            Query subQuery = c.query;
+            buffer.Append(c.Occur.Name());
+            Query subQuery = c.Query;
             if (subQuery is BooleanQuery)
             {
                 // wrap sub-bools in parens
@@ -78,10 +78,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         return clauses.GetEnumerator();
     }
 
-    public virtual IList<BooleanClause> GetClauses()
-    {
-        return this.clauses;
-    }
+    public virtual IList<BooleanClause> Clauses => this.clauses;
 
     IEnumerator IEnumerable.GetEnumerator()
     {

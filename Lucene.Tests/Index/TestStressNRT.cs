@@ -76,7 +76,7 @@ public class TestStressNRT : LuceneTestCase
         writer.Commit();
         if (useSoftDeletes)
         {
-            reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), writer.w.GetConfig().GetSoftDeletesField());
+            reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), writer.w.Config.SoftDeletesField);
         }
         else
         {
@@ -196,12 +196,12 @@ public class TestStressNRT : LuceneTestCase
                                 // install the new reader if it's newest (and check the current version
                                 // since another reader may have already been installed)
                                 // System.out.println(Thread.currentThread().getName() + ": newVersion=" +
-                                // newReader.getVersion());
-                                if (Asserts.Enabled && !(newReader.GetRefCount() > 0))
+                                // newReader.Version);
+                                if (Asserts.Enabled && !(newReader.RefCount > 0))
                                     throw new InvalidOperationException("newReader.GetRefCount()>0");
-                                if (Asserts.Enabled && !(this.pclass.reader.GetRefCount() > 0))
+                                if (Asserts.Enabled && !(this.pclass.reader.RefCount > 0))
                                     throw new InvalidOperationException("reader.GetRefCount()>0");
-                                if (newReader.GetVersion() > this.pclass.reader.GetVersion())
+                                if (newReader.Version > this.pclass.reader.Version)
                                 {
                                     if (Verbose)
                                     {
@@ -403,7 +403,7 @@ public class TestStressNRT : LuceneTestCase
 
                     if (Verbose)
                     {
-                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": s id=" + id + " val=" + val + " r=" + r.GetVersion());
+                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": s id=" + id + " val=" + val + " r=" + r.Version);
                     }
 
                     //  sreq = req("wt","json", "q","id:"+Integer.toString(id), "omitHeader","true");
@@ -424,12 +424,12 @@ public class TestStressNRT : LuceneTestCase
 
                     Query q = new TermQuery(new Term("id", Convert.ToString(id)));
                     TopDocs results = searcher.Search(q, 10);
-                    if (results.totalHits.value == 0 && tombstones)
+                    if (results.TotalHits.Value == 0 && tombstones)
                     {
                         // if we couldn't find the doc, look for its tombstone
                         q = new TermQuery(new Term("id", "-" + Convert.ToString(id)));
                         results = searcher.Search(q, 1);
-                        if (results.totalHits.value == 0)
+                        if (results.TotalHits.Value == 0)
                         {
                             if (val == -1L)
                             {
@@ -442,25 +442,25 @@ public class TestStressNRT : LuceneTestCase
                         }
                     }
 
-                    if (results.totalHits.value == 0 && !tombstones)
+                    if (results.TotalHits.Value == 0 && !tombstones)
                     {
                     }
                     else
                     {
                         // we should have found the document, or its tombstone
-                        if (results.totalHits.value != 1)
+                        if (results.TotalHits.Value != 1)
                         {
                             JavaSystem.Out.Println("FAIL: hits id:" + id + " val=" + val);
-                            foreach (ScoreDoc sd in results.scoreDocs)
+                            foreach (ScoreDoc sd in results.ScoreDocs)
                             {
-                                Document subdoc = r.StoredFields().Document(sd.doc);
-                                JavaSystem.Out.Println("  docID=" + sd.doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
+                                Document subdoc = r.GetStoredFields().GetDocument(sd.Doc);
+                                JavaSystem.Out.Println("  docID=" + sd.Doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
                             }
 
-                            Fail("id=" + id + " reader=" + r + " totalHits=" + results.totalHits.value);
+                            Fail("id=" + id + " reader=" + r + " totalHits=" + results.TotalHits.Value);
                         }
 
-                        Document doc = searcher.StoredFields().Document(results.scoreDocs[0].doc);
+                        Document doc = searcher.GetStoredFields().GetDocument(results.ScoreDocs[0].Doc);
                         long foundVal = long.Parse(doc[this.pclass.field]);
                         if (foundVal < Math.Abs(val))
                         {

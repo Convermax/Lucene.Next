@@ -12,7 +12,7 @@ internal sealed class BitSetDocIdStream : DocIdStream
         this.bitSet = bitSet;
         this.offset = offset;
         upTo = offset;
-        max = MathUtil.UnsignedMin(int.MaxValue, offset + bitSet.Length());
+        max = MathUtil.UnsignedMin(int.MaxValue, offset + bitSet.Length);
     }
 
     private BitSetDocIdStream(BitSetDocIdStream other)
@@ -83,7 +83,7 @@ internal sealed class BitSetDocIdStream : DocIdStream
         if (upTo > this.upTo)
         {
             int actualUpTo = Math.Min(upTo, max);
-            actualUpTo = MathUtil.UnsignedMin(actualUpTo, offset + bitSet.Length());
+            actualUpTo = MathUtil.UnsignedMin(actualUpTo, offset + bitSet.Length);
             FixedBitSet.OrRange(this.bitSet, this.upTo - this.offset, bitSet, this.upTo - offset, actualUpTo - this.upTo);
             this.upTo = actualUpTo;
         }

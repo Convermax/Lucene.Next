@@ -27,7 +27,7 @@ public sealed class PackedDataOutput
     /// </summary>
     public void WriteLong(long value, int bitsPerValue)
     {
-        if (Asserts.Enabled && !(bitsPerValue == 64 || (value >= 0 && value <= PackedInts.MaxValue(bitsPerValue))))
+        if (Asserts.Enabled && !(bitsPerValue == 64 || (value >= 0 && value <= PackedInts.GetMaxValue(bitsPerValue))))
             throw new InvalidOperationException("bitsPerValue==64||(value>=0&&value<=PackedInts.MaxValue(bitsPerValue))");
         while (bitsPerValue > 0)
         {

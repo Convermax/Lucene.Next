@@ -72,10 +72,7 @@ public class StemmerOverrideFilterFactory : TokenFilterFactory, IResourceLoaderA
         }
     }
 
-    public virtual bool IsIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IsIgnoreCase => ignoreCase;
 
     public override TokenStream Create(TokenStream input)
     {

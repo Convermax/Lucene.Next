@@ -44,20 +44,20 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is TermRangeQueryNode termRangeNode)
         {
-            QueryConfigHandler config = GetQueryConfigHandler();
+            QueryConfigHandler config = QueryConfigHandler;
             if (config != null)
             {
-                FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(termRangeNode.GetField()));
+                FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(termRangeNode.Field));
                 if (fieldConfig != null)
                 {
                     PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
                     if (numericConfig != null)
                     {
-                        FieldQueryNode lower = termRangeNode.GetLowerBound();
-                        FieldQueryNode upper = termRangeNode.GetUpperBound();
-                        string lowerText = lower.GetTextAsString();
-                        string upperText = upper.GetTextAsString();
-                        NumberFormat numberFormat = numericConfig.GetNumberFormat();
+                        FieldQueryNode lower = termRangeNode.LowerBound;
+                        FieldQueryNode upper = termRangeNode.UpperBound;
+                        string lowerText = lower.TextAsString;
+                        string upperText = upper.TextAsString;
+                        NumberFormat numberFormat = numericConfig.NumberFormat;
                         Number lowerNumber = null, upperNumber = null;
                         if (lowerText.Length() > 0)
                         {
@@ -67,7 +67,7 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, lower.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, lower.TextAsString, numberFormat.GetType().GetCanonicalName()), e);
                             }
                         }
 
@@ -79,43 +79,43 @@ public class PointRangeQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, upper.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, upper.TextAsString, numberFormat.GetType().GetCanonicalName()), e);
                             }
                         }
 
                         if (typeof(int).Equals(numericConfig.GetType()))
                         {
                             if (upperNumber != null)
-                                upperNumber = upperNumber.IntValue();
+                                upperNumber = upperNumber.IntValue;
                             if (lowerNumber != null)
-                                lowerNumber = lowerNumber.IntValue();
+                                lowerNumber = lowerNumber.IntValue;
                         }
                         else if (typeof(long).Equals(numericConfig.GetType()))
                         {
                             if (upperNumber != null)
-                                upperNumber = upperNumber.LongValue();
+                                upperNumber = upperNumber.LongValue;
                             if (lowerNumber != null)
-                                lowerNumber = lowerNumber.LongValue();
+                                lowerNumber = lowerNumber.LongValue;
                         }
                         else if (typeof(double).Equals(numericConfig.GetType()))
                         {
                             if (upperNumber != null)
-                                upperNumber = upperNumber.DoubleValue();
+                                upperNumber = upperNumber.DoubleValue;
                             if (lowerNumber != null)
-                                lowerNumber = lowerNumber.DoubleValue();
+                                lowerNumber = lowerNumber.DoubleValue;
                         }
                         else if (typeof(float).Equals(numericConfig.GetType()))
                         {
                             if (upperNumber != null)
-                                upperNumber = upperNumber.FloatValue();
+                                upperNumber = upperNumber.FloatValue;
                             if (lowerNumber != null)
-                                lowerNumber = lowerNumber.FloatValue();
+                                lowerNumber = lowerNumber.FloatValue;
                         }
 
-                        PointQueryNode lowerNode = new PointQueryNode(termRangeNode.GetField(), lowerNumber, numberFormat);
-                        PointQueryNode upperNode = new PointQueryNode(termRangeNode.GetField(), upperNumber, numberFormat);
-                        bool lowerInclusive = termRangeNode.IsLowerInclusive();
-                        bool upperInclusive = termRangeNode.IsUpperInclusive();
+                        PointQueryNode lowerNode = new PointQueryNode(termRangeNode.Field, lowerNumber, numberFormat);
+                        PointQueryNode upperNode = new PointQueryNode(termRangeNode.Field, upperNumber, numberFormat);
+                        bool lowerInclusive = termRangeNode.IsLowerInclusive;
+                        bool upperInclusive = termRangeNode.IsUpperInclusive;
                         return new PointRangeQueryNode(lowerNode, upperNode, lowerInclusive, upperInclusive, numericConfig);
                     }
                 }

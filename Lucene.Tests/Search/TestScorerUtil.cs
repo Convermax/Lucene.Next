@@ -30,8 +30,8 @@ public class TestScorerUtil : LuceneTestCase
             w.DeleteDocuments(new Term("id", "1"));
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                LeafReader leafReader = reader.Leaves()[0].Reader();
-                IBits acceptDocs = leafReader.GetLiveDocs();
+                LeafReader leafReader = reader.Leaves[0].Reader;
+                IBits acceptDocs = leafReader.LiveDocs;
                 AssertNotNull(acceptDocs);
                 AssertSame(acceptDocs, ScorerUtil.LikelyLiveDocs(acceptDocs));
             }
@@ -50,10 +50,10 @@ public class TestScorerUtil : LuceneTestCase
             w.AddDocument(doc);
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                LeafReader leafReader = reader.Leaves()[0].Reader();
-                TermsEnum te = leafReader.Terms("field").GetEnumerator();
+                LeafReader leafReader = reader.Leaves[0].Reader;
+                TermsEnum te = leafReader.GetTerms("field").GetIterator();
                 AssertTrue(te.SeekExact(new BytesRef("value")));
-                ImpactsEnum ie = te.Impacts(PostingsEnum.Freqs);
+                ImpactsEnum ie = te.GetImpacts(PostingsEnum.Freqs);
                 AssertSame(ie, ScorerUtil.LikelyImpactsEnum(ie));
             }
         }

@@ -23,14 +23,11 @@ public class FilterFileSystem : FileSystem
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
 
-    public override FilterFileSystemProvider Provider()
-    {
-        return parent;
-    }
+    public override FilterFileSystemProvider Provider => parent;
 
     public override void Dispose()
     {
-        if (@delegate == FileSystems.GetDefault())
+        if (@delegate == FileSystems.Default)
         {
             // you can't close the default provider!
             parent.OnClose();
@@ -47,29 +44,23 @@ public class FilterFileSystem : FileSystem
         }
     }
 
-    public override bool IsOpen()
-    {
-        return @delegate.IsOpen();
-    }
+    public override bool IsOpen => @delegate.IsOpen;
 
-    public override bool IsReadOnly()
-    {
-        return @delegate.IsReadOnly();
-    }
+    public override bool IsReadOnly => @delegate.IsReadOnly;
 
-    public override string GetSeparator()
-    {
-        return @delegate.GetSeparator();
-    }
+    public override string Separator => @delegate.Separator;
 
-    public override IEnumerable<FileSystemInfo> GetRootDirectories()
+    public override IEnumerable<FileSystemInfo> RootDirectories
     {
-        IEnumerable<FileSystemInfo> roots = @delegate.GetRootDirectories();
-        return WrapperUtils.Create(() =>
+        get
         {
-            IEnumerator<FileSystemInfo> iterator = roots.GetEnumerator();
-            return new AnonymousIEnumerator(this, iterator);
-        });
+            IEnumerable<FileSystemInfo> roots = @delegate.RootDirectories;
+            return WrapperUtils.Create(() =>
+            {
+                IEnumerator<FileSystemInfo> iterator = roots.GetEnumerator();
+                return new AnonymousIEnumerator(this, iterator);
+            });
+        }
     }
 
     private sealed class AnonymousIEnumerator : JavaIteratorAdapter<FileSystemInfo>, IEnumerator<FileSystemInfo>
@@ -98,14 +89,17 @@ public class FilterFileSystem : FileSystem
         }
     }
 
-    public override IEnumerable<FileStore> GetFileStores()
+    public override IEnumerable<FileStore> FileStores
     {
-        IEnumerable<FileStore> fileStores = @delegate.GetFileStores();
-        return WrapperUtils.Create(() =>
+        get
         {
-            IEnumerator<FileStore> iterator = fileStores.GetEnumerator();
-            return new AnonymousIEnumerator1(this, iterator);
-        });
+            IEnumerable<FileStore> fileStores = @delegate.FileStores;
+            return WrapperUtils.Create(() =>
+            {
+                IEnumerator<FileStore> iterator = fileStores.GetEnumerator();
+                return new AnonymousIEnumerator1(this, iterator);
+            });
+        }
     }
 
     private sealed class AnonymousIEnumerator1 : JavaIteratorAdapter<FileStore>, IEnumerator<FileStore>
@@ -134,10 +128,7 @@ public class FilterFileSystem : FileSystem
         }
     }
 
-    public override HashSet<string> SupportedFileAttributeViews()
-    {
-        return @delegate.SupportedFileAttributeViews();
-    }
+    public override HashSet<string> SupportedFileAttributeViews => @delegate.SupportedFileAttributeViews;
 
     public override FileSystemInfo GetPath(string first, params string[] more)
     {
@@ -158,10 +149,7 @@ public class FilterFileSystem : FileSystem
         };
     }
 
-    public override UserPrincipalLookupService GetUserPrincipalLookupService()
-    {
-        return @delegate.GetUserPrincipalLookupService();
-    }
+    public override UserPrincipalLookupService UserPrincipalLookupService => @delegate.UserPrincipalLookupService;
 
     public override WatchService NewWatchService()
     {

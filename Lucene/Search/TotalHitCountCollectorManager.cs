@@ -15,7 +15,7 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
     private readonly bool hasSegmentPartitions;
     /// <summary>
     /// Creates a new total hit count collector manager, providing the array of leaf slices that search
-    /// targets, which can be retrieved via <see cref="IndexSearcher.GetSlices()"/> for the searcher.
+    /// targets, which can be retrieved via <see cref="IndexSearcher.Slices"/> for the searcher.
     /// </summary>
     /// <param name="leafSlices">the slices that the searcher targets. Used to optimize the collection
     ///     depending on whether segments have been partitioned into partitions or not.</param>
@@ -28,9 +28,9 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
     {
         foreach (IndexSearcher.LeafSlice leafSlice in leafSlices)
         {
-            foreach (IndexSearcher.LeafReaderContextPartition leafPartition in leafSlice.partitions)
+            foreach (IndexSearcher.LeafReaderContextPartition leafPartition in leafSlice.Partitions)
             {
-                if (leafPartition.minDocId > 0 || leafPartition.maxDocId < leafPartition.ctx.Reader().MaxDoc())
+                if (leafPartition.MinDocId > 0 || leafPartition.MaxDocId < leafPartition.Ctx.Reader.MaxDoc)
                 {
                     return true;
                 }
@@ -77,7 +77,7 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
         int totalHits = 0;
         foreach (TotalHitCountCollector collector in collectors)
         {
-            totalHits += collector.GetTotalHits();
+            totalHits += collector.TotalHits;
         }
 
         return totalHits;
@@ -93,11 +93,11 @@ public class TotalHitCountCollectorManager : ICollectorManager<TotalHitCountColl
 
         public override ILeafCollector GetLeafCollector(LeafReaderContext context)
         {
-            IFuture<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id());
+            IFuture<bool> earlyTerminated = earlyTerminatedMap.GetValueOrDefaultNullable(context.Id);
             if (earlyTerminated == null)
             {
                 CompletableFuture<bool> firstEarlyTerminated = new CompletableFuture<bool>();
-                IFuture<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id(), firstEarlyTerminated);
+                IFuture<bool> previousEarlyTerminated = earlyTerminatedMap.PutIfAbsent(context.Id, firstEarlyTerminated);
                 if (previousEarlyTerminated == null)
                 {
                     // first thread for a given leaf gets to decide what the next threads targeting the same

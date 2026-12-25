@@ -75,48 +75,35 @@ public abstract class LogMergePolicy : MergePolicy
     }
 
     /// <summary>
-    /// Returns the number of segments that are merged at once and also controls the total number of
-    /// segments allowed to accumulate in the index.
-    /// </summary>
-    public virtual int GetMergeFactor()
-    {
-        return mergeFactor;
-    }
-
-    /// <summary>
     /// Determines how often segment indices are merged by addDocument(). With smaller values, less RAM
     /// is used while indexing, and searches are faster, but indexing speed is slower. With larger
     /// values, more RAM is used during indexing, and while searches is slower, indexing is faster.
     /// Thus larger values (<c>&gt; 10</c>) are best for batch index creation, and smaller values (<c>&lt; 1 0</c> ) for  indices  that  are  interactively  maintained.
     /// </summary>
-    public virtual void SetMergeFactor(int mergeFactor)
+    public virtual int MergeFactor
     {
-        if (mergeFactor < 2)
-            throw new ArgumentException("mergeFactor cannot be less than 2");
-        this.mergeFactor = mergeFactor;
+        get => mergeFactor;
+        set
+        {
+            if (value < 2)
+                throw new ArgumentException("mergeFactor cannot be less than 2");
+            this.mergeFactor = value;
+        }
     }
 
     /// <summary>
-    /// Sets whether the segment size should be calibrated by the number of deletes when choosing
+    /// Gets or sets whether the segment size should be calibrated by the number of deletes when choosing
     /// segments for merge.
     /// </summary>
-    public virtual void SetCalibrateSizeByDeletes(bool calibrateSizeByDeletes)
+    public virtual bool CalibrateSizeByDeletes
     {
-        this.calibrateSizeByDeletes = calibrateSizeByDeletes;
-    }
-
-    /// <summary>
-    /// Returns true if the segment size should be calibrated by the number of deletes when choosing
-    /// segments for merge.
-    /// </summary>
-    public virtual bool GetCalibrateSizeByDeletes()
-    {
-        return calibrateSizeByDeletes;
+        get => calibrateSizeByDeletes;
+        set => this.calibrateSizeByDeletes = value;
     }
 
     /// <summary>
     /// <para>
-    /// Sets the target search concurrency. This prevents creating segments that are bigger than
+    /// Gets or sets the target search concurrency. This prevents creating segments that are bigger than
     /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
     /// targetSearchConcurrency slices of similar doc counts.
     /// </para>
@@ -126,55 +113,51 @@ public abstract class LogMergePolicy : MergePolicy
     /// amplification.
     /// </para>
     /// </summary>
-    public virtual void SetTargetSearchConcurrency(int targetSearchConcurrency)
+    public virtual int TargetSearchConcurrency
     {
-        if (targetSearchConcurrency < 1)
+        get => targetSearchConcurrency;
+        set
         {
-            throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + targetSearchConcurrency + ")");
+            if (value < 1)
+            {
+                throw new ArgumentException("targetSearchConcurrency must be >= 1 (got " + value + ")");
+            }
+
+            this.targetSearchConcurrency = value;
         }
-
-        this.targetSearchConcurrency = targetSearchConcurrency;
-    }
-
-    /// <summary>
-    /// Returns the target search concurrency.
-    /// </summary>
-    public virtual int GetTargetSearchConcurrency()
-    {
-        return targetSearchConcurrency;
     }
 
     /// <summary>
     /// Return the number of documents in the provided <see cref="SegmentCommitInfo"/>, pro-rated by
-    /// percentage of non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
+    /// percentage of non-deleted documents if <see cref="CalibrateSizeByDeletes"/> is set.
     /// </summary>
-    protected internal virtual long SizeDocs(SegmentCommitInfo info, IMergeContext mergeContext)
+    protected internal virtual long GetSizeDocs(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         if (calibrateSizeByDeletes)
         {
-            int delCount = mergeContext.NumDeletesToMerge(info);
+            int delCount = mergeContext.GetNumDeletesToMerge(info);
             if (Asserts.Enabled && !AssertDelCount(delCount, info))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
-            return (info.info.MaxDoc() - (long)delCount);
+            return (info.Info.MaxDoc - (long)delCount);
         }
         else
         {
-            return info.info.MaxDoc();
+            return info.Info.MaxDoc;
         }
     }
 
     /// <summary>
     /// Return the byte size of the provided <see cref="SegmentCommitInfo"/>, pro-rated by percentage of
-    /// non-deleted documents if <see cref="SetCalibrateSizeByDeletes"/> is set.
+    /// non-deleted documents if <see cref="CalibrateSizeByDeletes"/> is set.
     /// </summary>
-    protected virtual long SizeBytes(SegmentCommitInfo info, IMergeContext mergeContext)
+    protected virtual long GetSizeBytes(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         if (calibrateSizeByDeletes)
         {
-            return base.Size(info, mergeContext);
+            return base.GetSize(info, mergeContext);
         }
 
-        return info.SizeInBytes();
+        return info.SizeInBytes;
     }
 
     /// <summary>
@@ -189,7 +172,7 @@ public abstract class LogMergePolicy : MergePolicy
         bool segmentIsOriginal = false;
         for (int i = 0; i < numSegments && numToMerge <= maxNumSegments; i++)
         {
-            SegmentCommitInfo info = infos.Info(i);
+            SegmentCommitInfo info = infos.GetInfo(i);
             bool? isOriginal = segmentsToMerge.GetValueOrDefaultNullable(info);
             if (isOriginal != null)
             {
@@ -221,17 +204,17 @@ public abstract class LogMergePolicy : MergePolicy
         int start = last - 1;
         while (start >= 0)
         {
-            SegmentCommitInfo info = infos.Info(start);
-            if (Size(info, mergeContext) > maxMergeSizeForForcedMerge || SizeDocs(info, mergeContext) > maxMergeDocs)
+            SegmentCommitInfo info = infos.GetInfo(start);
+            if (GetSize(info, mergeContext) > maxMergeSizeForForcedMerge || GetSizeDocs(info, mergeContext) > maxMergeDocs)
             {
-                if (Verbose(mergeContext))
+                if (IsVerbose(mergeContext))
                 {
                     Message("findForcedMergesSizeLimit: skip segment=" + info + ": size is > maxMergeSize (" + maxMergeSizeForForcedMerge + ") or sizeDocs is > maxMergeDocs (" + maxMergeDocs + ")", mergeContext);
                 }
 
                 // need to skip that segment + add a merge for the 'right' segments,
                 // unless there is only 1 which is merged.
-                if (last - start - 1 > 1 || (start != last - 1 && !IsMerged(infos, infos.Info(start + 1), mergeContext)))
+                if (last - start - 1 > 1 || (start != last - 1 && !IsMerged(infos, infos.GetInfo(start + 1), mergeContext)))
                 {
                     // there is more than 1 segment to the right of
                     // this one, or a mergeable single segment.
@@ -252,12 +235,12 @@ public abstract class LogMergePolicy : MergePolicy
 
         // Add any left-over segments, unless there is just 1
         // already fully merged
-        if (last > 0 && (++start + 1 < last || !IsMerged(infos, infos.Info(start), mergeContext)))
+        if (last > 0 && (++start + 1 < last || !IsMerged(infos, infos.GetInfo(start), mergeContext)))
         {
             spec.Add(new MergePolicy.OneMerge(segments.SubList(start, last)));
         }
 
-        return spec.merges.Count == 0 ? null : spec;
+        return spec.Merges.Count == 0 ? null : spec;
     }
 
     /// <summary>
@@ -279,13 +262,13 @@ public abstract class LogMergePolicy : MergePolicy
 
         // Only if there are no full merges pending do we
         // add a final partial (< mergeFactor segments) merge:
-        if (0 == spec.merges.Count)
+        if (0 == spec.Merges.Count)
         {
             if (maxNumSegments == 1)
             {
                 // Since we must merge down to 1 segment, the
                 // choice is simple:
-                if (last > 1 || !IsMerged(infos, infos.Info(0), mergeContext))
+                if (last > 1 || !IsMerged(infos, infos.GetInfo(0), mergeContext))
                 {
                     spec.Add(new MergePolicy.OneMerge(segments.SubList(0, last)));
                 }
@@ -309,10 +292,10 @@ public abstract class LogMergePolicy : MergePolicy
                     long sumSize = 0;
                     for (int j = 0; j < finalMergeSize; j++)
                     {
-                        sumSize += Size(infos.Info(j + i), mergeContext);
+                        sumSize += GetSize(infos.GetInfo(j + i), mergeContext);
                     }
 
-                    if (i == 0 || (sumSize < 2 * Size(infos.Info(i - 1), mergeContext) && sumSize < bestSize))
+                    if (i == 0 || (sumSize < 2 * GetSize(infos.GetInfo(i - 1), mergeContext) && sumSize < bestSize))
                     {
                         bestStart = i;
                         bestSize = sumSize;
@@ -323,7 +306,7 @@ public abstract class LogMergePolicy : MergePolicy
             }
         }
 
-        return spec.merges.Count == 0 ? null : spec;
+        return spec.Merges.Count == 0 ? null : spec;
     }
 
     /// <summary>
@@ -337,7 +320,7 @@ public abstract class LogMergePolicy : MergePolicy
     {
         if (Asserts.Enabled && !(maxNumSegments > 0))
             throw new InvalidOperationException("maxNumSegments>0");
-        if (Verbose(mergeContext))
+        if (IsVerbose(mergeContext))
         {
             Message("findForcedMerges: maxNumSegs=" + maxNumSegments + " segsToMerge=" + JavaText.Format(segmentsToMerge), mergeContext);
         }
@@ -346,7 +329,7 @@ public abstract class LogMergePolicy : MergePolicy
         // there are <maxNumSegments:.
         if (IsMerged(infos, maxNumSegments, segmentsToMerge, mergeContext))
         {
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("already merged; skip", mergeContext);
             }
@@ -360,7 +343,7 @@ public abstract class LogMergePolicy : MergePolicy
         int last = infos.Count();
         while (last > 0)
         {
-            SegmentCommitInfo info = infos.Info(--last);
+            SegmentCommitInfo info = infos.GetInfo(--last);
             if (segmentsToMerge.GetValueOrDefaultNullable(info, null) != null)
             {
                 last++;
@@ -370,7 +353,7 @@ public abstract class LogMergePolicy : MergePolicy
 
         if (last == 0)
         {
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("last == 0; skip", mergeContext);
             }
@@ -379,9 +362,9 @@ public abstract class LogMergePolicy : MergePolicy
         }
 
         // There is only one segment already, and it is merged
-        if (maxNumSegments == 1 && last == 1 && IsMerged(infos, infos.Info(0), mergeContext))
+        if (maxNumSegments == 1 && last == 1 && IsMerged(infos, infos.GetInfo(0), mergeContext))
         {
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("already 1 seg; skip", mergeContext);
             }
@@ -393,8 +376,8 @@ public abstract class LogMergePolicy : MergePolicy
         bool anyTooLarge = false;
         for (int i = 0; i < last; i++)
         {
-            SegmentCommitInfo info = infos.Info(i);
-            if (Size(info, mergeContext) > maxMergeSizeForForcedMerge || SizeDocs(info, mergeContext) > maxMergeDocs)
+            SegmentCommitInfo info = infos.GetInfo(i);
+            if (GetSize(info, mergeContext) > maxMergeSizeForForcedMerge || GetSizeDocs(info, mergeContext) > maxMergeDocs)
             {
                 anyTooLarge = true;
                 break;
@@ -413,13 +396,13 @@ public abstract class LogMergePolicy : MergePolicy
 
     /// <summary>
     /// Finds merges necessary to force-merge all deletes from the index. Adjacent segments with
-    /// deletes are grouped up to <see cref="SetMergeFactor">mergeFactor</see>, <c>maxMergeSize</c>, and <see cref="SetMaxMergeDocs">maxMergeDocs</see>; a single oversized segment is merged alone.
+    /// deletes are grouped up to <see cref="MergeFactor">mergeFactor</see>, <c>maxMergeSize</c>, and <see cref="MaxMergeDocs">maxMergeDocs</see>; a single oversized segment is merged alone.
     /// </summary>
     public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, IMergeContext mergeContext)
     {
         IList<SegmentCommitInfo> segments = segmentInfos.AsList();
         int numSegments = segments.Count;
-        if (Verbose(mergeContext))
+        if (IsVerbose(mergeContext))
         {
             Message("findForcedDeleteMerges: " + numSegments + " segments", mergeContext);
         }
@@ -432,23 +415,23 @@ public abstract class LogMergePolicy : MergePolicy
             throw new InvalidOperationException("mergeContext!=null");
         for (int i = 0; i < numSegments; i++)
         {
-            SegmentCommitInfo info = segmentInfos.Info(i);
-            int delCount = mergeContext.NumDeletesToMerge(info);
+            SegmentCommitInfo info = segmentInfos.GetInfo(i);
+            int delCount = mergeContext.GetNumDeletesToMerge(info);
             if (Asserts.Enabled && !AssertDelCount(delCount, info))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             if (delCount > 0)
             {
-                if (Verbose(mergeContext))
+                if (IsVerbose(mergeContext))
                 {
-                    Message("  segment " + info.info.name + " has deletions", mergeContext);
+                    Message("  segment " + info.Info.Name + " has deletions", mergeContext);
                 }
 
-                long segmentSize = Size(info, mergeContext);
-                long segmentDocs = SizeDocs(info, mergeContext);
+                long segmentSize = GetSize(info, mergeContext);
+                long segmentDocs = GetSizeDocs(info, mergeContext);
                 // Subtract to avoid long overflow when maxMergeSize == Long.MaxValue.
                 if (firstSegmentWithDeletions != -1 && (i - firstSegmentWithDeletions == mergeFactor || segmentSize > maxMergeSize - mergeSize || segmentDocs > maxMergeDocs - mergeDocs))
                 {
-                    if (Verbose(mergeContext))
+                    if (IsVerbose(mergeContext))
                     {
                         Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
                     }
@@ -476,7 +459,7 @@ public abstract class LogMergePolicy : MergePolicy
                 // End of a sequence of segments with deletions, so,
                 // merge those past segments even if it's fewer than
                 // mergeFactor segments
-                if (Verbose(mergeContext))
+                if (IsVerbose(mergeContext))
                 {
                     Message("  add merge " + firstSegmentWithDeletions + " to " + (i - 1) + " inclusive", mergeContext);
                 }
@@ -490,7 +473,7 @@ public abstract class LogMergePolicy : MergePolicy
 
         if (firstSegmentWithDeletions != -1)
         {
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("  add merge " + firstSegmentWithDeletions + " to " + (numSegments - 1) + " inclusive", mergeContext);
             }
@@ -501,25 +484,25 @@ public abstract class LogMergePolicy : MergePolicy
         return spec;
     }
 
-    private record SegmentInfoAndLevel(SegmentCommitInfo info, float level) : IComparable<SegmentInfoAndLevel>
+    private record SegmentInfoAndLevel(SegmentCommitInfo Info, float Level) : IComparable<SegmentInfoAndLevel>
     {
         // Sorts largest to smallest
         public virtual int CompareTo(SegmentInfoAndLevel other)
         {
-            return FloatUtils.Compare(other.level, level);
+            return FloatUtils.Compare(other.Level, Level);
         }
     }
 
     /// <summary>
     /// Checks if any merges are now necessary and returns a <see cref="Lucene.Index.MergePolicy.MergeSpecification"/> if
-    /// so. A merge is necessary when there are more than <see cref="SetMergeFactor"/> segments at a given
+    /// so. A merge is necessary when there are more than <see cref="MergeFactor"/> segments at a given
     /// level. When multiple levels have too many segments, this method will return multiple merges,
     /// allowing the <see cref="MergeScheduler"/> to use concurrency.
     /// </summary>
     public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, IMergeContext mergeContext)
     {
         int numSegments = infos.Count();
-        if (Verbose(mergeContext))
+        if (IsVerbose(mergeContext))
         {
             Message("findMerges: " + numSegments + " segments", mergeContext);
         }
@@ -528,13 +511,13 @@ public abstract class LogMergePolicy : MergePolicy
         // of the size of each segment
         IList<SegmentInfoAndLevel> levels = new List<SegmentInfoAndLevel>(numSegments);
         float norm = (float)Math.Log(mergeFactor);
-        ISet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> mergingSegments = mergeContext.MergingSegments;
         int totalDocCount = 0;
         for (int i = 0; i < numSegments; i++)
         {
-            SegmentCommitInfo info = infos.Info(i);
-            totalDocCount += (int)SizeDocs(info, mergeContext);
-            long size = Size(info, mergeContext);
+            SegmentCommitInfo info = infos.GetInfo(i);
+            totalDocCount += (int)GetSizeDocs(info, mergeContext);
+            long size = GetSize(info, mergeContext);
             // Floor tiny segments
             if (size < 1)
             {
@@ -543,16 +526,16 @@ public abstract class LogMergePolicy : MergePolicy
 
             SegmentInfoAndLevel infoLevel = new SegmentInfoAndLevel(info, (float)Math.Log((double)size) / norm);
             levels.Add(infoLevel);
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
-                long segBytes = SizeBytes(info, mergeContext);
+                long segBytes = GetSizeBytes(info, mergeContext);
                 string extra = mergingSegments.Contains(info) ? " [merging]" : "";
                 if (size >= maxMergeSize)
                 {
                     extra += " [skip: too large]";
                 }
 
-                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.level + " size=" + String.Format(Locale.Root, "{0:F3} MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
+                Message("seg=" + SegString(mergeContext, Collections.Singleton(info)) + " level=" + infoLevel.Level + " size=" + String.Format(Locale.Root, "{0:F3} MB", segBytes / 1024.0 / 1024.0) + extra, mergeContext);
             }
         }
 
@@ -571,7 +554,7 @@ public abstract class LogMergePolicy : MergePolicy
         maxLevels[numMergeableSegments] = -1.0F;
         for (int i = numMergeableSegments - 1; i >= 0; i--)
         {
-            maxLevels[i] = Math.Max(levels[i].level, maxLevels[i + 1]);
+            maxLevels[i] = Math.Max(levels[i].Level, maxLevels[i + 1]);
         }
 
         int start = 0;
@@ -601,7 +584,7 @@ public abstract class LogMergePolicy : MergePolicy
             int upto = numMergeableSegments - 1;
             while (upto >= start)
             {
-                if (levels[upto].level >= levelBottom)
+                if (levels[upto].Level >= levelBottom)
                 {
                     break;
                 }
@@ -609,7 +592,7 @@ public abstract class LogMergePolicy : MergePolicy
                 upto--;
             }
 
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("  level " + levelBottom + " to " + maxLevel + ": " + (1 + upto - start) + " segments", mergeContext);
             }
@@ -625,22 +608,22 @@ public abstract class LogMergePolicy : MergePolicy
                 for (int i = start; i < end; i++)
                 {
                     SegmentInfoAndLevel segLevel = levels[i];
-                    SegmentCommitInfo info = segLevel.info;
+                    SegmentCommitInfo info = segLevel.Info;
                     if (mergingSegments.Contains(info))
                     {
                         anyMerging = true;
                         break;
                     }
 
-                    long segmentSize = Size(info, mergeContext);
-                    long segmentDocs = SizeDocs(info, mergeContext);
+                    long segmentSize = GetSize(info, mergeContext);
+                    long segmentDocs = GetSizeDocs(info, mergeContext);
                     if (mergeSize + segmentSize > maxMergeSize || mergeDocs + segmentDocs > maxMergeDocs)
                     {
                         // This merge is full, stop adding more segments to it
                         if (i == start)
                         {
                             // This segment alone is too large, return a singleton merge
-                            if (Verbose(mergeContext))
+                            if (IsVerbose(mergeContext))
                             {
                                 Message("    " + i + " is larger than the max merge size/docs; ignoring", mergeContext);
                             }
@@ -667,15 +650,15 @@ public abstract class LogMergePolicy : MergePolicy
                     while (end < 1 + upto)
                     {
                         SegmentInfoAndLevel segLevel = levels[end];
-                        SegmentCommitInfo info = segLevel.info;
+                        SegmentCommitInfo info = segLevel.Info;
                         if (mergingSegments.Contains(info))
                         {
                             anyMerging = true;
                             break;
                         }
 
-                        long segmentSize = Size(info, mergeContext);
-                        long segmentDocs = SizeDocs(info, mergeContext);
+                        long segmentSize = GetSize(info, mergeContext);
+                        long segmentDocs = GetSizeDocs(info, mergeContext);
                         if (mergeSize + segmentSize > minMergeSize || mergeDocs + segmentDocs > maxMergeDocs)
                         {
                             break;
@@ -700,12 +683,12 @@ public abstract class LogMergePolicy : MergePolicy
                     IList<SegmentCommitInfo> mergeInfos = new List<SegmentCommitInfo>(end - start);
                     for (int i = start; i < end; i++)
                     {
-                        mergeInfos.Add(levels[i].info);
-                        if (Asserts.Enabled && !infos.Contains(levels[i].info))
+                        mergeInfos.Add(levels[i].Info);
+                        if (Asserts.Enabled && !infos.Contains(levels[i].Info))
                             throw new InvalidOperationException("infos.Contains(levels[i].info)");
                     }
 
-                    if (Verbose(mergeContext))
+                    if (IsVerbose(mergeContext))
                     {
                         Message("  add merge=" + SegString(mergeContext, mergeInfos) + " start=" + start + " end=" + end, mergeContext);
                     }
@@ -735,22 +718,13 @@ public abstract class LogMergePolicy : MergePolicy
     /// </para>
     /// <para>
     /// The default merge policy (<see cref="LogByteSizeMergePolicy"/>) also allows you to set this limit
-    /// by net size (in MB) of the segment, using <see cref="LogByteSizeMergePolicy.SetMaxMergeMB"/>.
+    /// by net size (in MB) of the segment, using <see cref="LogByteSizeMergePolicy.MaxMergeMB"/>.
     /// </para>
     /// </summary>
-    public virtual void SetMaxMergeDocs(int maxMergeDocs)
+    public virtual int MaxMergeDocs
     {
-        this.maxMergeDocs = maxMergeDocs;
-    }
-
-    /// <summary>
-    /// Returns the largest segment (measured by document count) that may be merged with other
-    /// segments.
-    /// </summary>
-    /// <seealso cref="SetMaxMergeDocs"/>
-    public virtual int GetMaxMergeDocs()
-    {
-        return maxMergeDocs;
+        get => maxMergeDocs;
+        set => this.maxMergeDocs = value;
     }
 
     public override string ToString()

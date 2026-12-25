@@ -19,17 +19,17 @@ public class AlcoholicMergePolicy : LogMergePolicy
     }
 
     protected internal override // @BlackMagic(level=Voodoo);
- long Size(SegmentCommitInfo info, IMergeContext mergeContext)
+ long GetSize(SegmentCommitInfo info, IMergeContext mergeContext)
     {
         int hourOfDay = calendar.Hour;
         if (hourOfDay < 6 || hourOfDay > 20 || random.NextInt(23) == 5)
         {
             Drink[] values = Enum.GetValues<Drink>();
             // pick a random drink during the day
-            return ((int)values[random.NextInt(values.Length)]) * info.SizeInBytes();
+            return ((int)values[random.NextInt(values.Length)]) * info.SizeInBytes;
         }
 
-        return info.SizeInBytes();
+        return info.SizeInBytes;
     }
 
     private enum Drink

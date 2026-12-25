@@ -65,22 +65,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+            Document hitDoc = storedFields.GetDocument(hits.ScoreDocs[i].Doc);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
-            int docID = hits.scoreDocs[i].doc;
+            NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
+            int docID = hits.ScoreDocs[i].Doc;
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(5, dv.LongValue());
+            AssertEquals(5, dv.LongValue);
         }
 
         ireader.Dispose();
@@ -101,22 +101,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
+            NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(FloatUtils.FloatToRawIntBits(5.7F), dv.LongValue());
+            AssertEquals(FloatUtils.FloatToRawIntBits(5.7F), dv.LongValue);
         }
 
         ireader.Dispose();
@@ -138,25 +138,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv1");
+            NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv1");
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(5, dv.LongValue());
-            dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv2");
+            AssertEquals(5, dv.LongValue);
+            dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv2");
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(17, dv.LongValue());
+            AssertEquals(17, dv.LongValue);
         }
 
         ireader.Dispose();
@@ -178,26 +178,26 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int hitDocID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(hitDocID);
+            int hitDocID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv1");
+            BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv1");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
-            BytesRef scratch = dv.BinaryValue();
+            BytesRef scratch = dv.BinaryValue;
             AssertEquals(NewBytesRef(longTerm), scratch);
-            dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv2");
+            dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv2");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
-            scratch = dv.BinaryValue();
+            scratch = dv.BinaryValue;
             AssertEquals(NewBytesRef(text), scratch);
         }
 
@@ -235,22 +235,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         for (int i = 0; i < numDocs; i++)
         {
             string id = Convert.ToString(i);
             Query query = new TermQuery(new Term("id", id));
             TopDocs hits = isearcher.Search(query, 1);
-            AssertEquals(1, hits.totalHits.value);
+            AssertEquals(1, hits.TotalHits.Value);
             // Iterate through the results:
-            int hitDocID = hits.scoreDocs[0].doc;
-            Document hitDoc = storedFields.Document(hitDocID);
+            int hitDocID = hits.ScoreDocs[0].Doc;
+            Document hitDoc = storedFields.GetDocument(hitDocID);
             AssertEquals(id, hitDoc["id"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv1");
+            BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv1");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
-            BytesRef scratch = dv.BinaryValue();
+            BytesRef scratch = dv.BinaryValue;
             AssertEquals(writtenValues[i], scratch);
         }
 
@@ -273,25 +273,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv1");
+            NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv1");
             AssertEquals(docID, dv.Advance(docID));
-            AssertEquals(5, dv.LongValue());
-            BinaryDocValues dv2 = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv2");
+            AssertEquals(5, dv.LongValue);
+            BinaryDocValues dv2 = ireader.Leaves[0].Reader.GetBinaryDocValues("dv2");
             AssertEquals(docID, dv2.Advance(docID));
-            AssertEquals(NewBytesRef("hello world"), dv2.BinaryValue());
+            AssertEquals(NewBytesRef("hello world"), dv2.BinaryValue);
         }
 
         ireader.Dispose();
@@ -317,27 +317,27 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        StoredFields storedFields = isearcher.StoredFields();
-        AssertEquals(1, hits.totalHits.value);
+        StoredFields storedFields = isearcher.GetStoredFields();
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv1");
+            SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv1");
             AssertEquals(docID, dv.Advance(docID));
-            int ord = dv.OrdValue();
+            int ord = dv.OrdValue;
             BytesRef scratch = dv.LookupOrd(ord);
             AssertEquals(NewBytesRef("hello hello"), scratch);
-            NumericDocValues dv2 = ireader.Leaves()[0].Reader().GetNumericDocValues("dv2");
+            NumericDocValues dv2 = ireader.Leaves[0].Reader.GetNumericDocValues("dv2");
             AssertEquals(docID, dv2.Advance(docID));
-            AssertEquals(5, dv2.LongValue());
-            BinaryDocValues dv3 = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv3");
+            AssertEquals(5, dv2.LongValue);
+            BinaryDocValues dv3 = ireader.Leaves[0].Reader.GetBinaryDocValues("dv3");
             AssertEquals(docID, dv3.Advance(docID));
-            AssertEquals(NewBytesRef("hello world"), dv3.BinaryValue());
+            AssertEquals(NewBytesRef("hello world"), dv3.BinaryValue);
         }
 
         ireader.Dispose();
@@ -360,31 +360,31 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         BytesRef scratch;
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv2");
+            SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv2");
             AssertEquals(docID, dv.Advance(docID));
-            int ord = dv.OrdValue();
+            int ord = dv.OrdValue;
             scratch = dv.LookupOrd(ord);
             AssertEquals(NewBytesRef("hello hello"), scratch);
-            NumericDocValues dv2 = ireader.Leaves()[0].Reader().GetNumericDocValues("dv3");
+            NumericDocValues dv2 = ireader.Leaves[0].Reader.GetNumericDocValues("dv3");
             AssertEquals(docID, dv2.Advance(docID));
-            AssertEquals(5, dv2.LongValue());
-            BinaryDocValues dv3 = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv1");
+            AssertEquals(5, dv2.LongValue);
+            BinaryDocValues dv3 = ireader.Leaves[0].Reader.GetBinaryDocValues("dv1");
             AssertEquals(docID, dv3.Advance(docID));
-            AssertEquals(NewBytesRef("hello world"), dv3.BinaryValue());
+            AssertEquals(NewBytesRef("hello world"), dv3.BinaryValue);
         }
 
         ireader.Dispose();
@@ -408,13 +408,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
+        NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.LongValue());
+        AssertEquals(1, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(2, dv.LongValue());
+        AssertEquals(2, dv.LongValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -439,13 +439,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
-        StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
+        NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
+        StoredFields storedFields = ireader.Leaves[0].Reader.GetStoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.GetDocument(i);
             long expected;
             if (doc2["id"].Equals("0"))
             {
@@ -457,7 +457,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(expected, dv.LongValue());
+            AssertEquals(expected, dv.LongValue);
         }
 
         ireader.Dispose();
@@ -481,13 +481,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
+        NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(long.MinValue, dv.LongValue());
+        AssertEquals(long.MinValue, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(long.MaxValue, dv.LongValue());
+        AssertEquals(long.MaxValue, dv.LongValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -509,13 +509,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv");
+        NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(-8841491950446638677L, dv.LongValue());
+        AssertEquals(-8841491950446638677L, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(9062230939892376225L, dv.LongValue());
+        AssertEquals(9062230939892376225L, dv.LongValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -536,22 +536,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
         IndexSearcher isearcher = new IndexSearcher(ireader);
-        StoredFields storedFields = isearcher.StoredFields();
+        StoredFields storedFields = isearcher.GetStoredFields();
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int hitDocID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(hitDocID);
+            int hitDocID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+            BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
-            AssertEquals(NewBytesRef("hello world"), dv.BinaryValue());
+            AssertEquals(NewBytesRef("hello world"), dv.BinaryValue);
         }
 
         ireader.Dispose();
@@ -578,13 +578,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
-        StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
+        BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
+        StoredFields storedFields = ireader.Leaves[0].Reader.GetStoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.GetDocument(i);
             string expected;
             if (doc2["id"].Equals("0"))
             {
@@ -596,7 +596,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             }
 
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(expected, dv.BinaryValue().Utf8ToString());
+            AssertEquals(expected, dv.BinaryValue.Utf8ToString());
         }
 
         ireader.Dispose();
@@ -647,20 +647,20 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
+        AssertEquals(1, hits.TotalHits.Value);
         BytesRef scratch;
         // Iterate through the results:
-        StoredFields storedFields = isearcher.StoredFields();
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        StoredFields storedFields = isearcher.GetStoredFields();
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int docID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(docID);
+            int docID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(docID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
+            SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
             AssertEquals(docID, dv.Advance(docID));
-            scratch = dv.LookupOrd(dv.OrdValue());
+            scratch = dv.LookupOrd(dv.OrdValue);
             AssertEquals(NewBytesRef("hello world"), scratch);
         }
 
@@ -685,15 +685,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
+        SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
         BytesRef scratch;
         AssertEquals(0, dv.NextDoc());
-        scratch = dv.LookupOrd(dv.OrdValue());
+        scratch = dv.LookupOrd(dv.OrdValue);
         AssertEquals("hello world 1", scratch.Utf8ToString());
         AssertEquals(1, dv.NextDoc());
-        scratch = dv.LookupOrd(dv.OrdValue());
+        scratch = dv.LookupOrd(dv.OrdValue);
         AssertEquals("hello world 2", scratch.Utf8ToString());
         ireader.Dispose();
         directory.Dispose();
@@ -719,20 +719,20 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
-        AssertEquals(2, dv.GetValueCount());
+        SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
+        AssertEquals(2, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(0, dv.OrdValue());
+        AssertEquals(0, dv.OrdValue);
         BytesRef scratch = dv.LookupOrd(0);
         AssertEquals("hello world 1", scratch.Utf8ToString());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.OrdValue());
+        AssertEquals(1, dv.OrdValue);
         scratch = dv.LookupOrd(1);
         AssertEquals("hello world 2", scratch.Utf8ToString());
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(0, dv.OrdValue());
+        AssertEquals(0, dv.OrdValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -757,20 +757,20 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
+        SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
         // 2 ords
-        AssertEquals(2, dv.GetValueCount());
+        AssertEquals(2, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        BytesRef scratch = dv.LookupOrd(dv.OrdValue());
+        BytesRef scratch = dv.LookupOrd(dv.OrdValue);
         AssertEquals(NewBytesRef("hello world 1"), scratch);
         scratch = dv.LookupOrd(1);
         AssertEquals(NewBytesRef("hello world 2"), scratch);
-        StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
+        StoredFields storedFields = ireader.Leaves[0].Reader.GetStoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.GetDocument(i);
             string expected;
             if (doc2["id"].Equals("0"))
             {
@@ -781,12 +781,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 expected = "hello world 2";
             }
 
-            if (dv.DocID() < i)
+            if (dv.DocID < i)
             {
                 AssertEquals(i, dv.NextDoc());
             }
 
-            scratch = dv.LookupOrd(dv.OrdValue());
+            scratch = dv.LookupOrd(dv.OrdValue);
             AssertEquals(expected, scratch.Utf8ToString());
         }
 
@@ -815,7 +815,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
-        TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -836,11 +836,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+        BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef("hello\nworld\r1"), dv.BinaryValue());
+        AssertEquals(NewBytesRef("hello\nworld\r1"), dv.BinaryValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -860,11 +860,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
+        SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        BytesRef scratch = dv.LookupOrd(dv.OrdValue());
+        BytesRef scratch = dv.LookupOrd(dv.OrdValue);
         AssertEquals(NewBytesRef("hello world 2"), scratch);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ireader.Dispose();
@@ -891,57 +891,57 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
-        AssertEquals(3, dv.GetValueCount());
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(3, dv.ValueCount);
+        TermsEnum termsEnum = dv.GetTermsEnum();
         // next()
         AssertEquals("beer", termsEnum.Next().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals(0, termsEnum.Ord);
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals("world", termsEnum.Next().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals(2, termsEnum.Ord);
         // seekCeil()
         AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("ha!")));
-        AssertEquals("hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals("hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(NewBytesRef("beer")));
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(NewBytesRef("zzz")));
         AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("aba")));
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals(0, termsEnum.Ord);
         // seekExact()
         AssertTrue(termsEnum.SeekExact(NewBytesRef("beer")));
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         AssertTrue(termsEnum.SeekExact(NewBytesRef("hello")));
-        AssertEquals(Codec.GetDefault().ToString(), "hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(Codec.Default.ToString(), "hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         AssertTrue(termsEnum.SeekExact(NewBytesRef("world")));
-        AssertEquals("world", termsEnum.Term().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals("world", termsEnum.Term.Utf8ToString());
+        AssertEquals(2, termsEnum.Ord);
         AssertFalse(termsEnum.SeekExact(NewBytesRef("bogus")));
         // seek(ord)
         termsEnum.SeekExact(0);
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         termsEnum.SeekExact(1);
-        AssertEquals("hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals("hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         termsEnum.SeekExact(2);
-        AssertEquals("world", termsEnum.Term().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals("world", termsEnum.Term.Utf8ToString());
+        AssertEquals(2, termsEnum.Ord);
         // NORMAL automaton
         termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit)));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals("world", termsEnum.Next().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals(2, termsEnum.Ord);
         AssertNull(termsEnum.Next());
         // SINGLE automaton
         termsEnum = dv.Intersect(new CompiledAutomaton(new RegExp("hello").ToAutomaton()));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertNull(termsEnum.Next());
         ireader.Dispose();
         directory.Dispose();
@@ -964,13 +964,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = ireader.Leaves()[0].Reader().GetSortedDocValues("dv");
+        SortedDocValues dv = ireader.Leaves[0].Reader.GetSortedDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(0, dv.OrdValue());
+        AssertEquals(0, dv.OrdValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(0, dv.OrdValue());
+        AssertEquals(0, dv.OrdValue);
         BytesRef scratch = dv.LookupOrd(0);
         AssertEquals("", scratch.Utf8ToString());
         ireader.Dispose();
@@ -994,13 +994,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+        BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals("", dv.BinaryValue().Utf8ToString());
+        AssertEquals("", dv.BinaryValue.Utf8ToString());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals("", dv.BinaryValue().Utf8ToString());
+        AssertEquals("", dv.BinaryValue.Utf8ToString());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -1021,11 +1021,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+        BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef(bytes), dv.BinaryValue());
+        AssertEquals(NewBytesRef(bytes), dv.BinaryValue);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -1046,11 +1046,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = DocValues.GetSorted(ireader.Leaves()[0].Reader(), "dv");
+        SortedDocValues dv = DocValues.GetSorted(ireader.Leaves[0].Reader, "dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef(bytes), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(NewBytesRef(bytes), dv.LookupOrd(dv.OrdValue));
         ireader.Dispose();
         directory.Dispose();
     }
@@ -1068,11 +1068,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        BinaryDocValues dv = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+        BinaryDocValues dv = ireader.Leaves[0].Reader.GetBinaryDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals("boo!", dv.BinaryValue().Utf8ToString());
+        AssertEquals("boo!", dv.BinaryValue.Utf8ToString());
         ireader.Dispose();
         directory.Dispose();
     }
@@ -1090,13 +1090,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
-        if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
             throw new InvalidOperationException("ireader.Leaves().Count==1");
-        SortedDocValues dv = DocValues.GetSorted(ireader.Leaves()[0].Reader(), "dv");
+        SortedDocValues dv = DocValues.GetSorted(ireader.Leaves[0].Reader, "dv");
         byte[] mybytes = new byte[20];
         AssertEquals(0, dv.NextDoc());
-        AssertEquals("boo!", dv.LookupOrd(dv.OrdValue()).Utf8ToString());
-        AssertFalse(dv.LookupOrd(dv.OrdValue()).bytes == mybytes);
+        AssertEquals("boo!", dv.LookupOrd(dv.OrdValue).Utf8ToString());
+        AssertFalse(dv.LookupOrd(dv.OrdValue).Bytes == mybytes);
         ireader.Dispose();
         directory.Dispose();
     }
@@ -1123,7 +1123,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.ForceMerge(1, true);
         writer.Dispose();
         DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
-        AssertEquals(1, reader.Leaves().Count);
+        AssertEquals(1, reader.Leaves.Count);
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(new TermQuery(new Term("docId", "0")), Occur.Should);
@@ -1132,14 +1132,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         query.Add(new TermQuery(new Term("docId", "3")), Occur.Should);
         query.Add(new TermQuery(new Term("docId", "4")), Occur.Should);
         TopDocs search = searcher.Search(query.Build(), 10);
-        AssertEquals(5, search.totalHits.value);
-        ScoreDoc[] scoreDocs = search.scoreDocs;
+        AssertEquals(5, search.TotalHits.Value);
+        ScoreDoc[] scoreDocs = search.ScoreDocs;
         NumericDocValues docValues = GetOnlyLeafReader(reader).GetNumericDocValues("docId");
         for (int i = 0; i < scoreDocs.Length; i++)
         {
-            AssertEquals(i, scoreDocs[i].doc);
+            AssertEquals(i, scoreDocs[i].Doc);
             AssertEquals(i, docValues.Advance(i));
-            AssertEquals(i, docValues.LongValue());
+            AssertEquals(i, docValues.LongValue);
         }
 
         reader.Dispose();
@@ -1203,8 +1203,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         SortedDocValues docValues = MultiDocValues.GetSortedValues(reader, "field");
         int[] sort = hash.Sort();
         BytesRef expected = NewBytesRef();
-        AssertEquals(hash.Size(), docValues.GetValueCount());
-        for (int i = 0; i < hash.Size(); i++)
+        AssertEquals(hash.Count, docValues.ValueCount);
+        for (int i = 0; i < hash.Count; i++)
         {
             hash.Get(sort[i], expected);
             BytesRef actual = docValues.LookupOrd(i);
@@ -1213,7 +1213,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             AssertEquals(i, ord);
         }
 
-        IEnumerable<KeyValuePair<string, string>> entrySet = docToString.EntrySet();
+        IEnumerable<KeyValuePair<string, string>> entrySet = docToString.GetEntrySet();
         foreach (KeyValuePair<string, string> entry in entrySet)
         {
             // pk lookup
@@ -1222,7 +1222,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             expected = NewBytesRef(entry.GetValue());
             docValues = MultiDocValues.GetSortedValues(reader, "field");
             AssertEquals(docId, docValues.Advance(docId));
-            BytesRef actual = docValues.LookupOrd(docValues.OrdValue());
+            BytesRef actual = docValues.LookupOrd(docValues.OrdValue);
             AssertEquals(expected, actual);
         }
 
@@ -1295,28 +1295,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     {
         DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             NumericDocValues docValues = DocValues.GetNumeric(r, "dv");
             docValues.NextDoc();
-            StoredFields storedFields = r.StoredFields();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            StoredFields storedFields = r.GetStoredFields();
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                string storedValue = storedFields.Document(i)["stored"];
+                string storedValue = storedFields.GetDocument(i)["stored"];
                 if (storedValue == null)
                 {
-                    AssertTrue(docValues.DocID() > i);
+                    AssertTrue(docValues.DocID > i);
                 }
                 else
                 {
-                    AssertEquals(i, docValues.DocID());
-                    AssertEquals(long.Parse(storedValue), docValues.LongValue());
+                    AssertEquals(i, docValues.DocID);
+                    AssertEquals(long.Parse(storedValue), docValues.LongValue);
                     docValues.NextDoc();
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID);
         }
 
         ir.Dispose();
@@ -1324,25 +1324,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void CompareStoredFieldWithSortedNumericsDV(DirectoryReader directoryReader, string storedField, string dvField)
     {
-        foreach (LeafReaderContext leaf in directoryReader.Leaves())
+        foreach (LeafReaderContext leaf in directoryReader.Leaves)
         {
-            LeafReader reader = leaf.Reader();
-            StoredFields storedFields = reader.StoredFields();
+            LeafReader reader = leaf.Reader;
+            StoredFields storedFields = reader.GetStoredFields();
             SortedNumericDocValues docValues = reader.GetSortedNumericDocValues(dvField);
             if (docValues == null)
             {
                 // no stored values at all
-                for (int doc = 0; doc < reader.MaxDoc(); doc++)
+                for (int doc = 0; doc < reader.MaxDoc; doc++)
                 {
-                    AssertArrayEquals(new string[0], storedFields.Document(doc).GetValues(storedField));
+                    AssertArrayEquals(new string[0], storedFields.GetDocument(doc).GetValues(storedField));
                 }
 
                 continue;
             }
 
-            for (int doc = 0; doc < reader.MaxDoc(); doc++)
+            for (int doc = 0; doc < reader.MaxDoc; doc++)
             {
-                string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                 if (storedValues.Length == 0)
                 {
                     AssertFalse(docValues.AdvanceExact(doc));
@@ -1362,7 +1362,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                         break;
                 }
 
-                AssertEquals(doc, docValues.DocID());
+                AssertEquals(doc, docValues.DocID);
                 int repeats = 1 + Random().NextInt(3);
                 for (int r = 0; r < repeats; r++)
                 {
@@ -1371,8 +1371,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                         AssertTrue(docValues.AdvanceExact(doc));
                     }
 
-                    AssertEquals(storedValues.Length, docValues.DocValueCount());
-                    for (int v = 0; v < docValues.DocValueCount(); v++)
+                    AssertEquals(storedValues.Length, docValues.DocValueCount);
+                    for (int v = 0; v < docValues.DocValueCount; v++)
                     {
                         AssertEquals(storedValues[v], Convert.ToString(docValues.NextValue()));
                     }
@@ -1384,12 +1384,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             for (int i = 0; i < iters; i++)
             {
                 docValues = reader.GetSortedNumericDocValues(dvField);
-                for (int doc = Random().NextInt(leaf.Reader().MaxDoc()); doc < reader.MaxDoc(); doc++)
+                for (int doc = Random().NextInt(leaf.Reader.MaxDoc); doc < reader.MaxDoc; doc++)
                 {
-                    string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                    string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                     if (docValues.AdvanceExact(doc))
                     {
-                        AssertEquals(doc, docValues.DocID());
+                        AssertEquals(doc, docValues.DocID);
                         int repeats = 1 + Random().NextInt(3);
                         for (int r = 0; r < repeats; r++)
                         {
@@ -1398,8 +1398,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                                 AssertTrue(docValues.AdvanceExact(doc));
                             }
 
-                            AssertEquals(storedValues.Length, docValues.DocValueCount());
-                            for (int v = 0; v < docValues.DocValueCount(); v++)
+                            AssertEquals(storedValues.Length, docValues.DocValueCount);
+                            for (int v = 0; v < docValues.DocValueCount; v++)
                             {
                                 AssertEquals(storedValues[v], Convert.ToString(docValues.NextValue()));
                             }
@@ -1419,21 +1419,21 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             for (int i = 0; i < iters; i++)
             {
                 docValues = reader.GetSortedNumericDocValues(dvField);
-                int doc = Random().NextInt(leaf.Reader().MaxDoc());
+                int doc = Random().NextInt(leaf.Reader.MaxDoc);
                 while (doc != NoMoreDocs)
                 {
                     int nextDoc = docValues.Advance(doc);
                     // no stored fields in between
-                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc() : nextDoc); d++)
+                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc : nextDoc); d++)
                     {
-                        string[] storedValues = storedFields.Document(d).GetValues(storedField);
+                        string[] storedValues = storedFields.GetDocument(d).GetValues(storedField);
                         AssertArrayEquals(new string[0], storedValues);
                     }
 
                     doc = nextDoc;
                     if (doc != NoMoreDocs)
                     {
-                        string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                        string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                         int repeats = 1 + Random().NextInt(3);
                         for (int r = 0; r < repeats; r++)
                         {
@@ -1442,8 +1442,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                                 AssertTrue(docValues.AdvanceExact(doc));
                             }
 
-                            AssertEquals(storedValues.Length, docValues.DocValueCount());
-                            for (int v = 0; v < docValues.DocValueCount(); v++)
+                            AssertEquals(storedValues.Length, docValues.DocValueCount);
+                            for (int v = 0; v < docValues.DocValueCount; v++)
                             {
                                 AssertEquals(storedValues[v], Convert.ToString(docValues.NextValue()));
                             }
@@ -1656,28 +1656,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // compare
         DirectoryReader ir = writer.GetReader();
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            StoredFields storedFields = r.StoredFields();
+            LeafReader r = context.Reader;
+            StoredFields storedFields = r.GetStoredFields();
             BinaryDocValues docValues = DocValues.GetBinary(r, "dv");
             docValues.NextDoc();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                BytesRef binaryValue = storedFields.Document(i).GetBinaryValue("stored");
+                BytesRef binaryValue = storedFields.GetDocument(i).GetBinaryValue("stored");
                 if (binaryValue == null)
                 {
-                    AssertTrue(docValues.DocID() > i);
+                    AssertTrue(docValues.DocID > i);
                 }
                 else
                 {
-                    AssertEquals(i, docValues.DocID());
-                    AssertEquals(binaryValue, docValues.BinaryValue());
+                    AssertEquals(i, docValues.DocID);
+                    AssertEquals(binaryValue, docValues.BinaryValue);
                     docValues.NextDoc();
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID);
         }
 
         ir.Dispose();
@@ -1685,28 +1685,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.ForceMerge(1);
         ir = writer.GetReader();
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            StoredFields storedFields = r.StoredFields();
+            LeafReader r = context.Reader;
+            StoredFields storedFields = r.GetStoredFields();
             BinaryDocValues docValues = DocValues.GetBinary(r, "dv");
             docValues.NextDoc();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                BytesRef binaryValue = storedFields.Document(i).GetBinaryValue("stored");
+                BytesRef binaryValue = storedFields.GetDocument(i).GetBinaryValue("stored");
                 if (binaryValue == null)
                 {
-                    AssertTrue(docValues.DocID() > i);
+                    AssertTrue(docValues.DocID > i);
                 }
                 else
                 {
-                    AssertEquals(i, docValues.DocID());
-                    AssertEquals(binaryValue, docValues.BinaryValue());
+                    AssertEquals(i, docValues.DocID);
+                    AssertEquals(binaryValue, docValues.BinaryValue);
                     docValues.NextDoc();
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID);
         }
 
         ir.Dispose();
@@ -1807,28 +1807,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // compare
         DirectoryReader ir = writer.GetReader();
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            StoredFields storedFields = r.StoredFields();
+            LeafReader r = context.Reader;
+            StoredFields storedFields = r.GetStoredFields();
             SortedDocValues docValues = DocValues.GetSorted(r, "dv");
             docValues.NextDoc();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                BytesRef binaryValue = storedFields.Document(i).GetBinaryValue("stored");
+                BytesRef binaryValue = storedFields.GetDocument(i).GetBinaryValue("stored");
                 if (binaryValue == null)
                 {
-                    AssertTrue(docValues.DocID() > i);
+                    AssertTrue(docValues.DocID > i);
                 }
                 else
                 {
-                    AssertEquals(i, docValues.DocID());
-                    AssertEquals(binaryValue, docValues.LookupOrd(docValues.OrdValue()));
+                    AssertEquals(i, docValues.DocID);
+                    AssertEquals(binaryValue, docValues.LookupOrd(docValues.OrdValue));
                     docValues.NextDoc();
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID);
         }
 
         ir.Dispose();
@@ -1836,28 +1836,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // compare again
         ir = writer.GetReader();
         TestUtil.CheckReader(ir);
-        foreach (LeafReaderContext context in ir.Leaves())
+        foreach (LeafReaderContext context in ir.Leaves)
         {
-            LeafReader r = context.Reader();
-            StoredFields storedFields = r.StoredFields();
+            LeafReader r = context.Reader;
+            StoredFields storedFields = r.GetStoredFields();
             SortedDocValues docValues = DocValues.GetSorted(r, "dv");
             docValues.NextDoc();
-            for (int i = 0; i < r.MaxDoc(); i++)
+            for (int i = 0; i < r.MaxDoc; i++)
             {
-                BytesRef binaryValue = storedFields.Document(i).GetBinaryValue("stored");
+                BytesRef binaryValue = storedFields.GetDocument(i).GetBinaryValue("stored");
                 if (binaryValue == null)
                 {
-                    AssertTrue(docValues.DocID() > i);
+                    AssertTrue(docValues.DocID > i);
                 }
                 else
                 {
-                    AssertEquals(i, docValues.DocID());
-                    AssertEquals(binaryValue, docValues.LookupOrd(docValues.OrdValue()));
+                    AssertEquals(i, docValues.DocID);
+                    AssertEquals(binaryValue, docValues.LookupOrd(docValues.OrdValue));
                     docValues.NextDoc();
                 }
             }
 
-            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, docValues.DocID);
         }
 
         ir.Dispose();
@@ -1925,7 +1925,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
@@ -1945,13 +1945,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
         dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field2");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("world"), bytes);
@@ -1977,14 +1977,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(2, dv.GetValueCount());
+        AssertEquals(2, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(1, dv.NextOrd());
         bytes = dv.LookupOrd(1);
         AssertEquals(NewBytesRef("world"), bytes);
@@ -2004,7 +2004,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         AssertEquals(1, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
@@ -2027,7 +2027,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         AssertEquals(1, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
@@ -2058,13 +2058,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(3, dv.GetValueCount());
+        AssertEquals(3, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(1, dv.NextOrd());
         AssertEquals(2, dv.NextOrd());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         AssertEquals(1, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
@@ -2093,9 +2093,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(1, dv.GetValueCount());
+        AssertEquals(1, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
@@ -2120,9 +2120,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(1, dv.GetValueCount());
+        AssertEquals(1, dv.ValueCount);
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
@@ -2146,9 +2146,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(1, dv.GetValueCount());
+        AssertEquals(1, dv.ValueCount);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
@@ -2173,9 +2173,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(1, dv.GetValueCount());
+        AssertEquals(1, dv.ValueCount);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(0, dv.NextOrd());
         BytesRef bytes = dv.LookupOrd(0);
         AssertEquals(NewBytesRef("hello"), bytes);
@@ -2203,8 +2203,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(0, dv.GetValueCount());
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(0, dv.ValueCount);
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -2227,55 +2227,55 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(3, dv.GetValueCount());
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(3, dv.ValueCount);
+        TermsEnum termsEnum = dv.GetTermsEnum();
         // next()
         AssertEquals("beer", termsEnum.Next().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals(0, termsEnum.Ord);
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals("world", termsEnum.Next().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals(2, termsEnum.Ord);
         // seekCeil()
         AssertEquals(SeekStatus.NotFound, termsEnum.SeekCeil(NewBytesRef("ha!")));
-        AssertEquals("hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals("hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals(SeekStatus.Found, termsEnum.SeekCeil(NewBytesRef("beer")));
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(NewBytesRef("zzz")));
         // seekExact()
         AssertTrue(termsEnum.SeekExact(NewBytesRef("beer")));
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         AssertTrue(termsEnum.SeekExact(NewBytesRef("hello")));
-        AssertEquals("hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals("hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         AssertTrue(termsEnum.SeekExact(NewBytesRef("world")));
-        AssertEquals("world", termsEnum.Term().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals("world", termsEnum.Term.Utf8ToString());
+        AssertEquals(2, termsEnum.Ord);
         AssertFalse(termsEnum.SeekExact(NewBytesRef("bogus")));
         // seek(ord)
         termsEnum.SeekExact(0);
-        AssertEquals("beer", termsEnum.Term().Utf8ToString());
-        AssertEquals(0, termsEnum.Ord());
+        AssertEquals("beer", termsEnum.Term.Utf8ToString());
+        AssertEquals(0, termsEnum.Ord);
         termsEnum.SeekExact(1);
-        AssertEquals("hello", termsEnum.Term().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals("hello", termsEnum.Term.Utf8ToString());
+        AssertEquals(1, termsEnum.Ord);
         termsEnum.SeekExact(2);
-        AssertEquals("world", termsEnum.Term().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals("world", termsEnum.Term.Utf8ToString());
+        AssertEquals(2, termsEnum.Ord);
         // NORMAL automaton
         termsEnum = dv.Intersect(new CompiledAutomaton(Operations.Determinize(new RegExp(".*l.*").ToAutomaton(), Operations.DefaultDeterminizeWorkLimit)));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertEquals("world", termsEnum.Next().Utf8ToString());
-        AssertEquals(2, termsEnum.Ord());
+        AssertEquals(2, termsEnum.Ord);
         AssertNull(termsEnum.Next());
         // SINGLE automaton
         termsEnum = dv.Intersect(new CompiledAutomaton(new RegExp("hello").ToAutomaton()));
         AssertEquals("hello", termsEnum.Next().Utf8ToString());
-        AssertEquals(1, termsEnum.Ord());
+        AssertEquals(1, termsEnum.Ord);
         AssertNull(termsEnum.Next());
         ireader.Dispose();
         directory.Dispose();
@@ -2283,26 +2283,26 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void CompareStoredFieldWithSortedSetDV(DirectoryReader directoryReader, string storedField, string dvField)
     {
-        foreach (LeafReaderContext leaf in directoryReader.Leaves())
+        foreach (LeafReaderContext leaf in directoryReader.Leaves)
         {
-            LeafReader reader = leaf.Reader();
-            StoredFields storedFields = reader.StoredFields();
+            LeafReader reader = leaf.Reader;
+            StoredFields storedFields = reader.GetStoredFields();
             SortedSetDocValues docValues = reader.GetSortedSetDocValues(dvField);
             if (docValues == null)
             {
                 // no stored values at all
-                for (int doc = 0; doc < reader.MaxDoc(); doc++)
+                for (int doc = 0; doc < reader.MaxDoc; doc++)
                 {
-                    AssertArrayEquals(new string[0], storedFields.Document(doc).GetValues(storedField));
+                    AssertArrayEquals(new string[0], storedFields.GetDocument(doc).GetValues(storedField));
                 }
 
                 continue;
             }
 
             // sequentially
-            for (int doc = 0; doc < reader.MaxDoc(); doc++)
+            for (int doc = 0; doc < reader.MaxDoc; doc++)
             {
-                string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                 if (storedValues.Length == 0)
                 {
                     AssertFalse(docValues.AdvanceExact(doc));
@@ -2322,8 +2322,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                         break;
                 }
 
-                AssertEquals(doc, docValues.DocID());
-                AssertEquals(storedValues.Length, docValues.DocValueCount());
+                AssertEquals(doc, docValues.DocID);
+                AssertEquals(storedValues.Length, docValues.DocValueCount);
                 int repeats = 1 + Random().NextInt(3);
                 for (int r = 0; r < repeats; r++)
                 {
@@ -2332,7 +2332,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                         AssertTrue(docValues.AdvanceExact(doc));
                     }
 
-                    for (int v = 0; v < docValues.DocValueCount(); v++)
+                    for (int v = 0; v < docValues.DocValueCount; v++)
                     {
                         long ord = docValues.NextOrd();
                         AssertEquals(storedValues[v], docValues.LookupOrd(ord).Utf8ToString());
@@ -2345,13 +2345,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             for (int i = 0; i < iters; i++)
             {
                 docValues = reader.GetSortedSetDocValues(dvField);
-                for (int doc = Random().NextInt(leaf.Reader().MaxDoc()); doc < reader.MaxDoc(); doc++)
+                for (int doc = Random().NextInt(leaf.Reader.MaxDoc); doc < reader.MaxDoc; doc++)
                 {
-                    string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                    string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                     if (docValues.AdvanceExact(doc))
                     {
-                        AssertEquals(doc, docValues.DocID());
-                        AssertEquals(storedValues.Length, docValues.DocValueCount());
+                        AssertEquals(doc, docValues.DocID);
+                        AssertEquals(storedValues.Length, docValues.DocValueCount);
                         int repeats = 1 + Random().NextInt(3);
                         for (int r = 0; r < repeats; r++)
                         {
@@ -2360,7 +2360,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                                 AssertTrue(docValues.AdvanceExact(doc));
                             }
 
-                            for (int v = 0; v < docValues.DocValueCount(); v++)
+                            for (int v = 0; v < docValues.DocValueCount; v++)
                             {
                                 long ord = docValues.NextOrd();
                                 AssertEquals(storedValues[v], docValues.LookupOrd(ord).Utf8ToString());
@@ -2381,14 +2381,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             for (int i = 0; i < iters; i++)
             {
                 docValues = reader.GetSortedSetDocValues(dvField);
-                int doc = Random().NextInt(leaf.Reader().MaxDoc());
+                int doc = Random().NextInt(leaf.Reader.MaxDoc);
                 while (doc != NoMoreDocs)
                 {
                     int nextDoc = docValues.Advance(doc);
                     // no stored fields in between
-                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc() : nextDoc); d++)
+                    for (int d = doc; d < (nextDoc == NoMoreDocs ? reader.MaxDoc : nextDoc); d++)
                     {
-                        string[] storedValues = storedFields.Document(d).GetValues(storedField);
+                        string[] storedValues = storedFields.GetDocument(d).GetValues(storedField);
                         AssertArrayEquals(new string[0], storedValues);
                     }
 
@@ -2396,7 +2396,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                     if (doc != NoMoreDocs)
                     {
                         int repeats = 1 + Random().NextInt(3);
-                        string[] storedValues = storedFields.Document(doc).GetValues(storedField);
+                        string[] storedValues = storedFields.GetDocument(doc).GetValues(storedField);
                         for (int r = 0; r < repeats; r++)
                         {
                             if (r > 0 || Random().NextBoolean())
@@ -2404,7 +2404,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                                 AssertTrue(docValues.AdvanceExact(doc));
                             }
 
-                            for (int v = 0; v < docValues.DocValueCount(); v++)
+                            for (int v = 0; v < docValues.DocValueCount; v++)
                             {
                                 long ord = docValues.NextOrd();
                                 AssertEquals(storedValues[v], docValues.LookupOrd(ord).Utf8ToString());
@@ -2676,11 +2676,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         NumericDocValues dv = ar.GetNumericDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(0, dv.LongValue());
+        AssertEquals(0, dv.LongValue);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
@@ -2703,11 +2703,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         NumericDocValues dv = ar.GetNumericDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(0, dv.LongValue());
+        AssertEquals(0, dv.LongValue);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
@@ -2734,13 +2734,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         NumericDocValues dv = ar.GetNumericDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(0, dv.LongValue());
+        AssertEquals(0, dv.LongValue);
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(5, dv.LongValue());
+        AssertEquals(5, dv.LongValue);
         ir.Dispose();
         directory.Dispose();
     }
@@ -2761,11 +2761,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         BinaryDocValues dv = ar.GetBinaryDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef(), dv.BinaryValue());
+        AssertEquals(NewBytesRef(), dv.BinaryValue);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
@@ -2788,11 +2788,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         BinaryDocValues dv = ar.GetBinaryDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef(), dv.BinaryValue());
+        AssertEquals(NewBytesRef(), dv.BinaryValue);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
@@ -2819,13 +2819,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iw.ForceMerge(1);
         iw.Dispose();
         IndexReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReader ar = ir.Leaves()[0].Reader();
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReader ar = ir.Leaves[0].Reader;
         BinaryDocValues dv = ar.GetBinaryDocValues("dv1");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef(), dv.BinaryValue());
+        AssertEquals(NewBytesRef(), dv.BinaryValue);
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(NewBytesRef("boo"), dv.BinaryValue());
+        AssertEquals(NewBytesRef("boo"), dv.BinaryValue);
         AssertEquals(NoMoreDocs, dv.NextDoc());
         ir.Dispose();
         directory.Dispose();
@@ -2910,25 +2910,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             try
             {
                 startingGun.Await();
-                foreach (LeafReaderContext context in ir.Leaves())
+                foreach (LeafReaderContext context in ir.Leaves)
                 {
-                    LeafReader r = context.Reader();
-                    StoredFields storedFields = r.StoredFields();
+                    LeafReader r = context.Reader;
+                    StoredFields storedFields = r.GetStoredFields();
                     BinaryDocValues binaries = r.GetBinaryDocValues("dvBin");
                     SortedDocValues sorted = r.GetSortedDocValues("dvSorted");
                     NumericDocValues numerics = r.GetNumericDocValues("dvNum");
-                    for (int j = 0; j < r.MaxDoc(); j++)
+                    for (int j = 0; j < r.MaxDoc; j++)
                     {
-                        BytesRef binaryValue = storedFields.Document(j).GetBinaryValue("storedBin");
+                        BytesRef binaryValue = storedFields.GetDocument(j).GetBinaryValue("storedBin");
                         AssertEquals(j, binaries.NextDoc());
-                        BytesRef scratch = binaries.BinaryValue();
+                        BytesRef scratch = binaries.BinaryValue;
                         AssertEquals(binaryValue, scratch);
                         AssertEquals(j, sorted.NextDoc());
-                        scratch = sorted.LookupOrd(sorted.OrdValue());
+                        scratch = sorted.LookupOrd(sorted.OrdValue);
                         AssertEquals(binaryValue, scratch);
-                        string expected = storedFields.Document(j)["storedNum"];
+                        string expected = storedFields.GetDocument(j)["storedNum"];
                         AssertEquals(j, numerics.NextDoc());
-                        AssertEquals(long.Parse(expected), numerics.LongValue());
+                        AssertEquals(long.Parse(expected), numerics.LongValue);
                     }
                 }
 
@@ -3065,47 +3065,47 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             try
             {
                 startingGun.Await();
-                foreach (LeafReaderContext context in ir.Leaves())
+                foreach (LeafReaderContext context in ir.Leaves)
                 {
-                    LeafReader r = context.Reader();
-                    StoredFields storedFields = r.StoredFields();
+                    LeafReader r = context.Reader;
+                    StoredFields storedFields = r.GetStoredFields();
                     BinaryDocValues binaries = r.GetBinaryDocValues("dvBin");
                     SortedDocValues sorted = r.GetSortedDocValues("dvSorted");
                     NumericDocValues numerics = r.GetNumericDocValues("dvNum");
                     SortedSetDocValues sortedSet = r.GetSortedSetDocValues("dvSortedSet");
                     SortedNumericDocValues sortedNumeric = r.GetSortedNumericDocValues("dvSortedNumeric");
-                    for (int j = 0; j < r.MaxDoc(); j++)
+                    for (int j = 0; j < r.MaxDoc; j++)
                     {
-                        BytesRef binaryValue = storedFields.Document(j).GetBinaryValue("storedBin");
+                        BytesRef binaryValue = storedFields.GetDocument(j).GetBinaryValue("storedBin");
                         if (binaryValue != null)
                         {
                             if (binaries != null)
                             {
                                 AssertEquals(j, binaries.NextDoc());
-                                BytesRef scratch = binaries.BinaryValue();
+                                BytesRef scratch = binaries.BinaryValue;
                                 AssertEquals(binaryValue, scratch);
                                 AssertEquals(j, sorted.NextDoc());
-                                scratch = sorted.LookupOrd(sorted.OrdValue());
+                                scratch = sorted.LookupOrd(sorted.OrdValue);
                                 AssertEquals(binaryValue, scratch);
                             }
                         }
 
-                        string number = storedFields.Document(j)["storedNum"];
+                        string number = storedFields.GetDocument(j)["storedNum"];
                         if (number != null)
                         {
                             if (numerics != null)
                             {
                                 AssertEquals(j, numerics.Advance(j));
-                                AssertEquals(long.Parse(number), numerics.LongValue());
+                                AssertEquals(long.Parse(number), numerics.LongValue);
                             }
                         }
 
-                        string[] values = storedFields.Document(j).GetValues("storedSortedSet");
+                        string[] values = storedFields.GetDocument(j).GetValues("storedSortedSet");
                         if (values.Length > 0)
                         {
                             AssertNotNull(sortedSet);
                             AssertEquals(j, sortedSet.NextDoc());
-                            AssertEquals(values.Length, sortedSet.DocValueCount());
+                            AssertEquals(values.Length, sortedSet.DocValueCount);
                             foreach (string s in values)
                             {
                                 long ord = sortedSet.NextOrd();
@@ -3114,12 +3114,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                             }
                         }
 
-                        string[] numValues = storedFields.Document(j).GetValues("storedSortedNumeric");
+                        string[] numValues = storedFields.GetDocument(j).GetValues("storedSortedNumeric");
                         if (numValues.Length > 0)
                         {
                             AssertNotNull(sortedNumeric);
                             AssertEquals(j, sortedNumeric.NextDoc());
-                            AssertEquals(numValues.Length, sortedNumeric.DocValueCount());
+                            AssertEquals(numValues.Length, sortedNumeric.DocValueCount);
                             foreach (string numValue in numValues)
                             {
                                 long v = sortedNumeric.NextValue();
@@ -3220,12 +3220,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
                 infoStream.AutoFlush = false;
                 startingGun.Await();
-                foreach (LeafReaderContext leaf in r.Leaves())
+                foreach (LeafReaderContext leaf in r.Leaves)
                 {
-                    CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)leaf.Reader(), infoStream, true);
-                    if (status.error != null)
+                    CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)leaf.Reader, infoStream, true);
+                    if (status.Error != null)
                     {
-                        throw status.error;
+                        throw status.Error;
                     }
                 }
             }
@@ -3278,8 +3278,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             for (int j = 0; j < 5; j++)
             {
                 AssertEquals(j, values.NextDoc());
-                BytesRef result = values.BinaryValue();
-                AssertTrue(result.length == 0 || result.length == 1 << i);
+                BytesRef result = values.BinaryValue;
+                AssertTrue(result.Length == 0 || result.Length == 1 << i);
             }
 
             r.Dispose();
@@ -3297,11 +3297,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(5, dv.NextValue());
         reader.Dispose();
         directory.Dispose();
@@ -3318,11 +3318,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(5, dv.NextValue());
         AssertEquals(NoMoreDocs, dv.NextDoc());
         reader.Dispose();
@@ -3365,11 +3365,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(-5, dv.NextValue());
         AssertEquals(11, dv.NextValue());
         reader.Dispose();
@@ -3387,11 +3387,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(11, dv.NextValue());
         AssertEquals(11, dv.NextValue());
         reader.Dispose();
@@ -3410,11 +3410,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(-5, dv.NextValue());
         AssertEquals(11, dv.NextValue());
         AssertEquals(NoMoreDocs, dv.NextDoc());
@@ -3439,14 +3439,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
-        if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+        if (Asserts.Enabled && !(reader.Leaves.Count == 1))
             throw new InvalidOperationException("reader.Leaves().Count==1");
-        SortedNumericDocValues dv = reader.Leaves()[0].Reader().GetSortedNumericDocValues("dv");
+        SortedNumericDocValues dv = reader.Leaves[0].Reader.GetSortedNumericDocValues("dv");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(11, dv.NextValue());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(-5, dv.NextValue());
         reader.Dispose();
         directory.Dispose();
@@ -3531,28 +3531,28 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void DoTestSortedSetEnumAdvanceIndependently(SortedSetDocValues dv)
     {
-        if (dv.GetValueCount() < 2)
+        if (dv.ValueCount < 2)
         {
             return;
         }
 
         IList<BytesRef> terms = new List<BytesRef>();
-        TermsEnum te = dv.TermsEnum();
+        TermsEnum te = dv.GetTermsEnum();
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
         // Make sure that calls to next() does not modify the term of the other enum
-        TermsEnum enum1 = dv.TermsEnum();
-        TermsEnum enum2 = dv.TermsEnum();
+        TermsEnum enum1 = dv.GetTermsEnum();
+        TermsEnum enum2 = dv.GetTermsEnum();
         BytesRefBuilder term1 = new BytesRefBuilder();
         BytesRefBuilder term2 = new BytesRefBuilder();
         term1.CopyBytes(enum1.Next());
         term2.CopyBytes(enum2.Next());
         term1.CopyBytes(enum1.Next());
-        AssertEquals(term1.Get(), enum1.Term());
-        AssertEquals(term2.Get(), enum2.Term());
+        AssertEquals(term1.Get(), enum1.Term);
+        AssertEquals(term2.Get(), enum2.Term);
         // Same for seekCeil
-        enum1 = dv.TermsEnum();
-        enum2 = dv.TermsEnum();
+        enum1 = dv.GetTermsEnum();
+        enum2 = dv.GetTermsEnum();
         term1 = new BytesRefBuilder();
         term2 = new BytesRefBuilder();
         term2.CopyBytes(enum2.Next());
@@ -3560,38 +3560,38 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         seekTerm.Append(terms[0]);
         seekTerm.Append((byte)0);
         enum1.SeekCeil(seekTerm.Get());
-        term1.CopyBytes(enum1.Term());
-        AssertEquals(term1.Get(), enum1.Term());
-        AssertEquals(term2.Get(), enum2.Term());
+        term1.CopyBytes(enum1.Term);
+        AssertEquals(term1.Get(), enum1.Term);
+        AssertEquals(term2.Get(), enum2.Term);
         // Same for seekCeil on an exact value
-        enum1 = dv.TermsEnum();
-        enum2 = dv.TermsEnum();
+        enum1 = dv.GetTermsEnum();
+        enum2 = dv.GetTermsEnum();
         term1 = new BytesRefBuilder();
         term2 = new BytesRefBuilder();
         term2.CopyBytes(enum2.Next());
         enum1.SeekCeil(terms[1]);
-        term1.CopyBytes(enum1.Term());
-        AssertEquals(term1.Get(), enum1.Term());
-        AssertEquals(term2.Get(), enum2.Term());
+        term1.CopyBytes(enum1.Term);
+        AssertEquals(term1.Get(), enum1.Term);
+        AssertEquals(term2.Get(), enum2.Term);
         // Same for seekExact
-        enum1 = dv.TermsEnum();
-        enum2 = dv.TermsEnum();
+        enum1 = dv.GetTermsEnum();
+        enum2 = dv.GetTermsEnum();
         term1 = new BytesRefBuilder();
         term2 = new BytesRefBuilder();
         term2.CopyBytes(enum2.Next());
         bool found = enum1.SeekExact(terms[1]);
         AssertTrue(found);
-        term1.CopyBytes(enum1.Term());
+        term1.CopyBytes(enum1.Term);
         // Same for seek by ord
-        enum1 = dv.TermsEnum();
-        enum2 = dv.TermsEnum();
+        enum1 = dv.GetTermsEnum();
+        enum2 = dv.GetTermsEnum();
         term1 = new BytesRefBuilder();
         term2 = new BytesRefBuilder();
         term2.CopyBytes(enum2.Next());
         enum1.SeekExact(1);
-        term1.CopyBytes(enum1.Term());
-        AssertEquals(term1.Get(), enum1.Term());
-        AssertEquals(term2.Get(), enum2.Term());
+        term1.CopyBytes(enum1.Term);
+        AssertEquals(term1.Get(), enum1.Term);
+        AssertEquals(term2.Get(), enum2.Term);
     }
 
     // same as testSortedMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
@@ -3619,7 +3619,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
-        TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -3652,7 +3652,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
-        TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -3893,12 +3893,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         // Now search the index:
         IndexReader r = w.GetReader();
-        StoredFields storedFields = r.StoredFields();
-        BitSet missing = new FixedBitSet(r.MaxDoc());
-        for (int docID = 0; docID < r.MaxDoc(); docID++)
+        StoredFields storedFields = r.GetStoredFields();
+        BitSet missing = new FixedBitSet(r.MaxDoc);
+        for (int docID = 0; docID < r.MaxDoc; docID++)
         {
-            Document doc = storedFields.Document(docID);
-            if (missingSet.Contains(doc.GetField("id").NumericValue()))
+            Document doc = storedFields.GetDocument(docID);
+            if (missingSet.Contains(doc.GetField("id").NumericValue))
             {
                 missing.Set(docID);
             }
@@ -3908,7 +3908,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int iter = 0; iter < numIters; iter++)
         {
             DocIdSetIterator values = fieldCreator.GetEnumerator(r);
-            AssertEquals(-1, values.DocID());
+            AssertEquals(-1, values.DocID);
             while (true)
             {
                 int docID;
@@ -3922,7 +3922,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                     if (Random().NextInt(10) == 7)
                     {
                         // big jump
-                        range = r.MaxDoc() - values.DocID();
+                        range = r.MaxDoc - values.DocID;
                     }
                     else
                     {
@@ -3931,7 +3931,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                     }
 
                     int inc = TestUtil.NextInt(Random(), 1, range);
-                    docID = values.Advance(values.DocID() + inc);
+                    docID = values.Advance(values.DocID + inc);
                 }
 
                 if (docID == NoMoreDocs)

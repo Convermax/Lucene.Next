@@ -20,7 +20,7 @@ public interface IWritableBytes
     /// <summary>
     /// Gets the number of bytes.
     /// </summary>
-    long Size();
+    long Count { get; }
     /// <summary>
     /// Writes the bytes to the provided <see cref="DataOutput"/>.
     /// </summary>

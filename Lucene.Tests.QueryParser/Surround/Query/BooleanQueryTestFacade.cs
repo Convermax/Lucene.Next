@@ -49,7 +49,7 @@ public class BooleanQueryTestFacade
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            docBase = context.docBase;
+            docBase = context.DocBase;
         }
 
         public override void Collect(int docNr)
@@ -77,10 +77,7 @@ public class BooleanQueryTestFacade
             totalMatched++;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Search.ScoreMode.Complete;
 
         internal virtual void CheckNrHits()
         {

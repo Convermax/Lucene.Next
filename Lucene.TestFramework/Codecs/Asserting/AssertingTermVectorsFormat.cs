@@ -10,7 +10,7 @@ namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingTermVectorsFormat : TermVectorsFormat
 {
     private readonly TermVectorsFormat @delegate;
-    public AssertingTermVectorsFormat() : this(TestUtil.GetDefaultCodec().TermVectorsFormat())
+    public AssertingTermVectorsFormat() : this(TestUtil.GetDefaultCodec().TermVectorsFormat)
     {
     }
 
@@ -19,14 +19,14 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         this.@delegate = @delegate;
     }
 
-    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
+    public override TermVectorsReader GetVectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
-        return new AssertingTermVectorsReader(@delegate.VectorsReader(directory, segmentInfo, fieldInfos, context), segmentInfo.MaxDoc());
+        return new AssertingTermVectorsReader(@delegate.GetVectorsReader(directory, segmentInfo, fieldInfos, context), segmentInfo.MaxDoc);
     }
 
-    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
+    public override TermVectorsWriter GetVectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
-        return new AssertingTermVectorsWriter(@delegate.VectorsWriter(directory, segmentInfo, context));
+        return new AssertingTermVectorsWriter(@delegate.GetVectorsWriter(directory, segmentInfo, context));
     }
 
     public override string ToString()
@@ -204,12 +204,12 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             // that this will skip
             if (Asserts.Enabled && !(docStatus == Status.Undefined))
                 throw new InvalidOperationException("docStatus==Status.UNDEFINED");
-            TermVectorsReader[] readers = mergeState.termVectorsReaders;
+            TermVectorsReader[] readers = mergeState.TermVectorsReaders;
             for (int i = 0; i < readers.Length; i++)
             {
                 if (readers[i] != null && readers[i] is AssertingTermVectorsReader == false)
                 {
-                    readers[i] = new AssertingTermVectorsReader(readers[i], mergeState.maxDocs[i]);
+                    readers[i] = new AssertingTermVectorsReader(readers[i], mergeState.MaxDocs[i]);
                 }
             }
 
@@ -236,10 +236,7 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
             @in.Dispose();
         }
 
-        public override long RamBytesUsed()
-        {
-            return @in.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @in.RamBytesUsed;
 
         public virtual ICollection<IAccountable> GetChildResources()
         {

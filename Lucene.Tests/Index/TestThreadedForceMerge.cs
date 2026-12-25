@@ -28,7 +28,7 @@ public class TestThreadedForceMerge : LuceneTestCase
         for (int iter = 0; iter < NumIter; iter++)
         {
             int iterFinal = iter;
-            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(1000);
+            ((LogMergePolicy)writer.Config.MergePolicy).MergeFactor = 1000;
             FieldType customType = new FieldType(StringField.TypeStored);
             customType.SetOmitNorms(true);
             for (int i = 0; i < 200; i++)
@@ -39,7 +39,7 @@ public class TestThreadedForceMerge : LuceneTestCase
                 writer.AddDocument(d);
             }
 
-            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(4);
+            ((LogMergePolicy)writer.Config.MergePolicy).MergeFactor = 4;
             ThreadWrapper[] threads = new ThreadWrapper[NumThreads];
             for (int i = 0; i < NumThreads; i++)
             {
@@ -54,13 +54,13 @@ public class TestThreadedForceMerge : LuceneTestCase
                 threads[i].Join();
             AssertTrue(!failed);
             int expectedDocCount = (int)((1 + iter) * (200 + 8 * NumIter2 * (NumThreads / 2.0) * (1 + NumThreads)));
-            AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().numDocs);
-            AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().maxDoc);
+            AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().NumDocs + " maxDoc=" + writer.GetDocStats().MaxDoc + " config=" + writer.Config, expectedDocCount, writer.GetDocStats().NumDocs);
+            AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().NumDocs + " maxDoc=" + writer.GetDocStats().MaxDoc + " config=" + writer.Config, expectedDocCount, writer.GetDocStats().MaxDoc);
             writer.Dispose();
             writer = new IndexWriter(directory, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(2));
             DirectoryReader reader = DirectoryReader.Open(directory);
-            AssertEquals("reader=" + reader, 1, reader.Leaves().Count);
-            AssertEquals(expectedDocCount, reader.NumDocs());
+            AssertEquals("reader=" + reader, 1, reader.Leaves.Count);
+            AssertEquals(expectedDocCount, reader.NumDocs);
             reader.Dispose();
         }
 

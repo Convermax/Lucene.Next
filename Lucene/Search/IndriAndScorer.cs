@@ -12,7 +12,7 @@ public class IndriAndScorer : IndriDisjunctionScorer
 
     internal override float Score(IList<Scorer> subScorers)
     {
-        int docId = this.DocID();
+        int docId = this.DocID;
         return ScoreDoc(subScorers, docId);
     }
 
@@ -29,7 +29,7 @@ public class IndriAndScorer : IndriDisjunctionScorer
         {
             if (scorer is IndriScorer indriScorer)
             {
-                int scorerDocId = indriScorer.DocID();
+                int scorerDocId = indriScorer.DocID;
                 // If the query exists in the document, score the document
                 // Otherwise, compute a smoothing score, which acts like an idf
                 // for subqueries/terms
@@ -43,9 +43,9 @@ public class IndriAndScorer : IndriDisjunctionScorer
                     tempScore = indriScorer.SmoothingScore(docId);
                 }
 
-                tempScore *= indriScorer.GetBoost();
+                tempScore *= indriScorer.Boost;
                 score += tempScore;
-                boostSum += indriScorer.GetBoost();
+                boostSum += indriScorer.Boost;
             }
         }
 

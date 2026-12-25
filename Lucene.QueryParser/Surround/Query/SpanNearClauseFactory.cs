@@ -21,25 +21,13 @@ public class SpanNearClauseFactory
     private string fieldName;
     private Dictionary<SpanQuery, float> weightBySpanQuery;
     private BasicQueryFactory qf;
-    public virtual IndexReader GetIndexReader()
-    {
-        return reader;
-    }
+    public virtual IndexReader IndexReader => reader;
 
-    public virtual string GetFieldName()
-    {
-        return fieldName;
-    }
+    public virtual string FieldName => fieldName;
 
-    public virtual BasicQueryFactory GetBasicQueryFactory()
-    {
-        return qf;
-    }
+    public virtual BasicQueryFactory BasicQueryFactory => qf;
 
-    public virtual int Size()
-    {
-        return weightBySpanQuery.Count;
-    }
+    public virtual int Count => weightBySpanQuery.Count;
 
     public virtual void Clear()
     {
@@ -68,14 +56,14 @@ public class SpanNearClauseFactory
         if (q.GetType() == typeof(MatchNoDocsQuery))
             return;
         if (Asserts.Enabled && !(q is SpanQuery))
-            throw new InvalidOperationException("Expected SpanQuery: " + q.ToString(GetFieldName()));
+            throw new InvalidOperationException("Expected SpanQuery: " + q.ToString(FieldName));
         float boost = 1F;
         AddSpanQueryWeighted((SpanQuery)q, boost);
     }
 
     public virtual SpanQuery MakeSpanClause()
     {
-        SpanQuery[] spanQueries = new SpanQuery[Size()];
+        SpanQuery[] spanQueries = new SpanQuery[Count];
         IEnumerator<SpanQuery> sqi = weightBySpanQuery.KeySet().GetEnumerator();
         int i = 0;
         while (sqi.MoveNext())

@@ -14,7 +14,7 @@ public sealed class ConcurrentHashSet<T> : ICollection<T>, IReadOnlyCollection<T
     public int Count => items.Count;
     public bool IsReadOnly => false;
 
-    public bool IsEmpty() => items.IsEmpty;
+    public bool IsEmpty => items.IsEmpty;
     public bool Add(T item) => items.TryAdd(item, 0);
     public bool TryRemove(T item) => items.TryRemove(item, out _);
     public bool Contains(T item) => items.ContainsKey(item);

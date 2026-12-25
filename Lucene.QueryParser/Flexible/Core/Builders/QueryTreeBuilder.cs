@@ -114,7 +114,7 @@ public class QueryTreeBuilder : IQueryBuilder
         IQueryBuilder builder = null;
         if (this.fieldNameBuilders != null && node is IFieldableNode fieldableNode)
         {
-            CharSequence field = fieldableNode.GetField();
+            CharSequence field = fieldableNode.Field;
             if (field != null)
             {
                 field = field.ToString();

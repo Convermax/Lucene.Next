@@ -30,67 +30,53 @@ public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPosi
 
     /// <summary>
     /// <inheritdoc/>
+    /// <para><inheritdoc/></para>
     /// </summary>
     /// <seealso cref="IPositionIncrementAttribute"/>
-    public virtual void SetPositionIncrement(int positionIncrement)
+    public virtual int PositionIncrement
     {
-        if (positionIncrement < 0)
+        get => positionIncrement;
+        set
         {
-            throw new ArgumentException("Increment must be zero or greater: " + positionIncrement);
+            if (value < 0)
+            {
+                throw new ArgumentException("Increment must be zero or greater: " + value);
+            }
+
+            this.positionIncrement = value;
         }
-
-        this.positionIncrement = positionIncrement;
     }
 
     /// <summary>
     /// <inheritdoc/>
-    /// </summary>
-    /// <seealso cref="IPositionIncrementAttribute"/>
-    public virtual int GetPositionIncrement()
-    {
-        return positionIncrement;
-    }
-
-    /// <summary>
-    /// <inheritdoc/>
+    /// <para><inheritdoc/></para>
     /// </summary>
     /// <seealso cref="IPositionLengthAttribute"/>
-    public virtual void SetPositionLength(int positionLength)
+    public virtual int PositionLength
     {
-        if (positionLength < 1)
+        get => positionLength;
+        set
         {
-            throw new ArgumentException("Position length must be 1 or greater: got " + positionLength);
+            if (value < 1)
+            {
+                throw new ArgumentException("Position length must be 1 or greater: got " + value);
+            }
+
+            this.positionLength = value;
         }
-
-        this.positionLength = positionLength;
-    }
-
-    /// <summary>
-    /// <inheritdoc/>
-    /// </summary>
-    /// <seealso cref="IPositionLengthAttribute"/>
-    public virtual int GetPositionLength()
-    {
-        return positionLength;
     }
 
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
     /// <seealso cref="IOffsetAttribute"/>
-    public virtual int StartOffset()
-    {
-        return startOffset;
-    }
+    public virtual int StartOffset => startOffset;
 
     /// <summary>
     /// <inheritdoc/>
     /// </summary>
     /// <seealso cref="IOffsetAttribute"/>
-    public virtual int EndOffset()
-    {
-        return endOffset;
-    }
+    public virtual int EndOffset => endOffset;
 
     /// <summary>
     /// <inheritdoc/>
@@ -109,35 +95,27 @@ public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPosi
 
     /// <summary>
     /// <inheritdoc/>
+    /// <para><inheritdoc/></para>
     /// </summary>
     /// <seealso cref="ITypeAttribute"/>
-    public virtual string Type()
+    public virtual string Type
     {
-        return type;
+        get => type;
+        set => this.type = value;
     }
 
-    /// <summary>
-    /// <inheritdoc/>
-    /// </summary>
-    /// <seealso cref="ITypeAttribute"/>
-    public virtual void SetType(string type)
+    public virtual int TermFrequency
     {
-        this.type = type;
-    }
-
-    public virtual void SetTermFrequency(int termFrequency)
-    {
-        if (termFrequency < 1)
+        get => termFrequency;
+        set
         {
-            throw new ArgumentException("Term frequency must be 1 or greater; got " + termFrequency);
+            if (value < 1)
+            {
+                throw new ArgumentException("Term frequency must be 1 or greater; got " + value);
+            }
+
+            this.termFrequency = value;
         }
-
-        this.termFrequency = termFrequency;
-    }
-
-    public virtual int GetTermFrequency()
-    {
-        return termFrequency;
     }
 
     /// <summary>
@@ -198,7 +176,7 @@ public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPosi
     {
         if (target is PackedTokenAttributeImpl to)
         {
-            to.CopyBuffer(Buffer, 0, Length());
+            to.CopyBuffer(Buffer, 0, Length);
             to.positionIncrement = positionIncrement;
             to.positionLength = positionLength;
             to.startOffset = startOffset;
@@ -210,10 +188,10 @@ public class PackedTokenAttributeImpl : CharTermAttribute, ITypeAttribute, IPosi
         {
             base.CopyTo(target);
             ((IOffsetAttribute)target).SetOffset(startOffset, endOffset);
-            ((IPositionIncrementAttribute)target).SetPositionIncrement(positionIncrement);
-            ((IPositionLengthAttribute)target).SetPositionLength(positionLength);
-            ((ITypeAttribute)target).SetType(type);
-            ((ITermFrequencyAttribute)target).SetTermFrequency(termFrequency);
+            ((IPositionIncrementAttribute)target).PositionIncrement = positionIncrement;
+            ((IPositionLengthAttribute)target).PositionLength = positionLength;
+            ((ITypeAttribute)target).Type = type;
+            ((ITermFrequencyAttribute)target).TermFrequency = termFrequency;
         }
     }
 

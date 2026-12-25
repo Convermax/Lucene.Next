@@ -42,9 +42,9 @@ public sealed class BKDRadixSelector
         // between two points we tie break first using the data-only dimensions and if those are still
         // equal
         // we tie-break on the docID. Here we account for all bytes used in the process.
-        this.bytesSorted = config.bytesPerDim + (config.numDims - config.numIndexDims) * config.bytesPerDim + sizeof(int);
-        int numberOfPointsOffline = MaxSizeOfflineBuffer / config.BytesPerDoc();
-        this.offlineBuffer = new byte[numberOfPointsOffline * config.BytesPerDoc()];
+        this.bytesSorted = config.BytesPerDim + (config.NumDims - config.NumIndexDims) * config.BytesPerDim + sizeof(int);
+        int numberOfPointsOffline = MaxSizeOfflineBuffer / config.BytesPerDoc;
+        this.offlineBuffer = new byte[numberOfPointsOffline * config.BytesPerDoc];
         this.partitionBucket = new int[bytesSorted];
         this.histogram = new long[HistogramSize];
         this.scratch = new byte[bytesSorted];
@@ -74,15 +74,15 @@ public sealed class BKDRadixSelector
         if (Asserts.Enabled && !(partitionSlices.Length > 1))
             throw new InvalidOperationException("[partition alices] must be > 1, got " + partitionSlices.Length);
         // If we are on heap then we just select on heap
-        if (points.writer is HeapPointWriter hpw)
+        if (points.Writer is HeapPointWriter hpw)
         {
             byte[] partition = HeapRadixSelect(hpw, dim, checked((int)from), checked((int)to), checked((int)partitionPoint), dimCommonPrefix);
-            partitionSlices[0] = new PathSlice(points.writer, from, partitionPoint - from);
-            partitionSlices[1] = new PathSlice(points.writer, partitionPoint, to - partitionPoint);
+            partitionSlices[0] = new PathSlice(points.Writer, from, partitionPoint - from);
+            partitionSlices[1] = new PathSlice(points.Writer, partitionPoint, to - partitionPoint);
             return partition;
         }
 
-        OfflinePointWriter offlinePointWriter = (OfflinePointWriter)points.writer;
+        OfflinePointWriter offlinePointWriter = (OfflinePointWriter)points.Writer;
         using (IPointWriter left = GetPointWriter(partitionPoint - from, "left" + dim))
         using (IPointWriter right = GetPointWriter(to - partitionPoint, "right" + dim))
         {
@@ -109,22 +109,22 @@ public sealed class BKDRadixSelector
     {
         // find common prefix
         int commonPrefixPosition = bytesSorted;
-        int offset = dim * config.bytesPerDim;
+        int offset = dim * config.BytesPerDim;
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
         {
             if (Asserts.Enabled && !(commonPrefixPosition > dimCommonPrefix))
                 throw new InvalidOperationException("commonPrefixPosition>dimCommonPrefix");
             reader.Next();
-            IPointValue pointValue = reader.PointValue();
-            BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
+            IPointValue pointValue = reader.PointValue;
+            BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes;
             // copy dimension
-            Array.Copy(packedValueDocID.bytes, packedValueDocID.offset + offset, scratch, 0, config.bytesPerDim);
+            Array.Copy(packedValueDocID.Bytes, packedValueDocID.Offset + offset, scratch, 0, config.BytesPerDim);
             // copy data dimensions and docID
-            Array.Copy(packedValueDocID.bytes, packedValueDocID.offset + config.PackedIndexBytesLength(), scratch, config.bytesPerDim, (config.numDims - config.numIndexDims) * config.bytesPerDim + sizeof(int));
+            Array.Copy(packedValueDocID.Bytes, packedValueDocID.Offset + config.PackedIndexBytesLength, scratch, config.BytesPerDim, (config.NumDims - config.NumIndexDims) * config.BytesPerDim + sizeof(int));
             for (long i = from + 1; i < to; i++)
             {
                 reader.Next();
-                pointValue = reader.PointValue();
+                pointValue = reader.PointValue;
                 if (commonPrefixPosition == dimCommonPrefix)
                 {
                     histogram[GetBucket(offset, commonPrefixPosition, pointValue)]++;
@@ -133,7 +133,7 @@ public sealed class BKDRadixSelector
                     for (long j = i + 1; j < to; j++)
                     {
                         reader.Next();
-                        pointValue = reader.PointValue();
+                        pointValue = reader.PointValue;
                         histogram[GetBucket(offset, commonPrefixPosition, pointValue)]++;
                     }
 
@@ -142,21 +142,21 @@ public sealed class BKDRadixSelector
                 else
                 {
                     // Check common prefix and adjust histogram
-                    int startIndex = Math.Min(dimCommonPrefix, config.bytesPerDim);
-                    int endIndex = Math.Min(commonPrefixPosition, config.bytesPerDim);
-                    packedValueDocID = pointValue.PackedValueDocIDBytes();
-                    int j = Arrays.Mismatch(scratch, startIndex, endIndex, packedValueDocID.bytes, packedValueDocID.offset + offset + startIndex, packedValueDocID.offset + offset + endIndex);
+                    int startIndex = Math.Min(dimCommonPrefix, config.BytesPerDim);
+                    int endIndex = Math.Min(commonPrefixPosition, config.BytesPerDim);
+                    packedValueDocID = pointValue.PackedValueDocIDBytes;
+                    int j = Arrays.Mismatch(scratch, startIndex, endIndex, packedValueDocID.Bytes, packedValueDocID.Offset + offset + startIndex, packedValueDocID.Offset + offset + endIndex);
                     if (j == -1)
                     {
-                        if (commonPrefixPosition > config.bytesPerDim)
+                        if (commonPrefixPosition > config.BytesPerDim)
                         {
                             // Tie-break on data dimensions + docID
-                            int startTieBreak = config.PackedIndexBytesLength();
-                            int endTieBreak = startTieBreak + commonPrefixPosition - config.bytesPerDim;
-                            int k = Arrays.Mismatch(scratch, config.bytesPerDim, commonPrefixPosition, packedValueDocID.bytes, packedValueDocID.offset + startTieBreak, packedValueDocID.offset + endTieBreak);
+                            int startTieBreak = config.PackedIndexBytesLength;
+                            int endTieBreak = startTieBreak + commonPrefixPosition - config.BytesPerDim;
+                            int k = Arrays.Mismatch(scratch, config.BytesPerDim, commonPrefixPosition, packedValueDocID.Bytes, packedValueDocID.Offset + startTieBreak, packedValueDocID.Offset + endTieBreak);
                             if (k != -1)
                             {
-                                commonPrefixPosition = config.bytesPerDim + k;
+                                commonPrefixPosition = config.BytesPerDim + k;
                                 Arrays.Fill(histogram, 0);
                                 histogram[scratch[commonPrefixPosition] & 0xff] = i - from;
                             }
@@ -189,15 +189,15 @@ public sealed class BKDRadixSelector
     private int GetBucket(int offset, int commonPrefixPosition, IPointValue pointValue)
     {
         int bucket;
-        if (commonPrefixPosition < config.bytesPerDim)
+        if (commonPrefixPosition < config.BytesPerDim)
         {
-            BytesRef packedValue = pointValue.PackedValue();
-            bucket = packedValue.bytes[packedValue.offset + offset + commonPrefixPosition] & 0xff;
+            BytesRef packedValue = pointValue.PackedValue;
+            bucket = packedValue.Bytes[packedValue.Offset + offset + commonPrefixPosition] & 0xff;
         }
         else
         {
-            BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
-            bucket = packedValueDocID.bytes[packedValueDocID.offset + config.PackedIndexBytesLength() + commonPrefixPosition - config.bytesPerDim] & 0xff;
+            BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes;
+            bucket = packedValueDocID.Bytes[packedValueDocID.Offset + config.PackedIndexBytesLength + commonPrefixPosition - config.BytesPerDim] & 0xff;
         }
 
         return bucket;
@@ -258,11 +258,11 @@ public sealed class BKDRadixSelector
         long newPartitionPoint = partitionPoint - from - leftCount;
         if (deltaPoints is HeapPointWriter hpw)
         {
-            return HeapPartition(hpw, left, right, dim, 0, (int)deltaPoints.Count(), checked((int)newPartitionPoint), ++commonPrefix);
+            return HeapPartition(hpw, left, right, dim, 0, (int)deltaPoints.Count, checked((int)newPartitionPoint), ++commonPrefix);
         }
         else
         {
-            return BuildHistogramAndPartition((OfflinePointWriter)deltaPoints, left, right, 0, deltaPoints.Count(), newPartitionPoint, ++iteration, ++commonPrefix, dim);
+            return BuildHistogramAndPartition((OfflinePointWriter)deltaPoints, left, right, 0, deltaPoints.Count, newPartitionPoint, ++iteration, ++commonPrefix, dim);
         }
     }
 
@@ -270,13 +270,13 @@ public sealed class BKDRadixSelector
     {
         if (Asserts.Enabled && !(bytePosition == bytesSorted - 1 || deltaPoints != null))
             throw new InvalidOperationException("bytePosition==bytesSorted-1||deltaPoints!=null");
-        int offset = dim * config.bytesPerDim;
+        int offset = dim * config.BytesPerDim;
         long tiebreakCounter = 0;
         using (OfflinePointReader reader = points.GetReader(from, to - from, offlineBuffer))
         {
             while (reader.Next())
             {
-                IPointValue pointValue = reader.PointValue();
+                IPointValue pointValue = reader.PointValue;
                 int bucket = GetBucket(offset, bytePosition, pointValue);
                 if (bucket < this.partitionBucket[bytePosition])
                 {
@@ -316,8 +316,8 @@ public sealed class BKDRadixSelector
 
     private byte[] PartitionPointFromCommonPrefix()
     {
-        byte[] partition = new byte[config.bytesPerDim];
-        for (int i = 0; i < config.bytesPerDim; i++)
+        byte[] partition = new byte[config.BytesPerDim];
+        for (int i = 0; i < config.BytesPerDim; i++)
         {
             partition[i] = (byte)partitionBucket[i];
         }
@@ -346,14 +346,14 @@ public sealed class BKDRadixSelector
 
     private byte[] HeapRadixSelect(HeapPointWriter points, int dim, int from, int to, int partitionPoint, int commonPrefixLength)
     {
-        int dimOffset = dim * config.bytesPerDim + commonPrefixLength;
-        int dimCmpBytes = config.bytesPerDim - commonPrefixLength;
-        int dataOffset = config.PackedIndexBytesLength() - dimCmpBytes;
+        int dimOffset = dim * config.BytesPerDim + commonPrefixLength;
+        int dimCmpBytes = config.BytesPerDim - commonPrefixLength;
+        int dataOffset = config.PackedIndexBytesLength - dimCmpBytes;
         new AnonymousRadixSelector(bytesSorted - commonPrefixLength, this, points, dimCmpBytes, dimOffset, dataOffset, commonPrefixLength, dim).Select(from, to, partitionPoint);
-        byte[] partition = new byte[config.bytesPerDim];
+        byte[] partition = new byte[config.BytesPerDim];
         IPointValue pointValue = points.GetPackedValueSlice(partitionPoint);
-        BytesRef packedValue = pointValue.PackedValue();
-        Array.Copy(packedValue.bytes, packedValue.offset + dim * config.bytesPerDim, partition, 0, config.bytesPerDim);
+        BytesRef packedValue = pointValue.PackedValue;
+        Array.Copy(packedValue.Bytes, packedValue.Offset + dim * config.BytesPerDim, partition, 0, config.BytesPerDim);
         return partition;
     }
 
@@ -366,17 +366,17 @@ public sealed class BKDRadixSelector
 
         public override void SetPivot(int i)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 this.aclass.points.CopyDim(i, dimStart, this.pclass.scratch, 0);
             }
 
-            points.CopyDataDimsAndDoc(i, this.pclass.scratch, this.pclass.config.bytesPerDim);
+            points.CopyDataDimsAndDoc(i, this.pclass.scratch, this.pclass.config.BytesPerDim);
         }
 
         protected override int Compare(int i, int j)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 int cmp = this.aclass.points.CompareDim(i, j, dimStart);
                 if (cmp != 0)
@@ -390,7 +390,7 @@ public sealed class BKDRadixSelector
 
         public override int ComparePivot(int j)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 int cmp = this.aclass.points.CompareDim(j, this.pclass.scratch, 0, dimStart);
                 if (cmp != 0)
@@ -399,7 +399,7 @@ public sealed class BKDRadixSelector
                 }
             }
 
-            return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.bytesPerDim);
+            return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.BytesPerDim);
         }
 
         private readonly BKDRadixSelector pclass;
@@ -435,7 +435,7 @@ public sealed class BKDRadixSelector
         protected override Selector GetFallbackSelector(int d)
         {
             int skypedBytes = d + commonPrefixLength;
-            int dimStart = dim * this.pclass.config.bytesPerDim;
+            int dimStart = dim * this.pclass.config.BytesPerDim;
             return new AnonymousIntroSelector(this.pclass, this, skypedBytes, dimStart, points);
         }
 
@@ -463,9 +463,9 @@ public sealed class BKDRadixSelector
     /// </summary>
     public void HeapRadixSort(HeapPointWriter points, int from, int to, int dim, int commonPrefixLength)
     {
-        int dimOffset = dim * config.bytesPerDim + commonPrefixLength;
-        int dimCmpBytes = config.bytesPerDim - commonPrefixLength;
-        int dataOffset = config.PackedIndexBytesLength() - dimCmpBytes;
+        int dimOffset = dim * config.BytesPerDim + commonPrefixLength;
+        int dimCmpBytes = config.BytesPerDim - commonPrefixLength;
+        int dataOffset = config.PackedIndexBytesLength - dimCmpBytes;
         new AnonymousMSBRadixSorter(bytesSorted - commonPrefixLength, this, points, dimCmpBytes, dimOffset, dataOffset, commonPrefixLength, dim).Sort(from, to);
     }
 
@@ -478,17 +478,17 @@ public sealed class BKDRadixSelector
 
         protected override void SetPivot(int i)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 points.CopyDim(i, dimStart, this.pclass.scratch, 0);
             }
 
-            points.CopyDataDimsAndDoc(i, this.pclass.scratch, this.pclass.config.bytesPerDim);
+            points.CopyDataDimsAndDoc(i, this.pclass.scratch, this.pclass.config.BytesPerDim);
         }
 
         protected override int Compare(int i, int j)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 int cmp = points.CompareDim(i, j, dimStart);
                 if (cmp != 0)
@@ -502,7 +502,7 @@ public sealed class BKDRadixSelector
 
         protected override int ComparePivot(int j)
         {
-            if (skypedBytes < this.pclass.config.bytesPerDim)
+            if (skypedBytes < this.pclass.config.BytesPerDim)
             {
                 int cmp = points.CompareDim(j, this.pclass.scratch, 0, dimStart);
                 if (cmp != 0)
@@ -511,7 +511,7 @@ public sealed class BKDRadixSelector
                 }
             }
 
-            return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.bytesPerDim);
+            return points.CompareDataDimsAndDoc(j, this.pclass.scratch, this.pclass.config.BytesPerDim);
         }
 
         private readonly BKDRadixSelector pclass;
@@ -545,7 +545,7 @@ public sealed class BKDRadixSelector
         protected override Sorter GetFallbackSorter(int k)
         {
             int skypedBytes = k + commonPrefixLength;
-            int dimStart = dim * this.pclass.config.bytesPerDim;
+            int dimStart = dim * this.pclass.config.BytesPerDim;
             return new AnonymousIntroSorter(this.pclass, skypedBytes, dimStart, points);
         }
 
@@ -616,7 +616,7 @@ public sealed class BKDRadixSelector
     /// <summary>
     /// Sliced reference to points in an PointWriter.
     /// </summary>
-    public record PathSlice(IPointWriter writer, long start, long count)
+    public record PathSlice(IPointWriter Writer, long Start, long Count)
     {
     }
 }

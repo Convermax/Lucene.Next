@@ -25,10 +25,10 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         int numSnapshots = 3;
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
-        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
-        AssertNull(psdp.GetLastSaveFile());
+        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
+        AssertNull(psdp.LastSaveFile);
         PrepareIndexAndSnapshots(psdp, writer, numSnapshots);
-        AssertNotNull(psdp.GetLastSaveFile());
+        AssertNotNull(psdp.LastSaveFile);
         writer.Dispose();
         // Make sure only 1 save file exists:
         int count = 0;
@@ -47,15 +47,15 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         // Re-initialize and verify snapshots were persisted
         psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
         writer = new IndexWriter(dir, GetConfig(Random(), psdp));
-        psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        psdp = (PersistentSnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         AssertEquals(numSnapshots, psdp.GetSnapshots().Count);
-        AssertEquals(numSnapshots, psdp.GetSnapshotCount());
+        AssertEquals(numSnapshots, psdp.SnapshotCount);
         AssertSnapshotExists(dir, psdp, numSnapshots, false);
         writer.AddDocument(new Document());
         writer.Commit();
         snapshots.Add(psdp.Snapshot());
         AssertEquals(numSnapshots + 1, psdp.GetSnapshots().Count);
-        AssertEquals(numSnapshots + 1, psdp.GetSnapshotCount());
+        AssertEquals(numSnapshots + 1, psdp.SnapshotCount);
         AssertSnapshotExists(dir, psdp, numSnapshots + 1, false);
         writer.Dispose();
         dir.Dispose();
@@ -85,7 +85,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CreateOrAppend)));
         writer.AddDocument(new Document());
         writer.Commit();
-        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         try
         {
             psdp.Snapshot();
@@ -101,7 +101,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
             }
         }
 
-        AssertEquals(0, psdp.GetSnapshotCount());
+        AssertEquals(0, psdp.SnapshotCount);
         writer.Dispose();
         AssertEquals(1, DirectoryReader.ListCommits(dir).Count);
         dir.Dispose();
@@ -122,12 +122,12 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
-        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();
         psdp.Release(snapshots[0]);
         psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
-        AssertEquals("Should have no snapshots !", 0, psdp.GetSnapshotCount());
+        AssertEquals("Should have no snapshots !", 0, psdp.SnapshotCount);
         dir.Dispose();
     }
 
@@ -135,12 +135,12 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy(dir)));
-        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         PrepareIndexAndSnapshots(psdp, writer, 1);
         writer.Dispose();
-        psdp.Release(snapshots[0].GetGeneration());
+        psdp.Release(snapshots[0].Generation);
         psdp = new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.Append);
-        AssertEquals("Should have no snapshots !", 0, psdp.GetSnapshotCount());
+        AssertEquals("Should have no snapshots !", 0, psdp.SnapshotCount);
         dir.Dispose();
     }
 }

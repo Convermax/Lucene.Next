@@ -60,7 +60,7 @@ public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumera
 
     public override bool HasNext()
     {
-        if (queue.Size() > 0)
+        if (queue.Count > 0)
         {
             return true;
         }
@@ -81,7 +81,7 @@ public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumera
         // restore queue
         PushTop();
         // gather equal top elements
-        if (queue.Size() > 0)
+        if (queue.Count > 0)
         {
             PullTop();
         }
@@ -111,7 +111,7 @@ public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumera
         if (removeDuplicates)
         {
             // extract all subs from the queue that have the same top element
-            while (queue.Size() != 0 && queue.Top().current.Equals(top[0].current))
+            while (queue.Count != 0 && queue.Top.current.Equals(top[0].current))
             {
                 top[numTop++] = queue.Pop();
             }

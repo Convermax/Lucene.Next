@@ -35,7 +35,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
         IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.Default);
         IORunnable finalizer = w.Finish(@out, @out, @out);
-        long indexFP = @out.GetFilePointer();
+        long indexFP = @out.FilePointer;
         finalizer();
         @out.Dispose();
         IndexInput @in = dir.OpenInput("1d.bkd", IOContext.Default);
@@ -43,8 +43,8 @@ public class Test4BBKDPoints : LuceneTestCase
         PointValues r = new BKDReader(@in, @in, @in);
         CheckIndex.VerifyPointsVisitor visitor = new CheckIndex.VerifyPointsVisitor("1d", numDocs, r);
         r.Intersect(visitor);
-        AssertEquals(r.Size(), visitor.GetPointCountSeen());
-        AssertEquals(r.GetDocCount(), visitor.GetDocCountSeen());
+        AssertEquals(r.Count, visitor.PointCountSeen);
+        AssertEquals(r.DocCount, visitor.DocCountSeen);
         @in.Dispose();
         dir.Dispose();
     }
@@ -79,7 +79,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
         IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.Default);
         IORunnable finalizer = w.Finish(@out, @out, @out);
-        long indexFP = @out.GetFilePointer();
+        long indexFP = @out.FilePointer;
         finalizer();
         @out.Dispose();
         IndexInput @in = dir.OpenInput("2d.bkd", IOContext.Default);
@@ -87,8 +87,8 @@ public class Test4BBKDPoints : LuceneTestCase
         PointValues r = new BKDReader(@in, @in, @in);
         CheckIndex.VerifyPointsVisitor visitor = new CheckIndex.VerifyPointsVisitor("2d", numDocs, r);
         r.Intersect(visitor);
-        AssertEquals(r.Size(), visitor.GetPointCountSeen());
-        AssertEquals(r.GetDocCount(), visitor.GetDocCountSeen());
+        AssertEquals(r.Count, visitor.PointCountSeen);
+        AssertEquals(r.DocCount, visitor.DocCountSeen);
         @in.Dispose();
         dir.Dispose();
     }

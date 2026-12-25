@@ -121,27 +121,27 @@ internal abstract class SpatialQuery : Query
             return null;
         }
 
-        FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(field);
+        FieldInfo fieldInfo = reader.FieldInfos.GetFieldInfo(field);
         if (fieldInfo == null)
         {
             // No docs in this segment indexed this field at all
             return null;
         }
 
-        PointValues.Relation rel = spatialVisitor.GetInnerFunction(queryRelation).Apply(values.GetMinPackedValue(), values.GetMaxPackedValue());
+        PointValues.Relation rel = spatialVisitor.GetInnerFunction(queryRelation).Apply(values.MinPackedValue, values.MaxPackedValue);
         if (rel == Relation.CellOutsideQuery || (rel == Relation.CellInsideQuery && queryRelation == QueryRelation.Contains))
         {
             // no documents match the query
             return null;
         }
-        else if (values.GetDocCount() == reader.MaxDoc() && rel == Relation.CellInsideQuery)
+        else if (values.DocCount == reader.MaxDoc && rel == Relation.CellInsideQuery)
         {
             // all documents match the query
             return new AnonymousScorerSupplier(score, scoreMode, reader);
         }
         else
         {
-            if (queryRelation != QueryRelation.Intersects && queryRelation != QueryRelation.Contains && values.GetDocCount() != values.Size() && HasAnyHits(spatialVisitor, queryRelation, values) == false)
+            if (queryRelation != QueryRelation.Intersects && queryRelation != QueryRelation.Contains && values.DocCount != values.Count && HasAnyHits(spatialVisitor, queryRelation, values) == false)
             {
                 // First we check if we have any hits so we are fast in the adversarial case where
                 // the shape does not match any documents and we are in the dense case
@@ -157,13 +157,10 @@ internal abstract class SpatialQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new ConstantScoreScorer(score, scoreMode, DocIdSetIterator.All(reader.MaxDoc()));
+            return new ConstantScoreScorer(score, scoreMode, DocIdSetIterator.All(reader.MaxDoc));
         }
 
-        public override long Cost()
-        {
-            return reader.MaxDoc();
-        }
+        public override long Cost => reader.MaxDoc;
 
         private readonly float score;
         private readonly ScoreMode scoreMode;
@@ -203,9 +200,9 @@ internal abstract class SpatialQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             return this.pclass.GetScorerSupplier(reader, spatialVisitor, scoreMode, boost, Score());
         }
 
@@ -230,22 +227,16 @@ internal abstract class SpatialQuery : Query
     /// <summary>
     /// returns the field name
     /// </summary>
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
     /// <summary>
     /// returns the query relation
     /// </summary>
-    public virtual ShapeField.QueryRelation GetQueryRelation()
-    {
-        return queryRelation;
-    }
+    public virtual ShapeField.QueryRelation QueryRelation => queryRelation;
 
     public override int GetHashCode()
     {
-        int hash = ClassHash();
+        int hash = ClassHash;
         hash = 31 * hash + field.GetHashCode();
         hash = 31 * hash + queryRelation.GetHashCode();
         hash = 31 * hash + Arrays.GetHashCode(geometries);
@@ -309,7 +300,7 @@ internal abstract class SpatialQuery : Query
                     return GetContainsDenseScorer(reader, boost, scoreMode);
                 case QueryRelation.Within:
                 case QueryRelation.Disjoint:
-                    return values.GetDocCount() == values.Size() ? GetSparseScorer(reader, boost, scoreMode) : GetDenseScorer(reader, boost, scoreMode);
+                    return values.DocCount == values.Count ? GetSparseScorer(reader, boost, scoreMode) : GetDenseScorer(reader, boost, scoreMode);
                 default:
                     throw new ArgumentException("Unsupported query type :[" + queryRelation.Name() + "]");
             }
@@ -320,25 +311,25 @@ internal abstract class SpatialQuery : Query
         /// </summary>
         private Scorer GetSparseScorer(LeafReader reader, float boost, ScoreMode scoreMode)
         {
-            if (queryRelation == QueryRelation.Disjoint && values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
+            if (queryRelation == QueryRelation.Disjoint && values.DocCount == reader.MaxDoc && values.DocCount == values.Count && Cost > reader.MaxDoc / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the query
-                FixedBitSet result = new FixedBitSet(reader.MaxDoc());
-                result.Set(0, reader.MaxDoc());
+                FixedBitSet result = new FixedBitSet(reader.MaxDoc);
+                result.Set(0, reader.MaxDoc);
                 long[] cost = new long[]
                 {
-                    reader.MaxDoc()
+                    reader.MaxDoc
                 };
                 values.Intersect(GetInverseDenseVisitor(spatialVisitor, queryRelation, result, cost));
                 DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
                 return new ConstantScoreScorer(boost, scoreMode, iterator);
             }
-            else if (values.GetDocCount() < (values.Size() >>> 2))
+            else if (values.DocCount < (values.Count >>> 2))
             {
                 // we use a dense structure so we can skip already visited documents
-                FixedBitSet result = new FixedBitSet(reader.MaxDoc());
+                FixedBitSet result = new FixedBitSet(reader.MaxDoc);
                 long[] cost = new long[]
                 {
                     0
@@ -351,9 +342,9 @@ internal abstract class SpatialQuery : Query
             }
             else
             {
-                DocIdSetBuilder docIdSetBuilder = new DocIdSetBuilder(reader.MaxDoc(), values);
+                DocIdSetBuilder docIdSetBuilder = new DocIdSetBuilder(reader.MaxDoc, values);
                 values.Intersect(GetSparseVisitor(spatialVisitor, queryRelation, docIdSetBuilder));
-                DocIdSetIterator iterator = docIdSetBuilder.Build().GetEnumerator();
+                DocIdSetIterator iterator = docIdSetBuilder.Build().GetIterator();
                 return new ConstantScoreScorer(boost, scoreMode, iterator);
             }
         }
@@ -363,17 +354,17 @@ internal abstract class SpatialQuery : Query
         /// </summary>
         private Scorer GetDenseScorer(LeafReader reader, float boost, ScoreMode scoreMode)
         {
-            FixedBitSet result = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet result = new FixedBitSet(reader.MaxDoc);
             long[] cost;
-            if (values.GetDocCount() == reader.MaxDoc())
+            if (values.DocCount == reader.MaxDoc)
             {
                 cost = new long[]
                 {
-                    values.Size()
+                    values.Count
                 };
                 // In this case we can spare one visit to the tree, all documents
                 // are potential matches
-                result.Set(0, reader.MaxDoc());
+                result.Set(0, reader.MaxDoc);
                 // Remove false positives
                 values.Intersect(GetInverseDenseVisitor(spatialVisitor, queryRelation, result, cost));
             }
@@ -384,7 +375,7 @@ internal abstract class SpatialQuery : Query
                     0
                 };
                 // Get potential  documents.
-                FixedBitSet excluded = new FixedBitSet(reader.MaxDoc());
+                FixedBitSet excluded = new FixedBitSet(reader.MaxDoc);
                 values.Intersect(GetDenseVisitor(spatialVisitor, queryRelation, result, excluded, cost));
                 result.AndNot(excluded);
                 // Remove false positives, we only care about the inner nodes as intersecting
@@ -401,13 +392,13 @@ internal abstract class SpatialQuery : Query
 
         private Scorer GetContainsDenseScorer(LeafReader reader, float boost, ScoreMode scoreMode)
         {
-            FixedBitSet result = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet result = new FixedBitSet(reader.MaxDoc);
             long[] cost = new long[]
             {
                 0
             };
             // Get potential  documents.
-            FixedBitSet excluded = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet excluded = new FixedBitSet(reader.MaxDoc);
             values.Intersect(GetContainsDenseVisitor(spatialVisitor, queryRelation, result, excluded, cost));
             result.AndNot(excluded);
             if (Asserts.Enabled && !(cost[0] > 0 || result.Cardinality() == 0))
@@ -416,17 +407,20 @@ internal abstract class SpatialQuery : Query
             return new ConstantScoreScorer(boost, scoreMode, iterator);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                // Computing the cost may be expensive, so only do it if necessary
-                cost = values.EstimateDocCount(GetEstimateVisitor(spatialVisitor, queryRelation));
-                if (Asserts.Enabled && !(cost >= 0))
-                    throw new InvalidOperationException("cost>=0");
-            }
+                if (cost == -1)
+                {
+                    // Computing the cost may be expensive, so only do it if necessary
+                    cost = values.EstimateDocCount(GetEstimateVisitor(spatialVisitor, queryRelation));
+                    if (Asserts.Enabled && !(cost >= 0))
+                        throw new InvalidOperationException("cost>=0");
+                }
 
-            return cost;
+                return cost;
+            }
         }
     }
 
@@ -550,17 +544,17 @@ internal abstract class SpatialQuery : Query
         public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
-            cost[0] += iterator.Cost();
+            cost[0] += iterator.Cost;
         }
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                result.Set(@ref.ints[@ref.offset + i]);
+                result.Set(@ref.Ints[@ref.Offset + i]);
             }
 
-            cost[0] += @ref.length;
+            cost[0] += @ref.Length;
         }
 
         public override void Visit(int docID, byte[] t)
@@ -621,18 +615,18 @@ internal abstract class SpatialQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                result.Set(@ref.ints[@ref.offset + i]);
+                result.Set(@ref.Ints[@ref.Offset + i]);
             }
 
-            cost[0] += @ref.length;
+            cost[0] += @ref.Length;
         }
 
         public override void Visit(DocIdSetIterator iterator)
         {
             result.Or(iterator);
-            cost[0] += iterator.Cost();
+            cost[0] += iterator.Cost;
         }
 
         public override void Visit(int docID, byte[] t)
@@ -707,9 +701,9 @@ internal abstract class SpatialQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                Visit(@ref.ints[@ref.offset + i]);
+                Visit(@ref.Ints[@ref.Offset + i]);
             }
         }
 
@@ -789,18 +783,18 @@ internal abstract class SpatialQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                result.Clear(@ref.ints[@ref.offset + i]);
+                result.Clear(@ref.Ints[@ref.Offset + i]);
             }
 
-            cost[0] = Math.Max(0, cost[0] - @ref.length);
+            cost[0] = Math.Max(0, cost[0] - @ref.Length);
         }
 
         public override void Visit(DocIdSetIterator iterator)
         {
             result.AndNot(iterator);
-            cost[0] = Math.Max(0, cost[0] - iterator.Cost());
+            cost[0] = Math.Max(0, cost[0] - iterator.Cost);
         }
 
         public override void Visit(int docID, byte[] packedTriangle)
@@ -864,9 +858,9 @@ internal abstract class SpatialQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                Visit(@ref.ints[@ref.offset + i]);
+                Visit(@ref.Ints[@ref.Offset + i]);
             }
         }
 
@@ -975,10 +969,7 @@ internal abstract class SpatialQuery : Query
             this.wrapsCoordinateSystem = wrapsCoordinateSystem;
         }
 
-        protected virtual bool WrapsCoordinateSystem()
-        {
-            return wrapsCoordinateSystem;
-        }
+        protected virtual bool WrapsCoordinateSystem => wrapsCoordinateSystem;
 
         /// <summary>
         /// Checks if the rectangle contains the provided point
@@ -990,7 +981,7 @@ internal abstract class SpatialQuery : Query
                 return false;
             }
 
-            if (WrapsCoordinateSystem())
+            if (WrapsCoordinateSystem)
             {
                 return (x > maxX && x < minX) == false;
             }

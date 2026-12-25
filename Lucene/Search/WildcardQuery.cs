@@ -55,7 +55,7 @@ public class WildcardQuery : AutomatonQuery
     public static Automaton ToAutomaton(Term wildcardquery)
     {
         IList<Automaton> automata = new List<Automaton>();
-        string wildcardText = wildcardquery.Text();
+        string wildcardText = wildcardquery.Text;
         for (int i = 0; i < wildcardText.Length;)
         {
             int c = wildcardText.CodePointAt(i);
@@ -103,10 +103,7 @@ public class WildcardQuery : AutomatonQuery
     /// <summary>
     /// Returns the pattern term.
     /// </summary>
-    public virtual Term GetTerm()
-    {
-        return term;
-    }
+    public virtual Term Term => term;
 
     /// <summary>
     /// Prints a user-readable version of this query.
@@ -114,13 +111,13 @@ public class WildcardQuery : AutomatonQuery
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!GetField().Equals(field))
+        if (!Field.Equals(field))
         {
-            buffer.Append(GetField());
+            buffer.Append(Field);
             buffer.Append(":");
         }
 
-        buffer.Append(term.Text());
+        buffer.Append(term.Text);
         return buffer.ToString();
     }
 }

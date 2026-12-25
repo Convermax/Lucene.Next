@@ -67,7 +67,7 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(0, reader.MaxDoc());
+                AssertEquals(0, reader.MaxDoc);
             }
         }
     }
@@ -88,10 +88,10 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.MaxDoc());
-                BinaryDocValues dv = reader.Leaves()[0].Reader().GetBinaryDocValues("dv");
+                AssertEquals(1, reader.MaxDoc);
+                BinaryDocValues dv = reader.Leaves[0].Reader.GetBinaryDocValues("dv");
                 AssertTrue(dv.AdvanceExact(0));
-                AssertEquals(new BytesRef("only"), dv.BinaryValue());
+                AssertEquals(new BytesRef("only"), dv.BinaryValue);
             }
         }
     }
@@ -125,7 +125,7 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(numDocs, reader.MaxDoc());
+                AssertEquals(numDocs, reader.MaxDoc);
             }
         }
     }
@@ -166,7 +166,7 @@ public class TestBinarySortField : LuceneTestCase
             // reopening with the same sort is fine
             using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
             {
-                AssertEquals(1, w.GetDocStats().maxDoc);
+                AssertEquals(1, w.GetDocStats().MaxDoc);
             }
 
             // reopening with a different binary sort is rejected
@@ -295,27 +295,27 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
+                    LeafReader leaf = ctx.Reader;
                     NumericDocValues parents = leaf.GetNumericDocValues("parent");
                     BinaryDocValues sort = leaf.GetBinaryDocValues("sort");
-                    StoredFields storedFields = leaf.StoredFields();
+                    StoredFields storedFields = leaf.GetStoredFields();
                     BytesRef previous = null;
                     int previousDoc = -1;
                     int doc;
                     while ((doc = parents.NextDoc()) != DocIdSetIterator.NoMoreDocs)
                     {
                         AssertTrue("parent must have the sort value", sort.AdvanceExact(doc));
-                        BytesRef current = BytesRef.DeepCopyOf(sort.BinaryValue());
-                        AssertEquals("parent", storedFields.Document(doc)["role"]);
-                        int block = int.Parse(storedFields.Document(doc)["block"]);
+                        BytesRef current = BytesRef.DeepCopyOf(sort.BinaryValue);
+                        AssertEquals("parent", storedFields.GetDocument(doc)["role"]);
+                        int block = int.Parse(storedFields.GetDocument(doc)["block"]);
                         // every doc preceding this parent (back to the previous parent) is one of its children
                         // and belongs to the same block: the block stayed intact through sort + merge.
                         for (int d = previousDoc + 1; d < doc; d++)
                         {
-                            AssertEquals("child", storedFields.Document(d)["role"]);
-                            AssertEquals(block, int.Parse(storedFields.Document(d)["block"]));
+                            AssertEquals("child", storedFields.GetDocument(d)["role"]);
+                            AssertEquals(block, int.Parse(storedFields.GetDocument(d)["block"]));
                         }
 
                         if (previous != null)
@@ -426,12 +426,12 @@ public class TestBinarySortField : LuceneTestCase
                     NumericDocValues num = leaf.GetNumericDocValues("num");
                     BytesRef prevBin = null;
                     long prevNum = 0;
-                    for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+                    for (int doc = 0; doc < leaf.MaxDoc; doc++)
                     {
                         AssertTrue(bin.AdvanceExact(doc));
                         AssertTrue(num.AdvanceExact(doc));
-                        BytesRef curBin = BytesRef.DeepCopyOf(bin.BinaryValue());
-                        long curNum = num.LongValue();
+                        BytesRef curBin = BytesRef.DeepCopyOf(bin.BinaryValue);
+                        long curNum = num.LongValue;
                         if (doc > 0)
                         {
                             if (binaryFirst)
@@ -493,19 +493,19 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertTrue("expected multiple flush-sorted segments", reader.Leaves().Count > 1);
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                AssertTrue("expected multiple flush-sorted segments", reader.Leaves.Count > 1);
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    BinaryDocValues da = ctx.Reader().GetBinaryDocValues("a");
-                    BinaryDocValues db = ctx.Reader().GetBinaryDocValues("b");
+                    BinaryDocValues da = ctx.Reader.GetBinaryDocValues("a");
+                    BinaryDocValues db = ctx.Reader.GetBinaryDocValues("b");
                     BytesRef prevA = null;
                     BytesRef prevB = null;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(da.AdvanceExact(doc));
                         AssertTrue(db.AdvanceExact(doc));
-                        BytesRef a = BytesRef.DeepCopyOf(da.BinaryValue());
-                        BytesRef b = BytesRef.DeepCopyOf(db.BinaryValue());
+                        BytesRef a = BytesRef.DeepCopyOf(da.BinaryValue);
+                        BytesRef b = BytesRef.DeepCopyOf(db.BinaryValue);
                         if (prevA != null)
                         {
                             int c = prevA.CompareTo(a);
@@ -569,23 +569,23 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // the persisted sort deserializes through three different providers
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    AssertEquals(sort, ctx.Reader().GetMetaData().sort);
-                    BinaryDocValues da = ctx.Reader().GetBinaryDocValues("a");
-                    BinaryDocValues db = ctx.Reader().GetBinaryDocValues("b");
-                    NumericDocValues dn = ctx.Reader().GetNumericDocValues("n");
+                    AssertEquals(sort, ctx.Reader.MetaData.Sort);
+                    BinaryDocValues da = ctx.Reader.GetBinaryDocValues("a");
+                    BinaryDocValues db = ctx.Reader.GetBinaryDocValues("b");
+                    NumericDocValues dn = ctx.Reader.GetNumericDocValues("n");
                     BytesRef prevA = null;
                     BytesRef prevB = null;
                     long prevN = 0;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(da.AdvanceExact(doc));
                         AssertTrue(db.AdvanceExact(doc));
                         AssertTrue(dn.AdvanceExact(doc));
-                        BytesRef a = BytesRef.DeepCopyOf(da.BinaryValue());
-                        BytesRef b = BytesRef.DeepCopyOf(db.BinaryValue());
-                        long n = dn.LongValue();
+                        BytesRef a = BytesRef.DeepCopyOf(da.BinaryValue);
+                        BytesRef b = BytesRef.DeepCopyOf(db.BinaryValue);
+                        long n = dn.LongValue;
                         if (prevA != null)
                         {
                             int ca = FirstValueSortField.FirstValue(prevA).CompareTo(FirstValueSortField.FirstValue(a)); // decodes the first value
@@ -630,14 +630,14 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader r2 = DirectoryReader.Open(src2))
             {
                 IList<CodecReader> readers = new List<CodecReader>();
-                foreach (LeafReaderContext ctx in r1.Leaves())
+                foreach (LeafReaderContext ctx in r1.Leaves)
                 {
-                    readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader()));
+                    readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader));
                 }
 
-                foreach (LeafReaderContext ctx in r2.Leaves())
+                foreach (LeafReaderContext ctx in r2.Leaves)
                 {
-                    readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader()));
+                    readers.Add(SlowCodecReaderWrapper.Wrap(ctx.Reader));
                 }
 
                 w.AddIndexes(readers.ToArray());
@@ -707,13 +707,13 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
+                TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, reader.MaxDoc, new Sort(new BinarySortField("dv", reverse, missingValue)));
                 BytesRef previous = null;
                 bool previousMissing = false;
                 bool first = true;
-                foreach (ScoreDoc sd in td.scoreDocs)
+                foreach (ScoreDoc sd in td.ScoreDocs)
                 {
-                    BytesRef current = (BytesRef)((FieldDoc)sd).fields.GetValue(0);
+                    BytesRef current = (BytesRef)((FieldDoc)sd).Fields.GetValue(0);
                     bool missing = current == null;
                     if (first == false)
                     {
@@ -773,16 +773,16 @@ public class TestBinarySortField : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
                     // the persisted sort was deserialized through FirstValueSortField.Provider
-                    AssertEquals(new Sort(new FirstValueSortField("dv", reverse)), ctx.Reader().GetMetaData().sort);
-                    BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("dv");
+                    AssertEquals(new Sort(new FirstValueSortField("dv", reverse)), ctx.Reader.MetaData.Sort);
+                    BinaryDocValues dv = ctx.Reader.GetBinaryDocValues("dv");
                     BytesRef previous = null;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(dv.AdvanceExact(doc));
-                        BytesRef current = BytesRef.DeepCopyOf(dv.BinaryValue());
+                        BytesRef current = BytesRef.DeepCopyOf(dv.BinaryValue);
                         if (previous != null)
                         {
                             int cmp = FirstValueSortField.FirstValue(previous).CompareTo(FirstValueSortField.FirstValue(current));
@@ -883,18 +883,18 @@ public class TestBinarySortField : LuceneTestCase
             {
                 if (merge == false)
                 {
-                    AssertTrue("expected multiple flush-sorted segments", reader.Leaves().Count > 1);
+                    AssertTrue("expected multiple flush-sorted segments", reader.Leaves.Count > 1);
                 }
 
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    AssertEquals(new Sort(new MinValueSortField("dv", reverse)), ctx.Reader().GetMetaData().sort);
-                    BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("dv");
+                    AssertEquals(new Sort(new MinValueSortField("dv", reverse)), ctx.Reader.MetaData.Sort);
+                    BinaryDocValues dv = ctx.Reader.GetBinaryDocValues("dv");
                     BytesRef previous = null;
-                    for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+                    for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
                     {
                         AssertTrue(dv.AdvanceExact(doc));
-                        BytesRef key = BytesRef.DeepCopyOf(MinValueSortField.Min(dv.BinaryValue()));
+                        BytesRef key = BytesRef.DeepCopyOf(MinValueSortField.Min(dv.BinaryValue));
                         if (previous != null)
                         {
                             int cmp = previous.CompareTo(key);
@@ -921,7 +921,7 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestCustomComparator()
     {
         // order by length first, then by unsigned bytes
-        IComparer<BytesRef> cmp = Comparator.ComparingInt((BytesRef b) => b.length).ThenComparing(Comparator.NaturalOrder<BytesRef>());
+        IComparer<BytesRef> cmp = Comparator.ComparingInt((BytesRef b) => b.Length).ThenComparing(Comparator.NaturalOrder<BytesRef>());
         IIndexSorter.BinarySorter sorter = new IIndexSorter.BinarySorter("test", false, cmp, (r) => DocValues.GetBinary(r, "dv"));
         using (Directory dir = NewDirectory())
         {
@@ -946,27 +946,27 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // flush path: random pairs within a leaf must follow the comparator
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    LeafReader leaf = ctx.Reader();
-                    IIndexSorter.DocComparator dc = sorter.GetDocComparator(leaf, leaf.MaxDoc());
+                    LeafReader leaf = ctx.Reader;
+                    IIndexSorter.DocComparator dc = sorter.GetDocComparator(leaf, leaf.MaxDoc);
                     IList<BytesRef> docValues = ReadAll(leaf, "dv");
                     for (int iter = 0; iter < 200; iter++)
                     {
-                        int a = Random().NextInt(leaf.MaxDoc());
-                        int b = Random().NextInt(leaf.MaxDoc());
+                        int a = Random().NextInt(leaf.MaxDoc);
+                        int b = Random().NextInt(leaf.MaxDoc);
                         AssertEquals(Integer.Signum(cmp.Compare(docValues[a], docValues[b])), Integer.Signum(dc(a, b)));
                     }
                 }
 
                 // merge path: advancing every segment in lock-step, cross-segment compares must follow the
                 // comparator
-                if (reader.Leaves().Count >= 2)
+                if (reader.Leaves.Count >= 2)
                 {
                     List<LeafReader> leaves = new List<LeafReader>();
-                    foreach (LeafReaderContext ctx in reader.Leaves())
+                    foreach (LeafReaderContext ctx in reader.Leaves)
                     {
-                        leaves.Add(ctx.Reader());
+                        leaves.Add(ctx.Reader);
                     }
 
                     IIndexSorter.IComparableValues cv = sorter.GetComparableValues(leaves);
@@ -977,10 +977,10 @@ public class TestBinarySortField : LuceneTestCase
                     }
 
                     int n = leaves.Count;
-                    int maxCommon = leaves[0].MaxDoc();
+                    int maxCommon = leaves[0].MaxDoc;
                     foreach (LeafReader leaf in leaves)
                     {
-                        maxCommon = Math.Min(maxCommon, leaf.MaxDoc());
+                        maxCommon = Math.Min(maxCommon, leaf.MaxDoc);
                     }
 
                     for (int doc = 0; doc < maxCommon; doc++)
@@ -1089,10 +1089,10 @@ public class TestBinarySortField : LuceneTestCase
     {
         IList<BytesRef> values = new List<BytesRef>();
         BinaryDocValues dv = leaf.GetBinaryDocValues(field);
-        for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+        for (int doc = 0; doc < leaf.MaxDoc; doc++)
         {
             AssertTrue("test assumes a value on every document", dv.AdvanceExact(doc));
-            values.Add(BytesRef.DeepCopyOf(dv.BinaryValue()));
+            values.Add(BytesRef.DeepCopyOf(dv.BinaryValue));
         }
 
         return values;
@@ -1103,16 +1103,16 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     private static void AssertLeavesSorted(DirectoryReader reader, bool reverse, bool missingLast)
     {
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            BinaryDocValues dv = ctx.Reader().GetBinaryDocValues("dv");
+            BinaryDocValues dv = ctx.Reader.GetBinaryDocValues("dv");
             BytesRef previous = null;
             bool previousMissing = false;
             bool first = true;
-            for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+            for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
             {
                 bool hasValue = dv != null && dv.AdvanceExact(doc);
-                BytesRef current = hasValue ? BytesRef.DeepCopyOf(dv.BinaryValue()) : null;
+                BytesRef current = hasValue ? BytesRef.DeepCopyOf(dv.BinaryValue) : null;
                 if (first == false)
                 {
                     int cmp = CompareForSort(previous, previousMissing, current, !hasValue, missingLast);
@@ -1180,9 +1180,9 @@ public class TestBinarySortField : LuceneTestCase
                 // Each segment is independently sorted; segments are not globally ordered relative to one
                 // another unless merged, so we verify the order within each leaf.
                 AssertLeavesSorted(reader, reverse, missingLast);
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    AssertNotNull("index sort not persisted", ctx.Reader().GetMetaData().sort);
+                    AssertNotNull("index sort not persisted", ctx.Reader.MetaData.Sort);
                 }
             }
         }
@@ -1241,10 +1241,10 @@ public class TestBinarySortField : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leaf = GetOnlyLeafReader(reader);
-                StoredFields storedFields = leaf.StoredFields();
-                for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+                StoredFields storedFields = leaf.GetStoredFields();
+                for (int doc = 0; doc < leaf.MaxDoc; doc++)
                 {
-                    order.Add(int.Parse(storedFields.Document(doc)["ord"]));
+                    order.Add(int.Parse(storedFields.GetDocument(doc)["ord"]));
                 }
             }
 
@@ -1269,21 +1269,15 @@ public class TestBinarySortField : LuceneTestCase
 
         protected override BinaryDocValues GetSortKeyDocValues(LeafReader reader)
         {
-            BinaryDocValues binary = DocValues.GetBinary(reader, GetField());
+            BinaryDocValues binary = DocValues.GetBinary(reader, Field);
             return new AnonymousBinaryDocValues(binary);
         }
 
         private sealed class AnonymousBinaryDocValues : BinaryDocValues
         {
-            public override BytesRef BinaryValue()
-            {
-                return FirstValue(binary.BinaryValue());
-            }
+            public override BytesRef BinaryValue => FirstValue(binary.BinaryValue);
 
-            public override int DocID()
-            {
-                return binary.DocID();
-            }
+            public override int DocID => binary.DocID;
 
             public override int NextDoc()
             {
@@ -1300,10 +1294,7 @@ public class TestBinarySortField : LuceneTestCase
                 return binary.AdvanceExact(t);
             }
 
-            public override long Cost()
-            {
-                return binary.Cost();
-            }
+            public override long Cost => binary.Cost;
 
             private readonly BinaryDocValues binary;
             public AnonymousBinaryDocValues(BinaryDocValues binary)
@@ -1314,9 +1305,9 @@ public class TestBinarySortField : LuceneTestCase
 
         internal static BytesRef FirstValue(BytesRef raw)
         {
-            ByteArrayDataInput @in = new ByteArrayDataInput(raw.bytes, raw.offset, raw.length);
+            ByteArrayDataInput @in = new ByteArrayDataInput(raw.Bytes, raw.Offset, raw.Length);
             int length = @in.ReadVInt();
-            return new BytesRef(raw.bytes, @in.GetPosition(), length);
+            return new BytesRef(raw.Bytes, @in.Position, length);
         }
 
         /// <summary>
@@ -1324,7 +1315,7 @@ public class TestBinarySortField : LuceneTestCase
         /// </summary>
         public new sealed class Provider : SortFieldProvider
         {
-            public Provider() : base(Name)
+            public Provider() : base(FirstValueSortField.Name)
             {
             }
 
@@ -1335,8 +1326,8 @@ public class TestBinarySortField : LuceneTestCase
 
             public override void WriteSortField(SortField sf, DataOutput @out)
             {
-                @out.WriteString(sf.GetField());
-                @out.WriteInt(sf.GetReverse() ? 1 : 0);
+                @out.WriteString(sf.Field);
+                @out.WriteInt(sf.Reverse ? 1 : 0);
             }
         }
     }
@@ -1357,21 +1348,15 @@ public class TestBinarySortField : LuceneTestCase
 
         protected override BinaryDocValues GetSortKeyDocValues(LeafReader reader)
         {
-            BinaryDocValues binary = DocValues.GetBinary(reader, GetField());
+            BinaryDocValues binary = DocValues.GetBinary(reader, Field);
             return new AnonymousBinaryDocValues1(binary);
         }
 
         private sealed class AnonymousBinaryDocValues1 : BinaryDocValues
         {
-            public override BytesRef BinaryValue()
-            {
-                return Min(binary.BinaryValue());
-            }
+            public override BytesRef BinaryValue => Min(binary.BinaryValue);
 
-            public override int DocID()
-            {
-                return binary.DocID();
-            }
+            public override int DocID => binary.DocID;
 
             public override int NextDoc()
             {
@@ -1388,10 +1373,7 @@ public class TestBinarySortField : LuceneTestCase
                 return binary.AdvanceExact(t);
             }
 
-            public override long Cost()
-            {
-                return binary.Cost();
-            }
+            public override long Cost => binary.Cost;
 
             private readonly BinaryDocValues binary;
             public AnonymousBinaryDocValues1(BinaryDocValues binary)
@@ -1406,13 +1388,13 @@ public class TestBinarySortField : LuceneTestCase
         /// </summary>
         internal static BytesRef Min(BytesRef raw)
         {
-            ByteArrayDataInput @in = new ByteArrayDataInput(raw.bytes, raw.offset, raw.length);
+            ByteArrayDataInput @in = new ByteArrayDataInput(raw.Bytes, raw.Offset, raw.Length);
             BytesRef best = null;
-            while (@in.Eof() == false)
+            while (@in.Eof == false)
             {
                 int length = @in.ReadVInt();
-                BytesRef value = new BytesRef(raw.bytes, @in.GetPosition(), length);
-                @in.SetPosition(@in.GetPosition() + length);
+                BytesRef value = new BytesRef(raw.Bytes, @in.Position, length);
+                @in.Position = @in.Position + length;
                 if (best == null || value.CompareTo(best) < 0)
                 {
                     best = value;
@@ -1427,7 +1409,7 @@ public class TestBinarySortField : LuceneTestCase
         /// </summary>
         public new sealed class Provider : SortFieldProvider
         {
-            public Provider() : base(Name)
+            public Provider() : base(MinValueSortField.Name)
             {
             }
 
@@ -1438,8 +1420,8 @@ public class TestBinarySortField : LuceneTestCase
 
             public override void WriteSortField(SortField sf, DataOutput @out)
             {
-                @out.WriteString(sf.GetField());
-                @out.WriteInt(sf.GetReverse() ? 1 : 0);
+                @out.WriteString(sf.Field);
+                @out.WriteInt(sf.Reverse ? 1 : 0);
             }
         }
     }

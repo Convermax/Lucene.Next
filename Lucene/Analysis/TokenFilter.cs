@@ -31,7 +31,7 @@ public abstract class TokenFilter : TokenStream, IUnwrappable<TokenStream>
     /// </para>
     /// <para>
     /// <b>NOTE:</b> The default implementation chains the call to the input TokenStream, so be sure
-    /// to call <c>super.end()</c> first when overriding this method.
+    /// to call <c>super.End</c> first when overriding this method.
     /// </para>
     /// </summary>
     public override void End()

@@ -100,15 +100,15 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
             using (IndexReader reader = DirectoryReader.Open(d))
             {
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.Leaves.Count);
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 1, 0 }, 2);
                 Query rewritten = query.Rewrite(searcher);
                 Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
-                Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+                Scorer scorer = weight.GetScorer(reader.Leaves[0]);
                 // scores are normalized to lie in [0, 1]
-                DocIdSetIterator it = scorer.GetEnumerator();
-                AssertEquals(2, it.Cost());
+                DocIdSetIterator it = scorer.GetIterator();
+                AssertEquals(2, it.Cost);
                 AssertEquals(0, it.NextDoc());
                 AssertTrue(0 <= scorer.Score());
                 AssertEquals(1, it.Advance(1));
@@ -133,14 +133,14 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
             using (IndexReader reader = DirectoryReader.Open(d))
             {
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.Leaves.Count);
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("field", VectorUtil.L2normalize(new float[] { 2, 3 }), 3);
                 Query rewritten = query.Rewrite(searcher);
                 Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
-                Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+                Scorer scorer = weight.GetScorer(reader.Leaves[0]);
                 // prior to advancing, score is undefined
-                AssertEquals(-1, scorer.DocID());
+                AssertEquals(-1, scorer.DocID);
                 ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
                 /* score0 = ((2,3) * (1, 1) = 5) / (||2, 3|| * ||1, 1|| = sqrt(26)), then
                  * normalized by (1 + x) /2.
@@ -153,8 +153,8 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 // doc 1 happens to have the max score
                 AssertEquals(score1, scorer.GetMaxScore(2), 0.001);
                 AssertEquals(score1, scorer.GetMaxScore(int.MaxValue), 0.0001);
-                DocIdSetIterator it = scorer.GetEnumerator();
-                AssertEquals(3, it.Cost());
+                DocIdSetIterator it = scorer.GetIterator();
+                AssertEquals(3, it.Cost);
                 AssertEquals(0, it.NextDoc());
                 // doc 0 has (1, 1)
                 AssertEquals(score0, scorer.Score(), 0.0001);
@@ -203,32 +203,32 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 float maxScore = float.Epsilon;
                 for (int i = 0; i < scoreDocs.Length; i++)
                 {
-                    docs[i] = scoreDocs[i].doc;
-                    scores[i] = scoreDocs[i].score;
+                    docs[i] = scoreDocs[i].Doc;
+                    scores[i] = scoreDocs[i].Score;
                     maxScore = Math.Max(maxScore, scores[i]);
                 }
 
-                IndexReader indexReader = searcher.GetIndexReader();
-                int[] segments = DocAndScoreQuery.FindSegmentStarts(indexReader.Leaves(), docs);
-                DocAndScoreQuery query = new DocAndScoreQuery(docs, scores, maxScore, segments, scoreDocs.Length, indexReader.GetContext().Id(), 0);
+                IndexReader indexReader = searcher.IndexReader;
+                int[] segments = DocAndScoreQuery.FindSegmentStarts(indexReader.Leaves, docs);
+                DocAndScoreQuery query = new DocAndScoreQuery(docs, scores, maxScore, segments, scoreDocs.Length, indexReader.Context.Id, 0);
                 Weight w = query.CreateWeight(searcher, ScoreMode.TopScores, 1.0F);
                 TopDocs topDocs = searcher.Search(query, 100);
-                AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
-                AssertEquals(query.Visited(), topDocs.totalHits.value);
-                AssertEquals(TotalHitsRelation.EqualTo, topDocs.totalHits.relation);
-                Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
-                AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
+                AssertEquals(scoreDocs.Length, topDocs.TotalHits.Value);
+                AssertEquals(query.Visited, topDocs.TotalHits.Value);
+                AssertEquals(TotalHitsRelation.EqualTo, topDocs.TotalHits.Relation);
+                Arrays.Sort(topDocs.ScoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.Doc));
+                AssertEquals(scoreDocs.Length, topDocs.ScoreDocs.Length);
                 AssertEquals(0, query.ReentryCount());
                 for (int i = 0; i < scoreDocs.Length; i++)
                 {
-                    AssertEquals(scoreDocs[i].doc, topDocs.scoreDocs[i].doc);
-                    AssertEquals(scoreDocs[i].score, topDocs.scoreDocs[i].score, 0.0001F);
-                    AssertTrue(searcher.Explain(query, scoreDocs[i].doc).IsMatch());
+                    AssertEquals(scoreDocs[i].Doc, topDocs.ScoreDocs[i].Doc);
+                    AssertEquals(scoreDocs[i].Score, topDocs.ScoreDocs[i].Score, 0.0001F);
+                    AssertTrue(searcher.Explain(query, scoreDocs[i].Doc).IsMatch);
                 }
 
-                foreach (LeafReaderContext leafReaderContext in searcher.GetLeafContexts())
+                foreach (LeafReaderContext leafReaderContext in searcher.LeafContexts)
                 {
-                    Scorer scorer = w.Scorer(leafReaderContext);
+                    Scorer scorer = w.GetScorer(leafReaderContext);
                     int count = w.Count(leafReaderContext);
                     if (scorer == null)
                     {
@@ -239,7 +239,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                         AssertTrue(leafReaderContext.ToString(), scorer.GetMaxScore(NoMoreDocs) > 0.0F);
                         AssertTrue(count > 0);
                         int iteratorCount = 0;
-                        while (scorer.GetEnumerator().NextDoc() != NoMoreDocs)
+                        while (scorer.GetIterator().NextDoc() != NoMoreDocs)
                         {
                             iteratorCount++;
                         }
@@ -279,9 +279,9 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
-            long results = Math.Min(topDocs.totalHits.value, maxResults);
+            long results = Math.Min(topDocs.TotalHits.Value, maxResults);
             ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
-            Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
+            Array.Copy(topDocs.ScoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
             return new TopDocs(new TotalHits(results, TotalHitsRelation.EqualTo), scoreDocs);
         }
     }

@@ -39,21 +39,21 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         w.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
         Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), NumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q1, searcher);
         Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.Complete, 1);
-        Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer s1 = w1.GetScorer(searcher.IndexReader.Leaves[0]);
         // means we use doc values
-        AssertNotNull(s1.TwoPhaseIterator());
+        AssertNotNull(s1.GetTwoPhaseIterator());
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
         Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), NumericDocValuesField.NewSlowRangeQuery("f2", 42L, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q2, searcher);
         Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.Complete, 1);
-        Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer s2 = w2.GetScorer(searcher.IndexReader.Leaves[0]);
         // means we use points
-        AssertNull(s2.TwoPhaseIterator());
+        AssertNull(s2.GetTwoPhaseIterator());
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -97,28 +97,28 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         w.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
         Query q1 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 2), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 2L, 2L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q1, searcher);
         Weight w1 = searcher.CreateWeight(searcher.Rewrite(q1), ScoreMode.Complete, 1);
-        Scorer s1 = w1.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer s1 = w1.GetScorer(searcher.IndexReader.Leaves[0]);
         // means we use points
-        AssertNull(s1.TwoPhaseIterator());
+        AssertNull(s1.GetTwoPhaseIterator());
         // The term query is less selective, so the IndexOrDocValuesQuery should use points
         Query q2 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "bar")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q2, searcher);
         Weight w2 = searcher.CreateWeight(searcher.Rewrite(q2), ScoreMode.Complete, 1);
-        Scorer s2 = w2.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer s2 = w2.GetScorer(searcher.IndexReader.Leaves[0]);
         // means we use points
-        AssertNull(s2.TwoPhaseIterator());
+        AssertNull(s2.GetTwoPhaseIterator());
         // The term query is more selective, so the IndexOrDocValuesQuery should use doc values
         Query q3 = new BooleanQuery.Builder().Add(new TermQuery(new Term("f1", "foo")), Occur.Must).Add(new IndexOrDocValuesQuery(LongPoint.NewExactQuery("f2", 42), SortedNumericDocValuesField.NewSlowRangeQuery("f2", 42, 42L)), Occur.Must).Build();
         QueryUtils.Check(Random(), q3, searcher);
         Weight w3 = searcher.CreateWeight(searcher.Rewrite(q3), ScoreMode.Complete, 1);
-        Scorer s3 = w3.Scorer(searcher.GetIndexReader().Leaves()[0]);
+        Scorer s3 = w3.GetScorer(searcher.IndexReader.Leaves[0]);
         // means we use doc values
-        AssertNotNull(s3.TwoPhaseIterator());
+        AssertNotNull(s3.GetTwoPhaseIterator());
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -146,7 +146,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         int searchCount = searcher.Count(query);
         Weight weight = searcher.CreateWeight(query, ScoreMode.Complete, 1);
         int weightCount = 0;
-        foreach (LeafReaderContext leafReaderContext in reader.Leaves())
+        foreach (LeafReaderContext leafReaderContext in reader.Leaves)
         {
             weightCount += weight.Count(leafReaderContext);
         }

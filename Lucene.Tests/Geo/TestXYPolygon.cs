@@ -107,11 +107,11 @@ public class TestXYPolygon : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         XYPolygon polygon = ShapeTestUtil.NextPolygon();
-        XYPolygon copy = new XYPolygon(polygon.GetPolyX(), polygon.GetPolyY(), polygon.GetHoles());
+        XYPolygon copy = new XYPolygon(polygon.PolyX, polygon.PolyY, polygon.Holes);
         AssertEquals(polygon, copy);
         AssertEquals(polygon.GetHashCode(), copy.GetHashCode());
         XYPolygon otherPolygon = ShapeTestUtil.NextPolygon();
-        if (Arrays.Equals(polygon.GetPolyX(), otherPolygon.GetPolyX()) == false || Arrays.Equals(polygon.GetPolyY(), otherPolygon.GetPolyY()) == false || Arrays.Equals<XYPolygon>(polygon.GetHoles(), otherPolygon.GetHoles(), (XYPolygon l, XYPolygon r) => r.Equals(r)) == false)
+        if (Arrays.Equals(polygon.PolyX, otherPolygon.PolyX) == false || Arrays.Equals(polygon.PolyY, otherPolygon.PolyY) == false || Arrays.Equals<XYPolygon>(polygon.Holes, otherPolygon.Holes, (XYPolygon l, XYPolygon r) => r.Equals(r)) == false)
         {
             AssertNotEquals(polygon, otherPolygon);
             AssertNotEquals(polygon.GetHashCode(), otherPolygon.GetHashCode());

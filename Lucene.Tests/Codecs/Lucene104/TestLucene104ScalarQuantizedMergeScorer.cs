@@ -39,8 +39,8 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// </summary>
     private static readonly int AlwaysGraph = 0;
 
-    private static readonly FlatVectorsFormat RawFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
-    private static readonly Lucene104ScalarQuantizedVectorScorer QuantizedScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly FlatVectorsFormat RawFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.Lucene99FlatVectorsScorer);
+    private static readonly Lucene104ScalarQuantizedVectorScorer QuantizedScorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.Lucene99FlatVectorsScorer);
 
     private static IList<ScalarEncoding> AsymmetricEncodings()
     {
@@ -89,11 +89,11 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             foreach (VectorSimilarityFunction similarity in new VectorSimilarityFunction[] { VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.Cosine })
             {
                 MergeCounts counts = RunMerge(WriterPathFormat(encoding, AlwaysGraph), similarity, true, true);
-                AssertTrue("the merge read the merged vectors back: " + counts.mergedRawBytesRead + " bytes of " + encoding.Name() + "/" + similarity.Name(), counts.mergedRawBytesRead < (long)Dim * sizeof(float));
+                AssertTrue("the merge read the merged vectors back: " + counts.MergedRawBytesRead + " bytes of " + encoding.Name() + "/" + similarity.Name(), counts.MergedRawBytesRead < (long)Dim * sizeof(float));
             }
 
             MergeCounts fallback = RunMerge(ReaderPathFormat(encoding, AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
-            AssertTrue("the reader fallback did not stream the merged vectors back: " + fallback.mergedRawBytesRead + " bytes for " + encoding.Name(), fallback.mergedRawBytesRead >= (long)Dim * sizeof(float) * 2 * DocsPerSegment);
+            AssertTrue("the reader fallback did not stream the merged vectors back: " + fallback.MergedRawBytesRead + " bytes for " + encoding.Name(), fallback.MergedRawBytesRead >= (long)Dim * sizeof(float) * 2 * DocsPerSegment);
         }
     }
 
@@ -105,7 +105,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
         MergeCounts counts = RunMerge(new HnswOverFlatFormat(new WrappingFlatFormat(encoding), AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
-        AssertTrue("the merge read the merged vectors back through the wrapper: " + counts.mergedRawBytesRead + " bytes for " + encoding.Name(), counts.mergedRawBytesRead < (long)Dim * sizeof(float));
+        AssertTrue("the merge read the merged vectors back through the wrapper: " + counts.MergedRawBytesRead + " bytes for " + encoding.Name(), counts.MergedRawBytesRead < (long)Dim * sizeof(float));
     }
 
     /// <summary>
@@ -120,10 +120,10 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         foreach (ScalarEncoding encoding in AsymmetricEncodings())
         {
             MergeCounts belowThreshold = RunMerge(WriterPathFormat(encoding, Lucene99HnswVectorsFormat.HnswGraphThreshold), VectorSimilarityFunction.Euclidean, false, true, TinySegmentDocs);
-            AssertEquals("a hand-off file was created for a merge that builds no graph: " + JavaText.Format(belowThreshold.handOffs), ListUtils.Of<string>(), belowThreshold.handOffs);
+            AssertEquals("a hand-off file was created for a merge that builds no graph: " + JavaText.Format(belowThreshold.HandOffs), ListUtils.Of<string>(), belowThreshold.HandOffs);
 
             MergeCounts flatOnly = RunMerge(new Lucene104ScalarQuantizedVectorsFormat(encoding), VectorSimilarityFunction.Euclidean, false, false);
-            AssertEquals("the flat format prepared merge scorer data nobody can ask for: " + JavaText.Format(flatOnly.handOffs), ListUtils.Of<string>(), flatOnly.handOffs);
+            AssertEquals("the flat format prepared merge scorer data nobody can ask for: " + JavaText.Format(flatOnly.HandOffs), ListUtils.Of<string>(), flatOnly.HandOffs);
         }
     }
 
@@ -135,7 +135,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetUseCompoundFile(false);
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         using (Directory source = NewDirectory())
         using (Directory target = NewDirectory())
         {
@@ -162,12 +162,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(source))
-            using (IndexWriter writer = new IndexWriter(target, new IndexWriterConfig().SetCodec(config.GetCodec()).SetUseCompoundFile(false)))
+            using (IndexWriter writer = new IndexWriter(target, new IndexWriterConfig().SetCodec(config.Codec).SetUseCompoundFile(false)))
             {
                 IList<CodecReader> readers = new List<CodecReader>();
-                foreach (LeafReaderContext context in reader.Leaves())
+                foreach (LeafReaderContext context in reader.Leaves)
                 {
-                    readers.Add(Renumbered((CodecReader)context.Reader()));
+                    readers.Add(Renumbered((CodecReader)context.Reader));
                 }
 
                 AssertEquals(2, readers.Count);
@@ -178,11 +178,11 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             AssertNoTempFiles(target);
             using (DirectoryReader reader = DirectoryReader.Open(target))
             {
-                AssertEquals(vectors.Length, reader.NumDocs());
-                KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("v");
+                AssertEquals(vectors.Length, reader.NumDocs);
+                KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).VectorReader.UnwrapReaderForField("v");
                 HnswGraph graph = ((IHnswGraphProvider)vectorsReader).GetGraph("v");
                 AssertNotNull("the merged segment has no graph", graph);
-                AssertEquals(vectors.Length, graph.Size());
+                AssertEquals(vectors.Length, graph.Count);
             }
         }
     }
@@ -198,9 +198,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         RunMerge(new HnswOverFlatFormat(new CapturingFlatFormat(encoding, handles), AlwaysGraph), VectorSimilarityFunction.Euclidean, true, true);
         AssertEquals("the merge prepared no hand-off to test", 1, handles.Count);
         IMergeScorerData handle = handles[0];
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.ScorerSupplier(null));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.GetScorerSupplier(null));
         handle.Dispose();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.ScorerSupplier(null));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => handle.GetScorerSupplier(null));
     }
 
     /// <summary>
@@ -370,7 +370,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     private void AssertMergeFailsWithoutLeftovers(Directory dir, ScalarEncoding encoding, bool singleField)
     {
         IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, AlwaysGraph))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         IndexWriter writer = new IndexWriter(dir, config);
         try
         {
@@ -431,9 +431,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     private static CodecReader Renumbered(CodecReader reader)
     {
         IList<FieldInfo> renumbered = new List<FieldInfo>();
-        foreach (FieldInfo info in reader.GetFieldInfos())
+        foreach (FieldInfo info in reader.FieldInfos)
         {
-            renumbered.Add(new FieldInfo(info.name, info.number + 100, info.HasTermVectors(), info.OmitsNorms(), info.HasPayloads(), info.GetIndexOptions(), info.GetDocValuesType(), info.DocValuesSkipIndexType(), info.GetDocValuesGen(), info.Attributes(), info.GetPointDimensionCount(), info.GetPointIndexDimensionCount(), info.GetPointNumBytes(), info.GetVectorDimension(), info.GetVectorEncoding(), info.GetVectorSimilarityFunction(), info.IsSoftDeletesField(), info.IsParentField()));
+            renumbered.Add(new FieldInfo(info.Name, info.Number + 100, info.HasTermVectors, info.OmitsNorms, info.HasPayloads, info.IndexOptions, info.DocValuesType, info.DocValuesSkipIndexType, info.DocValuesGen, info.Attributes, info.PointDimensionCount, info.PointIndexDimensionCount, info.PointNumBytes, info.VectorDimension, info.VectorEncoding, info.VectorSimilarityFunction, info.IsSoftDeletesField, info.IsParentField));
         }
 
         FieldInfos fieldInfos = new FieldInfos(renumbered.ToArray());
@@ -442,23 +442,14 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
     private sealed class AnonymousFilterCodecReader(FieldInfos fieldInfos, CodecReader reader) : FilterCodecReader(reader)
     {
-        public override FieldInfos GetFieldInfos()
-        {
-            return fieldInfos;
-        }
+        public override FieldInfos FieldInfos => fieldInfos;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
-    private record MergeCounts(long mergedRawBytesRead, IList<string> handOffs)
+    private record MergeCounts(long MergedRawBytesRead, IList<string> HandOffs)
     {
     }
 
@@ -479,7 +470,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         using (ReadCountingDirectory dir = new ReadCountingDirectory(NewDirectory()))
         {
             IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)) /* keep the raw vector file a file of its own rather than a region of a .cfs */ .SetUseCompoundFile(false);
-            config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             using (IndexWriter writer = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < vectors.Length; i++)
@@ -495,15 +486,15 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
 
                 writer.Commit();
                 SegmentInfos beforeMerge = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals("expected two segments to merge", 2, beforeMerge.Size());
+                AssertEquals("expected two segments to merge", 2, beforeMerge.Count);
                 long sourceRawBytes = 0;
                 foreach (SegmentCommitInfo info in beforeMerge)
                 {
-                    foreach (string file in info.Files())
+                    foreach (string file in info.GetFiles())
                     {
                         if (file.EndsWith(".vec"))
                         {
-                            sourceRawBytes += dir.FileLength(file);
+                            sourceRawBytes += dir.GetFileLength(file);
                         }
                     }
                 }
@@ -514,10 +505,10 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
                 writer.Commit();
 
                 SegmentInfos afterMerge = SegmentInfos.ReadLatestCommit(dir);
-                AssertEquals("expected one segment after the merge", 1, afterMerge.Size());
-                SegmentCommitInfo merged = afterMerge.Info(0);
+                AssertEquals("expected one segment after the merge", 1, afterMerge.Count);
+                SegmentCommitInfo merged = afterMerge.GetInfo(0);
                 string mergedRaw = null;
-                foreach (string file in merged.Files())
+                foreach (string file in merged.GetFiles())
                 {
                     AssertFalse("a temporary file became a segment file: " + file, file.EndsWith(".tmp"));
                     if (file.EndsWith(".vec"))
@@ -532,7 +523,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
                 long sourceRead = 0;
                 foreach (SegmentCommitInfo info in beforeMerge)
                 {
-                    foreach (string file in info.Files())
+                    foreach (string file in info.GetFiles())
                     {
                         if (file.EndsWith(".vec"))
                         {
@@ -547,9 +538,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
                 {
                     using (DirectoryReader reader = DirectoryReader.Open(writer))
                     {
-                        KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("v");
+                        KnnVectorsReader vectorsReader = ((CodecReader)GetOnlyLeafReader(reader)).VectorReader.UnwrapReaderForField("v");
                         HnswGraph graph = ((IHnswGraphProvider)vectorsReader).GetGraph("v");
-                        AssertEquals("graph presence", expectGraph, graph != null && graph.Size() > 0);
+                        AssertEquals("graph presence", expectGraph, graph != null && graph.Count > 0);
                     }
                 }
 
@@ -614,7 +605,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
             IndexOutput output = base.CreateTempOutput(prefix, suffix, context);
-            created.Add(output.GetName());
+            created.Add(output.Name);
             return output;
         }
 
@@ -690,14 +681,14 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             this.tinySegmentsThreshold = tinySegmentsThreshold;
         }
 
-        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
-            return new Lucene99HnswVectorsWriter(state, MaxConn, BeamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), 1, null, tinySegmentsThreshold);
+            return new Lucene99HnswVectorsWriter(state, MaxConn, BeamWidth, flatVectorsFormat, flatVectorsFormat.GetFieldsWriter(state), 1, null, tinySegmentsThreshold);
         }
 
-        public override KnnVectorsReader FieldsReader(SegmentReadState state)
+        public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
         {
-            return ReadFormat.FieldsReader(state);
+            return ReadFormat.GetFieldsReader(state);
         }
 
         public override int GetMaxDimensions(string fieldName)
@@ -718,12 +709,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             this.encoding = encoding;
         }
 
-        public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
             return new AnonymousLucene104ScalarQuantizedVectorsWriter(this, state);
         }
 
-        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.FieldsWriter(state), QuantizedScorer)
+        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter(NoPrepareFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.GetFieldsWriter(state), QuantizedScorer)
         {
             public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {
@@ -747,12 +738,12 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             this.handles = handles;
         }
 
-        public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
             return new AnonymousLucene104ScalarQuantizedVectorsWriter1(this, state);
         }
 
-        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.FieldsWriter(state), QuantizedScorer)
+        private sealed class AnonymousLucene104ScalarQuantizedVectorsWriter1(CapturingFlatFormat pclass, SegmentWriteState state) : Lucene104ScalarQuantizedVectorsWriter(state, pclass.encoding, RawFormat.GetFieldsWriter(state), QuantizedScorer)
         {
             public override IMergeScorerData MergeOneFlatVectorFieldForMergeScorer(FieldInfo fieldInfo, MergeState mergeState, IntPredicate needsMergeScorer)
             {
@@ -779,14 +770,14 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             this.@delegate = new Lucene104ScalarQuantizedVectorsFormat(encoding);
         }
 
-        public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
-            return @delegate.FieldsWriter(state);
+            return @delegate.GetFieldsWriter(state);
         }
 
-        public override FlatVectorsReader FieldsReader(SegmentReadState state)
+        public override FlatVectorsReader GetFieldsReader(SegmentReadState state)
         {
-            return new WrappingFlatReader(@delegate.FieldsReader(state));
+            return new WrappingFlatReader(@delegate.GetFieldsReader(state));
         }
 
         public override int GetMaxDimensions(string fieldName)
@@ -857,9 +848,6 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             @delegate.Dispose();
         }
 
-        public override long RamBytesUsed()
-        {
-            return @delegate.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @delegate.RamBytesUsed;
     }
 }

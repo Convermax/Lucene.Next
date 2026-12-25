@@ -68,7 +68,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
     {
         Directory dir = FSDirectory.Open(CreateTempDir());
         FilterDirectory dir2 = new AnonymousFilterDirectory(dir);
-        AssertEquals(dir, dir2.GetDelegate());
+        AssertEquals(dir, dir2.Delegate);
         AssertEquals(dir, FilterDirectory.Unwrap(dir2));
         dir2.Dispose();
     }

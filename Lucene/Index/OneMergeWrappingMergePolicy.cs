@@ -46,7 +46,7 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     /// </summary>
     private static void CheckPreserved(MergePolicy.OneMerge original, MergePolicy.OneMerge wrapped)
     {
-        if (original.IsPartitioned() && wrapped.IsPartitioned() == false)
+        if (original.IsPartitioned && wrapped.IsPartitioned == false)
         {
             throw new InvalidOperationException("wrapping dropped the partitioning of a OneMerge: " + wrapped.GetType().GetName() + " must forward isPartitioned()/getDocRangePartitions(List), " + "e.g. by extending MergePolicy.FilterOneMerge");
         }
@@ -57,7 +57,7 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         MergePolicy.MergeSpecification wrapped = spec == null ? null : new MergePolicy.MergeSpecification();
         if (wrapped != null)
         {
-            foreach (MergePolicy.OneMerge merge in spec.merges)
+            foreach (MergePolicy.OneMerge merge in spec.Merges)
             {
                 MergePolicy.OneMerge w = wrapOneMerge(merge);
                 CheckPreserved(merge, w);

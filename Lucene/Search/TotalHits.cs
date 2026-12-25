@@ -7,28 +7,28 @@ namespace Lucene.Search;
 /// "there are more than 1000 hits", Lucene has options to stop counting as soon as a threshold has
 /// been reached in order to improve query times.
 /// </summary>
-/// <param name="value">The value of the total hit count. Must be interpreted in the context of <c>Relation</c>.</param>
-/// <param name="relation">Whether <c>Value</c> is the exact hit count, in which case <c>Relation</c> is
+/// <param name="Value">The value of the total hit count. Must be interpreted in the context of <c>Relation</c>.</param>
+/// <param name="Relation">Whether <c>Value</c> is the exact hit count, in which case <c>Relation</c> is
 ///     equal to <c>Relation.EqualTo</c>, or a lower bound of the total hit count, in which case
 ///     <c>Relation</c> is equal to <c>Relation.GreaterThanOrEqualTo</c>.</param>
-public record TotalHits(long value, TotalHitsRelation relation) : ValidatedRecord
+public record TotalHits(long Value, TotalHitsRelation Relation) : ValidatedRecord
 {
     /// <summary>
     /// Sole constructor.
     /// </summary>
     protected override void Validate()
     {
-        if (value < 0)
+        if (Value < 0)
         {
-            throw new ArgumentException("value must be >= 0, got " + value);
+            throw new ArgumentException("value must be >= 0, got " + Value);
         }
 
-        Objects.RequireNonNull(relation);
+        Objects.RequireNonNull(Relation);
     }
 
     public override string ToString()
     {
-        return value + (relation == TotalHitsRelation.EqualTo ? "" : "+") + " hits";
+        return Value + (Relation == TotalHitsRelation.EqualTo ? "" : "+") + " hits";
     }
 }
 

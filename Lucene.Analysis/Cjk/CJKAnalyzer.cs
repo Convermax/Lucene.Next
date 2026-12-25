@@ -24,10 +24,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultStopSet;
 
     private class DefaultSetHolder
     {
@@ -48,7 +45,7 @@ public sealed class CJKAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Builds an analyzer which removes words in <see cref="GetDefaultStopSet()"/>.
+    /// Builds an analyzer which removes words in <see cref="DefaultStopSet"/>.
     /// </summary>
     public CJKAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {

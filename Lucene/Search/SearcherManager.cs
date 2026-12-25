@@ -157,12 +157,12 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 
     protected override void DecRef(IndexSearcher reference)
     {
-        reference.GetIndexReader().DecRef();
+        reference.IndexReader.DecRef();
     }
 
     protected override IndexSearcher RefreshIfNeeded(IndexSearcher referenceToRefresh)
     {
-        IndexReader r = referenceToRefresh.GetIndexReader();
+        IndexReader r = referenceToRefresh.IndexReader;
         if (Asserts.Enabled && !(r is DirectoryReader))
             throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
         DirectoryReader dr = (DirectoryReader)r;
@@ -180,12 +180,12 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
 
     protected override bool TryIncRef(IndexSearcher reference)
     {
-        return reference.GetIndexReader().TryIncRef();
+        return reference.IndexReader.TryIncRef();
     }
 
     protected override int GetRefCount(IndexSearcher reference)
     {
-        return reference.GetIndexReader().GetRefCount();
+        return reference.IndexReader.RefCount;
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     internal long GetSearcherCommitGeneration()
     {
         IndexSearcher s = Acquire();
-        long gen = ((DirectoryReader)s.GetIndexReader()).GetIndexCommit().GetGeneration();
+        long gen = ((DirectoryReader)s.IndexReader).IndexCommit.Generation;
         Release(s);
         return gen;
     }
@@ -209,7 +209,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         IndexSearcher searcher = Acquire();
         try
         {
-            IndexReader r = searcher.GetIndexReader();
+            IndexReader r = searcher.IndexReader;
             if (Asserts.Enabled && !(r is DirectoryReader))
                 throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
             return ((DirectoryReader)r).IsCurrent();
@@ -229,9 +229,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         try
         {
             searcher = searcherFactory.NewSearcher(reader, previousReader);
-            if (searcher.GetIndexReader() != reader)
+            if (searcher.IndexReader != reader)
             {
-                throw new InvalidOperationException("SearcherFactory must wrap exactly the provided reader (got " + searcher.GetIndexReader() + " but expected " + reader + ")");
+                throw new InvalidOperationException("SearcherFactory must wrap exactly the provided reader (got " + searcher.IndexReader + " but expected " + reader + ")");
             }
         }
         catch (Exception)

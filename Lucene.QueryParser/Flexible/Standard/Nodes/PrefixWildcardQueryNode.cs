@@ -30,7 +30,7 @@ public class PrefixWildcardQueryNode : WildcardQueryNode
     {
     }
 
-    public PrefixWildcardQueryNode(FieldQueryNode fqn) : this(fqn.GetField(), fqn.GetText(), fqn.GetBegin(), fqn.GetEnd())
+    public PrefixWildcardQueryNode(FieldQueryNode fqn) : this(fqn.Field, fqn.Text, fqn.Begin, fqn.End)
     {
     }
 

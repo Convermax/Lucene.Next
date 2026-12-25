@@ -43,16 +43,16 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
     {
     }
 
-    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         return new FieldsWriter(this, state);
     }
 
-    record ConsumerAndSuffix(DocValuesConsumer consumer, int? suffix) : IDisposable
+    record ConsumerAndSuffix(DocValuesConsumer Consumer, int? Suffix) : IDisposable
     {
         public virtual void Dispose()
         {
-            consumer.Dispose();
+            Consumer.Dispose();
         }
     }
 
@@ -97,9 +97,9 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         {
             Dictionary<DocValuesConsumer, ICollection<string>> consumersToField = new IdentityHashMap<DocValuesConsumer, ICollection<string>>();
             // Group each consumer by the fields it handles
-            foreach (FieldInfo fi in mergeState.mergeFieldInfos)
+            foreach (FieldInfo fi in mergeState.MergeFieldInfos)
             {
-                if (fi.GetDocValuesType() == DocValuesType.None)
+                if (fi.DocValuesType == DocValuesType.None)
                 {
                     continue;
                 }
@@ -113,11 +113,11 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                     consumersToField.Put(consumer, fieldsForConsumer);
                 }
 
-                fieldsForConsumer.Add(fi.name);
+                fieldsForConsumer.Add(fi.Name);
             }
 
             // Delegate the merge to the appropriate consumer
-            foreach (KeyValuePair<DocValuesConsumer, ICollection<string>> e in consumersToField.EntrySet())
+            foreach (KeyValuePair<DocValuesConsumer, ICollection<string>> e in consumersToField.GetEntrySet())
             {
                 e.GetKey().Merge(PerFieldMergeState.RestrictFields(mergeState, e.GetValue()));
             }
@@ -138,7 +138,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         private DocValuesConsumer GetInstance(FieldInfo field, bool ignoreCurrentFormat)
         {
             DocValuesFormat format = null;
-            if (field.GetDocValuesGen() != -1)
+            if (field.DocValuesGen != -1)
             {
                 string docformatName = null;
                 if (ignoreCurrentFormat == false)
@@ -155,20 +155,20 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
             if (format == null)
             {
-                format = this.pclass.GetDocValuesFormatForField(field.name);
+                format = this.pclass.GetDocValuesFormatForField(field.Name);
             }
 
             if (format == null)
             {
-                throw new InvalidOperationException("invalid null DocValuesFormat for field=\"" + field.name + "\"");
+                throw new InvalidOperationException("invalid null DocValuesFormat for field=\"" + field.Name + "\"");
             }
 
-            string formatName = format.GetName();
+            string formatName = format.Name;
             int? suffix = null;
             ConsumerAndSuffix consumer = formats.GetValueOrDefault(format);
             if (consumer == null)
             {
-                if (field.GetDocValuesGen() != -1)
+                if (field.DocValuesGen != -1)
                 {
                     string suffixAtt = null;
                     if (!ignoreCurrentFormat)
@@ -200,8 +200,8 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 }
 
                 suffixes.Put(formatName, suffix.Value);
-                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
-                consumer = new ConsumerAndSuffix(format.FieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
+                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.SegmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
+                consumer = new ConsumerAndSuffix(format.GetFieldsConsumer(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix);
                 formats.Put(format, consumer);
             }
             else
@@ -209,13 +209,13 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                 // we've already seen this format, so just grab its suffix
                 if (Asserts.Enabled && !suffixes.ContainsKey(formatName))
                     throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
-                suffix = consumer.suffix;
+                suffix = consumer.Suffix;
             }
 
             field.PutAttributes(Map.Of(PerFieldFormatKey, formatName, PerFieldSuffixKey, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
             // TODO: we should only provide the "slice" of FIS
             // that this DVF actually sees ...
-            return consumer.consumer;
+            return consumer.Consumer;
         }
 
         public override void Dispose()
@@ -251,7 +251,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         {
             Dictionary<DocValuesProducer, DocValuesProducer> oldToNew = new IdentityHashMap<DocValuesProducer, DocValuesProducer>();
             // First clone all formats
-            foreach (KeyValuePair<string, DocValuesProducer> ent in other.formats.EntrySet())
+            foreach (KeyValuePair<string, DocValuesProducer> ent in other.formats.GetEntrySet())
             {
                 DocValuesProducer values = ent.GetValue().GetMergeInstance();
                 formats.Put(ent.GetKey(), values);
@@ -274,11 +274,11 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
             try
             {
                 // Read field name -> format name
-                foreach (FieldInfo fi in readState.fieldInfos)
+                foreach (FieldInfo fi in readState.FieldInfos)
                 {
-                    if (fi.GetDocValuesType() != DocValuesType.None)
+                    if (fi.DocValuesType != DocValuesType.None)
                     {
-                        string fieldName = fi.name;
+                        string fieldName = fi.Name;
                         string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
@@ -290,13 +290,13 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
                             }
 
                             DocValuesFormat format = DocValuesFormat.ForName(formatName);
-                            string segmentSuffix = GetFullSegmentSuffix(readState.segmentSuffix, GetSuffix(formatName, suffix));
+                            string segmentSuffix = GetFullSegmentSuffix(readState.SegmentSuffix, GetSuffix(formatName, suffix));
                             if (!formats.ContainsKey(segmentSuffix))
                             {
-                                formats.Put(segmentSuffix, format.FieldsProducer(new SegmentReadState(readState, segmentSuffix)));
+                                formats.Put(segmentSuffix, format.GetFieldsProducer(new SegmentReadState(readState, segmentSuffix)));
                             }
 
-                            fields.Put(fi.number, formats[segmentSuffix]);
+                            fields.Put(fi.Number, formats[segmentSuffix]);
                         }
                     }
                 }
@@ -310,37 +310,37 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
 
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetNumeric(field);
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetBinary(field);
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetSorted(field);
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetSortedNumeric(field);
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetSortedSet(field);
         }
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
-            DocValuesProducer producer = fields[field.number];
+            DocValuesProducer producer = fields[field.Number];
             return producer == null ? null : producer.GetSkipper(field);
         }
 
@@ -368,7 +368,7 @@ public abstract class PerFieldDocValuesFormat : DocValuesFormat
         }
     }
 
-    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
     {
         return new FieldsReader(state);
     }

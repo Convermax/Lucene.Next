@@ -114,16 +114,16 @@ public abstract class PointValues
     /// Return the cumulated number of points across all leaves of the given <see cref="IndexReader"/>.
     /// Leaves that do not have points for the given field are ignored.
     /// </summary>
-    /// <seealso cref="PointValues.Size()"/>
-    public static long Size(IndexReader reader, string field)
+    /// <seealso cref="PointValues.Count"/>
+    public static long GetSize(IndexReader reader, string field)
     {
         long size = 0;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PointValues values = ctx.Reader().GetPointValues(field);
+            PointValues values = ctx.Reader.GetPointValues(field);
             if (values != null)
             {
-                size += values.Size();
+                size += values.Count;
             }
         }
 
@@ -133,16 +133,16 @@ public abstract class PointValues
     /// <summary>
     /// Return the cumulated number of docs that have points across all leaves of the given <see cref="IndexReader"/>. Leaves that do not have points for the given field are ignored.
     /// </summary>
-    /// <seealso cref="PointValues.GetDocCount()"/>
+    /// <seealso cref="PointValues.DocCount"/>
     public static int GetDocCount(IndexReader reader, string field)
     {
         int count = 0;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PointValues values = ctx.Reader().GetPointValues(field);
+            PointValues values = ctx.Reader.GetPointValues(field);
             if (values != null)
             {
-                count += values.GetDocCount();
+                count += values.DocCount;
             }
         }
 
@@ -153,19 +153,19 @@ public abstract class PointValues
     /// Return the minimum packed values across all leaves of the given <see cref="IndexReader"/>. Leaves
     /// that do not have points for the given field are ignored.
     /// </summary>
-    /// <seealso cref="PointValues.GetMinPackedValue()"/>
+    /// <seealso cref="PointValues.MinPackedValue"/>
     public static byte[] GetMinPackedValue(IndexReader reader, string field)
     {
         byte[] minValue = null;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PointValues values = ctx.Reader().GetPointValues(field);
+            PointValues values = ctx.Reader.GetPointValues(field);
             if (values == null)
             {
                 continue;
             }
 
-            byte[] leafMinValue = values.GetMinPackedValue();
+            byte[] leafMinValue = values.MinPackedValue;
             if (leafMinValue == null)
             {
                 continue;
@@ -177,8 +177,8 @@ public abstract class PointValues
             }
             else
             {
-                int numDimensions = values.GetNumIndexDimensions();
-                int numBytesPerDimension = values.GetBytesPerDimension();
+                int numDimensions = values.NumIndexDimensions;
+                int numBytesPerDimension = values.BytesPerDimension;
                 ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                 for (int i = 0; i < numDimensions; ++i)
                 {
@@ -198,19 +198,19 @@ public abstract class PointValues
     /// Return the maximum packed values across all leaves of the given <see cref="IndexReader"/>. Leaves
     /// that do not have points for the given field are ignored.
     /// </summary>
-    /// <seealso cref="PointValues.GetMaxPackedValue()"/>
+    /// <seealso cref="PointValues.MaxPackedValue"/>
     public static byte[] GetMaxPackedValue(IndexReader reader, string field)
     {
         byte[] maxValue = null;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PointValues values = ctx.Reader().GetPointValues(field);
+            PointValues values = ctx.Reader.GetPointValues(field);
             if (values == null)
             {
                 continue;
             }
 
-            byte[] leafMaxValue = values.GetMaxPackedValue();
+            byte[] leafMaxValue = values.MaxPackedValue;
             if (leafMaxValue == null)
             {
                 continue;
@@ -222,8 +222,8 @@ public abstract class PointValues
             }
             else
             {
-                int numDimensions = values.GetNumIndexDimensions();
-                int numBytesPerDimension = values.GetBytesPerDimension();
+                int numDimensions = values.NumIndexDimensions;
+                int numBytesPerDimension = values.BytesPerDimension;
                 ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                 for (int i = 0; i < numDimensions; ++i)
                 {
@@ -298,16 +298,16 @@ public abstract class PointValues
         /// <summary>
         /// Return the minimum packed value of the current node.
         /// </summary>
-        byte[] GetMinPackedValue();
+        byte[] MinPackedValue { get; }
         // Return the maximum packed value of the current node.
         /// <summary>
         /// Return the maximum packed value of the current node.
         /// </summary>
-        byte[] GetMaxPackedValue();
+        byte[] MaxPackedValue { get; }
         /// <summary>
         /// Return the number of points below the current node.
         /// </summary>
-        long Size();
+        long Count { get; }
         /// <summary>
         /// Visit all the docs below the current node.
         /// </summary>
@@ -354,9 +354,9 @@ public abstract class PointValues
         /// </summary>
         public virtual void Visit(IntsRef @ref)
         {
-            for (int i = @ref.offset; i < @ref.length + @ref.offset; i++)
+            for (int i = @ref.Offset; i < @ref.Length + @ref.Offset; i++)
             {
-                Visit(@ref.ints[i]);
+                Visit(@ref.Ints[i]);
             }
         }
 
@@ -417,7 +417,7 @@ public abstract class PointValues
     {
         while (true)
         {
-            PointValues.Relation compare = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+            PointValues.Relation compare = visitor.Compare(pointTree.MinPackedValue, pointTree.MaxPackedValue);
             if (compare == Relation.CellInsideQuery)
             {
                 // This cell is fully inside the query shape: recursively add all points in this cell
@@ -489,7 +489,7 @@ public abstract class PointValues
     /// </summary>
     private static long EstimatePointCount(PointValues.IntersectVisitor visitor, PointValues.IPointTree pointTree, long upperBound)
     {
-        PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+        PointValues.Relation r = visitor.Compare(pointTree.MinPackedValue, pointTree.MaxPackedValue);
         switch (r)
         {
             case Relation.CellOutsideQuery:
@@ -497,7 +497,7 @@ public abstract class PointValues
                 return 0L;
             case Relation.CellInsideQuery:
                 // This cell is fully inside the query shape: add all points
-                return pointTree.Size();
+                return pointTree.Count;
             case Relation.CellCrossesQuery:
                 // The cell crosses the shape boundary: keep recursing
                 if (pointTree.MoveToChild())
@@ -514,7 +514,7 @@ public abstract class PointValues
                 else
                 {
                     // Assume half the points matched
-                    return (pointTree.Size() + 1) / 2;
+                    return (pointTree.Count + 1) / 2;
                 }
 
             default:
@@ -530,8 +530,8 @@ public abstract class PointValues
     public long EstimateDocCount(PointValues.IntersectVisitor visitor)
     {
         long estimatedPointCount = EstimatePointCount(visitor);
-        int docCount = GetDocCount();
-        double size = Size();
+        int docCount = DocCount;
+        double size = Count;
         if (estimatedPointCount >= size)
         {
             // math all docs
@@ -557,31 +557,31 @@ public abstract class PointValues
     }
 
     /// <summary>
-    /// Returns minimum value for each dimension, packed, or null if <see cref="Size()"/> is <c>0</c>
+    /// Returns minimum value for each dimension, packed, or null if <see cref="Count"/> is <c>0</c>
     /// </summary>
-    public abstract byte[] GetMinPackedValue();
+    public abstract byte[] MinPackedValue { get; }
     /// <summary>
-    /// Returns maximum value for each dimension, packed, or null if <see cref="Size()"/> is <c>0</c>
+    /// Returns maximum value for each dimension, packed, or null if <see cref="Count"/> is <c>0</c>
     /// </summary>
-    public abstract byte[] GetMaxPackedValue();
+    public abstract byte[] MaxPackedValue { get; }
     /// <summary>
     /// Returns how many dimensions are represented in the values
     /// </summary>
-    public abstract int GetNumDimensions();
+    public abstract int NumDimensions { get; }
     /// <summary>
     /// Returns how many dimensions are used for the index
     /// </summary>
-    public abstract int GetNumIndexDimensions();
+    public abstract int NumIndexDimensions { get; }
     /// <summary>
     /// Returns the number of bytes per dimension
     /// </summary>
-    public abstract int GetBytesPerDimension();
+    public abstract int BytesPerDimension { get; }
     /// <summary>
     /// Returns the total number of indexed points across all documents.
     /// </summary>
-    public abstract long Size();
+    public abstract long Count { get; }
     /// <summary>
     /// Returns the total number of documents that have indexed at least one point.
     /// </summary>
-    public abstract int GetDocCount();
+    public abstract int DocCount { get; }
 }

@@ -112,18 +112,18 @@ public class KnnFloatVectorField : Field
     ///     dimension &gt; 1024.</exception>
     public KnnFloatVectorField(string name, float[] vector, FieldType fieldType) : base(name, fieldType)
     {
-        if (fieldType.VectorEncoding() != VectorEncoding.Float32)
+        if (fieldType.VectorEncoding != VectorEncoding.Float32)
         {
-            throw new ArgumentException("Attempt to create a vector for field " + name + " using float[] but the field encoding is " + fieldType.VectorEncoding().Name());
+            throw new ArgumentException("Attempt to create a vector for field " + name + " using float[] but the field encoding is " + fieldType.VectorEncoding.Name());
         }
 
         Objects.RequireNonNull(vector, "vector value must not be null");
-        if (vector.Length != fieldType.VectorDimension())
+        if (vector.Length != fieldType.VectorDimension)
         {
             throw new ArgumentException("The number of vector dimensions does not match the field type");
         }
 
-        if (fieldType.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(vector) == true)
+        if (fieldType.VectorSimilarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(vector) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity configured in field type");
         }
@@ -134,10 +134,7 @@ public class KnnFloatVectorField : Field
     /// <summary>
     /// Return the vector value of this field
     /// </summary>
-    public virtual float[] VectorValue()
-    {
-        return (float[])fieldsData;
-    }
+    public virtual float[] VectorValue => (float[])fieldsData;
 
     /// <summary>
     /// Set the vector value of this field
@@ -150,12 +147,12 @@ public class KnnFloatVectorField : Field
             throw new ArgumentException("value must not be null");
         }
 
-        if (value.Length != type.VectorDimension())
+        if (value.Length != type.VectorDimension)
         {
-            throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
+            throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension);
         }
 
-        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(value))
+        if (type.VectorSimilarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVector(value))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }

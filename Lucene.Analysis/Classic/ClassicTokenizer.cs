@@ -60,23 +60,22 @@ public sealed class ClassicTokenizer : Tokenizer
     };
     private int skippedPositions;
     private int maxTokenLength = StandardAnalyzer.DefaultMaxTokenLength;
+
     /// <summary>
-    /// Set the max allowed token length. Any token longer than this is skipped.
+    /// Gets or sets the max allowed token length. Any token longer than this is skipped.
     /// </summary>
-    public void SetMaxTokenLength(int length)
+    public int MaxTokenLength
     {
-        if (length < 1)
+        get => maxTokenLength;
+        set
         {
-            throw new ArgumentException("maxTokenLength must be greater than zero");
+            if (value < 1)
+            {
+                throw new ArgumentException("maxTokenLength must be greater than zero");
+            }
+
+            this.maxTokenLength = value;
         }
-
-        this.maxTokenLength = length;
-    }
-
-    /// <seealso cref="SetMaxTokenLength"/>
-    public int GetMaxTokenLength()
-    {
-        return maxTokenLength;
     }
 
     /// <summary>
@@ -135,19 +134,19 @@ public sealed class ClassicTokenizer : Tokenizer
 
             if (scanner.Yylength() <= maxTokenLength)
             {
-                posIncrAtt.SetPositionIncrement(skippedPositions + 1);
+                posIncrAtt.PositionIncrement = skippedPositions + 1;
                 scanner.GetText(termAtt);
                 int start = scanner.Yychar();
                 offsetAtt.SetOffset(CorrectOffset(start), CorrectOffset(start + termAtt.Length));
                 if (tokenType == ClassicTokenizer.AcronymDep)
                 {
-                    typeAtt.SetType(ClassicTokenizer.TokenTypes[ClassicTokenizer.Host]);
+                    typeAtt.Type = ClassicTokenizer.TokenTypes[ClassicTokenizer.Host];
                     // remove extra '.'
                     termAtt.SetLength(termAtt.Length - 1);
                 }
                 else
                 {
-                    typeAtt.SetType(ClassicTokenizer.TokenTypes[tokenType]);
+                    typeAtt.Type = ClassicTokenizer.TokenTypes[tokenType];
                 }
 
                 return true;
@@ -166,7 +165,7 @@ public sealed class ClassicTokenizer : Tokenizer
         int finalOffset = CorrectOffset(scanner.Yychar() + scanner.Yylength());
         offsetAtt.SetOffset(finalOffset, finalOffset);
         // adjust any skipped tokens
-        posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+        posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
     }
 
     public override void Dispose()

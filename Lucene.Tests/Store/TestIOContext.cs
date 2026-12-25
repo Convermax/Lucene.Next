@@ -11,17 +11,17 @@ public class TestIOContext : LuceneTestCase
     {
         foreach (var context in GetContexts())
         {
-            ExpectThrows(Uoe, () => context.Hints().Remove(RandomHint()));
-            ExpectThrows(Uoe, () => context.Hints().RemoveAll(ListUtils.Of(RandomHint())));
-            ExpectThrows(Uoe, () => context.Hints().Add(RandomHint()));
-            var prevHints = context.Hints();
+            ExpectThrows(Uoe, () => context.Hints.Remove(RandomHint()));
+            ExpectThrows(Uoe, () => context.Hints.RemoveAll(ListUtils.Of(RandomHint())));
+            ExpectThrows(Uoe, () => context.Hints.Add(RandomHint()));
+            var prevHints = context.Hints;
             var newHint = RandomHint();
             var newContext = context.WithHints(newHint);
-            AssertEquals(prevHints, context.Hints());
-            AssertEquals(context.DoContext(), newContext.DoContext());
-            AssertEquals(context.MergeInfo(), newContext.MergeInfo());
-            AssertEquals(context.FlushInfo(), newContext.FlushInfo());
-            AssertEquals(Set.Of(newHint), newContext.Hints());
+            AssertEquals(prevHints, context.Hints);
+            AssertEquals(context.Context, newContext.Context);
+            AssertEquals(context.MergeInfo, newContext.MergeInfo);
+            AssertEquals(context.FlushInfo, newContext.FlushInfo);
+            AssertEquals(Set.Of(newHint), newContext.Hints);
         }
     }
 
@@ -42,21 +42,21 @@ public class TestIOContext : LuceneTestCase
     public virtual void TestMergeWithoutMergeInfo()
     {
         IOContext context = IOContext.Merge();
-        AssertEquals(UsageContext.Merge, context.DoContext());
-        AssertNull(context.MergeInfo());
-        AssertNull(context.FlushInfo());
-        AssertEquals(Set.Of<object>(), context.Hints());
+        AssertEquals(UsageContext.Merge, context.Context);
+        AssertNull(context.MergeInfo);
+        AssertNull(context.FlushInfo);
+        AssertEquals(Set.Of<object>(), context.Hints);
 
         IOContext withHint = context.WithHints(DataAccessHint.Sequential);
-        AssertEquals(UsageContext.Merge, withHint.DoContext());
-        AssertNull(withHint.MergeInfo());
-        AssertEquals(Set.Of<object>(DataAccessHint.Sequential), withHint.Hints());
+        AssertEquals(UsageContext.Merge, withHint.Context);
+        AssertNull(withHint.MergeInfo);
+        AssertEquals(Set.Of<object>(DataAccessHint.Sequential), withHint.Hints);
     }
 
     public virtual void TestHintsOfClass()
     {
         IOContext context = IOContext.Default.WithHints(CustomTestHint.CustomTestHint1, PreloadHint.Instance, DataAccessHint.Sequential);
-        AssertThat(context.Hints<CustomTestHint>(typeof(CustomTestHint)).ToArray(), ArrayContainingInAnyOrder(CustomTestHint.CustomTestHint1));
+        AssertThat(context.GetHints<CustomTestHint>(typeof(CustomTestHint)).ToArray(), ArrayContainingInAnyOrder(CustomTestHint.CustomTestHint1));
     }
 
     public virtual void TestRemoveHint()
@@ -69,11 +69,11 @@ public class TestIOContext : LuceneTestCase
     public virtual void TestOverrideHints()
     {
         IOContext context = IOContext.Readonce.OverrideHints(DataAccessHint.Random, FileTypeHint.Index);
-        AssertThat(context.Hints(), ContainsInAnyOrder<object>(DataAccessHint.Random, FileTypeHint.Index, ReadOnceHint.Instance));
-        AssertEquals(IOContext.Readonce.DoContext(), context.DoContext());
+        AssertThat(context.Hints, ContainsInAnyOrder<object>(DataAccessHint.Random, FileTypeHint.Index, ReadOnceHint.Instance));
+        AssertEquals(IOContext.Readonce.Context, context.Context);
 
         IOContext replaced = context.OverrideHints(FileTypeHint.Data);
-        AssertThat(replaced.Hints(), ContainsInAnyOrder<object>(DataAccessHint.Random, FileTypeHint.Data, ReadOnceHint.Instance));
+        AssertThat(replaced.Hints, ContainsInAnyOrder<object>(DataAccessHint.Random, FileTypeHint.Data, ReadOnceHint.Instance));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => IOContext.Default.OverrideHints(DataAccessHint.Random, DataAccessHint.Sequential));
     }
 

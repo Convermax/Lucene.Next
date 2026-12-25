@@ -231,7 +231,7 @@ public sealed class Intervals
     /// <seealso cref="RegexpQuery">for regexp format</seealso>
     public static IntervalsSource Regexp(BytesRef regexp, int maxExpansions)
     {
-        Automaton automaton = new RegExp(new Term("", regexp).Text()).ToAutomaton();
+        Automaton automaton = new RegExp(new Term("", regexp).Text).ToAutomaton();
         automaton = Operations.Determinize(automaton, Operations.DefaultDeterminizeWorkLimit);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, true, false);
         return new MultiTermIntervalsSource(ca, maxExpansions, regexp.Utf8ToString());
@@ -295,7 +295,7 @@ public sealed class Intervals
     /// <seealso cref="FuzzyTerm(string, int, int, bool, int)"/>
     public static IntervalsSource FuzzyTerm(string term, int maxEdits)
     {
-        return FuzzyTerm(term, maxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, DefaultMaxExpansions);
+        return FuzzyTerm(term, maxEdits, FuzzyQuery.DefaultPrefixLength, FuzzyQuery.DefaultTranspositions, DefaultMaxExpansions);
     }
 
     /// <summary>
@@ -385,7 +385,7 @@ public sealed class Intervals
     ///   Intervals.phrase(Intervals.term("a"), Intervals.extend(Intervals.term("b"), 0, 2), Intervals.term("c"));
     /// </code>
     /// <para>
-    /// Note that calling <see cref="IntervalIterator.Gaps()"/> on iterators returned by this source
+    /// Note that calling <see cref="IntervalIterator.Gaps"/> on iterators returned by this source
     /// delegates directly to the wrapped iterator, and does not include the extensions.
     /// </para>
     /// </summary>
@@ -630,7 +630,7 @@ public sealed class Intervals
     /// <exception cref="IOException">If an I/O exception occurs.</exception>
     public static IntervalsSource AnalyzedText(string text, Analyzer analyzer, string field, int maxGaps, bool ordered)
     {
-        TokenStream ts = analyzer.TokenStream(field, text);
+        TokenStream ts = analyzer.GetTokenStream(field, text);
         IntervalsSource result;
         try
         {

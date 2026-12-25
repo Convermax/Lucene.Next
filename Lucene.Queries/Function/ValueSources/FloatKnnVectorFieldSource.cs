@@ -16,7 +16,7 @@ public class FloatKnnVectorFieldSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        LeafReader reader = readerContext.Reader();
+        LeafReader reader = readerContext.Reader;
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
         if (vectorValues == null)
         {
@@ -53,7 +53,7 @@ public class FloatKnnVectorFieldSource : ValueSource
         {
             if (Exists(doc))
             {
-                return vectorValues.VectorValue(iterator.Index());
+                return vectorValues.GetVectorValue(iterator.Index);
             }
             else
             {
@@ -70,7 +70,7 @@ public class FloatKnnVectorFieldSource : ValueSource
         public AnonymousVectorFieldFunction1(ValueSource valueSource, FloatVectorValues vectorValues) : base(valueSource)
         {
             this.vectorValues = vectorValues;
-            iterator = vectorValues.GetEnumerator();
+            iterator = vectorValues.GetIterator();
         }
     }
 
@@ -89,8 +89,5 @@ public class FloatKnnVectorFieldSource : ValueSource
         return Objects.Hash(GetType().GetHashCode(), fieldName?.GetHashCode() ?? 0);
     }
 
-    public override string Description()
-    {
-        return "FloatKnnVectorFieldSource(" + fieldName + ")";
-    }
+    public override string Description => "FloatKnnVectorFieldSource(" + fieldName + ")";
 }

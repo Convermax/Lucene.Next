@@ -33,7 +33,7 @@ public class TestSerbianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("decimalnim"), false);
-        Analyzer a = new SerbianAnalyzer(SerbianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new SerbianAnalyzer(SerbianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "decimalnim", "decimalnim");
         CheckOneTerm(a, "decimalni", "decimaln");
         a.Dispose();

@@ -31,12 +31,12 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         MemorySegment seg;
-        if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length())) != null))
+        if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length)) != null))
         {
             return Optional.Empty();
         }
 
-        CheckInvariants(values.Count, values.GetVectorByteLength(), input);
+        CheckInvariants(values.Count, values.VectorByteLength, input);
         return type switch
         {
             COSINE => Optional.Of(new CosineScorer(seg, values, query)),
@@ -50,13 +50,13 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
     {
         this.values = values;
         this.seg = seg;
-        this.vectorByteSize = values.GetVectorByteLength();
+        this.vectorByteSize = values.VectorByteLength;
         this.query = query;
     }
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
     {
-        if (input.Length() < (long)(vectorByteLength) * maxOrd)
+        if (input.Length < (long)(vectorByteLength) * maxOrd)
         {
             throw new ArgumentException("input length is less than expected vector data");
         }
@@ -64,7 +64,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
 
     internal void CheckOrdinal(int ord)
     {
-        if (ord < 0 || ord >= MaxOrd())
+        if (ord < 0 || ord >= MaxOrd)
         {
             throw new ArgumentException("illegal ordinal: " + ord);
         }
@@ -131,7 +131,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.Cosine.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.Cosine.Compare(query, values.GetVectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -156,7 +156,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.DotProduct.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.DotProduct.Compare(query, values.GetVectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -181,7 +181,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.Euclidean.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.Euclidean.Compare(query, values.GetVectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -206,7 +206,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         {
             CheckOrdinal(node);
             // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.MaximumInnerProduct.Compare(query, values.VectorValue(node));
+            return VectorSimilarityFunction.MaximumInnerProduct.Compare(query, values.GetVectorValue(node));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)

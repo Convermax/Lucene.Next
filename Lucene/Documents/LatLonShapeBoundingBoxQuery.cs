@@ -33,7 +33,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
     protected override SpatialVisitor GetSpatialVisitor()
     {
-        EncodedLatLonRectangle encodedRectangle = new EncodedLatLonRectangle(rectangle.minLat, rectangle.maxLat, rectangle.minLon, rectangle.maxLon);
+        EncodedLatLonRectangle encodedRectangle = new EncodedLatLonRectangle(rectangle.MinLat, rectangle.MaxLat, rectangle.MinLon, rectangle.MaxLon);
         return new AnonymousSpatialVisitor(this, encodedRectangle);
     }
 
@@ -55,35 +55,35 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
-                switch (scratchTriangle.type)
+                switch (scratchTriangle.Type)
                 {
                     case DecodedTriangle.TYPE.Point:
                         {
-                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
+                            return encodedRectangle.Contains(scratchTriangle.AX, scratchTriangle.AY);
                         }
 
                     case DecodedTriangle.TYPE.Line:
                         {
-                            int aY = scratchTriangle.aY;
-                            int aX = scratchTriangle.aX;
-                            int bY = scratchTriangle.bY;
-                            int bX = scratchTriangle.bX;
+                            int aY = scratchTriangle.AY;
+                            int aX = scratchTriangle.AX;
+                            int bY = scratchTriangle.BY;
+                            int bX = scratchTriangle.BX;
                             return encodedRectangle.IntersectsLine(aX, aY, bX, bY);
                         }
 
                     case DecodedTriangle.TYPE.Triangle:
                         {
-                            int aY = scratchTriangle.aY;
-                            int aX = scratchTriangle.aX;
-                            int bY = scratchTriangle.bY;
-                            int bX = scratchTriangle.bX;
-                            int cY = scratchTriangle.cY;
-                            int cX = scratchTriangle.cX;
+                            int aY = scratchTriangle.AY;
+                            int aX = scratchTriangle.AX;
+                            int bY = scratchTriangle.BY;
+                            int bX = scratchTriangle.BX;
+                            int cY = scratchTriangle.CY;
+                            int cX = scratchTriangle.CX;
                             return encodedRectangle.IntersectsTriangle(aX, aY, bX, bY, cX, cY);
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.Type.Name() + "]");
                 }
             };
         }
@@ -94,42 +94,42 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
-                switch (scratchTriangle.type)
+                switch (scratchTriangle.Type)
                 {
                     case DecodedTriangle.TYPE.Point:
                         {
-                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY);
+                            return encodedRectangle.Contains(scratchTriangle.AX, scratchTriangle.AY);
                         }
 
                     case DecodedTriangle.TYPE.Line:
                         {
-                            int aY = scratchTriangle.aY;
-                            int aX = scratchTriangle.aX;
-                            int bY = scratchTriangle.bY;
-                            int bX = scratchTriangle.bX;
+                            int aY = scratchTriangle.AY;
+                            int aX = scratchTriangle.AX;
+                            int bY = scratchTriangle.BY;
+                            int bX = scratchTriangle.BX;
                             return encodedRectangle.ContainsLine(aX, aY, bX, bY);
                         }
 
                     case DecodedTriangle.TYPE.Triangle:
                         {
-                            int aY = scratchTriangle.aY;
-                            int aX = scratchTriangle.aX;
-                            int bY = scratchTriangle.bY;
-                            int bX = scratchTriangle.bX;
-                            int cY = scratchTriangle.cY;
-                            int cX = scratchTriangle.cX;
+                            int aY = scratchTriangle.AY;
+                            int aX = scratchTriangle.AX;
+                            int bY = scratchTriangle.BY;
+                            int bX = scratchTriangle.BX;
+                            int cY = scratchTriangle.CY;
+                            int cX = scratchTriangle.CX;
                             return encodedRectangle.ContainsTriangle(aX, aY, bX, bY, cX, cY);
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.Type.Name() + "]");
                 }
             };
         }
 
         internal override Func<byte[], IComponent2D.WithinRelation> Contains()
         {
-            if (encodedRectangle.CrossesDateline())
+            if (encodedRectangle.CrossesDateline)
             {
                 throw new ArgumentException("withinTriangle is not supported for rectangles crossing the date line");
             }
@@ -139,25 +139,25 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             {
                 // decode indexed triangle
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
-                switch (scratchTriangle.type)
+                switch (scratchTriangle.Type)
                 {
                     case DecodedTriangle.TYPE.Point:
                         {
-                            return encodedRectangle.Contains(scratchTriangle.aX, scratchTriangle.aY) ? IComponent2D.WithinRelation.Notwithin : IComponent2D.WithinRelation.Disjoint;
+                            return encodedRectangle.Contains(scratchTriangle.AX, scratchTriangle.AY) ? IComponent2D.WithinRelation.Notwithin : IComponent2D.WithinRelation.Disjoint;
                         }
 
                     case DecodedTriangle.TYPE.Line:
                         {
-                            return encodedRectangle.WithinLine(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY);
+                            return encodedRectangle.WithinLine(scratchTriangle.AX, scratchTriangle.AY, scratchTriangle.Ab, scratchTriangle.BX, scratchTriangle.BY);
                         }
 
                     case DecodedTriangle.TYPE.Triangle:
                         {
-                            return encodedRectangle.WithinTriangle(scratchTriangle.aX, scratchTriangle.aY, scratchTriangle.ab, scratchTriangle.bX, scratchTriangle.bY, scratchTriangle.bc, scratchTriangle.cX, scratchTriangle.cY, scratchTriangle.ca);
+                            return encodedRectangle.WithinTriangle(scratchTriangle.AX, scratchTriangle.AY, scratchTriangle.Ab, scratchTriangle.BX, scratchTriangle.BY, scratchTriangle.Bc, scratchTriangle.CX, scratchTriangle.CY, scratchTriangle.Ca);
                         }
 
                     default:
-                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type.Name() + "]");
+                        throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.Type.Name() + "]");
                 }
             };
         }
@@ -252,10 +252,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             NumericUtils.IntToSortableBytes(maxX, b, 3 * Bytes);
         }
 
-        internal bool CrossesDateline()
-        {
-            return wrapsCoordinateSystem;
-        }
+        internal bool CrossesDateline => wrapsCoordinateSystem;
 
         /// <summary>
         /// compare this to a provided range bounding box
@@ -263,7 +260,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         internal virtual PointValues.Relation RelateRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             PointValues.Relation eastRelation = CompareBBoxToRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
-            if (this.CrossesDateline() && eastRelation == Relation.CellOutsideQuery)
+            if (this.CrossesDateline && eastRelation == Relation.CellOutsideQuery)
             {
                 return CompareBBoxToRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             }
@@ -277,7 +274,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         internal virtual PointValues.Relation IntersectRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             PointValues.Relation eastRelation = IntersectBBoxWithRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
-            if (this.CrossesDateline() && eastRelation == Relation.CellOutsideQuery)
+            if (this.CrossesDateline && eastRelation == Relation.CellOutsideQuery)
             {
                 return IntersectBBoxWithRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             }

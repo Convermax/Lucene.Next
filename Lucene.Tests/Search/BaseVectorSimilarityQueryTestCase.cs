@@ -94,10 +94,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(42);
         // Default strategy is exposed via getter.
         AbstractVectorSimilarityQuery defaultQuery = GetVectorQuery(field, vector, 0.4F, 0.5F, null);
-        AssertEquals(AbstractVectorSimilarityQuery.DefaultStrategy, defaultQuery.GetSearchStrategy());
+        AssertEquals(AbstractVectorSimilarityQuery.DefaultStrategy, defaultQuery.SearchStrategy);
         // Custom strategy is propagated through to the getter.
         AbstractVectorSimilarityQuery customQuery = GetVectorQuery(field, vector, 0.4F, 0.5F, null, strategy);
-        AssertSame(strategy, customQuery.GetSearchStrategy());
+        AssertSame(strategy, customQuery.SearchStrategy);
     }
 
     public virtual void TestNullSearchStrategyDefaultsToDefault()
@@ -105,7 +105,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         string field = "f";
         V vector = GetRandomVector(dim);
         Q query = GetVectorQuery(field, vector, 0.4F, 0.5F, null, null);
-        AssertSame(AbstractVectorSimilarityQuery.DefaultStrategy, query.GetSearchStrategy());
+        AssertSame(AbstractVectorSimilarityQuery.DefaultStrategy, query.SearchStrategy);
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         KnnSearchStrategy strategy = new KnnSearchStrategy.Hnsw(7);
         Q query = GetVectorQuery("field", GetRandomVector(dim), 0.5F, 0.5F, null, strategy);
         IKnnCollector collector = query.GetKnnCollectorManager().NewCollector(int.MaxValue, null, null);
-        AssertSame(strategy, collector.GetSearchStrategy());
+        AssertSame(strategy, collector.SearchStrategy);
     }
 
     public virtual void TestIllegalParams()
@@ -177,10 +177,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, filter);
-            ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).ScoreDocs;
             foreach (ScoreDoc scoreDoc in scoreDocs)
             {
-                int id = GetId(searcher, scoreDoc.doc);
+                int id = GetId(searcher, scoreDoc.Doc);
                 // Check that returned document is in selected range
                 AssertTrue(id >= startIndex && id <= endIndex);
             }
@@ -255,10 +255,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
                 AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
                 IndexSearcher searcher = NewSearcher(reader);
                 Query query = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
-                ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
+                ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).ScoreDocs;
                 foreach (ScoreDoc scoreDoc in scoreDocs)
                 {
-                    int id = GetId(searcher, scoreDoc.doc);
+                    int id = GetId(searcher, scoreDoc.Doc);
                     // Check that returned document is not deleted
                     AssertThat(id, Either(LessThan(startIndex)).Or(GreaterThan(endIndex)));
                 }
@@ -297,9 +297,9 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             IndexSearcher searcher = NewSearcher(reader);
             Query query1 = GetVectorQuery(vectorField, GetRandomVector(dim), Float.NegativeInfinity, DecayMaxQuality, null);
-            ScoreDoc[] scoreDocs1 = searcher.Search(query1, numDocs).scoreDocs;
+            ScoreDoc[] scoreDocs1 = searcher.Search(query1, numDocs).ScoreDocs;
             Query query2 = new BoostQuery(query1, boost);
-            ScoreDoc[] scoreDocs2 = searcher.Search(query2, numDocs).scoreDocs;
+            ScoreDoc[] scoreDocs2 = searcher.Search(query2, numDocs).ScoreDocs;
             // Check that original scores and boosted scores are equal considering the delta to account
             // for floating point precision limitations. Don't take the exact result order into
             // consideration as for small original scores with tiny differences
@@ -308,9 +308,9 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             for (int i = 0; i < scoreDocs1.Length; i++)
             {
                 int idx = i;
-                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter((d) => d.doc == scoreDocs1[idx].doc).FindFirst();
+                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter((d) => d.Doc == scoreDocs1[idx].Doc).FindFirst();
                 AssertTrue(boostedDoc.IsPresent());
-                AssertEquals(boost * scoreDocs1[i].score, boostedDoc.Get().score, delta);
+                AssertEquals(boost * scoreDocs1[i].Score, boostedDoc.Get().Score, delta);
             }
         }
     }
@@ -343,14 +343,14 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetVectorQuery(vectorField, queryVector, resultSimilarity, DecayMaxQuality, null);
-            ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(query, numDocs).ScoreDocs;
             foreach (ScoreDoc scoreDoc in scoreDocs)
             {
-                int id = GetId(searcher, scoreDoc.doc);
+                int id = GetId(searcher, scoreDoc.Doc);
                 // Check that the collected result is above accepted similarity
                 AssertTrue(scores.ContainsKey(id));
                 // Check that the score is correct
-                AssertEquals(scores[id], scoreDoc.score, delta);
+                AssertEquals(scores[id], scoreDoc.Score, delta);
             }
 
             // Check that all results are collected
@@ -422,7 +422,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             AssumeTrue("graph is fully reachable", HnswUtil.GraphIsRooted(reader, vectorField));
             IndexSearcher searcher = NewSearcher(reader);
             // This query is cacheable, explicitly prevent it
-            searcher.SetQueryCache(null);
+            searcher.QueryCache = null;
             // Use Math.nextDown(DecayMaxQuality) to ensure approximate graph search is used,
             // since DecayMaxQuality now triggers exact search which bypasses graph traversal
             float highQualityNoExact = MathUtils.NextDown(DecayMaxQuality);
@@ -430,11 +430,11 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             // Expect some results without timeout
             AssertEquals(numDocs, searcher.Count(query));
             // Immediately timeout
-            searcher.SetTimeout(() => true);
+            searcher.Timeout = () => true;
             // Expect no results with the timeout
             AssertEquals(0, searcher.Count(query));
             // Do not score all docs
-            searcher.SetTimeout(new CountingQueryTimeout(numDocs - 1).ShouldExit);
+            searcher.Timeout = new CountingQueryTimeout(numDocs - 1).ShouldExit;
             int count = searcher.Count(query);
             AssertTrue("0 < count=" + count + " < numDocs=" + numDocs, count > 0 && count < numDocs); // Expect partial results
             // Test timeout with filter
@@ -442,9 +442,9 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
             Query filteredQuery = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NegativeInfinity, highQualityNoExact, filter));
             // Set a timeout which is never met
-            searcher.SetTimeout(() => false);
+            searcher.Timeout = () => false;
             AssertEquals(numFiltered, searcher.Count(filteredQuery));
-            searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1).ShouldExit);// Timeout before scoring all filtered docs
+            searcher.Timeout = new CountingQueryTimeout(numFiltered - 1).ShouldExit;// Timeout before scoring all filtered docs
             int filteredCount = searcher.Count(filteredQuery);
             AssertTrue("0 < filteredCount=" + filteredCount + " < numFiltered=" + numFiltered, filteredCount > 0 && filteredCount < numFiltered); // Expect partial results
         }
@@ -486,7 +486,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     private int GetId(IndexSearcher searcher, int doc)
     {
-        return Objects.RequireNonNull(searcher.StoredFields().Document(doc).GetField(idField)).NumericValue().IntValue();
+        return Objects.RequireNonNull(searcher.GetStoredFields().GetDocument(doc).GetField(idField)).NumericValue.IntValue;
     }
 
     internal virtual V[] GetRandomVectors(int numDocs, int dim)
@@ -577,21 +577,21 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
                 return delegateWeight.Explain(context, doc);
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                return delegateWeight.ScorerSupplier(context);
+                return delegateWeight.GetScorerSupplier(context);
             }
 
             public override int Count(LeafReaderContext context)
             {
-                Scorer scorer = Scorer(context);
+                Scorer scorer = GetScorer(context);
                 if (scorer == null)
                 {
                     return 0;
                 }
 
                 int count = 0;
-                DocIdSetIterator iterator = scorer.GetEnumerator();
+                DocIdSetIterator iterator = scorer.GetIterator();
                 while (iterator.NextDoc() != NoMoreDocs)
                 {
                     count++;

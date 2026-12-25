@@ -47,13 +47,13 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+        Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
         if (analyzer != null)
         {
             this.analyzer = analyzer;
             this.positionIncrementsEnabled = false;
-            bool positionIncrementsEnabled = GetQueryConfigHandler()[ConfigurationKeys.EnablePositionIncrements];
-            Operator defaultOperator = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
+            bool positionIncrementsEnabled = QueryConfigHandler[ConfigurationKeys.EnablePositionIncrements];
+            Operator defaultOperator = QueryConfigHandler[ConfigurationKeys.DefaultOperator];
             this.defaultOperator = defaultOperator != null ? defaultOperator : Operator.Or;
             if (positionIncrementsEnabled != null)
             {
@@ -71,11 +71,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.GetParent() is IRangeQueryNode))
+        if (node is FieldQueryNode && !(node is WildcardQueryNode) && !(node is FuzzyQueryNode) && !(node.Parent is IRangeQueryNode))
         {
             FieldQueryNode fieldNode = ((FieldQueryNode)(node));
-            string text = fieldNode.GetTextAsString();
-            string field = fieldNode.GetFieldAsString();
+            string text = fieldNode.TextAsString;
+            string field = fieldNode.FieldAsString;
             CachingTokenFilter buffer = null;
             IPositionIncrementAttribute posIncrAtt = null;
             int numTokens = 0;
@@ -85,7 +85,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
             {
                 try
                 {
-                    using (TokenStream source = this.analyzer.TokenStream(field, text))
+                    using (TokenStream source = this.analyzer.GetTokenStream(field, text))
                     {
                         buffer = new CachingTokenFilter(source);
                         buffer.Reset();
@@ -99,7 +99,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             while (buffer.IncrementToken())
                             {
                                 numTokens++;
-                                int positionIncrement = (posIncrAtt != null) ? posIncrAtt.GetPositionIncrement() : 1;
+                                int positionIncrement = (posIncrAtt != null) ? posIncrAtt.PositionIncrement : 1;
                                 if (positionIncrement != 0)
                                 {
                                     positionCount += positionIncrement;
@@ -149,7 +149,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                     {
                     }
 
-                    fieldNode.SetText(term);
+                    fieldNode.Text = term;
                     return fieldNode;
                 }
                 else if (severalTokensAtSamePosition || !(node is QuotedFieldQueryNode))
@@ -198,7 +198,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                 }
 
-                                if (posIncrAtt != null && posIncrAtt.GetPositionIncrement() == 0)
+                                if (posIncrAtt != null && posIncrAtt.PositionIncrement == 0)
                                 {
                                     if (!(currentQuery is BooleanQueryNode))
                                     {
@@ -264,7 +264,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 term = termAtt.ToString();
                                 if (posIncrAtt != null)
                                 {
-                                    positionIncrement = posIncrAtt.GetPositionIncrement();
+                                    positionIncrement = posIncrAtt.PositionIncrement;
                                 }
                             }
                             catch (System.IO.IOException e)
@@ -277,11 +277,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                                 {
                                     if (this.positionIncrementsEnabled)
                                     {
-                                        termNode.SetPositionIncrement(position);
+                                        termNode.PositionIncrement = position;
                                     }
                                     else
                                     {
-                                        termNode.SetPositionIncrement(termGroupCount);
+                                        termNode.PositionIncrement = termGroupCount;
                                     }
 
                                     mpq.Add(termNode);
@@ -301,11 +301,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         {
                             if (this.positionIncrementsEnabled)
                             {
-                                termNode.SetPositionIncrement(position);
+                                termNode.PositionIncrement = position;
                             }
                             else
                             {
-                                termNode.SetPositionIncrement(termGroupCount);
+                                termNode.PositionIncrement = termGroupCount;
                             }
 
                             mpq.Add(termNode);
@@ -330,7 +330,7 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                             term = termAtt.ToString();
                             if (posIncrAtt != null)
                             {
-                                positionIncrement = posIncrAtt.GetPositionIncrement();
+                                positionIncrement = posIncrAtt.PositionIncrement;
                             }
                         }
                         catch (System.IO.IOException e)
@@ -341,11 +341,11 @@ public class AnalyzerQueryNodeProcessor : QueryNodeProcessorImpl
                         if (this.positionIncrementsEnabled)
                         {
                             position += positionIncrement;
-                            newFieldNode.SetPositionIncrement(position);
+                            newFieldNode.PositionIncrement = position;
                         }
                         else
                         {
-                            newFieldNode.SetPositionIncrement(i);
+                            newFieldNode.PositionIncrement = i;
                         }
 
                         pq.Add(newFieldNode);

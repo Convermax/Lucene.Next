@@ -13,7 +13,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         IDictionary<string, Analyzer> analyzerPerField = Collections.SingletonMap<string, Analyzer>("special", new SimpleAnalyzer());
         Analyzer defaultAnalyzer = new WhitespaceAnalyzer();
         PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(defaultAnalyzer, analyzerPerField.ToDictionary());
-        using (TokenStream tokenStream = analyzer.TokenStream("field", text))
+        using (TokenStream tokenStream = analyzer.GetTokenStream("field", text))
         {
             ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             tokenStream.Reset();
@@ -23,7 +23,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
             tokenStream.End();
         }
 
-        using (TokenStream tokenStream = analyzer.TokenStream("special", text))
+        using (TokenStream tokenStream = analyzer.GetTokenStream("special", text))
         {
             ICharTermAttribute termAtt = tokenStream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             tokenStream.Reset();
@@ -47,29 +47,29 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
         TokenStream ts1, ts2, ts3, ts4;
         PerFieldAnalyzerWrapper wrapper1 = new PerFieldAnalyzerWrapper(defaultAnalyzer, Collections.SingletonMap<string, Analyzer>("special", specialAnalyzer).ToDictionary());
         // test that the PerFieldWrapper returns the same instance as original Analyzer:
-        ts1 = defaultAnalyzer.TokenStream("something", text);
-        ts2 = wrapper1.TokenStream("something", text);
-        ts3 = wrapper1.TokenStream("somethingElse", text);
+        ts1 = defaultAnalyzer.GetTokenStream("something", text);
+        ts2 = wrapper1.GetTokenStream("something", text);
+        ts3 = wrapper1.GetTokenStream("somethingElse", text);
         AssertSame(ts1, ts2);
         AssertSame(ts2, ts3);
-        ts1 = specialAnalyzer.TokenStream("special", text);
-        ts2 = wrapper1.TokenStream("special", text);
+        ts1 = specialAnalyzer.GetTokenStream("special", text);
+        ts2 = wrapper1.GetTokenStream("special", text);
         AssertSame(ts1, ts2);
         // Wrap with another wrapper, which does *not* extend DelegatingAnalyzerWrapper:
-        AnalyzerWrapper wrapper2 = new AnonymousAnalyzerWrapper(wrapper1.GetReuseStrategy(), wrapper1, specialAnalyzer, text);
-        ts3 = wrapper2.TokenStream("special", text);
+        AnalyzerWrapper wrapper2 = new AnonymousAnalyzerWrapper(wrapper1.ReuseStrategy, wrapper1, specialAnalyzer, text);
+        ts3 = wrapper2.GetTokenStream("special", text);
         AssertNotSame(ts1, ts3);
         AssertTrue(ts3 is ASCIIFoldingFilter);
         // check that cache did not get corrumpted:
-        ts2 = wrapper1.TokenStream("special", text);
+        ts2 = wrapper1.GetTokenStream("special", text);
         AssertSame(ts1, ts2);
         // Wrap PerField with another PerField. In that case all TokenStreams returned must be the same:
         PerFieldAnalyzerWrapper wrapper3 = new PerFieldAnalyzerWrapper(wrapper1, Collections.SingletonMap<string, Analyzer>("moreSpecial", specialAnalyzer).ToDictionary());
-        ts1 = specialAnalyzer.TokenStream("special", text);
-        ts2 = wrapper3.TokenStream("special", text);
+        ts1 = specialAnalyzer.GetTokenStream("special", text);
+        ts2 = wrapper3.GetTokenStream("special", text);
         AssertSame(ts1, ts2);
-        ts3 = specialAnalyzer.TokenStream("moreSpecial", text);
-        ts4 = wrapper3.TokenStream("moreSpecial", text);
+        ts3 = specialAnalyzer.GetTokenStream("moreSpecial", text);
+        ts4 = wrapper3.GetTokenStream("moreSpecial", text);
         AssertSame(ts3, ts4);
         AssertSame(ts2, ts3);
         IOUtils.Dispose(wrapper3, wrapper2, wrapper1, specialAnalyzer, defaultAnalyzer);
@@ -84,9 +84,9 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
 
         protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
         {
-            AssertNotSame(specialAnalyzer.TokenStream("special", text), components.GetTokenStream());
+            AssertNotSame(specialAnalyzer.GetTokenStream("special", text), components.GetTokenStream());
             TokenFilter filter = new ASCIIFoldingFilter(components.GetTokenStream());
-            return new TokenStreamComponents(components.GetSource(), filter);
+            return new TokenStreamComponents(components.Source, filter);
         }
 
         private readonly PerFieldAnalyzerWrapper wrapper1;

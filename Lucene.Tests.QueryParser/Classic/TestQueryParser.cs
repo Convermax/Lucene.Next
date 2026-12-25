@@ -40,8 +40,8 @@ public class TestQueryParser : QueryParserTestBase
         if (a == null)
             a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         QueryParser qp = new QueryParser(GetDefaultField(), a);
-        qp.SetDefaultOperator(QueryParserBase.OrOperator);
-        qp.SetSplitOnWhitespace(splitOnWhitespace);
+        qp.DefaultOperator = QueryParserBase.OrOperator;
+        qp.SplitOnWhitespace = splitOnWhitespace;
         return qp;
     }
 
@@ -75,7 +75,7 @@ public class TestQueryParser : QueryParserTestBase
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)cqpC;
-        qp.SetDefaultOperator(Operator.Or);
+        qp.DefaultOperator = Operator.Or;
     }
 
     public override void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC)
@@ -83,7 +83,7 @@ public class TestQueryParser : QueryParserTestBase
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)cqpC;
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
     }
 
     public override void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value)
@@ -91,7 +91,7 @@ public class TestQueryParser : QueryParserTestBase
         if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
         QueryParser qp = (QueryParser)cqpC;
-        qp.SetAutoGeneratePhraseQueries(value);
+        qp.AutoGeneratePhraseQueries = value;
     }
 
     public override void SetDateResolution(ICommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
@@ -106,11 +106,11 @@ public class TestQueryParser : QueryParserTestBase
     {
         QueryParser qp = GetParser(new MockAnalyzer(Random()));
         // make sure OR is the default:
-        AssertEquals(QueryParserBase.OrOperator, qp.GetDefaultOperator());
+        AssertEquals(QueryParserBase.OrOperator, qp.DefaultOperator);
         SetDefaultOperatorAND(qp);
-        AssertEquals(QueryParserBase.AndOperator, qp.GetDefaultOperator());
+        AssertEquals(QueryParserBase.AndOperator, qp.DefaultOperator);
         SetDefaultOperatorOR(qp);
-        AssertEquals(QueryParserBase.OrOperator, qp.GetDefaultOperator());
+        AssertEquals(QueryParserBase.OrOperator, qp.DefaultOperator);
     }
 
     // LUCENE-2002: when we run javacc to regen QueryParser,
@@ -143,12 +143,12 @@ public class TestQueryParser : QueryParserTestBase
 
         internal override Query HandleBareFuzzy(string qfield, Token fuzzySlop, string termImage)
         {
-            if (fuzzySlop.image.EndsWith("€"))
+            if (fuzzySlop.Image.EndsWith("€"))
             {
                 float fms = fuzzyMinSim;
                 try
                 {
-                    fms = float.Parse(fuzzySlop.image.SubstringFromTo(1, fuzzySlop.image.Length - 1), CultureInfo.InvariantCulture);
+                    fms = float.Parse(fuzzySlop.Image.SubstringFromTo(1, fuzzySlop.Image.Length - 1), CultureInfo.InvariantCulture);
                 }
                 catch (Exception)
                 {
@@ -182,7 +182,7 @@ public class TestQueryParser : QueryParserTestBase
         {
             try
             {
-                return float.Parse(fuzzySlop.image.Substring(1));
+                return float.Parse(fuzzySlop.Image.Substring(1));
             }
             catch (Exception)
             {
@@ -212,34 +212,34 @@ public class TestQueryParser : QueryParserTestBase
         QueryParser qp = new AnonymousQueryParser3(FieldName, new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), type);
         TermQuery tq;
         tq = (TermQuery)qp.Parse("foo:zoo*");
-        AssertEquals("zoo", tq.GetTerm().Text());
+        AssertEquals("zoo", tq.Term.Text);
         AssertEquals(2, type[0]);
         BoostQuery bq = (BoostQuery)qp.Parse("foo:zoo*^2");
-        tq = (TermQuery)bq.GetQuery();
-        AssertEquals("zoo", tq.GetTerm().Text());
+        tq = (TermQuery)bq.Query;
+        AssertEquals("zoo", tq.Term.Text);
         AssertEquals(2, type[0]);
-        AssertEquals(bq.GetBoost(), 2, 0);
+        AssertEquals(bq.Boost, 2, 0);
         tq = (TermQuery)qp.Parse("foo:*");
-        AssertEquals("*", tq.GetTerm().Text());
+        AssertEquals("*", tq.Term.Text);
         // could be a valid prefix query in the future too
         AssertEquals(1, type[0]);
         bq = (BoostQuery)qp.Parse("foo:*^2");
-        tq = (TermQuery)bq.GetQuery();
-        AssertEquals("*", tq.GetTerm().Text());
+        tq = (TermQuery)bq.Query;
+        AssertEquals("*", tq.Term.Text);
         AssertEquals(1, type[0]);
-        AssertEquals(bq.GetBoost(), 2, 0);
+        AssertEquals(bq.Boost, 2, 0);
         tq = (TermQuery)qp.Parse("*:foo");
-        AssertEquals("*", tq.GetTerm().Field());
-        AssertEquals("foo", tq.GetTerm().Text());
+        AssertEquals("*", tq.Term.Field);
+        AssertEquals("foo", tq.Term.Text);
         AssertEquals(3, type[0]);
         tq = (TermQuery)qp.Parse("*:*");
-        AssertEquals("*", tq.GetTerm().Field());
-        AssertEquals("*", tq.GetTerm().Text());
+        AssertEquals("*", tq.Term.Field);
+        AssertEquals("*", tq.Term.Text);
         // could be handled as a prefix query in the
         AssertEquals(1, type[0]);
         tq = (TermQuery)qp.Parse("(*:*)");
-        AssertEquals("*", tq.GetTerm().Field());
-        AssertEquals("*", tq.GetTerm().Text());
+        AssertEquals("*", tq.Term.Field);
+        AssertEquals("*", tq.Term.Text);
         AssertEquals(1, type[0]);
     }
 
@@ -333,7 +333,7 @@ public class TestQueryParser : QueryParserTestBase
         QueryParser qp = new QueryParser(FieldName, new MockSynonymAnalyzer());
         AssertEquals(expected, qp.Parse("dogs"));
         AssertEquals(expected, qp.Parse("\"dogs\""));
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expected, qp.Parse("dogs"));
         AssertEquals(expected, qp.Parse("\"dogs\""));
         expected = new BoostQuery(expected, 2F);
@@ -351,7 +351,7 @@ public class TestQueryParser : QueryParserTestBase
         expectedQBuilder.Add(new Term[] { new Term(FieldName, "dogs"), new Term(FieldName, "dog") });
         QueryParser qp = new QueryParser(FieldName, new MockSynonymAnalyzer());
         AssertEquals(expectedQBuilder.Build(), qp.Parse("\"old dogs\""));
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expectedQBuilder.Build(), qp.Parse("\"old dogs\""));
         BoostQuery expected = new BoostQuery(expectedQBuilder.Build(), 2F);
         AssertEquals(expected, qp.Parse("\"old dogs\"^2"));
@@ -381,7 +381,7 @@ public class TestQueryParser : QueryParserTestBase
                 // inject our synonym
                 ClearAttributes();
                 termAtt.SetEmpty().Append("國");
-                posIncAtt.SetPositionIncrement(0);
+                posIncAtt.PositionIncrement = 0;
                 addSynonym = false;
                 return true;
             }
@@ -415,7 +415,7 @@ public class TestQueryParser : QueryParserTestBase
         Query expected = new SynonymQuery.Builder(FieldName).AddTerm(new Term(FieldName, "国")).AddTerm(new Term(FieldName, "國")).Build();
         QueryParser qp = new QueryParser(FieldName, new MockCJKSynonymAnalyzer());
         AssertEquals(expected, qp.Parse("国"));
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expected, qp.Parse("国"));
         expected = new BoostQuery(expected, 2F);
         AssertEquals(expected, qp.Parse("国^2"));
@@ -466,7 +466,7 @@ public class TestQueryParser : QueryParserTestBase
         expectedB.Add(inner, Occur.Must);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FieldName, new MockCJKSynonymAnalyzer());
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expected, qp.Parse("中国"));
         expected = new BoostQuery(expected, 2F);
         AssertEquals(expected, qp.Parse("中国^2"));
@@ -485,7 +485,7 @@ public class TestQueryParser : QueryParserTestBase
         expectedB.Add(inner2, Occur.Must);
         Query expected = expectedB.Build();
         QueryParser qp = new QueryParser(FieldName, new MockCJKSynonymAnalyzer());
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expected, qp.Parse("中国国"));
         expected = new BoostQuery(expected, 2F);
         AssertEquals(expected, qp.Parse("中国国^2"));
@@ -500,7 +500,7 @@ public class TestQueryParser : QueryParserTestBase
         expectedQBuilder.Add(new Term(FieldName, "中"));
         expectedQBuilder.Add(new Term[] { new Term(FieldName, "国"), new Term(FieldName, "國") });
         QueryParser qp = new QueryParser(FieldName, new MockCJKSynonymAnalyzer());
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
         AssertEquals(expectedQBuilder.Build(), qp.Parse("\"中国\""));
         Query expected = new BoostQuery(expectedQBuilder.Build(), 2F);
         AssertEquals(expected, qp.Parse("\"中国\"^2"));
@@ -526,7 +526,7 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestMultiWordSynonyms()
     {
         QueryParser dumb = new QueryParser("field", new Analyzer1());
-        dumb.SetSplitOnWhitespace(false);
+        dumb.SplitOnWhitespace = false;
         TermQuery guinea = new TermQuery(new Term("field", "guinea"));
         TermQuery pig = new TermQuery(new Term("field", "pig"));
         TermQuery cavy = new TermQuery(new Term("field", "cavy"));
@@ -543,12 +543,12 @@ public class TestQueryParser : QueryParserTestBase
         AssertEquals(synonyms, dumb.Parse("\"guinea pig\""));
         // custom behavior, the synonyms are expanded, unless you use quote operator
         QueryParser smart = new SmartQueryParser();
-        smart.SetSplitOnWhitespace(false);
+        smart.SplitOnWhitespace = false;
         graphQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.Should).Add(cavy, Occur.Should).Build(), Occur.Should).Build();
         AssertEquals(graphQuery, smart.Parse("guinea pig"));
         AssertEquals(phraseGuineaPig, smart.Parse("\"guinea pig\""));
         // with the AND operator
-        dumb.SetDefaultOperator(Operator.And);
+        dumb.DefaultOperator = Operator.And;
         BooleanQuery graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.Should).Add(cavy, Occur.Should).Build(), Occur.Must).Build();
         AssertEquals(graphAndQuery, dumb.Parse("guinea pig"));
         graphAndQuery = new BooleanQuery.Builder().Add(new BooleanQuery.Builder().Add(guineaPig, Occur.Should).Add(cavy, Occur.Should).Build(), Occur.Must).Add(cavy, Occur.Must).Build();
@@ -558,8 +558,8 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void TestEnableGraphQueries()
     {
         QueryParser dumb = new QueryParser("field", new Analyzer1());
-        dumb.SetSplitOnWhitespace(false);
-        dumb.SetEnableGraphQueries(false);
+        dumb.SplitOnWhitespace = false;
+        dumb.EnableGraphQueries = false;
         TermQuery pig = new TermQuery(new Term("field", "pig"));
         // A multi-word synonym source will just form a boolean query when graph queries are disabled:
         Query inner = new SynonymQuery.Builder("field").AddTerm(new Term("field", "cavy")).AddTerm(new Term("field", "guinea")).Build();
@@ -703,7 +703,7 @@ public class TestQueryParser : QueryParserTestBase
     {
         QueryParser parser = new QueryParser("field", new Analyzer1());
         // default is false
-        AssertFalse(parser.GetSplitOnWhitespace());
+        AssertFalse(parser.SplitOnWhitespace);
         // A multi-word synonym source will form a synonym query for the same-starting-position tokens
         TermQuery guinea = new TermQuery(new Term("field", "guinea"));
         TermQuery pig = new TermQuery(new Term("field", "pig"));
@@ -726,13 +726,13 @@ public class TestQueryParser : QueryParserTestBase
     {
         // seems like crazy edge case, but can be useful in concordance
         QueryParser parser = new QueryParser(FieldName, new ASCIIAnalyzer());
-        parser.SetAllowLeadingWildcard(false);
+        parser.AllowLeadingWildcard = false;
         ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse("*");
         });
         QueryParser parser2 = new QueryParser("*", new ASCIIAnalyzer());
-        parser2.SetAllowLeadingWildcard(false);
+        parser2.AllowLeadingWildcard = false;
         AssertEquals(MatchAllDocsQuery.Instance, parser2.Parse("*"));
     }
 
@@ -767,9 +767,9 @@ public class TestQueryParser : QueryParserTestBase
     {
         Analyzer a = new ASCIIAnalyzer();
         QueryParser parser = new QueryParser(FieldName, a);
-        parser.SetAllowLeadingWildcard(true);
+        parser.AllowLeadingWildcard = true;
         AssertEquals("*bersetzung uber*ung", parser.Parse("*bersetzung über*ung").ToString(FieldName));
-        parser.SetAllowLeadingWildcard(false);
+        parser.AllowLeadingWildcard = false;
         AssertEquals("(motley crue) motl?* cru?", parser.Parse("Mötley Crüe Mötl?* Crü?").ToString(FieldName));
         AssertEquals("(renee zellweger) ren?? zellw?ger", parser.Parse("Renée Zellweger Ren?? Zellw?ger").ToString(FieldName));
     }
@@ -872,15 +872,15 @@ public class TestQueryParser : QueryParserTestBase
         QueryParser qp = new QueryParser(FieldName, new MockAnalyzer(Random()));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            qp.SetSplitOnWhitespace(false);
-            qp.SetAutoGeneratePhraseQueries(true);
+            qp.SplitOnWhitespace = false;
+            qp.AutoGeneratePhraseQueries = true;
         });
         QueryParser qp2 = new QueryParser(FieldName, new MockAnalyzer(Random()));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            qp2.SetSplitOnWhitespace(true);
-            qp2.SetAutoGeneratePhraseQueries(true);
-            qp2.SetSplitOnWhitespace(false);
+            qp2.SplitOnWhitespace = true;
+            qp2.AutoGeneratePhraseQueries = true;
+            qp2.SplitOnWhitespace = false;
         });
     }
 

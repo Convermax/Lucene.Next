@@ -54,17 +54,17 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
-        long gen = info.GetDelGen();
-        string name = IndexFileNames.FileNameFromGeneration(info.info.name, Extension, gen);
-        int maxDoc = info.info.MaxDoc();
-        int delCount = info.GetDelCount();
+        long gen = info.DelGen;
+        string name = IndexFileNames.FileNameFromGeneration(info.Info.Name, Extension, gen);
+        int maxDoc = info.Info.MaxDoc;
+        int delCount = info.DelCount;
         double deletionRate = (double)delCount / maxDoc;
         using (ChecksumIndexInput input = dir.OpenChecksumInput(name))
         {
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(input, CodecName, VersionStart, VersionCurrent, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
+                CodecUtil.CheckIndexHeader(input, CodecName, VersionStart, VersionCurrent, info.Info.Id, LongUtils.ToString(gen, Character.MaxRadix));
                 return ReadLiveDocs(input, maxDoc, deletionRate, delCount);
             }
             catch (Exception exception)
@@ -93,13 +93,13 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         {
             SparseFixedBitSet sparse = ReadSparseFixedBitSet(input, maxDoc);
             actualDelCount = sparse.Cardinality();
-            liveDocs = SparseLiveDocs.Builder(sparse, maxDoc).WithDeletedCount(actualDelCount).Build();
+            liveDocs = SparseLiveDocs.CreateBuilder(sparse, maxDoc).WithDeletedCount(actualDelCount).Build();
         }
         else
         {
             FixedBitSet dense = ReadFixedBitSet(input, maxDoc);
             actualDelCount = maxDoc - dense.Cardinality();
-            liveDocs = DenseLiveDocs.Builder(dense, maxDoc).WithDeletedCount(actualDelCount).Build();
+            liveDocs = DenseLiveDocs.CreateBuilder(dense, maxDoc).WithDeletedCount(actualDelCount).Build();
         }
 
         if (actualDelCount != expectedDelCount)
@@ -153,36 +153,36 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
-        long gen = info.GetNextDelGen();
-        string name = IndexFileNames.FileNameFromGeneration(info.info.name, Extension, gen);
+        long gen = info.NextDelGen;
+        string name = IndexFileNames.FileNameFromGeneration(info.Info.Name, Extension, gen);
         int delCount;
         using (IndexOutput output = dir.CreateOutput(name, context))
         {
-            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
+            CodecUtil.WriteIndexHeader(output, CodecName, VersionCurrent, info.Info.Id, LongUtils.ToString(gen, Character.MaxRadix));
             delCount = WriteBits(output, bits);
             CodecUtil.WriteFooter(output);
         }
 
-        if (delCount != info.GetDelCount() + newDelCount)
+        if (delCount != info.DelCount + newDelCount)
         {
-            throw new CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.GetDelCount() + " newdelcount=" + newDelCount, name);
+            throw new CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.DelCount + " newdelcount=" + newDelCount, name);
         }
     }
 
     private int WriteBits(IndexOutput output, IBits bits)
     {
-        int delCount = bits.Length();
+        int delCount = bits.Length;
         // Copy bits in batches of 1024 bits at once using Bits#applyMask, which is faster than checking
         // bits one by one.
         FixedBitSet copy = new FixedBitSet(1024);
-        for (int offset = 0; offset < bits.Length(); offset += copy.Length())
+        for (int offset = 0; offset < bits.Length; offset += copy.Length)
         {
-            int numBitsToCopy = Math.Min(bits.Length() - offset, copy.Length());
-            copy.Set(0, copy.Length());
-            if (numBitsToCopy < copy.Length())
+            int numBitsToCopy = Math.Min(bits.Length - offset, copy.Length);
+            copy.Set(0, copy.Length);
+            if (numBitsToCopy < copy.Length)
             {
                 // Clear ghost bits
-                copy.Clear(numBitsToCopy, copy.Length());
+                copy.Clear(numBitsToCopy, copy.Length);
             }
 
             bits.ApplyMask(copy, offset);
@@ -190,7 +190,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
             int longCount = FixedBitSet.Bits2words(numBitsToCopy);
             for (int i = 0; i < longCount; ++i)
             {
-                output.WriteLong(copy.GetBits()[i]);
+                output.WriteLong(copy.Bits[i]);
             }
         }
 
@@ -199,9 +199,9 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 
     public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
-        if (info.HasDeletions())
+        if (info.HasDeletions)
         {
-            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, Extension, info.GetDelGen()));
+            files.Add(IndexFileNames.FileNameFromGeneration(info.Info.Name, Extension, info.DelGen));
         }
     }
 }

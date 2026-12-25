@@ -17,7 +17,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             return null;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             return null;
         }
@@ -36,10 +36,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             this.it = DocIdSetIterator.All(checked((int)cost));
         }
 
-        public override int DocID()
-        {
-            return it.DocID();
-        }
+        public override int DocID => it.DocID;
 
         public override float Score()
         {
@@ -51,14 +48,14 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             return 1;
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return it;
         }
 
         public override string ToString()
         {
-            return "FakeScorer(cost=" + it.Cost() + ")";
+            return "FakeScorer(cost=" + it.Cost + ")";
         }
     }
 
@@ -101,10 +98,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
             return new FakeScorer(cost);
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
 
         public override string ToString()
         {
@@ -126,11 +120,11 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         }
 
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.Filter, Occur.Must))].Add(new FakeScorerSupplier(42));
-        AssertEquals(42, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
+        AssertEquals(42, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost);
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.Filter, Occur.Must))].Add(new FakeScorerSupplier(12));
-        AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
+        AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost);
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.Filter, Occur.Must))].Add(new FakeScorerSupplier(20));
-        AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost());
+        AssertEquals(12, new BooleanScorerSupplier(null, subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).Cost);
     }
 
     public virtual void TestDisjunctionCost()
@@ -143,16 +137,16 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
         subs[Occur.Should].Add(new FakeScorerSupplier(42));
         ScorerSupplier s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100);
-        AssertEquals(42, s.Cost());
-        AssertEquals(42, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42, s.Cost);
+        AssertEquals(42, s[Random().NextInt(100)].GetIterator().Cost);
         subs[Occur.Should].Add(new FakeScorerSupplier(12));
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100);
-        AssertEquals(42 + 12, s.Cost());
-        AssertEquals(42 + 12, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42 + 12, s.Cost);
+        AssertEquals(42 + 12, s[Random().NextInt(100)].GetIterator().Cost);
         subs[Occur.Should].Add(new FakeScorerSupplier(20));
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100);
-        AssertEquals(42 + 12 + 20, s.Cost());
-        AssertEquals(42 + 12 + 20, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42 + 12 + 20, s.Cost);
+        AssertEquals(42 + 12 + 20, s[Random().NextInt(100)].GetIterator().Cost);
     }
 
     public virtual void TestDisjunctionWithMinShouldMatchCost()
@@ -166,25 +160,25 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Should].Add(new FakeScorerSupplier(42));
         subs[Occur.Should].Add(new FakeScorerSupplier(12));
         ScorerSupplier s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 1, 100);
-        AssertEquals(42 + 12, s.Cost());
-        AssertEquals(42 + 12, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42 + 12, s.Cost);
+        AssertEquals(42 + 12, s[Random().NextInt(100)].GetIterator().Cost);
         subs[Occur.Should].Add(new FakeScorerSupplier(20));
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 1, 100);
-        AssertEquals(42 + 12 + 20, s.Cost());
-        AssertEquals(42 + 12 + 20, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42 + 12 + 20, s.Cost);
+        AssertEquals(42 + 12 + 20, s[Random().NextInt(100)].GetIterator().Cost);
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100);
-        AssertEquals(12 + 20, s.Cost());
-        AssertEquals(12 + 20, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(12 + 20, s.Cost);
+        AssertEquals(12 + 20, s[Random().NextInt(100)].GetIterator().Cost);
         subs[Occur.Should].Add(new FakeScorerSupplier(30));
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 1, 100);
-        AssertEquals(42 + 12 + 20 + 30, s.Cost());
-        AssertEquals(42 + 12 + 20 + 30, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(42 + 12 + 20 + 30, s.Cost);
+        AssertEquals(42 + 12 + 20 + 30, s[Random().NextInt(100)].GetIterator().Cost);
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100);
-        AssertEquals(12 + 20 + 30, s.Cost());
-        AssertEquals(12 + 20 + 30, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(12 + 20 + 30, s.Cost);
+        AssertEquals(12 + 20 + 30, s[Random().NextInt(100)].GetIterator().Cost);
         s = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 3, 100);
-        AssertEquals(12 + 20, s.Cost());
-        AssertEquals(12 + 20, s[Random().NextInt(100)].GetEnumerator().Cost());
+        AssertEquals(12 + 20, s.Cost);
+        AssertEquals(12 + 20, s[Random().NextInt(100)].GetIterator().Cost);
     }
 
     public virtual void TestDuelCost()
@@ -231,8 +225,8 @@ public class TestBooleanScorerSupplier : LuceneTestCase
 
             int minShouldMatch = numShoulds == 0 ? 0 : TestUtil.NextInt(Random(), 0, numShoulds - 1);
             BooleanScorerSupplier supplier = new BooleanScorerSupplier(new FakeWeight(), subs, scoreMode, minShouldMatch, 100);
-            long cost1 = supplier.Cost();
-            long cost2 = supplier[long.MaxValue].GetEnumerator().Cost();
+            long cost1 = supplier.Cost;
+            long cost2 = supplier[long.MaxValue].GetIterator().Cost;
             AssertEquals("clauses=" + JavaText.Format(subs) + ", minShouldMatch=" + minShouldMatch, cost1, cost2);
         }
     }
@@ -259,7 +253,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.Filter, Occur.Must))].Add(new FakeScorerSupplier(42, 12));
         subs[RandomPicks.RandomFrom(Random(), Arrays.AsList(Occur.Filter, Occur.Must))].Add(new FakeScorerSupplier(12, 12));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[long.MaxValue]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
         foreach (Occur occur in Enum.GetValues<Occur>())
         {
@@ -283,7 +277,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Should].Add(new FakeScorerSupplier(42, 54));
         subs[Occur.Should].Add(new FakeScorerSupplier(12, 54));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs[Occur.Should].Clear();
         subs[Occur.Should].Add(new FakeScorerSupplier(42, 20));
         subs[Occur.Should].Add(new FakeScorerSupplier(12, 20));
@@ -304,7 +298,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Should].Add(new FakeScorerSupplier(12, 42));
         subs[Occur.Should].Add(new FakeScorerSupplier(30, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
         foreach (Occur occur in Enum.GetValues<Occur>())
         {
@@ -327,7 +321,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Should].Add(new FakeScorerSupplier(30, 62));
         subs[Occur.Should].Add(new FakeScorerSupplier(20, 62));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 2, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
         foreach (Occur occur in Enum.GetValues<Occur>())
         {
@@ -339,7 +333,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Should].Add(new FakeScorerSupplier(30, 32));
         subs[Occur.Should].Add(new FakeScorerSupplier(20, 32));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 3, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 3, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 3, 100).GetBulkScorer(); // triggers assertions as a side-effect
     }
 
     public virtual void TestProhibitedLeadCost()
@@ -354,7 +348,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 42));
         subs[Occur.MustNot].Add(new FakeScorerSupplier(30, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs[Occur.Must].Clear();
         subs[Occur.MustNot].Clear();
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 42));
@@ -363,7 +357,7 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs.GetValueOrDefault(Occur.MustNot).Clear();
         // MustNot clauses must use an unbounded lead cost for bulk scoring.
         subs.GetValueOrDefault(Occur.MustNot).Add(new FakeScorerSupplier(80, long.MaxValue));
-        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, RandomPicks.RandomFrom(Random(), Enum.GetValues<ScoreMode>()), 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs[Occur.Must].Clear();
         subs[Occur.MustNot].Clear();
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 20));
@@ -383,13 +377,13 @@ public class TestBooleanScorerSupplier : LuceneTestCase
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 42));
         subs[Occur.Should].Add(new FakeScorerSupplier(30, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs[Occur.Must].Clear();
         subs[Occur.Should].Clear();
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 42));
         subs[Occur.Should].Add(new FakeScorerSupplier(80, 42));
         _ = new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100)[100]; // triggers assertions as a side-effect
-        new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100).BulkScorer(); // triggers assertions as a side-effect
+        new BooleanScorerSupplier(new FakeWeight(), subs, ScoreMode.Complete, 0, 100).GetBulkScorer(); // triggers assertions as a side-effect
         subs[Occur.Must].Clear();
         subs[Occur.Should].Clear();
         subs[Occur.Must].Add(new FakeScorerSupplier(42, 20));

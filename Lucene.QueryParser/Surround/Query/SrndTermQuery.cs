@@ -14,19 +14,16 @@ public class SrndTermQuery : SimpleTerm
     }
 
     private readonly string termText;
-    public virtual string GetTermText()
-    {
-        return termText;
-    }
+    public virtual string TermText => termText;
 
     public virtual Term GetLuceneTerm(string fieldName)
     {
-        return new Term(fieldName, GetTermText());
+        return new Term(fieldName, TermText);
     }
 
     public override string ToStringUnquoted()
     {
-        return GetTermText();
+        return TermText;
     }
 
     public override void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv)
@@ -35,8 +32,8 @@ public class SrndTermQuery : SimpleTerm
         Terms terms = MultiTerms.GetTerms(reader, fieldName);
         if (terms != null)
         {
-            TermsEnum termsEnum = terms.GetEnumerator();
-            TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(GetTermText()));
+            TermsEnum termsEnum = terms.GetIterator();
+            TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(TermText));
             if (status == TermsEnum.SeekStatus.Found)
             {
                 mtv.VisitMatchingTerm(GetLuceneTerm(fieldName));

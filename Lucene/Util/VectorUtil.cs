@@ -40,7 +40,7 @@ namespace Lucene.Util;
 public sealed class VectorUtil
 {
     public static readonly float Epsilon = 1E-4F;
-    private static readonly IVectorUtilSupport Impl = VectorizationProvider.GetInstance().GetVectorUtilSupport();
+    private static readonly IVectorUtilSupport Impl = VectorizationProvider.GetInstance().VectorUtilSupport;
     private VectorUtil()
     {
     }

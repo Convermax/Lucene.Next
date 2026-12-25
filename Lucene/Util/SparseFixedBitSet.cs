@@ -64,10 +64,7 @@ public class SparseFixedBitSet : BitSet, IBits
         ramBytesUsed = BaseRamBytesUsed + RamUsageEstimator.SizeOf(indices) + RamUsageEstimator.ShallowSizeOf(bits);
     }
 
-    public override int Length()
-    {
-        return length;
-    }
+    public override int Length => length;
 
     private bool Consistent(int index)
     {
@@ -851,7 +848,7 @@ public class SparseFixedBitSet : BitSet, IBits
             }
         }
 
-        if (it.Cost() < indices.Length)
+        if (it.Cost < indices.Length)
         {
             // the default impl is good for sparse iterators
             base.Or(it);
@@ -881,15 +878,15 @@ public class SparseFixedBitSet : BitSet, IBits
     {
         if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException(JavaText.Format(length));
-        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
-        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length);
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length);
 
         if (length == 0)
         {
             return;
         }
 
-        long[] destBits = dest.GetBits();
+        long[] destBits = dest.Bits;
         int sourceTo = sourceFrom + length;
         int firstLong = sourceFrom >>> 6;
         int lastLong = (sourceTo - 1) >>> 6;
@@ -978,10 +975,7 @@ public class SparseFixedBitSet : BitSet, IBits
         }
     }
 
-    public override long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public override long RamBytesUsed => ramBytesUsed;
 
     public override string ToString()
     {

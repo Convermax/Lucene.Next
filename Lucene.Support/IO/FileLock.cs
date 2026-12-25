@@ -20,10 +20,7 @@ public class FileLock : IDisposable
         Release();
     }
 
-    public bool IsValid()
-    {
-        return !released && (ChannelOpen?.Invoke() ?? true);
-    }
+    public bool IsValid => !released && (ChannelOpen?.Invoke() ?? true);
 
     public void Release()
     {
@@ -35,6 +32,6 @@ public class FileLock : IDisposable
 
     public override string ToString()
     {
-        return $"{GetType().FullName}[{Position}:{Size} {(Shared ? "shared" : "exclusive")} {(IsValid() ? "valid" : "invalid")}]";
+        return $"{GetType().FullName}[{Position}:{Size} {(Shared ? "shared" : "exclusive")} {(IsValid ? "valid" : "invalid")}]";
     }
 }

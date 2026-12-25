@@ -14,7 +14,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
             @out.WriteBytes(new byte[byteLength], 0, byteLength);
         }
 
-        SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, Version.Latest, Version.Latest, "_0", 1, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Set.Of(fileName));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
@@ -27,26 +27,26 @@ public class TestSegmentCommitInfo : LuceneTestCase
         {
             SegmentCommitInfo sci = NewTestSegmentCommitInfo(dir, "_0.dat", 42);
 
-            AssertEquals(42L, sci.SizeInBytes());
+            AssertEquals(42L, sci.SizeInBytes);
             AssertEquals(1, fileLengthCalls.Get());
 
             // Cached value should be returned without re-reading file length.
-            AssertEquals(42L, sci.SizeInBytes());
+            AssertEquals(42L, sci.SizeInBytes);
             AssertEquals(1, fileLengthCalls.Get());
 
             // Advancing generation invalidates the cache so the next call recomputes.
             sci.AdvanceDocValuesGen();
-            AssertEquals(42L, sci.SizeInBytes());
+            AssertEquals(42L, sci.SizeInBytes);
             AssertEquals(2, fileLengthCalls.Get());
         }
     }
 
     private sealed class AnonymousFilterDirectory(AtomicInt32 fileLengthCalls, Directory rawDir) : FilterDirectory(rawDir)
     {
-        public override long FileLength(string name)
+        public override long GetFileLength(string name)
         {
             fileLengthCalls.IncrementAndGet();
-            return base.FileLength(name);
+            return base.GetFileLength(name);
         }
     }
 
@@ -56,7 +56,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             SegmentCommitInfo sci = NewTestSegmentCommitInfo(dir, "_0.dat", (int)expectedSize);
-            AssertEquals(expectedSize, sci.SizeInBytes());
+            AssertEquals(expectedSize, sci.SizeInBytes);
 
             CountDownLatch startLatch = new CountDownLatch(1);
             AtomicBoolean stop = new AtomicBoolean(false);
@@ -83,7 +83,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
                 startLatch.CountDown();
                 for (int i = 0; i < 50_000; i++)
                 {
-                    long size = sci.SizeInBytes();
+                    long size = sci.SizeInBytes;
                     AssertEquals("sizeInBytes() must never return the -1 cache sentinel", expectedSize, size);
                 }
             }

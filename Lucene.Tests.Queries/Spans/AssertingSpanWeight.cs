@@ -12,7 +12,7 @@ public class AssertingSpanWeight : SpanWeight
     /// </summary>
     /// <param name = "in">the SpanWeight to wrap</param>
     /// <exception cref = "IOException">on error</exception>
-    public AssertingSpanWeight(IndexSearcher searcher, SpanWeight @in) : base((SpanQuery)@in.GetQuery(), searcher, null, 1F)
+    public AssertingSpanWeight(IndexSearcher searcher, SpanWeight @in) : base((SpanQuery)@in.Query, searcher, null, 1F)
     {
         this.@in = @in;
     }
@@ -30,14 +30,11 @@ public class AssertingSpanWeight : SpanWeight
         return new AssertingSpans(spans);
     }
 
-    public override Similarity.SimScorer GetSimScorer()
-    {
-        return @in.GetSimScorer();
-    }
+    public override Similarity.SimScorer SimScorer => @in.SimScorer;
 
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
-        return @in.ScorerSupplier(context);
+        return @in.GetScorerSupplier(context);
     }
 
     public override bool IsCacheable(LeafReaderContext ctx)

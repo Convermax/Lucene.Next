@@ -17,10 +17,7 @@ internal sealed class FrozenIntSet : IntSet
         return values;
     }
 
-    internal override int Size()
-    {
-        return values.Length;
-    }
+    internal override int Count => values.Length;
 
     internal override long LongHashCode()
     {

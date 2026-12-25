@@ -32,7 +32,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, numbers?.GetHashCode() ?? 0);
+        return Objects.Hash(ClassHash, field?.GetHashCode() ?? 0, numbers?.GetHashCode() ?? 0);
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -48,14 +48,11 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
         return field + ": " + numbers.ToString();
     }
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + RamUsageEstimator.SizeOfObject(numbers);
-    }
+    public long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(this.field) + RamUsageEstimator.SizeOfObject(numbers);
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        if (numbers.Size() == 0)
+        if (numbers.Count == 0)
         {
             return MatchNoDocsQuery.Instance;
         }
@@ -72,14 +69,17 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
     {
         public override bool Matches()
         {
-            long value = singleton.LongValue();
+            long value = singleton.LongValue;
             return value >= this.pclass.numbers.minValue && value <= this.pclass.numbers.maxValue && this.pclass.numbers.Contains(value);
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // 2 comparisons, possible lookup in the set
-            return 5;
+            get
+            {
+                // 2 comparisons, possible lookup in the set
+                return 5;
+            }
         }
 
         private readonly SortedNumericDocValuesSetQuery pclass;
@@ -95,7 +95,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
     {
         public override bool Matches()
         {
-            int count = values.DocValueCount();
+            int count = values.DocValueCount;
             for (int i = 0; i < count; i++)
             {
                 long value = values.NextValue();
@@ -117,10 +117,13 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
             return false;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // 2 comparisons, possible lookup in the set
-            return 5;
+            get
+            {
+                // 2 comparisons, possible lookup in the set
+                return 5;
+            }
         }
 
         private readonly SortedNumericDocValuesSetQuery pclass;
@@ -139,14 +142,14 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            if (context.Reader().GetFieldInfos().FieldInfo(this.pclass.field) == null)
+            if (context.Reader.FieldInfos.GetFieldInfo(this.pclass.field) == null)
             {
                 return null;
             }
 
-            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
+            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader, this.pclass.field);
             NumericDocValues singleton = DocValues.UnwrapSingleton(values);
             TwoPhaseIterator iterator;
             if (singleton != null)
@@ -158,7 +161,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, IAccountable
                 iterator = new AnonymousTwoPhaseIterator1(pclass, values);
             }
 
-            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader.MaxDoc);
         }
 
         private readonly SortedNumericDocValuesSetQuery pclass;

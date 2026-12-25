@@ -53,9 +53,9 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             // System.out.println("  return token=" + t);
             ClearAttributes();
             termAtt.Append(t.ToString());
-            offsetAtt.SetOffset(t.StartOffset(), t.EndOffset());
-            posIncrAtt.SetPositionIncrement(t.GetPositionIncrement());
-            posLengthAtt.SetPositionLength(t.GetPositionLength());
+            offsetAtt.SetOffset(t.StartOffset, t.EndOffset);
+            posIncrAtt.PositionIncrement = t.PositionIncrement;
+            posLengthAtt.PositionLength = t.PositionLength;
             return true;
         }
 
@@ -67,7 +67,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
             int lastOffset;
             if (tokens != null && !tokens.IsEmpty())
             {
-                lastOffset = tokens[tokens.Count - 1].EndOffset();
+                lastOffset = tokens[tokens.Count - 1].EndOffset;
             }
             else
             {
@@ -123,11 +123,11 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                     maxPos = Math.Max(maxPos, pos + posLength);
                     minPosLength = Math.Min(minPosLength, posLength);
                     Token t = new Token(token, offset, offset + 2 * posLength - 1);
-                    t.SetPositionLength(posLength);
-                    t.SetPositionIncrement(firstAtPos ? 1 : 0);
+                    t.PositionLength = posLength;
+                    t.PositionIncrement = firstAtPos ? 1 : 0;
                     firstAtPos = false;
-                    // System.out.println("  add token=" + t + " startOff=" + t.startOffset() + " endOff=" +
-                    // t.endOffset());
+                    // System.out.println("  add token=" + t + " startOff=" + t.StartOffset + " endOff=" +
+                    // t.EndOffset);
                     tokens.Add(t);
                 }
 
@@ -213,7 +213,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         public override void End()
         {
             base.End();
-            posIncAtt.SetPositionIncrement(pendingPosInc + posIncAtt.GetPositionIncrement());
+            posIncAtt.PositionIncrement = pendingPosInc + posIncAtt.PositionIncrement;
         }
 
         public override bool IncrementToken()
@@ -227,11 +227,11 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
                 }
                 else if (termAtt.ToString().Equals("a"))
                 {
-                    pendingPosInc += posIncAtt.GetPositionIncrement();
+                    pendingPosInc += posIncAtt.PositionIncrement;
                 }
                 else
                 {
-                    posIncAtt.SetPositionIncrement(pendingPosInc + posIncAtt.GetPositionIncrement());
+                    posIncAtt.PositionIncrement = pendingPosInc + posIncAtt.PositionIncrement;
                     pendingPosInc = 0;
                     return true;
                 }
@@ -416,16 +416,16 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     private static Token Token(string term, int posInc, int posLength)
     {
         Token t = new Token(term, 0, 0);
-        t.SetPositionIncrement(posInc);
-        t.SetPositionLength(posLength);
+        t.PositionIncrement = posInc;
+        t.PositionLength = posLength;
         return t;
     }
 
     private static Token Token(string term, int posInc, int posLength, int startOffset, int endOffset)
     {
         Token t = new Token(term, startOffset, endOffset);
-        t.SetPositionIncrement(posInc);
-        t.SetPositionLength(posLength);
+        t.PositionIncrement = posInc;
+        t.PositionLength = posLength;
         return t;
     }
 

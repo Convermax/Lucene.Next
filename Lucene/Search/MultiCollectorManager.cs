@@ -49,7 +49,7 @@ public class MultiCollectorManager : ICollectorManager<ICollector, object[]>
                 // check the instance type here:
                 if (collector is MultiCollector mc)
                 {
-                    reducibleCollector.Add(mc.GetCollectors()[i]);
+                    reducibleCollector.Add(mc.Collectors[i]);
                 }
                 else
                 {

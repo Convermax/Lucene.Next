@@ -25,7 +25,7 @@ public class BayesianScoreEstimator
     /// <summary>
     /// Estimated parameters for <see cref="BayesianScoreQuery"/>.
     /// </summary>
-    public record Parameters(float alpha, float beta, float baseRate)
+    public record Parameters(float Alpha, float Beta, float BaseRate)
     {
     }
 
@@ -60,8 +60,8 @@ public class BayesianScoreEstimator
             throw new ArgumentException("tokensPerQuery must be positive, got " + tokensPerQuery);
         }
 
-        IndexReader reader = searcher.GetIndexReader();
-        int maxDoc = reader.MaxDoc();
+        IndexReader reader = searcher.IndexReader;
+        int maxDoc = reader.MaxDoc;
         if (maxDoc == 0)
         {
             return new Parameters(1.0F, 0.0F, 0.01F);
@@ -187,7 +187,7 @@ public class BayesianScoreEstimator
         }
 
         IList<BytesRef> reservoir = new List<BytesRef>(sampleSize);
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         BytesRef term;
         long seen = 0;
         while ((term = termsEnum.Next()) != null)
@@ -227,10 +227,10 @@ public class BayesianScoreEstimator
     {
         int topN = Math.Min(maxDoc, 10000);
         TopDocs topDocs = searcher.Search(query, topN);
-        float[] scores = new float[topDocs.scoreDocs.Length];
-        for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+        float[] scores = new float[topDocs.ScoreDocs.Length];
+        for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
         {
-            scores[i] = topDocs.scoreDocs[i].score;
+            scores[i] = topDocs.ScoreDocs[i].Score;
         }
 
         return scores;

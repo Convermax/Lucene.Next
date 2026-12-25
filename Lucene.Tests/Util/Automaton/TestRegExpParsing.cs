@@ -420,7 +420,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MIN min=1", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Automaton actual = re.ToAutomaton();
         // not minimal, but close: minimal + 1
-        AssertEquals(3, actual.GetNumStates());
+        AssertEquals(3, actual.NumStates);
         AutomatonTestUtil.AssertCleanDFA(actual);
         Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 1);
         AssertSameLanguage(expected, actual);
@@ -444,7 +444,7 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals(String.Join("\n", "REGEXP_REPEAT_MIN min=5", "  REGEXP_CHAR char=a\n"), re.ToStringTree());
         Automaton actual = re.ToAutomaton();
         // not minimal, but close: minimal + 1
-        AssertEquals(7, actual.GetNumStates());
+        AssertEquals(7, actual.NumStates);
         AutomatonTestUtil.AssertCleanDFA(actual);
         Automaton expected = Operations.Repeat(Automata.MakeChar('a'), 5);
         AssertSameLanguage(expected, actual);

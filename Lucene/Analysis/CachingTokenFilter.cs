@@ -92,8 +92,5 @@ public sealed class CachingTokenFilter : TokenFilter
     /// <summary>
     /// If the underlying token stream was consumed and cached.
     /// </summary>
-    public bool IsCached()
-    {
-        return cache != null;
-    }
+    public bool IsCached => cache != null;
 }

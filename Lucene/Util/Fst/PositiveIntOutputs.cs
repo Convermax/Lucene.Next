@@ -14,10 +14,7 @@ public sealed class PositiveIntOutputs : Outputs<Long>
     {
     }
 
-    public static PositiveIntOutputs GetSingleton()
-    {
-        return singleton;
-    }
+    public static PositiveIntOutputs Singleton => singleton;
 
     public override Long Common(Long output1, Long output2)
     {
@@ -110,10 +107,7 @@ public sealed class PositiveIntOutputs : Outputs<Long>
         return true;
     }
 
-    public override Long GetNoOutput()
-    {
-        return noOutput;
-    }
+    public override Long NoOutput => noOutput;
 
     public override string OutputToString(Long output)
     {
@@ -125,7 +119,7 @@ public sealed class PositiveIntOutputs : Outputs<Long>
         return "PositiveIntOutputs";
     }
 
-    public override long RamBytesUsed(Long output)
+    public override long GetRamBytesUsed(Long output)
     {
         return RamUsageEstimator.SizeOf(output);
     }

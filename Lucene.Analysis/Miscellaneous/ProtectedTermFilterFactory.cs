@@ -106,7 +106,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
             wrappedFilterArgs.Put(filterName, new Dictionary<string, string>());
         });
         var toRemove = new List<string>();
-        for (IEnumerator<KeyValuePair<string, string>> iterator = args.EntrySet().GetEnumerator(); iterator.MoveNext();)
+        for (IEnumerator<KeyValuePair<string, string>> iterator = args.GetEntrySet().GetEnumerator(); iterator.MoveNext();)
         {
             KeyValuePair<string, string> entry = iterator.Current;
             string filterArgKey = entry.GetKey();
@@ -156,15 +156,9 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
         SetInnerFilters(innerFilters);
     }
 
-    public virtual bool IsIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IsIgnoreCase => ignoreCase;
 
-    public virtual CharArraySet GetProtectedTerms()
-    {
-        return protectedTerms;
-    }
+    public virtual CharArraySet ProtectedTerms => protectedTerms;
 
     protected override ConditionalTokenFilter Create(TokenStream input, Func<TokenStream, TokenStream> inner)
     {

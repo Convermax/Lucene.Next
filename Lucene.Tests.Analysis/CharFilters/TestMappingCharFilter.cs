@@ -342,7 +342,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 {
                     int matchLen = -1;
                     string matchRepl = null;
-                    foreach (KeyValuePair<string, string> ent in map.EntrySet())
+                    foreach (KeyValuePair<string, string> ent in map.GetEntrySet())
                     {
                         string match = ent.GetKey();
                         if (charIdx + match.Length <= content.Length)

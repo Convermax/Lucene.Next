@@ -8,6 +8,6 @@ namespace Lucene.Store;
 /// These values are only estimates and are not the actual values.
 /// </para>
 /// </summary>
-public record FlushInfo(int numDocs, long estimatedSegmentSize)
+public record FlushInfo(int NumDocs, long EstimatedSegmentSize)
 {
 }

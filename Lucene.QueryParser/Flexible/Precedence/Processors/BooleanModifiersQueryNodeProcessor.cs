@@ -44,7 +44,7 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
+        Operator op = QueryConfigHandler[ConfigurationKeys.DefaultOperator];
         if (op == null)
         {
             throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.DEFAULT_OPERATOR should be set on the QueryConfigHandler");
@@ -91,9 +91,9 @@ public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
         }
         else
         {
-            if (modNode.GetModifier() == ModifierQueryNode.Modifier.ModNone)
+            if (modNode.Modifier == ModifierQueryNode.Modifier.ModNone)
             {
-                return new ModifierQueryNode(modNode.GetChild(), mod);
+                return new ModifierQueryNode(modNode.Child, mod);
             }
         }
 

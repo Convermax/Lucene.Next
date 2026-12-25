@@ -182,15 +182,15 @@ public sealed class WikipediaTokenizer : Tokenizer
             CollapseAndSaveTokens(tokenType, type);
         }
 
-        int posinc = scanner.GetPositionIncrement();
+        int posinc = scanner.PositionIncrement;
         if (first && posinc == 0)
         {
             // don't emit posinc=0 for the first token!
             posinc = 1;
         }
 
-        posIncrAtt.SetPositionIncrement(posinc);
-        typeAtt.SetType(type);
+        posIncrAtt.PositionIncrement = posinc;
+        typeAtt.Type = type;
         first = false;
         return true;
     }
@@ -210,7 +210,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         tmp.Add(CaptureState());
         // while we can get a token and that token is the same type and we have not transitioned to a
         // new wiki-item of the same type
-        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
+        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.NumWikiTokensSeen > numSeen)
         {
             int currPos = scanner.Yychar();
             // append whitespace
@@ -220,7 +220,7 @@ public sealed class WikipediaTokenizer : Tokenizer
             }
 
             numAdded = scanner.SetText(buffer);
-            SetupSavedToken(scanner.GetPositionIncrement(), type);
+            SetupSavedToken(scanner.PositionIncrement, type);
             tmp.Add(CaptureState());
             numSeen++;
             lastPos = currPos + numAdded;
@@ -231,7 +231,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
         offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
-        flagsAtt.SetFlags(UntokenizedTokenFlag);
+        flagsAtt.Flags = UntokenizedTokenFlag;
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
         if (tmpTokType != WikipediaTokenizerImpl.Yyeof)
@@ -245,8 +245,8 @@ public sealed class WikipediaTokenizer : Tokenizer
     private void SetupSavedToken(int positionInc, string type)
     {
         SetupToken();
-        posIncrAtt.SetPositionIncrement(positionInc);
-        typeAtt.SetType(type);
+        posIncrAtt.PositionIncrement = positionInc;
+        typeAtt.Type = type;
     }
 
     private void CollapseTokens(int tokenType)
@@ -261,7 +261,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         int numSeen = 0;
         // while we can get a token and that token is the same type and we have not transitioned to a
         // new wiki-item of the same type
-        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.GetNumWikiTokensSeen() > numSeen)
+        while ((tmpTokType = scanner.GetNextToken()) != WikipediaTokenizerImpl.Yyeof && tmpTokType == tokenType && scanner.NumWikiTokensSeen > numSeen)
         {
             int currPos = scanner.Yychar();
             // append whitespace
@@ -280,7 +280,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         string s = buffer.ToString().Trim();
         termAtt.SetEmpty().Append(s);
         offsetAtt.SetOffset(CorrectOffset(theStart), CorrectOffset(theStart + s.Length));
-        flagsAtt.SetFlags(UntokenizedTokenFlag);
+        flagsAtt.Flags = UntokenizedTokenFlag;
         // The way the loop is written, we will have proceeded to the next token.  We need to pushback
         // the scanner to lastPos
         if (tmpTokType != WikipediaTokenizerImpl.Yyeof)

@@ -27,7 +27,7 @@ public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
     /// <param name = "maxTokenCount">max number of tokens to produce</param>
     /// <param name = "consumeAllTokens">whether all tokens from the delegate should be consumed even if
     ///     maxTokenCount is reached.</param>
-    public LimitTokenCountAnalyzer(Analyzer @delegate, int maxTokenCount, bool consumeAllTokens) : base(@delegate.GetReuseStrategy())
+    public LimitTokenCountAnalyzer(Analyzer @delegate, int maxTokenCount, bool consumeAllTokens) : base(@delegate.ReuseStrategy)
     {
         this.@delegate = @delegate;
         this.maxTokenCount = maxTokenCount;
@@ -41,7 +41,7 @@ public sealed class LimitTokenCountAnalyzer : AnalyzerWrapper
 
     protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
     {
-        return new TokenStreamComponents(components.GetSource(), new LimitTokenCountFilter(components.GetTokenStream(), maxTokenCount, consumeAllTokens));
+        return new TokenStreamComponents(components.Source, new LimitTokenCountFilter(components.GetTokenStream(), maxTokenCount, consumeAllTokens));
     }
 
     public override string ToString()

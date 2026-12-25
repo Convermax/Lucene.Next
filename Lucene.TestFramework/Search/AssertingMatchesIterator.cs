@@ -35,32 +35,44 @@ internal class AssertingMatchesIterator : IMatchesIterator
         return more;
     }
 
-    public virtual int StartPosition()
+    public virtual int StartPosition
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException(Convert.ToString(state));
-        return @in.StartPosition();
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException(Convert.ToString(state));
+            return @in.StartPosition;
+        }
     }
 
-    public virtual int EndPosition()
+    public virtual int EndPosition
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException(Convert.ToString(state));
-        return @in.EndPosition();
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException(Convert.ToString(state));
+            return @in.EndPosition;
+        }
     }
 
-    public virtual int StartOffset()
+    public virtual int StartOffset
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException(Convert.ToString(state));
-        return @in.StartOffset();
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException(Convert.ToString(state));
+            return @in.StartOffset;
+        }
     }
 
-    public virtual int EndOffset()
+    public virtual int EndOffset
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException(Convert.ToString(state));
-        return @in.EndOffset();
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException(Convert.ToString(state));
+            return @in.EndOffset;
+        }
     }
 
     public virtual IMatchesIterator GetSubMatches()
@@ -70,10 +82,13 @@ internal class AssertingMatchesIterator : IMatchesIterator
         return @in.GetSubMatches();
     }
 
-    public virtual Query GetQuery()
+    public virtual Query Query
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException(Convert.ToString(state));
-        return @in.GetQuery();
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException(Convert.ToString(state));
+            return @in.Query;
+        }
     }
 }

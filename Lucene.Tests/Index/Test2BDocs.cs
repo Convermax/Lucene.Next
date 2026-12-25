@@ -41,21 +41,21 @@ public class Test2BDocs : LuceneTestCase
         JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
-        term.bytes[0] = (byte)'a';
-        term.length = 1;
+        term.Bytes[0] = (byte)'a';
+        term.Length = 1;
         long skips = 0;
         Random rnd = Random();
         long start = JavaSystem.NanoTime();
-        foreach (LeafReaderContext context in r.Leaves())
+        foreach (LeafReaderContext context in r.Leaves)
         {
-            LeafReader reader = context.Reader();
-            int lim = context.Reader().MaxDoc();
-            Terms terms = reader.Terms("f1");
+            LeafReader reader = context.Reader;
+            int lim = context.Reader.MaxDoc;
+            Terms terms = reader.GetTerms("f1");
             for (int i = 0; i < 10000; i++)
             {
-                TermsEnum te = terms.GetEnumerator();
+                TermsEnum te = terms.GetIterator();
                 AssertTrue(te.SeekExact(term));
-                PostingsEnum docs = te.Postings(null);
+                PostingsEnum docs = te.GetPostings(null);
                 // skip randomly through the term
                 for (int target = -1; ;)
                 {

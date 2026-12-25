@@ -18,25 +18,15 @@ public class IntsRefBuilder
     /// <summary>
     /// Return a reference to the ints of this builder.
     /// </summary>
-    public virtual int[] Ints()
-    {
-        return @ref.ints;
-    }
+    public virtual int[] Ints => @ref.Ints;
 
     /// <summary>
-    /// Return the number of ints in this buffer.
+    /// Gets or sets the length.
     /// </summary>
-    public virtual int Length()
+    public virtual int Length
     {
-        return @ref.length;
-    }
-
-    /// <summary>
-    /// Set the length.
-    /// </summary>
-    public virtual void SetLength(int length)
-    {
-        this.@ref.length = length;
+        get => @ref.Length;
+        set => this.@ref.Length = value;
     }
 
     /// <summary>
@@ -44,7 +34,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void Clear()
     {
-        SetLength(0);
+        Length = 0;
     }
 
     /// <summary>
@@ -52,7 +42,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual int IntAt(int offset)
     {
-        return @ref.ints[offset];
+        return @ref.Ints[offset];
     }
 
     /// <summary>
@@ -60,7 +50,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void SetIntAt(int offset, int b)
     {
-        @ref.ints[offset] = b;
+        @ref.Ints[offset] = b;
     }
 
     /// <summary>
@@ -68,8 +58,8 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void Append(int i)
     {
-        Grow(@ref.length + 1);
-        @ref.ints[@ref.length++] = i;
+        Grow(@ref.Length + 1);
+        @ref.Ints[@ref.Length++] = i;
     }
 
     /// <summary>
@@ -83,7 +73,7 @@ public class IntsRefBuilder
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void Grow(int newLength)
     {
-        @ref.ints = ArrayUtil.Grow(@ref.ints, newLength);
+        @ref.Ints = ArrayUtil.Grow(@ref.Ints, newLength);
     }
 
     /// <summary>
@@ -91,7 +81,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void GrowNoCopy(int newLength)
     {
-        @ref.ints = ArrayUtil.GrowNoCopy(@ref.ints, newLength);
+        @ref.Ints = ArrayUtil.GrowNoCopy(@ref.Ints, newLength);
     }
 
     /// <summary>
@@ -100,8 +90,8 @@ public class IntsRefBuilder
     public virtual void CopyInts(int[] otherInts, int otherOffset, int otherLength)
     {
         GrowNoCopy(otherLength);
-        Array.Copy(otherInts, otherOffset, @ref.ints, 0, otherLength);
-        @ref.length = otherLength;
+        Array.Copy(otherInts, otherOffset, @ref.Ints, 0, otherLength);
+        @ref.Length = otherLength;
     }
 
     /// <summary>
@@ -109,7 +99,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void CopyInts(IntsRef ints)
     {
-        CopyInts(ints.ints, ints.offset, ints.length);
+        CopyInts(ints.Ints, ints.Offset, ints.Length);
     }
 
     /// <summary>
@@ -118,8 +108,8 @@ public class IntsRefBuilder
     /// </summary>
     public virtual void CopyUTF8Bytes(BytesRef bytes)
     {
-        GrowNoCopy(bytes.length);
-        @ref.length = UnicodeUtil.UTF8toUTF32(bytes, @ref.ints);
+        GrowNoCopy(bytes.Length);
+        @ref.Length = UnicodeUtil.UTF8toUTF32(bytes, @ref.Ints);
     }
 
     /// <summary>
@@ -128,7 +118,7 @@ public class IntsRefBuilder
     /// </summary>
     public virtual IntsRef Get()
     {
-        if (Asserts.Enabled && !(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.Offset == 0))
             throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }

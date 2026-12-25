@@ -20,8 +20,8 @@ public class TestFuzzyQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         writer.Dispose();
-        FuzzyQuery query = new FuzzyQuery(new Term("field", "abc"), FuzzyQuery.defaultMaxEdits, 1);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        FuzzyQuery query = new FuzzyQuery(new Term("field", "abc"), FuzzyQuery.DefaultMaxEdits, 1);
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         reader.Dispose();
         directory.Dispose();
@@ -41,130 +41,130 @@ public class TestFuzzyQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         writer.Dispose();
-        FuzzyQuery query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 0);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        FuzzyQuery query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 0);
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
         // same with prefix
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 1);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 1);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 2);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 2);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 3);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 3);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 4);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 4);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 5);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 5);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 6);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 6);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         // test scoring
-        query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("3 documents should match", 3, hits.Length);
         IList<string> order = Arrays.AsList("bbbbb", "abbbb", "aabbb");
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
-            string term = storedFields.Document(hits[i].doc)["field"];
+            string term = storedFields.GetDocument(hits[i].Doc)["field"];
             // System.out.println(hits[i].score);
             AssertEquals(order[i], term);
         }
 
         // test pq size by supplying maxExpansions=2
         // This query would normally return 3 documents, because 3 terms match (see above):
-        query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.defaultMaxEdits, 0, 2, false);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "bbbbb"), FuzzyQuery.DefaultMaxEdits, 0, 2, false);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("only 2 documents should match", 2, hits.Length);
         order = Arrays.AsList("bbbbb", "abbbb");
         for (int i = 0; i < hits.Length; i++)
         {
-            string term = storedFields.Document(hits[i].doc)["field"];
+            string term = storedFields.GetDocument(hits[i].Doc)["field"];
             // System.out.println(hits[i].score);
             AssertEquals(order[i], term);
         }
 
         // not similar enough:
-        query = new FuzzyQuery(new Term("field", "xxxxx"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "xxxxx"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
-        query = new FuzzyQuery(new Term("field", "aaccc"), FuzzyQuery.defaultMaxEdits, 0); // edit distance to "aaaaa" = 3
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaccc"), FuzzyQuery.DefaultMaxEdits, 0); // edit distance to "aaaaa" = 3
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // query identical to a word in the index:
-        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
         // default allows for up to two edits:
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        AssertEquals(storedFields.GetDocument(hits[2].Doc)["field"], "aaabb");
         // query similar to a word in the index:
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        AssertEquals(storedFields.GetDocument(hits[2].Doc)["field"], "aaabb");
         // now with prefix
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 1);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 1);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 2);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        AssertEquals(storedFields.GetDocument(hits[2].Doc)["field"], "aaabb");
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 2);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 3);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        AssertEquals(storedFields.GetDocument(hits[2].Doc)["field"], "aaabb");
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 3);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 4);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        AssertEquals(storedFields.GetDocument(hits[2].Doc)["field"], "aaabb");
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 4);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
-        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 5);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "aaaaa");
+        AssertEquals(storedFields.GetDocument(hits[1].Doc)["field"], "aaaab");
+        query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.DefaultMaxEdits, 5);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "ddddd");
         // now with prefix
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 1);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 1);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 2);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "ddddd");
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 2);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 3);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "ddddd");
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 3);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 4);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "ddddd");
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 4);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
-        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 5);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(storedFields.GetDocument(hits[0].Doc)["field"], "ddddd");
+        query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.DefaultMaxEdits, 5);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         // different field = no match:
-        query = new FuzzyQuery(new Term("anotherfield", "ddddX"), FuzzyQuery.defaultMaxEdits, 0);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        query = new FuzzyQuery(new Term("anotherfield", "ddddX"), FuzzyQuery.DefaultMaxEdits, 0);
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(0, hits.Length);
         reader.Dispose();
         directory.Dispose();
@@ -186,20 +186,20 @@ public class TestFuzzyQuery : LuceneTestCase
         int maxEdits = 0;
         int prefixLength = 3;
         FuzzyQuery query = new FuzzyQuery(new Term("field", "b*a"), maxEdits, prefixLength);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         maxEdits = 1;
         query = new FuzzyQuery(new Term("field", "b*a"), maxEdits, prefixLength);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
         maxEdits = 2;
         query = new FuzzyQuery(new Term("field", "b*a"), maxEdits, prefixLength);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
         maxEdits = 1;
         prefixLength = multibyte.Length - 1;
         query = new FuzzyQuery(new Term("field", multibyte.Substring(0, prefixLength)), maxEdits, prefixLength);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         reader.Dispose();
         directory.Dispose();
@@ -232,7 +232,7 @@ public class TestFuzzyQuery : LuceneTestCase
         writer.Dispose();
         FuzzyQuery query = new FuzzyQuery(new Term("field", "WEBER"), 2, 1);
         // query.setRewriteMethod(FuzzyQuery.SCORING_BOOLEAN_QUERY_REWRITE);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(8, hits.Length);
         reader.Dispose();
         directory.Dispose();
@@ -253,7 +253,7 @@ public class TestFuzzyQuery : LuceneTestCase
         AddDoc("smdssasd", writer);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity()); // avoid randomisation of similarity algo by test framework
+        searcher.Similarity = new ClassicSimilarity(); // avoid randomisation of similarity algo by test framework
         writer.Dispose();
         string[] searchTerms = new[]
         {
@@ -261,18 +261,18 @@ public class TestFuzzyQuery : LuceneTestCase
             "smythe",
             "smdssasd"
         };
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         foreach (string searchTerm in searchTerms)
         {
             FuzzyQuery query = new FuzzyQuery(new Term("field", searchTerm), 2, 1);
-            ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-            Document bestDoc = storedFields.Document(hits[0].doc);
+            ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
+            Document bestDoc = storedFields.GetDocument(hits[0].Doc);
             AssertTrue(hits.Length > 0);
             string topMatch = bestDoc["field"];
             AssertEquals(searchTerm, topMatch);
             if (hits.Length > 1)
             {
-                Document worstDoc = storedFields.Document(hits[hits.Length - 1].doc);
+                Document worstDoc = storedFields.GetDocument(hits[hits.Length - 1].Doc);
                 string worstMatch = worstDoc["field"];
                 AssertNotSame(searchTerm, worstMatch);
             }
@@ -299,7 +299,7 @@ public class TestFuzzyQuery : LuceneTestCase
         AddDoc("michael lydon", writer);
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity()); // avoid randomisation of similarity algo by test framework
+        searcher.Similarity = new ClassicSimilarity(); // avoid randomisation of similarity algo by test framework
         writer.Dispose();
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         string commonSearchTerm = "michael";
@@ -308,16 +308,16 @@ public class TestFuzzyQuery : LuceneTestCase
         string rareSearchTerm = "cutting";
         FuzzyQuery rareQuery = new FuzzyQuery(new Term("field", rareSearchTerm), 2, 1);
         query.Add(rareQuery, Occur.Should);
-        ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query.Build(), 1000).ScoreDocs;
         // Matches on the rare surname should be worth more than matches on the common forename
         AssertEquals(7, hits.Length);
-        Document bestDoc = searcher.StoredFields().Document(hits[0].doc);
+        Document bestDoc = searcher.GetStoredFields().GetDocument(hits[0].Doc);
         string topMatch = bestDoc["field"];
         AssertTrue(topMatch.Contains(rareSearchTerm));
-        Document runnerUpDoc = searcher.StoredFields().Document(hits[1].doc);
+        Document runnerUpDoc = searcher.GetStoredFields().GetDocument(hits[1].Doc);
         string runnerUpMatch = runnerUpDoc["field"];
         AssertTrue(runnerUpMatch.Contains("cuttin"));
-        Document worstDoc = searcher.StoredFields().Document(hits[hits.Length - 1].doc);
+        Document worstDoc = searcher.GetStoredFields().GetDocument(hits[hits.Length - 1].Doc);
         string worstMatch = worstDoc["field"];
         // misspelling of common name
         AssertTrue(worstMatch.Contains("micheal"));
@@ -355,7 +355,7 @@ public class TestFuzzyQuery : LuceneTestCase
         FuzzyQuery fq = new FuzzyQuery(new Term("field", "z123456"), 1, 0, 2, false);
         TopDocs docs = searcher.Search(fq, 2);
         // 5 docs, from the a and b's
-        AssertEquals(5, docs.totalHits.value);
+        AssertEquals(5, docs.TotalHits.Value);
         mr.Dispose();
         ir1.Dispose();
         ir2.Dispose();
@@ -378,13 +378,13 @@ public class TestFuzzyQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         writer.Dispose();
-        FuzzyQuery query = new FuzzyQuery(new Term("field", "lucene"), FuzzyQuery.defaultMaxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultMaxExpansions, FuzzyQuery.defaultTranspositions, new MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite(50));
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        FuzzyQuery query = new FuzzyQuery(new Term("field", "lucene"), FuzzyQuery.DefaultMaxEdits, FuzzyQuery.DefaultPrefixLength, FuzzyQuery.DefaultMaxExpansions, FuzzyQuery.DefaultTranspositions, new MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite(50));
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
         // normally, 'Lucenne' would be the first result as IDF will skew the score.
-        AssertEquals("Lucene", reader.StoredFields().Document(hits[0].doc)["field"]);
-        AssertEquals("Lucene", reader.StoredFields().Document(hits[1].doc)["field"]);
-        AssertEquals("Lucenne", reader.StoredFields().Document(hits[2].doc)["field"]);
+        AssertEquals("Lucene", reader.GetStoredFields().GetDocument(hits[0].Doc)["field"]);
+        AssertEquals("Lucene", reader.GetStoredFields().GetDocument(hits[1].Doc)["field"]);
+        AssertEquals("Lucenne", reader.GetStoredFields().GetDocument(hits[2].Doc)["field"]);
         reader.Dispose();
         directory.Dispose();
     }
@@ -412,9 +412,9 @@ public class TestFuzzyQuery : LuceneTestCase
         Query q = new FuzzyQuery(new Term("field", "giga"), 0);
         // 3. search
         IndexSearcher searcher = NewSearcher(r);
-        ScoreDoc[] hits = searcher.Search(q, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q, 10).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals("Giga byte", searcher.StoredFields().Document(hits[0].doc)["field"]);
+        AssertEquals("Giga byte", searcher.GetStoredFields().GetDocument(hits[0].Doc)["field"]);
         r.Dispose();
         w.Dispose();
         index.Dispose();
@@ -431,13 +431,13 @@ public class TestFuzzyQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         w.Dispose();
         FuzzyQuery q = new FuzzyQuery(new Term("field", "fouba"), 2);
-        ScoreDoc[] hits = searcher.Search(q, 10).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q, 10).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals("foobar", searcher.StoredFields().Document(hits[0].doc)["field"]);
+        AssertEquals("foobar", searcher.GetStoredFields().GetDocument(hits[0].Doc)["field"]);
         q = new FuzzyQuery(new Term("field", "foubara"), 2);
-        hits = searcher.Search(q, 10).scoreDocs;
+        hits = searcher.Search(q, 10).ScoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals("foobar", searcher.StoredFields().Document(hits[0].doc)["field"]);
+        AssertEquals("foobar", searcher.GetStoredFields().GetDocument(hits[0].Doc)["field"]);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "t"), 3);
@@ -562,10 +562,10 @@ public class TestFuzzyQuery : LuceneTestCase
                 FuzzyQuery query = new FuzzyQuery(new Term("field", queryTerm), ed, prefixLength, queueSize, true);
                 TopDocs hits = s.Search(query, terms.Count);
                 HashSet<string> actual = new HashSet<string>();
-                StoredFields storedFields = s.StoredFields();
-                foreach (ScoreDoc hit in hits.scoreDocs)
+                StoredFields storedFields = s.GetStoredFields();
+                foreach (ScoreDoc hit in hits.ScoreDocs)
                 {
-                    Document doc = storedFields.Document(hit.doc);
+                    Document doc = storedFields.GetDocument(hit.Doc);
                     actual.Add(doc["field"]); // System.out.println("   actual: " + doc.get("field") + " score=" + hit.score);
                 }
 
@@ -573,7 +573,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 int limit = Math.Min(queueSize, expected[ed].Count);
                 for (int i = 0; i < limit; i++)
                 {
-                    expectedTop.Add(expected[ed][i].term);
+                    expectedTop.Add(expected[ed][i].Term);
                 }
 
                 if (Objects.Equals(actual, expectedTop) == false)
@@ -618,22 +618,22 @@ public class TestFuzzyQuery : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private record TermAndScore(string term, float score) : IComparable<TermAndScore>
+    private record TermAndScore(string Term, float Score) : IComparable<TermAndScore>
     {
         public virtual int CompareTo(TermAndScore other)
         {
             // higher score sorts first, and if scores are tied, lower term sorts first
-            if (score > other.score)
+            if (Score > other.Score)
             {
                 return -1;
             }
-            else if (score < other.score)
+            else if (Score < other.Score)
             {
                 return 1;
             }
             else
             {
-                return string.CompareOrdinal(term, other.term);
+                return string.CompareOrdinal(Term, other.Term);
             }
         }
     }
@@ -655,8 +655,8 @@ public class TestFuzzyQuery : LuceneTestCase
         // cheaper to do this up front once
         targetPoints = ToIntsRef(target);
         otherPoints = ToIntsRef(other);
-        n = targetPoints.length;
-        int m = otherPoints.length;
+        n = targetPoints.Length;
+        int m = otherPoints.Length;
         d = new int[n + 1][].Init(m + 1);
         if (n == 0 || m == 0)
         {
@@ -691,14 +691,14 @@ public class TestFuzzyQuery : LuceneTestCase
 
         for (j = 1; j <= m; j++)
         {
-            t_j = otherPoints.ints[j - 1];
+            t_j = otherPoints.Ints[j - 1];
             for (i = 1; i <= n; i++)
             {
-                cost = targetPoints.ints[i - 1] == t_j ? 0 : 1;
+                cost = targetPoints.Ints[i - 1] == t_j ? 0 : 1;
                 // minimum of cell to the left+1, to the top+1, diagonally left and up +cost
                 d[i][j] = Math.Min(Math.Min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + cost);
                 // transposition
-                if (i > 1 && j > 1 && targetPoints.ints[i - 1] == otherPoints.ints[j - 2] && targetPoints.ints[i - 2] == otherPoints.ints[j - 1])
+                if (i > 1 && j > 1 && targetPoints.Ints[i - 1] == otherPoints.Ints[j - 2] && targetPoints.Ints[i - 2] == otherPoints.Ints[j - 1])
                 {
                     d[i][j] = Math.Min(d[i][j], d[i - 2][j - 2] + cost);
                 }
@@ -715,7 +715,7 @@ public class TestFuzzyQuery : LuceneTestCase
         int utf16Len = s.Length;
         for (int i = 0, cp = 0; i < utf16Len; i += Character.CharCount(cp))
         {
-            cp = @ref.ints[@ref.length++] = Character.CodePointAt(s, i);
+            cp = @ref.Ints[@ref.Length++] = Character.CodePointAt(s, i);
         }
 
         return @ref;
@@ -751,12 +751,12 @@ public class TestFuzzyQuery : LuceneTestCase
     private static void AssertMatches(IByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertTrue(((IByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
+        AssertTrue(((IByteRunnable)automaton).Run(b.Bytes, b.Offset, b.Length));
     }
 
     private static void AssertNoMatches(IByteRunnable automaton, string text)
     {
         BytesRef b = NewBytesRef(text);
-        AssertFalse(((IByteRunnable)automaton).Run(b.bytes, b.offset, b.length));
+        AssertFalse(((IByteRunnable)automaton).Run(b.Bytes, b.Offset, b.Length));
     }
 }

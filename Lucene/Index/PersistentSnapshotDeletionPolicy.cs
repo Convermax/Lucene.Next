@@ -19,7 +19,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// This class adds a <c>Release(long)</c> method to release commits from a previous snapshot's
-/// <see cref="IndexCommit.GetGeneration"/>.
+/// <see cref="IndexCommit.Generation"/>.
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
@@ -137,7 +137,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// Deletes a snapshotted commit by generation. Once this method returns, the snapshot information
     /// is persisted in the directory.
     /// </summary>
-    /// <seealso cref="IndexCommit.GetGeneration"/>
+    /// <seealso cref="IndexCommit.Generation"/>
     /// <seealso cref="SnapshotDeletionPolicy.Release"/>
     public virtual void Release(long gen)
     {
@@ -160,7 +160,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                 {
                     CodecUtil.WriteHeader(@out, CodecName, VersionCurrent);
                     @out.WriteVInt(refCounts.Count);
-                    foreach (KeyValuePair<long, int> ent in refCounts.EntrySet())
+                    foreach (KeyValuePair<long, int> ent in refCounts.GetEntrySet())
                     {
                         @out.WriteVLong(ent.GetKey());
                         @out.WriteVInt(ent.GetValue());
@@ -203,15 +203,18 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// Returns the file name the snapshots are currently saved to, or null if no snapshots have been
     /// saved.
     /// </summary>
-    public virtual string GetLastSaveFile()
+    public virtual string LastSaveFile
     {
-        if (nextWriteGen == 0)
+        get
         {
-            return null;
-        }
-        else
-        {
-            return SnapshotsPrefix + (nextWriteGen - 1);
+            if (nextWriteGen == 0)
+            {
+                return null;
+            }
+            else
+            {
+                return SnapshotsPrefix + (nextWriteGen - 1);
+            }
         }
     }
 

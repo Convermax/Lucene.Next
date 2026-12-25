@@ -28,15 +28,12 @@ public class FloatComparator : NumericComparator<float>
         topValue = value;
     }
 
-    public override float Value(int slot)
+    public override float GetValue(int slot)
     {
         return values[slot];
     }
 
-    protected override long MissingValueAsComparableLong()
-    {
-        return NumericUtils.FloatToSortableInt(missingValue);
-    }
+    protected override long MissingValueAsComparableLong => NumericUtils.FloatToSortableInt(missingValue);
 
     protected override long SortableBytesToLong(byte[] bytes)
     {
@@ -64,7 +61,7 @@ public class FloatComparator : NumericComparator<float>
         {
             if (docValues.AdvanceExact(doc))
             {
-                return FloatUtils.IntBitsToFloat((int)docValues.LongValue());
+                return FloatUtils.IntBitsToFloat((int)docValues.LongValue);
             }
             else
             {
@@ -94,15 +91,9 @@ public class FloatComparator : NumericComparator<float>
             base.Copy(slot, doc);
         }
 
-        protected internal override long BottomAsComparableLong()
-        {
-            return NumericUtils.FloatToSortableInt(this.pclass.bottom);
-        }
+        protected internal override long BottomAsComparableLong => NumericUtils.FloatToSortableInt(this.pclass.bottom);
 
-        protected internal override long TopAsComparableLong()
-        {
-            return NumericUtils.FloatToSortableInt(this.pclass.topValue);
-        }
+        protected internal override long TopAsComparableLong => NumericUtils.FloatToSortableInt(this.pclass.topValue);
 
         private readonly FloatComparator pclass;
     }

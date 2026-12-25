@@ -9,7 +9,7 @@ public class ByteTrackingIndexOutput : FilterIndexOutput
 {
     private readonly AtomicInt64 byteTracker;
     private bool closed = false;
-    protected internal ByteTrackingIndexOutput(IndexOutput @out, AtomicInt64 byteTracker) : base("Byte tracking wrapper for: " + @out.GetName(), "ByteTrackingIndexOutput{" + @out.GetName() + "}", @out)
+    protected internal ByteTrackingIndexOutput(IndexOutput @out, AtomicInt64 byteTracker) : base("Byte tracking wrapper for: " + @out.Name, "ByteTrackingIndexOutput{" + @out.Name + "}", @out)
     {
         this.byteTracker = byteTracker;
     }
@@ -22,7 +22,7 @@ public class ByteTrackingIndexOutput : FilterIndexOutput
             return;
         }
 
-        byteTracker.AddAndGet(@out.GetFilePointer());
+        byteTracker.AddAndGet(@out.FilePointer);
         closed = true;
         @out.Dispose();
     }

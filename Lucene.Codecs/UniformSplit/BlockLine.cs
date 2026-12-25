@@ -65,22 +65,13 @@ public class BlockLine : IAccountable
         return this;
     }
 
-    public virtual TermBytes GetTermBytes()
-    {
-        return termBytes;
-    }
+    public virtual TermBytes TermBytes => termBytes;
 
     /// <returns>The offset of the <c>lucene.index.TermState</c> bytes in the block,
     ///     relatively to the term states base offset.</returns>
-    public virtual int GetTermStateRelativeOffset()
-    {
-        return termStateRelativeOffset;
-    }
+    public virtual int TermStateRelativeOffset => termStateRelativeOffset;
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamUsage + termBytes.RamBytesUsed() + RamUsageUtil.RamBytesUsed(termState);
-    }
+    public virtual long RamBytesUsed => BaseRamUsage + termBytes.RamBytesUsed + RamUsageUtil.GetRamBytesUsed(termState);
 
     /// <summary>
     /// Reads/writes block lines with terms encoded incrementally inside a block. This class keeps a
@@ -123,7 +114,7 @@ public class BlockLine : IAccountable
         public virtual void WriteLine(DataOutput blockOutput, BlockLine line, BlockLine previousLine, int termStateRelativeOffset, bool isIncrementalEncodingSeed)
         {
             blockOutput.WriteVInt(termStateRelativeOffset);
-            WriteIncrementallyEncodedTerm(line.GetTermBytes(), previousLine == null ? null : previousLine.GetTermBytes(), isIncrementalEncodingSeed, blockOutput);
+            WriteIncrementallyEncodedTerm(line.TermBytes, previousLine == null ? null : previousLine.TermBytes, isIncrementalEncodingSeed, blockOutput);
         }
 
         /// <summary>
@@ -139,18 +130,18 @@ public class BlockLine : IAccountable
 
         protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, DataOutput blockOutput)
         {
-            BytesRef term = termBytes.GetTerm();
-            if (Asserts.Enabled && !(term.offset == 0))
+            BytesRef term = termBytes.Term;
+            if (Asserts.Enabled && !(term.Offset == 0))
                 throw new InvalidOperationException("term.offset==0");
             if (isIncrementalEncodingSeed)
             {
                 // Mdp length is always 1 for an incremental encoding seed.
-                blockOutput.WriteVLong(term.length);
-                blockOutput.WriteBytes(term.bytes, 0, term.length);
+                blockOutput.WriteVLong(term.Length);
+                blockOutput.WriteBytes(term.Bytes, 0, term.Length);
                 return;
             }
 
-            if (term.length == 0)
+            if (term.Length == 0)
             {
                 // Empty term.
                 blockOutput.WriteVLong(0);
@@ -159,21 +150,21 @@ public class BlockLine : IAccountable
 
             if (Asserts.Enabled && !(previousTermBytes != null))
                 throw new InvalidOperationException("previousTermBytes!=null");
-            if (Asserts.Enabled && !(termBytes.GetMdpLength() >= 1))
+            if (Asserts.Enabled && !(termBytes.MdpLength >= 1))
                 throw new InvalidOperationException("termBytes.GetMdpLength()>=1");
-            int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
-            if (Asserts.Enabled && !(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
+            int numMdpBits = NumBitsToEncode(previousTermBytes.Term.Length);
+            if (Asserts.Enabled && !(NumBitsToEncode(termBytes.MdpLength - 1) <= numMdpBits))
                 throw new InvalidOperationException("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
-            long mdpAndSuffixLengths = (((long)termBytes.GetSuffixLength()) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
+            long mdpAndSuffixLengths = (((long)termBytes.SuffixLength) << numMdpBits) | (termBytes.MdpLength - 1L);
             if (Asserts.Enabled && !(mdpAndSuffixLengths != 0))
                 throw new InvalidOperationException("mdpAndSuffixLengths!=0");
             blockOutput.WriteVLong(mdpAndSuffixLengths);
-            blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
+            blockOutput.WriteBytes(term.Bytes, termBytes.SuffixOffset, termBytes.SuffixLength);
         }
 
         protected virtual TermBytes ReadIncrementallyEncodedTerm(DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
         {
-            if (Asserts.Enabled && !(currentTerm.offset == 0))
+            if (Asserts.Enabled && !(currentTerm.Offset == 0))
                 throw new InvalidOperationException("currentTerm.offset==0");
             int mdpLength;
             if (isIncrementalEncodingSeed)
@@ -189,11 +180,11 @@ public class BlockLine : IAccountable
                 {
                     // Empty term.
                     mdpLength = 0;
-                    currentTerm.length = 0;
+                    currentTerm.Length = 0;
                 }
                 else
                 {
-                    int numMdpBits = NumBitsToEncode(currentTerm.length);
+                    int numMdpBits = NumBitsToEncode(currentTerm.Length);
                     mdpLength = (int)(mdpAndSuffixLengths & ((1 << numMdpBits) - 1)) + 1; // Get rightmost numMdpBits.
                     // Get remaining left bits.
                     int suffixLength = (int)(mdpAndSuffixLengths >>> numMdpBits);
@@ -214,17 +205,14 @@ public class BlockLine : IAccountable
         /// </summary>
         protected virtual void ReadBytes(DataInput input, BytesRef bytes, int offset, int length)
         {
-            if (Asserts.Enabled && !(bytes.offset == 0))
+            if (Asserts.Enabled && !(bytes.Offset == 0))
                 throw new InvalidOperationException("bytes.offset==0");
-            bytes.length = offset + length;
-            bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length);
-            input.ReadBytes(bytes.bytes, offset, length);
+            bytes.Length = offset + length;
+            bytes.Bytes = ArrayUtil.Grow(bytes.Bytes, bytes.Length);
+            input.ReadBytes(bytes.Bytes, offset, length);
         }
 
-        public virtual long RamBytesUsed()
-        {
-            return BaseRamUsage + RamUsageUtil.RamBytesUsed(currentTerm);
-        }
+        public virtual long RamBytesUsed => BaseRamUsage + RamUsageUtil.GetRamBytesUsed(currentTerm);
 
         /// <summary>
         /// Gets the number of bits required to encode the value of the provided int. Returns 0 for int

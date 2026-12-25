@@ -21,16 +21,13 @@ public class TFValueSource : TermFreqValueSource
     {
     }
 
-    public override string Name()
-    {
-        return "tf";
-    }
+    public override string Name => "tf";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
+        Terms terms = Terms.GetTerms(readerContext.Reader, indexedField);
         IndexSearcher searcher = (IndexSearcher)context["searcher"];
-        TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.GetSimilarity(), indexedField);
+        TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.Similarity, indexedField);
         if (similarity == null)
         {
             throw new NotSupportedException("requires a TFIDFSimilarity (such as ClassicSimilarity)");
@@ -41,35 +38,23 @@ public class TFValueSource : TermFreqValueSource
 
     private sealed class AnonymousPostingsEnum : PostingsEnum
     {
-        public override int Freq()
-        {
-            return 0;
-        }
+        public override int Freq => 0;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
             return null;
         }
 
-        public override int DocID()
-        {
-            return DocIdSetIterator.NoMoreDocs;
-        }
+        public override int DocID => DocIdSetIterator.NoMoreDocs;
 
         public override int NextDoc()
         {
@@ -81,10 +66,7 @@ public class TFValueSource : TermFreqValueSource
             return DocIdSetIterator.NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
     }
 
     private sealed class AnonymousFloatDocValues : FloatDocValues
@@ -102,10 +84,10 @@ public class TFValueSource : TermFreqValueSource
 
         public void Reset()
         {
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(this.pclass.indexedBytes))
             {
-                docs = termsEnum.Postings(null);
+                docs = termsEnum.GetPostings(null);
             }
             else
             {
@@ -144,11 +126,11 @@ public class TFValueSource : TermFreqValueSource
                 }
 
                 // a match!
-                return similarity.Tf(docs.Freq());
+                return similarity.Tf(docs.Freq);
             }
             catch (IOException e)
             {
-                throw new Exception("caught exception in function " + this.pclass.Description() + " : doc=" + doc, e);
+                throw new Exception("caught exception in function " + this.pclass.Description + " : doc=" + doc, e);
             }
         }
 

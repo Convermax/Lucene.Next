@@ -43,10 +43,7 @@ public class Rot13CypherTestUtil
 
     private sealed class AnonymousWritableBytes : IWritableBytes
     {
-        public long Size()
-        {
-            return encodedBytes.Length;
-        }
+        public long Count => encodedBytes.Length;
 
         public void WriteTo(DataOutput dataOutput)
         {

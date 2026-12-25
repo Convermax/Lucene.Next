@@ -9,14 +9,11 @@ namespace Lucene.Search;
 public sealed class BoostAttribute : AttributeImpl, IBoostAttribute
 {
     private float boost = 1.0F;
-    public void SetBoost(float boost)
-    {
-        this.boost = boost;
-    }
 
-    public float GetBoost()
+    public float Boost
     {
-        return boost;
+        get => boost;
+        set => this.boost = value;
     }
 
     public override void Clear()
@@ -26,7 +23,7 @@ public sealed class BoostAttribute : AttributeImpl, IBoostAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        ((IBoostAttribute)target).SetBoost(boost);
+        ((IBoostAttribute)target).Boost = boost;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

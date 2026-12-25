@@ -21,19 +21,19 @@ public class TestBinaryDocument : LuceneTestCase
         doc.Add(binaryFldStored);
         doc.Add(stringFldStored);
         /* test for field count */
-        AssertEquals(2, doc.GetFields().Count);
+        AssertEquals(2, doc.Fields.Count);
         /* add the doc to a ram index */
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(doc);
         /* open a reader and fetch the document */
         IndexReader reader = writer.GetReader();
-        Document docFromReader = reader.StoredFields().Document(0);
+        Document docFromReader = reader.GetStoredFields().GetDocument(0);
         AssertTrue(docFromReader != null);
         /* fetch the binary stored field and compare its content with the original one */
         BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
         AssertNotNull(bytes);
-        string binaryFldStoredTest = Encoding.UTF8.GetString(bytes.bytes, bytes.offset, bytes.length);
+        string binaryFldStoredTest = Encoding.UTF8.GetString(bytes.Bytes, bytes.Offset, bytes.Length);
         AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
         /* fetch the string field and compare its content with the original one */
         string stringFldStoredTest = docFromReader["stringStored"];
@@ -55,19 +55,19 @@ public class TestBinaryDocument : LuceneTestCase
         doc.Add(binaryFldStored);
         doc.Add(stringFldStored);
         /* test for field count */
-        AssertEquals(2, doc.GetFields().Count);
+        AssertEquals(2, doc.Fields.Count);
         /* add the doc to a ram index */
         Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         writer.AddDocument(doc);
         /* open a reader and fetch the document */
         IndexReader reader = writer.GetReader();
-        Document docFromReader = reader.StoredFields().Document(0);
+        Document docFromReader = reader.GetStoredFields().GetDocument(0);
         AssertTrue(docFromReader != null);
         /* fetch the binary stored field and compare its content with the original one */
         BytesRef bytes = docFromReader.GetBinaryValue("binaryStored");
         AssertNotNull(bytes);
-        string binaryFldStoredTest = Encoding.UTF8.GetString(bytes.bytes, bytes.offset, bytes.length);
+        string binaryFldStoredTest = Encoding.UTF8.GetString(bytes.Bytes, bytes.Offset, bytes.Length);
         AssertTrue(binaryFldStoredTest.Equals(binaryValStored));
         /* fetch the string field and compare its content with the original one */
         string stringFldStoredTest = docFromReader["stringStored"];

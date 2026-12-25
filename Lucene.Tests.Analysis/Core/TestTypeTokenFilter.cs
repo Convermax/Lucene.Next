@@ -59,8 +59,8 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
         stpf.Reset();
         while (stpf.IncrementToken())
         {
-            Log("Token: " + termAttribute.ToString() + ": " + typeAtt.Type() + " - " + posIncrAtt.GetPositionIncrement());
-            AssertEquals("if position increment is enabled the positionIncrementAttribute value should be 3, otherwise 1", posIncrAtt.GetPositionIncrement(), 3);
+            Log("Token: " + termAttribute.ToString() + ": " + typeAtt.Type + " - " + posIncrAtt.PositionIncrement);
+            AssertEquals("if position increment is enabled the positionIncrementAttribute value should be 3, otherwise 1", posIncrAtt.PositionIncrement, 3);
         }
 
         stpf.End();

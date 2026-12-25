@@ -25,7 +25,7 @@ public class TypeAsPayloadTokenFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            string type = typeAtt.Type();
+            string type = typeAtt.Type;
             if (type != null && !type.IsEmpty())
             {
                 payloadAtt.SetPayload(new BytesRef(type));

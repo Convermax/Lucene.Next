@@ -44,10 +44,10 @@ internal static class Kernels
         var simdProvider = (VectorizationProvider)Activator.CreateInstance(lucene.GetType("Lucene.Internal.Vectorization.SimdVectorizationProvider", true)!, nonPublic: true)!;
         var defaultRange = (IDocValuesRangeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesRangeSupport", true)!
             .GetField("INSTANCE", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
-        var simdRange = simdProvider.GetDocValuesRangeSupport();
+        var simdRange = simdProvider.DocValuesRangeSupport;
         var defaultBulk = (IDocValuesBulkDecodeSupport)lucene.GetType("Lucene.Internal.Vectorization.DefaultDocValuesBulkDecodeSupport", true)!
             .GetField("INSTANCE", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
-        var simdBulk = simdProvider.GetDocValuesBulkDecodeSupport();
+        var simdBulk = simdProvider.DocValuesBulkDecodeSupport;
         var xorIntSimd = typeof(VectorUtil).GetMethod("XorBitCountInt", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!
             .CreateDelegate<Func<byte[], byte[], int>>();
         var xorLongSimd = typeof(VectorUtil).GetMethod("XorBitCountLong", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!
@@ -313,10 +313,10 @@ internal static class Kernels
                         bsB.Clear();
                         defaultRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsA, 0);
                         simdRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsB, 0);
-                        return bsA.GetBits().AsSpan().SequenceEqual(bsB.GetBits());
+                        return bsA.Bits.AsSpan().SequenceEqual(bsB.Bits);
                     },
-                    () => { bsA.Clear(); defaultRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsA, 0); return bsA.GetBits()[0]; },
-                    () => { bsB.Clear(); simdRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsB, 0); return bsB.GetBits()[0]; });
+                    () => { bsA.Clear(); defaultRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsA, 0); return bsA.Bits[0]; },
+                    () => { bsB.Clear(); simdRange.RangeIntoBitSet(dvVals, 0, dim, lo, hi, bsB, 0); return bsB.Bits[0]; });
             }
 
             foreach (int card in new[] { 2, 4 })
@@ -339,10 +339,10 @@ internal static class Kernels
                         bsB.Clear();
                         defaultRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsA, 0);
                         simdRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsB, 0);
-                        return bsA.GetBits().AsSpan().SequenceEqual(bsB.GetBits());
+                        return bsA.Bits.AsSpan().SequenceEqual(bsB.Bits);
                     },
-                    () => { bsA.Clear(); defaultRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsA, 0); return bsA.GetBits()[0]; },
-                    () => { bsB.Clear(); simdRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsB, 0); return bsB.GetBits()[0]; });
+                    () => { bsA.Clear(); defaultRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsA, 0); return bsA.Bits[0]; },
+                    () => { bsB.Clear(); simdRange.SortedNumericRangeIntoBitSet(snVals, 0, dim, card, lo, hi, bsB, 0); return bsB.Bits[0]; });
             }
 
             // Part 5: DocValuesBulkDecodeSupport
@@ -512,7 +512,7 @@ internal static class Kernels
         var bs2 = new FixedBitSet(32);
         defRange.RangeIntoBitSet(extVals, 2, 15, long.MinValue, long.MaxValue, bs1, 2);
         simdRange.RangeIntoBitSet(extVals, 2, 15, long.MinValue, long.MaxValue, bs2, 2);
-        Check("RangeIntoBitSet/extremes", bs1.GetBits().AsSpan().SequenceEqual(bs2.GetBits()));
+        Check("RangeIntoBitSet/extremes", bs1.Bits.AsSpan().SequenceEqual(bs2.Bits));
 
         foreach (int bpv in new[] { 8, 16, 24, 32, 40, 48, 56, 64 })
         {

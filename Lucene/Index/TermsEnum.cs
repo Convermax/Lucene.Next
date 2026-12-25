@@ -30,7 +30,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// <summary>
     /// Returns the related attributes.
     /// </summary>
-    public abstract AttributeSource Attributes();
+    public abstract AttributeSource Attributes { get; }
     /// <summary>
     /// Represents returned result from <see cref="SeekCeil"/>.
     /// </summary>
@@ -90,7 +90,7 @@ public abstract class TermsEnum : IBytesRefIterator
     public abstract void SeekExact(long ord);
     /// <summary>
     /// <para>
-    /// Expert: Seeks a specific position by <see cref="Lucene.Index.TermState"/> previously obtained from <see cref="TermState()"/>. Callers should maintain the <see cref="Lucene.Index.TermState"/> to use this method. Low-level
+    /// Expert: Seeks a specific position by <see cref="Lucene.Index.TermState"/> previously obtained from <see cref="GetTermState()"/>. Callers should maintain the <see cref="Lucene.Index.TermState"/> to use this method. Low-level
     /// implementations may position the TermsEnum without re-seeking the term dictionary.
     /// </para>
     /// <para>
@@ -113,23 +113,23 @@ public abstract class TermsEnum : IBytesRefIterator
     /// <summary>
     /// Returns current term. Do not call this when the enum is unpositioned.
     /// </summary>
-    public abstract BytesRef Term();
+    public abstract BytesRef Term { get; }
     /// <summary>
     /// Returns ordinal position for current term. This is an optional method (the codec may throw
     /// <see cref="NotSupportedException"/>). Do not call this when the enum is unpositioned.
     /// </summary>
-    public abstract long Ord();
+    public abstract long Ord { get; }
     /// <summary>
     /// Returns the number of documents containing the current term. Do not call this when the enum is
     /// unpositioned. <see cref="SeekStatus.End"/>.
     /// </summary>
-    public abstract int DocFreq();
+    public abstract int DocFreq { get; }
     /// <summary>
     /// Returns the total number of occurrences of this term across all documents (the sum of the
-    /// freq() for each doc that has this term). Note that, like other term measures, this measure does
+    /// Freq for each doc that has this term). Note that, like other term measures, this measure does
     /// not take deleted documents into account.
     /// </summary>
-    public abstract long TotalTermFreq();
+    public abstract long TotalTermFreq { get; }
     /// <summary>
     /// <para>
     /// Get <see cref="PostingsEnum"/> for the current term. Do not call this when the enum is unpositioned.
@@ -141,14 +141,14 @@ public abstract class TermsEnum : IBytesRefIterator
     /// </para>
     /// <para>
     /// Use this method if you only require documents and frequencies, and do not need any proximity
-    /// data. This method is equivalent to <see cref="Postings(PostingsEnum, int)">postings(reuse, PostingsEnum.FREQS)</see>
+    /// data. This method is equivalent to <see cref="GetPostings(PostingsEnum, int)">postings(reuse, PostingsEnum.FREQS)</see>
     /// </para>
     /// </summary>
     /// <param name="reuse">pass a prior PostingsEnum for possible reuse</param>
-    /// <seealso cref="Postings(PostingsEnum, int)"/>
-    public PostingsEnum Postings(PostingsEnum reuse)
+    /// <seealso cref="GetPostings(PostingsEnum, int)"/>
+    public PostingsEnum GetPostings(PostingsEnum reuse)
     {
-        return Postings(reuse, PostingsEnum.Freqs);
+        return GetPostings(reuse, PostingsEnum.Freqs);
     }
 
     /// <summary>
@@ -164,12 +164,12 @@ public abstract class TermsEnum : IBytesRefIterator
     /// </summary>
     /// <param name="reuse">pass a prior PostingsEnum for possible reuse</param>
     /// <param name="flags">specifies which optional per-document values you require; see <see cref="PostingsEnum.Freqs"/></param>
-    public abstract PostingsEnum Postings(PostingsEnum reuse, int flags);
+    public abstract PostingsEnum GetPostings(PostingsEnum reuse, int flags);
     /// <summary>
     /// Return a <see cref="ImpactsEnum"/>.
     /// </summary>
-    /// <seealso cref="Postings(PostingsEnum, int)"/>
-    public abstract ImpactsEnum Impacts(int flags);
+    /// <seealso cref="GetPostings(PostingsEnum, int)"/>
+    public abstract ImpactsEnum GetImpacts(int flags);
     /// <summary>
     /// <para>
     /// Expert: Returns the TermsEnums internal state to position the TermsEnum without re-seeking the
@@ -182,7 +182,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// </summary>
     /// <seealso cref="Lucene.Index.TermState"/>
     /// <seealso cref="SeekExact(BytesRef, TermState)"/>
-    public abstract TermState TermState();
+    public abstract TermState GetTermState();
     /// <summary>
     /// <para>
     /// Expert: prefer using seekExact() to seekCeil().
@@ -193,10 +193,7 @@ public abstract class TermsEnum : IBytesRefIterator
     /// membership filter is consulted.
     /// </para>
     /// </summary>
-    public virtual bool PreferSeekExact()
-    {
-        return false;
-    }
+    public virtual bool PreferSeekExact => false;
 
     // Avoid refactoring that results in a dependency on a subclass, like
     // BaseTermsEnum. See: https://github.com/apache/lucene/issues/15317
@@ -216,14 +213,17 @@ public abstract class TermsEnum : IBytesRefIterator
     private sealed class AnonymousTermsEnum : TermsEnum
     {
         private AttributeSource atts;
-        public override AttributeSource Attributes()
+        public override AttributeSource Attributes
         {
-            if (atts == null)
+            get
             {
-                atts = new AttributeSource();
-            }
+                if (atts == null)
+                {
+                    atts = new AttributeSource();
+                }
 
-            return atts;
+                return atts;
+            }
         }
 
         public override bool SeekExact(BytesRef text)
@@ -245,32 +245,44 @@ public abstract class TermsEnum : IBytesRefIterator
         {
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term
+        {
+            get
+            {
+                throw new InvalidOperationException("this method should never be called");
+            }
+        }
+
+        public override int DocFreq
+        {
+            get
+            {
+                throw new InvalidOperationException("this method should never be called");
+            }
+        }
+
+        public override long TotalTermFreq
+        {
+            get
+            {
+                throw new InvalidOperationException("this method should never be called");
+            }
+        }
+
+        public override long Ord
+        {
+            get
+            {
+                throw new InvalidOperationException("this method should never be called");
+            }
+        }
+
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             throw new InvalidOperationException("this method should never be called");
         }
 
-        public override int DocFreq()
-        {
-            throw new InvalidOperationException("this method should never be called");
-        }
-
-        public override long TotalTermFreq()
-        {
-            throw new InvalidOperationException("this method should never be called");
-        }
-
-        public override long Ord()
-        {
-            throw new InvalidOperationException("this method should never be called");
-        }
-
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-        {
-            throw new InvalidOperationException("this method should never be called");
-        }
-
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new InvalidOperationException("this method should never be called");
         }
@@ -280,7 +292,7 @@ public abstract class TermsEnum : IBytesRefIterator
             return null;
         }
 
-        public override TermState TermState()
+        public override TermState GetTermState()
         {
             throw new InvalidOperationException("this method should never be called");
         }

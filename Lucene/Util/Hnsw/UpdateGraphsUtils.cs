@@ -20,7 +20,7 @@ public class UpdateGraphsUtils
     {
         // coverage for the current node
         int k;
-        int size = graph.Size();
+        int size = graph.Count;
         TernaryLongHeap heap = new TernaryLongHeap(size);
         IntHashSet j = new IntHashSet();
         bool[] stale = new bool[size];
@@ -29,7 +29,7 @@ public class UpdateGraphsUtils
         for (int v = 0; v < size; v++)
         {
             graph.Seek(0, v);
-            int degree = graph.NeighborCount();
+            int degree = graph.NeighborCount;
             k = Coverage(degree);
             gExit += k;
             int gain = k + degree;
@@ -37,13 +37,13 @@ public class UpdateGraphsUtils
         }
 
         long gTot = 0L;
-        while (gTot < gExit && heap.Size() > 0)
+        while (gTot < gExit && heap.Count > 0)
         {
             long el = heap.Pop();
             int gain = DecodeValue1(el);
             int v = DecodeValue2(el);
             graph.Seek(0, v);
-            int degree = graph.NeighborCount();
+            int degree = graph.NeighborCount;
             int[] ns = new int[degree];
             int i = 0;
             for (int u = graph.NextNeighbor(); u != NoMoreDocs; u = graph.NextNeighbor())

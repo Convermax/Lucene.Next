@@ -54,7 +54,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
     {
         foreach (SegmentCommitInfo info in infos)
         {
-            AssertEquals(IndexWriter.SourceFlush, info.info.GetAttribute(IndexWriter.Source));
+            AssertEquals(IndexWriter.SourceFlush, info.Info.GetAttribute(IndexWriter.Source));
         }
     }
 

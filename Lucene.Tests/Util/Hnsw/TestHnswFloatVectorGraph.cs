@@ -46,10 +46,10 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     public virtual void TestReconnectsNodeDecayedBelowFloorDuringMerge()
     {
         // Pin vectors, both graph seeds, and similarity so the merged graph is identical every run.
-        long savedRandSeed = HnswGraphBuilder.randSeed;
+        long savedRandSeed = HnswGraphBuilder.RandSeed;
         try
         {
-            HnswGraphBuilder.randSeed = 42;
+            HnswGraphBuilder.RandSeed = 42;
             similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
@@ -59,7 +59,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             IRandomVectorScorerSupplier supplier = BuildScorerSupplier(vectors);
             OnHeapHnswGraph graph = HnswGraphBuilder.Create(supplier, M, beamWidth, 42).Build(size);
 
-            int entry = graph.EntryNode();
+            int entry = graph.EntryNode;
             int target = entry == 0 ? 1 : 0;
 
             // Degree 10, below the floor (0.5 * 2M = 16). Deleting one neighbor leaves 9: too small a
@@ -76,7 +76,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 }
             }
 
-            int deleted = targetNeighbors.Nodes()[0];
+            int deleted = targetNeighbors.GetNodes()[0];
             int[] newOrdMap = new int[size];
             for (int i = 0; i < size; i++)
             {
@@ -88,11 +88,11 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             OnHeapHnswGraph merged = InitializedHnswGraphBuilder.InitGraph(graph, newOrdMap, size, beamWidth, supplier);
 
             // Old per-merge-only check leaves the target at 9; the cumulative check reconnects it.
-            AssertTrue("target below the cumulative floor should be reconnected during merge", merged.GetNeighbors(0, target).Size() >= degreeBefore);
+            AssertTrue("target below the cumulative floor should be reconnected during merge", merged.GetNeighbors(0, target).Count >= degreeBefore);
         }
         finally
         {
-            HnswGraphBuilder.randSeed = savedRandSeed;
+            HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
 
@@ -104,10 +104,10 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     public virtual void TestAbortCheckInterruptsGraphInitAndRepair()
     {
         // Pin vectors, both graph seeds, and similarity so the merged graph is identical every run.
-        long savedRandSeed = HnswGraphBuilder.randSeed;
+        long savedRandSeed = HnswGraphBuilder.RandSeed;
         try
         {
-            HnswGraphBuilder.randSeed = 42;
+            HnswGraphBuilder.RandSeed = 42;
             similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
@@ -119,7 +119,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 
             // Delete every other document (never the entry node) so the merge takes the graph-join path
             // with deletes: many survivors lose neighbors and get repaired by fixDisconnectedNodes.
-            int entry = graph.EntryNode();
+            int entry = graph.EntryNode;
             int[] newOrdMap = new int[size];
             for (int i = 0; i < size; i++)
             {
@@ -129,9 +129,9 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             // copyAndPruneGraphStructure polls the abort check exactly once per source node across every
             // level.
             int copyLoopChecks = 0;
-            for (int level = 0; level < graph.NumLevels(); level++)
+            for (int level = 0; level < graph.NumLevels; level++)
             {
-                copyLoopChecks += graph.GetNodesOnLevel(level).Size();
+                copyLoopChecks += graph.GetNodesOnLevel(level).Count;
             }
 
             // Test that aborting on the very first check stops the graph initialization immediately
@@ -158,7 +158,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         }
         finally
         {
-            HnswGraphBuilder.randSeed = savedRandSeed;
+            HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
 
@@ -171,11 +171,11 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     /// </summary>
     public virtual void TestSingleWorkerRepairMatchesSerial()
     {
-        long savedRandSeed = HnswGraphBuilder.randSeed;
+        long savedRandSeed = HnswGraphBuilder.RandSeed;
         ExecutorService exec = Executors.NewFixedThreadPool(1, new NamedThreadFactory("hnswRepair1"));
         try
         {
-            HnswGraphBuilder.randSeed = 42;
+            HnswGraphBuilder.RandSeed = 42;
             similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
@@ -197,20 +197,20 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             OnHeapHnswGraph serial = InitializedHnswGraphBuilder.InitGraph(@base, newOrdMap, liveCount, beamWidth, supplier);
 
             InitializedHnswGraphBuilder.PrunedGraph prunedGraph = InitializedHnswGraphBuilder.PruneGraph(supplier, beamWidth, @base, newOrdMap, liveCount, null);
-            AssertTrue("deletes must trigger repair for this test to be meaningful", prunedGraph.hasDeletes);
-            IntsRef flaggedAtLevel0 = prunedGraph.disconnectedNodesByLevel[0];
+            AssertTrue("deletes must trigger repair for this test to be meaningful", prunedGraph.HasDeletes);
+            IntsRef flaggedAtLevel0 = prunedGraph.DisconnectedNodesByLevel[0];
             AssertNotNull("level 0 must have flagged nodes", flaggedAtLevel0);
-            AssertTrue("level 0 must have flagged nodes, else the equality is vacuous", flaggedAtLevel0.length > 0);
+            AssertTrue("level 0 must have flagged nodes, else the equality is vacuous", flaggedAtLevel0.Length > 0);
             FixedBitSet initialized = new FixedBitSet(liveCount);
             initialized.Set(0, liveCount); // all live nodes pre-populated; no extra inserts in build()
             HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(exec), 1, supplier, beamWidth, prunedGraph.Graph(), initialized, prunedGraph);
             builder.Build(liveCount);
             OnHeapHnswGraph concurrent = builder.GetCompletedGraph();
 
-            AssertEquals(serial.Size(), concurrent.Size());
-            AssertEquals(serial.NumLevels(), concurrent.NumLevels());
-            AssertEquals(serial.EntryNode(), concurrent.EntryNode());
-            for (int level = 0; level < serial.NumLevels(); level++)
+            AssertEquals(serial.Count, concurrent.Count);
+            AssertEquals(serial.NumLevels, concurrent.NumLevels);
+            AssertEquals(serial.EntryNode, concurrent.EntryNode);
+            for (int level = 0; level < serial.NumLevels; level++)
             {
                 for (int node = 0; node < liveCount; node++)
                 {
@@ -225,7 +225,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         finally
         {
             exec.ShutdownNow();
-            HnswGraphBuilder.randSeed = savedRandSeed;
+            HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
 
@@ -239,11 +239,11 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     /// </summary>
     public virtual void TestConcurrentRepairIsThreadSafeAndRepairsFlaggedNodes()
     {
-        long savedRandSeed = HnswGraphBuilder.randSeed;
+        long savedRandSeed = HnswGraphBuilder.RandSeed;
         ExecutorService exec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnswRepair2"));
         try
         {
-            HnswGraphBuilder.randSeed = 42;
+            HnswGraphBuilder.RandSeed = 42;
             similarityFunction = VectorSimilarityFunction.Euclidean;
             int M = 16;
             int beamWidth = 100;
@@ -261,11 +261,11 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             }
 
             InitializedHnswGraphBuilder.PrunedGraph prunedGraph = InitializedHnswGraphBuilder.PruneGraph(supplier, beamWidth, @base, newOrdMap, liveCount, null);
-            AssertTrue("deletes must trigger repair", prunedGraph.hasDeletes);
+            AssertTrue("deletes must trigger repair", prunedGraph.HasDeletes);
 
             // Snapshot the flagged nodes and their pre-repair degrees, and confirm repair partitions
             // across >= 2 levels so the top-down per-level barrier is actually exercised.
-            IntsRef[] flaggedByLevel = prunedGraph.disconnectedNodesByLevel;
+            IntsRef[] flaggedByLevel = prunedGraph.DisconnectedNodesByLevel;
             IList<int[]> flaggedBefore = new List<int[]>(); // {level, node, degreeBeforeRepair}
             int levelsWithFlags = 0;
             for (int level = 0; level < flaggedByLevel.Length; level++)
@@ -277,10 +277,10 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 }
 
                 levelsWithFlags++;
-                for (int i = nodesAtLevel.offset; i < nodesAtLevel.offset + nodesAtLevel.length; i++)
+                for (int i = nodesAtLevel.Offset; i < nodesAtLevel.Offset + nodesAtLevel.Length; i++)
                 {
-                    int node = nodesAtLevel.ints[i];
-                    flaggedBefore.Add(new int[] { level, node, prunedGraph.Graph().GetNeighbors(level, node).Size() });
+                    int node = nodesAtLevel.Ints[i];
+                    flaggedBefore.Add(new int[] { level, node, prunedGraph.Graph().GetNeighbors(level, node).Count });
                 }
             }
 
@@ -291,7 +291,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             {
                 if (nodesAtLevel != null)
                 {
-                    maxFlaggedOnAnyLevel = Math.Max(maxFlaggedOnAnyLevel, nodesAtLevel.length);
+                    maxFlaggedOnAnyLevel = Math.Max(maxFlaggedOnAnyLevel, nodesAtLevel.Length);
                 }
             }
 
@@ -303,7 +303,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             builder.Build(liveCount);
             OnHeapHnswGraph merged = builder.GetCompletedGraph();
 
-            AssertEquals("merged graph should contain every live node", liveCount, merged.Size());
+            AssertEquals("merged graph should contain every live node", liveCount, merged.Count);
             // No isolated nodes: level 0 is a single rooted component after concurrent repair.
             AssertEquals("graph should be a single rooted component after repair", 1, HnswUtil.ComponentSizes(merged).Count);
 
@@ -313,7 +313,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 int level = fb[0];
                 int node = fb[1];
                 int before = fb[2];
-                int after = merged.GetNeighbors(level, node).Size();
+                int after = merged.GetNeighbors(level, node).Count;
                 AssertTrue("flagged node " + node + " lost neighbors on level " + level + ": " + before + " -> " + after, after >= before);
                 AssertTrue("flagged node " + node + " has no neighbors after repair on level " + level, after > 0);
             }
@@ -321,7 +321,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         finally
         {
             exec.ShutdownNow();
-            HnswGraphBuilder.randSeed = savedRandSeed;
+            HnswGraphBuilder.RandSeed = savedRandSeed;
         }
     }
 
@@ -355,7 +355,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                     for (int i = 0; i < baseSize; i++)
                     {
                         Document doc = new Document();
-                        doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
+                        doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
                         doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
                         w.AddDocument(doc);
                     }
@@ -364,7 +364,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                     for (int i = baseSize; i < total; i++)
                     {
                         Document doc = new Document();
-                        doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
+                        doc.Add(KnnVectorField(field, vectors.GetVectorValue(i), similarityFunction));
                         doc.Add(new StringField(IdField, Convert.ToString(i), Field.Store.No));
                         w.AddDocument(doc);
                     }
@@ -390,13 +390,13 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 AssertTrue("expected the concurrent reuse+repair path to run", infoBytes.ToString(Encoding.UTF8).Contains("repaired reused graph"));
                 using (IndexReader reader = DirectoryReader.Open(dir))
                 {
-                    int liveCount = reader.NumDocs();
+                    int liveCount = reader.NumDocs;
                     AssertTrue("expected some docs to be deleted", liveCount < total);
-                    foreach (LeafReaderContext ctx in reader.Leaves())
+                    foreach (LeafReaderContext ctx in reader.Leaves)
                     {
-                        HnswGraph graph = ((Lucene99HnswVectorsReader)((CodecReader)ctx.Reader()).GetVectorReader().UnwrapReaderForField(field)).GetGraph(field);
-                        AssertEquals(liveCount, graph.Size());
-                        for (int node = 0; node < graph.Size(); node++)
+                        HnswGraph graph = ((Lucene99HnswVectorsReader)((CodecReader)ctx.Reader).VectorReader.UnwrapReaderForField(field)).GetGraph(field);
+                        AssertEquals(liveCount, graph.Count);
+                        for (int node = 0; node < graph.Count; node++)
                         {
                             graph.Seek(0, node);
                             AssertNotEquals("node " + node + " has no level-0 neighbors after repair", NoMoreDocs, graph.NextNeighbor());
@@ -405,7 +405,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 
                     IndexSearcher searcher = NewSearcher(reader);
                     TopDocs td = searcher.Search(KnnQuery(field, RandomVector(dim), 10), 10);
-                    AssertEquals("KNN search should return k results", 10, td.scoreDocs.Length);
+                    AssertEquals("KNN search should return k results", 10, td.ScoreDocs.Length);
                 }
             }
         }
@@ -418,9 +418,9 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     private static IList<int> SortedNeighbors(OnHeapHnswGraph graph, int level, int node)
     {
         NeighborArray arr = graph.GetNeighbors(level, node);
-        IList<int> neighbors = new List<int>(arr.Size());
-        int[] nodes = arr.Nodes();
-        for (int i = 0; i < arr.Size(); i++)
+        IList<int> neighbors = new List<int>(arr.Count);
+        int[] nodes = arr.GetNodes();
+        for (int i = 0; i < arr.Count; i++)
         {
             neighbors.Add(nodes[i]);
         }
@@ -432,10 +432,10 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
     internal override MockVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         FloatVectorValues vectorValues = reader.GetFloatVectorValues(fieldName);
-        float[][] vectors = new float[reader.MaxDoc()][];
-        for (int i = 0; i < vectorValues.Size(); i++)
+        float[][] vectors = new float[reader.MaxDoc][];
+        for (int i = 0; i < vectorValues.Count; i++)
         {
-            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
+            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.GetVectorValue(i), 0, vectorValues.Dimension);
         }
 
         return MockVectorValues.FromValues(vectors);
@@ -451,7 +451,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
             vectors[i] = randomVectors[i];
         }
 
-        for (int currentOrd = 0; currentOrd < pvv.Size(); currentOrd++)
+        for (int currentOrd = 0; currentOrd < pvv.Count; currentOrd++)
         {
             vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
@@ -490,7 +490,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         FloatVectorValues vectors = CircularVectorValues(nDoc);
         IRandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
         HnswGraphBuilder builder = HnswGraphBuilder.Create(scorerSupplier, 16, 100, Random().NextInt());
-        OnHeapHnswGraph hnsw = builder.Build(vectors.Size());
+        OnHeapHnswGraph hnsw = builder.Build(vectors.Count);
         // Skip over half of the documents that are closest to the query vector
         FixedBitSet acceptOrds = new FixedBitSet(nDoc);
         for (int i = 500; i < nDoc; i++)
@@ -499,13 +499,13 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         }
 
         IKnnCollector nn = HnswGraphSearcher.Search(BuildScorer(vectors, GetTargetVector()), 10, hnsw, acceptOrds, int.MaxValue);
-        TopDocs nodes = nn.TopDocs();
-        AssertEquals("Number of found results is not equal to [10].", 10, nodes.scoreDocs.Length);
+        TopDocs nodes = nn.GetTopDocs();
+        AssertEquals("Number of found results is not equal to [10].", 10, nodes.ScoreDocs.Length);
         int sum = 0;
-        foreach (ScoreDoc node in nodes.scoreDocs)
+        foreach (ScoreDoc node in nodes.ScoreDocs)
         {
-            AssertTrue("the results include a deleted document: " + node, acceptOrds[node.doc]);
-            sum += node.doc;
+            AssertTrue("the results include a deleted document: " + node, acceptOrds[node.Doc]);
+            sum += node.Doc;
         }
 
         // We still expect to get reasonable recall. The lowest non-skipped docIds

@@ -26,8 +26,8 @@ public sealed class KeywordRepeatFilter : TokenFilter
         if (state != null)
         {
             RestoreState(state);
-            posIncAttr.SetPositionIncrement(0);
-            keywordAttribute.SetKeyword(false);
+            posIncAttr.PositionIncrement = 0;
+            keywordAttribute.IsKeyword = false;
             state = null;
             return true;
         }
@@ -35,7 +35,7 @@ public sealed class KeywordRepeatFilter : TokenFilter
         if (input.IncrementToken())
         {
             state = CaptureState();
-            keywordAttribute.SetKeyword(true);
+            keywordAttribute.IsKeyword = true;
             return true;
         }
 

@@ -35,23 +35,23 @@ internal class SimpleTextPointsWriter : PointsWriter
     internal readonly Dictionary<string, long> indexFPs = new Dictionary<string, long>();
     public SimpleTextPointsWriter(SegmentWriteState writeState)
     {
-        string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.PointExtension);
-        dataOut = writeState.directory.CreateOutput(fileName, writeState.context);
+        string fileName = IndexFileNames.SegmentFileName(writeState.SegmentInfo.Name, writeState.SegmentSuffix, SimpleTextPointsFormat.PointExtension);
+        dataOut = writeState.Directory.CreateOutput(fileName, writeState.Context);
         this.writeState = writeState;
     }
 
     public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
     {
-        PointValues.IPointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
-        BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), BKDConfig.DefaultMaxPointsInLeafNode);
+        PointValues.IPointTree values = reader.GetValues(fieldInfo.Name).GetPointTree();
+        BKDConfig config = new BKDConfig(fieldInfo.PointDimensionCount, fieldInfo.PointIndexDimensionCount, fieldInfo.PointNumBytes, BKDConfig.DefaultMaxPointsInLeafNode);
         // We use our own fork of the BKDWriter to customize how it writes the index and blocks to disk:
-        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, SimpleTextBKDWriter.DefaultMaxMbSortInHeap, values.Size()))
+        using (SimpleTextBKDWriter writer = new SimpleTextBKDWriter(writeState.SegmentInfo.MaxDoc, writeState.Directory, writeState.SegmentInfo.Name, config, SimpleTextBKDWriter.DefaultMaxMbSortInHeap, values.Count))
         {
             values.VisitDocValues(new AnonymousIntersectVisitor(writer));
             // We could have 0 points on merge since all docs with points may be deleted:
-            if (writer.GetPointCount() > 0)
+            if (writer.PointCount > 0)
             {
-                indexFPs.Put(fieldInfo.name, writer.Finish(dataOut));
+                indexFPs.Put(fieldInfo.Name, writer.Finish(dataOut));
             }
         }
     }
@@ -95,14 +95,14 @@ internal class SimpleTextPointsWriter : PointsWriter
             dataOut.Dispose();
             dataOut = null;
             // Write index file
-            string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
-            using (IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
+            string fileName = IndexFileNames.SegmentFileName(writeState.SegmentInfo.Name, writeState.SegmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
+            using (IndexOutput indexOut = writeState.Directory.CreateOutput(fileName, writeState.Context))
             {
                 int count = indexFPs.Count;
                 Write(indexOut, FieldCount);
                 Write(indexOut, Convert.ToString(count, CultureInfo.InvariantCulture));
                 Newline(indexOut);
-                foreach (KeyValuePair<string, long> ent in indexFPs.EntrySet())
+                foreach (KeyValuePair<string, long> ent in indexFPs.GetEntrySet())
                 {
                     Write(indexOut, FieldFpName);
                     Write(indexOut, ent.GetKey());

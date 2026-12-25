@@ -4,7 +4,7 @@ public class ForkJoinPool : ExecutorService
 {
     private static readonly ForkJoinPool commonPool = new ForkJoinPool(0, _ => new ForkJoinWorkerThread(null!), null, false);
 
-    public static ForkJoinPool CommonPool() => commonPool;
+    public static ForkJoinPool CommonPool => commonPool;
 
     public ForkJoinPool(int concurrency, Func<object, ForkJoinWorkerThread> value1, object? value2, bool v)
     {

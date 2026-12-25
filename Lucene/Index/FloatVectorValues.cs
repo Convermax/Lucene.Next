@@ -20,7 +20,7 @@ public abstract class FloatVectorValues : KnnVectorValues
     /// otherwise IndexOutOfRangeException is thrown. The returned array may be shared across calls.
     /// </summary>
     /// <returns>the vector value</returns>
-    public abstract float[] VectorValue(int ord);
+    public abstract float[] GetVectorValue(int ord);
     public abstract override FloatVectorValues Copy();
     /// <summary>
     /// Checks the Vector Encoding of a field
@@ -30,10 +30,10 @@ public abstract class FloatVectorValues : KnnVectorValues
     /// This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void CheckField(LeafReader @in, string field)
     {
-        FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
-        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.Float32)
+        FieldInfo fi = @in.FieldInfos.GetFieldInfo(field);
+        if (fi != null && fi.HasVectorValues && fi.VectorEncoding != VectorEncoding.Float32)
         {
-            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding().Name() + ") for field " + field + "(expected=" + VectorEncoding.Float32.Name() + ")");
+            throw new InvalidOperationException("Unexpected vector encoding (" + fi.VectorEncoding.Name() + ") for field " + field + "(expected=" + VectorEncoding.Float32.Name() + ")");
         }
     }
 
@@ -42,31 +42,28 @@ public abstract class FloatVectorValues : KnnVectorValues
     /// </summary>
     /// <param name="target">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
-    public virtual IVectorScorer Scorer(float[] target)
+    public virtual IVectorScorer GetScorer(float[] target)
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
     /// Rescore using the given query vector and the current <see cref="FloatVectorValues"/>. This is unique
-    /// from scorer() in that it is explicitly for rescoring an existing set of hits and thus will
+    /// from GetScorer() in that it is explicitly for rescoring an existing set of hits and thus will
     /// often utilize the highest fidelity scoring algorithm available. This is useful when the initial
     /// search used a quantized index or an approximate search algorithm, and now we want to rescore
-    /// the hits using the full fidelity vectors. The default implementation is to call <see cref="Scorer(float[])"/> assuming that the scorer is already the highest fidelity implementation
+    /// the hits using the full fidelity vectors. The default implementation is to call <see cref="GetScorer(float[])"/> assuming that the scorer is already the highest fidelity implementation
     /// available.
     /// </summary>
     /// <param name="target">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual IVectorScorer Rescorer(float[] target)
+    public virtual IVectorScorer GetRescorer(float[] target)
     {
-        return Scorer(target);
+        return GetScorer(target);
     }
 
-    public override VectorEncoding GetEncoding()
-    {
-        return VectorEncoding.Float32;
-    }
+    public override VectorEncoding Encoding => VectorEncoding.Float32;
 
     /// <summary>
     /// Creates a <see cref="FloatVectorValues"/> from a list of float arrays.
@@ -81,17 +78,11 @@ public abstract class FloatVectorValues : KnnVectorValues
 
     private sealed class AnonymousFloatVectorValues : FloatVectorValues
     {
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
-        public override int Dimension()
-        {
-            return dim;
-        }
+        public override int Dimension => dim;
 
-        public override float[] VectorValue(int targetOrd)
+        public override float[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
@@ -101,7 +92,7 @@ public abstract class FloatVectorValues : KnnVectorValues
             return this;
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateDenseIterator();
         }

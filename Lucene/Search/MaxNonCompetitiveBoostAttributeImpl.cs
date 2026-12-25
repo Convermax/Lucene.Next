@@ -10,24 +10,17 @@ public sealed class MaxNonCompetitiveBoostAttribute : AttributeImpl, IMaxNonComp
 {
     private float maxNonCompetitiveBoost = float.NegativeInfinity;
     private BytesRef competitiveTerm = null;
-    public void SetMaxNonCompetitiveBoost(float maxNonCompetitiveBoost)
+
+    public float MaxNonCompetitiveBoost
     {
-        this.maxNonCompetitiveBoost = maxNonCompetitiveBoost;
+        get => maxNonCompetitiveBoost;
+        set => this.maxNonCompetitiveBoost = value;
     }
 
-    public float GetMaxNonCompetitiveBoost()
+    public BytesRef CompetitiveTerm
     {
-        return maxNonCompetitiveBoost;
-    }
-
-    public void SetCompetitiveTerm(BytesRef competitiveTerm)
-    {
-        this.competitiveTerm = competitiveTerm;
-    }
-
-    public BytesRef GetCompetitiveTerm()
-    {
-        return competitiveTerm;
+        get => competitiveTerm;
+        set => this.competitiveTerm = value;
     }
 
     public override void Clear()
@@ -39,8 +32,8 @@ public sealed class MaxNonCompetitiveBoostAttribute : AttributeImpl, IMaxNonComp
     public override void CopyTo(AttributeImpl target)
     {
         MaxNonCompetitiveBoostAttribute t = (MaxNonCompetitiveBoostAttribute)target;
-        t.SetMaxNonCompetitiveBoost(maxNonCompetitiveBoost);
-        t.SetCompetitiveTerm(competitiveTerm);
+        t.MaxNonCompetitiveBoost = maxNonCompetitiveBoost;
+        t.CompetitiveTerm = competitiveTerm;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

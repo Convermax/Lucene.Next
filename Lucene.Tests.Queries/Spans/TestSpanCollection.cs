@@ -87,7 +87,7 @@ public class TestSpanCollection : LuceneTestCase
         SpanNearQuery q6 = new SpanNearQuery(new SpanQuery[] { q2, q5 }, 1, true);
         SpanNearQuery q7 = new SpanNearQuery(new SpanQuery[] { q1, q6 }, 1, true);
         TermCollector collector = new TermCollector();
-        Spans spans = q7.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = q7.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertEquals(0, spans.Advance(0));
         spans.NextStartPosition();
         CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"), new Term(FieldName, "w3"));
@@ -104,7 +104,7 @@ public class TestSpanCollection : LuceneTestCase
         SpanTermQuery q3 = new SpanTermQuery(new Term(FieldName, "w3"));
         SpanOrQuery orQuery = new SpanOrQuery(q2, q3);
         TermCollector collector = new TermCollector();
-        Spans spans = orQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = orQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertEquals(1, spans.Advance(1));
         spans.NextStartPosition();
         CheckCollectedTerms(spans, collector, new Term(FieldName, "w3"));
@@ -129,7 +129,7 @@ public class TestSpanCollection : LuceneTestCase
         SpanNearQuery nq = new SpanNearQuery(new SpanQuery[] { q1, q2 }, 2, true);
         SpanNotQuery notq = new SpanNotQuery(nq, q3);
         TermCollector collector = new TermCollector();
-        Spans spans = notq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = notq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertEquals(2, spans.Advance(2));
         spans.NextStartPosition();
         CheckCollectedTerms(spans, collector, new Term(FieldName, "w1"), new Term(FieldName, "w2"));

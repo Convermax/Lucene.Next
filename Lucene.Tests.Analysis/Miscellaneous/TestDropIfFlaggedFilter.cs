@@ -14,13 +14,13 @@ public class TestDropIfFlaggedFilter : BaseTokenStreamTestCase
         Token token3 = new Token("baz", 8, 10);
         Token token4 = new Token("bam", 12, 14);
         // 000 no flags match
-        token.SetFlags(0);
+        token.Flags = 0;
         // 001 one flag matches
-        token2.SetFlags(1);
+        token2.Flags = 1;
         // 010 no flags match
-        token3.SetFlags(2);
+        token3.Flags = 2;
         // 111 both flags match (drop)
-        token4.SetFlags(7);
+        token4.Flags = 7;
         TokenStream ts = new CannedTokenStream(token, token2, token3, token4);
         // 101
         ts = new DropIfFlaggedFilter(ts, 5);
@@ -37,13 +37,13 @@ public class TestDropIfFlaggedFilter : BaseTokenStreamTestCase
         Token token3 = new Token("baz", 8, 10);
         Token token4 = new Token("bam", 12, 14);
         // 100 flag matches (drop)
-        token.SetFlags(4);
+        token.Flags = 4;
         // 001 no flags match
-        token2.SetFlags(1);
+        token2.Flags = 1;
         // 010 no flags match
-        token3.SetFlags(2);
+        token3.Flags = 2;
         // 111 flag matches (drop)
-        token4.SetFlags(7);
+        token4.Flags = 7;
         TokenStream ts = new CannedTokenStream(token, token2, token3, token4);
         ts = new DropIfFlaggedFilter(ts, 4);
         AssertTokenStreamContents(ts, new string[] { "bar", "baz" }, new int[] { 4, 8 }, new int[] { 6, 10 }, new int[] { 2, 1 });

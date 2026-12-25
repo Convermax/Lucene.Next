@@ -40,14 +40,14 @@ public abstract class RunAutomaton : IAccountable
     protected RunAutomaton(Automaton a, int alphabetSize, bool computeMatchAllSuffix)
     {
         this.alphabetSize = alphabetSize;
-        if (!a.IsDeterministic())
+        if (!a.IsDeterministic)
         {
             throw new ArgumentException("Automaton must be deterministic");
         }
 
         this.automaton = a;
         points = a.GetStartPoints();
-        size = Math.Max(1, a.GetNumStates());
+        size = Math.Max(1, a.NumStates);
         accept = new FixedBitSet(size);
         matchAllSuffix = computeMatchAllSuffix ? new FixedBitSet(size) : null;
         transitions = new int[size * points.Length];
@@ -64,7 +64,7 @@ public abstract class RunAutomaton : IAccountable
                 }
             }
 
-            transition.source = n;
+            transition.Source = n;
             transition.transitionUpto = -1;
             for (int c = 0; c < points.Length; c++)
             {
@@ -104,7 +104,7 @@ public abstract class RunAutomaton : IAccountable
         if (numTransitions == 1)
         {
             automaton.GetTransition(state, 0, transition);
-            if (transition.dest == state && transition.min == 0 && transition.max == alphabetSize - 1)
+            if (transition.Dest == state && transition.Min == 0 && transition.Max == alphabetSize - 1)
             {
                 return true;
             }
@@ -162,10 +162,7 @@ public abstract class RunAutomaton : IAccountable
     /// <summary>
     /// Returns number of states in automaton.
     /// </summary>
-    public int GetSize()
-    {
-        return size;
-    }
+    public int Size => size;
 
     /// <summary>
     /// Returns acceptance status for given state.
@@ -182,7 +179,7 @@ public abstract class RunAutomaton : IAccountable
     /// Returns true if this state can accept all remaining suffixes from now on.
     /// </para>
     /// <para>
-    /// NOTE: This method must only be called when <see cref="HasMatchAllSuffixStates()"/> returns <c>true</c>.
+    /// NOTE: This method must only be called when <see cref="HasMatchAllSuffixStates"/> returns <c>true</c>.
     /// </para>
     /// </summary>
     /// <param name="state">the state</param>
@@ -197,19 +194,13 @@ public abstract class RunAutomaton : IAccountable
     /// <summary>
     /// Returns true if match-all-suffix state information was computed for this automaton.
     /// </summary>
-    public bool HasMatchAllSuffixStates()
-    {
-        return matchAllSuffix != null;
-    }
+    public bool HasMatchAllSuffixStates => matchAllSuffix != null;
 
     /// <summary>
     /// Returns array of codepoint class interval start points. The array should not be modified by the
     /// caller.
     /// </summary>
-    public int[] GetCharIntervals()
-    {
-        return (int[])points.Clone();
-    }
+    public int[] CharIntervals => (int[])points.Clone();
 
     /// <summary>
     /// Gets character class of given codepoint
@@ -287,8 +278,5 @@ public abstract class RunAutomaton : IAccountable
         return true;
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytes + accept.RamBytesUsed() + (matchAllSuffix == null ? 0 : matchAllSuffix.RamBytesUsed()) + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
-    }
+    public virtual long RamBytesUsed => BaseRamBytes + accept.RamBytesUsed + (matchAllSuffix == null ? 0 : matchAllSuffix.RamBytesUsed) + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
 }

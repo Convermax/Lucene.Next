@@ -77,21 +77,21 @@ public sealed class ConcatenatingTokenStream : TokenStream
             if (currentSource >= sources.Length - 1)
                 return false;
             sources[currentSource].End();
-            initialPositionIncrement = sourceIncrements[currentSource].GetPositionIncrement();
+            initialPositionIncrement = sourceIncrements[currentSource].PositionIncrement;
             IOffsetAttribute att = sourceOffsets[currentSource];
             if (att != null)
-                offsetIncrement += att.EndOffset();
+                offsetIncrement += att.EndOffset;
             currentSource++;
             newSource = true;
         }
 
         ClearAttributes();
         sources[currentSource].CopyTo(this);
-        offsetAtt.SetOffset(offsetAtt.StartOffset() + offsetIncrement, offsetAtt.EndOffset() + offsetIncrement);
+        offsetAtt.SetOffset(offsetAtt.StartOffset + offsetIncrement, offsetAtt.EndOffset + offsetIncrement);
         if (newSource)
         {
-            int posInc = posIncAtt.GetPositionIncrement();
-            posIncAtt.SetPositionIncrement(posInc + initialPositionIncrement);
+            int posInc = posIncAtt.PositionIncrement;
+            posIncAtt.PositionIncrement = posInc + initialPositionIncrement;
         }
 
         return true;
@@ -100,11 +100,11 @@ public sealed class ConcatenatingTokenStream : TokenStream
     public override void End()
     {
         sources[currentSource].End();
-        int finalOffset = sourceOffsets[currentSource].EndOffset() + offsetIncrement;
-        int finalPosInc = sourceIncrements[currentSource].GetPositionIncrement();
+        int finalOffset = sourceOffsets[currentSource].EndOffset + offsetIncrement;
+        int finalPosInc = sourceIncrements[currentSource].PositionIncrement;
         base.End();
         offsetAtt.SetOffset(finalOffset, finalOffset);
-        posIncAtt.SetPositionIncrement(finalPosInc);
+        posIncAtt.PositionIncrement = finalPosInc;
     }
 
     public override void Reset()

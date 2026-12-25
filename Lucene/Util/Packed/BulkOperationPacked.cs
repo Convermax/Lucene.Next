@@ -49,25 +49,13 @@ internal class BulkOperationPacked : BulkOperation
             throw new InvalidOperationException("longValueCount*bitsPerValue==64*longBlockCount");
     }
 
-    public override int LongBlockCount()
-    {
-        return longBlockCount;
-    }
+    public override int LongBlockCount => longBlockCount;
 
-    public override int LongValueCount()
-    {
-        return longValueCount;
-    }
+    public override int LongValueCount => longValueCount;
 
-    public override int ByteBlockCount()
-    {
-        return byteBlockCount;
-    }
+    public override int ByteBlockCount => byteBlockCount;
 
-    public override int ByteValueCount()
-    {
-        return byteValueCount;
-    }
+    public override int ByteValueCount => byteValueCount;
 
     public override void Decode(long[] blocks, int blocksOffset, long[] values, int valuesOffset, int iterations)
     {

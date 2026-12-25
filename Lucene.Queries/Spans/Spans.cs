@@ -22,19 +22,19 @@ public abstract class Spans : DocIdSetIterator
     /// yet called on the current doc. After the last start/end position at the current doc this
     /// returns <see cref="NoMorePositions"/>.
     /// </summary>
-    public abstract int StartPosition();
+    public abstract int StartPosition { get; }
     /// <summary>
     /// Returns the end position for the current start position, or -1 when <see cref="NextStartPosition"/>
     /// was not yet called on the current doc. After the last start/end position at the current doc
     /// this returns <see cref="NoMorePositions"/>.
     /// </summary>
-    public abstract int EndPosition();
+    public abstract int EndPosition { get; }
     /// <summary>
     /// Return the width of the match, which is typically used to sloppy freq. It is only legal to call
     /// this method when the iterator is on a valid doc ID and positioned. The return value must be
     /// positive, and lower values means that the match is better.
     /// </summary>
-    public abstract int Width();
+    public abstract int Width { get; }
     /// <summary>
     /// <para>
     /// Collect postings data from the leaves of the current Spans.
@@ -52,12 +52,12 @@ public abstract class Spans : DocIdSetIterator
     /// method should not be called. The returned value is independent of the current document.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract float PositionsCost();
+    public abstract float PositionsCost { get; }
     /// <summary>
     /// Optional method: Return a <see cref="TwoPhaseIterator"/> view of this <see cref="Scorer"/>. A return value
     /// of <c>null</c> indicates that two-phase iteration is not supported.
     /// </summary>
-    /// <remarks>See <c>Scorer.TwoPhaseIterator()</c></remarks>
+    /// <remarks>See <c>Scorer.GetTwoPhaseIterator()</c></remarks>
     public virtual TwoPhaseIterator AsTwoPhaseIterator()
     {
         return null;
@@ -68,9 +68,9 @@ public abstract class Spans : DocIdSetIterator
         StringBuilder sb = new StringBuilder();
         Type clazz = GetType();
         sb.Append(clazz.IsAnonymousClass() ? clazz.GetName() : clazz.GetSimpleName());
-        sb.Append("(doc=").Append(DocID());
-        sb.Append(",start=").Append(StartPosition());
-        sb.Append(",end=").Append(EndPosition());
+        sb.Append("(doc=").Append(DocID);
+        sb.Append(",start=").Append(StartPosition);
+        sb.Append(",end=").Append(EndPosition);
         sb.Append(")");
         return sb.ToString();
     }

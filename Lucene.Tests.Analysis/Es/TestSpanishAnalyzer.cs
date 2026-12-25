@@ -32,7 +32,7 @@ public class TestSpanishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("chicano"), false);
-        Analyzer a = new SpanishAnalyzer(SpanishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new SpanishAnalyzer(SpanishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "chicana", "chican");
         CheckOneTerm(a, "chicano", "chicano");
         a.Dispose();

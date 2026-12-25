@@ -11,8 +11,8 @@ namespace Lucene.Documents.Columns;
 /// string fields, and for term inversion (tokenized or untokenized).
 /// </para>
 /// <para>
-/// Iteration is performed via cursors. <c>Tuples()</c> is always available and yields <c>(docID, ordinal)</c> pairs. <c>Values()</c> is a bulk cursor over consecutive doc-ids; it must be
-/// overridden when <c>Density()</c> is DENSE and is only consulted in
+/// Iteration is performed via cursors. <c>GetTuples()</c> is always available and yields <c>(docID, ordinal)</c> pairs. <c>Values</c> is a bulk cursor over consecutive doc-ids; it must be
+/// overridden when <c>Density</c> is DENSE and is only consulted in
 /// that case.
 /// </para>
 /// <para>
@@ -40,7 +40,7 @@ public abstract class DictionaryColumn : Column
     /// <param name="density">whether every batch-local doc-id has a value</param>
     /// <param name="dictionary">the term universe; entries must be non-null and no longer than <c>ByteBlockPool.ByteBlockSize - 2</c>. Must contain at least one entry. Duplicate entries are
     ///     allowed but incur a minor per-batch cost.</param>
-    protected DictionaryColumn(string name, IIndexableFieldType fieldType, DensityEnum density, IList<BytesRef> dictionary) : base(name, fieldType, density)
+    protected DictionaryColumn(string name, IIndexableFieldType fieldType, Density density, IList<BytesRef> dictionary) : base(name, fieldType, density)
     {
         Objects.RequireNonNull(dictionary, "dictionary must not be null");
         if (dictionary.IsEmpty())
@@ -56,7 +56,7 @@ public abstract class DictionaryColumn : Column
                 throw new ArgumentException("DictionaryColumn \"" + name + "\": dictionary entry at index " + i + " is null");
             }
 
-            if (entry.length > (ByteBlockSize - 2))
+            if (entry.Length > (ByteBlockSize - 2))
             {
                 throw new ArgumentException("DictionaryColumn \"" + name + "\": dictionary entry at index " + i + " is too large, must be <= " + (ByteBlockSize - 2));
             }
@@ -67,35 +67,32 @@ public abstract class DictionaryColumn : Column
 
     /// <summary>
     /// Returns the term dictionary. The list is indexed by ordinal; cursors must produce values in
-    /// <c>[0, dictionary().size())</c>.
+    /// <c>[0, Dictionary.size())</c>.
     /// </summary>
-    public IList<BytesRef> Dictionary()
-    {
-        return dictionary;
-    }
+    public IList<BytesRef> Dictionary => dictionary;
 
     /// <summary>
     /// Returns a fresh tuple cursor starting at the beginning of the batch. Always available,
-    /// regardless of <c>Density()</c>.
+    /// regardless of <c>Density</c>.
     /// </summary>
-    public abstract OrdinalsTupleCursor Tuples();
+    public abstract OrdinalsTupleCursor GetTuples();
     /// <summary>
     /// Returns a fresh dense cursor for doc-ids <c>[0, numDocs)</c>, producing exactly one ordinal
-    /// per doc. Must be overridden when <c>Density()</c> is DENSE; the
+    /// per doc. Must be overridden when <c>Density</c> is DENSE; the
     /// default implementation throws <see cref="NotSupportedException"/> and is never called for
     /// SPARSE columns.
     /// </summary>
-    public virtual OrdinalsCursor Values()
+    public virtual OrdinalsCursor Values
     {
-        throw new NotSupportedException("values() requires density() == DENSE for column \"" + Name() + "\"");
+        get
+        {
+            throw new NotSupportedException("values() requires density() == DENSE for column \"" + Name + "\"");
+        }
     }
 
     /// <summary>
     /// The stored-field type emitted for this column. The default is <c>Lucene.document.StoredValue.Type.BINARY</c>. Only <c>Lucene.document.StoredValue.Type.BINARY</c> and <c>Lucene.document.StoredValue.Type.STRING</c> are supported; subclasses may override to
     /// emit string stored values.
     /// </summary>
-    public virtual StoredValueType StoredType()
-    {
-        return StoredValueType.Binary;
-    }
+    public virtual StoredValueType StoredType => StoredValueType.Binary;
 }

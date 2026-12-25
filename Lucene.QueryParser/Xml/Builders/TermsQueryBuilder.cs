@@ -37,14 +37,14 @@ public class TermsQueryBuilder : IQueryBuilder
         bq.SetMinimumNumberShouldMatch(DOMUtils.GetAttribute(e, "minimumNumberShouldMatch", 0));
         try
         {
-            using (TokenStream ts = analyzer.TokenStream(fieldName, text))
+            using (TokenStream ts = analyzer.GetTokenStream(fieldName, text))
             {
                 ITermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(ITermToBytesRefAttribute));
                 Term term = null;
                 ts.Reset();
                 while (ts.IncrementToken())
                 {
-                    term = new Term(fieldName, termAtt.GetBytesRef());
+                    term = new Term(fieldName, termAtt.BytesRef);
                     bq.Add(new BooleanClause(new TermQuery(term), Occur.Should));
                 }
 

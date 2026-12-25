@@ -22,7 +22,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 /// <seealso cref="AbstractRangeQueryNode{T}"/>
 public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
 {
-    public PointsConfig numericConfig;
+    public PointsConfig NumericConfig;
     /// <summary>
     /// Constructs a <see cref="PointRangeQueryNode"/> object using the given <see cref="PointQueryNode"/> as its
     /// bounds and <see cref="PointsConfig"/>.
@@ -57,18 +57,18 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
         }
 
         Type lowerNumberType, upperNumberType;
-        if (lower != null && lower.GetValue() != null)
+        if (lower != null && lower.Value != null)
         {
-            lowerNumberType = lower.GetValue().GetType();
+            lowerNumberType = lower.Value.GetType();
         }
         else
         {
             lowerNumberType = null;
         }
 
-        if (upper != null && upper.GetValue() != null)
+        if (upper != null && upper.Value != null)
         {
-            upperNumberType = upper.GetValue().GetType();
+            upperNumberType = upper.Value.GetType();
         }
         else
         {
@@ -86,30 +86,27 @@ public class PointRangeQueryNode : AbstractRangeQueryNode<PointQueryNode>
         }
 
         base.SetBounds(lower, upper, lowerInclusive, upperInclusive);
-        this.numericConfig = pointsConfig;
+        this.NumericConfig = pointsConfig;
     }
 
     /// <summary>
     /// Returns the <see cref="PointsConfig"/> associated with the lower and upper bounds.
     /// </summary>
     /// <returns>the <see cref="PointsConfig"/> associated with the lower and upper bounds</returns>
-    public virtual PointsConfig GetPointsConfig()
-    {
-        return this.numericConfig;
-    }
+    public virtual PointsConfig PointsConfig => this.NumericConfig;
 
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("<pointRange lowerInclusive='");
-        sb.Append(JavaText.Format(IsLowerInclusive()));
+        sb.Append(JavaText.Format(IsLowerInclusive));
         sb.Append("' upperInclusive='");
-        sb.Append(JavaText.Format(IsUpperInclusive()));
+        sb.Append(JavaText.Format(IsUpperInclusive));
         sb.Append("' type='");
-        sb.Append(numericConfig.GetType().GetSimpleName());
+        sb.Append(NumericConfig.GetType().GetSimpleName());
         sb.Append("'>\n");
-        sb.Append(GetLowerBound()).Append('\n');
-        sb.Append(GetUpperBound()).Append('\n');
+        sb.Append(LowerBound).Append('\n');
+        sb.Append(UpperBound).Append('\n');
         sb.Append("</pointRange>");
         return sb.ToString();
     }

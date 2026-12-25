@@ -34,22 +34,22 @@ public class FieldType : IIndexableFieldType
         this.stored = @ref.IsStored;
         this.tokenized = @ref.IsTokenized;
         this.storeTermVectors = @ref.StoreTermVectors;
-        this.storeTermVectorOffsets = @ref.StoreTermVectorOffsets();
+        this.storeTermVectorOffsets = @ref.StoreTermVectorOffsets;
         this.storeTermVectorPositions = @ref.StoreTermVectorPositions;
-        this.storeTermVectorPayloads = @ref.StoreTermVectorPayloads();
+        this.storeTermVectorPayloads = @ref.StoreTermVectorPayloads;
         this.omitNorms = @ref.OmitNorms;
         this.indexOptions = @ref.IndexOptions;
-        this.docValuesType = @ref.DocValuesType();
-        this.docValuesSkipIndex = @ref.DocValuesSkipIndexType();
-        this.dimensionCount = @ref.PointDimensionCount();
-        this.indexDimensionCount = @ref.PointIndexDimensionCount();
-        this.dimensionNumBytes = @ref.PointNumBytes();
-        this.vectorDimension = @ref.VectorDimension();
-        this.vectorEncoding = @ref.VectorEncoding();
-        this.vectorSimilarityFunction = @ref.VectorSimilarityFunction();
-        if (@ref.GetAttributes() != null)
+        this.docValuesType = @ref.DocValuesType;
+        this.docValuesSkipIndex = @ref.DocValuesSkipIndexType;
+        this.dimensionCount = @ref.PointDimensionCount;
+        this.indexDimensionCount = @ref.PointIndexDimensionCount;
+        this.dimensionNumBytes = @ref.PointNumBytes;
+        this.vectorDimension = @ref.VectorDimension;
+        this.vectorEncoding = @ref.VectorEncoding;
+        this.vectorSimilarityFunction = @ref.VectorSimilarityFunction;
+        if (@ref.Attributes != null)
         {
-            this.attributes = new Dictionary<string, string>(@ref.GetAttributes());
+            this.attributes = new Dictionary<string, string>(@ref.Attributes);
         } // Do not copy frozen!
     }
 
@@ -85,10 +85,7 @@ public class FieldType : IIndexableFieldType
     /// Returns the frozen FieldTypes's state.
     /// </summary>
     /// <returns><c>true</c> if this FieldType is frozen against future modifications.</returns>
-    public virtual bool IsFrozen()
-    {
-        return frozen;
-    }
+    public virtual bool IsFrozen => frozen;
 
     /// <summary>
     /// <para>
@@ -190,30 +187,19 @@ public class FieldType : IIndexableFieldType
     }
 
     /// <summary>
-    /// <para>
-    /// <inheritdoc/>
-    /// </para>
-    /// <para>
-    /// The default is <c>false</c>.
-    /// </para>
-    /// </summary>
-    /// <seealso cref="SetStoreTermVectorOffsets(bool)"/>
-    public virtual bool StoreTermVectorOffsets()
-    {
-        return this.storeTermVectorOffsets;
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to also store token character offsets into the term vector for this
+    /// Gets or sets whether to also store token character offsets into the term vector for this
     /// field.
     /// </summary>
-    /// <param name="value">true if this field should store term vector offsets.</param>
+    /// <value>True if this field should store term vector offsets.</value>
     /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <seealso cref="StoreTermVectorOffsets()"/>
-    public virtual void SetStoreTermVectorOffsets(bool value)
+    public virtual bool StoreTermVectorOffsets
     {
-        CheckIfFrozen();
-        this.storeTermVectorOffsets = value;
+        get => this.storeTermVectorOffsets;
+        set
+        {
+            CheckIfFrozen();
+            this.storeTermVectorOffsets = value;
+        }
     }
 
     /// <summary>
@@ -250,29 +236,18 @@ public class FieldType : IIndexableFieldType
     }
 
     /// <summary>
-    /// <para>
-    /// <inheritdoc/>
-    /// </para>
-    /// <para>
-    /// The default is <c>false</c>.
-    /// </para>
+    /// Gets or sets whether to also store token payloads into the term vector for this field.
     /// </summary>
-    /// <seealso cref="SetStoreTermVectorPayloads(bool)"/>
-    public virtual bool StoreTermVectorPayloads()
-    {
-        return this.storeTermVectorPayloads;
-    }
-
-    /// <summary>
-    /// Set to <c>true</c> to also store token payloads into the term vector for this field.
-    /// </summary>
-    /// <param name="value">true if this field should store term vector payloads.</param>
+    /// <value>True if this field should store term vector payloads.</value>
     /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <seealso cref="StoreTermVectorPayloads()"/>
-    public virtual void SetStoreTermVectorPayloads(bool value)
+    public virtual bool StoreTermVectorPayloads
     {
-        CheckIfFrozen();
-        this.storeTermVectorPayloads = value;
+        get => this.storeTermVectorPayloads;
+        set
+        {
+            CheckIfFrozen();
+            this.storeTermVectorPayloads = value;
+        }
     }
 
     /// <summary>
@@ -416,20 +391,11 @@ public class FieldType : IIndexableFieldType
         this.dimensionNumBytes = dimensionNumBytes;
     }
 
-    public virtual int PointDimensionCount()
-    {
-        return dimensionCount;
-    }
+    public virtual int PointDimensionCount => dimensionCount;
 
-    public virtual int PointIndexDimensionCount()
-    {
-        return indexDimensionCount;
-    }
+    public virtual int PointIndexDimensionCount => indexDimensionCount;
 
-    public virtual int PointNumBytes()
-    {
-        return dimensionNumBytes;
-    }
+    public virtual int PointNumBytes => dimensionNumBytes;
 
     /// <summary>
     /// Enable vector indexing, with the specified number of dimensions and distance function.
@@ -447,20 +413,11 @@ public class FieldType : IIndexableFieldType
         this.vectorEncoding = Objects.RequireNonNull(encoding);
     }
 
-    public virtual int VectorDimension()
-    {
-        return vectorDimension;
-    }
+    public virtual int VectorDimension => vectorDimension;
 
-    public virtual VectorEncoding VectorEncoding()
-    {
-        return vectorEncoding;
-    }
+    public virtual VectorEncoding VectorEncoding => vectorEncoding;
 
-    public virtual VectorSimilarityFunction VectorSimilarityFunction()
-    {
-        return vectorSimilarityFunction;
-    }
+    public virtual VectorSimilarityFunction VectorSimilarityFunction => vectorSimilarityFunction;
 
     /// <summary>
     /// <para>
@@ -488,10 +445,7 @@ public class FieldType : IIndexableFieldType
         return attributes.Put(key, value);
     }
 
-    public virtual Dictionary<string, string> GetAttributes()
-    {
-        return attributes;
-    }
+    public virtual Dictionary<string, string> Attributes => attributes;
 
     /// <summary>
     /// Prints a Field for human consumption.
@@ -519,7 +473,7 @@ public class FieldType : IIndexableFieldType
                 result.Append(",termVector");
             }
 
-            if (StoreTermVectorOffsets())
+            if (StoreTermVectorOffsets)
             {
                 result.Append(",termVectorOffsets");
             }
@@ -529,7 +483,7 @@ public class FieldType : IIndexableFieldType
                 result.Append(",termVectorPosition");
             }
 
-            if (StoreTermVectorPayloads())
+            if (StoreTermVectorPayloads)
             {
                 result.Append(",termVectorPayloads");
             }
@@ -576,46 +530,34 @@ public class FieldType : IIndexableFieldType
     }
 
     /// <summary>
-    /// <para>
-    /// <inheritdoc/>
-    /// </para>
-    /// <para>
-    /// The default is <c>null</c> (no docValues)
-    /// </para>
+    /// Gets or sets the field's DocValuesType
     /// </summary>
-    /// <seealso cref="SetDocValuesType(DocValuesType)"/>
-    public virtual DocValuesType DocValuesType()
-    {
-        return docValuesType;
-    }
-
-    /// <summary>
-    /// Sets the field's DocValuesType
-    /// </summary>
-    /// <param name="type">DocValues type, or null if no DocValues should be stored.</param>
+    /// <value>DocValues type, or null if no DocValues should be stored.</value>
     /// <exception cref="InvalidOperationException">if this FieldType is frozen against future modifications.</exception>
-    /// <seealso cref="DocValuesType()"/>
-    public virtual void SetDocValuesType(DocValuesType type)
+    public virtual DocValuesType DocValuesType
     {
-        CheckIfFrozen();
-        docValuesType = type;
-    }
-
-    public virtual DocValuesSkipIndexType DocValuesSkipIndexType()
-    {
-        return docValuesSkipIndex;
+        get => docValuesType;
+        set
+        {
+            CheckIfFrozen();
+            docValuesType = value;
+        }
     }
 
     /// <summary>
-    /// Set whether to enable a skip index for doc values on this field. This is typically useful on
+    /// Gets or sets whether to enable a skip index for doc values on this field. This is typically useful on
     /// fields that are part of the index sort, or that
     /// correlate with fields that are part of the index sort, so that values can be expected to be
     /// clustered in the doc ID space.
     /// </summary>
-    public virtual void SetDocValuesSkipIndexType(DocValuesSkipIndexType docValuesSkipIndex)
+    public virtual DocValuesSkipIndexType DocValuesSkipIndexType
     {
-        CheckIfFrozen();
-        this.docValuesSkipIndex = docValuesSkipIndex;
+        get => docValuesSkipIndex;
+        set
+        {
+            CheckIfFrozen();
+            this.docValuesSkipIndex = value;
+        }
     }
 
     public override int GetHashCode()

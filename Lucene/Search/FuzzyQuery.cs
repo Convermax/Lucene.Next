@@ -33,14 +33,14 @@ namespace Lucene.Search;
 /// </summary>
 public class FuzzyQuery : MultiTermQuery
 {
-    public static readonly int defaultMaxEdits = LevenshteinAutomata.MaximumSupportedDistance;
-    public static readonly int defaultPrefixLength = 0;
-    public static readonly int defaultMaxExpansions = 50;
-    public static readonly bool defaultTranspositions = true;
+    public static readonly int DefaultMaxEdits = LevenshteinAutomata.MaximumSupportedDistance;
+    public static readonly int DefaultPrefixLength = 0;
+    public static readonly int DefaultMaxExpansions = 50;
+    public static readonly bool DefaultTranspositions = true;
     /// <summary>
     /// Creates a default top-terms blended frequency scoring rewrite with the given max expansions
     /// </summary>
-    public static RewriteMethod DefaultRewriteMethod(int maxExpansions)
+    public static RewriteMethod GetDefaultRewriteMethod(int maxExpansions)
     {
         return new MultiTermQuery.TopTermsBlendedFreqScoringRewrite(maxExpansions);
     }
@@ -58,12 +58,12 @@ public class FuzzyQuery : MultiTermQuery
     /// <param name="maxEdits">must be <c>&gt;= 0</c> and <c>&lt;=</c> <c>LevenshteinAutomata.MaximumSupportedDistance</c>.</param>
     /// <param name="prefixLength">length of common (non-fuzzy) prefix</param>
     /// <param name="maxExpansions">the maximum number of terms to match. If this number is greater than
-    ///     <see cref="IndexSearcher.GetMaxClauseCount"/> when the query is rewritten, then the
+    ///     <see cref="IndexSearcher.MaxClauseCount"/> when the query is rewritten, then the
     ///     maxClauseCount will be used instead.</param>
     /// <param name="transpositions">true if transpositions should be treated as a primitive edit operation.
     ///     If this is false, comparisons will implement the classic Levenshtein algorithm.</param>
     /// <param name="rewriteMethod">the rewrite method to use to build the final query</param>
-    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions, RewriteMethod rewriteMethod) : base(term.Field, rewriteMethod)
     {
         if (maxEdits < 0 || maxEdits > LevenshteinAutomata.MaximumSupportedDistance)
         {
@@ -91,63 +91,54 @@ public class FuzzyQuery : MultiTermQuery
     /// Calls <see cref="FuzzyQuery(Term, int, int, int, bool, RewriteMethod)"/> FuzzyQuery(term, maxEdits,
     /// prefixLength, maxExpansions, defaultRewriteMethod(maxExpansions))
     /// </summary>
-    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions) : this(term, maxEdits, prefixLength, maxExpansions, transpositions, DefaultRewriteMethod(maxExpansions))
+    public FuzzyQuery(Term term, int maxEdits, int prefixLength, int maxExpansions, bool transpositions) : this(term, maxEdits, prefixLength, maxExpansions, transpositions, GetDefaultRewriteMethod(maxExpansions))
     {
     }
 
     /// <summary>
     /// Calls <see cref="FuzzyQuery(Term, int, int, int, bool)">FuzzyQuery(term, maxEdits, prefixLength, defaultMaxExpansions, defaultTranspositions)</see>.
     /// </summary>
-    public FuzzyQuery(Term term, int maxEdits, int prefixLength) : this(term, maxEdits, prefixLength, defaultMaxExpansions, defaultTranspositions)
+    public FuzzyQuery(Term term, int maxEdits, int prefixLength) : this(term, maxEdits, prefixLength, DefaultMaxExpansions, DefaultTranspositions)
     {
     }
 
     /// <summary>
     /// Calls <see cref="FuzzyQuery(Term, int, int)">FuzzyQuery(term, maxEdits, defaultPrefixLength)</see>.
     /// </summary>
-    public FuzzyQuery(Term term, int maxEdits) : this(term, maxEdits, defaultPrefixLength)
+    public FuzzyQuery(Term term, int maxEdits) : this(term, maxEdits, DefaultPrefixLength)
     {
     }
 
     /// <summary>
     /// Calls <see cref="FuzzyQuery(Term, int)">FuzzyQuery(term, defaultMaxEdits)</see>.
     /// </summary>
-    public FuzzyQuery(Term term) : this(term, defaultMaxEdits)
+    public FuzzyQuery(Term term) : this(term, DefaultMaxEdits)
     {
     }
 
     /// <summary>
     /// </summary>
     /// <returns>the maximum number of edit distances allowed for this query to match.</returns>
-    public virtual int GetMaxEdits()
-    {
-        return maxEdits;
-    }
+    public virtual int MaxEdits => maxEdits;
 
     /// <summary>
     /// Returns the non-fuzzy prefix length. This is the number of characters at the start of a term
     /// that must be identical (not fuzzy) to the query term if the query is to match that term.
     /// </summary>
-    public virtual int GetPrefixLength()
-    {
-        return prefixLength;
-    }
+    public virtual int PrefixLength => prefixLength;
 
     /// <summary>
     /// Returns true if transpositions should be treated as a primitive edit operation. If this is
     /// false, comparisons will implement the classic Levenshtein algorithm.
     /// </summary>
-    public virtual bool GetTranspositions()
-    {
-        return transpositions;
-    }
+    public virtual bool Transpositions => transpositions;
 
     /// <summary>
     /// Returns the compiled automata used to match terms
     /// </summary>
     public virtual CompiledAutomaton GetAutomata()
     {
-        return GetFuzzyAutomaton(term.Text(), maxEdits, prefixLength, transpositions);
+        return GetFuzzyAutomaton(term.Text, maxEdits, prefixLength, transpositions);
     }
 
     /// <summary>
@@ -172,7 +163,7 @@ public class FuzzyQuery : MultiTermQuery
     {
         if (visitor.AcceptField(field))
         {
-            visitor.ConsumeTermsMatching(this, term.Field(), () => GetAutomata().runAutomaton);
+            visitor.ConsumeTermsMatching(this, term.Field, () => GetAutomata().RunAutomaton);
         }
     }
 
@@ -181,30 +172,27 @@ public class FuzzyQuery : MultiTermQuery
         if (maxEdits == 0)
         {
             // can only match if it's exact
-            return new SingleTermsEnum(terms.GetEnumerator(), term.Bytes());
+            return new SingleTermsEnum(terms.GetIterator(), term.Bytes);
         }
 
-        return new FuzzyTermsEnum(terms, atts, GetTerm(), maxEdits, prefixLength, transpositions);
+        return new FuzzyTermsEnum(terms, atts, Term, maxEdits, prefixLength, transpositions);
     }
 
     /// <summary>
     /// Returns the pattern term.
     /// </summary>
-    public virtual Term GetTerm()
-    {
-        return term;
-    }
+    public virtual Term Term => term;
 
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!term.Field().Equals(field))
+        if (!term.Field.Equals(field))
         {
-            buffer.Append(term.Field());
+            buffer.Append(term.Field);
             buffer.Append(":");
         }
 
-        buffer.Append(term.Text());
+        buffer.Append(term.Text);
         buffer.Append('~');
         buffer.Append(maxEdits);
         return buffer.ToString();

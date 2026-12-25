@@ -36,7 +36,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
             return null;
         }
 
-        FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(field);
+        FieldInfo fieldInfo = reader.FieldInfos.GetFieldInfo(field);
         if (fieldInfo == null)
         {
             // No docs in this segment indexed this field at all
@@ -51,13 +51,10 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     {
         public override bool Matches()
         {
-            return this.pclass.Match(this.pclass.GetShapeDocValues(values.BinaryValue()));
+            return this.pclass.Match(this.pclass.GetShapeDocValues(values.BinaryValue));
         }
 
-        public override float MatchCost()
-        {
-            return this.pclass.MatchCost();
-        }
+        public override float MatchCost => this.pclass.MatchCost;
 
         private readonly BaseShapeDocValuesQuery pclass;
         private readonly BinaryDocValues values;
@@ -75,10 +72,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
             return new ConstantScoreScorer(boost, scoreMode, iterator);
         }
 
-        public override long Cost()
-        {
-            return reader.MaxDoc();
-        }
+        public override long Cost => reader.MaxDoc;
 
         private readonly float boost;
         private readonly ScoreMode scoreMode;
@@ -110,11 +104,14 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
     /// <summary>
     /// compute the cost of the query; overridable
     /// </summary>
-    protected virtual float MatchCost()
+    protected virtual float MatchCost
     {
-        // multiply comparisons (estimated 60) by number of terms (averaged at 100)
-        // todo: revisit
-        return 60 * 100;
+        get
+        {
+            // multiply comparisons (estimated 60) by number of terms (averaged at 100)
+            // todo: revisit
+            return 60 * 100;
+        }
     }
 
     protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, IComponent2D component)

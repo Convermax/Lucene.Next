@@ -88,7 +88,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             {
                 foreach (SegmentCommitInfo sci in infos)
                 {
-                    maxMaxDoc = Math.Max(sci.info.MaxDoc(), maxMaxDoc);
+                    maxMaxDoc = Math.Max(sci.Info.MaxDoc, maxMaxDoc);
                 }
             }
 
@@ -96,7 +96,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         }
 
         MergePolicy.MergeSpecification newSpec = new MergePolicy.MergeSpecification();
-        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.Merges)
         {
             newSpec.Add(new AnonymousFilterOneMerge(this, oneMerge, minNumDocs));
         }
@@ -120,7 +120,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             // A partitioned merge decides which documents each of its outputs holds, which a
             // reordering of them all would undo. Leave the order alone, as when there is not
             // enough RAM.
-            if (IsPartitioned() == false && reader.NumDocs() >= minNumDocs)
+            if (IsPartitioned == false && reader.NumDocs >= minNumDocs)
             {
                 try
                 {
@@ -144,7 +144,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 reordered = false;
             }
 
-            info.info.AddDiagnostics(Collections.SingletonMap(Reordered, JavaText.Format(reordered.Value)));
+            info.Info.AddDiagnostics(Collections.SingletonMap(Reordered, JavaText.Format(reordered.Value)));
             base.SetMergeInfo(info);
         }
 

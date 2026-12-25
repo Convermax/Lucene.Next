@@ -16,12 +16,12 @@ public class BytesRefFieldSource : FieldCacheSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        FieldInfo fieldInfo = readerContext.Reader().GetFieldInfos().FieldInfo(field);
+        FieldInfo fieldInfo = readerContext.Reader.FieldInfos.GetFieldInfo(field);
         // To be sorted or not to be sorted, that is the question
         // TODO: do it cleaner?
-        if (fieldInfo != null && fieldInfo.GetDocValuesType() == DocValuesType.Binary)
+        if (fieldInfo != null && fieldInfo.DocValuesType == DocValuesType.Binary)
         {
-            BinaryDocValues arr = Index.DocValues.GetBinary(readerContext.Reader(), field);
+            BinaryDocValues arr = Index.DocValues.GetBinary(readerContext.Reader, field);
             return new AnonymousFunctionValues(this, arr);
         }
         else
@@ -40,16 +40,13 @@ public class BytesRefFieldSource : FieldCacheSource
             this.aclass = aclass;
         }
 
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.exists = this.aclass.Exists(doc);
-            mval.value.Clear();
-            this.aclass.BytesVal(doc, mval.value);
+            mval.Exists = this.aclass.Exists(doc);
+            mval.Value.Clear();
+            this.aclass.BytesVal(doc, mval.Value);
         }
     }
 
@@ -64,7 +61,7 @@ public class BytesRefFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);
@@ -78,14 +75,14 @@ public class BytesRefFieldSource : FieldCacheSource
             BytesRef value;
             if (Exists(doc))
             {
-                value = arr.BinaryValue();
+                value = arr.BinaryValue;
             }
             else
             {
                 value = null;
             }
 
-            if (value == null || value.length == 0)
+            if (value == null || value.Length == 0)
             {
                 return false;
             }
@@ -109,7 +106,7 @@ public class BytesRefFieldSource : FieldCacheSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description() + '=' + StrVal(doc);
+            return this.pclass.Description + '=' + StrVal(doc);
         }
 
         public override ValueFiller GetValueFiller()
@@ -140,7 +137,7 @@ public class BytesRefFieldSource : FieldCacheSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description() + '=' + StrVal(doc);
+            return this.pclass.Description + '=' + StrVal(doc);
         }
 
         private readonly BytesRefFieldSource pclass;

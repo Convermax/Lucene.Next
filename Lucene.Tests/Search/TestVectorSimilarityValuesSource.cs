@@ -94,11 +94,11 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         };
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
-        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
+        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField5");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField5");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { -6.7F, -1.0F, -0.9F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 2.0F, 13.2F, 9.1F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new float[] { 5.2F, 3.2F, 3.1F }, floatQueryVector));
@@ -108,11 +108,11 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             2,
             127
         };
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField1");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnByteField1");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { 106, 80, 127 }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { 1, unchecked((byte)-2), unchecked((byte)-30) }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { unchecked((byte)-128), 0, 127 }, byteQueryVector));
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField5");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnByteField5");
         AssertFalse(dv.AdvanceExact(0));
         AssertFalse(dv.AdvanceExact(1));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Euclidean.Compare(new byte[] { unchecked((byte)-120), unchecked((byte)-2), 3 }, byteQueryVector));
@@ -128,7 +128,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         };
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
-        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField2");
+        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField2");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { 2.2F, -3.2F, -3.1F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { -5.2F, 8.7F, 3.1F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new float[] { -8.0F, 7.0F, -6.0F }, floatQueryVector));
@@ -138,7 +138,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             2,
             127
         };
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField2");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnByteField2");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { 40, 21, 3 }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.DotProduct.Compare(new byte[] { unchecked((byte)-1), unchecked((byte)-2), unchecked((byte)-3) }, byteQueryVector));
@@ -154,7 +154,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         };
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
-        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField3");
+        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField3");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new float[] { 4.5F, 10.3F, -7.0F }, floatQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new float[] { 0.2F, -3.2F, 3.1F }, floatQueryVector));
         AssertFalse(dv.AdvanceExact(2));
@@ -164,7 +164,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             8,
             0
         };
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField3");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnByteField3");
         AssertTrue(dv.AdvanceExact(0) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(1) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { 9, 2, 3 }, byteQueryVector));
         AssertTrue(dv.AdvanceExact(2) && dv.DoubleValue() == VectorSimilarityFunction.Cosine.Compare(new byte[] { 4, 2, 3 }, byteQueryVector));
@@ -180,7 +180,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         };
         // Checks the computed similarity score between indexed vectors and query vector
         // using DVS is correct by passing indexed and query vector in #compare
-        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField4");
+        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField4");
         AssertTrue(dv.AdvanceExact(0));
         AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new float[] { -1.3F, 1.0F, 1.0F }, floatQueryVector), dv.DoubleValue(), 0.0001);
         AssertFalse(dv.AdvanceExact(1));
@@ -191,7 +191,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             127,
             127
         };
-        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnByteField4");
+        dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnByteField4");
         AssertTrue(dv.AdvanceExact(0));
         AssertEquals(VectorSimilarityFunction.MaximumInnerProduct.Compare(new byte[] { unchecked((byte)-127), 127, 127 }, byteQueryVector), dv.DoubleValue(), 0.0001);
         AssertTrue(dv.AdvanceExact(1));
@@ -214,9 +214,9 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             20,
             30
         };
-        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnByteField1"));
-        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1"));
-        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
+        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnByteField1"));
+        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], byteQueryVector, "knnFloatField1"));
+        DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0));
         AssertEquals(dv.DoubleValue(), VectorSimilarityFunction.Euclidean.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector), 0.0);
         AssertNotEquals(dv.DoubleValue(), VectorSimilarityFunction.DotProduct.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector));

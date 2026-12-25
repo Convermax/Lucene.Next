@@ -25,10 +25,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     public virtual void TestDoubleClose()
@@ -63,21 +60,18 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
         private sealed class AnonymousFilterLeafReader : FilterLeafReader
         {
-            public override int NumDocs()
+            public override int NumDocs
             {
-                this.pclass.numDocsCallCount.IncrementAndGet();
-                return base.NumDocs();
+                get
+                {
+                    this.pclass.numDocsCallCount.IncrementAndGet();
+                    return base.NumDocs;
+                }
             }
 
-            public override ICacheHelper GetCoreCacheHelper()
-            {
-                return @in.GetCoreCacheHelper();
-            }
+            public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return @in.GetReaderCacheHelper();
-            }
+            public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
             private readonly NumDocsCountingSubReaderWrapper pclass;
             public AnonymousFilterLeafReader(LeafReader reader, NumDocsCountingSubReaderWrapper pclass) : base(reader)
@@ -100,10 +94,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new NumDocsCountingFilterDirectoryReader(@in, numDocsCallCount);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     public virtual void TestFilterDirectoryReaderNumDocsIsLazy()
@@ -116,10 +107,10 @@ public class TestFilterDirectoryReader : LuceneTestCase
         AtomicInt64 numDocsCallCount = new AtomicInt64();
         DirectoryReader directoryReaderWrapper = new NumDocsCountingFilterDirectoryReader(directoryReader, numDocsCallCount);
         AssertEquals(0L, numDocsCallCount.Get());
-        AssertEquals(1, directoryReaderWrapper.NumDocs());
+        AssertEquals(1, directoryReaderWrapper.NumDocs);
         // one segment, so called once
         AssertEquals(1L, numDocsCallCount.Get());
-        AssertEquals(1, directoryReaderWrapper.NumDocs());
+        AssertEquals(1, directoryReaderWrapper.NumDocs);
         AssertEquals(1L, numDocsCallCount.Get());
         directoryReader.Dispose();
         dir.Dispose();
@@ -130,7 +121,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
         private readonly ICacheHelper cacheHelper;
         public DummyLastingFilterDirectoryReader(DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
         {
-            cacheHelper = (@in.GetReaderCacheHelper() == null) ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
+            cacheHelper = (@in.ReaderCacheHelper == null) ? null : new DelegatingCacheHelper(@in.ReaderCacheHelper);
         }
 
         protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
@@ -138,10 +129,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return cacheHelper;
-        }
+        public override ICacheHelper ReaderCacheHelper => cacheHelper;
     }
 
     public virtual void TestDelegatingCacheHelper()
@@ -151,13 +139,13 @@ public class TestFilterDirectoryReader : LuceneTestCase
         w.AddDocument(new Document());
         DirectoryReader reader = DirectoryReader.Open(w);
         DirectoryReader wrapped = new DummyLastingFilterDirectoryReader(reader);
-        AssertNotEquals(reader.GetReaderCacheHelper(), wrapped.GetReaderCacheHelper());
-        AssertNotEquals(reader.GetReaderCacheHelper().GetKey(), wrapped.GetReaderCacheHelper().GetKey());
+        AssertNotEquals(reader.ReaderCacheHelper, wrapped.ReaderCacheHelper);
+        AssertNotEquals(reader.ReaderCacheHelper.Key, wrapped.ReaderCacheHelper.Key);
         AtomicInt32 closeCalledCounter = new AtomicInt32(0);
-        wrapped.GetReaderCacheHelper().AddClosedListener((key) =>
+        wrapped.ReaderCacheHelper.AddClosedListener((key) =>
         {
             closeCalledCounter.IncrementAndGet();
-            AssertSame(key, wrapped.GetReaderCacheHelper().GetKey());
+            AssertSame(key, wrapped.ReaderCacheHelper.Key);
         });
         reader.Dispose();
         AssertEquals(1, closeCalledCounter.Get());

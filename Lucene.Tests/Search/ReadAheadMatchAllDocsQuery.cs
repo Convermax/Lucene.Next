@@ -27,7 +27,7 @@ public sealed class ReadAheadMatchAllDocsQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash();
+        return ClassHash;
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -39,19 +39,16 @@ public sealed class ReadAheadMatchAllDocsQuery : Query
     {
         public override Scorer Get(long leadCost)
         {
-            return new ConstantScoreScorer(score, scoreMode, DocIdSetIterator.All(context.Reader().MaxDoc()));
+            return new ConstantScoreScorer(score, scoreMode, DocIdSetIterator.All(context.Reader.MaxDoc));
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
-            IList<DocIdSetIterator> clauses = Collections.SingletonList(DocIdSetIterator.All(context.Reader().MaxDoc()));
-            return new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), context.Reader().MaxDoc(), score);
+            IList<DocIdSetIterator> clauses = Collections.SingletonList(DocIdSetIterator.All(context.Reader.MaxDoc));
+            return new DenseConjunctionBulkScorer(clauses, Collections.EmptyList<TwoPhaseIterator>(), context.Reader.MaxDoc, score);
         }
 
-        public override long Cost()
-        {
-            return context.Reader().MaxDoc();
-        }
+        public override long Cost => context.Reader.MaxDoc;
 
         private readonly LeafReaderContext context;
         private readonly ScoreMode scoreMode;
@@ -78,7 +75,7 @@ public sealed class ReadAheadMatchAllDocsQuery : Query
             return true;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             // Don't use ConstantScoreScoreSupplier, which only uses DenseConjunctionBulkScorer on
             // large-ish segments.

@@ -29,13 +29,13 @@ public class FuzzyTerm : IntervalFunction
     public FuzzyTerm(string term, int maxEdits, int maxExpansions)
     {
         this.term = term;
-        this.maxEdits = maxEdits == null ? FuzzyQuery.defaultMaxEdits : maxEdits;
+        this.maxEdits = maxEdits == null ? FuzzyQuery.DefaultMaxEdits : maxEdits;
         this.maxExpansions = maxExpansions == null ? Intervals.DefaultMaxExpansions : maxExpansions;
     }
 
     public override IntervalsSource ToIntervalSource(string field, Analyzer analyzer)
     {
-        return Intervals.FuzzyTerm(term, maxEdits, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, maxExpansions);
+        return Intervals.FuzzyTerm(term, maxEdits, FuzzyQuery.DefaultPrefixLength, FuzzyQuery.DefaultTranspositions, maxExpansions);
     }
 
     public override string ToString()

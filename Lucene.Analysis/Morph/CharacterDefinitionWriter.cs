@@ -13,11 +13,11 @@ public sealed class CharacterDefinitionWriter<T>
     private readonly int classCount;
     private readonly bool[] invokeMap;
     private readonly bool[] groupMap;
-    private readonly CharacterDefinition.LookupCharacterClass lookupCharClass;
+    private readonly CharacterDefinition.ILookupCharacterClass lookupCharClass;
     /// <summary>
     /// Constructor for building. TODO: remove write access
     /// </summary>
-    public CharacterDefinitionWriter(Type implClazz, byte defaultValue, int classCount, CharacterDefinition.LookupCharacterClass lookupCharClass)
+    public CharacterDefinitionWriter(Type implClazz, byte defaultValue, int classCount, CharacterDefinition.ILookupCharacterClass lookupCharClass)
     {
         this.implClazz = implClazz;
         Arrays.Fill(characterCategoryMap, defaultValue);

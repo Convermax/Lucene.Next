@@ -55,8 +55,8 @@ public class TestRandomLongValues : LuceneTestCase
     public virtual void TestConstantHasSingleValue()
     {
         RandomLongValues values = RandomLongValues.Of(Random(), Distribution.Constant);
-        AssertEquals(values.GetBounds().Min(), values.GetBounds().Max());
-        AssertEquals(values.GetBounds().Min(), values.NextValue());
+        AssertEquals(values.GetBounds().Min, values.GetBounds().Max);
+        AssertEquals(values.GetBounds().Min, values.NextValue());
     }
 
     public virtual void TestBoundsRejectInvertedRange()

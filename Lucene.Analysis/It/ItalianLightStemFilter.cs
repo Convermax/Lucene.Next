@@ -26,7 +26,7 @@ public sealed class ItalianLightStemFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAttr.IsKeyword())
+            if (!keywordAttr.IsKeyword)
             {
                 int newlen = stemmer.Stem(termAtt.Buffer, termAtt.Length);
                 termAtt.SetLength(newlen);

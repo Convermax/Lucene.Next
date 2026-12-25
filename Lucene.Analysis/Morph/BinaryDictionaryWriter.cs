@@ -69,16 +69,13 @@ public abstract class BinaryDictionaryWriter<T>
     /// <exception cref = "IOException">if an I/O error occurs writing the dictionary files</exception>
     protected virtual void Write(DirectoryInfo baseDir, string targetMapCodecHeader, string posDictCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
-        string baseName = GetBaseFileName();
+        string baseName = BaseFileName;
         entryWriter.WriteDictionary((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.DictFilenameSuffix), dictCodecHeader, dictCodecVersion);
         entryWriter.WritePosDict((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.PosdictFilenameSuffix), posDictCodecHeader, dictCodecVersion);
         WriteTargetMap((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.TargetmapFilenameSuffix), targetMapCodecHeader, dictCodecVersion);
     }
 
-    protected string GetBaseFileName()
-    {
-        return implClazz.GetName().Replace('.', '/');
-    }
+    protected string BaseFileName => implClazz.GetName().Replace('.', '/');
 
     // TODO: maybe this int[] should instead be the output to the FST...
     private void WriteTargetMap(DirectoryInfo path, string targetMapCodecHeader, int dictCodecVersion)

@@ -123,7 +123,7 @@ public class PayloadHelper
         reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(LuceneTestCase.GetOnlyLeafReader(reader));
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         return searcher;
     }
 

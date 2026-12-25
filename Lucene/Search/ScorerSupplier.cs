@@ -22,7 +22,7 @@ public abstract class ScorerSupplier
     /// iterates matches from the <see cref="Scorer"/> but some queries can have more efficient approaches
     /// for matching all hits.
     /// </summary>
-    public virtual BulkScorer BulkScorer()
+    public virtual BulkScorer GetBulkScorer()
     {
         return new DefaultBulkScorer(Get(long.MaxValue));
     }
@@ -32,7 +32,7 @@ public abstract class ScorerSupplier
     /// costly operation, so it should only be called if necessary.
     /// </summary>
     /// <seealso cref="DocIdSetIterator.Cost"/>
-    public abstract long Cost();
+    public abstract long Cost { get; }
     /// <summary>
     /// Inform this <see cref="ScorerSupplier"/> that its returned scorers produce scores that get passed to
     /// the collector, as opposed to partial scores that then need to get combined (e.g. summed up).

@@ -10,15 +10,15 @@ public partial class FieldValueHitQueue
     /// </summary>
     public class Entry : ScoreDoc
     {
-        public int slot;
+        public int Slot;
         public Entry(int slot, int doc) : base(doc, float.NaN)
         {
-            this.slot = slot;
+            this.Slot = slot;
         }
 
         public override string ToString()
         {
-            return "slot:" + slot + " " + base.ToString();
+            return "slot:" + Slot + " " + base.ToString();
         }
     }
 
@@ -41,12 +41,12 @@ public partial class FieldValueHitQueue
         {
             if (Asserts.Enabled && !(hitA != hitB))
                 throw new InvalidOperationException("hitA!=hitB");
-            if (Asserts.Enabled && !(hitA.slot != hitB.slot))
+            if (Asserts.Enabled && !(hitA.Slot != hitB.Slot))
                 throw new InvalidOperationException("hitA.slot!=hitB.slot");
             int numComparators = comparators.Length;
             for (int i = 0; i < numComparators; ++i)
             {
-                int c = reverseMul[i] * comparators[i].Compare(hitA.slot, hitB.slot);
+                int c = reverseMul[i] * comparators[i].Compare(hitA.Slot, hitB.Slot);
                 if (c != 0)
                 {
                     // Short circuit
@@ -55,7 +55,7 @@ public partial class FieldValueHitQueue
             }
 
             // avoid random sort order that could lead to duplicates (bug #31241):
-            return hitA.doc > hitB.doc;
+            return hitA.Doc > hitB.Doc;
         }
     }
 
@@ -76,16 +76,16 @@ public partial class FieldValueHitQueue
         {
             if (Asserts.Enabled && !(hitA != hitB))
                 throw new InvalidOperationException("hitA!=hitB");
-            if (Asserts.Enabled && !(hitA.slot != hitB.slot))
+            if (Asserts.Enabled && !(hitA.Slot != hitB.Slot))
                 throw new InvalidOperationException("hitA.slot!=hitB.slot");
-            int c = oneReverseMul * oneComparator.Compare(hitA.slot, hitB.slot);
+            int c = oneReverseMul * oneComparator.Compare(hitA.Slot, hitB.Slot);
             if (c != 0)
             {
                 return c > 0;
             }
 
             // avoid random sort order that could lead to duplicates (bug #31241):
-            return hitA.doc > hitB.doc;
+            return hitA.Doc > hitB.Doc;
         }
     }
 }
@@ -148,15 +148,9 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         return new FieldValueHitQueue<T>(fields, size, fields.Length == 1 ? new FieldValueHitQueue.OneComparatorEntryLessThan(comparators, reverseMul) : new FieldValueHitQueue.EntryLessThan(comparators, reverseMul));
     }
 
-    public virtual FieldComparator[] GetComparators()
-    {
-        return lessThan.comparators;
-    }
+    public virtual FieldComparator[] Comparators => lessThan.comparators;
 
-    public virtual int[] GetReverseMul()
-    {
-        return lessThan.reverseMul;
-    }
+    public virtual int[] ReverseMul => lessThan.reverseMul;
 
     /// <summary>
     /// Returns a single <see cref="ILeafFieldComparator"/> over all the sort fields. If the segment's index
@@ -167,7 +161,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     internal virtual ILeafFieldComparator GetLeafComparator(LeafReaderContext context, bool paging)
     {
         ILeafFieldComparator[] leafComparators = GetComparators(context);
-        int[] reverseMuls = GetReverseMul();
+        int[] reverseMuls = ReverseMul;
         ILeafFieldComparator comparator;
         int reverseMul;
         if (leafComparators.Length == 1)
@@ -181,7 +175,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
             reverseMul = 1;
         }
 
-        if (CanEarlyTerminate(fields, context.Reader()))
+        if (CanEarlyTerminate(fields, context.Reader))
         {
             comparator = new IndexSortedLeafFieldComparator(comparator, reverseMul, paging);
         }
@@ -197,20 +191,20 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     /// </summary>
     internal static bool CanEarlyTerminate(SortField[] searchSort, LeafReader reader)
     {
-        if (reader.GetMetaData().hasBlocks)
+        if (reader.MetaData.HasBlocks)
         {
             // index sorting only orders parent documents, so child documents break the index sort order
             return SortField.FieldDoc.Equals(Unwrap(searchSort[0]));
         }
 
-        if (CanEarlyTerminate(new Sort(searchSort), reader.GetMetaData().sort))
+        if (CanEarlyTerminate(new Sort(searchSort), reader.MetaData.Sort))
         {
             return true;
         }
         // leading index sort fields may be no-ops in this segment, in which case docs are ordered by
         // the remaining ones
         int primary = Sort.PrimarySortFieldIndex(reader);
-        return primary > 0 && IsPrefix(searchSort, reader.GetMetaData().sort.GetSort(), primary);
+        return primary > 0 && IsPrefix(searchSort, reader.MetaData.Sort.GetSort(), primary);
     }
 
     /// <summary>
@@ -249,7 +243,7 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
     // Disabling pruning on indexed data does not change the order docs are visited in
     private static SortField Unwrap(SortField sortField)
     {
-        return sortField is NonPruningSortField np ? np.GetDelegate() : sortField;
+        return sortField is NonPruningSortField np ? np.Delegate : sortField;
     }
 
     public virtual ILeafFieldComparator[] GetComparators(LeafReaderContext context)
@@ -278,18 +272,15 @@ public partial class FieldValueHitQueue<T> : PriorityQueue<T>
         object[] fields = new object[n];
         for (int i = 0; i < n; ++i)
         {
-            fields[i] = lessThan.comparators[i].ObjValue(entry.slot);
+            fields[i] = lessThan.comparators[i].GetObjectValue(entry.Slot);
         }
 
         // if (maxscore > 1.0f) doc.score /= maxscore;   // normalize scores
-        return new FieldDoc(entry.doc, entry.score, fields);
+        return new FieldDoc(entry.Doc, entry.Score, fields);
     }
 
     /// <summary>
     /// Returns the SortFields being used by this hit queue.
     /// </summary>
-    internal virtual SortField[] GetFields()
-    {
-        return fields;
-    }
+    internal virtual SortField[] Fields => fields;
 }

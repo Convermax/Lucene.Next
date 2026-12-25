@@ -77,7 +77,7 @@ public class TestTwoPhaseIterator : LuceneTestCase
 
     /// <summary>
     /// applyMask must correctly clear candidates that the approximation doesn't even cover (i.e. a
-    /// candidate bit for a doc where approximation().advance() lands past it), without ever calling
+    /// candidate bit for a doc where Approximation.advance() lands past it), without ever calling
     /// matches() for such a doc. RandomTwoPhaseView's approximation is a superset of the true matches
     /// with random extra false-positive positions, so a dense candidate set exercises this alongside
     /// genuine confirmations.
@@ -113,7 +113,7 @@ public class TestTwoPhaseIterator : LuceneTestCase
         TwoPhaseIterator twoPhase = new RandomTwoPhaseView(rng, new BitSetIterator(trueMatches, trueMatches.ApproximateCardinality()));
         twoPhase.ApplyMask(numDocs, candidates, 0);
 
-        AssertTrue("approximation must be positioned at or beyond upTo after applyMask, but was " + twoPhase.Approximation().DocID(), twoPhase.Approximation().DocID() >= numDocs);
+        AssertTrue("approximation must be positioned at or beyond upTo after applyMask, but was " + twoPhase.Approximation.DocID, twoPhase.Approximation.DocID >= numDocs);
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ public class TestTwoPhaseIterator : LuceneTestCase
         }
 
         TwoPhaseIterator twoPhase = new RandomTwoPhaseView(rng, new BitSetIterator(trueMatches, trueMatches.ApproximateCardinality()));
-        twoPhase.Approximation().Advance(windowBase);
+        twoPhase.Approximation.Advance(windowBase);
 
         FixedBitSet actual = windowCandidates.Clone();
         twoPhase.ApplyMask(windowMax, actual, windowBase);

@@ -81,14 +81,11 @@ public sealed class IntervalQuery : Query
     /// <summary>
     /// The field to query
     /// </summary>
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     public override string ToString(string field)
     {
-        return (!GetField().Equals(field) ? GetField() + ":" : "") + intervalsSource.ToString();
+        return (!Field.Equals(field) ? Field + ":" : "") + intervalsSource.ToString();
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -130,13 +127,13 @@ public sealed class IntervalQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            IntervalScorer scorer = (IntervalScorer)Scorer(context);
+            IntervalScorer scorer = (IntervalScorer)GetScorer(context);
             if (scorer != null)
             {
-                int newDoc = scorer.GetEnumerator().Advance(doc);
+                int newDoc = scorer.GetIterator().Advance(doc);
                 if (newDoc == doc)
                 {
-                    float freq = scorer.Freq();
+                    float freq = scorer.Freq;
                     return this.pclass.scoreFunction.Explain(pclass.ToString(), boost, freq);
                 }
             }
@@ -144,7 +141,7 @@ public sealed class IntervalQuery : Query
             return Explanation.NoMatch("no matching intervals");
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
             return MatchesUtils.ForField(this.pclass.field, () =>
             {
@@ -160,10 +157,7 @@ public sealed class IntervalQuery : Query
 
         private sealed class AnonymousFilterMatchesIterator : FilterMatchesIterator
         {
-            public override Query GetQuery()
-            {
-                return new IntervalQuery(this.pclass.pclass.field, this.pclass.pclass.intervalsSource);
-            }
+            public override Query Query => new IntervalQuery(this.pclass.pclass.field, this.pclass.pclass.intervalsSource);
 
             private readonly IntervalWeight pclass;
             public AnonymousFilterMatchesIterator(IMatchesIterator mi, IntervalWeight pclass) : base(mi)
@@ -172,15 +166,15 @@ public sealed class IntervalQuery : Query
             }
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            IntervalIterator intervals = this.pclass.intervalsSource.Intervals(this.pclass.field, context);
+            IntervalIterator intervals = this.pclass.intervalsSource.GetIntervals(this.pclass.field, context);
             if (intervals == null)
             {
                 return null;
             }
 
-            var scorer = new IntervalScorer(intervals, this.pclass.intervalsSource.MinExtent(), boost, this.pclass.scoreFunction);
+            var scorer = new IntervalScorer(intervals, this.pclass.intervalsSource.MinExtent, boost, this.pclass.scoreFunction);
             return new DefaultScorerSupplier(scorer);
         }
 

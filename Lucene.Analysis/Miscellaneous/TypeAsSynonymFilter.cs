@@ -4,7 +4,7 @@ using Lucene.Util;
 namespace Lucene.Analysis.Miscellaneous;
 
 /// <summary>
-/// Adds the <c>TypeAttribute.Type()</c> as a synonym, i.e. another token at the same position,
+/// Adds the <c>TypeAttribute.Type</c> as a synonym, i.e. another token at the same position,
 /// optionally with a specified prefix prepended, optionally transferring flags, and optionally
 /// ignoring some types. See <see cref="TypeAsSynonymFilterFactory"/> for full details.
 /// </summary>
@@ -62,16 +62,16 @@ public sealed class TypeAsSynonymFilter : TokenFilter
                 termAtt.Append(prefix);
             }
 
-            termAtt.Append(typeAtt.Type());
-            posIncrAtt.SetPositionIncrement(0);
+            termAtt.Append(typeAtt.Type);
+            posIncrAtt.PositionIncrement = 0;
             // control what flags transfer to synonym
-            flagsAtt.SetFlags(flagsAtt.GetFlags() & synFlagsMask);
+            flagsAtt.Flags = flagsAtt.Flags & synFlagsMask;
             return true;
         }
         else if (input.IncrementToken())
         {
             // No pending token type to emit
-            string type = typeAtt.Type();
+            string type = typeAtt.Type;
             if (ignore == null || !ignore.Contains(type))
             {
                 savedToken = CaptureState();

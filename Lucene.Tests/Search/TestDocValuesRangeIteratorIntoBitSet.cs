@@ -58,11 +58,11 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
     /// </summary>
     public virtual void TestTwoPhaseIteratorIsWired()
     {
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         // Use a range that won't be rewritten to MatchAll or MatchNone
         Query q = SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40);
         Weight weight = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
-        ScorerSupplier ss = weight.ScorerSupplier(ctx);
+        ScorerSupplier ss = weight.GetScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
 
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
@@ -73,10 +73,10 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     public virtual void TestMultiValuedTwoPhaseIteratorIsWired()
     {
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         Query q = SortedNumericDocValuesField.NewSlowRangeQuery("multi_age", 20, 40);
         Weight weight = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
-        ScorerSupplier ss = weight.ScorerSupplier(ctx);
+        ScorerSupplier ss = weight.GetScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
 
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
@@ -162,14 +162,14 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         NumericDocValues values = DocValues(queryMin, queryMax);
         DocValuesSkipper skipper = DocValuesSkipper(queryMin, queryMax, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
-        DocIdSetIterator approximation = iter.Approximation();
+        DocIdSetIterator approximation = iter.Approximation;
         AssertEquals(0, approximation.NextDoc());
 
         FixedBitSet bitSet = new FixedBitSet(2048);
         iter.IntoBitSet(128, bitSet, 0);
 
         AssertEquals("All docs in the YES block must match", 128, bitSet.Cardinality());
-        AssertTrue("approximation must skip the NO block that starts at the block boundary, but was " + approximation.DocID(), approximation.DocID() >= 512);
+        AssertTrue("approximation must skip the NO block that starts at the block boundary, but was " + approximation.DocID, approximation.DocID >= 512);
 
         // Continue filling the bitset in a second window, as DenseConjunctionBulkScorer does.
         iter.IntoBitSet(2048, bitSet, 0);
@@ -177,7 +177,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         values = DocValues(queryMin, queryMax);
         for (int d = values.NextDoc(); d != DocIdSetIterator.NoMoreDocs && d < 2048; d = values.NextDoc())
         {
-            if (values.LongValue() >= queryMin && values.LongValue() <= queryMax)
+            if (values.LongValue >= queryMin && values.LongValue <= queryMax)
             {
                 expected.Set(d);
             }
@@ -214,26 +214,26 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     private void DoTestIntoBitSetMatchesLinearScan(DirectoryReader r)
     {
-        LeafReaderContext ctx = r.Leaves()[0];
-        int maxDoc = ctx.Reader().MaxDoc();
+        LeafReaderContext ctx = r.Leaves[0];
+        int maxDoc = ctx.Reader.MaxDoc;
         int windowSize = DenseConjunctionBulkScorer.WindowSize; // 4096
 
         FixedBitSet expected = new FixedBitSet(windowSize);
-        NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
+        NumericDocValues refValues = ctx.Reader.GetNumericDocValues("age");
         for (int d = 0; d < Math.Min(maxDoc, windowSize); d++)
         {
-            if (refValues.AdvanceExact(d) && refValues.LongValue() >= 20 && refValues.LongValue() <= 40)
+            if (refValues.AdvanceExact(d) && refValues.LongValue >= 20 && refValues.LongValue <= 40)
             {
                 expected.Set(d);
             }
         }
 
-        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
-        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader.GetNumericDocValues("age");
         AssertNotNull("Field must have a skip index", skipper);
 
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 20, 40);
-        iter.Approximation().NextDoc();
+        iter.Approximation.NextDoc();
 
         FixedBitSet actual = new FixedBitSet(windowSize);
         iter.IntoBitSet(Math.Min(maxDoc, windowSize), actual, 0);
@@ -267,15 +267,15 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     private void DoTestIntoBitSetAllMatchRange(DirectoryReader r)
     {
-        LeafReaderContext ctx = r.Leaves()[0];
-        int maxDoc = ctx.Reader().MaxDoc();
+        LeafReaderContext ctx = r.Leaves[0];
+        int maxDoc = ctx.Reader.MaxDoc;
 
-        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
-        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader.GetNumericDocValues("age");
         AssertNotNull(skipper);
 
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 0, 99);
-        iter.Approximation().NextDoc();
+        iter.Approximation.NextDoc();
 
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         iter.IntoBitSet(maxDoc, bitSet, 0);
@@ -306,15 +306,15 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     private void DoTestIntoBitSetNoMatchRange(DirectoryReader r)
     {
-        LeafReaderContext ctx = r.Leaves()[0];
-        int maxDoc = ctx.Reader().MaxDoc();
+        LeafReaderContext ctx = r.Leaves[0];
+        int maxDoc = ctx.Reader.MaxDoc;
 
-        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
-        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader.GetNumericDocValues("age");
         AssertNotNull(skipper);
 
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 200, 300);
-        iter.Approximation().NextDoc();
+        iter.Approximation.NextDoc();
 
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         iter.IntoBitSet(maxDoc, bitSet, 0);
@@ -361,15 +361,15 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             using (DirectoryReader sparseReader = DirectoryReader.Open(w))
             {
                 w.Dispose();
-                LeafReaderContext ctx = sparseReader.Leaves()[0];
+                LeafReaderContext ctx = sparseReader.Leaves[0];
 
-                DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("sparse");
-                NumericDocValues dv = ctx.Reader().GetNumericDocValues("sparse");
+                DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("sparse");
+                NumericDocValues dv = ctx.Reader.GetNumericDocValues("sparse");
                 if (skipper == null)
                     return;
 
                 DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(dv, skipper, 20, 40);
-                iter.Approximation().NextDoc();
+                iter.Approximation.NextDoc();
 
                 FixedBitSet bitSet = new FixedBitSet(numDocs);
                 iter.IntoBitSet(numDocs, bitSet, 0);
@@ -406,13 +406,13 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
     private void DoTestIterationCorrectness(DirectoryReader r)
     {
-        LeafReaderContext ctx = r.Leaves()[0];
+        LeafReaderContext ctx = r.Leaves[0];
 
         IList<int> expected = new List<int>();
-        NumericDocValues refValues = ctx.Reader().GetNumericDocValues("age");
-        for (int d = 0; d < ctx.Reader().MaxDoc(); d++)
+        NumericDocValues refValues = ctx.Reader.GetNumericDocValues("age");
+        for (int d = 0; d < ctx.Reader.MaxDoc; d++)
         {
-            if (refValues.AdvanceExact(d) && refValues.LongValue() >= 20 && refValues.LongValue() <= 40)
+            if (refValues.AdvanceExact(d) && refValues.LongValue >= 20 && refValues.LongValue <= 40)
             {
                 expected.Add(d);
             }
@@ -421,8 +421,8 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         AssertTrue("Test requires some matching docs", expected.Count > 0);
 
         // Test 1: nextDoc() returns all matching docs in order
-        DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("age");
-        NumericDocValues dv = ctx.Reader().GetNumericDocValues("age");
+        DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("age");
+        NumericDocValues dv = ctx.Reader.GetNumericDocValues("age");
         AssertNotNull(skipper);
 
         DocIdSetIterator iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
@@ -437,8 +437,8 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         // Test 2: advance() forward through the iterator with random skips.
         // Uses a single iterator instance and advances forward multiple times,
         // verifying each advance lands on the correct next matching doc.
-        skipper = ctx.Reader().GetDocValuesSkipper("age");
-        dv = ctx.Reader().GetNumericDocValues("age");
+        skipper = ctx.Reader.GetDocValuesSkipper("age");
+        dv = ctx.Reader.GetNumericDocValues("age");
         iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
         Random rng = Random();
         int idx = 0;
@@ -454,8 +454,8 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         // Test 3: advance() to a non-matching doc lands on the next match.
         // Picks random targets between consecutive matches and verifies
         // advance returns the next matching doc after the target.
-        skipper = ctx.Reader().GetDocValuesSkipper("age");
-        dv = ctx.Reader().GetNumericDocValues("age");
+        skipper = ctx.Reader.GetDocValuesSkipper("age");
+        dv = ctx.Reader.GetNumericDocValues("age");
         iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
         int prevDoc = -1;
         for (int i = 0; i < expected.Count && i < 20; i++)
@@ -476,10 +476,10 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         }
 
         // Test 4: advance() past all docs returns NoMoreDocs
-        skipper = ctx.Reader().GetDocValuesSkipper("age");
-        dv = ctx.Reader().GetNumericDocValues("age");
+        skipper = ctx.Reader.GetDocValuesSkipper("age");
+        dv = ctx.Reader.GetNumericDocValues("age");
         iter = TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForRange(dv, skipper, 20, 40));
-        int doc = iter.Advance(ctx.Reader().MaxDoc());
+        int doc = iter.Advance(ctx.Reader.MaxDoc);
         AssertEquals(DocIdSetIterator.NoMoreDocs, doc);
     }
 
@@ -517,7 +517,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         NumericDocValues refValues = DocValues(queryMin, queryMax);
         for (int d = refValues.NextDoc(); d != DocIdSetIterator.NoMoreDocs && d < 2048; d = refValues.NextDoc())
         {
-            long v = refValues.LongValue();
+            long v = refValues.LongValue;
             if (v >= queryMin && v <= queryMax)
             {
                 expected.Add(d);
@@ -567,7 +567,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         values = DocValues(queryMin, queryMax);
         skipper = DocValuesSkipper(queryMin, queryMax, true);
         DocValuesRangeIterator rangeIter = DocValuesRangeIterator.ForRange(values, skipper, queryMin, queryMax);
-        int firstDoc = rangeIter.Approximation().NextDoc();
+        int firstDoc = rangeIter.Approximation.NextDoc();
 
         FixedBitSet bitSet = new FixedBitSet(2048);
         rangeIter.IntoBitSet(2048, bitSet, 0);
@@ -581,7 +581,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             }
         }
         // No unexpected docs should be set
-        for (int d = bitSet.NextSetBit(0); d != DocIdSetIterator.NoMoreDocs; d = d + 1 < bitSet.Length() ? bitSet.NextSetBit(d + 1) : DocIdSetIterator.NoMoreDocs)
+        for (int d = bitSet.NextSetBit(0); d != DocIdSetIterator.NoMoreDocs; d = d + 1 < bitSet.Length ? bitSet.NextSetBit(d + 1) : DocIdSetIterator.NoMoreDocs)
         {
             AssertTrue("Doc " + d + " set in bitset but not in expected", expected.Contains(d));
         }
@@ -613,18 +613,18 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader ordReader = DirectoryReader.Open(ordDir))
             {
-                LeafReaderContext ctx = ordReader.Leaves()[0];
-                int maxDoc = ctx.Reader().MaxDoc();
+                LeafReaderContext ctx = ordReader.Leaves[0];
+                int maxDoc = ctx.Reader.MaxDoc;
                 int windowSize = DenseConjunctionBulkScorer.WindowSize;
 
                 // Linear scan reference
                 FixedBitSet expected = new FixedBitSet(windowSize);
-                SortedDocValues refValues = ctx.Reader().GetSortedDocValues("ord");
+                SortedDocValues refValues = ctx.Reader.GetSortedDocValues("ord");
                 for (int d = 0; d < Math.Min(maxDoc, windowSize); d++)
                 {
                     if (refValues.AdvanceExact(d))
                     {
-                        int ord = refValues.OrdValue();
+                        int ord = refValues.OrdValue;
                         if (ord >= 20 && ord <= 40)
                         {
                             expected.Set(d);
@@ -632,12 +632,12 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                     }
                 }
 
-                DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("ord");
-                SortedDocValues dv = ctx.Reader().GetSortedDocValues("ord");
+                DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("ord");
+                SortedDocValues dv = ctx.Reader.GetSortedDocValues("ord");
                 AssertNotNull("Field must have a skip index", skipper);
 
                 DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalRange(dv, skipper, 20, 40);
-                iter.Approximation().NextDoc();
+                iter.Approximation.NextDoc();
 
                 FixedBitSet actual = new FixedBitSet(windowSize);
                 iter.IntoBitSet(Math.Min(maxDoc, windowSize), actual, 0);
@@ -674,11 +674,11 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader ordReader = DirectoryReader.Open(ordDir))
             {
-                LeafReaderContext ctx = ordReader.Leaves()[0];
+                LeafReaderContext ctx = ordReader.Leaves[0];
                 Query q = SortedDocValuesField.NewSlowRangeQuery("ord", new BytesRef("020"), new BytesRef("040"), true, true);
                 IndexSearcher searcher = new IndexSearcher(ordReader);
                 Weight weight = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
-                ScorerSupplier ss = weight.ScorerSupplier(ctx);
+                ScorerSupplier ss = weight.GetScorerSupplier(ctx);
                 AssertNotNull("ScorerSupplier must not be null", ss);
                 AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
                 DocIdSetIterator iter = ((ConstantScoreScorerSupplier)ss).GetEnumerator(long.MaxValue);
@@ -724,16 +724,16 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
 
                     // Slow path: per-doc evaluation via advanceExact + ordValue
                     FixedBitSet expected = new FixedBitSet(numDocs);
-                    SortedDocValues slowDv = ctx.Reader().GetSortedDocValues("val");
+                    SortedDocValues slowDv = ctx.Reader.GetSortedDocValues("val");
                     for (int d = 0; d < numDocs; d++)
                     {
                         if (slowDv.AdvanceExact(d))
                         {
-                            int ord = slowDv.OrdValue();
+                            int ord = slowDv.OrdValue;
                             if (ord >= minOrd && ord <= maxOrd)
                             {
                                 expected.Set(d);
@@ -742,12 +742,12 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                     }
 
                     // Fast path: DocValuesRangeIterator.forOrdinalRange with intoBitSet
-                    DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper("val");
-                    SortedDocValues fastDv = ctx.Reader().GetSortedDocValues("val");
+                    DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper("val");
+                    SortedDocValues fastDv = ctx.Reader.GetSortedDocValues("val");
                     AssertNotNull("Field must have a skip index for randomized test", skipper);
 
                     DocValuesRangeIterator rangeIter = DocValuesRangeIterator.ForOrdinalRange(fastDv, skipper, minOrd, maxOrd);
-                    rangeIter.Approximation().NextDoc();
+                    rangeIter.Approximation.NextDoc();
 
                     FixedBitSet actual = new FixedBitSet(numDocs);
                     rangeIter.IntoBitSet(numDocs, actual, 0);
@@ -790,16 +790,16 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
 
                     // Slow path: per-doc evaluation
                     FixedBitSet expected = new FixedBitSet(numDocs);
-                    NumericDocValues slowDv = ctx.Reader().GetNumericDocValues("val");
+                    NumericDocValues slowDv = ctx.Reader.GetNumericDocValues("val");
                     for (int d = 0; d < numDocs; d++)
                     {
                         if (slowDv.AdvanceExact(d))
                         {
-                            long v = slowDv.LongValue();
+                            long v = slowDv.LongValue;
                             if (v >= rangeMin && v <= rangeMax)
                             {
                                 expected.Set(d);
@@ -809,7 +809,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
                     // Fast path: rangeIntoBitSet
                     FixedBitSet actual = new FixedBitSet(numDocs);
-                    NumericDocValues fastDv = ctx.Reader().GetNumericDocValues("val");
+                    NumericDocValues fastDv = ctx.Reader.GetNumericDocValues("val");
                     fastDv.RangeIntoBitSet(0, numDocs, rangeMin, rangeMax, actual, 0);
 
                     AssertEquals("rangeIntoBitSet must match per-doc evaluation (numDocs=" + numDocs + ", range=[" + rangeMin + "," + rangeMax + "])", expected, actual);
@@ -969,14 +969,14 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 FixedBitSet expected = new FixedBitSet(numDocs);
-                var expectedValues = ctx.Reader().GetSortedNumericDocValues("sn");
+                var expectedValues = ctx.Reader.GetSortedNumericDocValues("sn");
                 for (int docID = 0; docID < numDocs; docID++)
                 {
                     if (expectedValues.AdvanceExact(docID))
                     {
-                        for (int i = 0, count = expectedValues.DocValueCount(); i < count; i++)
+                        for (int i = 0, count = expectedValues.DocValueCount; i < count; i++)
                         {
                             long value = expectedValues.NextValue();
                             if (value >= 20)
@@ -993,7 +993,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 }
 
                 FixedBitSet actual = new FixedBitSet(numDocs);
-                ctx.Reader().GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, 20, 40, actual, 0);
+                ctx.Reader.GetSortedNumericDocValues("sn").RangeIntoBitSet(0, numDocs, 20, 40, actual, 0);
                 AssertEquals(expected, actual);
             }
         }
@@ -1017,10 +1017,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
     {
         private int doc = -1;
 
-        public override long LongValue()
-        {
-            return doc;
-        }
+        public override long LongValue => doc;
 
         public override bool AdvanceExact(int target)
         {
@@ -1028,10 +1025,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             return true;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -1044,10 +1038,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             return doc < maxDoc ? doc : NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
         {
@@ -1068,22 +1059,22 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+                if (Asserts.Enabled && !(reader.Leaves.Count == 1))
                     throw new InvalidOperationException("reader.Leaves().Count==1");
-                LeafReaderContext context = reader.Leaves().GetFirst();
+                LeafReaderContext context = reader.Leaves.GetFirst();
                 FixedBitSet actualNumeric = new FixedBitSet(numDocs);
-                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualNumeric, 0);
+                context.Reader.GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualNumeric, 0);
                 AssertEquals(expected, actualNumeric);
 
                 FixedBitSet actualSortedNumeric = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSortedNumeric, 0);
+                context.Reader.GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSortedNumeric, 0);
                 AssertEquals(expected, actualSortedNumeric);
 
                 FixedBitSet expectedSparse = new FixedBitSet(numDocs);
                 expectedSparse.Set(2);
                 expectedSparse.Set(4);
                 FixedBitSet actualSparseSortedNumeric = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSparseSortedNumeric, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, -1, 1, actualSparseSortedNumeric, 0);
                 AssertEquals(expectedSparse, actualSparseSortedNumeric);
             }
         }
@@ -1099,38 +1090,38 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+                if (Asserts.Enabled && !(reader.Leaves.Count == 1))
                     throw new InvalidOperationException("reader.Leaves().Count==1");
-                LeafReaderContext context = reader.Leaves().GetFirst();
+                LeafReaderContext context = reader.Leaves.GetFirst();
 
                 // open low Bounds
                 FixedBitSet expectedOpenLower = new FixedBitSet(numDocs);
                 expectedOpenLower.Set(0);
                 expectedOpenLower.Set(2);
                 FixedBitSet actualNumericOpenLower = new FixedBitSet(numDocs);
-                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualNumericOpenLower, 0);
+                context.Reader.GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualNumericOpenLower, 0);
                 AssertEquals(expectedOpenLower, actualNumericOpenLower);
 
                 FixedBitSet actualSortedNumericOpenLower = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSortedNumericOpenLower, 0);
+                context.Reader.GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSortedNumericOpenLower, 0);
                 AssertEquals(expectedOpenLower, actualSortedNumericOpenLower);
 
                 // open upper Bounds
                 FixedBitSet actualSparseSortedNumericOpenLower = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSparseSortedNumericOpenLower, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, long.MinValue, -1, actualSparseSortedNumericOpenLower, 0);
                 AssertEquals(expectedOpenLower, actualSparseSortedNumericOpenLower);
 
                 FixedBitSet expectedNumericOpenUpper = new FixedBitSet(numDocs);
                 expectedNumericOpenUpper.Set(1);
                 expectedNumericOpenUpper.Set(3, numDocs);
                 FixedBitSet actualNumericOpenUpper = new FixedBitSet(numDocs);
-                context.Reader().GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualNumericOpenUpper, 0);
+                context.Reader.GetNumericDocValues("numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualNumericOpenUpper, 0);
                 AssertEquals(expectedNumericOpenUpper, actualNumericOpenUpper);
 
                 FixedBitSet expectedSortedNumericOpenUpper = new FixedBitSet(numDocs);
                 expectedSortedNumericOpenUpper.Set(0, numDocs);
                 FixedBitSet actualSortedNumericOpenUpper = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSortedNumericOpenUpper, 0);
+                context.Reader.GetSortedNumericDocValues("sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSortedNumericOpenUpper, 0);
                 AssertEquals(expectedSortedNumericOpenUpper, actualSortedNumericOpenUpper);
 
                 FixedBitSet expectedSparseSortedNumericOpenUpper = new FixedBitSet(numDocs);
@@ -1140,7 +1131,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 }
 
                 FixedBitSet actualSparseSortedNumericOpenUpper = new FixedBitSet(numDocs);
-                context.Reader().GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSparseSortedNumericOpenUpper, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_sorted_numeric").RangeIntoBitSet(0, numDocs, 0, long.MaxValue, actualSparseSortedNumericOpenUpper, 0);
                 AssertEquals(expectedSparseSortedNumericOpenUpper, actualSparseSortedNumericOpenUpper);
             }
         }
@@ -1178,23 +1169,23 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext context = reader.Leaves().GetFirst();
+                LeafReaderContext context = reader.Leaves.GetFirst();
 
                 FixedBitSet expectedValues = new FixedBitSet(numDocs);
                 expectedValues.Set(0, 3);
                 FixedBitSet actualValues = new FixedBitSet(numDocs);
-                context.Reader().GetNumericDocValues("positive").RangeIntoBitSet(0, numDocs, long.MinValue, 6, actualValues, 0);
+                context.Reader.GetNumericDocValues("positive").RangeIntoBitSet(0, numDocs, long.MinValue, 6, actualValues, 0);
                 AssertEquals(expectedValues, actualValues);
 
                 expectedValues.Clear();
                 actualValues.Clear();
                 expectedValues.Set(7, 10);
-                context.Reader().GetNumericDocValues("negative").RangeIntoBitSet(0, numDocs, -6, long.MaxValue, actualValues, 0);
+                context.Reader.GetNumericDocValues("negative").RangeIntoBitSet(0, numDocs, -6, long.MaxValue, actualValues, 0);
                 AssertEquals(expectedValues, actualValues);
 
                 expectedValues.Clear();
                 actualValues.Clear();
-                context.Reader().GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, long.MinValue + 500, actualValues, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, long.MinValue + 500, actualValues, 0);
                 AssertEquals(0, actualValues.Cardinality());
 
                 expectedValues.Clear();
@@ -1202,14 +1193,14 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 expectedValues.Set(0);
                 expectedValues.Set(2);
                 expectedValues.Set(4);
-                context.Reader().GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, 10, actualValues, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_positive").RangeIntoBitSet(0, numDocs, long.MinValue, 10, actualValues, 0);
                 AssertEquals(expectedValues, actualValues);
 
                 expectedValues.Clear();
                 actualValues.Clear();
                 expectedValues.Set(6);
                 expectedValues.Set(8);
-                context.Reader().GetSortedNumericDocValues("sparse_negative").RangeIntoBitSet(0, numDocs, -8, long.MaxValue, actualValues, 0);
+                context.Reader.GetSortedNumericDocValues("sparse_negative").RangeIntoBitSet(0, numDocs, -8, long.MaxValue, actualValues, 0);
                 AssertEquals(expectedValues, actualValues);
             }
         }
@@ -1303,7 +1294,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 writer.ForceMerge(1);
                 using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
-                    var leaf = reader.Leaves().GetFirst().Reader();
+                    var leaf = reader.Leaves.GetFirst().Reader;
                     IList<long[]> ranges = new List<long[]>(ListUtils.Of(new long[] { long.MinValue, long.MinValue }, new long[] { long.MaxValue, long.MaxValue }, new long[] { long.MinValue, long.MinValue + 1 }, new long[] { long.MaxValue - 1, long.MaxValue }, new long[] { long.MinValue, -1 }, new long[] { 1, long.MaxValue }, new long[] { long.MinValue, long.MaxValue }, new long[] { -1, 1 }));
                     int numQueries = 30 + Random().NextInt(20);
                     for (int query = 0; query < numQueries; query++)
@@ -1386,14 +1377,14 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 FixedBitSet expected = new FixedBitSet(values.Length);
-                NumericDocValues slowDv = ctx.Reader().GetNumericDocValues("val");
+                NumericDocValues slowDv = ctx.Reader.GetNumericDocValues("val");
                 for (int d = 0; d < values.Length; d++)
                 {
                     if (slowDv.AdvanceExact(d))
                     {
-                        long value = slowDv.LongValue();
+                        long value = slowDv.LongValue;
                         if (value >= rangeMin && value <= rangeMax)
                         {
                             expected.Set(d);
@@ -1402,7 +1393,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 }
 
                 FixedBitSet actual = new FixedBitSet(values.Length);
-                NumericDocValues fastDv = ctx.Reader().GetNumericDocValues("val");
+                NumericDocValues fastDv = ctx.Reader.GetNumericDocValues("val");
                 fastDv.RangeIntoBitSet(0, values.Length, rangeMin, rangeMax, actual, 0);
 
                 AssertEquals(message, expected, actual);

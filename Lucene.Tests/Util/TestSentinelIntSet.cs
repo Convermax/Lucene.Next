@@ -10,11 +10,11 @@ public class TestSentinelIntSet : LuceneTestCase
         AssertFalse(set.Exists(50));
         set.Put(50);
         AssertTrue(set.Exists(50));
-        AssertEquals(1, set.Size());
+        AssertEquals(1, set.Count);
         AssertEquals(-11, set.Find(10));
-        AssertEquals(1, set.Size());
+        AssertEquals(1, set.Count);
         set.Clear();
-        AssertEquals(0, set.Size());
+        AssertEquals(0, set.Count);
         AssertEquals(50, set.Hash(50));
         // force a rehash
         for (int i = 0; i < 20; i++)
@@ -22,8 +22,8 @@ public class TestSentinelIntSet : LuceneTestCase
             set.Put(i);
         }
 
-        AssertEquals(20, set.Size());
-        AssertEquals(24, set.rehashCount);
+        AssertEquals(20, set.Count);
+        AssertEquals(24, set.RehashCount);
     }
 
     public virtual void TestRandom()
@@ -44,7 +44,7 @@ public class TestSentinelIntSet : LuceneTestCase
                 int slot = b.Find(val);
                 AssertEquals(exists, slot >= 0);
                 b.Put(val);
-                AssertEquals(a.Count, b.Size());
+                AssertEquals(a.Count, b.Count);
             }
         }
     }

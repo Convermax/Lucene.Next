@@ -30,15 +30,15 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <summary>
     /// The contents of the BytesRef. Should never be <c>null</c>.
     /// </summary>
-    public byte[] bytes;
+    public byte[] Bytes;
     /// <summary>
     /// Offset of first valid byte.
     /// </summary>
-    public int offset;
+    public int Offset;
     /// <summary>
     /// Length of used bytes.
     /// </summary>
-    public int length;
+    public int Length;
     /// <summary>
     /// Create a BytesRef with <see cref="EmptyBytes"/>
     /// </summary>
@@ -51,9 +51,9 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(byte[] bytes, int offset, int length)
     {
-        this.bytes = bytes;
-        this.offset = offset;
-        this.length = length;
+        this.Bytes = bytes;
+        this.Offset = offset;
+        this.Length = length;
         if (Asserts.Enabled && !IsValid())
             throw new InvalidOperationException("IsValid()");
     }
@@ -78,7 +78,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public BytesRef(int capacity)
     {
-        this.bytes = capacity == 0 ? EmptyBytes : new byte[capacity];
+        this.Bytes = capacity == 0 ? EmptyBytes : new byte[capacity];
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <param name = "text">This must be well-formed unicode text, with no unpaired surrogates.</param>
     public BytesRef(ICharSequence text) : this(UnicodeUtil.MaxUTF8Length(text.Length))
     {
-        length = UnicodeUtil.UTF16toUTF8(text, 0, text.Length, bytes);
+        Length = UnicodeUtil.UTF16toUTF8(text, 0, text.Length, Bytes);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public bool BytesEquals(BytesRef other)
     {
-        return Arrays.Equals(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.Bytes, this.Offset, this.Offset + this.Length, other.Bytes, other.Offset, other.Offset + other.Length);
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// <seealso cref="DeepCopyOf"/>
     public BytesRef Clone()
     {
-        return new BytesRef(bytes, offset, length);
+        return new BytesRef(Bytes, Offset, Length);
     }
 
     /// <summary>
@@ -143,13 +143,13 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public string Utf8ToString()
     {
-        if (TextUtils.PlainText(bytes.AsSpan(offset, length)) is string plain)
+        if (TextUtils.PlainText(Bytes.AsSpan(Offset, Length)) is string plain)
         {
             return plain;
         }
 
-        char[] @ref = ArrayPool<char>.Shared.Rent(length);
-        int len = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref);
+        char[] @ref = ArrayPool<char>.Shared.Rent(Length);
+        int len = UnicodeUtil.UTF8toUTF16(Bytes, Offset, Length, @ref);
         string result = new string(@ref, 0, len);
         ArrayPool<char>.Shared.Return(@ref);
         return result;
@@ -160,17 +160,17 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder(2 + 3 * length);
+        StringBuilder sb = new StringBuilder(2 + 3 * Length);
         sb.Append('[');
-        int end = offset + length;
-        for (int i = offset; i < end; i++)
+        int end = Offset + Length;
+        for (int i = Offset; i < end; i++)
         {
-            if (i > offset)
+            if (i > Offset)
             {
                 sb.Append(' ');
             }
 
-            sb.Append(Integer.ToHexString(bytes[i] & 0xff));
+            sb.Append(Integer.ToHexString(Bytes[i] & 0xff));
         }
 
         sb.Append(']');
@@ -182,7 +182,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public int CompareTo(BytesRef other)
     {
-        return Arrays.CompareUnsigned(this.bytes, this.offset, this.offset + this.length, other.bytes, other.offset, other.offset + other.length);
+        return Arrays.CompareUnsigned(this.Bytes, this.Offset, this.Offset + this.Length, other.Bytes, other.Offset, other.Offset + other.Length);
     }
 
     /// <summary>
@@ -195,7 +195,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public static BytesRef DeepCopyOf(BytesRef other)
     {
-        return new BytesRef(ArrayUtil.CopyOfSubArray(other.bytes, other.offset, other.offset + other.length), 0, other.length);
+        return new BytesRef(ArrayUtil.CopyOfSubArray(other.Bytes, other.Offset, other.Offset + other.Length), 0, other.Length);
     }
 
     /// <summary>
@@ -203,39 +203,39 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public bool IsValid()
     {
-        if (bytes == null)
+        if (Bytes == null)
         {
             throw new InvalidOperationException("bytes is null");
         }
 
-        if (length < 0)
+        if (Length < 0)
         {
-            throw new InvalidOperationException("length is negative: " + length);
+            throw new InvalidOperationException("length is negative: " + Length);
         }
 
-        if (length > bytes.Length)
+        if (Length > Bytes.Length)
         {
-            throw new InvalidOperationException("length is out of bounds: " + length + ",bytes.length=" + bytes.Length);
+            throw new InvalidOperationException("length is out of bounds: " + Length + ",bytes.length=" + Bytes.Length);
         }
 
-        if (offset < 0)
+        if (Offset < 0)
         {
-            throw new InvalidOperationException("offset is negative: " + offset);
+            throw new InvalidOperationException("offset is negative: " + Offset);
         }
 
-        if (offset > bytes.Length)
+        if (Offset > Bytes.Length)
         {
-            throw new InvalidOperationException("offset out of bounds: " + offset + ",bytes.length=" + bytes.Length);
+            throw new InvalidOperationException("offset out of bounds: " + Offset + ",bytes.length=" + Bytes.Length);
         }
 
-        if (offset + length < 0)
+        if (Offset + Length < 0)
         {
-            throw new InvalidOperationException("offset+length is negative: offset=" + offset + ",length=" + length);
+            throw new InvalidOperationException("offset+length is negative: offset=" + Offset + ",length=" + Length);
         }
 
-        if (offset + length > bytes.Length)
+        if (Offset + Length > Bytes.Length)
         {
-            throw new InvalidOperationException("offset+length out of bounds: offset=" + offset + ",length=" + length + ",bytes.length=" + bytes.Length);
+            throw new InvalidOperationException("offset+length out of bounds: offset=" + Offset + ",length=" + Length + ",bytes.length=" + Bytes.Length);
         }
 
         return true;

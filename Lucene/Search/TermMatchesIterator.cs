@@ -18,7 +18,7 @@ internal class TermMatchesIterator : IMatchesIterator
     {
         this.pe = pe;
         this.query = query;
-        this.upto = pe.Freq();
+        this.upto = pe.Freq;
     }
 
     public virtual bool Next()
@@ -32,33 +32,18 @@ internal class TermMatchesIterator : IMatchesIterator
         return false;
     }
 
-    public virtual int StartPosition()
-    {
-        return pos;
-    }
+    public virtual int StartPosition => pos;
 
-    public virtual int EndPosition()
-    {
-        return pos;
-    }
+    public virtual int EndPosition => pos;
 
-    public virtual int StartOffset()
-    {
-        return pe.StartOffset();
-    }
+    public virtual int StartOffset => pe.StartOffset;
 
-    public virtual int EndOffset()
-    {
-        return pe.EndOffset();
-    }
+    public virtual int EndOffset => pe.EndOffset;
 
     public virtual IMatchesIterator GetSubMatches()
     {
         return null;
     }
 
-    public virtual Query GetQuery()
-    {
-        return query;
-    }
+    public virtual Query Query => query;
 }

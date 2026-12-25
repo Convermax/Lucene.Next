@@ -324,17 +324,11 @@ public class TestScalarQuantizer : LuceneTestCase
             }
         }
 
-        public override int Dimension()
-        {
-            return floats[0].Length;
-        }
+        public override int Dimension => floats[0].Length;
 
-        public override int Size()
-        {
-            return floats.Length;
-        }
+        public override int Count => floats.Length;
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
             return floats[OrdToDoc(ord)];
         }
@@ -344,7 +338,7 @@ public class TestScalarQuantizer : LuceneTestCase
             return ordToDoc[ord];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return new AnonymousDocIndexIterator(this);
         }
@@ -353,10 +347,7 @@ public class TestScalarQuantizer : LuceneTestCase
         {
             internal int ord = -1;
             internal int doc = -1;
-            public override int DocID()
-            {
-                return doc;
-            }
+            public override int DocID => doc;
 
             public override int NextDoc()
             {
@@ -373,15 +364,9 @@ public class TestScalarQuantizer : LuceneTestCase
                 return doc = NoMoreDocs;
             }
 
-            public override int Index()
-            {
-                return ord;
-            }
+            public override int Index => ord;
 
-            public override long Cost()
-            {
-                return this.pclass.floats.Length - this.pclass.deletedVectors.Count;
-            }
+            public override long Cost => this.pclass.floats.Length - this.pclass.deletedVectors.Count;
 
             public override int Advance(int target)
             {
@@ -395,7 +380,7 @@ public class TestScalarQuantizer : LuceneTestCase
             }
         }
 
-        public override IVectorScorer Scorer(float[] target)
+        public override IVectorScorer GetScorer(float[] target)
         {
             throw new NotSupportedException();
         }

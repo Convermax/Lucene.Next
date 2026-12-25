@@ -33,31 +33,25 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
         size = 0;
     }
 
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
-    public DisiWrapper Top()
-    {
-        return heap[0];
-    }
+    public DisiWrapper Top => heap[0];
 
     /// <summary>
     /// Get the list of scorers which are on the current doc.
     /// </summary>
-    public DisiWrapper TopList()
+    public DisiWrapper GetTopList()
     {
         DisiWrapper[] heap = this.heap;
         int size = this.size;
         DisiWrapper list = heap[0];
-        list.next = null;
+        list.Next = null;
         if (size >= 3)
         {
-            list = TopList(list, heap, size, 1);
-            list = TopList(list, heap, size, 2);
+            list = GetTopList(list, heap, size, 1);
+            list = GetTopList(list, heap, size, 2);
         }
-        else if (size == 2 && heap[1].doc == list.doc)
+        else if (size == 2 && heap[1].Doc == list.Doc)
         {
             list = Prepend(heap[1], list);
         }
@@ -68,24 +62,24 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
     // prepend w1 (iterator) to w2 (list)
     private DisiWrapper Prepend(DisiWrapper w1, DisiWrapper w2)
     {
-        w1.next = w2;
+        w1.Next = w2;
         return w1;
     }
 
-    private DisiWrapper TopList(DisiWrapper list, DisiWrapper[] heap, int size, int i)
+    private DisiWrapper GetTopList(DisiWrapper list, DisiWrapper[] heap, int size, int i)
     {
         DisiWrapper w = heap[i];
-        if (w.doc == list.doc)
+        if (w.Doc == list.Doc)
         {
             list = Prepend(w, list);
             int left = LeftNode(i);
             int right = left + 1;
             if (right < size)
             {
-                list = TopList(list, heap, size, left);
-                list = TopList(list, heap, size, right);
+                list = GetTopList(list, heap, size, left);
+                list = GetTopList(list, heap, size, right);
             }
-            else if (left < size && heap[left].doc == list.doc)
+            else if (left < size && heap[left].Doc == list.Doc)
             {
                 list = Prepend(heap[left], list);
             }
@@ -130,9 +124,9 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
     internal void UpHeap(int i)
     {
         DisiWrapper node = heap[i];
-        int nodeDoc = node.doc;
+        int nodeDoc = node.Doc;
         int j = ParentNode(i);
-        while (j >= 0 && nodeDoc < heap[j].doc)
+        while (j >= 0 && nodeDoc < heap[j].Doc)
         {
             heap[i] = heap[j];
             i = j;
@@ -150,12 +144,12 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
         if (j < size)
         {
             int k = RightNode(j);
-            if (k < size && heap[k].doc < heap[j].doc)
+            if (k < size && heap[k].Doc < heap[j].Doc)
             {
                 j = k;
             }
 
-            if (heap[j].doc < node.doc)
+            if (heap[j].Doc < node.Doc)
             {
                 do
                 {
@@ -163,12 +157,12 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
                     i = j;
                     j = LeftNode(i);
                     k = RightNode(j);
-                    if (k < size && heap[k].doc < heap[j].doc)
+                    if (k < size && heap[k].Doc < heap[j].Doc)
                     {
                         j = k;
                     }
                 }
-                while (j < size && heap[j].doc < node.doc);
+                while (j < size && heap[j].Doc < node.Doc);
                 heap[i] = node;
             }
         }

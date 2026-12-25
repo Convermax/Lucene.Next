@@ -15,7 +15,7 @@ namespace Lucene.Index;
 /// outputs together read each vector once.
 /// </para>
 /// <para>
-/// Only the iteration is restricted. Ordinals still belong to the reader underneath, so <c>vectorValue(ord)</c> is unchanged and <see cref="KnnVectorValues.Size()"/> still reports what that reader
+/// Only the iteration is restricted. Ordinals still belong to the reader underneath, so <c>vectorValue(ord)</c> is unchanged and <see cref="KnnVectorValues.Count"/> still reports what that reader
 /// holds: a caller reaches a value through the ordinal an iterator gave it, never by counting.
 /// </para>
 /// </summary>
@@ -61,15 +61,9 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
     {
         private int doc = -1;
 
-        public override int Index()
-        {
-            return it.Index();
-        }
+        public override int Index => it.Index;
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -88,10 +82,7 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
             return doc = Clamp(it.Advance(Math.Max(target, pclass.start)));
         }
 
-        public override long Cost()
-        {
-            return pclass.end - pclass.start;
-        }
+        public override long Cost => pclass.end - pclass.start;
 
         private int Clamp(int d)
         {
@@ -117,9 +108,9 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
 
     private sealed class AnonymousFloatVectorValues(DocRangeKnnVectorsReader pclass, FloatVectorValues values) : FloatVectorValues
     {
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
-            return values.VectorValue(ord);
+            return values.GetVectorValue(ord);
         }
 
         public override FloatVectorValues Copy()
@@ -127,19 +118,13 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
             return pclass.Wrap(values.Copy());
         }
 
-        public override int Dimension()
-        {
-            return values.Dimension();
-        }
+        public override int Dimension => values.Dimension;
 
-        public override int Size()
-        {
-            return values.Size();
-        }
+        public override int Count => values.Count;
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return pclass.RangeIterator(values.GetEnumerator());
+            return pclass.RangeIterator(values.GetIterator());
         }
     }
 
@@ -161,9 +146,9 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
 
     private sealed class AnonymousByteVectorValues(DocRangeKnnVectorsReader pclass, ByteVectorValues values) : ByteVectorValues
     {
-        public override byte[] VectorValue(int ord)
+        public override byte[] GetVectorValue(int ord)
         {
-            return values.VectorValue(ord);
+            return values.GetVectorValue(ord);
         }
 
         public override ByteVectorValues Copy()
@@ -171,19 +156,13 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
             return pclass.WrapBytes(values.Copy());
         }
 
-        public override int Dimension()
-        {
-            return values.Dimension();
-        }
+        public override int Dimension => values.Dimension;
 
-        public override int Size()
-        {
-            return values.Size();
-        }
+        public override int Count => values.Count;
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return pclass.RangeIterator(values.GetEnumerator());
+            return pclass.RangeIterator(values.GetIterator());
         }
     }
 
@@ -205,9 +184,9 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
 
     private sealed class AnonymousFloat16VectorValues(DocRangeKnnVectorsReader pclass, Float16VectorValues values) : Float16VectorValues
     {
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
-            return values.VectorValue(ord);
+            return values.GetVectorValue(ord);
         }
 
         public override Float16VectorValues Copy()
@@ -215,19 +194,13 @@ internal sealed class DocRangeKnnVectorsReader : KnnVectorsReader
             return pclass.WrapFloat16(values.Copy());
         }
 
-        public override int Dimension()
-        {
-            return values.Dimension();
-        }
+        public override int Dimension => values.Dimension;
 
-        public override int Size()
-        {
-            return values.Size();
-        }
+        public override int Count => values.Count;
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return pclass.RangeIterator(values.GetEnumerator());
+            return pclass.RangeIterator(values.GetIterator());
         }
     }
 

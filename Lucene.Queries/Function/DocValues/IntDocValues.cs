@@ -54,7 +54,7 @@ public abstract class IntDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + '=' + StrVal(doc);
+        return vs.Description + '=' + StrVal(doc);
     }
 
     public override ValueSourceScorer GetRangeScorer(LeafReaderContext readerContext, string lowerVal, string upperVal, bool includeLower, bool includeUpper)
@@ -116,15 +116,12 @@ public abstract class IntDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueInt mval = new MutableValueInt();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.value = this.pclass.IntVal(doc);
-            mval.exists = this.pclass.Exists(doc);
+            mval.Value = this.pclass.IntVal(doc);
+            mval.Exists = this.pclass.Exists(doc);
         }
 
         private readonly IntDocValues pclass;

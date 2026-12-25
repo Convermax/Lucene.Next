@@ -123,7 +123,7 @@ public class BinarySortField : SortField
 
     private void Serialize(DataOutput @out)
     {
-        @out.WriteString(GetField());
+        @out.WriteString(Field);
         @out.WriteInt(reverse ? 1 : 0);
         if (missingValue == SortField.StringFirst)
         {
@@ -141,18 +141,18 @@ public class BinarySortField : SortField
 
     /// <summary>
     /// <para>
-    /// Returns the per-document sort key, as a <see cref="BinaryDocValues"/> whose <c>BinaryDocValues.BinaryValue()</c> is the bytes to sort on. The default returns the field's values
+    /// Returns the per-document sort key, as a <see cref="BinaryDocValues"/> whose <c>BinaryDocValues.BinaryValue</c> is the bytes to sort on. The default returns the field's values
     /// unchanged; override to derive a key from the stored bytes and/or other doc-values fields of the
     /// segment.
     /// </para>
     /// <para>
     /// Values are read in increasing docID order; advance any underlying doc values with <see cref="DocIdSetIterator.NextDoc()"/> only, since at flush time the in-memory doc values do not support
-    /// <c>advanceExact</c>. The returned key has the same lifetime as <c>BinaryDocValues.BinaryValue()</c> (valid until the next call) and need not be a copy.
+    /// <c>advanceExact</c>. The returned key has the same lifetime as <c>BinaryDocValues.BinaryValue</c> (valid until the next call) and need not be a copy.
     /// </para>
     /// </summary>
     protected virtual BinaryDocValues GetSortKeyDocValues(LeafReader reader)
     {
-        return DocValues.GetBinary(reader, GetField());
+        return DocValues.GetBinary(reader, Field);
     }
 
     /// <summary>
@@ -185,14 +185,14 @@ public class BinarySortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new AnonymousTermValComparator(numHits, GetField(), missingValue == SortField.StringLast, this);
+        return new AnonymousTermValComparator(numHits, Field, missingValue == SortField.StringLast, this);
     }
 
     private sealed class AnonymousTermValComparator : FieldComparator.TermValComparator
     {
         protected override BinaryDocValues GetBinaryDocValues(LeafReaderContext context, string field)
         {
-            return this.pclass.GetSortKeyDocValues(context.Reader());
+            return this.pclass.GetSortKeyDocValues(context.Reader);
         }
 
         private readonly BinarySortField pclass;
@@ -231,8 +231,8 @@ public class BinarySortField : SortField
     public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
-        buffer.Append("<binary: \"").Append(GetField()).Append("\">");
-        if (GetReverse())
+        buffer.Append("<binary: \"").Append(Field).Append("\">");
+        if (Reverse)
         {
             buffer.Append('!');
         }

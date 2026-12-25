@@ -9,7 +9,7 @@ namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingStoredFieldsFormat : StoredFieldsFormat
 {
     private readonly StoredFieldsFormat @delegate;
-    public AssertingStoredFieldsFormat() : this(TestUtil.GetDefaultCodec().StoredFieldsFormat())
+    public AssertingStoredFieldsFormat() : this(TestUtil.GetDefaultCodec().StoredFieldsFormat)
     {
     }
 
@@ -18,14 +18,14 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         this.@delegate = @delegate;
     }
 
-    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
+    public override StoredFieldsReader GetFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
-        return new AssertingStoredFieldsReader(@delegate.FieldsReader(directory, si, fn, context), si.MaxDoc(), false);
+        return new AssertingStoredFieldsReader(@delegate.GetFieldsReader(directory, si, fn, context), si.MaxDoc, false);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
+    public override StoredFieldsWriter GetFieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
-        return new AssertingStoredFieldsWriter(@delegate.FieldsWriter(directory, si, context));
+        return new AssertingStoredFieldsWriter(@delegate.GetFieldsWriter(directory, si, context));
     }
 
     public override string ToString()
@@ -57,12 +57,12 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             @in.Dispose();
         }
 
-        public override void Document(int n, StoredFieldVisitor visitor)
+        public override void VisitDocument(int n, StoredFieldVisitor visitor)
         {
             AssertingCodec.AssertThread("StoredFieldsReader", creationThread);
             if (Asserts.Enabled && !(n >= 0 && n < maxDoc))
                 throw new InvalidOperationException("n>=0&&n<maxDoc");
-            @in.Document(n, visitor);
+            @in.VisitDocument(n, visitor);
         }
 
         public override void Prefetch(int docID)
@@ -200,12 +200,12 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             // that this will skip
             if (Asserts.Enabled && !(docStatus == Status.Undefined))
                 throw new InvalidOperationException("docStatus==Status.UNDEFINED");
-            StoredFieldsReader[] readers = mergeState.storedFieldsReaders;
+            StoredFieldsReader[] readers = mergeState.StoredFieldsReaders;
             for (int i = 0; i < readers.Length; i++)
             {
                 if (readers[i] != null && readers[i] is AssertingStoredFieldsReader == false)
                 {
-                    readers[i] = new AssertingStoredFieldsReader(readers[i], mergeState.maxDocs[i], true);
+                    readers[i] = new AssertingStoredFieldsReader(readers[i], mergeState.MaxDocs[i], true);
                 }
             }
 
@@ -219,10 +219,7 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
             @in.Dispose();
         }
 
-        public override long RamBytesUsed()
-        {
-            return @in.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @in.RamBytesUsed;
 
         public virtual ICollection<IAccountable> GetChildResources()
         {

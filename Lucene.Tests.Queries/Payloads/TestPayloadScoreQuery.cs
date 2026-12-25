@@ -25,20 +25,20 @@ public class TestPayloadScoreQuery : LuceneTestCase
         AssertTrue("Expected docs and scores arrays must be the same length!", expectedDocs.Length == expectedScores.Length);
         PayloadScoreQuery psq = new PayloadScoreQuery(query, function, IPayloadDecoder.FloatDecoder, includeSpanScore);
         TopDocs hits = searcher.Search(psq, expectedDocs.Length);
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
             if (i > expectedDocs.Length - 1)
             {
-                Fail("Unexpected hit in document " + hits.scoreDocs[i].doc);
+                Fail("Unexpected hit in document " + hits.ScoreDocs[i].Doc);
             }
 
-            if (hits.scoreDocs[i].doc != expectedDocs[i])
-                Fail("Unexpected hit in document " + hits.scoreDocs[i].doc);
-            AssertEquals("Bad score in document " + expectedDocs[i], expectedScores[i], hits.scoreDocs[i].score, 0.000001);
+            if (hits.ScoreDocs[i].Doc != expectedDocs[i])
+                Fail("Unexpected hit in document " + hits.ScoreDocs[i].Doc);
+            AssertEquals("Bad score in document " + expectedDocs[i], expectedScores[i], hits.ScoreDocs[i].Score, 0.000001);
         }
 
-        if (hits.scoreDocs.Length > expectedDocs.Length)
-            Fail("Unexpected hit in document " + hits.scoreDocs[expectedDocs.Length]);
+        if (hits.ScoreDocs.Length > expectedDocs.Length)
+            Fail("Unexpected hit in document " + hits.ScoreDocs[expectedDocs.Length]);
         QueryUtils.Check(Random(), psq, searcher);
     }
 
@@ -88,7 +88,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
     {
         SpanNearQuery q = new SpanNearQuery(new SpanQuery[] { new SpanOrQuery(new SpanTermQuery(new Term("field", "one")), new SpanTermQuery(new Term("field", "hundred"))), new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term("field", "twenty")), new SpanTermQuery(new Term("field", "two")) }, 0, true) }, 1, true);
         // check includeSpanScore makes a difference here
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         try
         {
             CheckQuery(q, new MaxPayloadFunction(), new int[] { 122, 222 }, new float[] { 20.901256561279297F, 17.06580352783203F });
@@ -100,7 +100,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         }
         finally
         {
-            searcher.SetSimilarity(similarity);
+            searcher.Similarity = similarity;
         }
     }
 
@@ -218,7 +218,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new JustScorePayloadSimilarity());
+        searcher.Similarity = new JustScorePayloadSimilarity();
     }
 
     public override void Dispose()

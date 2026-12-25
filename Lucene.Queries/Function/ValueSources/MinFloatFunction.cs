@@ -9,10 +9,7 @@ public class MinFloatFunction : MultiFloatFunction
     {
     }
 
-    protected override string Name()
-    {
-        return "min";
-    }
+    protected override string Name => "min";
 
     protected override float Func(int doc, FunctionValues[] valsArr)
     {

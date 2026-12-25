@@ -138,7 +138,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
     private void CheckTermsOrder(IndexReader r, HashSet<string> allTerms, bool isTop)
     {
-        TermsEnum terms = MultiTerms.GetTerms(r, "f").GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(r, "f").GetIterator();
         BytesRefBuilder last = new BytesRefBuilder();
         HashSet<string> seenTerms = new HashSet<string>();
         while (true)
@@ -184,13 +184,13 @@ public class TestIndexWriterUnicode : LuceneTestCase
             if (!hasIllegal)
             {
                 byte[] b = new string(buffer, 0, 20).GetBytes(Encoding.UTF8);
-                AssertEquals(b.Length, utf8.length);
+                AssertEquals(b.Length, utf8.Length);
                 for (int i = 0; i < b.Length; i++)
-                    AssertEquals(b[i], utf8.bytes[i]);
+                    AssertEquals(b[i], utf8.Bytes[i]);
             }
 
-            utf16.CopyUTF8Bytes(utf8.bytes, 0, utf8.length);
-            AssertEquals(utf16.Length(), 20);
+            utf16.CopyUTF8Bytes(utf8.Bytes, 0, utf8.Length);
+            AssertEquals(utf16.Length, 20);
             for (int i = 0; i < 20; i++)
                 AssertEquals(expected[i], utf16.CharAt(i));
         }
@@ -219,14 +219,14 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
             string s1 = new string(chars, 0, len);
-            string s2 = Encoding.UTF8.GetString(utf8.bytes, 0, utf8.length);
+            string s2 = Encoding.UTF8.GetString(utf8.Bytes, 0, utf8.Length);
             AssertEquals("codepoint " + ch, s1, s2);
-            utf16.CopyUTF8Bytes(utf8.bytes, 0, utf8.length);
+            utf16.CopyUTF8Bytes(utf8.Bytes, 0, utf8.Length);
             AssertEquals("codepoint " + ch, s1, utf16.ToString());
             byte[] b = s1.GetBytes(Encoding.UTF8);
-            AssertEquals(utf8.length, b.Length);
-            for (int j = 0; j < utf8.length; j++)
-                AssertEquals(utf8.bytes[j], b[j]);
+            AssertEquals(utf8.Length, b.Length);
+            for (int j = 0; j < utf8.Length; j++)
+                AssertEquals(utf8.Bytes[j], b[j]);
         }
     }
 
@@ -241,7 +241,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
         doc.Add(NewTextField("field", "a", Field.Store.No));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.DocFreq(new Term("field", "a\uffffb")));
+        AssertEquals(1, r.GetDocFreq(new Term("field", "a\uffffb")));
         r.Dispose();
         w.Dispose();
         d.Dispose();
@@ -259,11 +259,11 @@ public class TestIndexWriterUnicode : LuceneTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        Document doc2 = ir.StoredFields().Document(0);
+        Document doc2 = ir.GetStoredFields().GetDocument(0);
         for (int i = 0; i < count; i++)
         {
-            AssertEquals("field " + i + " was not indexed correctly", 1, ir.DocFreq(new Term("f" + i, utf8Data[2 * i + 1])));
-            AssertEquals("field " + i + " is incorrect", utf8Data[2 * i + 1], doc2.GetField("f" + i).StringValue());
+            AssertEquals("field " + i + " was not indexed correctly", 1, ir.GetDocFreq(new Term("f" + i, utf8Data[2 * i + 1])));
+            AssertEquals("field " + i + " is incorrect", utf8Data[2 * i + 1], doc2.GetField("f" + i).StringValue);
         }
 
         ir.Dispose();
@@ -323,9 +323,9 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
         IndexReader r = writer.GetReader();
         // Test each sub-segment
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            CheckTermsOrder(ctx.Reader(), allTerms, false);
+            CheckTermsOrder(ctx.Reader, allTerms, false);
         }
 
         CheckTermsOrder(r, allTerms, true);

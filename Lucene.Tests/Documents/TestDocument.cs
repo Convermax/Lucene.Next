@@ -25,16 +25,16 @@ public class TestDocument : LuceneTestCase
         StoredField binaryFld2 = new StoredField("binary", binaryVal2.GetBytes(Encoding.UTF8));
         doc.Add(stringFld);
         doc.Add(binaryFld);
-        AssertThat(doc.GetFields(), HasSize(2));
-        AssertThat(binaryFld.BinaryValue(), NotNullValue());
-        AssertTrue(binaryFld.FieldType().IsStored);
-        AssertEquals(IndexOptions.None, binaryFld.FieldType().IndexOptions);
+        AssertThat(doc.Fields, HasSize(2));
+        AssertThat(binaryFld.BinaryValue, NotNullValue());
+        AssertTrue(binaryFld.FieldType.IsStored);
+        AssertEquals(IndexOptions.None, binaryFld.FieldType.IndexOptions);
         string binaryTest = doc.GetBinaryValue("binary").Utf8ToString();
         AssertThat(binaryTest, EqualTo(binaryVal));
         string stringTest = doc["string"];
         AssertThat(binaryTest, EqualTo(stringTest));
         doc.Add(binaryFld2);
-        AssertThat(doc.GetFields(), HasSize(3));
+        AssertThat(doc.Fields, HasSize(3));
         BytesRef[] binaryTests = doc.GetBinaryValues("binary");
         AssertThat(binaryTests, ArrayWithSize(2));
         binaryTest = binaryTests[0].Utf8ToString();
@@ -43,9 +43,9 @@ public class TestDocument : LuceneTestCase
         AssertThat(binaryTest, EqualTo(binaryVal));
         AssertThat(binaryTest2, EqualTo(binaryVal2));
         doc.RemoveField("string");
-        AssertThat(doc.GetFields(), HasSize(2));
+        AssertThat(doc.Fields, HasSize(2));
         doc.RemoveFields("binary");
-        AssertThat(doc.GetFields(), Empty());
+        AssertThat(doc.Fields, Empty());
     }
 
     /// <summary>
@@ -56,35 +56,35 @@ public class TestDocument : LuceneTestCase
     public virtual void TestRemoveForNewDocument()
     {
         Document doc = MakeDocumentWithFields();
-        AssertThat(doc.GetFields(), HasSize(10));
+        AssertThat(doc.Fields, HasSize(10));
         doc.RemoveFields("keyword");
-        AssertThat(doc.GetFields(), HasSize(8));
+        AssertThat(doc.Fields, HasSize(8));
         // removing non-existing fields is
         doc.RemoveFields("doesnotexists");
         // silently ignored
         // removing a field more than once
         doc.RemoveFields("keyword");
-        AssertThat(doc.GetFields(), HasSize(8));
+        AssertThat(doc.Fields, HasSize(8));
         doc.RemoveField("text");
-        AssertThat(doc.GetFields(), HasSize(7));
+        AssertThat(doc.Fields, HasSize(7));
         doc.RemoveField("text");
-        AssertThat(doc.GetFields(), HasSize(6));
+        AssertThat(doc.Fields, HasSize(6));
         doc.RemoveField("text");
-        AssertThat(doc.GetFields(), HasSize(6));
+        AssertThat(doc.Fields, HasSize(6));
         // removing non-existing fields is
         doc.RemoveField("doesnotexists");
         // silently ignored
-        AssertThat(doc.GetFields(), HasSize(6));
+        AssertThat(doc.Fields, HasSize(6));
         doc.RemoveFields("unindexed");
-        AssertThat(doc.GetFields(), HasSize(4));
+        AssertThat(doc.Fields, HasSize(4));
         doc.RemoveFields("unstored");
-        AssertThat(doc.GetFields(), HasSize(2));
+        AssertThat(doc.Fields, HasSize(2));
         // removing non-existing fields is
         doc.RemoveFields("doesnotexists");
         // silently ignored
-        AssertThat(doc.GetFields(), HasSize(2));
+        AssertThat(doc.Fields, HasSize(2));
         doc.RemoveFields("indexed_not_tokenized");
-        AssertThat(doc.GetFields(), Empty());
+        AssertThat(doc.Fields, Empty());
     }
 
     public virtual void TestConstructorExceptions()
@@ -119,9 +119,9 @@ public class TestDocument : LuceneTestCase
     public virtual void TestClearDocument()
     {
         Document doc = MakeDocumentWithFields();
-        AssertThat(doc.GetFields(), HasSize(10));
+        AssertThat(doc.Fields, HasSize(10));
         doc.Clear();
-        AssertThat(doc.GetFields(), Empty());
+        AssertThat(doc.Fields, Empty());
     }
 
     /// <summary>
@@ -130,8 +130,8 @@ public class TestDocument : LuceneTestCase
     public virtual void TestGetFieldsImmutable()
     {
         Document doc = MakeDocumentWithFields();
-        AssertThat(doc.GetFields(), HasSize(10));
-        IList<IIndexableField> fields = doc.GetFields();
+        AssertThat(doc.Fields, HasSize(10));
+        IList<IIndexableField> fields = doc.Fields;
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             fields.Add(new StringField("name", "value", Field.Store.No));
@@ -166,9 +166,9 @@ public class TestDocument : LuceneTestCase
         // search for something that does exist
         Query query = new TermQuery(new Term("keyword", "test1"));
         // ensure that queries return expected results without DateFilter first
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertThat(hits, ArrayWithSize(1));
-        DoAssert(searcher.StoredFields().Document(hits[0].doc), true);
+        DoAssert(searcher.GetStoredFields().GetDocument(hits[0].Doc), true);
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -191,9 +191,9 @@ public class TestDocument : LuceneTestCase
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         PhraseQuery query = new PhraseQuery("indexed_not_tokenized", "test1", "test2");
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertThat(hits, ArrayWithSize(1));
-        DoAssert(searcher.StoredFields().Document(hits[0].doc), true);
+        DoAssert(searcher.GetStoredFields().GetDocument(hits[0].Doc), true);
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -236,18 +236,18 @@ public class TestDocument : LuceneTestCase
             AssertThat(unstoredFieldValues, ArrayWithSize(2));
         }
 
-        AssertThat(keywordFieldValues[0].StringValue(), EqualTo("test1"));
-        AssertThat(keywordFieldValues[1].StringValue(), EqualTo("test2"));
-        AssertThat(textFieldValues[0].StringValue(), EqualTo("test1"));
-        AssertThat(textFieldValues[1].StringValue(), EqualTo("test2"));
-        AssertThat(unindexedFieldValues[0].StringValue(), EqualTo("test1"));
-        AssertThat(unindexedFieldValues[1].StringValue(), EqualTo("test2"));
+        AssertThat(keywordFieldValues[0].StringValue, EqualTo("test1"));
+        AssertThat(keywordFieldValues[1].StringValue, EqualTo("test2"));
+        AssertThat(textFieldValues[0].StringValue, EqualTo("test1"));
+        AssertThat(textFieldValues[1].StringValue, EqualTo("test2"));
+        AssertThat(unindexedFieldValues[0].StringValue, EqualTo("test1"));
+        AssertThat(unindexedFieldValues[1].StringValue, EqualTo("test2"));
         // this test cannot work for documents retrieved from the index
         // since unstored fields will obviously not be returned
         if (!fromIndex)
         {
-            AssertThat(unstoredFieldValues[0].StringValue(), EqualTo("test1"));
-            AssertThat(unstoredFieldValues[1].StringValue(), EqualTo("test2"));
+            AssertThat(unstoredFieldValues[0].StringValue, EqualTo("test1"));
+            AssertThat(unstoredFieldValues[1].StringValue, EqualTo("test2"));
         }
     }
 
@@ -268,20 +268,20 @@ public class TestDocument : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = new TermQuery(new Term("keyword", "test"));
         // ensure that queries return expected results without DateFilter first
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertThat(hits, ArrayWithSize(3));
         HashSet<string> seen = new HashSet<string>();
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc2 = storedFields.Document(hits[i].doc);
+            Document doc2 = storedFields.GetDocument(hits[i].Doc);
             Field f = (Field)doc2.GetField("id");
-            switch (f.StringValue())
+            switch (f.StringValue)
             {
                 case "id1":
                 case "id2":
                 case "id3":
-                    seen.Add(f.StringValue());
+                    seen.Add(f.StringValue);
                     break;
                 default:
                     Fail("unexpected id field");
@@ -318,7 +318,7 @@ public class TestDocument : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         iw.AddDocument(doc);
         DirectoryReader ir = iw.GetReader();
-        Document sdoc = ir.StoredFields().Document(0);
+        Document sdoc = ir.GetStoredFields().GetDocument(0);
         AssertThat(sdoc["int"], EqualTo("5"));
         AssertThat(sdoc["somethingElse"], NullValue());
         AssertThat(doc.GetValues("int"), ArrayContaining("5", "4"));

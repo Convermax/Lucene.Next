@@ -23,8 +23,8 @@ public class TestExtendableQueryParser : TestQueryParser
         if (a == null)
             a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         QueryParser qp = extensions == null ? new ExtendableQueryParser(GetDefaultField(), a) : new ExtendableQueryParser(GetDefaultField(), a, extensions);
-        qp.SetDefaultOperator(QueryParserBase.OrOperator);
-        qp.SetSplitOnWhitespace(splitOnWhitespace);
+        qp.DefaultOperator = QueryParserBase.OrOperator;
+        qp.SplitOnWhitespace = splitOnWhitespace;
         return qp;
     }
 
@@ -50,20 +50,20 @@ public class TestExtendableQueryParser : TestQueryParser
             Query query = parser.Parse(String.Format(Locale.Root, "{0}:foo bar", field));
             AssertTrue("expected instance of BooleanQuery but was " + query.GetType(), query is BooleanQuery);
             BooleanQuery bquery = (BooleanQuery)query;
-            BooleanClause[] clauses = bquery.Clauses().ToArray();
+            BooleanClause[] clauses = bquery.Clauses.ToArray();
             AssertEquals(2, clauses.Length);
             BooleanClause booleanClause = clauses[0];
-            query = booleanClause.query;
+            query = booleanClause.Query;
             AssertTrue("expected instance of TermQuery but was " + query.GetType(), query is TermQuery);
             TermQuery tquery = (TermQuery)query;
-            AssertEquals("aField", tquery.GetTerm().Field());
-            AssertEquals("foo", tquery.GetTerm().Text());
+            AssertEquals("aField", tquery.Term.Field);
+            AssertEquals("foo", tquery.Term.Text);
             booleanClause = clauses[1];
-            query = booleanClause.query;
+            query = booleanClause.Query;
             AssertTrue("expected instance of TermQuery but was " + query.GetType(), query is TermQuery);
             tquery = (TermQuery)query;
-            AssertEquals(GetDefaultField(), tquery.GetTerm().Field());
-            AssertEquals("bar", tquery.GetTerm().Text());
+            AssertEquals(GetDefaultField(), tquery.Term.Field);
+            AssertEquals("bar", tquery.Term.Text);
         }
     }
 
@@ -78,8 +78,8 @@ public class TestExtendableQueryParser : TestQueryParser
             Query parse = parser.Parse(String.Format(Locale.Root, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)parse;
-            AssertEquals(GetDefaultField(), tquery.GetTerm().Field());
-            AssertEquals("foo & bar", tquery.GetTerm().Text());
+            AssertEquals(GetDefaultField(), tquery.Term.Field);
+            AssertEquals("foo & bar", tquery.Term.Text);
         }
     }
 
@@ -99,8 +99,8 @@ public class TestExtendableQueryParser : TestQueryParser
             Query parse = parser.Parse(String.Format(Locale.Root, "{0}:\"foo \\& bar\"", field));
             AssertTrue("expected instance of TermQuery but was " + parse.GetType(), parse is TermQuery);
             TermQuery tquery = (TermQuery)parse;
-            AssertEquals("afield", tquery.GetTerm().Field());
-            AssertEquals("foo & bar", tquery.GetTerm().Text());
+            AssertEquals("afield", tquery.Term.Field);
+            AssertEquals("foo & bar", tquery.Term.Text);
         }
     }
 }

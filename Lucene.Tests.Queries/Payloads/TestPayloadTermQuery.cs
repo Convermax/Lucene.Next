@@ -113,7 +113,7 @@ public class TestPayloadTermQuery : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(GetOnlyLeafReader(reader));
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
     }
 
     public override void Dispose()
@@ -131,15 +131,15 @@ public class TestPayloadTermQuery : LuceneTestCase
         SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term("field", "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
-        AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        AssertTrue("hits Size: " + hits.TotalHits.Value + " is not: " + 100, hits.TotalHits.Value == 100);
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            ScoreDoc doc = hits.scoreDocs[i];
-            AssertTrue(doc.score + " does not equal: " + 1, doc.score == 1);
+            ScoreDoc doc = hits.ScoreDocs[i];
+            AssertTrue(doc.Score + " does not equal: " + 1, doc.Score == 1);
         }
 
         CheckHits.CheckExplanations(query, PayloadHelper.FieldName, searcher, true);
-        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertTrue("spans is null and it shouldn't be", spans != null); /*float score = hits.score(0);
     for (int i =1; i < hits.length(); i++)
     {
@@ -162,30 +162,30 @@ public class TestPayloadTermQuery : LuceneTestCase
         SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.MultiField, "seventy")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
-        AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 100, hits.totalHits.value == 100);
+        AssertTrue("hits Size: " + hits.TotalHits.Value + " is not: " + 100, hits.TotalHits.Value == 100);
         // they should all have the exact same score, because they all contain seventy once, and we set
         // all the other similarity factors to be 1
         // System.out.println("Hash: " + seventyHash + " Twice Hash: " + 2*seventyHash);
         // there should be exactly 10 items that score a 4, all the rest should score a 2
         // The 10 items are: 70 + i*100 where i in [0-9]
         int numTens = 0;
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            ScoreDoc doc = hits.scoreDocs[i];
-            if (doc.doc % 10 == 0)
+            ScoreDoc doc = hits.ScoreDocs[i];
+            if (doc.Doc % 10 == 0)
             {
                 numTens++;
-                AssertTrue(doc.score + " does not equal: " + 4.0, doc.score == 4.0);
+                AssertTrue(doc.Score + " does not equal: " + 4.0, doc.Score == 4.0);
             }
             else
             {
-                AssertTrue(doc.score + " does not equal: " + 2, doc.score == 2);
+                AssertTrue(doc.Score + " does not equal: " + 2, doc.Score == 2);
             }
         }
 
         AssertTrue(numTens + " does not equal: " + 10, numTens == 10);
         CheckHits.CheckExplanations(query, "field", searcher, true);
-        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Lucene.Queries.Spans.Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         // should be two matches per document
         int count = 0;
@@ -206,7 +206,7 @@ public class TestPayloadTermQuery : LuceneTestCase
         SpanQuery query = new PayloadScoreQuery(new SpanTermQuery(new Term(PayloadHelper.FieldName, "junk")), new MaxPayloadFunction(), IPayloadDecoder.FloatDecoder);
         TopDocs hits = searcher.Search(query, 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
-        AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 0, hits.totalHits.value == 0);
+        AssertTrue("hits Size: " + hits.TotalHits.Value + " is not: " + 0, hits.TotalHits.Value == 0);
     }
 
     public virtual void TestNoPayload()
@@ -220,7 +220,7 @@ public class TestPayloadTermQuery : LuceneTestCase
         query.Add(c2);
         TopDocs hits = searcher.Search(query.Build(), 100);
         AssertTrue("hits is null and it shouldn't be", hits != null);
-        AssertTrue("hits Size: " + hits.totalHits.value + " is not: " + 1, hits.totalHits.value == 1);
+        AssertTrue("hits Size: " + hits.TotalHits.Value + " is not: " + 1, hits.TotalHits.Value == 1);
         int[] results = new int[1];
         // hits.scoreDocs[0].doc;
         results[0] = 0;

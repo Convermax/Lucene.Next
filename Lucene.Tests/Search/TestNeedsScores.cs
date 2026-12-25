@@ -26,7 +26,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         searcher = NewSearcher(reader);
         // Needed so that the cache doesn't consume weights with ScoreMode.CompleteNoScores for the
         // purpose of populating the cache.
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         iw.Dispose();
     }
 
@@ -47,7 +47,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         bq.Add(new AssertNeedsScores(required, ScoreMode.TopScores), Occur.Must);
         bq.Add(new AssertNeedsScores(prohibited, ScoreMode.CompleteNoScores), Occur.MustNot);
         // we exclude 3
-        AssertEquals(4, searcher.Search(bq.Build(), 5).totalHits.value);
+        AssertEquals(4, searcher.Search(bq.Build(), 5).TotalHits.Value);
     }
 
     /// <summary>
@@ -61,13 +61,13 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         Query constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.CompleteNoScores));
         AssertEquals(5, searcher.Count(constantScore));
         TopDocs hits = searcher.Search(constantScore, new TopScoreDocCollectorManager(5, null, int.MaxValue));
-        AssertEquals(5, hits.totalHits.value);
+        AssertEquals(5, hits.TotalHits.Value);
         // Queries that support dynamic pruning like top-score or top-doc queries that do not compute
         // the hit count should use TopDocs
         constantScore = new ConstantScoreQuery(new AssertNeedsScores(term, ScoreMode.TopDocs));
-        AssertEquals(5, searcher.Search(constantScore, 5).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc)).totalHits.value);
-        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc, SortField.FieldScore)).totalHits.value);
+        AssertEquals(5, searcher.Search(constantScore, 5).TotalHits.Value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc)).TotalHits.Value);
+        AssertEquals(5, searcher.Search(constantScore, 5, new Sort(SortField.FieldDoc, SortField.FieldScore)).TotalHits.Value);
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
     public virtual void TestSortByField()
     {
         Query query = new AssertNeedsScores(MatchAllDocsQuery.Instance, ScoreMode.TopDocs);
-        AssertEquals(5, searcher.Search(query, 5, Sort.Indexorder).totalHits.value);
+        AssertEquals(5, searcher.Search(query, 5, Sort.Indexorder).TotalHits.Value);
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
     public virtual void TestSortByScore()
     {
         Query query = new AssertNeedsScores(MatchAllDocsQuery.Instance, ScoreMode.TopScores);
-        AssertEquals(5, searcher.Search(query, 5, Sort.Relevance).totalHits.value);
+        AssertEquals(5, searcher.Search(query, 5, Sort.Relevance).TotalHits.Value);
     }
 
     /// <summary>
@@ -116,10 +116,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
                 return scorer;
             }
 
-            public override long Cost()
-            {
-                return scorer.GetEnumerator().Cost();
-            }
+            public override long Cost => scorer.GetIterator().Cost;
 
             private readonly AssertNeedsScores pclass;
             private readonly Scorer scorer;
@@ -135,9 +132,9 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                var scorerSupplier = w.ScorerSupplier(context);
+                var scorerSupplier = w.GetScorerSupplier(context);
                 if (scorerSupplier == null)
                 {
                     return null;
@@ -180,7 +177,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         public override int GetHashCode()
         {
             int prime = 31;
-            int result = ClassHash();
+            int result = ClassHash;
             result = prime * result + @in.GetHashCode();
             result = prime * result + value.GetHashCode();
             return result;

@@ -27,7 +27,7 @@ public class TestCodecReported : WithNestedTests
         public static string codecName;
         public virtual void TestDummy()
         {
-            codecName = Codec.GetDefault().GetName();
+            codecName = Codec.Default.Name;
             JUnitAssert.Fail();
         }
     }

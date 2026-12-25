@@ -64,7 +64,7 @@ public class AxiomaticF3EXP : Axiomatic
     /// </summary>
     protected override double Idf(BasicStats stats, double freq, double docLen)
     {
-        return Math.Pow((stats.GetNumberOfDocuments() + 1.0) / stats.GetDocFreq(), this.k);
+        return Math.Pow((stats.NumberOfDocuments + 1.0) / stats.DocFreq, this.k);
     }
 
     /// <summary>
@@ -72,7 +72,7 @@ public class AxiomaticF3EXP : Axiomatic
     /// </summary>
     protected override double Gamma(BasicStats stats, double freq, double docLen)
     {
-        return (docLen - this.queryLen) * this.s * this.queryLen / stats.GetAvgFieldLength();
+        return (docLen - this.queryLen) * this.s * this.queryLen / stats.AvgFieldLength;
     }
 
     protected override Explanation TfExplain(BasicStats stats, double freq, double docLen)
@@ -92,6 +92,6 @@ public class AxiomaticF3EXP : Axiomatic
 
     protected override Explanation IdfExplain(BasicStats stats, double freq, double docLen)
     {
-        return Explanation.Match((float)Idf(stats, freq, docLen), "idf, inverted document frequency computed as " + "Math.pow((N + 1) / n, k) from:", Explanation.Match((float)stats.GetNumberOfDocuments(), "N, total number of documents with field"), Explanation.Match((float)stats.GetDocFreq(), "n, number of documents containing term"));
+        return Explanation.Match((float)Idf(stats, freq, docLen), "idf, inverted document frequency computed as " + "Math.pow((N + 1) / n, k) from:", Explanation.Match((float)stats.NumberOfDocuments, "N, total number of documents with field"), Explanation.Match((float)stats.DocFreq, "n, number of documents containing term"));
     }
 }

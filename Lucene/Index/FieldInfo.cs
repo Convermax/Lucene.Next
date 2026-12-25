@@ -11,11 +11,11 @@ public sealed class FieldInfo
     /// <summary>
     /// Field's name
     /// </summary>
-    public readonly string name;
+    public readonly string Name;
     /// <summary>
     /// Internal field number
     /// </summary>
-    public readonly int number;
+    public readonly int Number;
     private DocValuesType docValuesType = DocValuesType.None;
     private readonly DocValuesSkipIndexType docValuesSkipIndex;
     // True if any document indexed term vectors
@@ -46,8 +46,8 @@ public sealed class FieldInfo
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public FieldInfo(string name, int number, bool storeTermVector, bool omitNorms, bool storePayloads, IndexOptions indexOptions, DocValuesType docValues, DocValuesSkipIndexType docValuesSkipIndex, long dvGen, IDictionary<string, string> attributes, int pointDimensionCount, int pointIndexDimensionCount, int pointNumBytes, int vectorDimension, VectorEncoding vectorEncoding, VectorSimilarityFunction vectorSimilarityFunction, bool softDeletesField, bool isParentField)
     {
-        this.name = Objects.RequireNonNull(name);
-        this.number = number;
+        this.Name = Objects.RequireNonNull(name);
+        this.Number = number;
         this.docValuesType = Objects.RequireNonNull(docValues, "DocValuesType must not be null (field: \"" + name + "\")");
         this.docValuesSkipIndex = docValuesSkipIndex;
         this.indexOptions = Objects.RequireNonNull(indexOptions, "IndexOptions must not be null (field: \"" + name + "\")");
@@ -89,75 +89,75 @@ public sealed class FieldInfo
             // Cannot store payloads unless positions are indexed:
             if (!indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) && storePayloads)
             {
-                throw new ArgumentException("indexed field '" + name + "' cannot have payloads without positions");
+                throw new ArgumentException("indexed field '" + Name + "' cannot have payloads without positions");
             }
         }
         else
         {
             if (storeTermVector)
             {
-                throw new ArgumentException("non-indexed field '" + name + "' cannot store term vectors");
+                throw new ArgumentException("non-indexed field '" + Name + "' cannot store term vectors");
             }
 
             if (storePayloads)
             {
-                throw new ArgumentException("non-indexed field '" + name + "' cannot store payloads");
+                throw new ArgumentException("non-indexed field '" + Name + "' cannot store payloads");
             }
 
             if (omitNorms)
             {
-                throw new ArgumentException("non-indexed field '" + name + "' cannot omit norms");
+                throw new ArgumentException("non-indexed field '" + Name + "' cannot omit norms");
             }
         }
 
         if (docValuesSkipIndex.IsCompatibleWith(docValuesType) == false)
         {
-            throw new ArgumentException("field '" + name + "' cannot have docValuesSkipIndexType=" + docValuesSkipIndex.Name() + " with doc values type " + docValuesType.Name());
+            throw new ArgumentException("field '" + Name + "' cannot have docValuesSkipIndexType=" + docValuesSkipIndex.Name() + " with doc values type " + docValuesType.Name());
         }
 
         if (dvGen != -1 && docValuesType == DocValuesType.None)
         {
-            throw new ArgumentException("field '" + name + "' cannot have a docvalues update generation without having docvalues");
+            throw new ArgumentException("field '" + Name + "' cannot have a docvalues update generation without having docvalues");
         }
 
         if (pointDimensionCount < 0)
         {
-            throw new ArgumentException("pointDimensionCount must be >= 0; got " + pointDimensionCount + " (field: '" + name + "')");
+            throw new ArgumentException("pointDimensionCount must be >= 0; got " + pointDimensionCount + " (field: '" + Name + "')");
         }
 
         if (pointIndexDimensionCount < 0)
         {
-            throw new ArgumentException("pointIndexDimensionCount must be >= 0; got " + pointIndexDimensionCount + " (field: '" + name + "')");
+            throw new ArgumentException("pointIndexDimensionCount must be >= 0; got " + pointIndexDimensionCount + " (field: '" + Name + "')");
         }
 
         if (pointNumBytes < 0)
         {
-            throw new ArgumentException("pointNumBytes must be >= 0; got " + pointNumBytes + " (field: '" + name + "')");
+            throw new ArgumentException("pointNumBytes must be >= 0; got " + pointNumBytes + " (field: '" + Name + "')");
         }
 
         if (pointDimensionCount != 0 && pointNumBytes == 0)
         {
-            throw new ArgumentException("pointNumBytes must be > 0 when pointDimensionCount=" + pointDimensionCount + " (field: '" + name + "')");
+            throw new ArgumentException("pointNumBytes must be > 0 when pointDimensionCount=" + pointDimensionCount + " (field: '" + Name + "')");
         }
 
         if (pointIndexDimensionCount != 0 && pointDimensionCount == 0)
         {
-            throw new ArgumentException("pointIndexDimensionCount must be 0 when pointDimensionCount=0" + " (field: '" + name + "')");
+            throw new ArgumentException("pointIndexDimensionCount must be 0 when pointDimensionCount=0" + " (field: '" + Name + "')");
         }
 
         if (pointNumBytes != 0 && pointDimensionCount == 0)
         {
-            throw new ArgumentException("pointDimensionCount must be > 0 when pointNumBytes=" + pointNumBytes + " (field: '" + name + "')");
+            throw new ArgumentException("pointDimensionCount must be > 0 when pointNumBytes=" + pointNumBytes + " (field: '" + Name + "')");
         }
 
         if (vectorDimension < 0)
         {
-            throw new ArgumentException("vectorDimension must be >=0; got " + vectorDimension + " (field: '" + name + "')");
+            throw new ArgumentException("vectorDimension must be >=0; got " + vectorDimension + " (field: '" + Name + "')");
         }
 
         if (softDeletesField && isParentField)
         {
-            throw new ArgumentException("field can't be used as soft-deletes field and parent document field (field: '" + name + "')");
+            throw new ArgumentException("field can't be used as soft-deletes field and parent document field (field: '" + Name + "')");
         }
     }
 
@@ -168,8 +168,8 @@ public sealed class FieldInfo
     /// <exception cref="ArgumentException">if the field schemas are not the same</exception>
     internal void VerifySameSchema(FieldInfo o)
     {
-        string fieldName = this.name;
-        VerifySameIndexOptions(fieldName, this.indexOptions, o.GetIndexOptions());
+        string fieldName = this.Name;
+        VerifySameIndexOptions(fieldName, this.indexOptions, o.IndexOptions);
         if (this.indexOptions != IndexOptions.None)
         {
             VerifySameOmitNorms(fieldName, this.omitNorms, o.omitNorms);
@@ -274,42 +274,42 @@ public sealed class FieldInfo
     {
         if (dimensionCount <= 0)
         {
-            throw new ArgumentException("point dimension count must be >= 0; got " + dimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("point dimension count must be >= 0; got " + dimensionCount + " for field=\"" + Name + "\"");
         }
 
         if (indexDimensionCount > PointValues.MaxIndexDimensions)
         {
-            throw new ArgumentException("point index dimension count must be < PointValues.MAX_INDEX_DIMENSIONS (= " + PointValues.MaxIndexDimensions + "); got " + indexDimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("point index dimension count must be < PointValues.MAX_INDEX_DIMENSIONS (= " + PointValues.MaxIndexDimensions + "); got " + indexDimensionCount + " for field=\"" + Name + "\"");
         }
 
         if (indexDimensionCount > dimensionCount)
         {
-            throw new ArgumentException("point index dimension count must be <= point dimension count (= " + dimensionCount + "); got " + indexDimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("point index dimension count must be <= point dimension count (= " + dimensionCount + "); got " + indexDimensionCount + " for field=\"" + Name + "\"");
         }
 
         if (numBytes <= 0)
         {
-            throw new ArgumentException("point numBytes must be >= 0; got " + numBytes + " for field=\"" + name + "\"");
+            throw new ArgumentException("point numBytes must be >= 0; got " + numBytes + " for field=\"" + Name + "\"");
         }
 
         if (numBytes > PointValues.MaxNumBytes)
         {
-            throw new ArgumentException("point numBytes must be <= PointValues.MAX_NUM_BYTES (= " + PointValues.MaxNumBytes + "); got " + numBytes + " for field=\"" + name + "\"");
+            throw new ArgumentException("point numBytes must be <= PointValues.MAX_NUM_BYTES (= " + PointValues.MaxNumBytes + "); got " + numBytes + " for field=\"" + Name + "\"");
         }
 
         if (pointDimensionCount != 0 && pointDimensionCount != dimensionCount)
         {
-            throw new ArgumentException("cannot change point dimension count from " + pointDimensionCount + " to " + dimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("cannot change point dimension count from " + pointDimensionCount + " to " + dimensionCount + " for field=\"" + Name + "\"");
         }
 
         if (pointIndexDimensionCount != 0 && pointIndexDimensionCount != indexDimensionCount)
         {
-            throw new ArgumentException("cannot change point index dimension count from " + pointIndexDimensionCount + " to " + indexDimensionCount + " for field=\"" + name + "\"");
+            throw new ArgumentException("cannot change point index dimension count from " + pointIndexDimensionCount + " to " + indexDimensionCount + " for field=\"" + Name + "\"");
         }
 
         if (pointNumBytes != 0 && pointNumBytes != numBytes)
         {
-            throw new ArgumentException("cannot change point numBytes from " + pointNumBytes + " to " + numBytes + " for field=\"" + name + "\"");
+            throw new ArgumentException("cannot change point numBytes from " + pointNumBytes + " to " + numBytes + " for field=\"" + Name + "\"");
         }
 
         pointDimensionCount = dimensionCount;
@@ -321,123 +321,78 @@ public sealed class FieldInfo
     /// <summary>
     /// Return point data dimension count
     /// </summary>
-    public int GetPointDimensionCount()
-    {
-        return pointDimensionCount;
-    }
+    public int PointDimensionCount => pointDimensionCount;
 
     /// <summary>
     /// Return point data dimension count
     /// </summary>
-    public int GetPointIndexDimensionCount()
-    {
-        return pointIndexDimensionCount;
-    }
+    public int PointIndexDimensionCount => pointIndexDimensionCount;
 
     /// <summary>
     /// Return number of bytes per dimension
     /// </summary>
-    public int GetPointNumBytes()
-    {
-        return pointNumBytes;
-    }
+    public int PointNumBytes => pointNumBytes;
 
     /// <summary>
     /// Returns the number of dimensions of the vector value
     /// </summary>
-    public int GetVectorDimension()
-    {
-        return vectorDimension;
-    }
+    public int VectorDimension => vectorDimension;
 
     /// <summary>
     /// Returns the number of dimensions of the vector value
     /// </summary>
-    public VectorEncoding GetVectorEncoding()
-    {
-        return vectorEncoding;
-    }
+    public VectorEncoding VectorEncoding => vectorEncoding;
 
     /// <summary>
     /// Returns <see cref="VectorSimilarityFunction"/> for the field
     /// </summary>
-    public VectorSimilarityFunction GetVectorSimilarityFunction()
-    {
-        return vectorSimilarityFunction;
-    }
-
-    /// <summary>
-    /// Record that this field is indexed with docvalues, with the specified type
-    /// </summary>
-    public void SetDocValuesType(DocValuesType type)
-    {
-        if (docValuesType != DocValuesType.None && type != DocValuesType.None && docValuesType != type)
-        {
-            throw new ArgumentException("cannot change DocValues type from " + docValuesType.Name() + " to " + type.Name() + " for field \"" + name + "\"");
-        }
-
-        docValuesType = type;
-        this.CheckConsistency();
-    }
+    public VectorSimilarityFunction VectorSimilarityFunction => vectorSimilarityFunction;
 
     /// <summary>
     /// Returns IndexOptions for the field, or IndexOptions.NONE if the field is not indexed
     /// </summary>
-    public IndexOptions GetIndexOptions()
-    {
-        return indexOptions;
-    }
-
-    /// <summary>
-    /// Returns name of this field
-    /// </summary>
-    /// <returns>name</returns>
-    public string GetName()
-    {
-        return name;
-    }
+    public IndexOptions IndexOptions => indexOptions;
 
     /// <summary>
     /// Returns the field number
     /// </summary>
     /// <returns>field number</returns>
-    public int GetFieldNumber()
-    {
-        return number;
-    }
+    public int FieldNumber => Number;
 
     /// <summary>
-    /// Returns <see cref="DocValuesType"/> of the docValues; this is <c>DocValuesType.NONE</c> if the field
-    /// has no docvalues.
+    /// Record that this field is indexed with docvalues, with the specified type
     /// </summary>
-    public DocValuesType GetDocValuesType()
+    public DocValuesType DocValuesType
     {
-        return docValuesType;
+        get => docValuesType;
+        set
+        {
+            if (docValuesType != DocValuesType.None && value != DocValuesType.None && docValuesType != value)
+            {
+                throw new ArgumentException("cannot change DocValues type from " + docValuesType.Name() + " to " + value.Name() + " for field \"" + Name + "\"");
+            }
+
+            docValuesType = value;
+            this.CheckConsistency();
+        }
     }
 
     /// <summary>
     /// Returns true if, and only if, this field has a skip index.
     /// </summary>
-    public DocValuesSkipIndexType DocValuesSkipIndexType()
-    {
-        return docValuesSkipIndex;
-    }
+    public DocValuesSkipIndexType DocValuesSkipIndexType => docValuesSkipIndex;
 
     /// <summary>
-    /// Sets the docValues generation of this field.
+    /// Gets or sets the docValues generation of this field.
     /// </summary>
-    internal void SetDocValuesGen(long dvGen)
+    public long DocValuesGen
     {
-        this.dvGen = dvGen;
-        this.CheckConsistency();
-    }
-
-    /// <summary>
-    /// Returns the docValues generation of this field, or -1 if no docValues updates exist for it.
-    /// </summary>
-    public long GetDocValuesGen()
-    {
-        return dvGen;
+        get => dvGen;
+        internal set
+        {
+            this.dvGen = value;
+            this.CheckConsistency();
+        }
     }
 
     internal void SetStoreTermVectors()
@@ -459,10 +414,7 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns true if norms are explicitly omitted for this field
     /// </summary>
-    public bool OmitsNorms()
-    {
-        return omitNorms;
-    }
+    public bool OmitsNorms => omitNorms;
 
     /// <summary>
     /// Omit norms for this field.
@@ -481,34 +433,22 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns true if this field actually has any norms.
     /// </summary>
-    public bool HasNorms()
-    {
-        return indexOptions != IndexOptions.None && omitNorms == false;
-    }
+    public bool HasNorms => indexOptions != IndexOptions.None && omitNorms == false;
 
     /// <summary>
     /// Returns true if any payloads exist for this field.
     /// </summary>
-    public bool HasPayloads()
-    {
-        return storePayloads;
-    }
+    public bool HasPayloads => storePayloads;
 
     /// <summary>
     /// Returns true if any term vectors exist for this field.
     /// </summary>
-    public bool HasTermVectors()
-    {
-        return storeTermVector;
-    }
+    public bool HasTermVectors => storeTermVector;
 
     /// <summary>
     /// Returns whether any (numeric) vector values exist for this field
     /// </summary>
-    public bool HasVectorValues()
-    {
-        return vectorDimension > 0;
-    }
+    public bool HasVectorValues => vectorDimension > 0;
 
     /// <summary>
     /// Get a codec attribute value, or null if it does not exist
@@ -572,37 +512,31 @@ public sealed class FieldInfo
     /// <summary>
     /// Returns internal codec attributes map.
     /// </summary>
-    public IDictionary<string, string> Attributes()
+    public IDictionary<string, string> Attributes
     {
-        lock (this)
+        get
         {
-            return attributes;
+            lock (this)
+            {
+                return attributes;
+            }
         }
     }
 
     /// <summary>
     /// Returns true if this field is configured and used as the soft-deletes field. See <c>IndexWriterConfig.SoftDeletesField</c>
     /// </summary>
-    public bool IsSoftDeletesField()
-    {
-        return softDeletesField;
-    }
+    public bool IsSoftDeletesField => softDeletesField;
 
     /// <summary>
     /// Returns true if this field is configured and used as the parent document field field. See
     /// <see cref="IndexWriterConfig.SetParentField(string)"/>
     /// </summary>
-    public bool IsParentField()
-    {
-        return isParentField;
-    }
+    public bool IsParentField => isParentField;
 
     /// <summary>
     /// Returns true if the field has custom term frequencies indexed that are to be treated as opaque
     /// values, while the term frequency for statistical and scoring purposes is treated as 1.
     /// </summary>
-    public bool IsTermDocField()
-    {
-        return indexOptions == IndexOptions.DocsAndCustomFreqs;
-    }
+    public bool IsTermDocField => indexOptions == IndexOptions.DocsAndCustomFreqs;
 }

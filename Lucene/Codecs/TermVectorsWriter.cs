@@ -129,8 +129,8 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
                     }
 
                     payload.GrowNoCopy(payloadLength);
-                    positions.ReadBytes(payload.Bytes(), 0, payloadLength);
-                    payload.SetLength(payloadLength);
+                    positions.ReadBytes(payload.Bytes, 0, payloadLength);
+                    payload.Length = payloadLength;
                     thisPayload = payload.Get();
                 }
                 else
@@ -189,19 +189,19 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
     public virtual int Merge(MergeState mergeState)
     {
         IList<TermVectorsMergeSub> subs = new List<TermVectorsMergeSub>();
-        for (int i = 0; i < mergeState.termVectorsReaders.Length; i++)
+        for (int i = 0; i < mergeState.TermVectorsReaders.Length; i++)
         {
-            TermVectorsReader reader = mergeState.termVectorsReaders[i];
+            TermVectorsReader reader = mergeState.TermVectorsReaders[i];
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity(mergeState.oneMerge);
+                reader.CheckIntegrity(mergeState.OneMerge);
             }
 
-            subs.Add(new TermVectorsMergeSub(mergeState.docMaps[i], reader, mergeState.maxDocs[i]));
+            subs.Add(new TermVectorsMergeSub(mergeState.DocMaps[i], reader, mergeState.MaxDocs[i]));
         }
 
-        DocIDMerger<TermVectorsMergeSub> docIDMerger = DocIDMerger<TermVectorsMergeSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<TermVectorsMergeSub> docIDMerger = DocIDMerger<TermVectorsMergeSub>.Of(subs, mergeState.NeedsIndexSort);
         int docCount = 0;
         while (true)
         {
@@ -263,29 +263,29 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
         foreach (string fieldName in vectors)
         {
             fieldCount++;
-            FieldInfo fieldInfo = mergeState.mergeFieldInfos.FieldInfo(fieldName);
+            FieldInfo fieldInfo = mergeState.MergeFieldInfos.GetFieldInfo(fieldName);
             if (Asserts.Enabled && !(lastFieldName == null || string.CompareOrdinal(fieldName, lastFieldName) > 0))
                 throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
-            Terms terms = vectors.Terms(fieldName);
+            Terms terms = vectors.GetTerms(fieldName);
             if (terms == null)
             {
                 // FieldsEnum shouldn't lie...
                 continue;
             }
 
-            bool hasPositions = terms.HasPositions();
-            bool hasOffsets = terms.HasOffsets();
-            bool hasPayloads = terms.HasPayloads();
+            bool hasPositions = terms.HasPositions;
+            bool hasOffsets = terms.HasOffsets;
+            bool hasPayloads = terms.HasPayloads;
             if (Asserts.Enabled && !(!hasPayloads || hasPositions))
                 throw new InvalidOperationException("!hasPayloads||hasPositions");
-            int numTerms = (int)terms.Size();
+            int numTerms = (int)terms.Count;
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
                 // function
                 numTerms = 0;
-                termsEnum = terms.GetEnumerator();
+                termsEnum = terms.GetIterator();
                 while (termsEnum.Next() != null)
                 {
                     numTerms++;
@@ -293,28 +293,28 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
             }
 
             StartField(fieldInfo, numTerms, hasPositions, hasOffsets, hasPayloads);
-            termsEnum = terms.GetEnumerator();
+            termsEnum = terms.GetIterator();
             int termCount = 0;
             while (termsEnum.Next() != null)
             {
                 termCount++;
-                int freq = (int)termsEnum.TotalTermFreq();
-                StartTerm(termsEnum.Term(), freq);
+                int freq = (int)termsEnum.TotalTermFreq;
+                StartTerm(termsEnum.Term, freq);
                 if (hasPositions || hasOffsets)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
+                    docsAndPositionsEnum = termsEnum.GetPostings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
                     if (Asserts.Enabled && !(docsAndPositionsEnum != null))
                         throw new InvalidOperationException("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
                     if (Asserts.Enabled && !(docID != DocIdSetIterator.NoMoreDocs))
                         throw new InvalidOperationException("docID!=DocIdSetIterator.NO_MORE_DOCS");
-                    if (Asserts.Enabled && !(docsAndPositionsEnum.Freq() == freq))
+                    if (Asserts.Enabled && !(docsAndPositionsEnum.Freq == freq))
                         throw new InvalidOperationException("docsAndPositionsEnum.Freq()==freq");
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
-                        int startOffset = docsAndPositionsEnum.StartOffset();
-                        int endOffset = docsAndPositionsEnum.EndOffset();
+                        int startOffset = docsAndPositionsEnum.StartOffset;
+                        int endOffset = docsAndPositionsEnum.EndOffset;
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                         if (Asserts.Enabled && !(!hasPositions || pos >= 0))
                             throw new InvalidOperationException("!hasPositions||pos>=0");
@@ -336,5 +336,5 @@ public abstract class TermVectorsWriter : IDisposable, IAccountable
     }
 
     public abstract void Dispose();
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
 }

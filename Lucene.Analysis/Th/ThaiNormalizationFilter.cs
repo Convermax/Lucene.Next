@@ -21,7 +21,7 @@ public sealed class ThaiNormalizationFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAtt.IsKeyword())
+            if (!keywordAtt.IsKeyword)
             {
                 termAtt.SetLength(normalizer.Normalize(termAtt.Buffer, termAtt.Length));
             }

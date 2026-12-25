@@ -5,7 +5,7 @@ using Lucene.Util;
 namespace Lucene.Documents;
 
 /// <summary>
-/// A field whose value is stored so that <see cref="Lucene.Search.IndexSearcher.StoredFields"/> and <c>IndexReader.StoredFields</c> will return the field and its value.
+/// A field whose value is stored so that <see cref="Lucene.Search.IndexSearcher.GetStoredFields"/> and <c>IndexReader.StoredFields</c> will return the field and its value.
 /// </summary>
 public class StoredField : Field
 {

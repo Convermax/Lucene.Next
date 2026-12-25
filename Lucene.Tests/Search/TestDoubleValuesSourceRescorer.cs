@@ -76,19 +76,19 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
                 TermQuery query = new TermQuery(new Term("title", dictionary[Random().NextInt(dictionary.Count - 1)]));
                 TopDocs queryHits = s.Search(query, 50);
                 TopDocs rescoredHits = rescorer.Rescore(s, queryHits, 15);
-                AssertTrue(rescoredHits.scoreDocs.Length <= 15);
-                AssertEquals(queryHits.totalHits, rescoredHits.totalHits);
-                for (int i = 1; i < rescoredHits.scoreDocs.Length; i++)
+                AssertTrue(rescoredHits.ScoreDocs.Length <= 15);
+                AssertEquals(queryHits.TotalHits, rescoredHits.TotalHits);
+                for (int i = 1; i < rescoredHits.ScoreDocs.Length; i++)
                 {
-                    AssertTrue(rescoredHits.scoreDocs[i - 1].score > rescoredHits.scoreDocs[i].score);
+                    AssertTrue(rescoredHits.ScoreDocs[i - 1].Score > rescoredHits.ScoreDocs[i].Score);
                 }
 
-                foreach (ScoreDoc hit in rescoredHits.scoreDocs)
+                foreach (ScoreDoc hit in rescoredHits.ScoreDocs)
                 {
-                    AssertEquals(s.StoredFields().Document(hit.doc)[DocValStoredField], Convert.ToString((int)hit.score));
+                    AssertEquals(s.GetStoredFields().GetDocument(hit.Doc)[DocValStoredField], Convert.ToString((int)hit.Score));
                 }
 
-                int doc = rescoredHits.scoreDocs[0].doc;
+                int doc = rescoredHits.ScoreDocs[0].Doc;
                 Explanation e = rescorer.Explain(s, s.Explain(query, doc), doc);
                 string msg = e.ToString();
                 AssertTrue(msg.Contains("combined score from firstPass and DoubleValuesSource"));
@@ -110,14 +110,14 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
                 TermQuery query = new TermQuery(new Term("title", dictionary[Random().NextInt(dictionary.Count - 1)]));
                 TopDocs queryHits = s.Search(query, 50);
                 TopDocs rescoredHits1 = rescorer.Rescore(s, queryHits, 15);
-                int hits1Len = rescoredHits1.scoreDocs.Length;
+                int hits1Len = rescoredHits1.ScoreDocs.Length;
                 int hit2N = Math.Max(hits1Len / 2, 1);
                 TopDocs rescoredHits2 = rescorer.Rescore(s, queryHits, hit2N);
-                AssertEquals(hit2N, rescoredHits2.scoreDocs.Length);
+                AssertEquals(hit2N, rescoredHits2.ScoreDocs.Length);
                 for (int i = 0; i < hit2N; i++)
                 {
-                    AssertEquals(rescoredHits1.scoreDocs[i].doc, rescoredHits2.scoreDocs[i].doc);
-                    AssertEquals(rescoredHits1.scoreDocs[i].score, rescoredHits2.scoreDocs[i].score, 1E-5);
+                    AssertEquals(rescoredHits1.ScoreDocs[i].Doc, rescoredHits2.ScoreDocs[i].Doc);
+                    AssertEquals(rescoredHits1.ScoreDocs[i].Score, rescoredHits2.ScoreDocs[i].Score, 1E-5);
                 }
             }
         }
@@ -134,18 +134,18 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
                 TermQuery query = new TermQuery(new Term("title", dictionary[Random().NextInt(dictionary.Count - 1)]));
                 TopDocs queryHits = s.Search(query, 50);
                 TopDocs rescoredHits = rescorer.Rescore(s, queryHits, 15);
-                AssertTrue(rescoredHits.scoreDocs.Length <= 15);
-                AssertEquals(queryHits.totalHits, rescoredHits.totalHits);
-                for (int i = 0; i < rescoredHits.scoreDocs.Length; i++)
+                AssertTrue(rescoredHits.ScoreDocs.Length <= 15);
+                AssertEquals(queryHits.TotalHits, rescoredHits.TotalHits);
+                for (int i = 0; i < rescoredHits.ScoreDocs.Length; i++)
                 {
-                    AssertEquals(rescoredHits.scoreDocs[i].score, 0F, 1E-5);
+                    AssertEquals(rescoredHits.ScoreDocs[i].Score, 0F, 1E-5);
                     if (i > 0)
                     {
-                        AssertTrue(rescoredHits.scoreDocs[i - 1].doc < rescoredHits.scoreDocs[i].doc);
+                        AssertTrue(rescoredHits.ScoreDocs[i - 1].Doc < rescoredHits.ScoreDocs[i].Doc);
                     }
                 }
 
-                int doc = rescoredHits.scoreDocs[0].doc;
+                int doc = rescoredHits.ScoreDocs[0].Doc;
                 Explanation e = rescorer.Explain(s, s.Explain(query, doc), doc);
                 string msg = e.ToString();
                 AssertTrue(msg.Contains("combined score from firstPass and DoubleValuesSource"));

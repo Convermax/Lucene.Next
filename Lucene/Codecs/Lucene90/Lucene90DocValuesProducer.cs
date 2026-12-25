@@ -34,8 +34,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     /// </summary>
     internal Lucene90DocValuesProducer(SegmentReadState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension, string skipIndexCodec, string skipIndexExtension, string disiCodec, string disiExtension)
     {
-        string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
-        this.maxDoc = state.segmentInfo.MaxDoc();
+        string metaName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, metaExtension);
+        this.maxDoc = state.SegmentInfo.MaxDoc;
         numerics = new IntObjectHashMap<NumericEntry>();
         binaries = new IntObjectHashMap<BinaryEntry>();
         sorted = new IntObjectHashMap<SortedEntry>();
@@ -44,16 +44,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         skippers = new IntObjectHashMap<DocValuesSkipperEntry>();
         merging = false;
         // read in the entries from the metadata file.
-        using (ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput @in = state.Directory.OpenChecksumInput(metaName))
         {
             Exception priorE = null;
             try
             {
-                version = CodecUtil.CheckIndexHeader(@in, metaCodec, Lucene90DocValuesFormat.VersionStart, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-                ReadFields(@in, state.fieldInfos);
+                version = CodecUtil.CheckIndexHeader(@in, metaCodec, Lucene90DocValuesFormat.VersionStart, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+                ReadFields(@in, state.FieldInfos);
                 if (version < Lucene90DocValuesFormat.VersionSkipperMaxValueCount)
                 {
-                    InferMaxValueCounts(state.fieldInfos);
+                    InferMaxValueCounts(state.FieldInfos);
                 }
             }
             catch (Exception exception)
@@ -66,12 +66,12 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
+        string dataName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, dataExtension);
         // Doc-values have a forward-only access pattern
-        this.data = state.directory.OpenInput(dataName, state.context.WithHints(FileTypeHint.Data));
+        this.data = state.Directory.OpenInput(dataName, state.Context.WithHints(FileTypeHint.Data));
         try
         {
-            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, Lucene90DocValuesFormat.VersionStart, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, Lucene90DocValuesFormat.VersionStart, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             if (version != version2)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", data=" + version2, data);
@@ -94,9 +94,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             IndexInput skipIn = null;
             try
             {
-                string skipIndexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, skipIndexExtension);
-                skipIn = state.directory.OpenInput(skipIndexName, state.context.WithHints(FileTypeHint.Index));
-                int skipVersion = CodecUtil.CheckIndexHeader(skipIn, skipIndexCodec, Lucene90DocValuesFormat.VersionSkipperSeparateFile, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                string skipIndexName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, skipIndexExtension);
+                skipIn = state.Directory.OpenInput(skipIndexName, state.Context.WithHints(FileTypeHint.Index));
+                int skipVersion = CodecUtil.CheckIndexHeader(skipIn, skipIndexCodec, Lucene90DocValuesFormat.VersionSkipperSeparateFile, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 if (version != skipVersion)
                 {
                     throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", skipIndex=" + skipVersion, skipIn);
@@ -122,9 +122,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             IndexInput disiIn = null;
             try
             {
-                string disiName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, disiExtension);
-                disiIn = state.directory.OpenInput(disiName, state.context.WithHints(FileTypeHint.Index));
-                int disiVersion = CodecUtil.CheckIndexHeader(disiIn, disiCodec, Lucene90DocValuesFormat.VersionDisiSeparateFile, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                string disiName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, disiExtension);
+                disiIn = state.Directory.OpenInput(disiName, state.Context.WithHints(FileTypeHint.Index));
+                int disiVersion = CodecUtil.CheckIndexHeader(disiIn, disiCodec, Lucene90DocValuesFormat.VersionDisiSeparateFile, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 if (version != disiVersion)
                 {
                     throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", disi=" + disiVersion, disiIn);
@@ -189,14 +189,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         foreach (var cursor in skippers)
         {
             DocValuesSkipperEntry entry = cursor.value;
-            if (entry.maxValueCount == -1 && entry.docCount != 0)
+            if (entry.MaxValueCount == -1 && entry.DocCount != 0)
             {
                 int fieldNumber = cursor.key;
-                FieldInfo info = fieldInfos.FieldInfo(fieldNumber);
+                FieldInfo info = fieldInfos.GetFieldInfo(fieldNumber);
                 int inferredMaxValueCount = -1;
                 if (info != null)
                 {
-                    switch (info.GetDocValuesType())
+                    switch (info.DocValuesType)
                     {
                         case DocValuesType.Numeric:
                         case DocValuesType.Sorted:
@@ -240,7 +240,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                 if (inferredMaxValueCount != -1)
                 {
-                    skippers.Put(fieldNumber, new DocValuesSkipperEntry(entry.offset, entry.length, entry.minValue, entry.maxValue, entry.docCount, entry.maxDocId, inferredMaxValueCount));
+                    skippers.Put(fieldNumber, new DocValuesSkipperEntry(entry.Offset, entry.Length, entry.MinValue, entry.MaxValue, entry.DocCount, entry.MaxDocId, inferredMaxValueCount));
                 }
             }
         }
@@ -250,7 +250,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
-            FieldInfo info = infos.FieldInfo(fieldNumber);
+            FieldInfo info = infos.GetFieldInfo(fieldNumber);
             if (info == null)
             {
                 throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
@@ -258,31 +258,31 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             byte type = meta.ReadByte();
             DocValuesSkipperEntry skipper = null;
-            if (info.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
+            if (info.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
             {
                 skipper = ReadDocValueSkipperMeta(meta);
-                skippers.Put(info.number, skipper);
+                skippers.Put(info.Number, skipper);
             }
 
             if (type == Lucene90DocValuesFormat.Numeric)
             {
-                numerics.Put(info.number, ReadNumeric(meta, skipper));
+                numerics.Put(info.Number, ReadNumeric(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.Binary)
             {
-                binaries.Put(info.number, ReadBinary(meta));
+                binaries.Put(info.Number, ReadBinary(meta));
             }
             else if (type == Lucene90DocValuesFormat.Sorted)
             {
-                sorted.Put(info.number, ReadSorted(meta, skipper));
+                sorted.Put(info.Number, ReadSorted(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.SortedSet)
             {
-                sortedSets.Put(info.number, ReadSortedSet(meta, skipper));
+                sortedSets.Put(info.Number, ReadSortedSet(meta, skipper));
             }
             else if (type == Lucene90DocValuesFormat.SortedNumeric)
             {
-                sortedNumerics.Put(info.number, ReadSortedNumeric(meta, skipper));
+                sortedNumerics.Put(info.Number, ReadSortedNumeric(meta, skipper));
             }
             else
             {
@@ -324,7 +324,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         entry.docsWithFieldOffset = meta.ReadLong();
         if (entry.docsWithFieldOffset == -3)
         {
-            if (version < Lucene90DocValuesFormat.VersionValuesFromSkipper || skipper == null || skipper.docCount != maxDoc || skipper.maxValueCount != 1)
+            if (version < Lucene90DocValuesFormat.VersionValuesFromSkipper || skipper == null || skipper.DocCount != maxDoc || skipper.MaxValueCount != 1)
             {
                 throw new CorruptIndexException("values can only be read from a dense single-valued skip index", meta);
             }
@@ -473,13 +473,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         IOUtils.Dispose(data, skipIndexData, disiData);
     }
 
-    private record DocValuesSkipperEntry(long offset, long length, long minValue, long maxValue, int docCount, int maxDocId, int maxValueCount)
+    private record DocValuesSkipperEntry(long Offset, long Length, long MinValue, long MaxValue, int DocCount, int MaxDocId, int MaxValueCount)
     {
     }
 
     // Cached VectorizationProvider instance to avoid repeated stack walks in ensureCaller()
-    private static readonly IDocValuesRangeSupport DocValuesRangeSupport = VectorizationProvider.GetInstance().GetDocValuesRangeSupport();
-    private static readonly IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport = VectorizationProvider.GetInstance().GetDocValuesBulkDecodeSupport();
+    private static readonly IDocValuesRangeSupport DocValuesRangeSupport = VectorizationProvider.GetInstance().DocValuesRangeSupport;
+    private static readonly IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport = VectorizationProvider.GetInstance().DocValuesBulkDecodeSupport;
     internal static void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         DocValuesRangeSupport.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
@@ -542,13 +542,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private static int FixedCardinality(SortedNumericEntry entry, DocValuesSkipperEntry skipperEntry)
     {
-        if (skipperEntry == null || skipperEntry.maxValueCount <= 1 || entry.numDocsWithField == 0 || entry.numValues % entry.numDocsWithField != 0)
+        if (skipperEntry == null || skipperEntry.MaxValueCount <= 1 || entry.numDocsWithField == 0 || entry.numValues % entry.numDocsWithField != 0)
         {
             return -1;
         }
 
         long cardinality = entry.numValues / entry.numDocsWithField;
-        if (cardinality > int.MaxValue || cardinality != skipperEntry.maxValueCount)
+        if (cardinality > int.MaxValue || cardinality != skipperEntry.MaxValueCount)
         {
             return -1;
         }
@@ -611,7 +611,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         int byteCount = (int)byteCountLong;
         int readByteCount = byteCount == 0 ? 0 : byteCount + PaddingBytesNeededForBulkDecode(entry.bitsPerValue);
         long offset = byteCount == 0 ? 0 : (long)docs[docsOffset] * bytesPerValue;
-        if (offset + readByteCount > slice.Length())
+        if (offset + readByteCount > slice.Length)
         {
             return null;
         }
@@ -723,7 +723,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
-        NumericEntry entry = numerics[field.number];
+        NumericEntry entry = numerics[field.Number];
         return GetNumeric(entry);
     }
 
@@ -736,10 +736,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.maxDoc = maxDoc;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -762,15 +759,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return true;
         }
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
 
-        public override int DocIDRunEnd()
-        {
-            return maxDoc;
-        }
+        public override int DocIDRunEnd => maxDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -808,25 +799,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             disi.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return disi.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => disi.DocIDRunEnd;
     }
 
     private Util.LongValues GetDirectReaderInstance(IRandomAccessInput slice, int bitsPerValue, long offset, long numValues)
@@ -859,21 +841,24 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         /// </summary>
         private void PositionSkipper(int target)
         {
-            if (target > skipper.MaxDocID(0))
+            if (target > skipper.GetMaxDocID(0))
             {
                 skipper.Advance(target);
             }
 
-            if (Asserts.Enabled && !(skipper.MinDocID(0) <= target && target <= skipper.MaxDocID(0)))
+            if (Asserts.Enabled && !(skipper.GetMinDocID(0) <= target && target <= skipper.GetMaxDocID(0)))
                 throw new InvalidOperationException("skipper.MinDocID(0)<=target&&target<=skipper.MaxDocID(0)");
-            if (Asserts.Enabled && !(skipper.MinValue(0) == skipper.MaxValue(0)))
+            if (Asserts.Enabled && !(skipper.GetMinValue(0) == skipper.GetMaxValue(0)))
                 throw new InvalidOperationException("skipper.MinValue(0)==skipper.MaxValue(0)");
         }
 
-        public override long LongValue()
+        public override long LongValue
         {
-            PositionSkipper(doc);
-            return skipper.MinValue(0);
+            get
+            {
+                PositionSkipper(doc);
+                return skipper.GetMinValue(0);
+            }
         }
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
@@ -882,7 +867,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 int target = docs[docsOffset + i];
                 PositionSkipper(target);
-                int intervalEnd = skipper.MaxDocID(0);
+                int intervalEnd = skipper.GetMaxDocID(0);
                 // docs are sorted without duplicates, so at most this many of them are in the interval
                 int end = i + Math.Min(size - i, intervalEnd - target + 1);
                 if (docs[docsOffset + end - 1] > intervalEnd)
@@ -894,7 +879,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     }
                 }
 
-                Arrays.Fill(values, valuesOffset + i, valuesOffset + end, skipper.MinValue(0));
+                Arrays.Fill(values, valuesOffset + i, valuesOffset + end, skipper.GetMinValue(0));
                 i = end;
             }
 
@@ -909,8 +894,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             for (int d = fromDoc; d < toDoc;)
             {
                 PositionSkipper(d);
-                int intervalEnd = Math.Min(skipper.MaxDocID(0) + 1, toDoc);
-                long value = skipper.MinValue(0);
+                int intervalEnd = Math.Min(skipper.GetMaxDocID(0) + 1, toDoc);
+                long value = skipper.GetMinValue(0);
                 if (value >= minValue && value <= maxValue)
                 {
                     bitSet.Set(d - offset, intervalEnd - offset);
@@ -942,10 +927,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                IRandomAccessInput slice = data.GetRandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
-                if (slice.Length() > 0)
+                if (slice.Length > 0)
                 {
                     slice.Prefetch(0, 1);
                 }
@@ -987,10 +972,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                IRandomAccessInput slice = data.GetRandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
-                if (slice.Length() > 0)
+                if (slice.Length > 0)
                 {
                     slice.Prefetch(0, 1);
                 }
@@ -1025,10 +1010,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousDenseNumericDocValues : DenseNumericDocValues
     {
-        public override long LongValue()
-        {
-            return entry.minValue;
-        }
+        public override long LongValue => entry.minValue;
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
@@ -1049,10 +1031,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseNumericDocValues1 : DenseNumericDocValues
     {
         internal readonly VaryingBPVReader vBPVReader;
-        public override long LongValue()
-        {
-            return vBPVReader.GetLongValue(doc);
-        }
+        public override long LongValue => vBPVReader.GetLongValue(doc);
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
@@ -1070,10 +1049,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseNumericDocValues2 : DenseNumericDocValues
     {
         private byte[] bulkBytes = new byte[0];
-        public override long LongValue()
-        {
-            return table[(int)values[doc]];
-        }
+        public override long LongValue => table[(int)values[doc]];
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
@@ -1109,10 +1085,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseNumericDocValues3 : DenseNumericDocValues
     {
         private byte[] bulkBytes = new byte[0];
-        public override long LongValue()
-        {
-            return values[doc];
-        }
+        public override long LongValue => values[doc];
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
@@ -1153,10 +1126,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private byte[] bulkBytes = new byte[0];
         private Lucene.Util.LongValues decodedValues;
 
-        public override long LongValue()
-        {
-            return mul * values[doc] + delta;
-        }
+        public override long LongValue => mul * values[doc] + delta;
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
         {
@@ -1218,10 +1188,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseNumericDocValues : SparseNumericDocValues
     {
-        public override long LongValue()
-        {
-            return entry.minValue;
-        }
+        public override long LongValue => entry.minValue;
 
         private readonly NumericEntry entry;
         public AnonymousSparseNumericDocValues(IndexedDISI disi, NumericEntry entry) : base(disi)
@@ -1233,10 +1200,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousSparseNumericDocValues1 : SparseNumericDocValues
     {
         internal readonly VaryingBPVReader vBPVReader;
-        public override long LongValue()
+        public override long LongValue
         {
-            int index = disi.Index();
-            return vBPVReader.GetLongValue(index);
+            get
+            {
+                int index = disi.Index;
+                return vBPVReader.GetLongValue(index);
+            }
         }
 
         private new readonly IndexedDISI disi;
@@ -1249,10 +1219,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseNumericDocValues2 : SparseNumericDocValues
     {
-        public override long LongValue()
-        {
-            return table[(int)values[disi.Index()]];
-        }
+        public override long LongValue => table[(int)values[disi.Index]];
 
         private new readonly IndexedDISI disi;
         private readonly long[] table;
@@ -1267,10 +1234,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseNumericDocValues3 : SparseNumericDocValues
     {
-        public override long LongValue()
-        {
-            return values[disi.Index()];
-        }
+        public override long LongValue => values[disi.Index];
 
         private new readonly IndexedDISI disi;
         private readonly Lucene.Util.LongValues values;
@@ -1283,10 +1247,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousSparseNumericDocValues4 : SparseNumericDocValues
     {
-        public override long LongValue()
-        {
-            return mul * values[disi.Index()] + delta;
-        }
+        public override long LongValue => mul * values[disi.Index] + delta;
 
         private new readonly IndexedDISI disi;
         private readonly long mul;
@@ -1309,10 +1270,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
         else
         {
-            IRandomAccessInput slice = data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+            IRandomAccessInput slice = data.GetRandomAccessSlice(entry.valuesOffset, entry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
-            if (slice.Length() > 0)
+            if (slice.Length > 0)
             {
                 slice.Prefetch(0, 1);
             }
@@ -1447,15 +1408,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return Advance(doc + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
 
         public override int Advance(int target)
         {
@@ -1473,10 +1428,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return true;
         }
 
-        public override int DocIDRunEnd()
-        {
-            return maxDoc;
-        }
+        public override int DocIDRunEnd => maxDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -1504,15 +1456,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
         public override int Advance(int target)
         {
@@ -1529,24 +1475,21 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             disi.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return disi.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => disi.DocIDRunEnd;
     }
 
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
-        BinaryEntry entry = binaries[field.number];
+        BinaryEntry entry = binaries[field.Number];
         if (entry.docsWithFieldOffset == -2)
         {
             return DocValues.EmptyBinary();
         }
 
-        IRandomAccessInput bytesSlice = data.RandomAccessSlice(entry.dataOffset, entry.dataLength);
+        IRandomAccessInput bytesSlice = data.GetRandomAccessSlice(entry.dataOffset, entry.dataLength);
         // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
-        if (bytesSlice.Length() > 0)
+        if (bytesSlice.Length > 0)
         {
             bytesSlice.Prefetch(0, 1);
         }
@@ -1563,10 +1506,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 // variable length
-                IRandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                IRandomAccessInput addressesData = this.data.GetRandomAccessSlice(entry.addressesOffset, entry.addressesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
-                if (addressesData.Length() > 0)
+                if (addressesData.Length > 0)
                 {
                     addressesData.Prefetch(0, 1);
                 }
@@ -1588,10 +1531,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 // variable length
-                IRandomAccessInput addressesData = this.data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+                IRandomAccessInput addressesData = this.data.GetRandomAccessSlice(entry.addressesOffset, entry.addressesLength);
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
-                if (addressesData.Length() > 0)
+                if (addressesData.Length > 0)
                 {
                     addressesData.Prefetch(0, 1);
                 }
@@ -1605,10 +1548,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseBinaryDocValues : DenseBinaryDocValues
     {
         internal readonly BytesRef bytes;
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            bytesSlice.ReadBytes((long)doc * length, bytes.bytes, 0, length);
-            return bytes;
+            get
+            {
+                bytesSlice.ReadBytes((long)doc * length, bytes.Bytes, 0, length);
+                return bytes;
+            }
         }
 
         private readonly // fixed length
@@ -1626,12 +1572,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousDenseBinaryDocValues1 : DenseBinaryDocValues
     {
         internal readonly BytesRef bytes;
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            long startOffset = addresses[doc];
-            bytes.length = (int)(addresses[doc + 1L] - startOffset);
-            bytesSlice.ReadBytes(startOffset, bytes.bytes, 0, bytes.length);
-            return bytes;
+            get
+            {
+                long startOffset = addresses[doc];
+                bytes.Length = (int)(addresses[doc + 1L] - startOffset);
+                bytesSlice.ReadBytes(startOffset, bytes.Bytes, 0, bytes.Length);
+                return bytes;
+            }
         }
 
         private readonly Lucene.Util.LongValues addresses;
@@ -1647,10 +1596,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousSparseBinaryDocValues : SparseBinaryDocValues
     {
         internal readonly BytesRef bytes;
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            bytesSlice.ReadBytes((long)disi.Index() * length, bytes.bytes, 0, length);
-            return bytes;
+            get
+            {
+                bytesSlice.ReadBytes((long)disi.Index * length, bytes.Bytes, 0, length);
+                return bytes;
+            }
         }
 
         private new readonly IndexedDISI disi;
@@ -1670,13 +1622,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private sealed class AnonymousSparseBinaryDocValues1 : SparseBinaryDocValues
     {
         internal readonly BytesRef bytes;
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            int index = disi.Index();
-            long startOffset = addresses[index];
-            bytes.length = (int)(addresses[index + 1L] - startOffset);
-            bytesSlice.ReadBytes(startOffset, bytes.bytes, 0, bytes.length);
-            return bytes;
+            get
+            {
+                int index = disi.Index;
+                long startOffset = addresses[index];
+                bytes.Length = (int)(addresses[index + 1L] - startOffset);
+                bytesSlice.ReadBytes(startOffset, bytes.Bytes, 0, bytes.Length);
+                return bytes;
+            }
         }
 
         private new readonly IndexedDISI disi;
@@ -1693,7 +1648,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override SortedDocValues GetSorted(FieldInfo field)
     {
-        SortedEntry entry = sorted[field.number];
+        SortedEntry entry = sorted[field.Number];
         return GetSorted(entry);
     }
 
@@ -1708,10 +1663,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new InvalidOperationException("Ordinals shouldn't use GCD, offset or table compression");
             }
 
-            IRandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            IRandomAccessInput slice = data.GetRandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
-            if (slice.Length() > 0)
+            if (slice.Length > 0)
             {
                 slice.Prefetch(0, 1);
             }
@@ -1738,10 +1693,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         private readonly int maxDoc;
         private int doc = -1;
-        public override int OrdValue()
-        {
-            return (int)values[doc];
-        }
+        public override int OrdValue => (int)values[doc];
 
         public override bool AdvanceExact(int target)
         {
@@ -1749,10 +1701,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return true;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -1769,15 +1718,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return doc = target;
         }
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
 
-        public override int DocIDRunEnd()
-        {
-            return maxDoc;
-        }
+        public override int DocIDRunEnd => maxDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -1807,20 +1750,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedDocValues1 : BaseSortedDocValues
     {
-        public override int OrdValue()
-        {
-            return (int)values[disi.Index()];
-        }
+        public override int OrdValue => (int)values[disi.Index];
 
         public override bool AdvanceExact(int target)
         {
             return disi.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
         public override int NextDoc()
         {
@@ -1837,15 +1774,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             disi.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return disi.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => disi.DocIDRunEnd;
 
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
@@ -1860,20 +1791,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     private sealed class AnonymousBaseSortedDocValues2 : BaseSortedDocValues
     {
-        public override int OrdValue()
-        {
-            return (int)ords.LongValue();
-        }
+        public override int OrdValue => (int)ords.LongValue;
 
         public override bool AdvanceExact(int target)
         {
             return ords.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return ords.DocID();
-        }
+        public override int DocID => ords.DocID;
 
         public override int NextDoc()
         {
@@ -1885,15 +1810,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return ords.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return ords.Cost();
-        }
+        public override long Cost => ords.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return ords.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => ords.DocIDRunEnd;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -1922,18 +1841,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             this.pclass = pclass;
             this.entry = entry;
-            this.termsEnum = TermsEnum();
+            this.termsEnum = GetTermsEnum();
         }
 
-        public override int GetValueCount()
-        {
-            return checked((int)entry.termsDictEntry.termsDictSize);
-        }
+        public override int ValueCount => checked((int)entry.termsDictEntry.termsDictSize);
 
         public override BytesRef LookupOrd(int ord)
         {
             termsEnum.SeekExact(ord);
-            return termsEnum.Term();
+            return termsEnum.Term;
         }
 
         public override int LookupTerm(BytesRef key)
@@ -1942,15 +1858,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             switch (status)
             {
                 case SeekStatus.Found:
-                    return checked((int)termsEnum.Ord());
+                    return checked((int)termsEnum.Ord);
                 case SeekStatus.NotFound:
                 case SeekStatus.End:
                 default:
-                    return checked((int)(-1L - termsEnum.Ord()));
+                    return checked((int)(-1L - termsEnum.Ord));
             }
         }
 
-        public override TermsEnum TermsEnum()
+        public override TermsEnum GetTermsEnum()
         {
             return new TermsDict(entry.termsDictEntry, this.pclass.data, pclass);
         }
@@ -1968,18 +1884,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.pclass = pclass;
             this.entry = entry;
             this.data = data;
-            this.termsEnum = TermsEnum();
+            this.termsEnum = GetTermsEnum();
         }
 
-        public override long GetValueCount()
-        {
-            return entry.termsDictEntry.termsDictSize;
-        }
+        public override long ValueCount => entry.termsDictEntry.termsDictSize;
 
         public override BytesRef LookupOrd(long ord)
         {
             termsEnum.SeekExact(ord);
-            return termsEnum.Term();
+            return termsEnum.Term;
         }
 
         public override long LookupTerm(BytesRef key)
@@ -1988,15 +1901,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             switch (status)
             {
                 case SeekStatus.Found:
-                    return termsEnum.Ord();
+                    return termsEnum.Ord;
                 case SeekStatus.NotFound:
                 case SeekStatus.End:
                 default:
-                    return -1L - termsEnum.Ord();
+                    return -1L - termsEnum.Ord;
             }
         }
 
-        public override TermsEnum TermsEnum()
+        public override TermsEnum GetTermsEnum()
         {
             return new TermsDict(entry.termsDictEntry, data, pclass);
         }
@@ -2023,13 +1936,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             this.pclass = pclass;
             this.entry = entry;
-            IRandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
+            IRandomAccessInput addressesSlice = data.GetRandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
             blockAddresses = DirectMonotonicReader.GetInstance(entry.termsAddressesMeta, addressesSlice, this.pclass.merging);
             bytes = data.Slice("terms", entry.termsDataOffset, entry.termsDataLength);
             blockMask = (1L << Lucene90DocValuesFormat.TermsDictBlockLz4Shift) - 1;
-            IRandomAccessInput indexAddressesSlice = data.RandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
+            IRandomAccessInput indexAddressesSlice = data.GetRandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
             indexAddresses = DirectMonotonicReader.GetInstance(entry.termsIndexAddressesMeta, indexAddressesSlice, this.pclass.merging);
-            indexBytes = data.RandomAccessSlice(entry.termsIndexOffset, entry.termsIndexLength);
+            indexBytes = data.GetRandomAccessSlice(entry.termsIndexOffset, entry.termsIndexLength);
             term = new BytesRef(entry.maxTermLength);
             // add the max term length for the dictionary
             // add 7 padding bytes can help decompression run faster.
@@ -2065,8 +1978,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     suffixLength += input.ReadVInt();
                 }
 
-                term.length = prefixLength + suffixLength;
-                input.ReadBytes(term.bytes, prefixLength, suffixLength);
+                term.Length = prefixLength + suffixLength;
+                input.ReadBytes(term.Bytes, prefixLength, suffixLength);
             }
 
             return term;
@@ -2102,8 +2015,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (Asserts.Enabled && !(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
                 throw new InvalidOperationException("index>=0&&index<=(entry.termsDictSize-1)>>>entry.termsDictIndexShift");
             long start = indexAddresses[index];
-            term.length = (int)(indexAddresses[index + 1] - start);
-            indexBytes.ReadBytes(start, term.bytes, 0, term.length);
+            term.Length = (int)(indexAddresses[index + 1] - start);
+            indexBytes.ReadBytes(start, term.Bytes, 0, term.Length);
             return term;
         }
 
@@ -2142,8 +2055,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new InvalidOperationException("block>=0&&block<=(entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT");
             long blockAddress = blockAddresses[block];
             bytes.Seek(blockAddress);
-            term.length = bytes.ReadVInt();
-            bytes.ReadBytes(term.bytes, 0, term.length);
+            term.Length = bytes.ReadVInt();
+            bytes.ReadBytes(term.Bytes, 0, term.Length);
             return term;
         }
 
@@ -2232,21 +2145,21 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             // The first term is kept uncompressed, so no need to decompress block if only
             // look up the first term when doing seek block.
-            term.length = bytes.ReadVInt();
-            bytes.ReadBytes(term.bytes, 0, term.length);
-            long offset = bytes.GetFilePointer();
+            term.Length = bytes.ReadVInt();
+            bytes.ReadBytes(term.Bytes, 0, term.Length);
+            long offset = bytes.FilePointer;
             if (offset < entry.termsDataLength - 1)
             {
                 // Avoid decompress again if we are reading a same block.
                 if (currentCompressedBlockStart != offset)
                 {
-                    blockBuffer.offset = term.length;
-                    blockBuffer.length = bytes.ReadVInt();
+                    blockBuffer.Offset = term.Length;
+                    blockBuffer.Length = bytes.ReadVInt();
                     // Decompress the remaining of current block, using the first term as a dictionary
-                    Array.Copy(term.bytes, 0, blockBuffer.bytes, 0, blockBuffer.offset);
-                    LZ4.Decompress(bytes, blockBuffer.length, blockBuffer.bytes, blockBuffer.offset);
+                    Array.Copy(term.Bytes, 0, blockBuffer.Bytes, 0, blockBuffer.Offset);
+                    LZ4.Decompress(bytes, blockBuffer.Length, blockBuffer.Bytes, blockBuffer.Offset);
                     currentCompressedBlockStart = offset;
-                    currentCompressedBlockEnd = bytes.GetFilePointer();
+                    currentCompressedBlockEnd = bytes.FilePointer;
                 }
                 else
                 {
@@ -2255,38 +2168,32 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 }
 
                 // Reset the buffer.
-                blockInput.Reset(blockBuffer.bytes, blockBuffer.offset, blockBuffer.length);
+                blockInput.Reset(blockBuffer.Bytes, blockBuffer.Offset, blockBuffer.Length);
             }
         }
 
-        public override BytesRef Term()
-        {
-            return term;
-        }
+        public override BytesRef Term => term;
 
-        public override long Ord()
-        {
-            return ord;
-        }
+        public override long Ord => ord;
 
-        public override long TotalTermFreq()
-        {
-            return -1L;
-        }
+        public override long TotalTermFreq => -1L;
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             throw new NotSupportedException();
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new NotSupportedException();
         }
 
-        public override int DocFreq()
+        public override int DocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         private readonly Lucene90DocValuesProducer pclass;
@@ -2294,8 +2201,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
-        SortedNumericEntry entry = sortedNumerics[field.number];
-        return GetSortedNumeric(entry, skippers[field.number]);
+        SortedNumericEntry entry = sortedNumerics[field.Number];
+        return GetSortedNumeric(entry, skippers[field.Number]);
     }
 
     private SortedNumericDocValues GetSortedNumeric(SortedNumericEntry entry, DocValuesSkipperEntry skipperEntry)
@@ -2305,10 +2212,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return DocValues.Singleton(GetNumeric(entry));
         }
 
-        IRandomAccessInput addressesInput = data.RandomAccessSlice(entry.addressesOffset, entry.addressesLength);
+        IRandomAccessInput addressesInput = data.GetRandomAccessSlice(entry.addressesOffset, entry.addressesLength);
         // Prefetch the first page of data. Following pages are expected to get prefetched through
         // read-ahead.
-        if (addressesInput.Length() > 0)
+        if (addressesInput.Length > 0)
         {
             addressesInput.Prefetch(0, 1);
         }
@@ -2343,15 +2250,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return Advance(doc + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override long Cost => this.pclass.maxDoc;
 
         public override int Advance(int target)
         {
@@ -2380,10 +2281,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[start++];
         }
 
-        public override int DocValueCount()
-        {
-            return count;
-        }
+        public override int DocValueCount => count;
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
         {
@@ -2415,7 +2313,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                 if (rawValues == null)
                 {
-                    IRandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    IRandomAccessInput rawSlice = pclass.data.GetRandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                     rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
                 }
 
@@ -2451,10 +2349,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override int DocIDRunEnd()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override int DocIDRunEnd => this.pclass.maxDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -2498,15 +2393,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
         public override int Advance(int target)
         {
@@ -2526,10 +2415,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[start++];
         }
 
-        public override int DocValueCount()
+        public override int DocValueCount
         {
-            Set();
-            return count;
+            get
+            {
+                Set();
+                return count;
+            }
         }
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
@@ -2541,7 +2433,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 return;
             }
 
-            int currentDoc = disi.DocID();
+            int currentDoc = disi.DocID;
             if (currentDoc < fromDoc)
             {
                 currentDoc = disi.Advance(fromDoc);
@@ -2576,7 +2468,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
                 if (rawValues == null)
                 {
-                    IRandomAccessInput rawSlice = pclass.data.RandomAccessSlice(entry.valuesOffset, entry.valuesLength);
+                    IRandomAccessInput rawSlice = pclass.data.GetRandomAccessSlice(entry.valuesOffset, entry.valuesLength);
                     rawValues = this.pclass.GetDirectReaderInstance(rawSlice, entry.bitsPerValue, 0L, entry.numValues);
                 }
 
@@ -2593,7 +2485,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             for (; currentDoc < endDoc; currentDoc = disi.NextDoc())
             {
-                int index = disi.Index();
+                int index = disi.Index;
                 long startOffset = addresses[index];
                 long endOffset = addresses[index + 1L];
                 if (SortedNumericMatchesRange(v, startOffset, endOffset, lo, hi))
@@ -2615,7 +2507,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             if (set == false)
             {
-                int index = disi.Index();
+                int index = disi.Index;
                 start = addresses[index];
                 end = addresses[index + 1L];
                 count = (int)(end - start);
@@ -2623,10 +2515,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override int DocIDRunEnd()
-        {
-            return disi.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => disi.DocIDRunEnd;
 
         private readonly Lucene90DocValuesProducer pclass;
         private readonly // sparse
@@ -2648,7 +2537,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override SortedSetDocValues GetSortedSet(FieldInfo field)
     {
-        SortedSetEntry entry = sortedSets[field.number];
+        SortedSetEntry entry = sortedSets[field.Number];
         if (entry.singleValueEntry != null)
         {
             return DocValues.Singleton(GetSorted(entry.singleValueEntry));
@@ -2663,19 +2552,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 throw new InvalidOperationException("Ordinals shouldn't use GCD, offset or table compression");
             }
 
-            IRandomAccessInput addressesInput = data.RandomAccessSlice(ordsEntry.addressesOffset, ordsEntry.addressesLength);
+            IRandomAccessInput addressesInput = data.GetRandomAccessSlice(ordsEntry.addressesOffset, ordsEntry.addressesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
-            if (addressesInput.Length() > 0)
+            if (addressesInput.Length > 0)
             {
                 addressesInput.Prefetch(0, 1);
             }
 
             Lucene.Util.LongValues addresses = DirectMonotonicReader.GetInstance(ordsEntry.addressesMeta, addressesInput);
-            IRandomAccessInput slice = data.RandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
+            IRandomAccessInput slice = data.GetRandomAccessSlice(ordsEntry.valuesOffset, ordsEntry.valuesLength);
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
-            if (slice.Length() > 0)
+            if (slice.Length > 0)
             {
                 slice.Prefetch(0, 1);
             }
@@ -2718,15 +2607,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return true;
         }
 
-        public override int DocValueCount()
-        {
-            return count;
-        }
+        public override int DocValueCount => count;
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -2746,15 +2629,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return doc = target;
         }
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
 
-        public override int DocIDRunEnd()
-        {
-            return maxDoc;
-        }
+        public override int DocIDRunEnd => maxDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -2795,16 +2672,16 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.AdvanceExact(target);
         }
 
-        public override int DocValueCount()
+        public override int DocValueCount
         {
-            Set();
-            return count;
+            get
+            {
+                Set();
+                return count;
+            }
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
         public override int NextDoc()
         {
@@ -2824,16 +2701,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             disi.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
         private void Set()
         {
             if (set == false)
             {
-                int index = disi.Index();
+                int index = disi.Index;
                 curr = addresses[index];
                 long end = addresses[index + 1L];
                 count = (int)(end - curr);
@@ -2841,10 +2715,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override int DocIDRunEnd()
-        {
-            return disi.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => disi.DocIDRunEnd;
 
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
@@ -2866,20 +2737,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return ords.NextValue();
         }
 
-        public override int DocValueCount()
-        {
-            return ords.DocValueCount();
-        }
+        public override int DocValueCount => ords.DocValueCount;
 
         public override bool AdvanceExact(int target)
         {
             return ords.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return ords.DocID();
-        }
+        public override int DocID => ords.DocID;
 
         public override int NextDoc()
         {
@@ -2891,15 +2756,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return ords.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return ords.Cost();
-        }
+        public override long Cost => ords.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return ords.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => ords.DocIDRunEnd;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -2953,8 +2812,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             this.pclass = pclass;
             this.entry = entry;
             this.slice = slice;
-            this.rankSlice = entry.valueJumpTableOffset == -1 ? null : this.pclass.data.RandomAccessSlice(entry.valueJumpTableOffset, this.pclass.data.Length() - entry.valueJumpTableOffset);
-            if (rankSlice != null && rankSlice.Length() > 0)
+            this.rankSlice = entry.valueJumpTableOffset == -1 ? null : this.pclass.data.GetRandomAccessSlice(entry.valueJumpTableOffset, this.pclass.data.Length - entry.valueJumpTableOffset);
+            if (rankSlice != null && rankSlice.Length > 0)
             {
                 // Prefetch the first page of data. Following pages are expected to get prefetched through
                 // read-ahead.
@@ -3012,7 +2871,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
     public override DocValuesSkipper GetSkipper(FieldInfo field)
     {
-        return GetSkipper(skippers[field.number]);
+        return GetSkipper(skippers[field.Number]);
     }
 
     private DocValuesSkipper GetSkipper(DocValuesSkipperEntry entry)
@@ -3044,10 +2903,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             if (input == null)
             {
-                input = skipperSource.Slice("doc value skipper", entry.offset, entry.length);
+                input = skipperSource.Slice("doc value skipper", entry.Offset, entry.Length);
             }
 
-            if (target > entry.maxDocId)
+            if (target > entry.MaxDocId)
             {
                 // skipper is exhausted
                 for (int i = 0; i < Lucene90DocValuesFormat.SkipIndexMaxLevel; i++)
@@ -3097,55 +2956,40 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override int NumLevels()
-        {
-            return levels;
-        }
+        public override int NumLevels => levels;
 
-        public override int MinDocID(int level)
+        public override int GetMinDocID(int level)
         {
             return minDocID[level];
         }
 
-        public override int MaxDocID(int level)
+        public override int GetMaxDocID(int level)
         {
             return maxDocID[level];
         }
 
-        public override long MinValue(int level)
+        public override long GetMinValue(int level)
         {
             return minValue[level];
         }
 
-        public override long MaxValue(int level)
+        public override long GetMaxValue(int level)
         {
             return maxValue[level];
         }
 
-        public override int DocCount(int level)
+        public override int GetDocCount(int level)
         {
             return docCount[level];
         }
 
-        public override long MinValue()
-        {
-            return entry.minValue;
-        }
+        public override long MinValue => entry.MinValue;
 
-        public override long MaxValue()
-        {
-            return entry.maxValue;
-        }
+        public override long MaxValue => entry.MaxValue;
 
-        public override int DocCount()
-        {
-            return entry.docCount;
-        }
+        public override int DocCount => entry.DocCount;
 
-        public override int MaxValueCount()
-        {
-            return entry.maxValueCount;
-        }
+        public override int MaxValueCount => entry.MaxValueCount;
 
         private readonly DocValuesSkipperEntry entry;
         private readonly IndexInput skipperSource;

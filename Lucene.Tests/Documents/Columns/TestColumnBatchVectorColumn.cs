@@ -43,11 +43,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         AssertNotNull(values);
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int i = 0; i < vectors.Length; i++)
         {
             AssertEquals(i, it.NextDoc());
-            AssertArrayEquals(vectors[i], values.VectorValue(it.Index()), 0F);
+            AssertArrayEquals(vectors[i], values.GetVectorValue(it.Index), 0F);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -90,11 +90,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         ByteVectorValues values = leaf.GetByteVectorValues("v");
         AssertNotNull(values);
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int i = 0; i < vectors.Length; i++)
         {
             AssertEquals(i, it.NextDoc());
-            AssertArrayEquals(vectors[i], values.VectorValue(it.Index()));
+            AssertArrayEquals(vectors[i], values.GetVectorValue(it.Index));
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -154,11 +154,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         AssertNotNull(values);
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int i = 0; i < docIds.Length; i++)
         {
             AssertEquals(docIds[i], it.NextDoc());
-            AssertArrayEquals(vectors[i], values.VectorValue(it.Index()), 0F);
+            AssertArrayEquals(vectors[i], values.GetVectorValue(it.Index), 0F);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -205,11 +205,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         ByteVectorValues values = leaf.GetByteVectorValues("v");
         AssertNotNull(values);
-        KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = values.GetIterator();
         for (int i = 0; i < docIds.Length; i++)
         {
             AssertEquals(docIds[i], it.NextDoc());
-            AssertArrayEquals(vectors[i], values.VectorValue(it.Index()));
+            AssertArrayEquals(vectors[i], values.GetVectorValue(it.Index));
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -277,10 +277,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     private sealed class AnonymousArrayDenseFloatVectorColumn(FieldType vectorType, float[][] shortVectors) : ArrayDenseFloatVectorColumn("v", vectorType, shortVectors)
     {
-        public override VectorValuesCursor<float[]> Values()
-        {
-            return ColumnBatchTestUtil.VectorValuesCursor(shortVectors, 2, Random().NextBoolean());
-        }
+        public override VectorValuesCursor<float[]> Values => ColumnBatchTestUtil.VectorValuesCursor(shortVectors, 2, Random().NextBoolean());
     }
 
     public virtual void TestFloatVectorValueValidation()
@@ -353,8 +350,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
     public virtual void TestZeroDimensionFieldTypeFails()
     {
         FieldType bad = new FieldType();
-        // No vector attributes set -> vectorDimension() == 0
-        bad.SetDocValuesType(DocValuesType.Numeric);
+        // No vector attributes set -> VectorDimension == 0
+        bad.DocValuesType = DocValuesType.Numeric;
         bad.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } }));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("vectorDimension() > 0"));
@@ -366,7 +363,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean);
-        bad.SetDocValuesType(DocValuesType.Numeric);
+        bad.DocValuesType = DocValuesType.Numeric;
         bad.Freeze();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", bad, new float[][] { new[] { 1F, 2F } }))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("must be vector-only"));
@@ -596,15 +593,15 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(2, leaf.NumDocs());
+        AssertEquals(2, leaf.NumDocs);
         // Iterate the vector values. Either the deletes have been physically merged out (so the
         // iterator only sees 2 docs) or the segment retains the deleted slots (in which case the
         // live-docs bitset filters them). Either way, live count must be 2 and deleted vectors
         // must not appear among the live ones.
-        IBits live = leaf.GetLiveDocs();
+        IBits live = leaf.LiveDocs;
         int liveCount = 0;
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = vv.GetIterator();
         int doc;
         while ((doc = it.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
@@ -666,9 +663,9 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        AssertEquals(5, leaf.MaxDoc());
+        AssertEquals(5, leaf.MaxDoc);
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
-        KnnVectorValues.DocIndexIterator it = vv.GetEnumerator();
+        KnnVectorValues.DocIndexIterator it = vv.GetIterator();
         int count = 0;
         while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
@@ -692,7 +689,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         // the valid prefix is copied, then the non-finite vector at doc 2 is rejected
         float[][] vectors = new float[][] { new float[] { 1F, 2F }, new float[] { 3F, 4F }, new float[] { 5F, float.NaN } };
         VectorColumn<float[]> column = new ArrayDenseFloatVectorColumn("v", vectorType, vectors);
-        ValidatingVectorValuesCursor<float[]> cursor = ValidatingVectorValuesCursor<float[]>.OfFloats(column, column.Values(), sim);
+        ValidatingVectorValuesCursor<float[]> cursor = ValidatingVectorValuesCursor<float[]>.OfFloats(column, column.Values, sim);
         float[] buffer = new float[6];
         cursor.Fill(buffer, 0, 2);
         AssertArrayEquals(new float[] { 1F, 2F, 3F, 4F, 0F, 0F }, buffer, 0F);
@@ -705,7 +702,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         // a row longer than the dimension is rejected by the default fill, not truncated
         float[][] ragged = new float[][] { new float[] { 1F, 2F }, new float[] { 3F, 4F, 5F } };
         VectorColumn<float[]> raggedColumn = new ArrayDenseFloatVectorColumn("v", vectorType, ragged);
-        ValidatingVectorValuesCursor<float[]> raggedCursor = ValidatingVectorValuesCursor<float[]>.OfFloats(raggedColumn, raggedColumn.Values(), sim);
+        ValidatingVectorValuesCursor<float[]> raggedCursor = ValidatingVectorValuesCursor<float[]>.OfFloats(raggedColumn, raggedColumn.Values, sim);
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => raggedCursor.Fill(new float[4], 0, 2));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("expected dimension 2 but got vector of length 3"));
     }
@@ -769,11 +766,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 LeafReader docLeaf = GetOnlyLeafReader(docReader);
                 FloatVectorValues batchValues = batchLeaf.GetFloatVectorValues("v");
                 FloatVectorValues docValues = docLeaf.GetFloatVectorValues("v");
-                AssertEquals(vectors.Length, batchValues.Size());
+                AssertEquals(vectors.Length, batchValues.Count);
                 for (int ord = 0; ord < vectors.Length; ord++)
                 {
                     AssertEquals(docValues.OrdToDoc(ord), batchValues.OrdToDoc(ord));
-                    AssertArrayEquals(docValues.VectorValue(ord), batchValues.VectorValue(ord), 0F);
+                    AssertArrayEquals(docValues.GetVectorValue(ord), batchValues.GetVectorValue(ord), 0F);
                 }
 
                 IndexSearcher batchSearcher = NewSearcher(batchReader);
@@ -782,15 +779,15 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 {
                     float[] query = vectors[Random().NextInt(vectors.Length)];
                     KnnFloatVectorQuery knn = new KnnFloatVectorQuery("v", query, 10);
-                    ScoreDoc[] expected = docSearcher.Search(knn, 10).scoreDocs;
-                    ScoreDoc[] actual = batchSearcher.Search(knn, 10).scoreDocs;
+                    ScoreDoc[] expected = docSearcher.Search(knn, 10).ScoreDocs;
+                    ScoreDoc[] actual = batchSearcher.Search(knn, 10).ScoreDocs;
                     AssertEquals(expected.Length, actual.Length);
                     for (int j = 0; j < expected.Length; j++)
                     {
-                        AssertEquals(expected[j].doc, actual[j].doc);
+                        AssertEquals(expected[j].Doc, actual[j].Doc);
                         // the two directories are randomized independently, so the scorers (heap vs
                         // memory-segment SIMD) may differ in float rounding
-                        AssertEquals(expected[j].score, actual[j].score, 1e-5F);
+                        AssertEquals(expected[j].Score, actual[j].Score, 1e-5F);
                     }
                 }
             }

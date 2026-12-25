@@ -43,22 +43,13 @@ public class DeltaBaseTermStateSerializer : IAccountable
 
     /// <returns>The base doc start file pointer. It is the file pointer of the first <see cref="TermState"/>
     ///     written after <see cref="ResetBaseStartFP()"/> is called.</returns>
-    public virtual long GetBaseDocStartFP()
-    {
-        return baseDocStartFP;
-    }
+    public virtual long BaseDocStartFP => baseDocStartFP;
 
     /// <returns>The base position start file pointer. It is the file pointer of the first <see cref="TermState"/> written after <see cref="ResetBaseStartFP()"/> is called.</returns>
-    public virtual long GetBasePosStartFP()
-    {
-        return basePosStartFP;
-    }
+    public virtual long BasePosStartFP => basePosStartFP;
 
     /// <returns>The base payload start file pointer. It is the file pointer of the first <see cref="TermState"/> written after <see cref="ResetBaseStartFP()"/> is called.</returns>
-    public virtual long GetBasePayStartFP()
-    {
-        return basePayStartFP;
-    }
+    public virtual long BasePayStartFP => basePayStartFP;
 
     /// <summary>
     /// <para>
@@ -70,55 +61,55 @@ public class DeltaBaseTermStateSerializer : IAccountable
     /// </summary>
     public virtual void WriteTermState(DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
-        IndexOptions indexOptions = fieldInfo.GetIndexOptions();
+        IndexOptions indexOptions = fieldInfo.IndexOptions;
         bool hasFreqs = indexOptions != IndexOptions.Docs;
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         bool hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        bool hasPayloads = fieldInfo.HasPayloads();
+        bool hasPayloads = fieldInfo.HasPayloads;
         IntBlockTermState intTermState = (IntBlockTermState)termState;
-        termStatesOutput.WriteVInt(intTermState.docFreq);
+        termStatesOutput.WriteVInt(intTermState.DocFreq);
         if (hasFreqs)
         {
-            if (Asserts.Enabled && !(intTermState.totalTermFreq >= intTermState.docFreq))
+            if (Asserts.Enabled && !(intTermState.TotalTermFreq >= intTermState.DocFreq))
                 throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
-            termStatesOutput.WriteVLong(intTermState.totalTermFreq - intTermState.docFreq);
+            termStatesOutput.WriteVLong(intTermState.TotalTermFreq - intTermState.DocFreq);
         }
 
-        if (intTermState.singletonDocID != -1)
+        if (intTermState.SingletonDocID != -1)
         {
-            termStatesOutput.WriteVInt(intTermState.singletonDocID);
+            termStatesOutput.WriteVInt(intTermState.SingletonDocID);
         }
         else
         {
             if (baseDocStartFP == 0)
             {
-                baseDocStartFP = intTermState.docStartFP;
+                baseDocStartFP = intTermState.DocStartFP;
             }
 
-            termStatesOutput.WriteVLong(intTermState.docStartFP - baseDocStartFP);
+            termStatesOutput.WriteVLong(intTermState.DocStartFP - baseDocStartFP);
         }
 
         if (hasPositions)
         {
             if (basePosStartFP == 0)
             {
-                basePosStartFP = intTermState.posStartFP;
+                basePosStartFP = intTermState.PosStartFP;
             }
 
-            termStatesOutput.WriteVLong(intTermState.posStartFP - basePosStartFP);
+            termStatesOutput.WriteVLong(intTermState.PosStartFP - basePosStartFP);
             if (hasPayloads || hasOffsets)
             {
                 if (basePayStartFP == 0)
                 {
-                    basePayStartFP = intTermState.payStartFP;
+                    basePayStartFP = intTermState.PayStartFP;
                 }
 
-                termStatesOutput.WriteVLong(intTermState.payStartFP - basePayStartFP);
+                termStatesOutput.WriteVLong(intTermState.PayStartFP - basePayStartFP);
             }
 
-            if (intTermState.lastPosBlockOffset != -1)
+            if (intTermState.LastPosBlockOffset != -1)
             {
-                termStatesOutput.WriteVLong(intTermState.lastPosBlockOffset);
+                termStatesOutput.WriteVLong(intTermState.LastPosBlockOffset);
             }
         }
     }
@@ -134,35 +125,35 @@ public class DeltaBaseTermStateSerializer : IAccountable
     /// <param name="reuse"><see cref="Lucene.Codecs.BlockTermState"/> to reuse; or null to create a new one.</param>
     public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
     {
-        IndexOptions indexOptions = fieldInfo.GetIndexOptions();
+        IndexOptions indexOptions = fieldInfo.IndexOptions;
         bool hasFreqs = indexOptions != IndexOptions.Docs;
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)reuse) : new IntBlockTermState();
-        intTermState.docFreq = termStatesInput.ReadVInt();
-        intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
-        if (Asserts.Enabled && !(intTermState.totalTermFreq >= intTermState.docFreq))
+        intTermState.DocFreq = termStatesInput.ReadVInt();
+        intTermState.TotalTermFreq = hasFreqs ? intTermState.DocFreq + termStatesInput.ReadVLong() : intTermState.DocFreq;
+        if (Asserts.Enabled && !(intTermState.TotalTermFreq >= intTermState.DocFreq))
             throw new InvalidOperationException("intTermState.totalTermFreq>=intTermState.docFreq");
-        if (intTermState.docFreq == 1)
+        if (intTermState.DocFreq == 1)
         {
-            intTermState.singletonDocID = termStatesInput.ReadVInt();
+            intTermState.SingletonDocID = termStatesInput.ReadVInt();
         }
         else
         {
-            intTermState.docStartFP = baseDocStartFP + termStatesInput.ReadVLong();
+            intTermState.DocStartFP = baseDocStartFP + termStatesInput.ReadVLong();
         }
 
         if (hasPositions)
         {
-            intTermState.posStartFP = basePosStartFP + termStatesInput.ReadVLong();
+            intTermState.PosStartFP = basePosStartFP + termStatesInput.ReadVLong();
             bool hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-            if (hasOffsets || fieldInfo.HasPayloads())
+            if (hasOffsets || fieldInfo.HasPayloads)
             {
-                intTermState.payStartFP = basePayStartFP + termStatesInput.ReadVLong();
+                intTermState.PayStartFP = basePayStartFP + termStatesInput.ReadVLong();
             }
 
-            if (intTermState.totalTermFreq > BlockSize)
+            if (intTermState.TotalTermFreq > BlockSize)
             {
-                intTermState.lastPosBlockOffset = termStatesInput.ReadVLong();
+                intTermState.LastPosBlockOffset = termStatesInput.ReadVLong();
             }
         }
 
@@ -172,28 +163,25 @@ public class DeltaBaseTermStateSerializer : IAccountable
     protected virtual IntBlockTermState Reset(IntBlockTermState termState)
     {
         // OrdTermState.
-        termState.ord = 0;
+        termState.Ord = 0;
         // BlockTermState.
-        termState.docFreq = 0;
-        termState.totalTermFreq = 0;
-        termState.termBlockOrd = 0;
-        termState.blockFilePointer = 0;
+        termState.DocFreq = 0;
+        termState.TotalTermFreq = 0;
+        termState.TermBlockOrd = 0;
+        termState.BlockFilePointer = 0;
         // IntBlockTermState.
-        termState.docStartFP = 0;
-        termState.posStartFP = 0;
-        termState.payStartFP = 0;
-        termState.lastPosBlockOffset = -1;
-        termState.singletonDocID = -1;
+        termState.DocStartFP = 0;
+        termState.PosStartFP = 0;
+        termState.PayStartFP = 0;
+        termState.LastPosBlockOffset = -1;
+        termState.SingletonDocID = -1;
         return termState;
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return RamUsage;
-    }
+    public virtual long RamBytesUsed => RamUsage;
 
     /// <returns>The estimated RAM usage of the given <see cref="TermState"/>.</returns>
-    public static long RamBytesUsed(TermState termState)
+    public static long GetRamBytesUsed(TermState termState)
     {
         return termState is IntBlockTermState ? IntBlockTermStateRamUsage : RamUsageEstimator.ShallowSizeOf(termState);
     }

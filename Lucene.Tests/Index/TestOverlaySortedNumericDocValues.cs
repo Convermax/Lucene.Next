@@ -62,10 +62,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     {
         internal int valueUpto;
 
-        public override int DocID()
-        {
-            return cursor.docID;
-        }
+        public override int DocID => cursor.docID;
 
         public override int NextDoc()
         {
@@ -84,20 +81,14 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
             return cursor.AdvanceExact(target);
         }
 
-        public override int DocValueCount()
-        {
-            return values[cursor.index].Length;
-        }
+        public override int DocValueCount => values[cursor.index].Length;
 
         public override long NextValue()
         {
             return values[cursor.index][valueUpto++];
         }
 
-        public override long Cost()
-        {
-            return docs.Length;
-        }
+        public override long Cost => docs.Length;
     }
 
     /// <summary>
@@ -113,15 +104,9 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
 
     private sealed class AnonymousNumericDocValues(long[] values, DocCursor cursor, int[] docs) : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return values[cursor.index];
-        }
+        public override long LongValue => values[cursor.index];
 
-        public override int DocID()
-        {
-            return cursor.docID;
-        }
+        public override int DocID => cursor.docID;
 
         public override int NextDoc()
         {
@@ -138,10 +123,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
             return cursor.AdvanceExact(target);
         }
 
-        public override long Cost()
-        {
-            return docs.Length;
-        }
+        public override long Cost => docs.Length;
     }
 
     /// <summary>
@@ -192,8 +174,8 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
     /// </summary>
     private static void AssertValues(SortedNumericDocValues dv, params long[] expected)
     {
-        AssertEquals("doc " + dv.DocID(), expected.Length, dv.DocValueCount());
-        AssertArrayEquals("doc " + dv.DocID(), expected, ReadValues(dv, expected.Length));
+        AssertEquals("doc " + dv.DocID, expected.Length, dv.DocValueCount);
+        AssertArrayEquals("doc " + dv.DocID, expected, ReadValues(dv, expected.Length));
     }
 
     /// <summary>
@@ -333,7 +315,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
                 for (int pass = 0; pass < 2; pass++)
                 {
                     AssertTrue(selected.AdvanceExact(doc));
-                    AssertEquals(type.Name() + " doc " + doc + " pass " + pass, expected, selected.LongValue());
+                    AssertEquals(type.Name() + " doc " + doc + " pass " + pass, expected, selected.LongValue);
                 }
             }
         }
@@ -420,7 +402,7 @@ public class TestOverlaySortedNumericDocValues : LuceneTestCase
 
                 if (hasValue)
                 {
-                    AssertEquals(model[doc].Length, overlay.DocValueCount());
+                    AssertEquals(model[doc].Length, overlay.DocValueCount);
                     int count = Random().NextInt(model[doc].Length + 1);
                     AssertArrayEquals("doc " + doc, Arrays.CopyOf(model[doc], count), ReadValues(overlay, count));
                 }

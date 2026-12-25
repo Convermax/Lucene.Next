@@ -59,7 +59,7 @@ public class TestDocIDMerger : LuceneTestCase
                 break;
             }
 
-            AssertEquals(count, sub.mappedDocID);
+            AssertEquals(count, sub.MappedDocID);
             AssertEquals(count, sub.GetValue());
             count++;
         }
@@ -93,7 +93,7 @@ public class TestDocIDMerger : LuceneTestCase
 
         public override string ToString()
         {
-            return "TestSubSorted(index=" + index + ", mappedDocID=" + mappedDocID + ")";
+            return "TestSubSorted(index=" + index + ", mappedDocID=" + MappedDocID + ")";
         }
     }
 
@@ -184,7 +184,7 @@ public class TestDocIDMerger : LuceneTestCase
                 count = liveDocs.NextSetBit(count);
             }
 
-            AssertEquals(count, sub.mappedDocID);
+            AssertEquals(count, sub.MappedDocID);
             count++;
         }
 

@@ -69,8 +69,5 @@ internal sealed class TimeLimitingBulkScorer : BulkScorer
         return min;
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

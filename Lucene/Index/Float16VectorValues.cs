@@ -20,7 +20,7 @@ public abstract class Float16VectorValues : KnnVectorValues
     /// otherwise IndexOutOfBoundsException is thrown. The returned array may be shared across calls.
     /// </summary>
     /// <returns>the vector value</returns>
-    public abstract short[] VectorValue(int ord);
+    public abstract short[] GetVectorValue(int ord);
 
     public abstract override Float16VectorValues Copy();
 
@@ -34,10 +34,10 @@ public abstract class Float16VectorValues : KnnVectorValues
     /// </remarks>
     public static void CheckField(LeafReader @in, string field)
     {
-        FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
-        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.Float16)
+        FieldInfo fi = @in.FieldInfos.GetFieldInfo(field);
+        if (fi != null && fi.HasVectorValues && fi.VectorEncoding != VectorEncoding.Float16)
         {
-            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding().Name() + ") for field " + field + "(expected=" + VectorEncoding.Float16.Name() + ")");
+            throw new InvalidOperationException("Unexpected vector encoding (" + fi.VectorEncoding.Name() + ") for field " + field + "(expected=" + VectorEncoding.Float16.Name() + ")");
         }
     }
 
@@ -47,31 +47,28 @@ public abstract class Float16VectorValues : KnnVectorValues
     /// </summary>
     /// <param name="target">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
-    public virtual IVectorScorer Scorer(short[] target)
+    public virtual IVectorScorer GetScorer(short[] target)
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
     /// Rescore using the given query vector and the current <see cref="Float16VectorValues"/>. This is
-    /// unique from scorer() in that it is explicitly for rescoring an existing set of hits and thus
+    /// unique from GetScorer() in that it is explicitly for rescoring an existing set of hits and thus
     /// will often utilize the highest fidelity scoring algorithm available. This is useful when the
     /// initial search used a quantized index or an approximate search algorithm, and now we want to
-    /// rescore the hits using the full fidelity vectors. The default implementation is to call <see cref="Scorer(short[])"/> assuming that the scorer is already the highest fidelity implementation
+    /// rescore the hits using the full fidelity vectors. The default implementation is to call <see cref="GetScorer(short[])"/> assuming that the scorer is already the highest fidelity implementation
     /// available.
     /// </summary>
     /// <param name="target">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual IVectorScorer Rescorer(short[] target)
+    public virtual IVectorScorer GetRescorer(short[] target)
     {
-        return Scorer(target);
+        return GetScorer(target);
     }
 
-    public override VectorEncoding GetEncoding()
-    {
-        return VectorEncoding.Float16;
-    }
+    public override VectorEncoding Encoding => VectorEncoding.Float16;
 
     /// <summary>
     /// Creates a <see cref="Float16VectorValues"/> from a list of float16 vectors.
@@ -86,17 +83,11 @@ public abstract class Float16VectorValues : KnnVectorValues
 
     private sealed class AnonymousFloat16VectorValues(IList<short[]> vectors, int dim) : Float16VectorValues
     {
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
-        public override int Dimension()
-        {
-            return dim;
-        }
+        public override int Dimension => dim;
 
-        public override short[] VectorValue(int targetOrd)
+        public override short[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
@@ -106,7 +97,7 @@ public abstract class Float16VectorValues : KnnVectorValues
             return this;
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateDenseIterator();
         }

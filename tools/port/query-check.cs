@@ -43,16 +43,16 @@ for (int seed = 1; seed <= seeds; seed++)
         if (r.Next(3) == 0) w.ForceMerge(1); w.Commit();
     });
     if (fails > 0 && bad.ContainsKey("index")) continue;
-    using var reader = DirectoryReader.Open(dir); var s = new IndexSearcher(reader); s.SetQueryCache(r.Next(2) == 0 ? null! : s.GetQueryCache());
-    HashSet<int> Ids(Query q) => s.Search(q, n + 1).scoreDocs.Select(h => int.Parse(s.StoredFields().Document(h.doc).Get("id"))).ToHashSet();
+    using var reader = DirectoryReader.Open(dir); var s = new IndexSearcher(reader); s.QueryCache = r.Next(2) == 0 ? null! : s.QueryCache;
+    HashSet<int> Ids(Query q) => s.Search(q, n + 1).ScoreDocs.Select(h => int.Parse(s.GetStoredFields().GetDocument(h.Doc).Get("id"))).ToHashSet();
     HashSet<int> Want(Func<(string[] w, int num, float[] v), bool> f) => live.Where(i => f(docs[i])).ToHashSet();
     Query T(string x) => new TermQuery(new Term("t", x)); string W() => "w" + r.Next(vocab);
     void Same(string name, Query q, Func<(string[] w, int num, float[] v), bool> f) => Guard(name, () =>
     {
         var want = Want(f); var got = Ids(q); Check(name, got.SetEquals(want), $"seed {seed} n {n} want {want.Count} got {got.Count} {q}"); Check(name + " count", s.Count(q) == want.Count, $"seed {seed} want {want.Count} got {s.Count(q)} {q}");
-        var top = s.Search(q, 10).scoreDocs; var all = s.Search(q, n + 1).scoreDocs.Take(10).ToArray();
-        Check(name + " top10", top.Length == all.Length && top.Zip(all).All(z => z.First.doc == z.Second.doc && Math.Abs(z.First.score - z.Second.score) < 1e-5), $"seed {seed} {q}");
-        if (top.Length > 0) { string why = s.Explain(q, top[0].doc).ToString().Split('\n')[0]; Check(name + " explain", Math.Abs(float.Parse(why.Split(' ')[0], CultureInfo.InvariantCulture) - top[0].score) < 1e-4, $"seed {seed} score {top[0].score} explained as {why}"); }
+        var top = s.Search(q, 10).ScoreDocs; var all = s.Search(q, n + 1).ScoreDocs.Take(10).ToArray();
+        Check(name + " top10", top.Length == all.Length && top.Zip(all).All(z => z.First.Doc == z.Second.Doc && Math.Abs(z.First.Score - z.Second.Score) < 1e-5), $"seed {seed} {q}");
+        if (top.Length > 0) { string why = s.Explain(q, top[0].Doc).ToString().Split('\n')[0]; Check(name + " explain", Math.Abs(float.Parse(why.Split(' ')[0], CultureInfo.InvariantCulture) - top[0].Score) < 1e-4, $"seed {seed} score {top[0].Score} explained as {why}"); }
     });
     for (int k = 0; k < 12; k++)
     {
@@ -71,7 +71,7 @@ for (int seed = 1; seed <= seeds; seed++)
         Same("skipRange", NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), x => x.num >= lo && x.num <= hi);
         Same("dvRange", NumericDocValuesField.NewSlowRangeQuery("q", lo, hi), x => x.num >= lo && x.num <= hi);
         Same("skipRange+terms", B().Add(NumericDocValuesField.NewSlowRangeQuery("p", lo, hi), Occur.Filter).Add(T(a), Occur.Filter).Add(T(b), Occur.Must).Build(), x => x.num >= lo && x.num <= hi && x.w.Contains(a) && x.w.Contains(b));
-        Guard("sort", () => { var f = s.Search(T(a), 20, new Sort(new SortField("p", SortFieldType.Int))).scoreDocs.Select(h => docs[int.Parse(s.StoredFields().Document(h.doc).Get("id"))].num).ToArray(); var want = Want(x => x.w.Contains(a)).Select(i => docs[i].num).OrderBy(x => x).Take(20).ToArray(); Check("sort", f.SequenceEqual(want), $"seed {seed}"); });
+        Guard("sort", () => { var f = s.Search(T(a), 20, new Sort(new SortField("p", SortFieldType.Int))).ScoreDocs.Select(h => docs[int.Parse(s.GetStoredFields().GetDocument(h.Doc).Get("id"))].num).ToArray(); var want = Want(x => x.w.Contains(a)).Select(i => docs[i].num).OrderBy(x => x).Take(20).ToArray(); Check("sort", f.SequenceEqual(want), $"seed {seed}"); });
         // The search is approximate and one may find only four of the ten: their average is what tells a broken graph.
         Guard("knn", () =>
         {

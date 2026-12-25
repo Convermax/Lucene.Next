@@ -41,7 +41,7 @@ public class MockSynonymFilter : TokenFilter
         {
             if (termAtt.ToString().Equals("dogs"))
             {
-                AddSynonymAndRestoreOrigToken("dog", 1, offsetAtt.EndOffset());
+                AddSynonymAndRestoreOrigToken("dog", 1, offsetAtt.EndOffset);
             }
             else if (termAtt.ToString().Equals("guinea"))
             {
@@ -51,7 +51,7 @@ public class MockSynonymFilter : TokenFilter
                     if (termAtt.ToString().Equals("pig"))
                     {
                         AttributeSource secondSavedToken = CloneAttributes();
-                        int secondEndOffset = offsetAtt.EndOffset();
+                        int secondEndOffset = offsetAtt.EndOffset;
                         firstSavedToken.CopyTo(this);
                         AddSynonym("cavy", 2, secondEndOffset);
                         tokenQueue.Add(secondSavedToken);
@@ -59,7 +59,7 @@ public class MockSynonymFilter : TokenFilter
                     else if (termAtt.ToString().Equals("dogs"))
                     {
                         tokenQueue.Add(CloneAttributes());
-                        AddSynonym("dog", 1, offsetAtt.EndOffset());
+                        AddSynonym("dog", 1, offsetAtt.EndOffset);
                     }
                 }
                 else
@@ -82,10 +82,10 @@ public class MockSynonymFilter : TokenFilter
     private void AddSynonym(string synonymText, int posLen, int endOffset)
     {
         termAtt.SetEmpty().Append(synonymText);
-        posIncAtt.SetPositionIncrement(0);
-        posLenAtt.SetPositionLength(posLen);
-        offsetAtt.SetOffset(offsetAtt.StartOffset(), endOffset);
-        typeAtt.SetType("SYNONYM");
+        posIncAtt.PositionIncrement = 0;
+        posLenAtt.PositionLength = posLen;
+        offsetAtt.SetOffset(offsetAtt.StartOffset, endOffset);
+        typeAtt.Type = "SYNONYM";
         tokenQueue.Add(CloneAttributes());
     }
 

@@ -156,12 +156,12 @@ public class TestSpans : LuceneTestCase
     public virtual void TestSpanNearOrderedOverlap()
     {
         SpanQuery query = SpanNearOrderedQuery(field, 1, "t1", "t2", "t3");
-        Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertEquals("first doc", 11, spans.NextDoc());
         AssertEquals("first start", 0, spans.NextStartPosition());
-        AssertEquals("first end", 4, spans.EndPosition());
+        AssertEquals("first end", 4, spans.EndPosition);
         AssertEquals("second start", 2, spans.NextStartPosition());
-        AssertEquals("second end", 6, spans.EndPosition());
+        AssertEquals("second end", 6, spans.EndPosition);
         AssertFinished(spans);
     }
 
@@ -170,7 +170,7 @@ public class TestSpans : LuceneTestCase
         // See http://www.gossamer-threads.com/lists/lucene/java-dev/52270 for discussion about this
         // test
         SpanQuery senq = SpanNearUnorderedQuery(field, 0, "u1", "u2");
-        Spans spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 1, 3);
         AssertNext(spans, 5, 2, 4);
         AssertNext(spans, 8, 2, 4);
@@ -178,7 +178,7 @@ public class TestSpans : LuceneTestCase
         AssertNext(spans, 10, 0, 2);
         AssertFinished(spans);
         senq = SpanTestUtil.SpanNearUnorderedQuery(1, senq, SpanTermQuery(field, "u2"));
-        spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        spans = senq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertNext(spans, 4, 0, 3);
         // unordered spans can be subsets
         AssertNext(spans, 4, 1, 3);
@@ -194,7 +194,7 @@ public class TestSpans : LuceneTestCase
 
     private Spans OrSpans(string[] terms)
     {
-        return SpanOrQuery(field, terms).CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        return SpanOrQuery(field, terms).CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
     }
 
     public virtual void TestSpanOrEmpty()
@@ -310,7 +310,7 @@ public class TestSpans : LuceneTestCase
         AssertEquals(1, HitCount(searcher, "dogs"));
         AssertEquals(0, HitCount(searcher, "rabbit"));
         // This throws exception (it shouldn't)
-        AssertEquals(1, searcher.Search(CreateSpan(0, true, new SpanQuery[] { CreateSpan(4, false, "chased", "cat"), CreateSpan("ate") }), 10).totalHits.value);
+        AssertEquals(1, searcher.Search(CreateSpan(0, true, new SpanQuery[] { CreateSpan(4, false, "chased", "cat"), CreateSpan("ate") }), 10).TotalHits.Value);
         reader.Dispose();
         dir.Dispose();
     }
@@ -368,7 +368,7 @@ public class TestSpans : LuceneTestCase
         SpanQuery iq = includeTerms.Length == 1 ? SpanTermQuery(field, include) : SpanNearOrderedQuery(field, slop, includeTerms);
         SpanQuery eq = SpanTermQuery(field, exclude);
         SpanQuery snq = SpanNotQuery(iq, eq, pre, post);
-        Spans spans = snq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spans = snq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         int i = 0;
         if (spans != null)
         {

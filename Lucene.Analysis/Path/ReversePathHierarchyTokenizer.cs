@@ -155,7 +155,7 @@ public class ReversePathHierarchyTokenizer : Tokenizer
             finalOffset = CorrectOffset(length);
         }
 
-        posIncAtt.SetPositionIncrement(1);
+        posIncAtt.PositionIncrement = 1;
         while (skipped < delimitersCount - skip - 1)
         {
             int start = delimiterPositions[skipped];

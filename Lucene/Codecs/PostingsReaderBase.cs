@@ -36,12 +36,12 @@ public abstract class PostingsReaderBase : IDisposable
     /// <summary>
     /// Must fully consume state, since after this call that TermState may be reused.
     /// </summary>
-    public abstract PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags);
+    public abstract PostingsEnum GetPostings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags);
     /// <summary>
     /// Return a <see cref="ImpactsEnum"/> that computes impacts with <c>scorer</c>.
     /// </summary>
-    /// <seealso cref="Postings(FieldInfo, BlockTermState, PostingsEnum, int)"/>
-    public abstract ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags);
+    /// <seealso cref="GetPostings(FieldInfo, BlockTermState, PostingsEnum, int)"/>
+    public abstract ImpactsEnum GetImpacts(FieldInfo fieldInfo, BlockTermState state, int flags);
     /// <summary>
     /// <para>
     /// Checks consistency of this reader.

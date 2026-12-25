@@ -13,7 +13,7 @@ public abstract class TermsIndexReaderBase : IDisposable
 {
     public abstract FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo);
     public abstract void Dispose();
-    public abstract bool SupportsOrd();
+    public abstract bool SupportsOrd { get; }
     /// <summary>
     /// Similar to TermsEnum, except, the only "metadata" it reports for a given indexed term is the
     /// long fileOffset into the main terms dictionary file.
@@ -29,14 +29,14 @@ public abstract class TermsIndexReaderBase : IDisposable
         /// Returns -1 at end
         /// </summary>
         public abstract long Next();
-        public abstract BytesRef Term();
+        public abstract BytesRef Term { get; }
         /// <summary>
-        /// Only implemented if <see cref="TermsIndexReaderBase.SupportsOrd()"/> returns true.
+        /// Only implemented if <see cref="TermsIndexReaderBase.SupportsOrd"/> returns true.
         /// </summary>
         public abstract long Seek(long ord);
         /// <summary>
-        /// Only implemented if <see cref="TermsIndexReaderBase.SupportsOrd()"/> returns true.
+        /// Only implemented if <see cref="TermsIndexReaderBase.SupportsOrd"/> returns true.
         /// </summary>
-        public abstract long Ord();
+        public abstract long Ord { get; }
     }
 }

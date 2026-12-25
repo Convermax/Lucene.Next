@@ -30,7 +30,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// Create a new thread instance.
     /// </para>
     /// <para>
-    /// Potentially mark it as a daemon and <c>Start()</c> it
+    /// Potentially mark it as a daemon and <c>Start</c> it
     /// subsequently. Call <see cref="Dispose()"/> to cleanly stop this thread.
     /// </para>
     /// </summary>
@@ -62,7 +62,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
             // Save the gen as of when we started the reopen; the
             // listener (HandleRefresh above) copies this to
             // searchingGen once the reopen completes:
-            refreshStartGen = this.pclass.writer.GetMaxCompletedSequenceNumber();
+            refreshStartGen = this.pclass.writer.MaxCompletedSequenceNumber;
         }
 
         public virtual void AfterRefresh(bool didRefresh)
@@ -210,8 +210,5 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <summary>
     /// Returns which <c>generation</c> the current searcher is guaranteed to include.
     /// </summary>
-    public virtual long GetSearchingGen()
-    {
-        return Volatile.Read(ref searchingGen);
-    }
+    public virtual long SearchingGen => Volatile.Read(ref searchingGen);
 }

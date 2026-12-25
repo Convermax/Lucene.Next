@@ -34,18 +34,12 @@ public sealed class BoostQuery : Query
     /// <summary>
     /// Return the wrapped <see cref="Query"/>.
     /// </summary>
-    public Query GetQuery()
-    {
-        return query;
-    }
+    public Query Query => query;
 
     /// <summary>
     /// Return the applied boost.
     /// </summary>
-    public float GetBoost()
-    {
-        return boost;
-    }
+    public float Boost => boost;
 
     public override bool Equals(Query other)
     {
@@ -59,7 +53,7 @@ public sealed class BoostQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + query.GetHashCode();
         h = 31 * h + FloatUtils.FloatToIntBits(boost);
         return h;

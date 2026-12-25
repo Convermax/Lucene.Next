@@ -33,33 +33,27 @@ public class TopKnnCollector : AbstractKnnCollector
         return queue.InsertWithOverflow(docId, similarity);
     }
 
-    public override float MinCompetitiveSimilarity()
-    {
-        return queue.Size() >= K() ? queue.TopScore() : float.NegativeInfinity;
-    }
+    public override float MinCompetitiveSimilarity => queue.Count >= K ? queue.TopScore : float.NegativeInfinity;
 
-    public override TopDocs TopDocs()
+    public override TopDocs GetTopDocs()
     {
-        if (Asserts.Enabled && !(queue.Size() <= K()))
+        if (Asserts.Enabled && !(queue.Count <= K))
             throw new InvalidOperationException("Tried to collect more results than the maximum number allowed");
-        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
+        ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count];
         for (int i = 1; i <= scoreDocs.Length; i++)
         {
-            scoreDocs[scoreDocs.Length - i] = new ScoreDoc(queue.TopNode(), queue.TopScore());
+            scoreDocs[scoreDocs.Length - i] = new ScoreDoc(queue.TopNode, queue.TopScore);
             queue.Pop();
         }
 
-        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo;
-        return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocs);
+        TotalHitsRelation relation = EarlyTerminated ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo;
+        return new TopDocs(new TotalHits(VisitedCount, relation), scoreDocs);
     }
 
-    public override int NumCollected()
-    {
-        return queue.Size();
-    }
+    public override int NumCollected => queue.Count;
 
     public override string ToString()
     {
-        return "TopKnnCollector[k=" + K() + ", size=" + queue.Size() + "]";
+        return "TopKnnCollector[k=" + K + ", size=" + queue.Count + "]";
     }
 }

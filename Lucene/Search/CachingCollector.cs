@@ -92,7 +92,7 @@ public abstract class CachingCollector : FilterCollector
 
         public override void Replay(ICollector other)
         {
-            if (!IsCached())
+            if (!IsCached)
             {
                 throw new InvalidOperationException("cannot replay: cache was cleared because too much RAM was required");
             }
@@ -125,10 +125,7 @@ public abstract class CachingCollector : FilterCollector
         /// Ensure the scores are collected so they can be replayed, even if the wrapped collector
         /// doesn't need them.
         /// </summary>
-        public override ScoreMode ScoreMode()
-        {
-            return Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Search.ScoreMode.Complete;
 
         protected override void Collect(ILeafCollector collector, int i)
         {
@@ -214,7 +211,7 @@ public abstract class CachingCollector : FilterCollector
 
         public override void Finish()
         {
-            if (!HasCache())
+            if (!HasCache)
             {
                 collector.Invalidate();
             }
@@ -224,10 +221,7 @@ public abstract class CachingCollector : FilterCollector
             }
         }
 
-        internal virtual bool HasCache()
-        {
-            return docs != null;
-        }
+        internal virtual bool HasCache => docs != null;
 
         internal virtual int[] CachedDocs()
         {
@@ -298,10 +292,7 @@ public abstract class CachingCollector : FilterCollector
         {
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Search.ScoreMode.Complete;
     }
 
     /// <summary>
@@ -349,10 +340,7 @@ public abstract class CachingCollector : FilterCollector
     /// <summary>
     /// Return true is this collector is able to replay collection.
     /// </summary>
-    public bool IsCached()
-    {
-        return cached;
-    }
+    public bool IsCached => cached;
 
     /// <summary>
     /// Replays the cached doc IDs (and scores) to the given Collector. If this instance does not cache

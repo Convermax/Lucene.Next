@@ -22,11 +22,11 @@ public sealed class CompetitiveImpactAccumulator
         otherFreqNormPairs = new TreeSet<Impact>(WrapperUtils.Create<Impact>((o1, o2) =>
         {
             // greater freqs compare greater
-            int cmp = o1.freq.CompareTo(o2.freq);
+            int cmp = o1.Freq.CompareTo(o2.Freq);
             if (cmp == 0)
             {
                 // greater norms compare lower
-                cmp = LongUtils.CompareUnsigned(o2.norm, o1.norm);
+                cmp = LongUtils.CompareUnsigned(o2.Norm, o1.Norm);
             }
 
             return cmp;
@@ -116,7 +116,7 @@ public sealed class CompetitiveImpactAccumulator
             }
         }
 
-        if (otherFreqNormPairs.IsEmpty())
+        if (otherFreqNormPairs.IsEmpty)
         {
             // Common case: all norms are bytes
             return impacts;
@@ -139,7 +139,7 @@ public sealed class CompetitiveImpactAccumulator
             // nothing is more competitive
             freqNormPairs.Add(newEntry);
         }
-        else if (LongUtils.CompareUnsigned(next.norm, newEntry.norm) <= 0)
+        else if (LongUtils.CompareUnsigned(next.Norm, newEntry.Norm) <= 0)
         {
             // we already have this entry or more competitive entries in the tree
             return;
@@ -155,7 +155,7 @@ public sealed class CompetitiveImpactAccumulator
         for (IEnumerator<Impact> it = set.Reverse().GetEnumerator(); it.MoveNext();)
         {
             Impact entry = it.Current;
-            if (LongUtils.CompareUnsigned(entry.norm, newEntry.norm) >= 0)
+            if (LongUtils.CompareUnsigned(entry.Norm, newEntry.Norm) >= 0)
             {
                 // less competitive
                 //it.Remove();
@@ -185,14 +185,14 @@ public sealed class CompetitiveImpactAccumulator
         long previousNorm = 0;
         foreach (Impact impact in otherFreqNormPairs)
         {
-            if (Asserts.Enabled && !(impact.norm < byte.MinValue || impact.norm > byte.MaxValue))
+            if (Asserts.Enabled && !(impact.Norm < byte.MinValue || impact.Norm > byte.MaxValue))
                 throw new InvalidOperationException("impact.norm<byte.MinValue||impact.norm>byte.MaxValue");
-            if (Asserts.Enabled && !(previousFreq < impact.freq))
+            if (Asserts.Enabled && !(previousFreq < impact.Freq))
                 throw new InvalidOperationException("previousFreq<impact.freq");
-            if (Asserts.Enabled && !(LongUtils.CompareUnsigned(previousNorm, impact.norm) < 0))
+            if (Asserts.Enabled && !(LongUtils.CompareUnsigned(previousNorm, impact.Norm) < 0))
                 throw new InvalidOperationException("Long.CompareUnsigned(previousNorm,impact.norm)<0");
-            previousFreq = impact.freq;
-            previousNorm = impact.norm;
+            previousFreq = impact.Freq;
+            previousNorm = impact.Norm;
         }
 
         return true;

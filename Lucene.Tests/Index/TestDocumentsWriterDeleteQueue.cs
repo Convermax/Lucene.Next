@@ -58,11 +58,11 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         AssertEquals(uniqueValues, bd2.deleteTerms.KeySet());
         HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder bytesRef = new BytesRefBuilder();
-        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetIterator();
         while (iter.Next() != null)
         {
             bytesRef.CopyBytes(iter.bytes);
-            frozenSet.Add(new Term(iter.Field(), bytesRef.ToBytesRef()));
+            frozenSet.Add(new Term(iter.Field, bytesRef.ToBytesRef()));
         }
 
         AssertEquals(uniqueValues, frozenSet);
@@ -130,7 +130,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             if (Random().NextInt(5) == 0)
             {
                 FrozenBufferedUpdates freezeGlobalBuffer = queue.FreezeGlobalBuffer(null);
-                AssertEquals(termsSinceFreeze, freezeGlobalBuffer.deleteTerms.Size());
+                AssertEquals(termsSinceFreeze, freezeGlobalBuffer.deleteTerms.Count);
                 AssertEquals(queriesSinceFreeze, freezeGlobalBuffer.deleteQueries.Length);
                 queriesSinceFreeze = 0;
                 termsSinceFreeze = 0;
@@ -153,7 +153,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         AssertTrue("changes in global buffer", queue.AnyChanges());
         FrozenBufferedUpdates freezeGlobalBuffer = queue.FreezeGlobalBuffer(null);
         AssertTrue(freezeGlobalBuffer.Any());
-        AssertEquals(1, freezeGlobalBuffer.deleteTerms.Size());
+        AssertEquals(1, freezeGlobalBuffer.deleteTerms.Count);
         AssertFalse("all changes applied", queue.AnyChanges());
     }
 
@@ -211,11 +211,11 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         queue.TryApplyGlobalSlice();
         HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder builder = new BytesRefBuilder();
-        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetIterator();
         while (iter.Next() != null)
         {
             builder.CopyBytes(iter.bytes);
-            frozenSet.Add(new Term(iter.Field(), builder.ToBytesRef()));
+            frozenSet.Add(new Term(iter.Field, builder.ToBytesRef()));
         }
 
         AssertEquals("num deletes must be 0 after freeze", 0, queue.NumGlobalTermDeletes());
@@ -227,7 +227,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     {
         {
             DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-            AssertTrue(queue.IsOpen());
+            AssertTrue(queue.IsOpen);
             queue.Dispose();
             if (Random().NextBoolean())
             {
@@ -242,18 +242,18 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.Add(null));
             // this is fine
             AssertNull(queue.MaybeFreezeGlobalBuffer());
-            AssertFalse(queue.IsOpen());
+            AssertFalse(queue.IsOpen);
         }
 
         {
             DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
             queue.AddDelete(new Term("foo", "bar"));
             ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => queue.Dispose());
-            AssertTrue(queue.IsOpen());
+            AssertTrue(queue.IsOpen);
             queue.TryApplyGlobalSlice();
             queue.FreezeGlobalBuffer(null);
             queue.Dispose();
-            AssertFalse(queue.IsOpen());
+            AssertFalse(queue.IsOpen);
         }
     }
 

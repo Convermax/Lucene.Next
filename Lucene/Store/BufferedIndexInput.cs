@@ -42,7 +42,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     {
     }
 
-    public BufferedIndexInput(string resourceDesc, IOContext context) : this(resourceDesc, BufferSize(context))
+    public BufferedIndexInput(string resourceDesc, IOContext context) : this(resourceDesc, GetBufferSize(context))
     {
     }
 
@@ -58,10 +58,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     /// <summary>
     /// Returns buffer size
     /// </summary>
-    public int GetBufferSize()
-    {
-        return bufferSize;
-    }
+    public int BufferSize => bufferSize;
 
     private void CheckBufferSize(int bufferSize)
     {
@@ -121,7 +118,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
                 // here, because there's no need to reread what we
                 // had in the buffer.
                 long after = bufferStart + buffer.Position + len;
-                if (after > Length())
+                if (after > Length)
                     throw new EndOfStreamException("read past EOF: " + this);
                 ReadInternal(ByteBuffer.Wrap(b, offset, len));
                 bufferStart = after;
@@ -329,8 +326,8 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     {
         long start = bufferStart + buffer.Position;
         long end = start + bufferSize;
-        if (end > Length())
-            end = Length();
+        if (end > Length)
+            end = Length;
         int newLength = (int)(end - start);
         if (newLength <= 0)
             throw new EndOfStreamException("read past EOF: " + this);
@@ -359,10 +356,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     /// </summary>
     /// <param name = "b">the buffer to read bytes into</param>
     protected abstract void ReadInternal(ByteBuffer b);
-    public override long GetFilePointer()
-    {
-        return bufferStart + buffer.Position;
-    }
+    public override long FilePointer => bufferStart + buffer.Position;
 
     public override void Seek(long pos)
     {
@@ -387,7 +381,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     {
         BufferedIndexInput clone = (BufferedIndexInput)base.Clone();
         clone.buffer = EmptyBytebuffer;
-        clone.bufferStart = GetFilePointer();
+        clone.bufferStart = FilePointer;
         return clone;
     }
 
@@ -399,9 +393,9 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
     /// <summary>
     /// Returns default buffer sizes for the given <see cref="IOContext"/>
     /// </summary>
-    public static int BufferSize(IOContext context)
+    public static int GetBufferSize(IOContext context)
     {
-        switch (context.DoContext())
+        switch (context.Context)
         {
             case UsageContext.Merge:
                 return MergeBufferSize;
@@ -435,7 +429,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
         internal long length;
         internal SlicedIndexInput(string sliceDescription, IndexInput @base, long offset, long length) : base((sliceDescription == null) ? @base.ToString() : (@base.ToString() + " [slice=" + sliceDescription + "]"), BufferedIndexInput.DefaultBufferSize)
         {
-            if ((length | offset) < 0 || length > @base.Length() - offset)
+            if ((length | offset) < 0 || length > @base.Length - offset)
             {
                 throw new ArgumentException("slice() " + sliceDescription + " out of bounds: " + @base);
             }
@@ -456,7 +450,7 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
 
         protected override void ReadInternal(ByteBuffer b)
         {
-            long start = GetFilePointer();
+            long start = FilePointer;
             if (start + b.Remaining > length)
             {
                 throw new EndOfStreamException("read past EOF: " + this);
@@ -476,9 +470,6 @@ public abstract class BufferedIndexInput : IndexInput, IRandomAccessInput
             @base.Dispose();
         }
 
-        public override long Length()
-        {
-            return length;
-        }
+        public override long Length => length;
     }
 }

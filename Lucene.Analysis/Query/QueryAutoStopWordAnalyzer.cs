@@ -21,7 +21,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     private readonly Dictionary<string, HashSet<string>> stopWordsPerField = new Dictionary<string, HashSet<string>>();
     // The default maximum percentage (40%) of index documents which
     // can contain a term, after which the term is considered to be a stop word.
-    public static readonly float defaultMaxDocFreqPercent = 0.4F;
+    public static readonly float DefaultMaxDocFreqPercent = 0.4F;
     /// <summary>
     /// Creates a new QueryAutoStopWordAnalyzer with stopwords calculated for all indexed fields from
     /// terms with a document frequency percentage greater than <c>DefaultMaxDocFreqPercent</c>
@@ -29,7 +29,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name="delegate">Analyzer whose TokenStream will be filtered</param>
     /// <param name="indexReader">IndexReader to identify the stopwords from</param>
     /// <exception cref="IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader) : this(@delegate, indexReader, defaultMaxDocFreqPercent)
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader) : this(@delegate, indexReader, DefaultMaxDocFreqPercent)
     {
     }
 
@@ -68,7 +68,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name = "maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
     ///     contain a term, after which the word is considered to be a stop word</param>
     /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)(indexReader.NumDocs() * maxPercentDocs))
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)(indexReader.NumDocs * maxPercentDocs))
     {
     }
 
@@ -81,7 +81,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name = "fields">Selection of fields to calculate stopwords for</param>
     /// <param name = "maxDocFreq">Document frequency terms should be above in order to be stopwords</param>
     /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, int maxDocFreq) : base(@delegate.GetReuseStrategy())
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, int maxDocFreq) : base(@delegate.ReuseStrategy)
     {
         this.@delegate = @delegate;
         foreach (string field in fields)
@@ -91,11 +91,11 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
             CharsRefBuilder spare = new CharsRefBuilder();
             if (terms != null)
             {
-                TermsEnum te = terms.GetEnumerator();
+                TermsEnum te = terms.GetIterator();
                 BytesRef text;
                 while ((text = te.Next()) != null)
                 {
-                    if (te.DocFreq() > maxDocFreq)
+                    if (te.DocFreq > maxDocFreq)
                     {
                         spare.CopyUTF8Bytes(text);
                         stopWords.Add(spare.ToString());
@@ -120,7 +120,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
         }
 
         StopFilter stopFilter = new StopFilter(components.GetTokenStream(), new CharArraySet(stopWords, false));
-        return new TokenStreamComponents(components.GetSource(), stopFilter);
+        return new TokenStreamComponents(components.Source, stopFilter);
     }
 
     /// <summary>
@@ -141,7 +141,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     public Term[] GetStopWords()
     {
         IList<Term> allStopWords = new List<Term>();
-        foreach (KeyValuePair<string, HashSet<string>> entry in stopWordsPerField.EntrySet())
+        foreach (KeyValuePair<string, HashSet<string>> entry in stopWordsPerField.GetEntrySet())
         {
             string field = entry.GetKey();
             HashSet<string> stopWords = entry.GetValue();

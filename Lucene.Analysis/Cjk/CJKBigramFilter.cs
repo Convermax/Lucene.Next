@@ -129,7 +129,7 @@ public sealed class CJKBigramFilter : TokenFilter
     {
         while (true)
         {
-            if (HasBufferedBigram())
+            if (HasBufferedBigram)
             {
                 if (outputUnigrams)
                 {
@@ -154,13 +154,13 @@ public sealed class CJKBigramFilter : TokenFilter
             }
             else if (DoNext())
             {
-                string type = typeAtt.Type();
+                string type = typeAtt.Type;
                 if ((object)type == doHan || (object)type == doHiragana || (object)type == doKatakana || (object)type == doHangul)
                 {
-                    if (offsetAtt.StartOffset() != lastEndOffset)
+                    if (offsetAtt.StartOffset != lastEndOffset)
                     {
                         // unaligned, clear queue
-                        if (HasBufferedUnigram())
+                        if (HasBufferedUnigram)
                         {
                             loneState = CaptureState();
                             FlushUnigram();
@@ -175,7 +175,7 @@ public sealed class CJKBigramFilter : TokenFilter
                 }
                 else
                 {
-                    if (HasBufferedUnigram())
+                    if (HasBufferedUnigram)
                     {
                         loneState = CaptureState();
                         FlushUnigram();
@@ -187,7 +187,7 @@ public sealed class CJKBigramFilter : TokenFilter
             }
             else
             {
-                if (HasBufferedUnigram())
+                if (HasBufferedUnigram)
                 {
                     // flush our remaining unigram
                     FlushUnigram();
@@ -249,8 +249,8 @@ public sealed class CJKBigramFilter : TokenFilter
 
         char[] termBuffer = termAtt.Buffer;
         int len = termAtt.Length;
-        int start = offsetAtt.StartOffset();
-        int end = offsetAtt.EndOffset();
+        int start = offsetAtt.StartOffset;
+        int end = offsetAtt.EndOffset;
         int newSize = bufferLen + len;
         buffer = ArrayUtil.Grow(buffer, newSize);
         startOffset = ArrayUtil.Grow(startOffset, newSize);
@@ -292,12 +292,12 @@ public sealed class CJKBigramFilter : TokenFilter
         int len2 = len1 + Character.ToChars(buffer[index + 1], termBuffer, len1);
         termAtt.SetLength(len2);
         offsetAtt.SetOffset(startOffset[index], endOffset[index + 1]);
-        typeAtt.SetType(DoubleType);
+        typeAtt.Type = DoubleType;
         // when outputting unigrams, all bigrams are synonyms that span two unigrams
         if (outputUnigrams)
         {
-            posIncAtt.SetPositionIncrement(0);
-            posLengthAtt.SetPositionLength(2);
+            posIncAtt.PositionIncrement = 0;
+            posLengthAtt.PositionLength = 2;
         }
 
         index++;
@@ -316,33 +316,33 @@ public sealed class CJKBigramFilter : TokenFilter
         int len = Character.ToChars(buffer[index], termBuffer, 0);
         termAtt.SetLength(len);
         offsetAtt.SetOffset(startOffset[index], endOffset[index]);
-        typeAtt.SetType(SingleType);
+        typeAtt.Type = SingleType;
         index++;
     }
 
     /// <summary>
     /// True if we have multiple codepoints sitting in our buffer
     /// </summary>
-    private bool HasBufferedBigram()
-    {
-        return bufferLen - index > 1;
-    }
+    private bool HasBufferedBigram => bufferLen - index > 1;
 
     /// <summary>
     /// True if we have a single codepoint sitting in our buffer, where its future (whether it is
     /// emitted as unigram or forms a bigram) depends upon not-yet-seen inputs.
     /// </summary>
-    private bool HasBufferedUnigram()
+    private bool HasBufferedUnigram
     {
-        if (outputUnigrams)
+        get
         {
-            // when outputting unigrams always
-            return bufferLen - index == 1;
-        }
-        else
-        {
-            // otherwise it's only when we have a lone CJK character
-            return bufferLen == 1 && index == 0;
+            if (outputUnigrams)
+            {
+                // when outputting unigrams always
+                return bufferLen - index == 1;
+            }
+            else
+            {
+                // otherwise it's only when we have a lone CJK character
+                return bufferLen == 1 && index == 0;
+            }
         }
     }
 

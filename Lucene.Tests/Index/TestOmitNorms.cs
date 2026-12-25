@@ -40,10 +40,10 @@ public class TestOmitNorms : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        FieldInfos fi = reader.GetFieldInfos();
+        FieldInfos fi = reader.FieldInfos;
         // assert original omitNorms
-        AssertTrue("OmitNorms field bit must not be set.", fi.FieldInfo("f1").OmitsNorms() == false);
-        AssertTrue("OmitNorms field bit must be set.", fi.FieldInfo("f2").OmitsNorms());
+        AssertTrue("OmitNorms field bit must not be set.", fi.GetFieldInfo("f1").OmitsNorms == false);
+        AssertTrue("OmitNorms field bit must be set.", fi.GetFieldInfo("f2").OmitsNorms);
         reader.Dispose();
         ram.Dispose();
     }
@@ -79,9 +79,9 @@ public class TestOmitNorms : LuceneTestCase
         // flush
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        FieldInfos fi = reader.GetFieldInfos();
-        AssertTrue("OmitNorms field bit should not be set.", !fi.FieldInfo("f1").OmitsNorms());
-        AssertTrue("OmitNorms field bit should be set.", fi.FieldInfo("f2").OmitsNorms());
+        FieldInfos fi = reader.FieldInfos;
+        AssertTrue("OmitNorms field bit should not be set.", !fi.GetFieldInfo("f1").OmitsNorms);
+        AssertTrue("OmitNorms field bit should be set.", fi.GetFieldInfo("f2").OmitsNorms);
         reader.Dispose();
         ram.Dispose();
     }
@@ -102,9 +102,9 @@ public class TestOmitNorms : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
-        lmp.SetMergeFactor(2);
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
+        lmp.MergeFactor = 2;
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document d = new Document();
         FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetOmitNorms(true);

@@ -32,7 +32,7 @@ public class TestIndonesianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("peledakan"), false);
-        Analyzer a = new IndonesianAnalyzer(IndonesianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new IndonesianAnalyzer(IndonesianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "peledakan", "peledakan");
         CheckOneTerm(a, "pembunuhan", "bunuh");
         a.Dispose();

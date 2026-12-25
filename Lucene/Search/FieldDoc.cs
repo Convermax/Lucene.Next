@@ -28,7 +28,7 @@ public class FieldDoc : ScoreDoc
     /// </summary>
     /// <seealso cref="Sort"/>
     /// <seealso cref="IndexSearcher.Search(Query, int, Sort)"/>
-    public Array fields;
+    public Array Fields;
     /// <summary>
     /// Expert: Creates one of these objects with empty sort information.
     /// </summary>
@@ -41,7 +41,7 @@ public class FieldDoc : ScoreDoc
     /// </summary>
     public FieldDoc(int doc, float score, Array fields) : base(doc, score)
     {
-        this.fields = fields;
+        this.Fields = fields;
     }
 
     /// <summary>
@@ -49,7 +49,7 @@ public class FieldDoc : ScoreDoc
     /// </summary>
     public FieldDoc(int doc, float score, object[] fields, int shardIndex) : base(doc, score, shardIndex)
     {
-        this.fields = fields;
+        this.Fields = fields;
     }
 
     // A convenience method for debugging.
@@ -59,7 +59,7 @@ public class FieldDoc : ScoreDoc
         // fields information
         StringBuilder sb = new StringBuilder(base.ToString());
         sb.Append(" fields=");
-        sb.Append(Arrays.ToString(fields));
+        sb.Append(Arrays.ToString(Fields));
         return sb.ToString();
     }
 }

@@ -32,7 +32,7 @@ public class TestPortugueseAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("quilométricas"), false);
-        Analyzer a = new PortugueseAnalyzer(PortugueseAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new PortugueseAnalyzer(PortugueseAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "quilométricas", "quilométricas");
         CheckOneTerm(a, "quilométricos", "quilometric");
         a.Dispose();

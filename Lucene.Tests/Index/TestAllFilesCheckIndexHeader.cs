@@ -19,7 +19,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         if (Random().NextInt(5) != 1)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
@@ -73,7 +73,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         using (BaseDirectoryWrapper dirCopy = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory()))
         {
             dirCopy.SetCheckIndexOnClose(false);
-            long victimLength = dir.FileLength(victim);
+            long victimLength = dir.GetFileLength(victim);
             int wrongBytes = TestUtil.NextInt(Random(), 1, (int)Math.Min(100, victimLength));
             if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");

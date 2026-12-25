@@ -23,9 +23,9 @@ public class NGramPhraseQuery : Query
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        Term[] terms = phraseQuery.GetTerms();
-        int[] positions = phraseQuery.GetPositions();
-        bool isOptimizable = phraseQuery.GetSlop() == 0 && n >= 2 && terms.Length >= 3; // short ones can't be optimized
+        Term[] terms = phraseQuery.Terms;
+        int[] positions = phraseQuery.Positions;
+        bool isOptimizable = phraseQuery.Slop == 0 && n >= 2 && terms.Length >= 3; // short ones can't be optimized
         if (isOptimizable)
         {
             for (int i = 1; i < positions.Length; ++i)
@@ -72,7 +72,7 @@ public class NGramPhraseQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + phraseQuery.GetHashCode();
         h = 31 * h + n;
         return h;
@@ -81,26 +81,17 @@ public class NGramPhraseQuery : Query
     /// <summary>
     /// Return the n in n-gram
     /// </summary>
-    public virtual int GetN()
-    {
-        return n;
-    }
+    public virtual int N => n;
 
     /// <summary>
     /// Return the list of terms.
     /// </summary>
-    public virtual Term[] GetTerms()
-    {
-        return phraseQuery.GetTerms();
-    }
+    public virtual Term[] Terms => phraseQuery.Terms;
 
     /// <summary>
     /// Return the list of relative positions that each term should appear at.
     /// </summary>
-    public virtual int[] GetPositions()
-    {
-        return phraseQuery.GetPositions();
-    }
+    public virtual int[] Positions => phraseQuery.Positions;
 
     public override string ToString(string field)
     {

@@ -48,7 +48,7 @@ public class WordnetSynonymParser : SynonymMap.Parser
         }
         catch (ArgumentException e)
         {
-            ParseException ex = new ParseException("Invalid synonym rule at line " + br.GetLineNumber(), 0);
+            ParseException ex = new ParseException("Invalid synonym rule at line " + br.LineNumber, 0);
             ex.InitCause(e);
             throw ex;
         }

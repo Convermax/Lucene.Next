@@ -37,10 +37,7 @@ internal sealed class DocRangeNormsProducer : NormsProducer
     {
         private int doc = -1;
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {

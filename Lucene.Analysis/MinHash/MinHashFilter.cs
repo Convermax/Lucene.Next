@@ -137,10 +137,10 @@ public class MinHashFilter : TokenFilter
                     LongPair hash = new LongPair();
                     Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
                     LongPair rehashed = CombineOrdered(hash, GetIntHash(i));
-                    minHashSets[i][(int)((rehashed.val2 >>> 32) / bucketSize)].Add(rehashed);
+                    minHashSets[i][(int)((rehashed.Val2 >>> 32) / bucketSize)].Add(rehashed);
                 }
 
-                endOffset = offsetAttribute.EndOffset();
+                endOffset = offsetAttribute.EndOffset;
             }
 
             exhausted = true;
@@ -205,12 +205,12 @@ public class MinHashFilter : TokenFilter
                                 termAttribute.Append(Int1(hashPosition));
                             }
 
-                            long high = hash.val2;
+                            long high = hash.Val2;
                             termAttribute.Append(Long0(high));
                             termAttribute.Append(Long1(high));
                             termAttribute.Append(Long2(high));
                             termAttribute.Append(Long3(high));
-                            long low = hash.val1;
+                            long low = hash.Val1;
                             termAttribute.Append(Long0(low));
                             termAttribute.Append(Long1(low));
                             if (hashCount == 1)
@@ -219,10 +219,10 @@ public class MinHashFilter : TokenFilter
                                 termAttribute.Append(Long3(low));
                             }
 
-                            posIncAttribute.SetPositionIncrement(positionIncrement);
+                            posIncAttribute.PositionIncrement = positionIncrement;
                             offsetAttribute.SetOffset(0, endOffset);
-                            typeAttribute.SetType(MinHashType);
-                            posLenAttribute.SetPositionLength(1);
+                            typeAttribute.Type = MinHashType;
+                            posLenAttribute.PositionLength = 1;
                             return true;
                         }
                         else
@@ -361,8 +361,8 @@ public class MinHashFilter : TokenFilter
         LongPair result = new LongPair();
         foreach (LongPair hashCode in hashCodes)
         {
-            result.val1 = result.val1 * 37 + hashCode.val1;
-            result.val2 = result.val2 * 37 + hashCode.val2;
+            result.Val1 = result.Val1 * 37 + hashCode.Val1;
+            result.Val2 = result.Val2 * 37 + hashCode.Val2;
         }
 
         return result;
@@ -373,8 +373,8 @@ public class MinHashFilter : TokenFilter
     /// </summary>
     internal sealed class LongPair : IComparable<LongPair>
     {
-        public long val1;
-        public long val2;
+        public long Val1;
+        public long Val2;
         /*
          * (non-Javadoc)
          *
@@ -382,17 +382,17 @@ public class MinHashFilter : TokenFilter
          */
         public int CompareTo(LongPair other)
         {
-            if (IsLessThanUnsigned(val2, other.val2))
+            if (IsLessThanUnsigned(Val2, other.Val2))
             {
                 return -1;
             }
-            else if (val2 == other.val2)
+            else if (Val2 == other.Val2)
             {
-                if (IsLessThanUnsigned(val1, other.val1))
+                if (IsLessThanUnsigned(Val1, other.Val1))
                 {
                     return -1;
                 }
-                else if (val1 == other.val1)
+                else if (Val1 == other.Val1)
                 {
                     return 0;
                 }
@@ -414,13 +414,13 @@ public class MinHashFilter : TokenFilter
             if (o == null || GetType() != o.GetType())
                 return false;
             LongPair longPair = (LongPair)o;
-            return val1 == longPair.val1 && val2 == longPair.val2;
+            return Val1 == longPair.Val1 && Val2 == longPair.Val2;
         }
 
         public override int GetHashCode()
         {
-            int result = (int)(val1 ^ (val1 >>> 32));
-            result = 31 * result + (int)(val2 ^ (val2 >>> 32));
+            int result = (int)(Val1 ^ (Val1 >>> 32));
+            result = 31 * result + (int)(Val2 ^ (Val2 >>> 32));
             return result;
         }
     }
@@ -533,8 +533,8 @@ public class MinHashFilter : TokenFilter
         h2 = Fmix64(h2);
         h1 += h2;
         h2 += h1;
-        @out.val1 = h1;
-        @out.val2 = h2;
+        @out.Val1 = h1;
+        @out.Val2 = h2;
     }
 
     private static long Fmix64(long k)

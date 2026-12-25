@@ -27,7 +27,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any.
     /// </summary>
-    /// <seealso cref="Size()"/>
+    /// <seealso cref="Count"/>
     /// <remarks>See <c>HasEmptyKey</c></remarks>
     protected int assigned;
     /// <summary>
@@ -83,7 +83,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     /// <summary>
     /// New instance copying elements from another set.
     /// </summary>
-    public LongHashSet(LongHashSet set) : this(set.Size())
+    public LongHashSet(LongHashSet set) : this(set.Count)
     {
         AddAll(set);
     }
@@ -155,7 +155,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     ///     present in the set).</returns>
     public virtual int AddAll(LongHashSet set)
     {
-        EnsureCapacity(set.Size());
+        EnsureCapacity(set.Count);
         return AddAll((IEnumerable<LongCursor>)set);
     }
 
@@ -180,7 +180,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
 
     public virtual long[] ToArray()
     {
-        long[] cloned = new long[Size()];
+        long[] cloned = new long[Count];
         int j = 0;
         if (hasEmptyKey)
         {
@@ -240,8 +240,8 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     /// <returns>Returns the number of elements actually removed as a result of this call.</returns>
     public virtual int RemoveAll(LongHashSet other)
     {
-        int before = Size();
-        if (other.Count() >= Size())
+        int before = Count;
+        if (other.Count() >= Count)
         {
             if (hasEmptyKey && other.Contains(0L))
             {
@@ -271,7 +271,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
             }
         }
 
-        return before - Size();
+        return before - Count;
     }
 
     public virtual bool Contains(long key)
@@ -315,10 +315,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
         EnsureCapacity(DefaultExpectedElements);
     }
 
-    public virtual bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public virtual bool IsEmpty => Count == 0;
 
     /// <summary>
     /// Ensure this container can hold at least the given number of elements without resizing its
@@ -331,17 +328,14 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
         {
             long[] prevKeys = this.keys;
             AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
-            if (prevKeys != null && !IsEmpty())
+            if (prevKeys != null && !IsEmpty)
             {
                 Rehash(prevKeys);
             }
         }
     }
 
-    public virtual int Size()
-    {
-        return assigned + (hasEmptyKey ? 1 : 0);
-    }
+    public virtual int Count => assigned + (hasEmptyKey ? 1 : 0);
 
     public override int GetHashCode()
     {
@@ -369,7 +363,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
     /// </summary>
     private bool SameKeys(LongHashSet other)
     {
-        if (other.Count() != Size())
+        if (other.Count() != Count)
         {
             return false;
         }
@@ -407,10 +401,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
         return new EntryIterator(this);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys);
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys);
 
     /// <summary>
     /// Provides the next iteration seed used to build the iteration starting slot and offset
@@ -715,7 +706,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
         catch (OutOfMemoryException e)
         {
             this.keys = prevKeys;
-            throw new BufferAllocationException("Not enough memory to allocate buffers for rehashing: %,d -> %,d", e, this.keys == null ? 0 : Size(), arraySize);
+            throw new BufferAllocationException("Not enough memory to allocate buffers for rehashing: %,d -> %,d", e, this.keys == null ? 0 : Count, arraySize);
         }
 
         this.resizeAt = ExpandAtCount(arraySize, loadFactor);
@@ -739,7 +730,7 @@ public class LongHashSet : IEnumerable<LongCursor>, IAccountable, ICloneable
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         long[] prevKeys = this.keys;
-        AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        AllocateBuffers(NextBufferSize(mask + 1, Count, loadFactor));
         if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at

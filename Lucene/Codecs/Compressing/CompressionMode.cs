@@ -111,19 +111,19 @@ public abstract class CompressionMode
             if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
             // add 7 padding bytes, this is not necessary but can help decompression run faster
-            if (bytes.bytes.Length < originalLength + 7)
+            if (bytes.Bytes.Length < originalLength + 7)
             {
-                bytes.bytes = new byte[ArrayUtil.Oversize(originalLength + 7, 1)];
+                bytes.Bytes = new byte[ArrayUtil.Oversize(originalLength + 7, 1)];
             }
 
-            int decompressedLength = LZ4.Decompress(@in, offset + length, bytes.bytes, 0);
+            int decompressedLength = LZ4.Decompress(@in, offset + length, bytes.Bytes, 0);
             if (decompressedLength > originalLength)
             {
                 throw new CorruptIndexException("Corrupted: lengths mismatch: " + decompressedLength + " > " + originalLength, @in);
             }
 
-            bytes.offset = offset;
-            bytes.length = length;
+            bytes.Offset = offset;
+            bytes.Length = length;
         }
 
         public override Decompressor Clone()
@@ -142,7 +142,7 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)buffersInput.Length();
+            int len = (int)buffersInput.Length;
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             LZ4.Compress(bytes, 0, len, @out, ht);
@@ -163,7 +163,7 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)buffersInput.Length();
+            int len = (int)buffersInput.Length;
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             LZ4.Compress(bytes, 0, len, @out, ht);
@@ -188,7 +188,7 @@ public abstract class CompressionMode
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (length == 0)
             {
-                bytes.length = 0;
+                bytes.Length = 0;
                 return;
             }
 
@@ -205,20 +205,20 @@ public abstract class CompressionMode
             {
                 // extra "dummy byte"
                 decompressor.SetInput(compressed, 0, paddedLength);
-                bytes.offset = bytes.length = 0;
-                bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, originalLength);
+                bytes.Offset = bytes.Length = 0;
+                bytes.Bytes = ArrayUtil.GrowNoCopy(bytes.Bytes, originalLength);
                 try
                 {
-                    bytes.length = decompressor.Inflate(bytes.bytes, bytes.length, originalLength);
+                    bytes.Length = decompressor.Inflate(bytes.Bytes, bytes.Length, originalLength);
                 }
                 catch (DataFormatException e)
                 {
                     throw new IOException(nameof(DataFormatException), e);
                 }
 
-                if (!decompressor.Finished())
+                if (!decompressor.Finished)
                 {
-                    throw new CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
+                    throw new CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput + ", needsDict=" + decompressor.NeedsDictionary, @in);
                 }
             }
             finally
@@ -226,13 +226,13 @@ public abstract class CompressionMode
                 decompressor.End();
             }
 
-            if (bytes.length != originalLength)
+            if (bytes.Length != originalLength)
             {
-                throw new CorruptIndexException("Lengths mismatch: " + bytes.length + " != " + originalLength, @in);
+                throw new CorruptIndexException("Lengths mismatch: " + bytes.Length + " != " + originalLength, @in);
             }
 
-            bytes.offset = offset;
-            bytes.length = length;
+            bytes.Offset = offset;
+            bytes.Length = length;
         }
 
         public override Decompressor Clone()
@@ -254,13 +254,13 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)buffersInput.Length();
+            int len = (int)buffersInput.Length;
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             compressor.Reset();
             compressor.SetInput(bytes, 0, len);
             compressor.Finish();
-            if (compressor.NeedsInput())
+            if (compressor.NeedsInput)
             {
                 // no output
                 if (Asserts.Enabled && !(len == 0))
@@ -276,7 +276,7 @@ public abstract class CompressionMode
                 totalCount += count;
                 if (Asserts.Enabled && !(totalCount <= compressed.Length))
                     throw new InvalidOperationException("totalCount<=compressed.length");
-                if (compressor.Finished())
+                if (compressor.Finished)
                 {
                     break;
                 }

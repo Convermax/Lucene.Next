@@ -25,7 +25,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     public virtual void TestMaxTermLength()
     {
         ClassicAnalyzer sa = new ClassicAnalyzer();
-        sa.SetMaxTokenLength(5);
+        sa.MaxTokenLength = 5;
         AssertAnalyzesTo(sa, "ab cd toolong xy z", new string[] { "ab", "cd", "xy", "z" });
         sa.Dispose();
     }
@@ -34,7 +34,7 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     {
         ClassicAnalyzer sa = new ClassicAnalyzer();
         AssertAnalyzesTo(sa, "ab cd toolong xy z", new string[] { "ab", "cd", "toolong", "xy", "z" });
-        sa.SetMaxTokenLength(5);
+        sa.MaxTokenLength = 5;
         AssertAnalyzesTo(sa, "ab cd toolong xy z", new string[] { "ab", "cd", "xy", "z" }, new int[] { 1, 1, 2, 1 });
         sa.Dispose();
     }
@@ -254,31 +254,31 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         // Make sure all terms < max size were indexed
-        AssertEquals(2, reader.DocFreq(new Term("content", "abc")));
-        AssertEquals(1, reader.DocFreq(new Term("content", "bbb")));
-        AssertEquals(1, reader.DocFreq(new Term("content", "term")));
-        AssertEquals(1, reader.DocFreq(new Term("content", "another")));
+        AssertEquals(2, reader.GetDocFreq(new Term("content", "abc")));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", "bbb")));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", "term")));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", "another")));
         // Make sure position is still incremented when
         // massive term is skipped:
         PostingsEnum tps = MultiTerms.GetTermPostingsEnum(reader, "content", new BytesRef("another"));
         AssertTrue(tps.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, tps.Freq());
+        AssertEquals(1, tps.Freq);
         AssertEquals(3, tps.NextPosition());
         // Make sure the doc that has the massive term is in
         // the index:
-        AssertEquals("document with wicked long term should is not in the index!", 2, reader.NumDocs());
+        AssertEquals("document with wicked long term should is not in the index!", 2, reader.NumDocs);
         reader.Dispose();
         // Make sure we can add a document with exactly the
         // maximum length term, and search on that term:
         doc = new Document();
         doc.Add(new TextField("content", bigTerm, Field.Store.No));
         ClassicAnalyzer sa = new ClassicAnalyzer();
-        sa.SetMaxTokenLength(100000);
+        sa.MaxTokenLength = 100000;
         writer = new IndexWriter(dir, new IndexWriterConfig(sa));
         writer.AddDocument(doc);
         writer.Dispose();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.DocFreq(new Term("content", bigTerm)));
+        AssertEquals(1, reader.GetDocFreq(new Term("content", bigTerm)));
         reader.Dispose();
         dir.Dispose();
         analyzer.Dispose();

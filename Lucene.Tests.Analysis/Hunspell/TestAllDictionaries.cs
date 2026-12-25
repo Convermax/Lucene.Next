@@ -33,15 +33,9 @@ public class TestAllDictionaries : LuceneTestCase
         {
         }
 
-        protected override bool TolerateAffixRuleCountMismatches()
-        {
-            return true;
-        }
+        protected override bool TolerateAffixRuleCountMismatches => true;
 
-        protected override bool TolerateRepRuleCountMismatches()
-        {
-            return true;
-        }
+        protected override bool TolerateRepRuleCountMismatches => true;
     }
 
     /// <summary>

@@ -48,27 +48,27 @@ public sealed class SegmentReader : CodecReader
     {
         this.si = si.Clone();
         this.originalSi = si;
-        this.metaData = new LeafMetaData(createdVersionMajor, si.info.GetMinVersion(), si.info.GetIndexSort(), si.info.GetHasBlocks());
+        this.metaData = new LeafMetaData(createdVersionMajor, si.Info.MinVersion, si.Info.IndexSort, si.Info.HasBlocks);
         // We pull liveDocs/DV updates from disk:
         this.isNRT = false;
-        core = new SegmentCoreReaders(si.info.dir, si, context);
+        core = new SegmentCoreReaders(si.Info.Dir, si, context);
         segDocValues = new SegmentDocValues();
-        Codec codec = si.info.GetCodec();
+        Codec codec = si.Info.Codec;
         try
         {
-            if (si.HasDeletions())
+            if (si.HasDeletions)
             {
                 // NOTE: the bitvector is stored using the regular directory, not cfs
-                hardLiveDocs = liveDocs = codec.LiveDocsFormat().ReadLiveDocs(Directory(), si, IOContext.Readonce);
+                hardLiveDocs = liveDocs = codec.LiveDocsFormat.ReadLiveDocs(Directory, si, IOContext.Readonce);
             }
             else
             {
-                if (Asserts.Enabled && !(si.GetDelCount() == 0))
+                if (Asserts.Enabled && !(si.DelCount == 0))
                     throw new InvalidOperationException("si.GetDelCount()==0");
                 hardLiveDocs = liveDocs = null;
             }
 
-            numDocs = si.info.MaxDoc() - si.GetDelCount();
+            numDocs = si.Info.MaxDoc - si.DelCount;
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
             if (Asserts.Enabled && !AssertLiveDocs(isNRT, hardLiveDocs, liveDocs))
@@ -93,19 +93,19 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     internal SegmentReader(SegmentCommitInfo si, SegmentReader sr, IBits liveDocs, IBits hardLiveDocs, int numDocs, bool isNRT)
     {
-        if (numDocs > si.info.MaxDoc())
+        if (numDocs > si.Info.MaxDoc)
         {
-            throw new ArgumentException("numDocs=" + numDocs + " but maxDoc=" + si.info.MaxDoc());
+            throw new ArgumentException("numDocs=" + numDocs + " but maxDoc=" + si.Info.MaxDoc);
         }
 
-        if (liveDocs != null && liveDocs.Length() != si.info.MaxDoc())
+        if (liveDocs != null && liveDocs.Length != si.Info.MaxDoc)
         {
-            throw new ArgumentException("maxDoc=" + si.info.MaxDoc() + " but liveDocs.size()=" + liveDocs.Length());
+            throw new ArgumentException("maxDoc=" + si.Info.MaxDoc + " but liveDocs.size()=" + liveDocs.Length);
         }
 
         this.si = si.Clone();
         this.originalSi = si;
-        this.metaData = sr.GetMetaData();
+        this.metaData = sr.MetaData;
         this.liveDocs = liveDocs;
         this.hardLiveDocs = hardLiveDocs;
         if (Asserts.Enabled && !AssertLiveDocs(isNRT, hardLiveDocs, liveDocs))
@@ -155,7 +155,7 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     private DocValuesProducer InitDocValuesProducer()
     {
-        if (fieldInfos.HasDocValues() == false)
+        if (fieldInfos.HasDocValues == false)
         {
             return null;
         }
@@ -168,10 +168,10 @@ public sealed class SegmentReader : CodecReader
             }
             else
             {
-                dir = si.info.dir;
+                dir = si.Info.Dir;
             }
 
-            if (si.HasFieldUpdates())
+            if (si.HasFieldUpdates)
             {
                 return new SegmentDocValuesProducer(si, dir, core.coreFieldInfos, fieldInfos, segDocValues);
             }
@@ -188,23 +188,26 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     private FieldInfos InitFieldInfos()
     {
-        if (!si.HasFieldUpdates())
+        if (!si.HasFieldUpdates)
         {
             return core.coreFieldInfos;
         }
         else
         {
             // updates always outside of CFS
-            FieldInfosFormat fisFormat = si.info.GetCodec().FieldInfosFormat();
-            string segmentSuffix = LongUtils.ToString(si.GetFieldInfosGen(), Character.MaxRadix);
-            return fisFormat.Read(si.info.dir, si.info, segmentSuffix, IOContext.Readonce);
+            FieldInfosFormat fisFormat = si.Info.Codec.FieldInfosFormat;
+            string segmentSuffix = LongUtils.ToString(si.FieldInfosGen, Character.MaxRadix);
+            return fisFormat.Read(si.Info.Dir, si.Info, segmentSuffix, IOContext.Readonce);
         }
     }
 
-    public override IBits GetLiveDocs()
+    public override IBits LiveDocs
     {
-        EnsureOpen();
-        return liveDocs;
+        get
+        {
+            EnsureOpen();
+            return liveDocs;
+        }
     }
 
     protected internal override void DoClose()
@@ -227,104 +230,125 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override FieldInfos GetFieldInfos()
+    public override FieldInfos FieldInfos
     {
-        EnsureOpen();
-        return fieldInfos;
-    }
-
-    public override int NumDocs()
-    {
-        // Don't call ensureOpen() here (it could affect performance)
-        return numDocs;
-    }
-
-    public override int MaxDoc()
-    {
-        // Don't call ensureOpen() here (it could affect performance)
-        return si.info.MaxDoc();
-    }
-
-    public override TermVectorsReader GetTermVectorsReader()
-    {
-        EnsureOpen();
-        if (core.termVectorsReaderOrig == null)
+        get
         {
-            return null;
-        }
-        else
-        {
-            return core.termVectorsReaderOrig.Clone();
+            EnsureOpen();
+            return fieldInfos;
         }
     }
 
-    public override StoredFieldsReader GetFieldsReader()
+    public override int NumDocs
     {
-        EnsureOpen();
-        return core.fieldsReaderOrig.Clone();
+        get
+        {
+            // Don't call ensureOpen() here (it could affect performance)
+            return numDocs;
+        }
     }
 
-    public override PointsReader GetPointsReader()
+    public override int MaxDoc
     {
-        EnsureOpen();
-        return core.pointsReader;
+        get
+        {
+            // Don't call ensureOpen() here (it could affect performance)
+            return si.Info.MaxDoc;
+        }
     }
 
-    public override NormsProducer GetNormsReader()
+    public override TermVectorsReader TermVectorsReader
     {
-        EnsureOpen();
-        return core.normsProducer;
+        get
+        {
+            EnsureOpen();
+            if (core.termVectorsReaderOrig == null)
+            {
+                return null;
+            }
+            else
+            {
+                return core.termVectorsReaderOrig.Clone();
+            }
+        }
     }
 
-    public override DocValuesProducer GetDocValuesReader()
+    public override StoredFieldsReader FieldsReader
     {
-        EnsureOpen();
-        return docValuesProducer;
+        get
+        {
+            EnsureOpen();
+            return core.fieldsReaderOrig.Clone();
+        }
     }
 
-    public override KnnVectorsReader GetVectorReader()
+    public override PointsReader PointsReader
     {
-        return core.knnVectorsReader;
+        get
+        {
+            EnsureOpen();
+            return core.pointsReader;
+        }
     }
 
-    public override FieldsProducer GetPostingsReader()
+    public override NormsProducer NormsReader
     {
-        EnsureOpen();
-        return core.fields;
+        get
+        {
+            EnsureOpen();
+            return core.normsProducer;
+        }
+    }
+
+    public override DocValuesProducer DocValuesReader
+    {
+        get
+        {
+            EnsureOpen();
+            return docValuesProducer;
+        }
+    }
+
+    public override KnnVectorsReader VectorReader => core.knnVectorsReader;
+
+    public override FieldsProducer PostingsReader
+    {
+        get
+        {
+            EnsureOpen();
+            return core.fields;
+        }
     }
 
     public override string ToString()
     {
         // SegmentInfo.toString takes dir and number of
         // *pending* deletions; so we reverse compute that here:
-        return si.ToString(si.info.MaxDoc() - numDocs - si.GetDelCount());
+        return si.ToString(si.Info.MaxDoc - numDocs - si.DelCount);
     }
 
     /// <summary>
     /// Return the name of the segment this reader is reading.
     /// </summary>
-    public string GetSegmentName()
-    {
-        return si.info.name;
-    }
+    public string SegmentName => si.Info.Name;
 
     /// <summary>
     /// Return the SegmentInfoPerCommit of the segment this reader is reading.
     /// </summary>
-    public SegmentCommitInfo GetSegmentInfo()
-    {
-        return si;
-    }
+    public SegmentCommitInfo SegmentInfo => si;
 
     /// <summary>
     /// Returns the directory this index resides in.
     /// </summary>
-    public Directory Directory()
+    public Directory Directory
     {
-        // Don't ensureOpen here -- in certain cases, when a
-        // cloned/reopened reader needs to commit, it may call
-        // this method on the closed original reader
-        return si.info.dir;
+        get
+        {
+            // Don't ensureOpen here -- in certain cases, when a
+            // cloned/reopened reader needs to commit, it may call
+            // this method on the closed original reader
+            return si.Info.Dir;
+        }
     }
 
     private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<IndexReader.ClosedListener>();
@@ -332,7 +356,7 @@ public sealed class SegmentReader : CodecReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(readerCacheHelper.GetKey()));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(readerCacheHelper.Key));
         }
     }
 
@@ -340,10 +364,7 @@ public sealed class SegmentReader : CodecReader
     private sealed class AnonymousCacheHelper : IndexReader.ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public IndexReader.CacheKey GetKey()
-        {
-            return cacheKey;
-        }
+        public IndexReader.CacheKey Key => cacheKey;
 
         public void AddClosedListener(IndexReader.ClosedListener listener)
         {
@@ -358,10 +379,7 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return readerCacheHelper;
-    }
+    public override ICacheHelper ReaderCacheHelper => readerCacheHelper;
 
     /// <summary>
     /// Wrap the cache helper of the core to add ensureOpen() calls that make sure users do not
@@ -370,15 +388,12 @@ public sealed class SegmentReader : CodecReader
     private IndexReader.ICacheHelper coreCacheHelper;
     private sealed class AnonymousCacheHelper1 : IndexReader.ICacheHelper
     {
-        public IndexReader.CacheKey GetKey()
-        {
-            return this.pclass.core.GetCacheHelper().GetKey();
-        }
+        public IndexReader.CacheKey Key => this.pclass.core.CacheHelper.Key;
 
         public void AddClosedListener(IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
-            this.pclass.core.GetCacheHelper().AddClosedListener(listener);
+            this.pclass.core.CacheHelper.AddClosedListener(listener);
         }
 
         private readonly SegmentReader pclass;
@@ -388,23 +403,14 @@ public sealed class SegmentReader : CodecReader
         }
     }
 
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return coreCacheHelper;
-    }
+    public override ICacheHelper CoreCacheHelper => coreCacheHelper;
 
-    public override LeafMetaData GetMetaData()
-    {
-        return metaData;
-    }
+    public override LeafMetaData MetaData => metaData;
 
     /// <summary>
-    /// Returns the original SegmentInfo passed to the segment reader on creation time. <see cref="GetSegmentInfo()"/> returns a clone of this instance.
+    /// Returns the original SegmentInfo passed to the segment reader on creation time. <see cref="SegmentInfo"/> returns a clone of this instance.
     /// </summary>
-    internal SegmentCommitInfo GetOriginalSegmentInfo()
-    {
-        return originalSi;
-    }
+    internal SegmentCommitInfo OriginalSegmentInfo => originalSi;
 
     /// <summary>
     /// Returns the live docs that are not hard-deleted. This is an expert API to be used with
@@ -412,10 +418,7 @@ public sealed class SegmentReader : CodecReader
     /// to distinguish soft and hard deleted documents ie. a rolled back tombstone.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public IBits GetHardLiveDocs()
-    {
-        return hardLiveDocs;
-    }
+    public IBits HardLiveDocs => hardLiveDocs;
 
     public override void CheckIntegrity()
     {
@@ -428,7 +431,7 @@ public sealed class SegmentReader : CodecReader
 
     static SegmentReader()
     {
-        TestSecrets.SetSegmentReaderAccess(new AnonymousSegmentReaderAccess());
+        TestSecrets.SegmentReaderAccess = new AnonymousSegmentReaderAccess();
     }
 
     private sealed class AnonymousSegmentReaderAccess : ISegmentReaderAccess

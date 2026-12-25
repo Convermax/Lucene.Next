@@ -94,10 +94,10 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// </summary>
     internal static void WriteCorrections(DataOutput output, OptimizedScalarQuantizer.QuantizationResult corrections)
     {
-        output.WriteInt(FloatUtils.FloatToIntBits(corrections.lowerInterval));
-        output.WriteInt(FloatUtils.FloatToIntBits(corrections.upperInterval));
-        output.WriteInt(FloatUtils.FloatToIntBits(corrections.additionalCorrection));
-        output.WriteInt(corrections.quantizedComponentSum);
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.LowerInterval));
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.UpperInterval));
+        output.WriteInt(FloatUtils.FloatToIntBits(corrections.AdditionalCorrection));
+        output.WriteInt(corrections.QuantizedComponentSum);
     }
 
     /// <summary>
@@ -111,8 +111,8 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
         WriteCorrections(@out, corrections);
     }
 
-    private static readonly FlatVectorsFormat rawVectorFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
-    private static readonly Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly FlatVectorsFormat rawVectorFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.Lucene99FlatVectorsScorer);
+    private static readonly Lucene104ScalarQuantizedVectorScorer scorer = new Lucene104ScalarQuantizedVectorScorer(FlatVectorScorerUtil.Lucene99FlatVectorsScorer);
     private readonly ScalarEncoding encoding;
     private readonly int numMergeWorkers;
     private readonly TaskExecutor mergeExec;
@@ -142,14 +142,14 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
         this.mergeExec = mergeExec;
     }
 
-    public override FlatVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override FlatVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.FieldsWriter(RescoreOnly(state)), scorer, numMergeWorkers, mergeExec);
+        return new Lucene104ScalarQuantizedVectorsWriter(state, encoding, rawVectorFormat.GetFieldsWriter(RescoreOnly(state)), scorer, numMergeWorkers, mergeExec);
     }
 
-    public override FlatVectorsReader FieldsReader(SegmentReadState state)
+    public override FlatVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new Lucene104ScalarQuantizedVectorsReader(state, rawVectorFormat.FieldsReader(RescoreOnly(state)), scorer);
+        return new Lucene104ScalarQuantizedVectorsReader(state, rawVectorFormat.GetFieldsReader(RescoreOnly(state)), scorer);
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -167,11 +167,11 @@ public class Lucene104ScalarQuantizedVectorsFormat : FlatVectorsFormat
     /// </summary>
     private static SegmentReadState RescoreOnly(SegmentReadState state)
     {
-        return new SegmentReadState(state, state.context.Union(NoReuseHint.Instance));
+        return new SegmentReadState(state, state.Context.Union(NoReuseHint.Instance));
     }
 
     private static SegmentWriteState RescoreOnly(SegmentWriteState state)
     {
-        return new SegmentWriteState(state, state.context.Union(NoReuseHint.Instance));
+        return new SegmentWriteState(state, state.Context.Union(NoReuseHint.Instance));
     }
 }

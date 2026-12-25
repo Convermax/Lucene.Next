@@ -23,20 +23,11 @@ public class QueryValueSource : ValueSource
         this.defVal = defVal;
     }
 
-    public virtual Query GetQuery()
-    {
-        return q;
-    }
+    public virtual Query Query => q;
 
-    public virtual float GetDefaultValue()
-    {
-        return defVal;
-    }
+    public virtual float DefaultValue => defVal;
 
-    public override string Description()
-    {
-        return "query(" + q + ",def=" + JavaText.Format(defVal) + ")";
-    }
+    public override string Description => "query(" + q + ",def=" + JavaText.Format(defVal) + ")";
 
     public override FunctionValues GetValues(IDictionary<object, object> fcontext, LeafReaderContext readerContext)
     {
@@ -131,27 +122,27 @@ internal class QueryDocValues : FloatDocValues
         {
             if (disi == null)
             {
-                scorer = weight.Scorer(readerContext);
+                scorer = weight.GetScorer(readerContext);
                 if (scorer == null)
                 {
                     disi = DocIdSetIterator.Empty();
                 }
                 else
                 {
-                    tpi = scorer.TwoPhaseIterator();
-                    disi = tpi == null ? scorer.GetEnumerator() : tpi.Approximation();
+                    tpi = scorer.GetTwoPhaseIterator();
+                    disi = tpi == null ? scorer.GetIterator() : tpi.Approximation;
                 }
 
                 thisDocMatches = null;
             }
 
-            if (disi.DocID() < doc)
+            if (disi.DocID < doc)
             {
                 disi.Advance(doc);
                 thisDocMatches = null;
             }
 
-            if (disi.DocID() == doc)
+            if (disi.DocID == doc)
             {
                 if (thisDocMatches == null)
                 {
@@ -189,10 +180,7 @@ internal class QueryDocValues : FloatDocValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueFloat mval = new MutableValueFloat();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
@@ -200,13 +188,13 @@ internal class QueryDocValues : FloatDocValues
             {
                 if (this.pclass.Exists(doc))
                 {
-                    mval.value = this.pclass.scorer.Score();
-                    mval.exists = true;
+                    mval.Value = this.pclass.scorer.Score();
+                    mval.Exists = true;
                 }
                 else
                 {
-                    mval.value = this.pclass.defVal;
-                    mval.exists = false;
+                    mval.Value = this.pclass.defVal;
+                    mval.Exists = false;
                 }
             }
             catch (IOException e)

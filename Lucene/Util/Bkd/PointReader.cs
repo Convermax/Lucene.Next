@@ -14,5 +14,5 @@ public interface IPointReader : IDisposable
     /// <summary>
     /// Sets the packed value in the provided ByteRef
     /// </summary>
-    IPointValue PointValue();
+    IPointValue PointValue { get; }
 }

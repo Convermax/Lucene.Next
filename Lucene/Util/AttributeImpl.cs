@@ -76,8 +76,8 @@ public abstract class AttributeImpl : ICloneable, IAttribute
     /// </para>
     /// <code>
     ///   public void reflectWith(AttributeReflector reflector) {
-    ///     reflector.reflect(CharTermAttribute.class, "term", term());
-    ///     reflector.reflect(PositionIncrementAttribute.class, "positionIncrement", getPositionIncrement());
+    ///     reflector.reflect(CharTermAttribute.class, "term", Term);
+    ///     reflector.reflect(PositionIncrementAttribute.class, "positionIncrement", PositionIncrement);
     ///   }
     /// </code>
     /// <para>

@@ -30,14 +30,14 @@ public class BoostQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         BoostQueryNode boostNode = (BoostQueryNode)(queryNode);
-        IQueryNode child = boostNode.GetChild();
+        IQueryNode child = boostNode.Child;
         if (child == null)
         {
             return null;
         }
 
         Query query = (Query)(child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
-        return new BoostQuery(query, boostNode.GetValue());
+        return new BoostQuery(query, boostNode.Value);
     }
 
     object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

@@ -37,7 +37,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
     }
 
     /// <summary>
-    /// LUCENE-2207: wrong offset calculated by end()
+    /// LUCENE-2207: wrong offset calculated by End
     /// </summary>
     public virtual void TestFinalOffset()
     {
@@ -142,7 +142,7 @@ public class TestCJKAnalyzer : BaseTokenStreamTestCase
         {
             if (input.IncrementToken())
             {
-                typeAtt.SetType(StandardTokenizer.TokenTypes[StandardTokenizer.Ideographic]);
+                typeAtt.Type = StandardTokenizer.TokenTypes[StandardTokenizer.Ideographic];
                 return true;
             }
             else

@@ -4,25 +4,25 @@ namespace Lucene.Queries.Intervals;
 
 internal class DisiWrapper
 {
-    public readonly DocIdSetIterator iterator;
-    public readonly IntervalIterator intervals;
-    public readonly long cost;
+    public readonly DocIdSetIterator Iterator;
+    public readonly IntervalIterator Intervals;
+    public readonly long Cost;
     // the match cost for two-phase iterators, 0 otherwise
-    public readonly float matchCost;
+    public readonly float MatchCost;
     // the current doc, used for comparison
-    public int doc;
+    public int Doc;
     // reference to a next element, see #topList
-    public DisiWrapper next;
+    public DisiWrapper Next;
     // An approximation of the iterator, or the iterator itself if it does not
     // support two-phase iteration
-    public readonly DocIdSetIterator approximation;
+    public readonly DocIdSetIterator Approximation;
     public DisiWrapper(IntervalIterator iterator)
     {
-        this.intervals = iterator;
-        this.iterator = iterator;
-        this.cost = iterator.Cost();
-        this.doc = -1;
-        this.approximation = iterator;
-        this.matchCost = iterator.MatchCost();
+        this.Intervals = iterator;
+        this.Iterator = iterator;
+        this.Cost = iterator.Cost;
+        this.Doc = -1;
+        this.Approximation = iterator;
+        this.MatchCost = iterator.MatchCost;
     }
 }

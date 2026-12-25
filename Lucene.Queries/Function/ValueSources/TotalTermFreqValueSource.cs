@@ -24,15 +24,9 @@ public class TotalTermFreqValueSource : ValueSource
         this.indexedBytes = indexedBytes;
     }
 
-    public virtual string Name()
-    {
-        return "totaltermfreq";
-    }
+    public virtual string Name => "totaltermfreq";
 
-    public override string Description()
-    {
-        return Name() + '(' + field + ',' + val + ')';
-    }
+    public override string Description => Name + '(' + this.field + ',' + val + ')';
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -42,9 +36,9 @@ public class TotalTermFreqValueSource : ValueSource
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         long totalTermFreq = 0;
-        foreach (LeafReaderContext readerContext in searcher.GetTopReaderContext().Leaves())
+        foreach (LeafReaderContext readerContext in searcher.TopReaderContext.Leaves)
         {
-            long val = readerContext.Reader().TotalTermFreq(new Term(indexedField, indexedBytes));
+            long val = readerContext.Reader.GetTotalTermFreq(new Term(indexedField, indexedBytes));
             if (Asserts.Enabled && !(val != -1))
                 throw new InvalidOperationException("val!=-1");
             totalTermFreq += val;

@@ -14,20 +14,20 @@ internal sealed class PerFieldMergeState
     /// <returns>The new MergeState with restricted fields</returns>
     internal static MergeState RestrictFields(MergeState @in, ICollection<string> fields)
     {
-        var fieldInfos = new FieldInfos[@in.fieldInfos.Length];
-        for (int i = 0; i < @in.fieldInfos.Length; i++)
+        var fieldInfos = new FieldInfos[@in.FieldInfos.Length];
+        for (int i = 0; i < @in.FieldInfos.Length; i++)
         {
-            fieldInfos[i] = new FilterFieldInfos(@in.fieldInfos[i], fields);
+            fieldInfos[i] = new FilterFieldInfos(@in.FieldInfos[i], fields);
         }
 
-        var fieldsProducers = new FieldsProducer[@in.fieldsProducers.Length];
-        for (int i = 0; i < @in.fieldsProducers.Length; i++)
+        var fieldsProducers = new FieldsProducer[@in.FieldsProducers.Length];
+        for (int i = 0; i < @in.FieldsProducers.Length; i++)
         {
-            fieldsProducers[i] = @in.fieldsProducers[i] == null ? null : new FilterFieldsProducer(@in.fieldsProducers[i], fields);
+            fieldsProducers[i] = @in.FieldsProducers[i] == null ? null : new FilterFieldsProducer(@in.FieldsProducers[i], fields);
         }
 
-        var mergeFieldInfos = new FilterFieldInfos(@in.mergeFieldInfos, fields);
-        return new MergeState(@in.docMaps, @in.segmentInfo, mergeFieldInfos, @in.storedFieldsReaders, @in.termVectorsReaders, @in.normsProducers, @in.docValuesProducers, fieldInfos, @in.liveDocs, fieldsProducers, @in.pointsReaders, @in.knnVectorsReaders, @in.maxDocs, @in.infoStream, @in.intraMergeTaskExecutor, @in.needsIndexSort, @in.oneMerge);
+        var mergeFieldInfos = new FilterFieldInfos(@in.MergeFieldInfos, fields);
+        return new MergeState(@in.DocMaps, @in.SegmentInfo, mergeFieldInfos, @in.StoredFieldsReaders, @in.TermVectorsReaders, @in.NormsProducers, @in.DocValuesProducers, fieldInfos, @in.LiveDocs, fieldsProducers, @in.PointsReaders, @in.KnnVectorsReaders, @in.MaxDocs, @in.InfoStream, @in.IntraMergeTaskExecutor, @in.NeedsIndexSort, @in.OneMerge);
     }
 
     private class FilterFieldInfos : FieldInfos
@@ -60,18 +60,18 @@ internal sealed class PerFieldMergeState
             this.filtered = new List<FieldInfo>(filterFields.Count);
             foreach (FieldInfo fi in src)
             {
-                if (this.filteredNames.Contains(fi.name))
+                if (this.filteredNames.Contains(fi.Name))
                 {
                     this.filtered.Add(fi);
-                    hasVectors |= fi.HasTermVectors();
-                    hasPostings |= fi.GetIndexOptions() != IndexOptions.None;
-                    hasProx |= fi.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-                    hasFreq |= fi.GetIndexOptions() != IndexOptions.Docs;
-                    hasOffsets |= fi.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-                    hasNorms |= fi.HasNorms();
-                    hasDocValues |= fi.GetDocValuesType() != DocValuesType.None;
-                    hasPayloads |= fi.HasPayloads();
-                    hasPointValues |= (fi.GetPointDimensionCount() != 0);
+                    hasVectors |= fi.HasTermVectors;
+                    hasPostings |= fi.IndexOptions != IndexOptions.None;
+                    hasProx |= fi.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+                    hasFreq |= fi.IndexOptions != IndexOptions.Docs;
+                    hasOffsets |= fi.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+                    hasNorms |= fi.HasNorms;
+                    hasDocValues |= fi.DocValuesType != DocValuesType.None;
+                    hasPayloads |= fi.HasPayloads;
+                    hasPointValues |= (fi.PointDimensionCount != 0);
                 }
             }
 
@@ -103,57 +103,27 @@ internal sealed class PerFieldMergeState
             return filtered.GetEnumerator();
         }
 
-        public override bool HasFreq()
-        {
-            return filteredHasFreq;
-        }
+        public override bool HasFreq => filteredHasFreq;
 
-        public override bool HasPostings()
-        {
-            return filteredHasPostings;
-        }
+        public override bool HasPostings => filteredHasPostings;
 
-        public override bool HasProx()
-        {
-            return filteredHasProx;
-        }
+        public override bool HasProx => filteredHasProx;
 
-        public override bool HasPayloads()
-        {
-            return filteredHasPayloads;
-        }
+        public override bool HasPayloads => filteredHasPayloads;
 
-        public override bool HasOffsets()
-        {
-            return filteredHasOffsets;
-        }
+        public override bool HasOffsets => filteredHasOffsets;
 
-        public override bool HasTermVectors()
-        {
-            return filteredHasVectors;
-        }
+        public override bool HasTermVectors => filteredHasVectors;
 
-        public override bool HasNorms()
-        {
-            return filteredHasNorms;
-        }
+        public override bool HasNorms => filteredHasNorms;
 
-        public override bool HasDocValues()
-        {
-            return filteredHasDocValues;
-        }
+        public override bool HasDocValues => filteredHasDocValues;
 
-        public override bool HasPointValues()
-        {
-            return filteredHasPointValues;
-        }
+        public override bool HasPointValues => filteredHasPointValues;
 
-        public override int Size()
-        {
-            return filtered.Count;
-        }
+        public override int Count => filtered.Count;
 
-        public override FieldInfo FieldInfo(string fieldName)
+        public override FieldInfo GetFieldInfo(string fieldName)
         {
             if (!filteredNames.Contains(fieldName))
             {
@@ -161,15 +131,15 @@ internal sealed class PerFieldMergeState
                 throw new ArgumentException("The field named '" + fieldName + "' is not accessible in the current " + "merge context, available ones are: " + JavaText.Format(filteredNames));
             }
 
-            return base.FieldInfo(fieldName);
+            return base.GetFieldInfo(fieldName);
         }
 
-        public override FieldInfo FieldInfo(int fieldNumber)
+        public override FieldInfo GetFieldInfo(int fieldNumber)
         {
-            FieldInfo res = base.FieldInfo(fieldNumber);
-            if (!filteredNames.Contains(res.name))
+            FieldInfo res = base.GetFieldInfo(fieldNumber);
+            if (!filteredNames.Contains(res.Name))
             {
-                throw new ArgumentException("The field named '" + res.name + "' numbered '" + fieldNumber + "' is not " + "accessible in the current merge context, available ones are: " + JavaText.Format(filteredNames));
+                throw new ArgumentException("The field named '" + res.Name + "' numbered '" + fieldNumber + "' is not " + "accessible in the current merge context, available ones are: " + JavaText.Format(filteredNames));
             }
 
             return res;
@@ -193,20 +163,17 @@ internal sealed class PerFieldMergeState
             return filtered.GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             if (!filteredNames.Contains(field))
             {
                 throw new ArgumentException("The field named '" + field + "' is not accessible in the current " + "merge context, available ones are: " + JavaText.Format(filtered));
             }
 
-            return @in.Terms(field);
+            return @in.GetTerms(field);
         }
 
-        public override int Size()
-        {
-            return filtered.Count;
-        }
+        public override int Count => filtered.Count;
 
         public override void Dispose()
         {

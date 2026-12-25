@@ -37,7 +37,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         {
             MergeThread thread = new MyMergeThread(this, mergeSource, merge);
             thread.SetDaemon(true);
-            thread.SetName("MyMergeThread");
+            thread.Name = "MyMergeThread";
             return thread;
         }
 
@@ -106,8 +106,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         infoStream = new PrintStreamInfoStream(baoswriter);
         iwc.SetInfoStream(infoStream);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        LogMergePolicy logMP = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
-        logMP.SetMergeFactor(10);
+        LogMergePolicy logMP = (LogMergePolicy)writer.Config.MergePolicy;
+        logMP.MergeFactor = 10;
         try
         {
             for (int i = 0; i < 60; i++)

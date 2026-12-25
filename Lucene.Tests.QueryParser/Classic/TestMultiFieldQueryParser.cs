@@ -87,7 +87,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = mfqp.Parse("one f:two");
         AssertEquals("(b:one t:one) f:two", q.ToString());
         // AND mode:
-        mfqp.SetDefaultOperator(QueryParserBase.AndOperator);
+        mfqp.DefaultOperator = QueryParserBase.AndOperator;
         q = mfqp.Parse("one two");
         AssertEquals("+(b:one t:one) +(b:two t:two)", q.ToString());
         q = mfqp.Parse("\"aa bb cc\" \"dd ee\"");
@@ -350,11 +350,11 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         iw.AddDocument(doc);
         iw.Dispose();
         MultiFieldQueryParser mfqp = new MultiFieldQueryParser(new string[] { "body" }, analyzer);
-        mfqp.SetDefaultOperator(QueryParser.Operator.And);
+        mfqp.DefaultOperator = QueryParser.Operator.And;
         Query q = mfqp.Parse("the footest");
         IndexReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = NewSearcher(ir);
-        ScoreDoc[] hits = @is.Search(q, 1000).scoreDocs;
+        ScoreDoc[] hits = @is.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         ir.Dispose();
         ramDir.Dispose();
@@ -428,9 +428,9 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Query q = parser.Parse("dogs");
         AssertEquals("Synonym(b:dog b:dogs) Synonym(t:dog t:dogs)", q.ToString());
         q = parser.Parse("guinea pig");
-        AssertFalse(parser.GetSplitOnWhitespace());
+        AssertFalse(parser.SplitOnWhitespace);
         AssertEquals("((+b:guinea +b:pig) b:cavy) ((+t:guinea +t:pig) t:cavy)", q.ToString());
-        parser.SetSplitOnWhitespace(true);
+        parser.SplitOnWhitespace = true;
         q = parser.Parse("guinea pig");
         AssertEquals("(b:guinea t:guinea) (b:pig t:pig)", q.ToString());
     }
@@ -448,9 +448,9 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         // No real whitespace at the grammar level: the escaped colon keeps this as one grammar
         // TERM token; ClassicAnalyzer splits it into two analyzed terms.
         string queryText = QueryParser.Escape("foo-bar");
-        parser.SetDefaultOperator(QueryParserBase.OrOperator);
+        parser.DefaultOperator = QueryParserBase.OrOperator;
         AssertEquals("(field1:foo field2:foo) (field1:bar field2:bar)", parser.Parse(queryText).ToString());
-        parser.SetDefaultOperator(QueryParserBase.AndOperator);
+        parser.DefaultOperator = QueryParserBase.AndOperator;
         AssertEquals("+(field1:foo field2:foo) +(field1:bar field2:bar)", parser.Parse(queryText).ToString());
     }
 
@@ -461,14 +461,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     {
         MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.Simple, true), new Dictionary<string, float> { { "field1", 2.0F } });
         string queryText = QueryParser.Escape("foo-bar");
-        parser.SetDefaultOperator(QueryParserBase.AndOperator);
+        parser.DefaultOperator = QueryParserBase.AndOperator;
         AssertEquals("+((field1:foo)^2.0 field2:foo) +((field1:bar)^2.0 field2:bar)", parser.Parse(queryText).ToString());
     }
 
     public virtual void TestDefaultOperatorAppliesStopwordNextToTerm()
     {
         MultiFieldQueryParser parser = new MultiFieldQueryParser(new string[] { "field1", "field2" }, new MockAnalyzer(Random(), MockTokenizer.Whitespace, true, MockTokenFilter.EnglishStopset));
-        parser.SetDefaultOperator(QueryParserBase.AndOperator);
+        parser.DefaultOperator = QueryParserBase.AndOperator;
         string expected = "+(field1:foo field2:foo) +(field1:bar field2:bar)";
         // Baseline
         AssertEquals(expected, parser.Parse("+foo bar").ToString());

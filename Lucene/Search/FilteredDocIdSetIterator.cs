@@ -25,10 +25,7 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Return the wrapped <see cref="DocIdSetIterator"/>.
     /// </summary>
-    public virtual DocIdSetIterator GetDelegate()
-    {
-        return _innerIter;
-    }
+    public virtual DocIdSetIterator Delegate => _innerIter;
 
     /// <summary>
     /// Validation method to determine whether a docid should be in the result set.
@@ -76,8 +73,5 @@ public abstract class FilteredDocIdSetIterator : AbstractDocIdSetIterator
         return doc;
     }
 
-    public override long Cost()
-    {
-        return _innerIter.Cost();
-    }
+    public override long Cost => _innerIter.Cost;
 }

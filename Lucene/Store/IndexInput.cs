@@ -57,23 +57,23 @@ public abstract class IndexInput : DataInput, IDisposable
     /// Returns the current position in this file, where the next read will occur.
     /// </summary>
     /// <seealso cref="Seek(long)"/>
-    public abstract long GetFilePointer();
+    public abstract long FilePointer { get; }
     /// <summary>
     /// Sets current position in this file, where the next read will occur. If this is beyond the end
     /// of the file then this will throw <see cref="EndOfStreamException"/>. If this method throws any <see cref="IOException"/> (including <see cref="EndOfStreamException"/>), then the stream is in an undetermined state and
     /// it is recommended to close it.
     /// </summary>
-    /// <seealso cref="GetFilePointer()"/>
+    /// <seealso cref="FilePointer"/>
     public abstract void Seek(long pos);
     /// <summary>
     /// <para>
     /// <inheritdoc/>
     /// </para>
     /// <para>
-    /// Behavior is functionally equivalent to seeking to <c>getFilePointer() + numBytes</c>.
+    /// Behavior is functionally equivalent to seeking to <c>FilePointer + numBytes</c>.
     /// </para>
     /// </summary>
-    /// <seealso cref="GetFilePointer()"/>
+    /// <seealso cref="FilePointer"/>
     /// <seealso cref="Seek(long)"/>
     public override void SkipBytes(long numBytes)
     {
@@ -82,14 +82,14 @@ public abstract class IndexInput : DataInput, IDisposable
             throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
         }
 
-        long skipTo = GetFilePointer() + numBytes;
+        long skipTo = FilePointer + numBytes;
         Seek(skipTo);
     }
 
     /// <summary>
     /// The number of bytes in the file.
     /// </summary>
-    public abstract long Length();
+    public abstract long Length { get; }
     public override string ToString()
     {
         return resourceDescription;
@@ -165,7 +165,7 @@ public abstract class IndexInput : DataInput, IDisposable
     /// implements absolute reads as seek+read.
     /// </para>
     /// </summary>
-    public virtual IRandomAccessInput RandomAccessSlice(long offset, long length)
+    public virtual IRandomAccessInput GetRandomAccessSlice(long offset, long length)
     {
         IndexInput slice = Slice("randomaccess", offset, length);
         if (slice is IRandomAccessInput rai)
@@ -182,11 +182,14 @@ public abstract class IndexInput : DataInput, IDisposable
 
     private sealed class AnonymousRandomAccessInput : IRandomAccessInput
     {
-        public long Length()
+        public long Length
         {
-            if (Asserts.Enabled && !(length == slice.Length()))
-                throw new InvalidOperationException("length==slice.Length()");
-            return slice.Length();
+            get
+            {
+                if (Asserts.Enabled && !(length == slice.Length))
+                    throw new InvalidOperationException("length==slice.Length()");
+                return slice.Length;
+            }
         }
 
         public byte ReadByte(long pos)
@@ -297,14 +300,11 @@ public abstract class IndexInput : DataInput, IDisposable
     /// physical memory. An empty optional is returned if it is not possible to determine.
     /// </para>
     /// <para>
-    /// This runs in linear time with the <see cref="Length()"/> of this input / page size.
+    /// This runs in linear time with the <see cref="Length"/> of this input / page size.
     /// </para>
     /// <para>
     /// The default implementation returns an empty optional.
     /// </para>
     /// </summary>
-    public virtual Optional<bool> IsLoaded()
-    {
-        return Optional<bool>.Empty();
-    }
+    public virtual Optional<bool> IsLoaded => Optional<bool>.Empty();
 }

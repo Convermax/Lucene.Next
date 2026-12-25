@@ -35,11 +35,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -67,13 +67,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
-        AssertEquals(0, dv.GetValueCount());
+        AssertEquals(0, dv.ValueCount);
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -103,10 +103,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
         ireader.Dispose();
         directory.Dispose();
     }
@@ -133,10 +133,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
         ireader.Dispose();
         directory.Dispose();
     }
@@ -167,11 +167,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -205,11 +205,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
-        TermsEnum termsEnum = dv.TermsEnum();
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
+        TermsEnum termsEnum = dv.GetTermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.End, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -243,10 +243,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
         ireader.Dispose();
         directory.Dispose();
     }
@@ -278,10 +278,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NoMoreDocs, dv.NextDoc());
         DocValuesSkipper skipper = GetOnlyLeafReader(ireader).GetDocValuesSkipper("field");
-        AssertEquals(0, skipper.DocCount());
-        AssertEquals(0, skipper.MaxValueCount());
+        AssertEquals(0, skipper.DocCount);
+        AssertEquals(0, skipper.MaxValueCount);
         skipper.Advance(0);
-        AssertEquals(NoMoreDocs, skipper.MinDocID(0));
+        AssertEquals(NoMoreDocs, skipper.GetMinDocID(0));
         ireader.Dispose();
         directory.Dispose();
     }
@@ -309,10 +309,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        AssertEquals(1, leafReader.GetDocValuesSkipper("numeric").MaxValueCount());
-        AssertEquals(1, leafReader.GetDocValuesSkipper("sorted").MaxValueCount());
-        AssertEquals(3, leafReader.GetDocValuesSkipper("sorted_numeric").MaxValueCount());
-        AssertEquals(2, leafReader.GetDocValuesSkipper("sorted_set").MaxValueCount());
+        AssertEquals(1, leafReader.GetDocValuesSkipper("numeric").MaxValueCount);
+        AssertEquals(1, leafReader.GetDocValuesSkipper("sorted").MaxValueCount);
+        AssertEquals(3, leafReader.GetDocValuesSkipper("sorted_numeric").MaxValueCount);
+        AssertEquals(2, leafReader.GetDocValuesSkipper("sorted_set").MaxValueCount);
         reader.Dispose();
         directory.Dispose();
     }
@@ -353,17 +353,17 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
         public long MaxValue()
         {
-            return numericDocValues.LongValue();
+            return numericDocValues.LongValue;
         }
 
         public long MinValue()
         {
-            return numericDocValues.LongValue();
+            return numericDocValues.LongValue;
         }
 
         public int DocID()
         {
-            return numericDocValues.DocID();
+            return numericDocValues.DocID;
         }
 
         public int DocValueCount()
@@ -455,7 +455,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             max = long.MinValue;
             min = long.MaxValue;
-            for (int i = 0; i < sortedNumericDocValues.DocValueCount(); i++)
+            for (int i = 0; i < sortedNumericDocValues.DocValueCount; i++)
             {
                 long value = sortedNumericDocValues.NextValue();
                 max = Math.Max(max, value);
@@ -475,12 +475,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
         public int DocID()
         {
-            return sortedNumericDocValues.DocID();
+            return sortedNumericDocValues.DocID;
         }
 
         public int DocValueCount()
         {
-            return sortedNumericDocValues.DocValueCount();
+            return sortedNumericDocValues.DocValueCount;
         }
 
         private readonly SortedNumericDocValues sortedNumericDocValues;
@@ -553,17 +553,17 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
         public long MaxValue()
         {
-            return sortedDocValues.OrdValue();
+            return sortedDocValues.OrdValue;
         }
 
         public long MinValue()
         {
-            return sortedDocValues.OrdValue();
+            return sortedDocValues.OrdValue;
         }
 
         public int DocID()
         {
-            return sortedDocValues.DocID();
+            return sortedDocValues.DocID;
         }
 
         public int DocValueCount()
@@ -648,7 +648,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             max = long.MinValue;
             min = long.MaxValue;
-            for (int i = 0; i < sortedSetDocValues.DocValueCount(); i++)
+            for (int i = 0; i < sortedSetDocValues.DocValueCount; i++)
             {
                 long value = sortedSetDocValues.NextOrd();
                 max = Math.Max(max, value);
@@ -668,12 +668,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
         public int DocID()
         {
-            return sortedSetDocValues.DocID();
+            return sortedSetDocValues.DocID;
         }
 
         public int DocValueCount()
         {
-            return sortedSetDocValues.DocValueCount();
+            return sortedSetDocValues.DocValueCount;
         }
 
         private readonly SortedSetDocValues sortedSetDocValues;
@@ -750,22 +750,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
         IndexReader r = writer.GetReader();
         int readDocs = 0;
-        foreach (LeafReaderContext readerContext in r.Leaves())
+        foreach (LeafReaderContext readerContext in r.Leaves)
         {
-            LeafReader reader = readerContext.Reader();
+            LeafReader reader = readerContext.Reader;
             MemoryStream bos = new MemoryStream(1024);
             StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
             infoStream.AutoFlush = false;
             CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)reader, infoStream, true);
-            if (status.error != null)
+            if (status.Error != null)
             {
-                throw new Exception(nameof(Exception), status.error);
+                throw new Exception(nameof(Exception), status.Error);
             }
 
             readDocs += AssertDocValuesSkipSequential(testDocValueSkipper.DocValuesWrapper(reader), testDocValueSkipper.DocValuesSkipper(reader));
             for (int i = 0; i < 10; i++)
             {
-                AssertDocValuesSkipRandom(testDocValueSkipper.DocValuesWrapper(reader), testDocValueSkipper.DocValuesSkipper(reader), reader.MaxDoc());
+                AssertDocValuesSkipRandom(testDocValueSkipper.DocValuesWrapper(reader), testDocValueSkipper.DocValuesSkipper(reader), reader.MaxDoc);
             }
         }
 
@@ -781,28 +781,28 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }
 
         AssertEquals(-1, iterator.DocID());
-        AssertEquals(-1, skipper.MinDocID(0));
-        AssertEquals(-1, skipper.MaxDocID(0));
+        AssertEquals(-1, skipper.GetMinDocID(0));
+        AssertEquals(-1, skipper.GetMaxDocID(0));
         iterator.Advance(0);
         int docCount = 0;
         int maxValueCount = 0;
         while (true)
         {
-            int previousMaxDoc = skipper.MaxDocID(0);
+            int previousMaxDoc = skipper.GetMaxDocID(0);
             skipper.Advance(previousMaxDoc + 1);
-            AssertTrue(skipper.MinDocID(0) > previousMaxDoc);
-            AssertEquals(iterator.DocID(), skipper.MinDocID(0));
-            if (skipper.MinDocID(0) == NoMoreDocs)
+            AssertTrue(skipper.GetMinDocID(0) > previousMaxDoc);
+            AssertEquals(iterator.DocID(), skipper.GetMinDocID(0));
+            if (skipper.GetMinDocID(0) == NoMoreDocs)
             {
-                AssertEquals(NoMoreDocs, skipper.MaxDocID(0));
+                AssertEquals(NoMoreDocs, skipper.GetMaxDocID(0));
                 break;
             }
 
-            AssertTrue(skipper.DocCount(0) > 0);
+            AssertTrue(skipper.GetDocCount(0) > 0);
             int maxDoc = -1;
             long minVal = long.MaxValue;
             long maxVal = long.MinValue;
-            for (int i = 0; i < skipper.DocCount(0); ++i)
+            for (int i = 0; i < skipper.GetDocCount(0); ++i)
             {
                 AssertNotEquals(NoMoreDocs, iterator.DocID());
                 maxDoc = Math.Max(maxDoc, iterator.DocID());
@@ -812,22 +812,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                 iterator.Advance(iterator.DocID() + 1);
             }
 
-            AssertEquals(maxDoc, skipper.MaxDocID(0));
-            AssertEquals(minVal, skipper.MinValue(0));
-            AssertEquals(maxVal, skipper.MaxValue(0));
-            docCount += skipper.DocCount(0);
-            for (int level = 1; level < skipper.NumLevels(); level++)
+            AssertEquals(maxDoc, skipper.GetMaxDocID(0));
+            AssertEquals(minVal, skipper.GetMinValue(0));
+            AssertEquals(maxVal, skipper.GetMaxValue(0));
+            docCount += skipper.GetDocCount(0);
+            for (int level = 1; level < skipper.NumLevels; level++)
             {
-                AssertTrue(skipper.MinDocID(0) >= skipper.MinDocID(level));
-                AssertTrue(skipper.MaxDocID(0) <= skipper.MaxDocID(level));
-                AssertTrue(skipper.MinValue(0) >= skipper.MinValue(level));
-                AssertTrue(skipper.MaxValue(0) <= skipper.MaxValue(level));
-                AssertTrue(skipper.DocCount(0) < skipper.DocCount(level));
+                AssertTrue(skipper.GetMinDocID(0) >= skipper.GetMinDocID(level));
+                AssertTrue(skipper.GetMaxDocID(0) <= skipper.GetMaxDocID(level));
+                AssertTrue(skipper.GetMinValue(0) >= skipper.GetMinValue(level));
+                AssertTrue(skipper.GetMaxValue(0) <= skipper.GetMaxValue(level));
+                AssertTrue(skipper.GetDocCount(0) < skipper.GetDocCount(level));
             }
         }
 
-        AssertEquals(docCount, skipper.DocCount());
-        AssertEquals(maxValueCount, skipper.MaxValueCount());
+        AssertEquals(docCount, skipper.DocCount);
+        AssertEquals(maxValueCount, skipper.MaxValueCount);
         return docCount;
     }
 
@@ -841,26 +841,26 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         int nextLevel = 0;
         while (true)
         {
-            int doc = Random().NextInt(skipper.MaxDocID(nextLevel), maxDoc + 1) + 1;
+            int doc = Random().NextInt(skipper.GetMaxDocID(nextLevel), maxDoc + 1) + 1;
             skipper.Advance(doc);
-            if (skipper.MinDocID(0) == NoMoreDocs)
+            if (skipper.GetMinDocID(0) == NoMoreDocs)
             {
-                AssertEquals(NoMoreDocs, skipper.MaxDocID(0));
+                AssertEquals(NoMoreDocs, skipper.GetMaxDocID(0));
                 return;
             }
 
             if (iterator.AdvanceExact(doc))
             {
-                for (int level = 0; level < skipper.NumLevels(); level++)
+                for (int level = 0; level < skipper.NumLevels; level++)
                 {
-                    AssertTrue(iterator.DocID() >= skipper.MinDocID(level));
-                    AssertTrue(iterator.DocID() <= skipper.MaxDocID(level));
-                    AssertTrue(iterator.MinValue() >= skipper.MinValue(level));
-                    AssertTrue(iterator.MaxValue() <= skipper.MaxValue(level));
+                    AssertTrue(iterator.DocID() >= skipper.GetMinDocID(level));
+                    AssertTrue(iterator.DocID() <= skipper.GetMaxDocID(level));
+                    AssertTrue(iterator.MinValue() >= skipper.GetMinValue(level));
+                    AssertTrue(iterator.MaxValue() <= skipper.GetMaxValue(level));
                 }
             }
 
-            nextLevel = Random().NextInt(skipper.NumLevels());
+            nextLevel = Random().NextInt(skipper.NumLevels);
         }
     }
 
@@ -937,23 +937,23 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         BinaryDocValues bdv = leafReader.GetBinaryDocValues("binary");
         AssertNotNull(bdv);
         AssertEquals(0, bdv.NextDoc());
-        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue());
+        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue);
         AssertEquals(1, bdv.NextDoc());
-        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue());
+        AssertEquals(new BytesRef("lucene"), bdv.BinaryValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, bdv.NextDoc());
         NumericDocValues ndv = leafReader.GetNumericDocValues("numeric");
         AssertNotNull(ndv);
         AssertEquals(0, ndv.NextDoc());
-        AssertEquals(0, ndv.LongValue());
+        AssertEquals(0, ndv.LongValue);
         AssertEquals(1, ndv.NextDoc());
-        AssertEquals(0, ndv.LongValue());
+        AssertEquals(0, ndv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, ndv.NextDoc());
         SortedDocValues sdv = leafReader.GetSortedDocValues("sorted");
         AssertNotNull(sdv);
         AssertEquals(0, sdv.NextDoc());
-        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(1, sdv.NextDoc());
-        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("search"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         SortedNumericDocValues sndv = leafReader.GetSortedNumericDocValues("sorted_numeric");
         AssertNotNull(sndv);
@@ -1096,19 +1096,19 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                         AssertNotNull(values);
                         values.Advance(start);
                         expected.Advance(start);
-                        AssertEquals(expected.DocID(), values.DocID());
-                        if (values.DocID() == NoMoreDocs)
+                        AssertEquals(expected.DocID, values.DocID);
+                        if (values.DocID == NoMoreDocs)
                         {
                             continue;
                         }
 
                         values.IntoBitSet(upTo, bitSet, offset);
-                        for (int doc = expected.DocID(); doc < upTo; doc = expected.NextDoc())
+                        for (int doc = expected.DocID; doc < upTo; doc = expected.NextDoc())
                         {
                             expectedBitSet.Set(doc - offset);
                         }
 
-                        AssertEquals(expected.DocID(), values.DocID());
+                        AssertEquals(expected.DocID, values.DocID);
                         AssertEquals(expectedBitSet, bitSet);
                     }
                 }
@@ -1132,8 +1132,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             long max = Math.Max(a, b);
             TwoPhaseIterator tpi = DocValuesRangeIterator.ForRange(values, leaf.GetDocValuesSkipper("f"), min, max);
             NumericDocValues truth = leaf.GetNumericDocValues("f");
-            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.LongValue() >= min && truth.LongValue() <= max), leaf.MaxDoc());
-            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.LongValue >= min && truth.LongValue <= max), leaf.MaxDoc);
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc);
         });
     }
 
@@ -1155,7 +1155,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             SortedNumericDocValues truth = leaf.GetSortedNumericDocValues("f");
             FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() =>
             {
-                for (int j = 0; j < truth.DocValueCount(); j++)
+                for (int j = 0; j < truth.DocValueCount; j++)
                 {
                     long v = truth.NextValue();
                     if (v >= min && v <= max)
@@ -1165,8 +1165,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                 }
 
                 return false;
-            }), leaf.MaxDoc());
-            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+            }), leaf.MaxDoc);
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc);
         });
     }
 
@@ -1175,19 +1175,19 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         DoTestDocIDRunEnd(false, (doc, v) => doc.Add(SortedDocValuesField.IndexedField("f", FixedWidthTerm(v))), (leaf, _) =>
         {
             SortedDocValues values = leaf.GetSortedDocValues("f");
-            if (values == null || values.GetValueCount() == 0)
+            if (values == null || values.ValueCount == 0)
             {
                 return;
             }
 
-            int a = Random().NextInt(values.GetValueCount());
-            int b = Random().NextInt(values.GetValueCount());
+            int a = Random().NextInt(values.ValueCount);
+            int b = Random().NextInt(values.ValueCount);
             int minOrd = Math.Min(a, b);
             int maxOrd = Math.Max(a, b);
             TwoPhaseIterator tpi = DocValuesRangeIterator.ForOrdinalRange(values, leaf.GetDocValuesSkipper("f"), minOrd, maxOrd);
             SortedDocValues truth = leaf.GetSortedDocValues("f");
-            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.OrdValue() >= minOrd && truth.OrdValue() <= maxOrd), leaf.MaxDoc());
-            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+            FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() => truth.OrdValue >= minOrd && truth.OrdValue <= maxOrd), leaf.MaxDoc);
+            AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc);
         });
     }
 
@@ -1204,12 +1204,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     private void CheckSortedSetRunEnds(LeafReader leaf, bool ordinalSet)
     {
         SortedSetDocValues values = leaf.GetSortedSetDocValues("f");
-        if (values == null || values.GetValueCount() == 0)
+        if (values == null || values.ValueCount == 0)
         {
             return;
         }
 
-        long valueCount = values.GetValueCount();
+        long valueCount = values.ValueCount;
         LongBitSet ords = new LongBitSet(valueCount);
         long minOrd = -1;
         long maxOrd = -1;
@@ -1245,7 +1245,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         SortedSetDocValues truth = leaf.GetSortedSetDocValues("f");
         FixedBitSet expected = ExpectedMatches(truth, IOBooleanSupplier.ToSupplier(() =>
         {
-            for (int j = 0; j < truth.DocValueCount(); j++)
+            for (int j = 0; j < truth.DocValueCount; j++)
             {
                 if (ords.Get(truth.NextOrd()))
                 {
@@ -1254,8 +1254,8 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             }
 
             return false;
-        }), leaf.MaxDoc());
-        AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc());
+        }), leaf.MaxDoc);
+        AssertDocIDRunEnds(tpi, expected, leaf.MaxDoc);
     }
 
     /// <summary>
@@ -1315,11 +1315,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
             using (IndexReader r = w.GetReader())
             {
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
                     for (int iter = 0; iter < 10; iter++)
                     {
-                        checker(ctx.Reader(), domain);
+                        checker(ctx.Reader, domain);
                     }
                 }
             }
@@ -1339,11 +1339,11 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     /// </summary>
     private static void AssertDocIDRunEnds(TwoPhaseIterator tpi, FixedBitSet expected, int maxDoc)
     {
-        DocIdSetIterator approx = tpi.Approximation();
+        DocIdSetIterator approx = tpi.Approximation;
         for (int doc = approx.NextDoc(); doc != NoMoreDocs;)
         {
-            int runEnd = tpi.DocIDRunEnd();
-            AssertEquals("docIDRunEnd() must not move the approximation", doc, approx.DocID());
+            int runEnd = tpi.DocIDRunEnd;
+            AssertEquals("docIDRunEnd() must not move the approximation", doc, approx.DocID);
             AssertTrue("docIDRunEnd() " + runEnd + " is below the current doc " + doc, runEnd >= doc);
             AssertTrue("docIDRunEnd() " + runEnd + " is beyond maxDoc " + maxDoc, runEnd <= maxDoc);
             for (int d = doc; d < runEnd; d++)

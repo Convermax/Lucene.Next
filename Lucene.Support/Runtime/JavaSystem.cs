@@ -48,10 +48,7 @@ public class JavaSystem
         return RuntimeHelpers.GetHashCode(x);
     }
 
-    public static string LineSeparator()
-    {
-        return Environment.NewLine;
-    }
+    public static string LineSeparator => Environment.NewLine;
 
     public static long NanoTime()
     {

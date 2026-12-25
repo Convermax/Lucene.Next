@@ -27,10 +27,7 @@ internal sealed class OverlaySortedNumericDocValues : SortedNumericDocValues
         return layers[merger.ValueLayer()].NextValue();
     }
 
-    public override int DocValueCount()
-    {
-        return layers[merger.ValueLayer()].DocValueCount();
-    }
+    public override int DocValueCount => layers[merger.ValueLayer()].DocValueCount;
 
     public override bool AdvanceExact(int target)
     {
@@ -44,10 +41,7 @@ internal sealed class OverlaySortedNumericDocValues : SortedNumericDocValues
         return layers[merger.ValueLayer()].AdvanceExact(target);
     }
 
-    public override int DocID()
-    {
-        return merger.DocID();
-    }
+    public override int DocID => merger.DocID;
 
     public override int NextDoc()
     {
@@ -59,10 +53,7 @@ internal sealed class OverlaySortedNumericDocValues : SortedNumericDocValues
         return merger.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return merger.Cost();
-    }
+    public override long Cost => merger.Cost;
 
     internal static SortedNumericDocValues From(FieldInfo fieldInfo, IList<DocValuesProducer> producers)
     {

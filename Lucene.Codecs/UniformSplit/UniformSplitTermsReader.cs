@@ -39,22 +39,22 @@ public class UniformSplitTermsReader : FieldsProducer
         try
         {
             this.postingsReader = postingsReader;
-            string segmentName = state.segmentInfo.name;
-            string termsName = IndexFileNames.SegmentFileName(segmentName, state.segmentSuffix, termsBlocksExtension);
-            blockInput = state.directory.OpenInput(termsName, state.context);
-            version = CodecUtil.CheckIndexHeader(blockInput, codecName, versionStart, versionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexName = IndexFileNames.SegmentFileName(segmentName, state.segmentSuffix, dictionaryExtension);
-            dictionaryInput = state.directory.OpenInput(indexName, state.context);
-            CodecUtil.CheckIndexHeader(dictionaryInput, codecName, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            string segmentName = state.SegmentInfo.Name;
+            string termsName = IndexFileNames.SegmentFileName(segmentName, state.SegmentSuffix, termsBlocksExtension);
+            blockInput = state.Directory.OpenInput(termsName, state.Context);
+            version = CodecUtil.CheckIndexHeader(blockInput, codecName, versionStart, versionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string indexName = IndexFileNames.SegmentFileName(segmentName, state.SegmentSuffix, dictionaryExtension);
+            dictionaryInput = state.Directory.OpenInput(indexName, state.Context);
+            CodecUtil.CheckIndexHeader(dictionaryInput, codecName, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
             CodecUtil.ChecksumEntireFile(dictionaryInput);
             postingsReader.Init(blockInput, state);
             CodecUtil.RetrieveChecksum(blockInput);
             SeekFieldsMetadata(blockInput);
-            ICollection<FieldMetadata> fieldMetadataCollection = ReadFieldsMetadata(blockInput, blockDecoder, state.fieldInfos, fieldMetadataReader, state.segmentInfo.MaxDoc());
+            ICollection<FieldMetadata> fieldMetadataCollection = ReadFieldsMetadata(blockInput, blockDecoder, state.FieldInfos, fieldMetadataReader, state.SegmentInfo.MaxDoc);
             fieldToTermsMap = new Dictionary<string, UniformSplitTerms>();
             this.blockInput = blockInput;
             this.dictionaryInput = dictionaryInput;
-            FillFieldMap(postingsReader, state, blockDecoder, dictionaryOnHeap, dictionaryInput, blockInput, fieldMetadataCollection, state.fieldInfos);
+            FillFieldMap(postingsReader, state, blockDecoder, dictionaryOnHeap, dictionaryInput, blockInput, fieldMetadataCollection, state.FieldInfos);
             List<string> fieldNames = new List<string>(fieldToTermsMap.KeySet());
             Collections.Sort(fieldNames);
             sortedFieldNames = Collections.UnmodifiableList(fieldNames);
@@ -71,13 +71,13 @@ public class UniformSplitTermsReader : FieldsProducer
         foreach (FieldMetadata fieldMetadata in fieldMetadataCollection)
         {
             IIndexDictionary.BrowserSupplier dictionaryBrowserSupplier = CreateDictionaryBrowserSupplier(state, dictionaryInput, fieldMetadata, blockDecoder, dictionaryOnHeap);
-            fieldToTermsMap.Put(fieldMetadata.GetFieldInfo().name, new UniformSplitTerms(blockInput, fieldMetadata, postingsReader, blockDecoder, dictionaryBrowserSupplier));
+            fieldToTermsMap.Put(fieldMetadata.FieldInfo.Name, new UniformSplitTerms(blockInput, fieldMetadata, postingsReader, blockDecoder, dictionaryBrowserSupplier));
         }
     }
 
     protected virtual IIndexDictionary.BrowserSupplier CreateDictionaryBrowserSupplier(SegmentReadState state, IndexInput dictionaryInput, FieldMetadata fieldMetadata, BlockDecoder blockDecoder, bool dictionaryOnHeap)
     {
-        return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.GetDictionaryStartFP(), blockDecoder, dictionaryOnHeap).Get;
+        return new FSTDictionary.BrowserSupplier(dictionaryInput, fieldMetadata.DictionaryStartFP, blockDecoder, dictionaryOnHeap).Get;
     }
 
     /// <param name="indexInput"><see cref="IndexInput"/> must be positioned to the fields metadata details by
@@ -103,7 +103,7 @@ public class UniformSplitTermsReader : FieldsProducer
         }
 
         BytesRef decodedBytes = blockDecoder(metadataInput, encodedLength);
-        DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
+        DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.Bytes, 0, decodedBytes.Length);
         return ReadUnencodedFieldsMetadata(numFields, decodedMetadataInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
@@ -144,22 +144,19 @@ public class UniformSplitTermsReader : FieldsProducer
         return sortedFieldNames.GetEnumerator();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         return fieldToTermsMap.GetValueOrDefault(field);
     }
 
-    public override int Size()
-    {
-        return fieldToTermsMap.Count;
-    }
+    public override int Count => fieldToTermsMap.Count;
 
     /// <summary>
     /// Positions the given <see cref="IndexInput"/> at the beginning of the fields metadata.
     /// </summary>
     protected virtual void SeekFieldsMetadata(IndexInput indexInput)
     {
-        indexInput.Seek(indexInput.Length() - CodecUtil.FooterLength() - 8);
+        indexInput.Seek(indexInput.Length - CodecUtil.FooterLength - 8);
         indexInput.Seek(indexInput.ReadLong());
     }
 }

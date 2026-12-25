@@ -29,31 +29,31 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(3, reader.Leaves().Count);
+                AssertEquals(3, reader.Leaves.Count);
                 IList<CodecReader> codecReaders = new List<CodecReader>();
-                foreach (LeafReaderContext ctx in reader.Leaves())
+                foreach (LeafReaderContext ctx in reader.Leaves)
                 {
-                    codecReaders.Add((CodecReader)ctx.Reader());
+                    codecReaders.Add((CodecReader)ctx.Reader);
                 }
 
                 CodecReader composite = SlowCompositeCodecReaderWrapper.Wrap(codecReaders);
 
                 FloatVectorValues floats = composite.GetFloatVectorValues("float").Copy();
-                AssertEquals(2, floats.Size());
-                KnnVectorValues.DocIndexIterator it = floats.GetEnumerator();
+                AssertEquals(2, floats.Count);
+                KnnVectorValues.DocIndexIterator it = floats.GetIterator();
                 AssertEquals(0, it.NextDoc());
-                AssertArrayEquals(new float[] { 1, 0, 0, 0 }, floats.VectorValue(it.Index()), 0F);
+                AssertArrayEquals(new float[] { 1, 0, 0, 0 }, floats.GetVectorValue(it.Index), 0F);
                 AssertEquals(2, it.NextDoc());
-                AssertArrayEquals(new float[] { 2, 0, 0, 0 }, floats.VectorValue(it.Index()), 0F);
+                AssertArrayEquals(new float[] { 2, 0, 0, 0 }, floats.GetVectorValue(it.Index), 0F);
                 AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
 
                 ByteVectorValues bytes = composite.GetByteVectorValues("byte").Copy();
-                AssertEquals(2, bytes.Size());
-                it = bytes.GetEnumerator();
+                AssertEquals(2, bytes.Count);
+                it = bytes.GetIterator();
                 AssertEquals(0, it.NextDoc());
-                AssertArrayEquals(new byte[] { 1, 0, 0, 0 }, bytes.VectorValue(it.Index()));
+                AssertArrayEquals(new byte[] { 1, 0, 0, 0 }, bytes.GetVectorValue(it.Index));
                 AssertEquals(2, it.NextDoc());
-                AssertArrayEquals(new byte[] { 2, 0, 0, 0 }, bytes.VectorValue(it.Index()));
+                AssertArrayEquals(new byte[] { 2, 0, 0, 0 }, bytes.GetVectorValue(it.Index));
                 AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
             }
         }

@@ -63,7 +63,7 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
         for (int i = 0; i < patterns.Length; i++)
         {
             this.matchers[i] = patterns[i].Matcher("");
-            this.groupCounts[i] = this.matchers[i].GroupCount();
+            this.groupCounts[i] = this.matchers[i].GroupCount;
             this.currentGroup[i] = -1;
         }
     }
@@ -85,9 +85,9 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
             {
                 while (currentGroup[i] < groupCounts[i] + 1)
                 {
-                    int start = matcher.Start(currentGroup[i]);
-                    int end = matcher.End(currentGroup[i]);
-                    if (start == end || preserveOriginal && start == 0 && spare.Length() == end)
+                    int start = matcher.GetStart(currentGroup[i]);
+                    int end = matcher.GetEnd(currentGroup[i]);
+                    if (start == end || preserveOriginal && start == 0 && spare.Length == end)
                     {
                         currentGroup[i]++;
                         continue;
@@ -121,10 +121,10 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
                 throw new InvalidOperationException("state!=null");
             ClearAttributes();
             RestoreState(state);
-            int start = matchers[currentMatcher].Start(currentGroup[currentMatcher]);
-            int end = matchers[currentMatcher].End(currentGroup[currentMatcher]);
-            posAttr.SetPositionIncrement(0);
-            charTermAttr.CopyBuffer(spare.Chars(), start, end - start);
+            int start = matchers[currentMatcher].GetStart(currentGroup[currentMatcher]);
+            int end = matchers[currentMatcher].GetEnd(currentGroup[currentMatcher]);
+            posAttr.PositionIncrement = 0;
+            charTermAttr.CopyBuffer(spare.Chars, start, end - start);
             currentGroup[currentMatcher]++;
             return true;
         }
@@ -150,8 +150,8 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
         }
         else if (NextCapture())
         {
-            int start = matchers[currentMatcher].Start(currentGroup[currentMatcher]);
-            int end = matchers[currentMatcher].End(currentGroup[currentMatcher]);
+            int start = matchers[currentMatcher].GetStart(currentGroup[currentMatcher]);
+            int end = matchers[currentMatcher].GetEnd(currentGroup[currentMatcher]);
             // if we start at 0 we can simply set the length and save the copy
             if (start == 0)
             {
@@ -159,7 +159,7 @@ public sealed class PatternCaptureGroupTokenFilter : TokenFilter
             }
             else
             {
-                charTermAttr.CopyBuffer(spare.Chars(), start, end - start);
+                charTermAttr.CopyBuffer(spare.Chars, start, end - start);
             }
 
             currentGroup[currentMatcher]++;

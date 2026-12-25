@@ -47,15 +47,15 @@ public class TestTemporalMergePolicy : LuceneTestCase
         buckets.Put(0L, segments);
         MergePolicy.MergeSpecification spec = policy.FindMergeCandidates(buckets, ranges);
         AssertNotNull(spec);
-        AssertEquals(2, spec.merges.Count);
-        AssertEquals(3, spec.merges[0].segments.Count);
-        AssertEquals(2, spec.merges[1].segments.Count);
+        AssertEquals(2, spec.Merges.Count);
+        AssertEquals(3, spec.Merges[0].Segments.Count);
+        AssertEquals(2, spec.Merges[1].Segments.Count);
     }
 
     public virtual void TestForcedMergeReducesSegments()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA = NewSegment("forceA", 400);
         SegmentCommitInfo segB = NewSegment("forceB", 300);
         SegmentCommitInfo segC = NewSegment("forceC", 200);
@@ -73,15 +73,15 @@ public class TestTemporalMergePolicy : LuceneTestCase
         policy.SetSegmentDateRangeOverrides(ranges);
         MergePolicy.MergeSpecification spec = policy.FindForcedMerges(infos, 1, segmentsToMerge, new StubMergeContext());
         AssertNotNull(spec);
-        AssertFalse(spec.merges.IsEmpty());
-        AssertEquals(1, spec.merges.Count);
-        AssertEquals(3, spec.merges.GetFirst().segments.Count);
+        AssertFalse(spec.Merges.IsEmpty());
+        AssertEquals(1, spec.Merges.Count);
+        AssertEquals(3, spec.Merges.GetFirst().Segments.Count);
     }
 
     public virtual void TestForcedDeletesMergesRespectThreshold()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA = NewSegment("delA", 100);
         SegmentCommitInfo segB = NewSegment("delB", 100);
         SegmentCommitInfo segC = NewSegment("delC", 100);
@@ -99,14 +99,14 @@ public class TestTemporalMergePolicy : LuceneTestCase
         policy.SetSegmentDateRangeOverrides(ranges);
         MergePolicy.MergeSpecification spec = policy.FindForcedDeletesMerges(infos, new StubMergeContext(deletes));
         AssertNotNull(spec);
-        AssertEquals(1, spec.merges.Count);
-        AssertEquals(2, spec.merges.GetFirst().segments.Count);
+        AssertEquals(1, spec.Merges.Count);
+        AssertEquals(2, spec.Merges.GetFirst().Segments.Count);
     }
 
     public virtual void TestForcedMergeKeepsWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA1 = NewSegment("bucketA1", 100);
         SegmentCommitInfo segA2 = NewSegment("bucketA2", 100);
         SegmentCommitInfo segB1 = NewSegment("bucketB1", 100);
@@ -128,11 +128,11 @@ public class TestTemporalMergePolicy : LuceneTestCase
         policy.SetSegmentDateRangeOverrides(ranges);
         MergePolicy.MergeSpecification spec = policy.FindForcedMerges(infos, 1, segmentsToMerge, new StubMergeContext());
         AssertNotNull(spec);
-        AssertEquals("one merge per window", 2, spec.merges.Count);
+        AssertEquals("one merge per window", 2, spec.Merges.Count);
         HashSet<HashSet<SegmentCommitInfo>> actual = new HashSet<HashSet<SegmentCommitInfo>>(new HashSetComparer<SegmentCommitInfo>());
-        foreach (MergePolicy.OneMerge merge in spec.merges)
+        foreach (MergePolicy.OneMerge merge in spec.Merges)
         {
-            actual.Add(new HashSet<SegmentCommitInfo>(merge.segments));
+            actual.Add(new HashSet<SegmentCommitInfo>(merge.Segments));
         }
 
         HashSet<HashSet<SegmentCommitInfo>> expected = new HashSet<HashSet<SegmentCommitInfo>>(new HashSetComparer<SegmentCommitInfo>());
@@ -144,7 +144,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesKeepWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Version.Latest.major);
+        SegmentInfos infos = new SegmentInfos(Version.Latest.Major);
         SegmentCommitInfo segA1 = NewSegment("delA1", 100);
         SegmentCommitInfo segA2 = NewSegment("delA2", 100);
         SegmentCommitInfo segB1 = NewSegment("delB1", 100);
@@ -162,8 +162,8 @@ public class TestTemporalMergePolicy : LuceneTestCase
         policy.SetSegmentDateRangeOverrides(ranges);
         MergePolicy.MergeSpecification spec = policy.FindForcedDeletesMerges(infos, new StubMergeContext(deletes));
         AssertNotNull(spec);
-        AssertEquals(1, spec.merges.Count);
-        IList<SegmentCommitInfo> mergedSegments = spec.merges.GetFirst().segments;
+        AssertEquals(1, spec.Merges.Count);
+        IList<SegmentCommitInfo> mergedSegments = spec.Merges.GetFirst().Segments;
         AssertEquals(2, mergedSegments.Count);
         AssertTrue(mergedSegments.Contains(segA1));
         AssertTrue(mergedSegments.Contains(segA2));
@@ -177,7 +177,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     private SegmentCommitInfo NewSegment(string name, int maxDoc)
     {
         string segmentName = name.StartsWith("_") ? name.ToLowerCase(Locale.Root) : "_" + name.ToLowerCase(Locale.Root);
-        SegmentInfo info = new SegmentInfo(new ByteBuffersDirectory(), Version.Latest, Version.Latest, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(new ByteBuffersDirectory(), Version.Latest, Version.Latest, segmentName, maxDoc, false, true, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.Singleton(IndexFileNames.SegmentFileName(segmentName, "", "si")));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
@@ -213,7 +213,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         writer.ForceMerge(1, true);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        int finalSegmentCount = reader.Leaves().Count;
+        int finalSegmentCount = reader.Leaves.Count;
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -225,7 +225,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         return new TemporalMergePolicy.SegmentDateRange(0, maxMillis);
     }
 
-    private record StubMergeContext(IDictionary<SegmentCommitInfo, int> deleteCounts, ISet<SegmentCommitInfo> mergingSegments) : MergePolicy.IMergeContext
+    private record StubMergeContext(IDictionary<SegmentCommitInfo, int> DeleteCounts, ISet<SegmentCommitInfo> MergingSegments) : MergePolicy.IMergeContext
     {
         internal StubMergeContext() : this(Collections.EmptyMap<SegmentCommitInfo, int>(), Collections.EmptySet<SegmentCommitInfo>())
         {
@@ -235,24 +235,16 @@ public class TestTemporalMergePolicy : LuceneTestCase
         {
         }
 
-        public virtual int NumDeletesToMerge(SegmentCommitInfo info)
+        public virtual int GetNumDeletesToMerge(SegmentCommitInfo info)
         {
-            return deleteCounts.GetOrDefault(info, 0);
+            return DeleteCounts.GetOrDefault(info, 0);
         }
 
-        public virtual int NumDeletedDocs(SegmentCommitInfo info)
+        public virtual int GetNumDeletedDocs(SegmentCommitInfo info)
         {
-            return NumDeletesToMerge(info);
+            return GetNumDeletesToMerge(info);
         }
 
-        public virtual InfoStream GetInfoStream()
-        {
-            return InfoStream.NoOutput;
-        }
-
-        public virtual ISet<SegmentCommitInfo> GetMergingSegments()
-        {
-            return mergingSegments;
-        }
+        public virtual InfoStream InfoStream => InfoStream.NoOutput;
     }
 }

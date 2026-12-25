@@ -42,7 +42,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < 200; i++)
         {
             string s = TestUtil.RandomSimpleString(random);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -71,7 +71,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string s = TestUtil.RandomSimpleString(random, maxLength);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -94,7 +94,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < 200; i++)
         {
             string s = TestUtil.RandomHtmlishString(random, 20);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -122,7 +122,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string s = TestUtil.RandomHtmlishString(random, maxLength);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -145,7 +145,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < 200; i++)
         {
             string s = TestUtil.RandomUnicodeString(random);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -173,7 +173,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string s = TestUtil.RandomUnicodeString(random, maxLength);
-            AssertEquals(s, left.TokenStream("foo", NewStringReader(s)), right.TokenStream("foo", NewStringReader(s)));
+            AssertEquals(s, left.GetTokenStream("foo", NewStringReader(s)), right.GetTokenStream("foo", NewStringReader(s)));
         }
 
         IOUtils.Dispose(left, right);
@@ -204,15 +204,15 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
         {
             AssertTrue("wrong number of tokens for input: " + s, right.IncrementToken());
             AssertEquals("wrong term text for input: " + s, leftTerm.ToString(), rightTerm.ToString());
-            AssertEquals("wrong position for input: " + s, leftPos.GetPositionIncrement(), rightPos.GetPositionIncrement());
-            AssertEquals("wrong start offset for input: " + s, leftOffset.StartOffset(), rightOffset.StartOffset());
-            AssertEquals("wrong end offset for input: " + s, leftOffset.EndOffset(), rightOffset.EndOffset());
+            AssertEquals("wrong position for input: " + s, leftPos.PositionIncrement, rightPos.PositionIncrement);
+            AssertEquals("wrong start offset for input: " + s, leftOffset.StartOffset, rightOffset.StartOffset);
+            AssertEquals("wrong end offset for input: " + s, leftOffset.EndOffset, rightOffset.EndOffset);
         }
 
         AssertFalse("wrong number of tokens for input: " + s, right.IncrementToken());
         left.End();
         right.End();
-        AssertEquals("wrong final offset for input: " + s, leftOffset.EndOffset(), rightOffset.EndOffset());
+        AssertEquals("wrong final offset for input: " + s, leftOffset.EndOffset, rightOffset.EndOffset);
         left.Dispose();
         right.Dispose();
     }

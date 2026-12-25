@@ -22,7 +22,7 @@ public abstract class SimpleBoolFunction : BoolFunction
         this.source = source;
     }
 
-    protected abstract string Name();
+    protected abstract string Name { get; }
     protected abstract bool Func(int doc, FunctionValues vals);
     public override BoolDocValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -39,7 +39,7 @@ public abstract class SimpleBoolFunction : BoolFunction
 
         public override string ToString(int doc)
         {
-            return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
+            return this.pclass.Name + '(' + vals.ToString(doc) + ')';
         }
 
         private readonly SimpleBoolFunction pclass;
@@ -51,14 +51,11 @@ public abstract class SimpleBoolFunction : BoolFunction
         }
     }
 
-    public override string Description()
-    {
-        return Name() + '(' + source.Description() + ')';
-    }
+    public override string Description => Name + '(' + source.Description + ')';
 
     public override int GetHashCode()
     {
-        return source.GetHashCode() + Name().GetHashCode();
+        return source.GetHashCode() + Name.GetHashCode();
     }
 
     public override bool Equals(object o)

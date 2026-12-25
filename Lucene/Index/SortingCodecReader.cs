@@ -14,17 +14,14 @@ namespace Lucene.Index;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public sealed class SortingCodecReader : FilterCodecReader
 {
-    private record SortingBits(IBits @in, Sorter.DocMap docMap) : IBits
+    private record SortingBits(IBits In, Sorter.DocMap DocMap) : IBits
     {
         public virtual bool Get(int index)
         {
-            return @in[docMap.NewToOld(index)];
+            return In[DocMap.NewToOld(index)];
         }
 
-        public virtual int Length()
-        {
-            return @in.Length();
-        }
+        public virtual int Length => In.Length;
     }
 
     private class SortingPointValues : PointValues
@@ -42,40 +39,19 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingPointTree(@in.GetPointTree(), docMap);
         }
 
-        public override byte[] GetMinPackedValue()
-        {
-            return @in.GetMinPackedValue();
-        }
+        public override byte[] MinPackedValue => @in.MinPackedValue;
 
-        public override byte[] GetMaxPackedValue()
-        {
-            return @in.GetMaxPackedValue();
-        }
+        public override byte[] MaxPackedValue => @in.MaxPackedValue;
 
-        public override int GetNumDimensions()
-        {
-            return @in.GetNumDimensions();
-        }
+        public override int NumDimensions => @in.NumDimensions;
 
-        public override int GetNumIndexDimensions()
-        {
-            return @in.GetNumIndexDimensions();
-        }
+        public override int NumIndexDimensions => @in.NumIndexDimensions;
 
-        public override int GetBytesPerDimension()
-        {
-            return @in.GetBytesPerDimension();
-        }
+        public override int BytesPerDimension => @in.BytesPerDimension;
 
-        public override long Size()
-        {
-            return @in.Size();
-        }
+        public override long Count => @in.Count;
 
-        public override int GetDocCount()
-        {
-            return @in.GetDocCount();
-        }
+        public override int DocCount => @in.DocCount;
     }
 
     private class SortingPointTree : PointValues.IPointTree
@@ -110,20 +86,11 @@ public sealed class SortingCodecReader : FilterCodecReader
             return indexTree.MoveToParent();
         }
 
-        public virtual byte[] GetMinPackedValue()
-        {
-            return indexTree.GetMinPackedValue();
-        }
+        public virtual byte[] MinPackedValue => indexTree.MinPackedValue;
 
-        public virtual byte[] GetMaxPackedValue()
-        {
-            return indexTree.GetMaxPackedValue();
-        }
+        public virtual byte[] MaxPackedValue => indexTree.MaxPackedValue;
 
-        public virtual long Size()
-        {
-            return indexTree.Size();
-        }
+        public virtual long Count => indexTree.Count;
 
         public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
         {
@@ -199,10 +166,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingValuesIterator(docBits, docToOrd, size);
         }
 
-        public virtual int Size()
-        {
-            return size;
-        }
+        public virtual int Count => size;
     }
 
     /// <summary>
@@ -213,18 +177,18 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// <param name = "docMap">the mapping from "old" docIds to "new" (sorted) docIds.</param>
     internal static SortingIteratorSupplier IteratorSupplier(KnnVectorValues values, Sorter.DocMap docMap)
     {
-        int[] docToOrd = new int[docMap.Size()];
-        FixedBitSet docBits = new FixedBitSet(docMap.Size());
+        int[] docToOrd = new int[docMap.Count];
+        FixedBitSet docBits = new FixedBitSet(docMap.Count);
         int count = 0;
         // Note: docToOrd will contain zero for docids that have no vector. This is OK though
         // because the iterator cannot be positioned on such docs
-        KnnVectorValues.DocIndexIterator iter = values.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iter = values.GetIterator();
         for (int doc = iter.NextDoc(); doc != NoMoreDocs; doc = iter.NextDoc())
         {
             int newDocId = docMap.OldToNew(doc);
             if (newDocId != -1)
             {
-                docToOrd[newDocId] = iter.Index();
+                docToOrd[newDocId] = iter.Index;
                 docBits.Set(newDocId);
                 ++count;
             }
@@ -235,7 +199,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     /// <summary>
     /// Iterator over KnnVectorValues accepting a mapping to differently-sorted docs. Consequently
-    /// index() may skip around, not increasing monotonically as iteration proceeds.
+    /// Index may skip around, not increasing monotonically as iteration proceeds.
     /// </summary>
     public class SortingValuesIterator : KnnVectorValues.DocIndexIterator
     {
@@ -250,16 +214,16 @@ public sealed class SortingCodecReader : FilterCodecReader
             docsWithValues = new BitSetIterator(docBits, size);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override int Index()
+        public override int Index
         {
-            if (Asserts.Enabled && !docBits[doc])
-                throw new InvalidOperationException("docBits[doc]");
-            return docToOrd[doc];
+            get
+            {
+                if (Asserts.Enabled && !docBits[doc])
+                    throw new InvalidOperationException("docBits[doc]");
+                return docToOrd[doc];
+            }
         }
 
         public override int NextDoc()
@@ -272,10 +236,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return doc;
         }
 
-        public override long Cost()
-        {
-            return docBits.Cardinality();
-        }
+        public override long Cost => docBits.Cardinality();
 
         public override int Advance(int target)
         {
@@ -305,10 +266,10 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.iteratorSupplier = iteratorSupplier;
         }
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
             // ords are interpreted in the delegate's ord-space.
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
         public override bool Prefetch(int ord, int count)
@@ -317,15 +278,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             return @delegate.Prefetch(ord, count);
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return iteratorSupplier.Size();
-        }
+        public override int Count => iteratorSupplier.Count;
 
         public override FloatVectorValues Copy()
         {
@@ -333,7 +288,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             return new SortingFloatVectorValues(@delegate.Copy(), iteratorSupplier);
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier.Get();
         }
@@ -356,9 +311,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.iteratorSupplier = iteratorSupplier;
         }
 
-        public override byte[] VectorValue(int ord)
+        public override byte[] GetVectorValue(int ord)
         {
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
         public override bool Prefetch(int ord, int count)
@@ -367,20 +322,14 @@ public sealed class SortingCodecReader : FilterCodecReader
             return @delegate.Prefetch(ord, count);
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier.Get();
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return iteratorSupplier.Size();
-        }
+        public override int Count => iteratorSupplier.Count;
 
         public override ByteVectorValues Copy()
         {
@@ -407,9 +356,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             this.iteratorSupplier = iteratorSupplier;
         }
 
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
         public override bool Prefetch(int ord, int count)
@@ -418,20 +367,14 @@ public sealed class SortingCodecReader : FilterCodecReader
             return @delegate.Prefetch(ord, count);
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier.Get();
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return iteratorSupplier.Size();
-        }
+        public override int Count => iteratorSupplier.Count;
 
         public override Float16VectorValues Copy()
         {
@@ -455,17 +398,17 @@ public sealed class SortingCodecReader : FilterCodecReader
     /// </summary>
     public static CodecReader Wrap(CodecReader reader, Sorter.DocMap docMap, Sort sort)
     {
-        LeafMetaData metaData = reader.GetMetaData();
-        LeafMetaData newMetaData = new LeafMetaData(metaData.createdVersionMajor, metaData.minVersion, sort, metaData.hasBlocks);
+        LeafMetaData metaData = reader.MetaData;
+        LeafMetaData newMetaData = new LeafMetaData(metaData.CreatedVersionMajor, metaData.MinVersion, sort, metaData.HasBlocks);
         if (docMap == null)
         {
             // the reader is already sorted
             return new AnonymousFilterCodecReader(reader, newMetaData);
         }
 
-        if (reader.MaxDoc() != docMap.Size())
+        if (reader.MaxDoc != docMap.Count)
         {
-            throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc() + " != " + docMap.Size());
+            throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc + " != " + docMap.Count);
         }
 
         if (Asserts.Enabled && !Sorter.IsConsistent(docMap))
@@ -475,20 +418,11 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private sealed class AnonymousFilterCodecReader : FilterCodecReader
     {
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
 
-        public override LeafMetaData GetMetaData()
-        {
-            return newMetaData;
-        }
+        public override LeafMetaData MetaData => newMetaData;
 
         public override string ToString()
         {
@@ -511,15 +445,18 @@ public sealed class SortingCodecReader : FilterCodecReader
         this.metaData = metaData;
     }
 
-    public override FieldsProducer GetPostingsReader()
+    public override FieldsProducer PostingsReader
     {
-        FieldsProducer postingsReader = @in.GetPostingsReader();
-        if (postingsReader == null)
+        get
         {
-            return null;
-        }
+            FieldsProducer postingsReader = @in.PostingsReader;
+            if (postingsReader == null)
+            {
+                return null;
+            }
 
-        return new AnonymousFieldsProducer(this, postingsReader);
+            return new AnonymousFieldsProducer(this, postingsReader);
+        }
     }
 
     private sealed class AnonymousFieldsProducer : FieldsProducer
@@ -539,16 +476,13 @@ public sealed class SortingCodecReader : FilterCodecReader
             return postingsReader.GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = postingsReader.Terms(field);
-            return terms == null ? null : new FreqProxTermsWriter.SortingTerms(terms, this.pclass.@in.GetFieldInfos().FieldInfo(field).GetIndexOptions(), this.pclass.docMap);
+            Terms terms = postingsReader.GetTerms(field);
+            return terms == null ? null : new FreqProxTermsWriter.SortingTerms(terms, this.pclass.@in.FieldInfos.GetFieldInfo(field).IndexOptions, this.pclass.docMap);
         }
 
-        public override int Size()
-        {
-            return postingsReader.Count();
-        }
+        public override int Count => postingsReader.Count();
 
         private readonly SortingCodecReader pclass;
         private readonly FieldsProducer postingsReader;
@@ -559,15 +493,18 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override StoredFieldsReader GetFieldsReader()
+    public override StoredFieldsReader FieldsReader
     {
-        StoredFieldsReader @delegate = @in.GetFieldsReader();
-        if (@delegate == null)
+        get
         {
-            return null;
-        }
+            StoredFieldsReader @delegate = @in.FieldsReader;
+            if (@delegate == null)
+            {
+                return null;
+            }
 
-        return NewStoredFieldsReader(@delegate);
+            return NewStoredFieldsReader(@delegate);
+        }
     }
 
     private StoredFieldsReader NewStoredFieldsReader(StoredFieldsReader @delegate)
@@ -582,9 +519,9 @@ public sealed class SortingCodecReader : FilterCodecReader
             @delegate.Prefetch(this.pclass.docMap.NewToOld(docID));
         }
 
-        public override void Document(int docID, StoredFieldVisitor visitor)
+        public override void VisitDocument(int docID, StoredFieldVisitor visitor)
         {
-            @delegate.Document(this.pclass.docMap.NewToOld(docID), visitor);
+            @delegate.VisitDocument(this.pclass.docMap.NewToOld(docID), visitor);
         }
 
         public override StoredFieldsReader Clone()
@@ -611,28 +548,34 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override IBits GetLiveDocs()
+    public override IBits LiveDocs
     {
-        IBits inLiveDocs = @in.GetLiveDocs();
-        if (inLiveDocs == null)
+        get
         {
-            return null;
-        }
-        else
-        {
-            return new SortingBits(inLiveDocs, docMap);
+            IBits inLiveDocs = @in.LiveDocs;
+            if (inLiveDocs == null)
+            {
+                return null;
+            }
+            else
+            {
+                return new SortingBits(inLiveDocs, docMap);
+            }
         }
     }
 
-    public override PointsReader GetPointsReader()
+    public override PointsReader PointsReader
     {
-        PointsReader @delegate = @in.GetPointsReader();
-        if (@delegate == null)
+        get
         {
-            return null;
-        }
+            PointsReader @delegate = @in.PointsReader;
+            if (@delegate == null)
+            {
+                return null;
+            }
 
-        return new AnonymousPointsReader(this, @delegate);
+            return new AnonymousPointsReader(this, @delegate);
+        }
     }
 
     private sealed class AnonymousPointsReader : PointsReader
@@ -667,15 +610,18 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override KnnVectorsReader GetVectorReader()
+    public override KnnVectorsReader VectorReader
     {
-        KnnVectorsReader @delegate = @in.GetVectorReader();
-        if (@delegate == null)
+        get
         {
-            return null;
-        }
+            KnnVectorsReader @delegate = @in.VectorReader;
+            if (@delegate == null)
+            {
+                return null;
+            }
 
-        return new AnonymousKnnVectorsReader(this, @delegate);
+            return new AnonymousKnnVectorsReader(this, @delegate);
+        }
     }
 
     private sealed class AnonymousKnnVectorsReader : KnnVectorsReader
@@ -739,22 +685,25 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override NormsProducer GetNormsReader()
+    public override NormsProducer NormsReader
     {
-        NormsProducer @delegate = @in.GetNormsReader();
-        if (@delegate == null)
+        get
         {
-            return null;
-        }
+            NormsProducer @delegate = @in.NormsReader;
+            if (@delegate == null)
+            {
+                return null;
+            }
 
-        return new AnonymousNormsProducer(this, @delegate);
+            return new AnonymousNormsProducer(this, @delegate);
+        }
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
     {
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.name, () => this.pclass.GetNumericDocValues(@delegate.GetNorms(field))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.Name, () => this.pclass.GetNumericDocValues(@delegate.GetNorms(field))));
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -776,41 +725,44 @@ public sealed class SortingCodecReader : FilterCodecReader
         }
     }
 
-    public override DocValuesProducer GetDocValuesReader()
+    public override DocValuesProducer DocValuesReader
     {
-        DocValuesProducer @delegate = @in.GetDocValuesReader();
-        if (@delegate == null)
+        get
         {
-            return null;
-        }
+            DocValuesProducer @delegate = @in.DocValuesReader;
+            if (@delegate == null)
+            {
+                return null;
+            }
 
-        return new AnonymousDocValuesProducer(this, @delegate);
+            return new AnonymousDocValuesProducer(this, @delegate);
+        }
     }
 
     private sealed class AnonymousDocValuesProducer : DocValuesProducer
     {
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateDV(field.name, () => this.pclass.GetNumericDocValues(@delegate.GetNumeric(field))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateDV(field.Name, () => this.pclass.GetNumericDocValues(@delegate.GetNumeric(field))));
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            return new BinaryDocValuesWriter.SortingBinaryDocValues(this.pclass.GetOrCreateDV(field.name, () => new BinaryDocValuesWriter.BinaryDVs(this.pclass.MaxDoc(), this.pclass.docMap, @delegate.GetBinary(field))));
+            return new BinaryDocValuesWriter.SortingBinaryDocValues(this.pclass.GetOrCreateDV(field.Name, () => new BinaryDocValuesWriter.BinaryDVs(this.pclass.MaxDoc, this.pclass.docMap, @delegate.GetBinary(field))));
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
             SortedDocValues oldDocValues = @delegate.GetSorted(field);
-            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () =>
+            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.Name, () =>
             {
-                int[] ords = new int[this.pclass.MaxDoc()];
+                int[] ords = new int[this.pclass.MaxDoc];
                 Arrays.Fill(ords, -1);
                 int docID;
                 while ((docID = oldDocValues.NextDoc()) != NoMoreDocs)
                 {
                     int newDocID = this.pclass.docMap.OldToNew(docID);
-                    ords[newDocID] = oldDocValues.OrdValue();
+                    ords[newDocID] = oldDocValues.OrdValue;
                 }
 
                 return ords;
@@ -820,13 +772,13 @@ public sealed class SortingCodecReader : FilterCodecReader
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             SortedNumericDocValues oldDocValues = @delegate.GetSortedNumeric(field);
-            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.Fast)));
+            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.Name, () => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc, this.pclass.docMap, oldDocValues, PackedInts.Fast)));
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
             SortedSetDocValues oldDocValues = @delegate.GetSortedSet(field);
-            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.Fast, SortedSetDocValuesWriter.DocOrds.StartBitsPerValue)));
+            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.Name, () => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc, this.pclass.docMap, oldDocValues, PackedInts.Fast, SortedSetDocValuesWriter.DocOrds.StartBitsPerValue)));
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -856,23 +808,20 @@ public sealed class SortingCodecReader : FilterCodecReader
 
     private NumericDocValuesWriter.NumericDVs GetNumericDocValues(NumericDocValues oldNumerics)
     {
-        FixedBitSet docsWithField = new FixedBitSet(MaxDoc());
-        long[] values = new long[MaxDoc()];
+        FixedBitSet docsWithField = new FixedBitSet(MaxDoc);
+        long[] values = new long[MaxDoc];
         int docID;
         while ((docID = oldNumerics.NextDoc()) != NoMoreDocs)
         {
             int newDocID = docMap.OldToNew(docID);
             docsWithField.Set(newDocID);
-            values[newDocID] = oldNumerics.LongValue();
+            values[newDocID] = oldNumerics.LongValue;
         }
 
         return new NumericDocValuesWriter.NumericDVs(values, docsWithField);
     }
 
-    public override TermVectorsReader GetTermVectorsReader()
-    {
-        return NewTermVectorsReader(@in.GetTermVectorsReader());
-    }
+    public override TermVectorsReader TermVectorsReader => NewTermVectorsReader(@in.TermVectorsReader);
 
     private TermVectorsReader NewTermVectorsReader(TermVectorsReader @delegate)
     {
@@ -926,20 +875,11 @@ public sealed class SortingCodecReader : FilterCodecReader
     }
 
     // no caching on sorted views
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper CoreCacheHelper => null;
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper ReaderCacheHelper => null;
 
-    public override LeafMetaData GetMetaData()
-    {
-        return metaData;
-    }
+    public override LeafMetaData MetaData => metaData;
 
     // we try to cache the last used DV or Norms instance since during merge
     // this instance is used more than once. We could in addition to this single instance
@@ -986,11 +926,11 @@ public sealed class SortingCodecReader : FilterCodecReader
             bool isSortField = false;
             // For things that aren't sort fields, it's possible for sort to be null here
             // In the event that we accidentally cache twice, its better not to throw an NPE
-            if (metaData.sort != null)
+            if (metaData.Sort != null)
             {
-                foreach (SortField sf in metaData.sort.GetSort())
+                foreach (SortField sf in metaData.Sort.GetSort())
                 {
-                    if (field.Equals(sf.GetField()))
+                    if (field.Equals(sf.Field))
                     {
                         isSortField = true;
                         break;

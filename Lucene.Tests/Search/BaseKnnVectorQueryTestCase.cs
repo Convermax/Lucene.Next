@@ -72,8 +72,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         AbstractKnnVectorQuery q1 = GetKnnVectorQuery("f1", new float[] { 0, 1 }, 10);
         Query filter1 = new TermQuery(new Term("id", "id1"));
         AbstractKnnVectorQuery q2 = GetKnnVectorQuery("f2", new float[] { 0, 1 }, 10, filter1);
-        AssertEquals("f1", q1.GetField());
-        AssertEquals("f2", q2.GetField());
+        AssertEquals("f1", q1.Field);
+        AssertEquals("f2", q2.Field);
     }
 
     public virtual void TestGetK()
@@ -81,8 +81,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         AbstractKnnVectorQuery q1 = GetKnnVectorQuery("f1", new float[] { 0, 1 }, 6);
         Query filter1 = new TermQuery(new Term("id", "id1"));
         AbstractKnnVectorQuery q2 = GetKnnVectorQuery("f2", new float[] { 0, 1 }, 7, filter1);
-        AssertEquals(6, q1.GetK());
-        AssertEquals(7, q2.GetK());
+        AssertEquals(6, q1.K);
+        AssertEquals(7, q2.K);
     }
 
     public virtual void TestGetFilter()
@@ -90,8 +90,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         AbstractKnnVectorQuery q1 = GetKnnVectorQuery("f1", new float[] { 0, 1 }, 6);
         Query filter1 = new TermQuery(new Term("id", "id1"));
         AbstractKnnVectorQuery q2 = GetKnnVectorQuery("f2", new float[] { 0, 1 }, 7, filter1);
-        AssertNull(q1.GetFilter());
-        AssertEquals(filter1, q2.GetFilter());
+        AssertNull(q1.Filter);
+        AssertEquals(filter1, q2.Filter);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             AbstractKnnVectorQuery kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10);
             AssertMatches(searcher, kvq, 3);
-            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).ScoreDocs;
             AssertIdMatches(reader, "id2", scoreDocs[0]);
             AssertIdMatches(reader, "id0", scoreDocs[1]);
             AssertIdMatches(reader, "id1", scoreDocs[2]);
@@ -139,7 +139,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             AbstractKnnVectorQuery kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 2);
             AssertMatches(searcher, kvq, 2);
-            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).ScoreDocs;
             AssertEquals(scoreDocs.Length, 2);
             AssertTopIdsMatches(reader, Set.Of("id2", "id0"), scoreDocs);
         }
@@ -152,16 +152,16 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
             IndexSearcher searcher = NewSearcher(reader);
             Query vectorQuery = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10);
-            ScoreDoc[] scoreDocs = searcher.Search(vectorQuery, 3).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(vectorQuery, 3).ScoreDocs;
             Query boostQuery = new BoostQuery(vectorQuery, 3.0F);
-            ScoreDoc[] boostScoreDocs = searcher.Search(boostQuery, 3).scoreDocs;
+            ScoreDoc[] boostScoreDocs = searcher.Search(boostQuery, 3).ScoreDocs;
             AssertEquals(scoreDocs.Length, boostScoreDocs.Length);
             for (int i = 0; i < scoreDocs.Length; i++)
             {
                 ScoreDoc scoreDoc = scoreDocs[i];
                 ScoreDoc boostScoreDoc = boostScoreDocs[i];
-                AssertEquals(scoreDoc.doc, boostScoreDoc.doc);
-                AssertEquals(scoreDoc.score * 3.0F, boostScoreDoc.score, 0.001F);
+                AssertEquals(scoreDoc.Doc, boostScoreDoc.Doc);
+                AssertEquals(scoreDoc.Score * 3.0F, boostScoreDoc.Score, 0.001F);
             }
         }
     }
@@ -178,8 +178,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Query filter = new TermQuery(new Term("id", "id2"));
             Query kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10, filter);
             TopDocs topDocs = searcher.Search(kvq, 3);
-            AssertEquals(1, topDocs.totalHits.value);
-            AssertIdMatches(reader, "id2", topDocs.scoreDocs[0]);
+            AssertEquals(1, topDocs.TotalHits.Value);
+            AssertIdMatches(reader, "id2", topDocs.ScoreDocs[0]);
         }
     }
 
@@ -192,7 +192,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             Query filter = new TermQuery(new Term("other", "value"));
             Query kvq = GetKnnVectorQuery("field", new float[] { 0, 0 }, 10, filter);
             TopDocs topDocs = searcher.Search(kvq, 3);
-            AssertEquals(0, topDocs.totalHits.value);
+            AssertEquals(0, topDocs.TotalHits.Value);
         }
     }
 
@@ -205,7 +205,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // make sure we don't drop to exact search, even though the filter matches fewer than k docs
             Query kvq = GetThrowingKnnVectorQuery("field", new float[] { 0, 0 }, 10, MatchAllDocsQuery.Instance);
             TopDocs topDocs = searcher.Search(kvq, 3);
-            AssertEquals(3, topDocs.totalHits.value);
+            AssertEquals(3, topDocs.TotalHits.Value);
         }
     }
 
@@ -253,7 +253,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
             Query dasq = query.Rewrite(NewSearcher(reader));
-            IndexSearcher leafSearcher = NewSearcher(reader.Leaves()[0].Reader());
+            IndexSearcher leafSearcher = NewSearcher(reader.Leaves[0].Reader);
             ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => dasq.CreateWeight(leafSearcher, ScoreMode.Complete, 1));
         }
     }
@@ -277,15 +277,15 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
             Query rewritten = query.Rewrite(searcher);
             Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
-            Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+            Scorer scorer = weight.GetScorer(reader.Leaves[0]);
             // prior to advancing, score is 0
-            AssertEquals(-1, scorer.DocID());
+            AssertEquals(-1, scorer.DocID);
             ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
             // This is 1 / ((l2distance((2,3), (2, 2)) = 1) + 1) = 0.5
             AssertEquals(1 / 2F, scorer.GetMaxScore(2), 0);
             AssertEquals(1 / 2F, scorer.GetMaxScore(int.MaxValue), 0);
-            DocIdSetIterator it = scorer.GetEnumerator();
-            AssertEquals(3, it.Cost());
+            DocIdSetIterator it = scorer.GetIterator();
+            AssertEquals(3, it.Cost);
             int firstDoc = it.NextDoc();
             if (firstDoc == 1)
             {
@@ -322,14 +322,14 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         using (Directory d = GetStableIndexStore("field", VectorSimilarityFunction.Cosine, vectors))
         using (IndexReader reader = DirectoryReader.Open(d))
         {
-            AssertEquals(1, reader.Leaves().Count);
+            AssertEquals(1, reader.Leaves.Count);
             IndexSearcher searcher = new IndexSearcher(reader);
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
             Query rewritten = query.Rewrite(searcher);
             Weight weight = searcher.CreateWeight(rewritten, ScoreMode.Complete, 1);
-            Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+            Scorer scorer = weight.GetScorer(reader.Leaves[0]);
             // prior to advancing, score is undefined
-            AssertEquals(-1, scorer.DocID());
+            AssertEquals(-1, scorer.DocID);
             ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () => scorer.Score());
             /* score0 = ((2,3) * (1, 1) = 5) / (||2, 3|| * ||1, 1|| = sqrt(26)), then
              * normalized by (1 + x) /2.
@@ -342,8 +342,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // doc 1 happens to have the maximum score
             AssertEquals(score1, scorer.GetMaxScore(2), 0.0001);
             AssertEquals(score1, scorer.GetMaxScore(int.MaxValue), 0.0001);
-            DocIdSetIterator it = scorer.GetEnumerator();
-            AssertEquals(3, it.Cost());
+            DocIdSetIterator it = scorer.GetIterator();
+            AssertEquals(3, it.Cost);
             AssertEquals(0, it.NextDoc());
             // doc 0 has (1, 1)
             AssertEquals(score0, scorer.Score(), 0.0001);
@@ -381,13 +381,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             AbstractKnnVectorQuery kvq = GetKnnVectorQuery("field", new float[] { 0, -1 }, 10);
             AssertMatches(searcher, kvq, 3);
-            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).scoreDocs;
+            ScoreDoc[] scoreDocs = searcher.Search(kvq, 3).ScoreDocs;
             AssertIdMatches(reader, "id2", scoreDocs[0]);
             AssertIdMatches(reader, "id0", scoreDocs[1]);
             AssertIdMatches(reader, "id1", scoreDocs[2]);
-            AssertEquals(1.0, scoreDocs[0].score, 1E-7);
-            AssertEquals(1 / 2F, scoreDocs[1].score, 1E-7);
-            AssertEquals(1 / 3F, scoreDocs[2].score, 1E-7);
+            AssertEquals(1.0, scoreDocs[0].Score, 1E-7);
+            AssertEquals(1 / 2F, scoreDocs[1].Score, 1E-7);
+            AssertEquals(1 / 3F, scoreDocs[2].Score, 1E-7);
         }
     }
 
@@ -410,18 +410,18 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
                 Explanation matched = searcher.Explain(query, 2);
-                AssertTrue(matched.IsMatch());
+                AssertTrue(matched.IsMatch);
                 // scores vary widely due to quantization
-                AssertEquals(1 / 2F, matched.GetValue().DoubleValue(), 0.5);
-                AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("Within top 3 doc(s)", matched.GetDescription());
+                AssertEquals(1 / 2F, matched.Value.DoubleValue, 0.5);
+                AssertEquals(0, matched.Details.Length);
+                AssertEquals("Within top 3 doc(s)", matched.Description);
 
                 // Doc 0 ({0,0}) is farthest from the query {2,3}, so it is reliably ranked out.
                 Explanation nomatch = searcher.Explain(query, 0);
-                AssertFalse(nomatch.IsMatch());
-                AssertEquals(0F, (float)nomatch.GetValue());
-                AssertEquals(0, matched.GetDetails().Length);
-                AssertTrue(nomatch.GetDescription(), nomatch.GetDescription().StartsWith("Not in top 3 doc(s): score "));
+                AssertFalse(nomatch.IsMatch);
+                AssertEquals(0F, (float)nomatch.Value);
+                AssertEquals(0, matched.Details.Length);
+                AssertTrue(nomatch.Description, nomatch.Description.StartsWith("Not in top 3 doc(s): score "));
             }
         }
     }
@@ -447,18 +447,18 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
                 // (2, 2)
                 Explanation matched = searcher.Explain(query, 2);
-                AssertTrue(matched.IsMatch());
+                AssertTrue(matched.IsMatch);
                 // scores vary widely due to quantization
-                AssertEquals(1 / 2F, matched.GetValue().DoubleValue(), 0.5);
-                AssertEquals(0, matched.GetDetails().Length);
-                AssertEquals("Within top 3 doc(s)", matched.GetDescription());
+                AssertEquals(1 / 2F, matched.Value.DoubleValue, 0.5);
+                AssertEquals(0, matched.Details.Length);
+                AssertEquals("Within top 3 doc(s)", matched.Description);
 
                 // Doc 0 ({0,0}) is farthest from the query {2,3}, so it is reliably ranked out.
                 Explanation nomatch = searcher.Explain(query, 0);
-                AssertFalse(nomatch.IsMatch());
-                AssertEquals(0F, (float)nomatch.GetValue());
-                AssertEquals(0, matched.GetDetails().Length);
-                AssertTrue(nomatch.GetDescription(), nomatch.GetDescription().StartsWith("Not in top 3 doc(s): score "));
+                AssertFalse(nomatch.IsMatch);
+                AssertEquals(0F, (float)nomatch.Value);
+                AssertEquals(0, matched.Details.Length);
+                AssertTrue(nomatch.Description, nomatch.Description.StartsWith("Not in top 3 doc(s): score "));
             }
         }
     }
@@ -491,13 +491,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
                 // Doc 4 has a vector but fails the filter.
                 Explanation filtered = searcher.Explain(query, 4);
-                AssertFalse(filtered.IsMatch());
-                AssertEquals("Not in top 3 doc(s): excluded by filter", filtered.GetDescription());
+                AssertFalse(filtered.IsMatch);
+                AssertEquals("Not in top 3 doc(s): excluded by filter", filtered.Description);
 
                 // Doc 5 passes the filter but has no vector, so blame the missing vector, not the filter.
                 Explanation noVector = searcher.Explain(query, 5);
-                AssertFalse(noVector.IsMatch());
-                AssertEquals("Not in top 3 doc(s): no vector value in field \"field\"", noVector.GetDescription());
+                AssertFalse(noVector.IsMatch);
+                AssertEquals("Not in top 3 doc(s): no vector value in field \"field\"", noVector.Description);
             }
         }
     }
@@ -526,9 +526,9 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 1, 1 }, 3);
 
                 HashSet<int> collected = new HashSet<int>();
-                foreach (ScoreDoc sd in searcher.Search(query, 3).scoreDocs)
+                foreach (ScoreDoc sd in searcher.Search(query, 3).ScoreDocs)
                 {
-                    collected.Add(sd.doc);
+                    collected.Add(sd.Doc);
                 }
 
                 int dropped = -1;
@@ -542,8 +542,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 }
 
                 Explanation nomatch = searcher.Explain(query, dropped);
-                AssertFalse(nomatch.IsMatch());
-                string description = nomatch.GetDescription();
+                AssertFalse(nomatch.IsMatch);
+                string description = nomatch.Description;
                 AssertTrue(description, description.StartsWith("Not in top 3 doc(s): score "));
                 AssertTrue(description, description.EndsWith(" (tie-break or approximate-search miss)"));
             }
@@ -583,14 +583,14 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 TopDocs results = searcher.Search(GetKnnVectorQuery("field", new float[] { 0, 0 }, 8), 10);
-                AssertEquals(8, results.scoreDocs.Length);
-                AssertIdMatches(reader, "id0", results.scoreDocs[0]);
-                AssertIdMatches(reader, "id7", results.scoreDocs[7]);
+                AssertEquals(8, results.ScoreDocs.Length);
+                AssertIdMatches(reader, "id0", results.ScoreDocs[0]);
+                AssertIdMatches(reader, "id7", results.ScoreDocs[7]);
                 // test some results in the middle of the sequence - also tests docid tiebreaking
                 results = searcher.Search(GetKnnVectorQuery("field", new float[] { 10, 10 }, 8), 10);
-                AssertEquals(8, results.scoreDocs.Length);
-                AssertIdMatches(reader, "id10", results.scoreDocs[0]);
-                AssertIdMatches(reader, "id6", results.scoreDocs[7]);
+                AssertEquals(8, results.ScoreDocs.Length);
+                AssertIdMatches(reader, "id10", results.ScoreDocs[0]);
+                AssertIdMatches(reader, "id6", results.ScoreDocs[7]);
             }
         }
     }
@@ -654,12 +654,12 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 for (int i = 0; i < numIters; i++)
                 {
                     TopDocs results = searcher.Search(query, n);
-                    AssertEquals(expectedResults.totalHits.value, results.totalHits.value);
-                    AssertEquals(expectedResults.scoreDocs.Length, results.scoreDocs.Length);
-                    for (int j = 0; j < results.scoreDocs.Length; j++)
+                    AssertEquals(expectedResults.TotalHits.Value, results.TotalHits.Value);
+                    AssertEquals(expectedResults.ScoreDocs.Length, results.ScoreDocs.Length);
+                    for (int j = 0; j < results.ScoreDocs.Length; j++)
                     {
-                        AssertEquals(expectedResults.scoreDocs[j].doc, results.scoreDocs[j].doc);
-                        AssertEquals(expectedResults.scoreDocs[j].score, results.scoreDocs[j].score, Epsilon);
+                        AssertEquals(expectedResults.ScoreDocs[j].Doc, results.ScoreDocs[j].Doc);
+                        AssertEquals(expectedResults.ScoreDocs[j].Score, results.ScoreDocs[j].Score, Epsilon);
                     }
                 }
             }
@@ -699,19 +699,19 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     AbstractKnnVectorQuery query = GetKnnVectorQuery("field", RandomVector(dimension), k);
                     int n = Random().NextInt(100) + 1;
                     TopDocs results = searcher.Search(query, n);
-                    int expected = Math.Min(Math.Min(n, k), reader.NumDocs());
+                    int expected = Math.Min(Math.Min(n, k), reader.NumDocs);
                     // we may get fewer results than requested if there are deletions, but this test doesn't
                     // test that
-                    if (Asserts.Enabled && !(reader.HasDeletions() == false))
+                    if (Asserts.Enabled && !(reader.HasDeletions == false))
                         throw new InvalidOperationException("reader.HasDeletions()==false");
-                    AssertEquals(expected, results.scoreDocs.Length);
-                    AssertTrue(results.totalHits.value >= results.scoreDocs.Length);
+                    AssertEquals(expected, results.ScoreDocs.Length);
+                    AssertTrue(results.TotalHits.Value >= results.ScoreDocs.Length);
                     // verify the results are in descending score order
                     float last = float.MaxValue;
-                    foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                    foreach (ScoreDoc scoreDoc in results.ScoreDocs)
                     {
-                        AssertTrue(scoreDoc.score <= last);
-                        last = scoreDoc.score;
+                        AssertTrue(scoreDoc.Score <= last);
+                        last = scoreDoc.Score;
                     }
                 }
             }
@@ -754,19 +754,19 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     // Test a filter with cost less than k and check we use exact search
                     Query filter1 = IntPoint.NewRangeQuery("tag", lower, lower + 8);
                     TopDocs results = searcher.Search(GetKnnVectorQuery("field", RandomVector(dimension), 10, filter1), numDocs);
-                    AssertEquals(9, results.totalHits.value);
-                    AssertEquals(results.totalHits.value, results.scoreDocs.Length);
+                    AssertEquals(9, results.TotalHits.Value);
+                    AssertEquals(results.TotalHits.Value, results.ScoreDocs.Length);
                     ExpectThrows(typeof(NotSupportedException), () => searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 10, filter1), numDocs));
                     // Test an unrestrictive filter and check we use approximate search
                     Query filter3 = IntPoint.NewRangeQuery("tag", lower, numDocs);
                     results = searcher.Search(GetThrowingKnnVectorQuery("field", RandomVector(dimension), 5, filter3), numDocs, new Sort(new SortField("tag", SortFieldType.Int)));
-                    AssertEquals(5, results.totalHits.value);
-                    AssertEquals(results.totalHits.value, results.scoreDocs.Length);
-                    foreach (ScoreDoc scoreDoc in results.scoreDocs)
+                    AssertEquals(5, results.TotalHits.Value);
+                    AssertEquals(results.TotalHits.Value, results.ScoreDocs.Length);
+                    foreach (ScoreDoc scoreDoc in results.ScoreDocs)
                     {
                         FieldDoc fieldDoc = (FieldDoc)scoreDoc;
-                        AssertEquals(1, fieldDoc.fields.Length);
-                        int tag = (int)fieldDoc.fields.GetValue(0);
+                        AssertEquals(1, fieldDoc.Fields.Length);
+                        int tag = (int)fieldDoc.Fields.GetValue(0);
                         AssertTrue(lower <= tag && tag <= numDocs);
                     }
 
@@ -774,11 +774,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                     // results are not retrieved from approximate search
                     Query filter5 = IntPoint.NewRangeQuery("tag", lower, lower + 11);
                     results = searcher.Search(GetKnnVectorQuery("field", RandomVector(dimension), 10, filter5), numDocs);
-                    AssertEquals(10, results.totalHits.value);
-                    AssertEquals(results.totalHits.value, results.scoreDocs.Length);
+                    AssertEquals(10, results.TotalHits.Value);
+                    AssertEquals(results.TotalHits.Value, results.ScoreDocs.Length);
                     ExpectThrows(typeof(NotSupportedException), () => searcher.Search(GetCappedResultsThrowingKnnVectorQuery("field", RandomVector(dimension), 10, filter5, 5), numDocs));
-                    AssertEquals(10, results.totalHits.value);
-                    AssertEquals(results.totalHits.value, results.scoreDocs.Length);
+                    AssertEquals(10, results.TotalHits.Value);
+                    AssertEquals(results.TotalHits.Value, results.ScoreDocs.Length);
                 }
 
                 // Test a filter that exhausts visitedLimit in upper levels, and switches to exact search
@@ -829,11 +829,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 // Test a restrictive filter, which usually performs exact search
                 Query filter1 = IntPoint.NewRangeQuery("tag", lower, lower + 6);
                 TopDocs results = searcher.Search(GetKnnVectorQuery("field", RandomVector(dimension), size, filter1), size);
-                AssertEquals(size, results.scoreDocs.Length);
+                AssertEquals(size, results.ScoreDocs.Length);
                 // Test an unrestrictive filter, which usually performs approximate search
                 Query filter2 = IntPoint.NewRangeQuery("tag", lower, numDocs);
                 results = searcher.Search(GetKnnVectorQuery("field", RandomVector(dimension), size, filter2), size);
-                AssertEquals(size, results.scoreDocs.Length);
+                AssertEquals(size, results.ScoreDocs.Length);
             }
         }
     }
@@ -875,10 +875,10 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("vector", RandomVector(dim), hits);
                 TopDocs topDocs = searcher.Search(query, numDocs);
-                StoredFields storedFields = reader.StoredFields();
-                foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+                StoredFields storedFields = reader.GetStoredFields();
+                foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
                 {
-                    Document doc = storedFields.Document(scoreDoc.doc, Set.Of("index"));
+                    Document doc = storedFields.GetDocument(scoreDoc.Doc, Set.Of("index"));
                     string index = doc["index"];
                     AssertFalse("search returned a deleted document: " + index, toDelete.Contains(new Term("index", index)));
                     allIds.Add(index);
@@ -911,7 +911,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 IndexSearcher searcher = new IndexSearcher(reader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("vector", RandomVector(dim), numDocs);
                 TopDocs topDocs = searcher.Search(query, numDocs);
-                AssertEquals(0, topDocs.scoreDocs.Length);
+                AssertEquals(0, topDocs.ScoreDocs.Length);
             }
         }
     }
@@ -936,10 +936,10 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
-                FieldInfo fi = leafReader.GetFieldInfos().FieldInfo("field");
+                FieldInfo fi = leafReader.FieldInfos.GetFieldInfo("field");
                 AssertNotNull(fi);
                 KnnVectorValues vectorValues;
-                switch (fi.GetVectorEncoding())
+                switch (fi.VectorEncoding)
                 {
                     case VectorEncoding.Byte:
                         vectorValues = leafReader.GetByteVectorValues("field");
@@ -955,7 +955,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 }
 
                 AssertNotNull(vectorValues);
-                AssertEquals(NoMoreDocs, vectorValues.GetEnumerator().NextDoc());
+                AssertEquals(NoMoreDocs, vectorValues.GetIterator().NextDoc());
             }
         }
     }
@@ -987,7 +987,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 IndexSearcher searcher = new IndexSearcher(wrappedReader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("vector", RandomVector(dim), numDocs);
                 TopDocs topDocs = searcher.Search(query, numDocs);
-                AssertEquals(0, topDocs.scoreDocs.Length);
+                AssertEquals(0, topDocs.ScoreDocs.Length);
             }
         }
     }
@@ -1037,22 +1037,22 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // Check that a normal collector is created without timeout
             AssertThat(noTimeoutCollector, Not(InstanceOf(typeof(TimeLimitingKnnCollectorManager.TimeLimitingKnnCollector))));
             noTimeoutCollector.Collect(0, 0);
-            AssertFalse(noTimeoutCollector.EarlyTerminated());
+            AssertFalse(noTimeoutCollector.EarlyTerminated);
             // Check that results are complete
-            TopDocs noTimeoutTopDocs = noTimeoutCollector.TopDocs();
-            AssertEquals(TotalHitsRelation.EqualTo, noTimeoutTopDocs.totalHits.relation);
-            AssertEquals(1, noTimeoutTopDocs.scoreDocs.Length);
+            TopDocs noTimeoutTopDocs = noTimeoutCollector.GetTopDocs();
+            AssertEquals(TotalHitsRelation.EqualTo, noTimeoutTopDocs.TotalHits.Relation);
+            AssertEquals(1, noTimeoutTopDocs.ScoreDocs.Length);
             // A collector manager that immediately times out
             TimeLimitingKnnCollectorManager timeoutManager = new TimeLimitingKnnCollectorManager(@delegate, () => true);
             IKnnCollector timeoutCollector = timeoutManager.NewCollector(int.MaxValue, null, searcher.leafContexts[0]);
             // Check that a time limiting collector is created, which returns partial results
             AssertThat(timeoutCollector, Not(InstanceOf(typeof(TopKnnCollector))));
             timeoutCollector.Collect(0, 0);
-            AssertTrue(timeoutCollector.EarlyTerminated());
+            AssertTrue(timeoutCollector.EarlyTerminated);
             // Check that partial results are returned
-            TopDocs timeoutTopDocs = timeoutCollector.TopDocs();
-            AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, timeoutTopDocs.totalHits.relation);
-            AssertEquals(1, timeoutTopDocs.scoreDocs.Length);
+            TopDocs timeoutTopDocs = timeoutCollector.GetTopDocs();
+            AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, timeoutTopDocs.TotalHits.Relation);
+            AssertEquals(1, timeoutTopDocs.ScoreDocs.Length);
         }
     }
 
@@ -1072,18 +1072,18 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // Same for exact search
             AssertEquals(3, searcher.Count(exactQuery));
             // Immediately timeout
-            searcher.SetTimeout(() => true);
+            searcher.Timeout = () => true;
             // Expect no results with the timeout
             AssertEquals(0, searcher.Count(query));
             // Same for exact search
             AssertEquals(0, searcher.Count(exactQuery));
             // Only score 1 doc
-            searcher.SetTimeout(new CountingQueryTimeout(1).ShouldExit);
+            searcher.Timeout = new CountingQueryTimeout(1).ShouldExit;
             // Note: We get partial results when the HNSW graph has 1 layer, but no results for > 1 layer
             // because the timeout is exhausted while finding the best entry node for the last level
             AssertThat(searcher.Count(query), LessThanOrEqualTo(1));
             // Only score 1 doc
-            searcher.SetTimeout(new CountingQueryTimeout(1).ShouldExit);
+            searcher.Timeout = new CountingQueryTimeout(1).ShouldExit;
             AssertThat(searcher.Count(exactQuery), LessThanOrEqualTo(1));
         }
     }
@@ -1172,13 +1172,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     private void AssertMatches(IndexSearcher searcher, Query q, int expectedMatches)
     {
-        ScoreDoc[] result = searcher.Search(q, 1000).scoreDocs;
+        ScoreDoc[] result = searcher.Search(q, 1000).ScoreDocs;
         AssertEquals(expectedMatches, result.Length);
     }
 
     internal virtual void AssertIdMatches(IndexReader reader, string expectedId, ScoreDoc scoreDoc)
     {
-        string actualId = reader.StoredFields().Document(scoreDoc.doc)["id"];
+        string actualId = reader.GetStoredFields().GetDocument(scoreDoc.Doc)["id"];
         AssertEquals(expectedId, actualId);
     }
 
@@ -1187,7 +1187,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         HashSet<string> actualIds = new HashSet<string>();
         foreach (ScoreDoc scoreDoc in scoreDocs)
         {
-            actualIds.Add(reader.StoredFields().Document(scoreDoc.doc)["id"]);
+            actualIds.Add(reader.GetStoredFields().GetDocument(scoreDoc.Doc)["id"]);
         }
 
         AssertEquals(expectedIds.Count, actualIds.Count);
@@ -1227,10 +1227,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             return new NoLiveDocsDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     private class NoLiveDocsLeafReader : FilterLeafReader
@@ -1239,25 +1236,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         {
         }
 
-        public override int NumDocs()
-        {
-            return 0;
-        }
+        public override int NumDocs => 0;
 
-        public override IBits GetLiveDocs()
-        {
-            return new IBits.MatchNoBits(@in.MaxDoc());
-        }
+        public override IBits LiveDocs => new IBits.MatchNoBits(@in.MaxDoc);
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
     }
 
     internal class ThrowingBitSetQuery : Query
@@ -1279,15 +1264,18 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             {
             }
 
-            public override BitSet GetBitSet()
+            public override BitSet BitSet
             {
-                throw new NotSupportedException("reusing BitSet is not supported");
+                get
+                {
+                    throw new NotSupportedException("reusing BitSet is not supported");
+                }
             }
         }
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 BitSetIterator bitSetIterator = new AnonymousBitSetIterator(this.pclass.docs, this.pclass.docs.ApproximateCardinality());
                 var scorer = new ConstantScoreScorer(Score(), scoreMode, bitSetIterator);
@@ -1324,7 +1312,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + docs.GetHashCode();
+            return 31 * ClassHash + docs.GetHashCode();
         }
     }
 
@@ -1366,7 +1354,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             {
                 AbstractKnnVectorQuery vectorQuery = GetKnnVectorQuery("field1", new float[] { 1, 2, 3 }, 10);
                 TopDocs hits1 = new IndexSearcher(ireader).Search(vectorQuery, 4);
-                AssertEquals(4, hits1.scoreDocs.Length);
+                AssertEquals(4, hits1.ScoreDocs.Length);
             }
         }
     }
@@ -1399,7 +1387,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     public virtual void TestStrategy()
     {
         AbstractKnnVectorQuery vector = GetKnnVectorQuery("vector", RandomVector(10), 3);
-        AssertNotNull(vector.GetSearchStrategy());
-        AssertTrue(vector.GetSearchStrategy() is KnnSearchStrategy.Hnsw);
+        AssertNotNull(vector.SearchStrategy);
+        AssertTrue(vector.SearchStrategy is KnnSearchStrategy.Hnsw);
     }
 }

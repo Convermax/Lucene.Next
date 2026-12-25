@@ -20,9 +20,9 @@ public class TestTessellator : LuceneTestCase
         Rectangle rect = NextBoxNotCrossingDateline();
         // simple case; test intersecting diagonals
         // note: we don't quantize because the tessellator operates on non quantized vertices
-        AssertTrue(Tessellator.LinesIntersect(rect.minLon, rect.minLat, rect.maxLon, rect.maxLat, rect.maxLon, rect.minLat, rect.minLon, rect.maxLat));
+        AssertTrue(Tessellator.LinesIntersect(rect.MinLon, rect.MinLat, rect.MaxLon, rect.MaxLat, rect.MaxLon, rect.MinLat, rect.MinLon, rect.MaxLat));
         // test closest encoded value
-        AssertFalse(Tessellator.LinesIntersect(rect.minLon, rect.maxLat, rect.maxLon, rect.maxLat, rect.minLon - 1D, rect.minLat, rect.minLon - 1, rect.maxLat));
+        AssertFalse(Tessellator.LinesIntersect(rect.MinLon, rect.MaxLat, rect.MaxLon, rect.MaxLat, rect.MinLon - 1D, rect.MinLat, rect.MinLon - 1, rect.MaxLat));
     }
 
     public virtual void TestSimpleTessellation()
@@ -30,7 +30,7 @@ public class TestTessellator : LuceneTestCase
         Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 1000000, 100000);
         Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
         Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
-        poly = new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
+        poly = new Polygon(poly.PolyLats, poly.PolyLons, inner, inner2);
         AssertTrue(Tessellator.Tessellate(poly, Random().NextBoolean()).Count > 0);
     }
 
@@ -40,7 +40,7 @@ public class TestTessellator : LuceneTestCase
         Polygon poly = GeoTestUtil.CreateRegularPolygon(0.0, 0.0, 1000000, 1000000);
         Polygon inner = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { 1.0, -1.0, -0.5, -1.0, 1.0, 0.5, 1.0 });
         Polygon inner2 = new Polygon(new double[] { -1.0, -1.0, 0.5, 1.0, 1.0, 0.5, -1.0 }, new double[] { -2.0, -4.0, -3.5, -4.0, -2.0, -2.5, -2.0 });
-        poly = new Polygon(poly.GetPolyLats(), poly.GetPolyLons(), inner, inner2);
+        poly = new Polygon(poly.PolyLats, poly.PolyLons, inner, inner2);
         AssertTrue(Tessellator.Tessellate(poly, Random().NextBoolean()).Count > 0);
     }
 
@@ -117,17 +117,17 @@ public class TestTessellator : LuceneTestCase
         Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
         AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
-        float[] xs = new float[polygon.NumPoints()];
-        float[] ys = new float[polygon.NumPoints()];
-        for (int i = 0; i < polygon.NumPoints(); i++)
+        float[] xs = new float[polygon.NumPoints];
+        float[] ys = new float[polygon.NumPoints];
+        for (int i = 0; i < polygon.NumPoints; i++)
         {
             xs[i] = (float)polygon.GetPolyLon(i);
             ys[i] = (float)polygon.GetPolyLat(i);
         }
 
-        float[] xsHole = new float[polygon.GetHole(0).NumPoints()];
-        float[] ysHole = new float[polygon.GetHole(0).NumPoints()];
-        for (int i = 0; i < polygon.GetHole(0).NumPoints(); i++)
+        float[] xsHole = new float[polygon.GetHole(0).NumPoints];
+        float[] ysHole = new float[polygon.GetHole(0).NumPoints];
+        for (int i = 0; i < polygon.GetHole(0).NumPoints; i++)
         {
             xsHole[i] = (float)polygon.GetHole(0).GetPolyLon(i);
             ysHole[i] = (float)polygon.GetHole(0).GetPolyLat(i);
@@ -677,13 +677,13 @@ public class TestTessellator : LuceneTestCase
     private double Area(Polygon p)
     {
         double val = 0;
-        for (int i = 0; i < p.NumPoints() - 1; i++)
+        for (int i = 0; i < p.NumPoints - 1; i++)
         {
             val += p.GetPolyLon(i) * p.GetPolyLat(i + 1) - p.GetPolyLat(i) * p.GetPolyLon(i + 1);
         }
 
         double area = Math.Abs(val / 2.0);
-        foreach (Polygon hole in p.GetHoles())
+        foreach (Polygon hole in p.Holes)
         {
             area -= Area(hole);
         }
@@ -728,7 +728,7 @@ public class TestTessellator : LuceneTestCase
 
     private bool IsEdgeFromPolygon(Polygon p, double aLon, double aLat, double bLon, double bLat)
     {
-        for (int i = 0; i < p.GetPolyLats().Length - 1; i++)
+        for (int i = 0; i < p.PolyLats.Length - 1; i++)
         {
             if (IsPointInLine(p.GetPolyLon(i), p.GetPolyLat(i), p.GetPolyLon(i + 1), p.GetPolyLat(i + 1), aLon, aLat) && IsPointInLine(p.GetPolyLon(i), p.GetPolyLat(i), p.GetPolyLon(i + 1), p.GetPolyLat(i + 1), bLon, bLat))
             {
@@ -738,7 +738,7 @@ public class TestTessellator : LuceneTestCase
             if (p.GetPolyLon(i) != p.GetPolyLon(i + 1) || p.GetPolyLat(i) != p.GetPolyLat(i + 1))
             {
                 // Check for co-planar points
-                int length = p.GetPolyLats().Length;
+                int length = p.PolyLats.Length;
                 int offset = i + 2;
                 int j = 0;
                 int index = GetIndex(length, j + offset);
@@ -754,9 +754,9 @@ public class TestTessellator : LuceneTestCase
             }
         }
 
-        if (p.GetHoles() != null)
+        if (p.Holes != null)
         {
-            foreach (Polygon hole in p.GetHoles())
+            foreach (Polygon hole in p.Holes)
             {
                 if (IsEdgeFromPolygon(hole, aLon, aLat, bLon, bLat))
                 {

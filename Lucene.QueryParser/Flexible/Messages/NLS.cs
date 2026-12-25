@@ -40,7 +40,7 @@ public class NLS
 
     public static string GetLocalizedMessage(string key)
     {
-        return GetLocalizedMessage(key, Locale.GetDefault());
+        return GetLocalizedMessage(key, Locale.Default);
     }
 
     public static string GetLocalizedMessage(string key, Locale locale)
@@ -67,7 +67,7 @@ public class NLS
 
     public static string GetLocalizedMessage(string key, params object[] args)
     {
-        return GetLocalizedMessage(key, Locale.GetDefault(), args);
+        return GetLocalizedMessage(key, Locale.Default, args);
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public class NLS
         // Test if the message is present in the resource bundle
         try
         {
-            ResourceBundle resourceBundle = ResourceBundle.GetBundle(clazz.GetName(), Locale.GetDefault());
+            ResourceBundle resourceBundle = ResourceBundle.GetBundle(clazz.GetName(), Locale.Default);
             if (resourceBundle != null)
             {
                 resourceBundle.GetObject(key);

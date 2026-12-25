@@ -11,25 +11,25 @@ public class SegmentReadState
     /// <summary>
     /// <see cref="Directory"/> where this segment is read from.
     /// </summary>
-    public readonly Directory directory;
+    public readonly Directory Directory;
     /// <summary>
     /// <see cref="SegmentInfo"/> describing this segment.
     /// </summary>
-    public readonly SegmentInfo segmentInfo;
+    public readonly SegmentInfo SegmentInfo;
     /// <summary>
     /// <see cref="FieldInfos"/> describing all fields in this segment.
     /// </summary>
-    public readonly FieldInfos fieldInfos;
+    public readonly FieldInfos FieldInfos;
     /// <summary>
     /// <see cref="IOContext"/> to pass to <c>Directory.OpenInput(string, IOContext)</c>.
     /// </summary>
-    public readonly IOContext context;
+    public readonly IOContext Context;
     /// <summary>
     /// Unique suffix for any postings files read for this segment. <see cref="Lucene.Codecs.PerField.PerFieldPostingsFormat"/> sets
     /// this for each of the postings formats it wraps. If you create a new <see cref="Lucene.Codecs.PostingsFormat"/> then
     /// any files you write/read must be derived using this suffix (use <see cref="IndexFileNames.SegmentFileName(string, string, string)"/>).
     /// </summary>
-    public readonly string segmentSuffix;
+    public readonly string SegmentSuffix;
     /// <summary>
     /// Create a <c>SegmentReadState</c>.
     /// </summary>
@@ -42,11 +42,11 @@ public class SegmentReadState
     /// </summary>
     public SegmentReadState(Directory dir, SegmentInfo info, FieldInfos fieldInfos, IOContext context, string segmentSuffix)
     {
-        this.directory = dir;
-        this.segmentInfo = info;
-        this.fieldInfos = fieldInfos;
-        this.context = context;
-        this.segmentSuffix = segmentSuffix;
+        this.Directory = dir;
+        this.SegmentInfo = info;
+        this.FieldInfos = fieldInfos;
+        this.Context = context;
+        this.SegmentSuffix = segmentSuffix;
     }
 
     /// <summary>
@@ -54,11 +54,11 @@ public class SegmentReadState
     /// </summary>
     public SegmentReadState(SegmentReadState other, IOContext context)
     {
-        this.directory = other.directory;
-        this.segmentInfo = other.segmentInfo;
-        this.fieldInfos = other.fieldInfos;
-        this.context = context;
-        this.segmentSuffix = other.segmentSuffix;
+        this.Directory = other.Directory;
+        this.SegmentInfo = other.SegmentInfo;
+        this.FieldInfos = other.FieldInfos;
+        this.Context = context;
+        this.SegmentSuffix = other.SegmentSuffix;
     }
 
     /// <summary>
@@ -66,11 +66,11 @@ public class SegmentReadState
     /// </summary>
     public SegmentReadState(SegmentReadState other, string newSegmentSuffix)
     {
-        this.directory = other.directory;
-        this.segmentInfo = other.segmentInfo;
-        this.fieldInfos = other.fieldInfos;
-        this.context = other.context;
-        this.segmentSuffix = newSegmentSuffix;
+        this.Directory = other.Directory;
+        this.SegmentInfo = other.SegmentInfo;
+        this.FieldInfos = other.FieldInfos;
+        this.Context = other.Context;
+        this.SegmentSuffix = newSegmentSuffix;
     }
 
     /// <summary>
@@ -78,6 +78,6 @@ public class SegmentReadState
     /// </summary>
     public virtual SegmentReadState WithHints(params object[] hints)
     {
-        return new SegmentReadState(this, context.WithHints(hints));
+        return new SegmentReadState(this, Context.WithHints(hints));
     }
 }

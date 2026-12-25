@@ -8,44 +8,44 @@ namespace Lucene.Queries.Spans;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public class SpanDisiWrapper
 {
-    public readonly DocIdSetIterator iterator;
-    public readonly long cost;
+    public readonly DocIdSetIterator Iterator;
+    public readonly long Cost;
     // the match cost for two-phase iterators, 0 otherwise
-    public readonly float matchCost;
+    public readonly float MatchCost;
     // the current doc, used for comparison
-    public int doc;
+    public int Doc;
     // reference to a next element, see #topList
-    public SpanDisiWrapper next;
+    public SpanDisiWrapper Next;
     // An approximation of the iterator, or the iterator itself if it does not
     // support two-phase iteration
-    public readonly DocIdSetIterator approximation;
+    public readonly DocIdSetIterator Approximation;
     // A two-phase view of the iterator, or null if the iterator does not support
     // two-phase iteration
-    public readonly TwoPhaseIterator twoPhaseView;
-    public readonly Spans spans;
+    public readonly TwoPhaseIterator TwoPhaseView;
+    public readonly Spans Spans;
     // last doc of approximation that did match
-    public int lastApproxMatchDoc;
+    public int LastApproxMatchDoc;
     // last doc of approximation that did not match
-    public int lastApproxNonMatchDoc;
+    public int LastApproxNonMatchDoc;
     public SpanDisiWrapper(Spans spans)
     {
-        this.spans = spans;
-        this.iterator = spans;
-        this.cost = iterator.Cost();
-        this.doc = -1;
-        this.twoPhaseView = spans.AsTwoPhaseIterator();
-        if (twoPhaseView != null)
+        this.Spans = spans;
+        this.Iterator = spans;
+        this.Cost = Iterator.Cost;
+        this.Doc = -1;
+        this.TwoPhaseView = spans.AsTwoPhaseIterator();
+        if (TwoPhaseView != null)
         {
-            approximation = twoPhaseView.Approximation();
-            matchCost = twoPhaseView.MatchCost();
+            Approximation = TwoPhaseView.Approximation;
+            MatchCost = TwoPhaseView.MatchCost;
         }
         else
         {
-            approximation = iterator;
-            matchCost = 0F;
+            Approximation = Iterator;
+            MatchCost = 0F;
         }
 
-        this.lastApproxNonMatchDoc = -2;
-        this.lastApproxMatchDoc = -2;
+        this.LastApproxNonMatchDoc = -2;
+        this.LastApproxMatchDoc = -2;
     }
 }

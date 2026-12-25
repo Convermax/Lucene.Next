@@ -15,8 +15,8 @@ namespace Lucene.Geo;
 /// </summary>
 internal sealed class ComponentTree : IComponent2D
 {
-    private static readonly IComparer<IComponent2D> XComparator = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinX()).ThenComparingDouble<IComponent2D>(v => v.GetMaxX());
-    private static readonly IComparer<IComponent2D> YComparator = Comparator.ComparingDouble<IComponent2D>(v => v.GetMinY()).ThenComparingDouble<IComponent2D>(v => v.GetMaxY());
+    private static readonly IComparer<IComponent2D> XComparator = Comparator.ComparingDouble<IComponent2D>(v => v.MinX).ThenComparingDouble<IComponent2D>(v => v.MaxX);
+    private static readonly IComparer<IComponent2D> YComparator = Comparator.ComparingDouble<IComponent2D>(v => v.MinY).ThenComparingDouble<IComponent2D>(v => v.MaxY);
     private static readonly bool RootSplitx = false;
     /// <summary>
     /// minimum Y of this geometry's bounding box area
@@ -45,32 +45,20 @@ internal sealed class ComponentTree : IComponent2D
     private readonly IComponent2D component;
     private ComponentTree(IComponent2D component)
     {
-        this.minY = component.GetMinY();
-        this.maxY = component.GetMaxY();
-        this.minX = component.GetMinX();
-        this.maxX = component.GetMaxX();
+        this.minY = component.MinY;
+        this.maxY = component.MaxY;
+        this.minX = component.MinX;
+        this.maxX = component.MaxX;
         this.component = component;
     }
 
-    public double GetMinX()
-    {
-        return minX;
-    }
+    public double MinX => minX;
 
-    public double GetMaxX()
-    {
-        return maxX;
-    }
+    public double MaxX => maxX;
 
-    public double GetMinY()
-    {
-        return minY;
-    }
+    public double MinY => minY;
 
-    public double GetMaxY()
-    {
-        return maxY;
-    }
+    public double MaxY => maxY;
 
     public bool Contains(double x, double y)
     {
@@ -94,7 +82,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && y >= this.component.GetMinY()) || (splitX && x >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && y >= this.component.MinY) || (splitX && x >= this.component.MinX)))
             {
                 return right.Contains(x, y, !splitX);
             }
@@ -125,7 +113,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && maxY >= this.component.MinY) || (splitX && maxX >= this.component.MinX)))
             {
                 return right.IntersectsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX);
             }
@@ -156,7 +144,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && maxY >= this.component.MinY) || (splitX && maxX >= this.component.MinX)))
             {
                 return right.IntersectsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX);
             }
@@ -187,7 +175,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && maxY >= this.component.MinY) || (splitX && maxX >= this.component.MinX)))
             {
                 return right.ContainsLine(minX, maxX, minY, maxY, aX, aY, bX, bY, !splitX);
             }
@@ -218,7 +206,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && maxY >= this.component.MinY) || (splitX && maxX >= this.component.MinX)))
             {
                 return right.ContainsTriangle(minX, maxX, minY, maxY, aX, aY, bX, bY, cX, cY, !splitX);
             }
@@ -281,7 +269,7 @@ internal sealed class ComponentTree : IComponent2D
                 }
             }
 
-            if (right != null && ((splitX == false && maxY >= this.component.GetMinY()) || (splitX && maxX >= this.component.GetMinX())))
+            if (right != null && ((splitX == false && maxY >= this.component.MinY) || (splitX && maxX >= this.component.MinX)))
             {
                 relation = right.Relate(minX, maxX, minY, maxY, !splitX);
                 return relation;
@@ -305,8 +293,8 @@ internal sealed class ComponentTree : IComponent2D
         // pull up min values for the root node so it contains a consistent bounding box
         foreach (IComponent2D component in components)
         {
-            root.minY = Math.Min(root.minY, component.GetMinY());
-            root.minX = Math.Min(root.minX, component.GetMinX());
+            root.minY = Math.Min(root.minY, component.MinY);
+            root.minX = Math.Min(root.minX, component.MinX);
         }
 
         return root;
@@ -342,14 +330,14 @@ internal sealed class ComponentTree : IComponent2D
         // pull up max values to this node
         if (newNode.left != null)
         {
-            newNode.maxX = Math.Max(newNode.maxX, newNode.left.GetMaxX());
-            newNode.maxY = Math.Max(newNode.maxY, newNode.left.GetMaxY());
+            newNode.maxX = Math.Max(newNode.maxX, newNode.left.MaxX);
+            newNode.maxY = Math.Max(newNode.maxY, newNode.left.MaxY);
         }
 
         if (newNode.right != null)
         {
-            newNode.maxX = Math.Max(newNode.maxX, newNode.right.GetMaxX());
-            newNode.maxY = Math.Max(newNode.maxY, newNode.right.GetMaxY());
+            newNode.maxX = Math.Max(newNode.maxX, newNode.right.MaxX);
+            newNode.maxY = Math.Max(newNode.maxY, newNode.right.MaxY);
         }
 
         return newNode;

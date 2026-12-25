@@ -15,14 +15,14 @@ public class TestNeverDelete : LuceneTestCase
         FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
         BaseDirectoryWrapper d = NewFSDirectory(tmpDir);
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance));
-        w.w.GetConfig().SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));
+        w.w.Config.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));
         w.Commit();
         ThreadWrapper[] indexThreads = new ThreadWrapper[Random().NextInt(4)];
         int stopIterations = AtLeast(100);
         for (int x = 0; x < indexThreads.Length; x++)
         {
             indexThreads[x] = new AnonymousThreadWrapper(stopIterations, w);
-            indexThreads[x].SetName("Thread " + x);
+            indexThreads[x].Name = "Thread " + x;
             indexThreads[x].Start();
         }
 
@@ -31,13 +31,13 @@ public class TestNeverDelete : LuceneTestCase
         int iterations = 0;
         while (++iterations < stopIterations)
         {
-            IndexCommit ic = r.GetIndexCommit();
+            IndexCommit ic = r.IndexCommit;
             if (Verbose)
             {
-                JavaSystem.Out.Println("TEST: check files: " + JavaText.Format(ic.GetFileNames()));
+                JavaSystem.Out.Println("TEST: check files: " + JavaText.Format(ic.FileNames));
             }
 
-            allFiles.AddAll(ic.GetFileNames());
+            allFiles.AddAll(ic.FileNames);
             // Make sure no old files were removed
             foreach (string fileName in allFiles)
             {

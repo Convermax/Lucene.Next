@@ -23,7 +23,7 @@ public sealed class MockVariableLengthPayloadFilter : TokenFilter
         if (input.IncrementToken())
         {
             random.NextBytes(bytes);
-            payload.length = random.NextInt(Maxlength);
+            payload.Length = random.NextInt(Maxlength);
             payloadAtt.SetPayload(payload);
             return true;
         }

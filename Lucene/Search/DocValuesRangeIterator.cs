@@ -22,7 +22,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
-            long v = values.LongValue();
+            long v = values.LongValue;
             return v >= min && v <= max;
         });
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkNumericRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
@@ -39,7 +39,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
-            for (int i = 0; i < values.DocValueCount(); i++)
+            for (int i = 0; i < values.DocValueCount; i++)
             {
                 long v = values.NextValue();
                 if (v >= min)
@@ -64,7 +64,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
-            long ord = values.OrdValue();
+            long ord = values.OrdValue;
             return ord >= min && ord <= max;
         });
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new BulkSortedRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 2, min, max);
@@ -81,7 +81,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     {
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
-            for (int i = 0; i < values.DocValueCount(); i++)
+            for (int i = 0; i < values.DocValueCount; i++)
             {
                 long v = values.NextOrd();
                 if (v >= min)
@@ -95,11 +95,11 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new BulkOrdinalRangeIterator(values, new SkipBlockRangeIterator(skipper, min, max), check, 5);
     }
 
-    /// <param name="contiguous">true iff every ordinal in [min, max] is set, in which case the set is
+    /// <param name="Contiguous">true iff every ordinal in [min, max] is set, in which case the set is
     ///     equivalent to the contiguous range [min, max] and a cheaper range check can be used in
     ///     place of the per-doc bit lookup. Computed at construction time so callers don't have to
     ///     trust an undocumented invariant about the bounds of set bits in <c>ords</c>.</param>
-    private record OrdinalSet(long min, long max, LongPredicate ords, bool contiguous)
+    private record OrdinalSet(long Min, long Max, LongPredicate Ords, bool Contiguous)
     {
         internal virtual bool Disjoint(DocValuesSkipper skipper)
         {
@@ -108,7 +108,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                 return false;
             }
 
-            return min > skipper.MaxValue() || max < skipper.MinValue();
+            return Min > skipper.MaxValue || Max < skipper.MinValue;
         }
     }
 
@@ -119,7 +119,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return null;
         }
 
-        long min = termsEnum.Ord();
+        long min = termsEnum.Ord;
         long max = min;
         long[] collected = new long[] { min };
         int count = 1;
@@ -128,7 +128,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         // Track distinct ords because a TermsEnum may yield duplicate ords.
         while (termsEnum.Next() != null)
         {
-            long ord = termsEnum.Ord();
+            long ord = termsEnum.Ord;
             if (ord != prev)
             {
                 distinctCount++;
@@ -172,13 +172,13 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return new EmptyRangeIterator();
         }
 
-        if (ordinalSet.contiguous)
+        if (ordinalSet.Contiguous)
         {
-            return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
+            return ForOrdinalRange(values, skipper, ordinalSet.Min, ordinalSet.Max);
         }
 
-        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() => ordinalSet.ords(values.OrdValue()));
-        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 2);
+        IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() => ordinalSet.Ords(values.OrdValue));
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 2) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.Min, ordinalSet.Max), check, 2);
     }
 
     /// <summary>
@@ -215,22 +215,22 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return new EmptyRangeIterator();
         }
 
-        if (ordinalSet.contiguous)
+        if (ordinalSet.Contiguous)
         {
-            return ForOrdinalRange(values, skipper, ordinalSet.min, ordinalSet.max);
+            return ForOrdinalRange(values, skipper, ordinalSet.Min, ordinalSet.Max);
         }
 
         IOBooleanSupplier check = IOBooleanSupplier.ToSupplier(() =>
         {
-            for (int i = 0; i < values.DocValueCount(); i++)
+            for (int i = 0; i < values.DocValueCount; i++)
             {
                 long v = values.NextOrd();
-                if (v > ordinalSet.max)
+                if (v > ordinalSet.Max)
                 {
                     return false;
                 }
 
-                if (v >= ordinalSet.min && ordinalSet.ords(v))
+                if (v >= ordinalSet.Min && ordinalSet.Ords(v))
                 {
                     return true;
                 }
@@ -238,7 +238,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
             return false;
         });
-        return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.min, ordinalSet.max), check, 5);
+        return skipper == null ? new DocValuesValueRangeIterator(values, check, 5) : new DocValuesBlockRangeIterator(values, new SkipBlockRangeIterator(skipper, ordinalSet.Min, ordinalSet.Max), check, 5);
     }
 
     /// <summary>
@@ -249,7 +249,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// shortcut and <c>intoBitSet</c> falls back to the per-doc <see cref="TwoPhaseIterator"/> default.
     /// </para>
     /// <para>
-    /// The block-aware bulk variants extend this class and override <see cref="Matches()"/>, <c>DocIDRunEnd()</c> and <c>IntoBitSet</c> to exploit the block classification.
+    /// The block-aware bulk variants extend this class and override <see cref="Matches()"/>, <c>DocIDRunEnd</c> and <c>IntoBitSet</c> to exploit the block classification.
     /// </para>
     /// </summary>
     private class DocValuesBlockRangeIterator : DocValuesRangeIterator
@@ -268,9 +268,9 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
         internal bool AdvanceDisi(int target)
         {
-            if (disi.DocID() >= target)
+            if (disi.DocID >= target)
             {
-                return disi.DocID() == target;
+                return disi.DocID == target;
             }
 
             return disi.Advance(target) == target;
@@ -278,13 +278,10 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
         public override bool Matches()
         {
-            return AdvanceDisi(blockIterator.DocID()) && predicate.Get();
+            return AdvanceDisi(blockIterator.DocID) && predicate.Get();
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
     }
 
     /// <summary>
@@ -304,27 +301,30 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return blockIterator.GetMatch() switch
             {
                 SkipBlockRangeIterator.Match.Yes => true,
-                SkipBlockRangeIterator.Match.YesIfPresent => AdvanceDisi(blockIterator.DocID()),
-                SkipBlockRangeIterator.Match.Maybe => AdvanceDisi(blockIterator.DocID()) && predicate.Get()
+                SkipBlockRangeIterator.Match.YesIfPresent => AdvanceDisi(blockIterator.DocID),
+                SkipBlockRangeIterator.Match.Maybe => AdvanceDisi(blockIterator.DocID) && predicate.Get()
             };
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            // docIDRunEnd() may be called on non-matches, so only YES proves that the current doc and the
-            // rest of the run are actual matches.
-            return blockIterator.GetMatch() switch
+            get
             {
-                SkipBlockRangeIterator.Match.Yes => blockIterator.DocIDRunEnd(),
-                SkipBlockRangeIterator.Match.YesIfPresent or SkipBlockRangeIterator.Match.Maybe => blockIterator.DocID()
-            };
+                // DocIDRunEnd may be called on non-matches, so only YES proves that the current doc and the
+                // rest of the run are actual matches.
+                return blockIterator.GetMatch() switch
+                {
+                    SkipBlockRangeIterator.Match.Yes => blockIterator.DocIDRunEnd,
+                    SkipBlockRangeIterator.Match.YesIfPresent or SkipBlockRangeIterator.Match.Maybe => blockIterator.DocID
+                };
+            }
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            while (blockIterator.DocID() < upTo)
+            while (blockIterator.DocID < upTo)
             {
-                int blockStart = blockIterator.DocID();
+                int blockStart = blockIterator.DocID;
                 SkipBlockRangeIterator.Match match = blockIterator.GetMatch();
                 int blockEnd = BlockEnd(upTo);
                 switch (match)
@@ -338,7 +338,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                             // intoBitSet so dense codecs can bulk-set the run rather than probing one doc at a
                             // time. Only advance forward; a preceding YES block leaves disi behind blockStart,
                             // while MAYBE/YesIfPresent blocks leave it at or past it.
-                            if (disi.DocID() < blockStart)
+                            if (disi.DocID < blockStart)
                             {
                                 disi.Advance(blockStart);
                             }
@@ -365,16 +365,16 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         // further via multi-level run expansion.
         private int BlockEnd(int upTo)
         {
-            return Math.Min(upTo, blockIterator.DocIDRunEnd());
+            return Math.Min(upTo, blockIterator.DocIDRunEnd);
         }
 
         public sealed override void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
         {
             int cursor = offset;
             FixedBitSet scratch = null;
-            while (blockIterator.DocID() < upTo)
+            while (blockIterator.DocID < upTo)
             {
-                int blockStart = blockIterator.DocID();
+                int blockStart = blockIterator.DocID;
                 if (cursor < blockStart)
                 {
                     // [cursor, blockStart) doesn't intersect the query range at all -- clear all bits
@@ -387,14 +387,14 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
                 if (match != SkipBlockRangeIterator.Match.Yes && bitSet.NextSetBit(blockStart - offset, blockEnd - offset) != DocIdSetIterator.NoMoreDocs)
                 {
                     int blockLength = blockEnd - blockStart;
-                    if (scratch == null || scratch.Length() < blockLength)
+                    if (scratch == null || scratch.Length < blockLength)
                     {
                         scratch = new FixedBitSet(blockLength);
                     }
 
                     if (match == SkipBlockRangeIterator.Match.YesIfPresent)
                     {
-                        if (disi.DocID() < blockStart)
+                        if (disi.DocID < blockStart)
                         {
                             disi.Advance(blockStart);
                         }
@@ -443,7 +443,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             // numericValues is the same instance as disi, so a preceding matches() call may have
             // moved it beyond blockStart. Adjust the starting point to keep rangeIntoBitSet's
             // advanceExact calls forward-only.
-            int from = Math.Max(blockStart, numericValues.DocID());
+            int from = Math.Max(blockStart, numericValues.DocID);
             numericValues.RangeIntoBitSet(from, blockEnd, minValue, maxValue, bitSet, offset);
         }
     }
@@ -468,7 +468,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             // sortedNumericValues is the same instance as disi, so a preceding matches() call may have
             // moved it beyond blockStart. Adjust the starting point to keep rangeIntoBitSet's
             // advanceExact calls forward-only.
-            int from = Math.Max(blockStart, sortedNumericValues.DocID());
+            int from = Math.Max(blockStart, sortedNumericValues.DocID);
             sortedNumericValues.RangeIntoBitSet(from, blockEnd, minValue, maxValue, bitSet, offset);
         }
     }
@@ -495,7 +495,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         {
             // sortedValues is the same instance as disi, so a preceding matches() call may have
             // moved it beyond blockStart. Adjust the starting point.
-            int from = Math.Max(blockStart, sortedValues.DocID());
+            int from = Math.Max(blockStart, sortedValues.DocID);
             sortedValues.OrdinalRangeIntoBitSet(from, blockEnd, minOrd, maxOrd, bitSet, offset);
         }
     }
@@ -513,12 +513,12 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
 
         internal override void IntoMaybeBlock(int blockStart, int blockEnd, FixedBitSet bitSet, int offset)
         {
-            if (disi.DocID() < blockStart)
+            if (disi.DocID < blockStart)
             {
                 disi.Advance(blockStart);
             }
 
-            for (int doc = disi.DocID(); doc < blockEnd; doc = disi.NextDoc())
+            for (int doc = disi.DocID; doc < blockEnd; doc = disi.NextDoc())
             {
                 if (predicate.Get())
                 {
@@ -543,10 +543,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return predicate.Get();
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
     }
 
     private sealed class EmptyRangeIterator : DocValuesRangeIterator
@@ -560,10 +557,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
             return false;
         }
 
-        public override float MatchCost()
-        {
-            return 0;
-        }
+        public override float MatchCost => 0;
     }
 
     private DocValuesRangeIterator(DocIdSetIterator approximation) : base(approximation)

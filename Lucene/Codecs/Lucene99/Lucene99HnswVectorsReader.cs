@@ -30,17 +30,17 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
     {
         this.fields = new IntObjectHashMap<FieldEntry>();
         this.flatVectorsReader = flatVectorsReader;
-        this.fieldInfos = state.fieldInfos;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99HnswVectorsFormat.MetaExtension);
+        this.fieldInfos = state.FieldInfos;
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene99HnswVectorsFormat.MetaExtension);
         int versionMeta = -1;
         try
         {
-            using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput meta = state.Directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
                 {
-                    versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene99HnswVectorsFormat.MetaCodecName, Lucene99HnswVectorsFormat.VersionStart, Lucene99HnswVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                    versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene99HnswVectorsFormat.MetaCodecName, Lucene99HnswVectorsFormat.VersionStart, Lucene99HnswVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                     ReadFields(meta);
                 }
                 catch (Exception exception)
@@ -53,7 +53,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
                 }
 
                 this.version = versionMeta;
-                this.vectorIndex = OpenDataInput(state, versionMeta, Lucene99HnswVectorsFormat.VectorIndexExtension, Lucene99HnswVectorsFormat.VectorIndexCodecName, state.context.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random, PreloadHint.Instance));
+                this.vectorIndex = OpenDataInput(state, versionMeta, Lucene99HnswVectorsFormat.VectorIndexExtension, Lucene99HnswVectorsFormat.VectorIndexCodecName, state.Context.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random, PreloadHint.Instance));
             }
         }
         catch (Exception t)
@@ -82,18 +82,15 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
         flatVectorsReader.FinishMerge();
     }
 
-    public FlatVectorsReader GetFlatVectorsReader()
-    {
-        return flatVectorsReader;
-    }
+    public FlatVectorsReader FlatVectorsReader => flatVectorsReader;
 
     private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
-        IndexInput @in = state.directory.OpenInput(fileName, context);
+        string fileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, fileExtension);
+        IndexInput @in = state.Directory.OpenInput(fileName, context);
         try
         {
-            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99HnswVectorsFormat.VersionStart, Lucene99HnswVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99HnswVectorsFormat.VersionStart, Lucene99HnswVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             if (versionMeta != versionVectorData)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
@@ -113,7 +110,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
-            FieldInfo info = fieldInfos.FieldInfo(fieldNumber);
+            FieldInfo info = fieldInfos.GetFieldInfo(fieldNumber);
             if (info == null)
             {
                 throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
@@ -121,16 +118,16 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
             FieldEntry fieldEntry = ReadField(meta, info);
             ValidateFieldEntry(info, fieldEntry);
-            fields.Put(info.number, fieldEntry);
+            fields.Put(info.Number, fieldEntry);
         }
     }
 
     private void ValidateFieldEntry(FieldInfo info, FieldEntry fieldEntry)
     {
-        int dimension = info.GetVectorDimension();
-        if (dimension != fieldEntry.dimension)
+        int dimension = info.VectorDimension;
+        if (dimension != fieldEntry.Dimension)
         {
-            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + info.name + "\"; " + dimension + " != " + fieldEntry.dimension);
+            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + info.Name + "\"; " + dimension + " != " + fieldEntry.Dimension);
         }
     }
 
@@ -166,18 +163,15 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
     {
         VectorEncoding vectorEncoding = ReadVectorEncoding(input);
         VectorSimilarityFunction similarityFunction = ReadSimilarityFunction(input);
-        if (similarityFunction != info.GetVectorSimilarityFunction())
+        if (similarityFunction != info.VectorSimilarityFunction)
         {
-            throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.name + "\"; " + similarityFunction.Name() + " != " + info.GetVectorSimilarityFunction().Name());
+            throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.Name + "\"; " + similarityFunction.Name() + " != " + info.VectorSimilarityFunction.Name());
         }
 
-        return FieldEntry.Create(input, vectorEncoding, info.GetVectorSimilarityFunction());
+        return FieldEntry.Create(input, vectorEncoding, info.VectorSimilarityFunction);
     }
 
-    public long RamBytesUsed()
-    {
-        return Lucene99HnswVectorsReader.ShallowSize + fields.RamBytesUsed() + flatVectorsReader.RamBytesUsed();
-    }
+    public long RamBytesUsed => Lucene99HnswVectorsReader.ShallowSize + fields.RamBytesUsed + flatVectorsReader.RamBytesUsed;
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {
@@ -207,9 +201,9 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
     private FieldEntry GetFieldEntryOrThrow(string field)
     {
-        FieldInfo info = fieldInfos.FieldInfo(field);
+        FieldInfo info = fieldInfos.GetFieldInfo(field);
         FieldEntry entry;
-        if (info == null || (entry = fields[info.number]) == null)
+        if (info == null || (entry = fields[info.Number]) == null)
         {
             throw new ArgumentException("field=\"" + field + "\" not found");
         }
@@ -220,9 +214,9 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
     private FieldEntry GetFieldEntry(string field, VectorEncoding expectedEncoding)
     {
         FieldEntry fieldEntry = GetFieldEntryOrThrow(field);
-        if (fieldEntry.vectorEncoding != expectedEncoding)
+        if (fieldEntry.VectorEncoding != expectedEncoding)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.vectorEncoding.Name() + " expected: " + expectedEncoding.Name());
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fieldEntry.VectorEncoding.Name() + " expected: " + expectedEncoding.Name());
         }
 
         return fieldEntry;
@@ -248,7 +242,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
     private void Search(FieldEntry fieldEntry, IKnnCollector knnCollector, AcceptDocs acceptDocs, IOSupplier<IRandomVectorScorer> scorerSupplier)
     {
-        if (fieldEntry.size == 0 || knnCollector.K() == 0)
+        if (fieldEntry.Size == 0 || knnCollector.K == 0)
         {
             return;
         }
@@ -258,14 +252,14 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
         // Take into account if quantized? E.g. some scorer cost?
         // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
         // size as that is illogical
-        int graphSize = (fieldEntry.vectorIndexLength == 0) ? 0 : fieldEntry.size;
-        int filteredDocCount = Math.Min(acceptDocs.Cost(), graphSize);
-        IBits accepted = acceptDocs.Bits();
+        int graphSize = (fieldEntry.VectorIndexLength == 0) ? 0 : fieldEntry.Size;
+        int filteredDocCount = Math.Min(acceptDocs.Cost, graphSize);
+        IBits accepted = acceptDocs.GetBits();
         IBits acceptedOrds = scorer.GetAcceptOrds(accepted);
-        int numVectors = scorer.MaxOrd();
-        bool doHnsw = knnCollector.K() < numVectors;
+        int numVectors = scorer.MaxOrd;
+        bool doHnsw = knnCollector.K < numVectors;
         // The approximate number of vectors that would be visited if we did not filter
-        int unfilteredVisit = HnswGraphSearcher.ExpectedVisitedNodes(knnCollector.K(), graphSize);
+        int unfilteredVisit = HnswGraphSearcher.ExpectedVisitedNodes(knnCollector.K, graphSize);
         if (unfilteredVisit >= filteredDocCount || graphSize == 0)
         {
             doHnsw = false;
@@ -286,7 +280,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
             {
                 if (acceptedOrds == null || acceptedOrds[i])
                 {
-                    if (knnCollector.EarlyTerminated())
+                    if (knnCollector.EarlyTerminated)
                     {
                         break;
                     }
@@ -295,7 +289,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
                     if (numOrds == ords.Length)
                     {
                         knnCollector.IncVisitedCount(numOrds);
-                        if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity())
+                        if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity)
                         {
                             for (int j = 0; j < numOrds; j++)
                             {
@@ -311,7 +305,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
             if (numOrds > 0)
             {
                 knnCollector.IncVisitedCount(numOrds);
-                if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity())
+                if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity)
                 {
                     for (int j = 0; j < numOrds; j++)
                     {
@@ -324,14 +318,14 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
     public HnswGraph GetGraph(string field)
     {
-        FieldInfo info = fieldInfos.FieldInfo(field);
+        FieldInfo info = fieldInfos.GetFieldInfo(field);
         FieldEntry entry;
-        if (info == null || (entry = fields[info.number]) == null)
+        if (info == null || (entry = fields[info.Number]) == null)
         {
             throw new ArgumentException("field=\"" + field + "\" not found");
         }
 
-        if (entry.vectorIndexLength > 0)
+        if (entry.VectorIndexLength > 0)
         {
             return GetGraph(entry);
         }
@@ -343,7 +337,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
     private HnswGraph GetGraph(FieldEntry entry)
     {
-        if (entry.vectorIndexLength == 0)
+        if (entry.VectorIndexLength == 0)
         {
             return HnswGraph.Empty;
         }
@@ -353,15 +347,15 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
 
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
-        FieldEntry entry = GetFieldEntryOrThrow(fieldInfo.name);
+        FieldEntry entry = GetFieldEntryOrThrow(fieldInfo.Name);
         var flat = flatVectorsReader.GetOffHeapByteSize(fieldInfo);
-        var graph = Map.Of(Lucene99HnswVectorsFormat.VectorIndexExtension, entry.vectorIndexLength);
+        var graph = Map.Of(Lucene99HnswVectorsFormat.VectorIndexExtension, entry.VectorIndexLength);
         return KnnVectorsReader.MergeOffHeapByteSizeMaps(flat, graph);
     }
 
     public override int GetVectorCount(FieldInfo fieldInfo)
     {
-        return GetFieldEntryOrThrow(fieldInfo.name).size;
+        return GetFieldEntryOrThrow(fieldInfo.Name).Size;
     }
 
     public override void Dispose()
@@ -399,7 +393,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
         return null;
     }
 
-    private record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, long vectorIndexOffset, long vectorIndexLength, int M, int numLevels, int dimension, int size, int[][] nodesByLevel, DirectMonotonicReader.Meta offsetsMeta, long offsetsOffset, int offsetsBlockShift, long offsetsLength)
+    private record FieldEntry(VectorSimilarityFunction SimilarityFunction, VectorEncoding VectorEncoding, long VectorIndexOffset, long VectorIndexLength, int M, int NumLevels, int Dimension, int Size, int[][] NodesByLevel, DirectMonotonicReader.Meta OffsetsMeta, long OffsetsOffset, int OffsetsBlockShift, long OffsetsLength)
     {
         internal static FieldEntry Create(IndexInput input, VectorEncoding vectorEncoding, VectorSimilarityFunction similarityFunction)
         {
@@ -475,13 +469,13 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
         internal OffHeapHnswGraph(FieldEntry entry, IndexInput vectorIndex, Lucene99HnswVectorsReader pclass)
         {
             this.pclass = pclass;
-            this.dataIn = vectorIndex.Slice("graph-data", entry.vectorIndexOffset, entry.vectorIndexLength);
-            this.nodesByLevel = entry.nodesByLevel;
-            this.numLevels = entry.numLevels;
+            this.dataIn = vectorIndex.Slice("graph-data", entry.VectorIndexOffset, entry.VectorIndexLength);
+            this.nodesByLevel = entry.NodesByLevel;
+            this.numLevels = entry.NumLevels;
             this.entryNode = numLevels > 1 ? nodesByLevel[numLevels - 1][0] : 0;
-            this.size = entry.size;
-            IRandomAccessInput addressesData = vectorIndex.RandomAccessSlice(entry.offsetsOffset, entry.offsetsLength);
-            this.graphLevelNodeOffsets = DirectMonotonicReader.GetInstance(entry.offsetsMeta, addressesData);
+            this.size = entry.Size;
+            IRandomAccessInput addressesData = vectorIndex.GetRandomAccessSlice(entry.OffsetsOffset, entry.OffsetsLength);
+            this.graphLevelNodeOffsets = DirectMonotonicReader.GetInstance(entry.OffsetsMeta, addressesData);
             this.currentNeighborsBuffer = new int[entry.M * 2];
             this.maxConn = entry.M;
             graphLevelNodeIndexOffsets = new long[numLevels];
@@ -530,10 +524,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
             arcUpTo = 0;
         }
 
-        public override int Size()
-        {
-            return size;
-        }
+        public override int Count => size;
 
         public override int NextNeighbor()
         {
@@ -547,31 +538,19 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, IQuantizedVect
             return arc;
         }
 
-        public override int NeighborCount()
-        {
-            return arcCount;
-        }
+        public override int NeighborCount => arcCount;
 
-        public override int NumLevels()
-        {
-            return numLevels;
-        }
+        public override int NumLevels => numLevels;
 
-        public override int MaxConn()
-        {
-            return maxConn;
-        }
+        public override int MaxConn => maxConn;
 
-        public override int EntryNode()
-        {
-            return entryNode;
-        }
+        public override int EntryNode => entryNode;
 
         public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             if (level == 0)
             {
-                return new DenseNodesIterator(Size());
+                return new DenseNodesIterator(Count);
             }
             else
             {

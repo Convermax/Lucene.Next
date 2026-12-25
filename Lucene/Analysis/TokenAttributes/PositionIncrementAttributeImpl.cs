@@ -15,19 +15,18 @@ public class PositionIncrementAttribute : AttributeImpl, IPositionIncrementAttri
     {
     }
 
-    public virtual void SetPositionIncrement(int positionIncrement)
+    public virtual int PositionIncrement
     {
-        if (positionIncrement < 0)
+        get => positionIncrement;
+        set
         {
-            throw new ArgumentException("Position increment must be zero or greater; got " + positionIncrement);
+            if (value < 0)
+            {
+                throw new ArgumentException("Position increment must be zero or greater; got " + value);
+            }
+
+            this.positionIncrement = value;
         }
-
-        this.positionIncrement = positionIncrement;
-    }
-
-    public virtual int GetPositionIncrement()
-    {
-        return positionIncrement;
     }
 
     public override void Clear()
@@ -63,7 +62,7 @@ public class PositionIncrementAttribute : AttributeImpl, IPositionIncrementAttri
     public override void CopyTo(AttributeImpl target)
     {
         IPositionIncrementAttribute t = (IPositionIncrementAttribute)target;
-        t.SetPositionIncrement(positionIncrement);
+        t.PositionIncrement = positionIncrement;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

@@ -28,9 +28,9 @@ public class TestFunctionMatchQuery : FunctionTestSetup
     {
         FunctionMatchQuery fmq = new FunctionMatchQuery(@in, (d) => d >= 2 && d < 4);
         TopDocs docs = searcher.Search(fmq, 10);
-        AssertEquals(2, docs.totalHits.value);
-        AssertEquals(9, docs.scoreDocs[0].doc);
-        AssertEquals(13, docs.scoreDocs[1].doc);
+        AssertEquals(2, docs.TotalHits.Value);
+        AssertEquals(9, docs.ScoreDocs[0].Doc);
+        AssertEquals(13, docs.ScoreDocs[1].Doc);
         QueryUtils.Check(Random(), fmq, searcher, Rarely());
     }
 
@@ -47,7 +47,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
 
     private static float GetMatchCost(FunctionMatchQuery fmq)
     {
-        LeafReaderContext ctx = reader.Leaves()[0];
-        return fmq.CreateWeight(searcher, ScoreMode.TopDocs, 1).Scorer(ctx).TwoPhaseIterator().MatchCost();
+        LeafReaderContext ctx = reader.Leaves[0];
+        return fmq.CreateWeight(searcher, ScoreMode.TopDocs, 1).GetScorer(ctx).GetTwoPhaseIterator().MatchCost;
     }
 }

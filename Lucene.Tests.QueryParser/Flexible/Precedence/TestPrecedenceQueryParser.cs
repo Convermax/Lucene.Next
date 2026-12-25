@@ -70,8 +70,8 @@ public class TestPrecedenceQueryParser : LuceneTestCase
                     if (termAtt.ToString().Equals("phrase"))
                     {
                         inPhrase = true;
-                        savedStart = offsetAtt.StartOffset();
-                        savedEnd = offsetAtt.EndOffset();
+                        savedStart = offsetAtt.StartOffset;
+                        savedEnd = offsetAtt.EndOffset;
                         termAtt.SetEmpty().Append("phrase1");
                         offsetAtt.SetOffset(savedStart, savedEnd);
                         return true;
@@ -106,7 +106,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        originalMaxClauses = IndexSearcher.GetMaxClauseCount();
+        originalMaxClauses = IndexSearcher.MaxClauseCount;
     }
 
     public virtual PrecedenceQueryParser GetParser(Analyzer a)
@@ -114,8 +114,8 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         if (a == null)
             a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         PrecedenceQueryParser qp = new PrecedenceQueryParser();
-        qp.SetAnalyzer(a);
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.Or);
+        qp.Analyzer = a;
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.Or;
         return qp;
     }
 
@@ -144,7 +144,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         if (query is MatchNoDocsQuery)
         {
         }
-        else if (query is BooleanQuery && ((BooleanQuery)(query)).Clauses().Count == 0)
+        else if (query is BooleanQuery && ((BooleanQuery)(query)).Clauses.Count == 0)
         {
         }
         else
@@ -169,8 +169,8 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         if (a == null)
             a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         PrecedenceQueryParser qp = new PrecedenceQueryParser();
-        qp.SetAnalyzer(a);
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
+        qp.Analyzer = a;
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         return qp.Parse(query, "field");
     }
 
@@ -218,13 +218,13 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         AssertQueryEquals("+(apple \"steve jobs\") -(foo bar baz)", null, "+(apple \"steve jobs\") -(foo bar baz)");
         AssertQueryEquals("+title:(dog OR cat) -author:\"bob dole\"", null, "+(title:dog title:cat) -author:\"bob dole\"");
         PrecedenceQueryParser qp = new PrecedenceQueryParser();
-        qp.SetAnalyzer(new MockAnalyzer(Random()));
+        qp.Analyzer = new MockAnalyzer(Random());
         // make sure OR is the default:
-        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
-        AssertEquals(StandardQueryConfigHandler.Operator.And, qp.GetDefaultOperator());
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.Or);
-        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.DefaultOperator);
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
+        AssertEquals(StandardQueryConfigHandler.Operator.And, qp.DefaultOperator);
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.Or;
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.DefaultOperator);
         AssertQueryEquals("a OR !b", null, "a -b");
         AssertQueryEquals("a OR ! b", null, "a -b");
         AssertQueryEquals("a OR -b", null, "a -b");
@@ -270,15 +270,15 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         AssertQueryEquals("term*germ^3", null, "(term*germ)^3.0");
         AssertTrue(GetQuery("term*", null) is PrefixQuery);
         AssertTrue(GetQuery("term*^2", null) is BoostQuery);
-        AssertTrue(((BoostQuery)(GetQuery("term*^2", null))).GetQuery() is PrefixQuery);
+        AssertTrue(((BoostQuery)(GetQuery("term*^2", null))).Query is PrefixQuery);
         AssertTrue(GetQuery("term~", null) is FuzzyQuery);
         AssertTrue(GetQuery("term~0.7", null) is FuzzyQuery);
         FuzzyQuery fq = (FuzzyQuery)(GetQuery("term~0.7", null));
-        AssertEquals(1, fq.GetMaxEdits());
-        AssertEquals(FuzzyQuery.defaultPrefixLength, fq.GetPrefixLength());
+        AssertEquals(1, fq.MaxEdits);
+        AssertEquals(FuzzyQuery.DefaultPrefixLength, fq.PrefixLength);
         fq = (FuzzyQuery)(GetQuery("term~", null));
-        AssertEquals(2, fq.GetMaxEdits());
-        AssertEquals(FuzzyQuery.defaultPrefixLength, fq.GetPrefixLength());
+        AssertEquals(2, fq.MaxEdits);
+        AssertEquals(FuzzyQuery.DefaultPrefixLength, fq.PrefixLength);
         ExpectThrows(typeof(ParseException), (() =>
         {
             // value > 1, throws exception
@@ -355,15 +355,15 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     public virtual string GetDate(string s)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.GetDefault());
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
         return DateTools.DateToString(df.Parse(s), DateTools.Resolution.Day);
     }
 
     private string GetLocalizedDate(int year, int month, int day, bool extendLastDate)
     {
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.GetDefault());
-        Calendar calendar = new GregorianCalendar(TimeZone.GetDefault(), Locale.GetDefault());
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
+        Calendar calendar = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
         calendar.Set(year, month, day);
         if (extendLastDate)
         {
@@ -373,7 +373,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
             calendar[Calendar.Millisecond] = 999;
         }
 
-        return df.Format(calendar.GetTime());
+        return df.Format(calendar.Time);
     }
 
     public virtual void TestDateRange()
@@ -381,7 +381,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         string startDate = GetLocalizedDate(2002, 1, 1, false);
         string endDate = GetLocalizedDate(2002, 1, 4, false);
         // we use the default Locale/TZ since LuceneTestCase randomizes it
-        Calendar endDateExpected = new GregorianCalendar(TimeZone.GetDefault(), Locale.GetDefault());
+        Calendar endDateExpected = new GregorianCalendar(TimeZone.GetDefault(), Locale.Default);
         endDateExpected.Set(2002, 1, 4, 23, 59, 59);
         endDateExpected[Calendar.Millisecond] = 999;
         string defaultField = "default";
@@ -391,18 +391,18 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         Dictionary<CharSequence, DateTools.Resolution> fieldMap = new Dictionary();
         // set a field specific date resolution
         fieldMap.Put(monthField, DateTools.Resolution.Month);
-        qp.SetDateResolutionMap(fieldMap);
+        qp.DateResolutionMap = fieldMap;
         // set default date resolution to MILLISECOND
         qp.SetDateResolution(DateTools.Resolution.Millisecond);
         // set second field specific date resolution
         fieldMap.Put(hourField, DateTools.Resolution.Hour);
-        qp.SetDateResolutionMap(fieldMap);
+        qp.DateResolutionMap = fieldMap;
         // for this field no field specific date resolution has been set,
         // so verify if the default resolution is used
-        AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Millisecond);
+        AssertDateRangeQueryEquals(qp, defaultField, startDate, endDate, endDateExpected.Time, DateTools.Resolution.Millisecond);
         // verify if field specific date resolutions are used for these two fields
-        AssertDateRangeQueryEquals(qp, monthField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Month);
-        AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.GetTime(), DateTools.Resolution.Hour);
+        AssertDateRangeQueryEquals(qp, monthField, startDate, endDate, endDateExpected.Time, DateTools.Resolution.Month);
+        AssertDateRangeQueryEquals(qp, hourField, startDate, endDate, endDateExpected.Time, DateTools.Resolution.Hour);
     }
 
     /// <summary>
@@ -411,7 +411,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     private string GetDate(string s, DateTools.Resolution resolution)
     {
         // we use the default Locale since LuceneTestCase randomizes it
-        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.GetDefault());
+        DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, Locale.Default);
         return GetDate(df.Parse(s), resolution);
     }
 
@@ -499,15 +499,15 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         CharacterRunAutomaton stopSet = new CharacterRunAutomaton(Automata.MakeString("on"));
         Analyzer oneStopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.Simple, true, stopSet);
         PrecedenceQueryParser qp = new PrecedenceQueryParser();
-        qp.SetAnalyzer(oneStopAnalyzer);
+        qp.Analyzer = oneStopAnalyzer;
         Query q = qp.Parse("on^1.0", "field");
         AssertNotNull(q);
         q = qp.Parse("\"hello\"^2.0", "field");
         AssertNotNull(q);
-        AssertEquals(((BoostQuery)(q)).GetBoost(), (float)(2.0), (float)(0.5));
+        AssertEquals(((BoostQuery)(q)).Boost, (float)(2.0), (float)(0.5));
         q = qp.Parse("hello^2.0", "field");
         AssertNotNull(q);
-        AssertEquals(((BoostQuery)(q)).GetBoost(), (float)(2.0), (float)(0.5));
+        AssertEquals(((BoostQuery)(q)).Boost, (float)(2.0), (float)(0.5));
         q = qp.Parse("\"on\"^1.0", "field");
         AssertNotNull(q);
         q = GetParser(new MockAnalyzer(Random(), MockTokenizer.Simple, true, MockTokenFilter.EnglishStopset)).Parse("the^3", "field");
@@ -525,7 +525,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
     // ParseException expected due to too many boolean clauses
     public virtual void TestBooleanQuery()
     {
-        IndexSearcher.SetMaxClauseCount(2);
+        IndexSearcher.MaxClauseCount = 2;
         ExpectThrows(typeof(QueryNodeException), (() =>
         {
             GetParser(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false)).Parse("one two three", "field");
@@ -564,7 +564,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
         query1 = parser.Parse("A OR NOT B AND C", "field");
         query2 = parser.Parse("A (-B +C)", "field");
         AssertEquals(query1, query2);
-        parser.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
+        parser.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         query1 = parser.Parse("A AND B OR C AND D", "field");
         query2 = parser.Parse("(A AND B) OR (C AND D)", "field");
         AssertEquals(query1, query2);
@@ -584,7 +584,7 @@ public class TestPrecedenceQueryParser : LuceneTestCase
 
     public override void TearDown()
     {
-        IndexSearcher.SetMaxClauseCount(originalMaxClauses);
+        IndexSearcher.MaxClauseCount = originalMaxClauses;
         base.TearDown();
     }
 }

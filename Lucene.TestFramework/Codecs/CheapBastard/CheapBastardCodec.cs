@@ -10,8 +10,5 @@ public class CheapBastardCodec : FilterCodec
     {
     }
 
-    public override PostingsFormat PostingsFormat()
-    {
-        return postings;
-    }
+    public override PostingsFormat PostingsFormat => postings;
 }

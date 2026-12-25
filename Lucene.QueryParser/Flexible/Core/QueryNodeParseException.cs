@@ -41,28 +41,21 @@ public class QueryNodeParseException : QueryNodeException
     {
     }
 
-    public virtual void SetQuery(ICharSequence query)
+    public virtual ICharSequence Query
     {
-        this.query = query;
-        this.message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, query, "");
+        get => this.query;
+        set
+        {
+            this.query = value;
+            this.message = new MessageImpl(QueryParserMessages.InvalidSyntaxCannotParse, value, "");
+        }
     }
 
-    public virtual ICharSequence GetQuery()
-    {
-        return this.query;
-    }
-
-    /// <summary>
-    /// </summary>
     /// <param name = "errorToken">the errorToken in the query</param>
-    protected virtual void SetErrorToken(string errorToken)
+    public virtual string ErrorToken
     {
-        this.errorToken = errorToken;
-    }
-
-    public virtual string GetErrorToken()
-    {
-        return this.errorToken;
+        get => this.errorToken;
+        protected set => this.errorToken = value;
     }
 
     public virtual void SetNonLocalizedMessage(IMessage message)
@@ -75,10 +68,11 @@ public class QueryNodeParseException : QueryNodeException
     /// returned For the case where the parser is not able to figure out the line and column number -1
     /// will be returned
     /// </summary>
-    /// <returns>line where the problem was found</returns>
-    public virtual int GetBeginLine()
+    /// <param name = "beginLine">the beginLine to set</param>
+    public virtual int BeginLine
     {
-        return this.beginLine;
+        get => this.beginLine;
+        protected set => this.beginLine = value;
     }
 
     /// <summary>
@@ -86,25 +80,10 @@ public class QueryNodeParseException : QueryNodeException
     /// returned For the case where the parser is not able to figure out the line and column number -1
     /// will be returned
     /// </summary>
-    /// <returns>column of the first char where the problem was found</returns>
-    public virtual int GetBeginColumn()
-    {
-        return this.beginColumn;
-    }
-
-    /// <summary>
-    /// </summary>
-    /// <param name = "beginLine">the beginLine to set</param>
-    protected virtual void SetBeginLine(int beginLine)
-    {
-        this.beginLine = beginLine;
-    }
-
-    /// <summary>
-    /// </summary>
     /// <param name = "beginColumn">the beginColumn to set</param>
-    protected virtual void SetBeginColumn(int beginColumn)
+    public virtual int BeginColumn
     {
-        this.beginColumn = beginColumn;
+        get => this.beginColumn;
+        protected set => this.beginColumn = value;
     }
 }

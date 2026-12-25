@@ -61,22 +61,22 @@ public class TestSearchAfter : LuceneTestCase
             SortField sf = allSortFields[i];
             if (sf.GetType() == SortFieldType.Int)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Int, sf.GetReverse(), Random().NextInt());
+                SortField sf2 = new SortField(sf.Field, SortFieldType.Int, sf.Reverse, Random().NextInt());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortFieldType.Long)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Long, sf.GetReverse(), Random().NextLong());
+                SortField sf2 = new SortField(sf.Field, SortFieldType.Long, sf.Reverse, Random().NextLong());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortFieldType.Float)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Float, sf.GetReverse(), Random().NextFloat());
+                SortField sf2 = new SortField(sf.Field, SortFieldType.Float, sf.Reverse, Random().NextFloat());
                 allSortFields.Add(sf2);
             }
             else if (sf.GetType() == SortFieldType.Double)
             {
-                SortField sf2 = new SortField(sf.GetField(), SortFieldType.Double, sf.GetReverse(), Random().NextDouble());
+                SortField sf2 = new SortField(sf.Field, SortFieldType.Double, sf.Reverse, Random().NextDouble());
                 allSortFields.Add(sf2);
             }
         }
@@ -187,7 +187,7 @@ public class TestSearchAfter : LuceneTestCase
 
     internal virtual void AssertQuery(Query query, Sort sort)
     {
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         TopDocs all;
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
         if (Verbose)
@@ -217,23 +217,23 @@ public class TestSearchAfter : LuceneTestCase
 
         if (doScores)
         {
-            TopFieldCollector.PopulateScores(all.scoreDocs, searcher, query);
+            TopFieldCollector.PopulateScores(all.ScoreDocs, searcher, query);
         }
 
         if (Verbose)
         {
-            JavaSystem.Out.Println("  all.totalHits.value()=" + all.totalHits.value);
+            JavaSystem.Out.Println("  all.totalHits.value()=" + all.TotalHits.Value);
             int upto = 0;
-            StoredFields storedFields = searcher.StoredFields();
-            foreach (ScoreDoc scoreDoc in all.scoreDocs)
+            StoredFields storedFields = searcher.GetStoredFields();
+            foreach (ScoreDoc scoreDoc in all.ScoreDocs)
             {
-                JavaSystem.Out.Println("    hit " + upto++ + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
+                JavaSystem.Out.Println("    hit " + upto++ + ": id=" + storedFields.GetDocument(scoreDoc.Doc)["id"] + " " + scoreDoc);
             }
         }
 
         int pageStart = 0;
         ScoreDoc lastBottom = null;
-        while (pageStart < all.totalHits.value)
+        while (pageStart < all.TotalHits.Value)
         {
             TopDocs paged;
             if (sort == null)
@@ -258,48 +258,48 @@ public class TestSearchAfter : LuceneTestCase
             }
             if (doScores)
             {
-                TopFieldCollector.PopulateScores(paged.scoreDocs, searcher, query);
+                TopFieldCollector.PopulateScores(paged.ScoreDocs, searcher, query);
             }
 
             if (Verbose)
             {
-                JavaSystem.Out.Println("    " + paged.scoreDocs.Length + " hits on page");
+                JavaSystem.Out.Println("    " + paged.ScoreDocs.Length + " hits on page");
             }
 
-            if (paged.scoreDocs.Length == 0)
+            if (paged.ScoreDocs.Length == 0)
             {
                 break;
             }
 
             AssertPage(pageStart, all, paged);
-            pageStart += paged.scoreDocs.Length;
-            lastBottom = paged.scoreDocs[paged.scoreDocs.Length - 1];
+            pageStart += paged.ScoreDocs.Length;
+            lastBottom = paged.ScoreDocs[paged.ScoreDocs.Length - 1];
         }
 
-        AssertEquals(all.scoreDocs.Length, pageStart);
+        AssertEquals(all.ScoreDocs.Length, pageStart);
     }
 
     internal virtual void AssertPage(int pageStart, TopDocs all, TopDocs paged)
     {
-        AssertEquals(all.totalHits.value, paged.totalHits.value);
-        StoredFields storedFields = searcher.StoredFields();
-        for (int i = 0; i < paged.scoreDocs.Length; i++)
+        AssertEquals(all.TotalHits.Value, paged.TotalHits.Value);
+        StoredFields storedFields = searcher.GetStoredFields();
+        for (int i = 0; i < paged.ScoreDocs.Length; i++)
         {
-            ScoreDoc sd1 = all.scoreDocs[pageStart + i];
-            ScoreDoc sd2 = paged.scoreDocs[i];
+            ScoreDoc sd1 = all.ScoreDocs[pageStart + i];
+            ScoreDoc sd2 = paged.ScoreDocs[i];
             if (Verbose)
             {
                 JavaSystem.Out.Println("    hit " + (pageStart + i));
-                JavaSystem.Out.Println("      expected id=" + storedFields.Document(sd1.doc)["id"] + " " + sd1);
-                JavaSystem.Out.Println("        actual id=" + storedFields.Document(sd2.doc)["id"] + " " + sd2);
+                JavaSystem.Out.Println("      expected id=" + storedFields.GetDocument(sd1.Doc)["id"] + " " + sd1);
+                JavaSystem.Out.Println("        actual id=" + storedFields.GetDocument(sd2.Doc)["id"] + " " + sd2);
             }
 
-            AssertEquals(sd1.doc, sd2.doc);
-            AssertEquals(sd1.score, sd2.score, 0F);
+            AssertEquals(sd1.Doc, sd2.Doc);
+            AssertEquals(sd1.Score, sd2.Score, 0F);
             if (sd1 is FieldDoc)
             {
                 AssertTrue(sd2 is FieldDoc);
-                AssertArrayEquals(((FieldDoc)sd1).fields, ((FieldDoc)sd2).fields);
+                AssertArrayEquals(((FieldDoc)sd1).Fields, ((FieldDoc)sd2).Fields);
             }
         }
     }

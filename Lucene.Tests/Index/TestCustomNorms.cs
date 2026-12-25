@@ -42,13 +42,13 @@ public class TestCustomNorms : LuceneTestCase
         DirectoryReader open = DirectoryReader.Open(dir);
         NumericDocValues norms = MultiDocValues.GetNormValues(open, FloatTestField);
         AssertNotNull(norms);
-        StoredFields storedFields = open.StoredFields();
-        for (int i = 0; i < open.MaxDoc(); i++)
+        StoredFields storedFields = open.GetStoredFields();
+        for (int i = 0; i < open.MaxDoc; i++)
         {
-            Document document = storedFields.Document(i);
+            Document document = storedFields.GetDocument(i);
             int expected = int.Parse(document[FloatTestField].Split(" ")[0]);
             AssertEquals(i, norms.NextDoc());
-            AssertEquals(expected, norms.LongValue());
+            AssertEquals(expected, norms.LongValue);
         }
 
         open.Dispose();
@@ -76,10 +76,10 @@ public class TestCustomNorms : LuceneTestCase
     {
         public override long ComputeNorm(FieldInvertState state)
         {
-            return state.GetLength();
+            return state.Length;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

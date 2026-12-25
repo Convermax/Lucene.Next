@@ -39,18 +39,12 @@ public sealed class Point : LatLonGeometry
     /// <summary>
     /// Returns latitude value at given index
     /// </summary>
-    public double GetLat()
-    {
-        return lat;
-    }
+    public double Lat => lat;
 
     /// <summary>
     /// Returns longitude value at given index
     /// </summary>
-    public double GetLon()
-    {
-        return lon;
-    }
+    public double Lon => lon;
 
     protected internal override IComponent2D ToComponent2D()
     {

@@ -11,8 +11,8 @@ namespace Lucene.Tests.Index;
 
 public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 {
-    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
-    private static readonly ISegmentReaderAccess SegmentReaderAccess = TestSecrets.GetSegmentReaderAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.IndexWriterAccess;
+    private static readonly ISegmentReaderAccess SegmentReaderAccess = TestSecrets.SegmentReaderAccess;
     protected readonly AtomicBoolean failed = new AtomicBoolean();
     protected readonly AtomicInt32 addCount = new AtomicInt32();
     protected readonly AtomicInt32 delCount = new AtomicInt32();
@@ -145,7 +145,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     // testing slowdowns caused by synchronous operations.
                     if (Random().NextInt(7) == 5)
                     {
-                        long newSegmentCounter = this.pclass.writer.GetSegmentInfosCounter() + 100;
+                        long newSegmentCounter = this.pclass.writer.SegmentInfosCounter + 100;
                         this.pclass.writer.AdvanceSegmentInfosCounter(newSegmentCounter);
                         if (Verbose)
                         {
@@ -408,29 +408,29 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         // Verify 1) IW is correctly setting
                         // diagnostics, and 2) segment warming for
                         // merged segments is actually happening:
-                        foreach (LeafReaderContext sub in s.GetIndexReader().Leaves())
+                        foreach (LeafReaderContext sub in s.IndexReader.Leaves)
                         {
-                            SegmentReader segReader = (SegmentReader)sub.Reader();
-                            IDictionary<string, string> diagnostics = segReader.GetSegmentInfo().info.GetDiagnostics();
+                            SegmentReader segReader = (SegmentReader)sub.Reader;
+                            IDictionary<string, string> diagnostics = segReader.SegmentInfo.Info.Diagnostics;
                             AssertNotNull(diagnostics);
                             string source = diagnostics["source"];
                             AssertNotNull(source);
                             if (source.Equals("merge"))
                             {
-                                AssertTrue("sub reader " + sub + " wasn't warmed: warmed=" + JavaText.Format(this.pclass.warmed) + " diagnostics=" + JavaText.Format(diagnostics) + " si=" + segReader.GetSegmentInfo(), !this.pclass.assertMergedSegmentsWarmed || this.pclass.warmed.ContainsKey(SegmentReaderAccess.GetCore(segReader)));
+                                AssertTrue("sub reader " + sub + " wasn't warmed: warmed=" + JavaText.Format(this.pclass.warmed) + " diagnostics=" + JavaText.Format(diagnostics) + " si=" + segReader.SegmentInfo, !this.pclass.assertMergedSegmentsWarmed || this.pclass.warmed.ContainsKey(SegmentReaderAccess.GetCore(segReader)));
                             }
                         }
 
-                        if (s.GetIndexReader().NumDocs() > 0)
+                        if (s.IndexReader.NumDocs > 0)
                         {
                             this.pclass.SmokeTestSearcher(s);
-                            Terms terms = MultiTerms.GetTerms(s.GetIndexReader(), "body");
+                            Terms terms = MultiTerms.GetTerms(s.IndexReader, "body");
                             if (terms == null)
                             {
                                 continue;
                             }
 
-                            TermsEnum termsEnum = terms.GetEnumerator();
+                            TermsEnum termsEnum = terms.GetIterator();
                             int seenTermCount = 0;
                             int shift;
                             int trigger;
@@ -532,9 +532,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MaxTermLength));
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetCommitOnClose(false);
         conf.SetInfoStream(new FailOnNonBulkMergesInfoStream());
-        if (conf.GetMergePolicy() is MockRandomMergePolicy)
+        if (conf.MergePolicy is MockRandomMergePolicy)
         {
-            ((MockRandomMergePolicy)conf.GetMergePolicy()).SetDoNonBulkMerges(false);
+            ((MockRandomMergePolicy)conf.MergePolicy).SetDoNonBulkMerges(false);
         }
 
         EnsureSaneIWCOnNightly(conf);
@@ -547,22 +547,22 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
             var core = SegmentReaderAccess.GetCore((SegmentReader)reader);
             warmed.Put(core, true);
-            int maxDoc = reader.MaxDoc();
-            IBits liveDocs = reader.GetLiveDocs();
+            int maxDoc = reader.MaxDoc;
+            IBits liveDocs = reader.LiveDocs;
             long sum = 0;
             int inc = Math.Max(1, maxDoc / 50);
-            StoredFields storedFields = reader.StoredFields();
+            StoredFields storedFields = reader.GetStoredFields();
             for (int docID = 0; docID < maxDoc; docID += inc)
             {
                 if (liveDocs == null || liveDocs[docID])
                 {
-                    Document doc = storedFields.Document(docID);
-                    sum += doc.GetFields().Count;
+                    Document doc = storedFields.GetDocument(docID);
+                    sum += doc.Fields.Count;
                 }
             }
 
             IndexSearcher searcher = NewSearcher(reader, false);
-            sum += searcher.Search(new TermQuery(new Term("body", "united")), 10).totalHits.value;
+            sum += searcher.Search(new TermQuery(new Term("body", "united")), 10).TotalHits.Value;
             if (Verbose)
             {
                 JavaSystem.Out.Println("TEST: warm visited " + sum + " fields");
@@ -601,10 +601,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             thread.Join();
         }
 
-        AssertTrue(writer.GetSegmentInfosCounter() >= maxAdvancedSegmentCounter.Get());
+        AssertTrue(writer.SegmentInfosCounter >= maxAdvancedSegmentCounter.Get());
         if (Verbose)
         {
-            JavaSystem.Out.Println("TEST: done join indexing threads [" + TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.GetSegmentInfosCounter());
+            JavaSystem.Out.Println("TEST: done join indexing threads [" + TimeUnit.Nanoseconds.ToMillis(JavaSystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.SegmentInfosCounter);
         }
 
         IndexSearcher s = GetFinalSearcher();
@@ -619,9 +619,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         foreach (string id in delIDs)
         {
             TopDocs hits = s.Search(new TermQuery(new Term("docid", id)), 1);
-            if (hits.totalHits.value != 0)
+            if (hits.TotalHits.Value != 0)
             {
-                JavaSystem.Out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " hits; first docID=" + hits.scoreDocs[0].doc);
+                JavaSystem.Out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.TotalHits.Value + " hits; first docID=" + hits.ScoreDocs[0].Doc);
                 doFail = true;
             }
         }
@@ -630,9 +630,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         foreach (string id in delPackIDs)
         {
             TopDocs hits = s.Search(new TermQuery(new Term("packID", id)), 1);
-            if (hits.totalHits.value != 0)
+            if (hits.TotalHits.Value != 0)
             {
-                JavaSystem.Out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " matches");
+                JavaSystem.Out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.TotalHits.Value + " matches");
                 doFail = true;
             }
         }
@@ -641,22 +641,22 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         foreach (SubDocs subDocs in allSubDocs)
         {
             TopDocs hits = s.Search(new TermQuery(new Term("packID", subDocs.packID)), 20);
-            StoredFields storedFields = s.StoredFields();
+            StoredFields storedFields = s.GetStoredFields();
             if (!subDocs.deleted)
             {
                 // We sort by relevance but the scores should be identical so sort falls back to by docID:
-                if (hits.totalHits.value != subDocs.subIDs.Count)
+                if (hits.TotalHits.Value != subDocs.subIDs.Count)
                 {
-                    JavaSystem.Out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.totalHits.value);
+                    JavaSystem.Out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.TotalHits.Value);
                     doFail = true;
                 }
                 else
                 {
                     int lastDocID = -1;
                     int startDocID = -1;
-                    foreach (ScoreDoc scoreDoc in hits.scoreDocs)
+                    foreach (ScoreDoc scoreDoc in hits.ScoreDocs)
                     {
-                        int docID = scoreDoc.doc;
+                        int docID = scoreDoc.Doc;
                         if (lastDocID != -1)
                         {
                             AssertEquals(1 + lastDocID, docID);
@@ -667,7 +667,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         }
 
                         lastDocID = docID;
-                        Document doc = storedFields.Document(docID);
+                        Document doc = storedFields.GetDocument(docID);
                         AssertEquals(subDocs.packID, doc["packID"]);
                     }
 
@@ -675,8 +675,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     foreach (string subID in subDocs.subIDs)
                     {
                         hits = s.Search(new TermQuery(new Term("docid", subID)), 1);
-                        AssertEquals(1, hits.totalHits.value);
-                        int docID = hits.scoreDocs[0].doc;
+                        AssertEquals(1, hits.TotalHits.Value);
+                        int docID = hits.ScoreDocs[0].Doc;
                         if (lastDocID != -1)
                         {
                             AssertEquals(1 + lastDocID, docID);
@@ -693,7 +693,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 // because we can re-use packID for update:
                 foreach (string subID in subDocs.subIDs)
                 {
-                    AssertEquals(0, s.Search(new TermQuery(new Term("docid", subID)), 1).totalHits.value);
+                    AssertEquals(0, s.Search(new TermQuery(new Term("docid", subID)), 1).TotalHits.Value);
                 }
             }
         }
@@ -708,19 +708,19 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             if (!delIDs.Contains(stringID))
             {
                 TopDocs hits = s.Search(new TermQuery(new Term("docid", stringID)), 1);
-                if (hits.totalHits.value != 1)
+                if (hits.TotalHits.Value != 1)
                 {
-                    JavaSystem.Out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.value + "; delIDs=" + JavaText.Format(delIDs));
+                    JavaSystem.Out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.TotalHits.Value + "; delIDs=" + JavaText.Format(delIDs));
                     doFail = true;
                 }
             }
         }
 
         AssertFalse(doFail);
-        AssertEquals("index=" + IndexWriterAccess.SegString(writer) + " addCount=" + addCount + " delCount=" + delCount, addCount.Get() - delCount.Get(), s.GetIndexReader().NumDocs());
+        AssertEquals("index=" + IndexWriterAccess.SegString(writer) + " addCount=" + addCount + " delCount=" + delCount, addCount.Get() - delCount.Get(), s.IndexReader.NumDocs);
         ReleaseSearcher(s);
         writer.Commit();
-        AssertEquals("index=" + IndexWriterAccess.SegString(writer) + " addCount=" + addCount + " delCount=" + delCount, addCount.Get() - delCount.Get(), writer.GetDocStats().numDocs);
+        AssertEquals("index=" + IndexWriterAccess.SegString(writer) + " addCount=" + addCount + " delCount=" + delCount, addCount.Get() - delCount.Get(), writer.GetDocStats().NumDocs);
         DoClose();
         try
         {
@@ -769,9 +769,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     private long RunQuery(IndexSearcher s, Query q)
     {
         s.Search(q, 10);
-        long hitCount = s.Search(q, 10, new Sort(new SortField("titleDV", SortFieldType.String))).totalHits.value;
+        long hitCount = s.Search(q, 10, new Sort(new SortField("titleDV", SortFieldType.String))).TotalHits.Value;
         Sort dvSort = new Sort(new SortField("titleDV", SortFieldType.String));
-        long hitCount2 = s.Search(q, 10, dvSort).totalHits.value;
+        long hitCount2 = s.Search(q, 10, dvSort).TotalHits.Value;
         AssertEquals(hitCount, hitCount2);
         return hitCount;
     }

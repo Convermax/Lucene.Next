@@ -23,15 +23,15 @@ public class MatchingReaders
         // If the i'th reader is a SegmentReader and has
         // identical fieldName -> number mapping, then this
         // array will be non-null at position i:
-        int numReaders = mergeState.maxDocs.Length;
+        int numReaders = mergeState.MaxDocs.Length;
         int matchedCount = 0;
         matchingReaders = new bool[numReaders];
         for (int i = 0; i < numReaders; i++)
         {
-            foreach (FieldInfo fi in mergeState.fieldInfos[i])
+            foreach (FieldInfo fi in mergeState.FieldInfos[i])
             {
-                FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
-                if (other == null || !other.name.Equals(fi.name))
+                FieldInfo other = mergeState.MergeFieldInfos.GetFieldInfo(fi.Number);
+                if (other == null || !other.Name.Equals(fi.Name))
                 {
                     goto nextReader;
                 }
@@ -43,12 +43,12 @@ public class MatchingReaders
         }
 
         this.count = matchedCount;
-        if (mergeState.infoStream.IsEnabled("SM"))
+        if (mergeState.InfoStream.IsEnabled("SM"))
         {
-            mergeState.infoStream.Message("SM", "merge store matchedCount=" + count + " vs " + numReaders);
+            mergeState.InfoStream.Message("SM", "merge store matchedCount=" + count + " vs " + numReaders);
             if (count != numReaders)
             {
-                mergeState.infoStream.Message("SM", "" + (numReaders - count) + " non-bulk merges");
+                mergeState.InfoStream.Message("SM", "" + (numReaders - count) + " non-bulk merges");
             }
         }
     }

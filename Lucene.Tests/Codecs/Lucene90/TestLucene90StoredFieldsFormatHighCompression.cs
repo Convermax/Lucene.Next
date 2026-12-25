@@ -37,11 +37,11 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
         }
 
         DirectoryReader ir = DirectoryReader.Open(dir);
-        AssertEquals(10, ir.NumDocs());
-        StoredFields storedFields = ir.StoredFields();
+        AssertEquals(10, ir.NumDocs);
+        StoredFields storedFields = ir.GetStoredFields();
         for (int i = 0; i < 10; i++)
         {
-            Document doc = storedFields.Document(i);
+            Document doc = storedFields.GetDocument(i);
             AssertEquals("value1", doc["field1"]);
             AssertEquals("value2", doc["field2"]);
         }

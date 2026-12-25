@@ -29,15 +29,9 @@ public abstract class ConjunctionSpans : Spans
         this.atFirstInCurrentDoc = true;
     }
 
-    public override int DocID()
-    {
-        return conjunction.DocID();
-    }
+    public override int DocID => conjunction.DocID;
 
-    public override long Cost()
-    {
-        return conjunction.Cost();
-    }
+    public override long Cost => conjunction.Cost;
 
     public override int NextDoc()
     {
@@ -56,7 +50,7 @@ public abstract class ConjunctionSpans : Spans
         {
             if (TwoPhaseCurrentDocMatches())
             {
-                return DocID();
+                return DocID;
             }
 
             if (conjunction.NextDoc() == NoMoreDocs)
@@ -79,11 +73,11 @@ public abstract class ConjunctionSpans : Spans
             TwoPhaseIterator tpi = spans.AsTwoPhaseIterator();
             if (tpi != null)
             {
-                totalMatchCost += tpi.MatchCost();
+                totalMatchCost += tpi.MatchCost;
             }
             else
             {
-                totalMatchCost += spans.PositionsCost();
+                totalMatchCost += spans.PositionsCost;
             }
         }
 
@@ -98,10 +92,7 @@ public abstract class ConjunctionSpans : Spans
             return this.pclass.TwoPhaseCurrentDocMatches();
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
         private readonly ConjunctionSpans pclass;
         private readonly float matchCost;
@@ -112,16 +103,16 @@ public abstract class ConjunctionSpans : Spans
         }
     }
 
-    public override float PositionsCost()
+    public override float PositionsCost
     {
-        // asTwoPhaseIterator never returns null here.
-        throw new NotSupportedException();
+        get
+        {
+            // asTwoPhaseIterator never returns null here.
+            throw new NotSupportedException();
+        }
     }
 
-    public virtual Spans[] GetSubSpans()
-    {
-        return subSpans;
-    }
+    public virtual Spans[] SubSpans => subSpans;
 
     private static DocIdSetIterator IntersectSpans(IList<Spans> spanList)
     {

@@ -56,13 +56,10 @@ public class CountDownLatch
         }
     }
 
-    public int GetCount()
-    {
-        return Volatile.Read(ref count);
-    }
+    public int Count => Volatile.Read(ref count);
 
     public override string ToString()
     {
-        return $"{GetType().FullName}[Count = {GetCount()}]";
+        return $"{GetType().FullName}[Count = {Count}]";
     }
 }

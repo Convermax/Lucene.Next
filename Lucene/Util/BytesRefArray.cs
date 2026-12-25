@@ -60,7 +60,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
 
         pool.Append(bytes);
         offsets[lastElement++] = currentOffset;
-        currentOffset += bytes.length;
+        currentOffset += bytes.Length;
         return lastElement - 1;
     }
 
@@ -68,10 +68,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
     /// Returns the current size of this <see cref="BytesRefArray"/>
     /// </summary>
     /// <returns>the current size of this <see cref="BytesRefArray"/></returns>
-    public int Size()
-    {
-        return lastElement;
-    }
+    public int Count => lastElement;
 
     /// <summary>
     /// Returns the <i>n'th</i> element of this <see cref="BytesRefArray"/>
@@ -85,8 +82,8 @@ public sealed class BytesRefArray : ISortableBytesRefArray
         int offset = offsets[index];
         int length = index == lastElement - 1 ? currentOffset - offset : offsets[index + 1] - offset;
         spare.GrowNoCopy(length);
-        spare.SetLength(length);
-        pool.ReadBytes(offset, spare.Bytes(), 0, spare.Length());
+        spare.Length = length;
+        pool.ReadBytes(offset, spare.Bytes, 0, spare.Length);
         return spare.Get();
     }
 
@@ -121,7 +118,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
     /// <returns>A <see cref="SortState"/> that could be used in <see cref="BytesRefArray.GetEnumerator(SortState)"/></returns>
     public SortState Sort(IComparer<BytesRef> comp, bool stable)
     {
-        int[] orderedEntries = new int[Size()];
+        int[] orderedEntries = new int[Count];
         for (int i = 0; i < orderedEntries.Length; i++)
         {
             orderedEntries[i] = i;
@@ -137,7 +134,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
             sorter = new AnonymousStringSorter(comp, orderedEntries, this);
         }
 
-        sorter.Sort(0, Size());
+        sorter.Sort(0, Count);
         return new SortState(orderedEntries);
     }
 
@@ -173,7 +170,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
         {
             this.orderedEntries = orderedEntries;
             this.pclass = pclass;
-            tmp = new int[this.pclass.Size()];
+            tmp = new int[this.pclass.Count];
         }
     }
 
@@ -202,9 +199,9 @@ public sealed class BytesRefArray : ISortableBytesRefArray
     }
 
     /// <summary>
-    /// sugar for <see cref="GetEnumerator()"/> with a <c>null</c> comparator
+    /// sugar for <see cref="GetIterator()"/> with a <c>null</c> comparator
     /// </summary>
-    public IBytesRefIterator GetEnumerator()
+    public IBytesRefIterator GetIterator()
     {
         return GetEnumerator((SortState)null);
     }
@@ -236,7 +233,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
     /// </summary>
     public IIndexedBytesRefIterator GetEnumerator(SortState sortState)
     {
-        int size = Size();
+        int size = Count;
         int[] indices = sortState == null ? null : sortState.indices;
         if (Asserts.Enabled && !(indices == null || indices.Length == size))
             throw new InvalidOperationException(indices.Length + " != " + size);
@@ -262,10 +259,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
             return null;
         }
 
-        public int Ord()
-        {
-            return ord;
-        }
+        public int Ord => ord;
 
         private readonly int size;
         private readonly int[] indices;
@@ -294,10 +288,7 @@ public sealed class BytesRefArray : ISortableBytesRefArray
             this.indices = indices;
         }
 
-        public long RamBytesUsed()
-        {
-            return RamUsageEstimator.NumBytesArrayHeader + indices.Length * sizeof(int);
-        }
+        public long RamBytesUsed => RamUsageEstimator.NumBytesArrayHeader + indices.Length * sizeof(int);
     }
 
     /// <summary>
@@ -310,6 +301,6 @@ public sealed class BytesRefArray : ISortableBytesRefArray
         /// Returns the ordinal position of the element that was returned in the latest call of <c>Next()</c>. Do not call this method if <c>Next()</c> is not called yet or the last call
         /// returned a null value.
         /// </summary>
-        int Ord();
+        int Ord { get; }
     }
 }

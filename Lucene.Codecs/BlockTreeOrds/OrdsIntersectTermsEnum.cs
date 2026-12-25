@@ -29,9 +29,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // ToStringUtils.bytesRefToString(compiled.commonSuffixRef));
         // }
         this.fr = fr;
-        this.byteRunnable = compiled.GetByteRunnable();
-        this.transitionAccessor = compiled.GetTransitionAccessor();
-        commonSuffixRef = compiled.commonSuffixRef;
+        this.byteRunnable = compiled.ByteRunnable;
+        this.transitionAccessor = compiled.TransitionAccessor;
+        commonSuffixRef = compiled.CommonSuffixRef;
         @in = fr.parent.@in.Clone();
         stack = new OrdsIntersectTermsEnumFrame[5];
         for (int idx = 0; idx < stack.Length; idx++)
@@ -55,7 +55,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
         FST.Arc<FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
         // Empty string prefix must have an output in the index!
-        if (Asserts.Enabled && !arc.IsFinal())
+        if (Asserts.Enabled && !arc.IsFinal)
             throw new InvalidOperationException("arc.IsFinal()");
         // Special pushFrame since it's the first one:
         OrdsIntersectTermsEnumFrame f = stack[0];
@@ -63,7 +63,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         f.prefix = 0;
         f.SetState(0);
         f.arc = arc;
-        f.outputPrefix = arc.Output();
+        f.outputPrefix = arc.Output;
         f.Load(fr.rootCode);
         // for assert:
         if (Asserts.Enabled && !SetSavedStartTerm(startTerm))
@@ -82,7 +82,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         return true;
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         currentFrame.DecodeMetaData();
         return currentFrame.termState.Clone();
@@ -142,54 +142,57 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
         while (idx < f.prefix)
         {
-            int target = term.bytes[idx] & 0xff;
+            int target = term.Bytes[idx] & 0xff;
             // TODO: we could be more efficient for the next()
             // case by using current arc as starting point,
             // passed to findTargetArc
             arc = fr.index.FindTargetArc(target, arc, GetArc(1 + idx), fstReader);
             if (Asserts.Enabled && !(arc != null))
                 throw new InvalidOperationException("arc!=null");
-            output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output());
+            output = OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.Output);
             idx++;
         }
 
         f.arc = arc;
         f.outputPrefix = output;
-        if (Asserts.Enabled && !arc.IsFinal())
+        if (Asserts.Enabled && !arc.IsFinal)
             throw new InvalidOperationException("arc.IsFinal()");
-        f.Load(OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput()));
+        f.Load(OrdsBlockTreeTermsWriter.FstOutputs.Add(output, arc.NextFinalOutput));
         return f;
     }
 
-    public override BytesRef Term()
+    public override BytesRef Term => term;
+
+    public override int DocFreq
     {
-        return term;
+        get
+        {
+            // if (DEBUG) System.out.println("BTIR.docFreq");
+            currentFrame.DecodeMetaData();
+            // if (DEBUG) System.out.println("  return " + currentFrame.termState.docFreq);
+            return currentFrame.termState.DocFreq;
+        }
     }
 
-    public override int DocFreq()
+    public override long TotalTermFreq
     {
-        // if (DEBUG) System.out.println("BTIR.docFreq");
-        currentFrame.DecodeMetaData();
-        // if (DEBUG) System.out.println("  return " + currentFrame.termState.docFreq);
-        return currentFrame.termState.docFreq;
+        get
+        {
+            currentFrame.DecodeMetaData();
+            return currentFrame.termState.TotalTermFreq;
+        }
     }
 
-    public override long TotalTermFreq()
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
         currentFrame.DecodeMetaData();
-        return currentFrame.termState.totalTermFreq;
+        return fr.parent.postingsReader.GetPostings(fr.fieldInfo, currentFrame.termState, reuse, flags);
     }
 
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
         currentFrame.DecodeMetaData();
-        return fr.parent.postingsReader.Postings(fr.fieldInfo, currentFrame.termState, reuse, flags);
-    }
-
-    public override ImpactsEnum Impacts(int flags)
-    {
-        currentFrame.DecodeMetaData();
-        return fr.parent.postingsReader.Impacts(fr.fieldInfo, currentFrame.termState, flags);
+        return fr.parent.postingsReader.GetImpacts(fr.fieldInfo, currentFrame.termState, flags);
     }
 
     private int GetState()
@@ -214,35 +217,35 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // if (DEBUG) System.out.println("seek to startTerm=" + target.utf8ToString());
         if (Asserts.Enabled && !(currentFrame.ord == 0))
             throw new InvalidOperationException("currentFrame.ord==0");
-        if (term.length < target.length)
+        if (term.Length < target.Length)
         {
-            term.bytes = ArrayUtil.Grow(term.bytes, target.length);
+            term.Bytes = ArrayUtil.Grow(term.Bytes, target.Length);
         }
 
         FST.Arc<FSTOrdsOutputs.Output> arc = arcs[0];
         if (Asserts.Enabled && !(arc == currentFrame.arc))
             throw new InvalidOperationException("arc==currentFrame.arc");
-        for (int idx = 0; idx <= target.length; idx++)
+        for (int idx = 0; idx <= target.Length; idx++)
         {
             while (true)
             {
-                int savePos = currentFrame.suffixesReader.GetPosition();
+                int savePos = currentFrame.suffixesReader.Position;
                 int saveStartBytePos = currentFrame.startBytePos;
                 int saveSuffix = currentFrame.suffix;
                 long saveLastSubFP = currentFrame.lastSubFP;
-                int saveTermBlockOrd = currentFrame.termState.termBlockOrd;
+                int saveTermBlockOrd = currentFrame.termState.TermBlockOrd;
                 bool isSubBlock = currentFrame.Next();
                 // if (DEBUG) System.out.println("    cycle ent=" + currentFrame.nextEnt + " (of " +
                 // currentFrame.entCount + ") prefix=" + currentFrame.prefix + " suffix=" +
                 // currentFrame.suffix + " isBlock=" + isSubBlock + " firstLabel=" + (currentFrame.suffix ==
                 // 0 ? "" : (currentFrame.suffixBytes[currentFrame.startBytePos])&0xff));
-                term.length = currentFrame.prefix + currentFrame.suffix;
-                if (term.bytes.Length < term.length)
+                term.Length = currentFrame.prefix + currentFrame.suffix;
+                if (term.Bytes.Length < term.Length)
                 {
-                    term.bytes = ArrayUtil.Grow(term.bytes, term.length);
+                    term.Bytes = ArrayUtil.Grow(term.Bytes, term.Length);
                 }
 
-                Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.bytes, currentFrame.prefix, currentFrame.suffix);
+                Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.Bytes, currentFrame.prefix, currentFrame.suffix);
                 if (isSubBlock && StringHelper.StartsWith(target, term))
                 {
                     // Recurse
@@ -289,10 +292,10 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                         currentFrame.lastSubFP = saveLastSubFP;
                         currentFrame.startBytePos = saveStartBytePos;
                         currentFrame.suffix = saveSuffix;
-                        currentFrame.suffixesReader.SetPosition(savePos);
-                        currentFrame.termState.termBlockOrd = saveTermBlockOrd;
-                        Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.bytes, currentFrame.prefix, currentFrame.suffix);
-                        term.length = currentFrame.prefix + currentFrame.suffix;
+                        currentFrame.suffixesReader.Position = savePos;
+                        currentFrame.termState.TermBlockOrd = saveTermBlockOrd;
+                        Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.Bytes, currentFrame.prefix, currentFrame.suffix);
+                        term.Length = currentFrame.prefix + currentFrame.suffix;
                         // If the last entry was a block we don't
                         // need to bother recursing and pushing to
                         // the last term under it because the first
@@ -369,7 +372,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
                     currentFrame.transitionIndex++;
                     transitionAccessor.GetNextTransition(currentFrame.transition);
-                    currentFrame.curTransitionMax = currentFrame.transition.max; // if (DEBUG) System.out.println("      next trans=" +
+                    currentFrame.curTransitionMax = currentFrame.transition.Max; // if (DEBUG) System.out.println("      next trans=" +
                                                                                  // currentFrame.transitions[currentFrame.transitionIndex]);
                 }
             }
@@ -378,7 +381,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             if (commonSuffixRef != null && !isSubBlock)
             {
                 int termLen = currentFrame.prefix + currentFrame.suffix;
-                if (termLen < commonSuffixRef.length)
+                if (termLen < commonSuffixRef.Length)
                 {
                     // No match
                     // if (DEBUG) {
@@ -388,9 +391,9 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                 }
 
                 byte[] suffixBytes = currentFrame.suffixBytes;
-                byte[] commonSuffixBytes = commonSuffixRef.bytes;
-                int lenInPrefix = commonSuffixRef.length - currentFrame.suffix;
-                if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
+                byte[] commonSuffixBytes = commonSuffixRef.Bytes;
+                int lenInPrefix = commonSuffixRef.Length - currentFrame.suffix;
+                if (Asserts.Enabled && !(commonSuffixRef.Offset == 0))
                     throw new InvalidOperationException("commonSuffixRef.offset==0");
                 int suffixBytesPos;
                 int commonSuffixBytesPos = 0;
@@ -399,7 +402,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                     // A prefix of the common suffix overlaps with
                     // the suffix of the block prefix so we first
                     // test whether the prefix part matches:
-                    byte[] termBytes = term.bytes;
+                    byte[] termBytes = term.Bytes;
                     int termBytesPos = currentFrame.prefix - lenInPrefix;
                     if (Asserts.Enabled && !(termBytesPos >= 0))
                         throw new InvalidOperationException("termBytesPos>=0");
@@ -419,11 +422,11 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
                 }
                 else
                 {
-                    suffixBytesPos = currentFrame.startBytePos + currentFrame.suffix - commonSuffixRef.length;
+                    suffixBytesPos = currentFrame.startBytePos + currentFrame.suffix - commonSuffixRef.Length;
                 }
 
                 // Test overlapping suffix part:
-                int commonSuffixBytesPosEnd = commonSuffixRef.length;
+                int commonSuffixBytesPosEnd = commonSuffixRef.Length;
                 while (commonSuffixBytesPos < commonSuffixBytesPosEnd)
                 {
                     if (suffixBytes[suffixBytesPos++] != commonSuffixBytes[commonSuffixBytesPos++])
@@ -492,13 +495,13 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // currentFrame.suffix + " first=" + (char)
         // currentFrame.suffixBytes[currentFrame.startBytePos]);
         int len = currentFrame.prefix + currentFrame.suffix;
-        if (term.bytes.Length < len)
+        if (term.Bytes.Length < len)
         {
-            term.bytes = ArrayUtil.Grow(term.bytes, len);
+            term.Bytes = ArrayUtil.Grow(term.Bytes, len);
         }
 
-        Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.bytes, currentFrame.prefix, currentFrame.suffix);
-        term.length = len;
+        Array.Copy(currentFrame.suffixBytes, currentFrame.startBytePos, term.Bytes, currentFrame.prefix, currentFrame.suffix);
+        term.Length = len;
     }
 
     public override bool SeekExact(BytesRef text)
@@ -511,9 +514,12 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override long Ord()
+    public override long Ord
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public override TermsEnum.SeekStatus SeekCeil(BytesRef text)

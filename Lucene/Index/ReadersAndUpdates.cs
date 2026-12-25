@@ -52,7 +52,7 @@ internal sealed class ReadersAndUpdates
     /// NOTE: steals incoming ref from reader.
     /// </para>
     /// </summary>
-    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes, LiveIndexWriterConfig config) : this(indexCreatedVersionMajor, reader.GetOriginalSegmentInfo(), pendingDeletes, config)
+    internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentReader reader, PendingDeletes pendingDeletes, LiveIndexWriterConfig config) : this(indexCreatedVersionMajor, reader.OriginalSegmentInfo, pendingDeletes, config)
     {
         this.reader = reader;
         pendingDeletes.OnNewReader(reader, info);
@@ -72,19 +72,25 @@ internal sealed class ReadersAndUpdates
             throw new InvalidOperationException("seg=" + info);
     }
 
-    public int RefCount()
+    public int RefCount
     {
-        int rc = refCount.Get();
-        if (Asserts.Enabled && !(rc >= 0))
-            throw new InvalidOperationException("rc>=0");
-        return rc;
+        get
+        {
+            int rc = refCount.Get();
+            if (Asserts.Enabled && !(rc >= 0))
+                throw new InvalidOperationException("rc>=0");
+            return rc;
+        }
     }
 
-    public int GetDelCount()
+    public int DelCount
     {
-        lock (this)
+        get
         {
-            return pendingDeletes.GetDelCount();
+            lock (this)
+            {
+                return pendingDeletes.DelCount;
+            }
         }
     }
 
@@ -114,7 +120,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            if (update.GetFinished() == false)
+            if (update.Finished == false)
             {
                 throw new ArgumentException("call finish first");
             }
@@ -122,22 +128,25 @@ internal sealed class ReadersAndUpdates
             IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, (_) => new List<DocValuesFieldUpdates>());
             if (Asserts.Enabled && !AssertNoDupGen(fieldUpdates, update))
                 throw new InvalidOperationException("AssertNoDupGen(fieldUpdates,update)");
-            ramBytesUsed.AddAndGet(update.RamBytesUsed());
+            ramBytesUsed.AddAndGet(update.RamBytesUsed);
             fieldUpdates.Add(update);
         }
     }
 
-    public long GetNumDVUpdates()
+    public long NumDVUpdates
     {
-        lock (this)
+        get
         {
-            long count = 0;
-            foreach (IList<DocValuesFieldUpdates> updates in pendingDVUpdates.Values())
+            lock (this)
             {
-                count += updates.Count;
-            }
+                long count = 0;
+                foreach (IList<DocValuesFieldUpdates> updates in pendingDVUpdates.Values())
+                {
+                    count += updates.Count;
+                }
 
-            return count;
+                return count;
+            }
         }
     }
 
@@ -151,7 +160,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             Dictionary<string, IList<DocValuesFieldUpdates>> copy = new Dictionary<string, IList<DocValuesFieldUpdates>>();
-            foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.EntrySet())
+            foreach (KeyValuePair<string, IList<DocValuesFieldUpdates>> ent in pendingDVUpdates.GetEntrySet())
             {
                 copy.Put(ent.Key, new List<DocValuesFieldUpdates>(ent.Value));
             }
@@ -184,7 +193,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            if (Asserts.Enabled && !(info == sr.GetOriginalSegmentInfo()))
+            if (Asserts.Enabled && !(info == sr.OriginalSegmentInfo))
                 throw new InvalidOperationException("info==sr.GetOriginalSegmentInfo()");
             sr.DecRef();
         }
@@ -247,12 +256,12 @@ internal sealed class ReadersAndUpdates
             IBits liveDocs = pendingDeletes.GetLiveDocs();
             if (liveDocs != null)
             {
-                return new SegmentReader(info, reader, liveDocs, pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
+                return new SegmentReader(info, reader, liveDocs, pendingDeletes.HardLiveDocs, pendingDeletes.NumDocs, true);
             }
             else
             {
                 // liveDocs == null and reader != null. That can only be if there are no deletes
-                if (Asserts.Enabled && !(reader.GetLiveDocs() == null))
+                if (Asserts.Enabled && !(reader.LiveDocs == null))
                     throw new InvalidOperationException("reader.GetLiveDocs()==null");
                 reader.IncRef();
                 return reader;
@@ -260,11 +269,11 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    internal int NumDeletesToMerge(MergePolicy policy)
+    internal int GetNumDeletesToMerge(MergePolicy policy)
     {
         lock (this)
         {
-            return pendingDeletes.NumDeletesToMerge(policy, this.GetLatestReader);
+            return pendingDeletes.GetNumDeletesToMerge(policy, this.GetLatestReader);
         }
     }
 
@@ -292,22 +301,28 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a snapshot of the live docs.
     /// </summary>
-    public IBits GetLiveDocs()
+    public IBits LiveDocs
     {
-        lock (this)
+        get
         {
-            return pendingDeletes.GetLiveDocs();
+            lock (this)
+            {
+                return pendingDeletes.GetLiveDocs();
+            }
         }
     }
 
     /// <summary>
     /// Returns the live-docs bits excluding documents that are not live due to soft-deletes
     /// </summary>
-    public IBits GetHardLiveDocs()
+    public IBits HardLiveDocs
     {
-        lock (this)
+        get
         {
-            return pendingDeletes.GetHardLiveDocs();
+            lock (this)
+            {
+                return pendingDeletes.HardLiveDocs;
+            }
         }
     }
 
@@ -341,7 +356,7 @@ internal sealed class ReadersAndUpdates
     {
         lock (this)
         {
-            foreach (var ent in pendingDVUpdates.EntrySet())
+            foreach (var ent in pendingDVUpdates.GetEntrySet())
             {
                 string field = ent.GetKey();
                 IList<DocValuesFieldUpdates> updates = ent.GetValue();
@@ -355,7 +370,7 @@ internal sealed class ReadersAndUpdates
                     if (update.delGen <= maxDelGen)
                     {
                         // safe to apply this one
-                        bytes += update.RamBytesUsed();
+                        bytes += update.RamBytesUsed;
                         updatesToApply.Add(update);
                     }
                 }
@@ -371,17 +386,17 @@ internal sealed class ReadersAndUpdates
                     infoStream.Message("BD", String.Format(Locale.Root, "now write {0} pending numeric DV updates for field={1}, seg={2}, bytes={3:F3} MB", updatesToApply.Count, field, info, bytes / 1024.0 / 1024.0));
                 }
 
-                long nextDocValuesGen = info.GetNextDocValuesGen();
+                long nextDocValuesGen = info.NextDocValuesGen;
                 string segmentSuffix = LongUtils.ToString(nextDocValuesGen, Character.MaxRadix);
-                IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
-                FieldInfo fieldInfo = infos.FieldInfo(field);
+                IOContext updatesContext = IOContext.Flush(new FlushInfo(info.Info.MaxDoc, bytes));
+                FieldInfo fieldInfo = infos.GetFieldInfo(field);
                 if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
                 // The field's current overlay {baseGen, deltas...} (or null). baseGen is the recorded base
                 // once the field has deltas, otherwise the field's current column (-1 = core, or an earlier
                 // dense generation).
-                long[] existingOverlay = info.GetDocValuesOverlay(fieldInfo.number);
-                long baseGen = existingOverlay != null ? existingOverlay[0] : fieldInfo.GetDocValuesGen();
+                long[] existingOverlay = info.GetDocValuesOverlay(fieldInfo.Number);
+                long baseGen = existingOverlay != null ? existingOverlay[0] : fieldInfo.DocValuesGen;
                 long[] priorGens = existingOverlay != null ? ArrayUtil.CopyOfSubArray(existingOverlay, 1, existingOverlay.Length) : EmptyGens;
                 bool anyRemoval = false;
                 foreach (DocValuesFieldUpdates u in updatesToApply)
@@ -397,12 +412,12 @@ internal sealed class ReadersAndUpdates
                 // doc-values updates on them.) A single-valued sorted-numeric update writes a single-valued
                 // delta; the base column may be single- or multi-valued and is preserved per-doc by the
                 // sorted-numeric merge/overlay.
-                bool sparseDelta = config.GetMaxDocValuesOverlays() > 0 && anyRemoval == false;
+                bool sparseDelta = config.MaxDocValuesOverlays > 0 && anyRemoval == false;
                 // Past maxDocValuesOverlays, fold the prior deltas into this write as one sparse generation
                 // (base untouched) instead of appending another.
                 // TODO: folding all deltas each cycle rewrites the folded generation repeatedly; a
                 // size-tiered policy would help.
-                bool compact = sparseDelta && priorGens.Length >= config.GetMaxDocValuesOverlays();
+                bool compact = sparseDelta && priorGens.Length >= config.MaxDocValuesOverlays;
                 IList<DocValuesProducer> deltaProducers = new List<DocValuesProducer>();
                 long deltaCoverage = 0; // sum of the delta generations' docs-with-value counts (>= distinct)
                 // Open the prior deltas to measure their coverage; a sparse fold keeps the base separate
@@ -414,10 +429,10 @@ internal sealed class ReadersAndUpdates
                         foreach (long gen in priorGens)
                         {
                             FieldInfo fiGen = SegmentDocValuesProducer.WithGen(fieldInfo, gen);
-                            SegmentReadState srs = new SegmentReadState(info.info.dir, info.info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.Default, LongUtils.ToString(gen, Character.MaxRadix));
-                            DocValuesProducer p = dvFormat.FieldsProducer(srs);
+                            SegmentReadState srs = new SegmentReadState(info.Info.Dir, info.Info, new FieldInfos(new FieldInfo[] { fiGen }), IOContext.Default, LongUtils.ToString(gen, Character.MaxRadix));
+                            DocValuesProducer p = dvFormat.GetFieldsProducer(srs);
                             deltaProducers.Add(p);
-                            // Count docs-with-value by iteration: cost() is only an estimate (SimpleText reports
+                            // Count docs-with-value by iteration: Cost is only an estimate (SimpleText reports
                             // maxDoc for sparse columns) and deltas are small by construction.
                             deltaCoverage += DocsWithValueCount(type switch
                             {
@@ -437,28 +452,28 @@ internal sealed class ReadersAndUpdates
                 }
                 // Fold into one dense column (reclaiming the base) once the deltas cover at least
                 // FoldToDenseCoverageRatio of the segment.
-                bool foldToDense = compact && deltaCoverage >= info.info.MaxDoc() * FoldToDenseCoverageRatio;
-                fieldInfo.SetDocValuesGen(nextDocValuesGen);
+                bool foldToDense = compact && deltaCoverage >= info.Info.MaxDoc * FoldToDenseCoverageRatio;
+                fieldInfo.DocValuesGen = nextDocValuesGen;
                 FieldInfos fieldInfos = new FieldInfos(new FieldInfo[] { fieldInfo });
                 // separately also track which files were created for this gen
                 TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
-                SegmentWriteState state = new SegmentWriteState(null, trackingDir, info.info, fieldInfos, null, updatesContext, segmentSuffix);
+                SegmentWriteState state = new SegmentWriteState(null, trackingDir, info.Info, fieldInfos, null, updatesContext, segmentSuffix);
                 try
                 {
-                    DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state);
+                    DocValuesConsumer fieldsConsumer = dvFormat.GetFieldsConsumer(state);
                     try
                     {
                         Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = (info) =>
                         {
                             if (info != fieldInfo)
                             {
-                                throw new ArgumentException("expected field info for field: " + fieldInfo.name + " but got: " + info.name);
+                                throw new ArgumentException("expected field info for field: " + fieldInfo.Name + " but got: " + info.Name);
                             }
 
                             DocValuesFieldUpdates.Iterator[] subs = new DocValuesFieldUpdates.Iterator[updatesToApply.Count];
                             for (int i = 0; i < subs.Length; i++)
                             {
-                                subs[i] = updatesToApply[i].GetEnumerator();
+                                subs[i] = updatesToApply[i].GetIterator();
                             }
 
                             return DocValuesFieldUpdates.MergedIterator(subs);
@@ -500,7 +515,7 @@ internal sealed class ReadersAndUpdates
                 if (compact && foldToDense == false)
                 {
                     // the single folded generation replaces the prior deltas (base kept)
-                    newOverlays.Put(fieldInfo.number, new long[] { baseGen, nextDocValuesGen });
+                    newOverlays.Put(fieldInfo.Number, new long[] { baseGen, nextDocValuesGen });
                 }
                 else if (sparseDelta && compact == false)
                 {
@@ -510,37 +525,31 @@ internal sealed class ReadersAndUpdates
                     packed[0] = baseGen;
                     packed[1] = nextDocValuesGen;
                     Array.Copy(priorGens, 0, packed, 2, priorGens.Length);
-                    newOverlays.Put(fieldInfo.number, packed);
+                    newOverlays.Put(fieldInfo.Number, packed);
                 }
                 else
                 {
                     // a dense rewrite (removal or fold-to-dense) is a single column again: clear the overlay
-                    newOverlays.Put(fieldInfo.number, new long[] { -1 });
+                    newOverlays.Put(fieldInfo.Number, new long[] { -1 });
                 }
                 info.AdvanceDocValuesGen();
-                if (Asserts.Enabled && !(!fieldFiles.ContainsKey(fieldInfo.number)))
+                if (Asserts.Enabled && !(!fieldFiles.ContainsKey(fieldInfo.Number)))
                     throw new InvalidOperationException("!fieldFiles.ContainsKey(fieldInfo.number)");
-                fieldFiles.Put(fieldInfo.number, trackingDir.GetCreatedFiles());
+                fieldFiles.Put(fieldInfo.Number, trackingDir.GetCreatedFiles());
             }
         }
     }
 
     private sealed class AnonymousBinaryDocValues : BinaryDocValues
     {
-        public override BytesRef BinaryValue()
-        {
-            return mergedDocValues.currentValuesSupplier.BinaryValue();
-        }
+        public override BytesRef BinaryValue => mergedDocValues.currentValuesSupplier.BinaryValue;
 
         public override bool AdvanceExact(int target)
         {
             return mergedDocValues.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return mergedDocValues.DocID();
-        }
+        public override int DocID => mergedDocValues.DocID;
 
         public override int NextDoc()
         {
@@ -557,10 +566,7 @@ internal sealed class ReadersAndUpdates
             mergedDocValues.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return mergedDocValues.Cost();
-        }
+        public override long Cost => mergedDocValues.Cost;
 
         private readonly MergedDocValues<BinaryDocValues> mergedDocValues;
         public AnonymousBinaryDocValues(MergedDocValues<BinaryDocValues> mergedDocValues)
@@ -645,20 +651,14 @@ internal sealed class ReadersAndUpdates
             return mergedDocValues.currentValuesSupplier.NextValue();
         }
 
-        public override int DocValueCount()
-        {
-            return mergedDocValues.currentValuesSupplier.DocValueCount();
-        }
+        public override int DocValueCount => mergedDocValues.currentValuesSupplier.DocValueCount;
 
         public override bool AdvanceExact(int target)
         {
             return mergedDocValues.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return mergedDocValues.DocID();
-        }
+        public override int DocID => mergedDocValues.DocID;
 
         public override int NextDoc()
         {
@@ -675,10 +675,7 @@ internal sealed class ReadersAndUpdates
             mergedDocValues.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return mergedDocValues.Cost();
-        }
+        public override long Cost => mergedDocValues.Cost;
 
         private readonly MergedDocValues<SortedNumericDocValues> mergedDocValues;
         public AnonymousSortedNumericDocValues(MergedDocValues<SortedNumericDocValues> mergedDocValues)
@@ -803,10 +800,7 @@ internal sealed class ReadersAndUpdates
             this.updateIterator = updateIterator;
         }
 
-        public override int DocID()
-        {
-            return docIDOut;
-        }
+        public override int DocID => docIDOut;
 
         public override int Advance(int target)
         {
@@ -818,10 +812,7 @@ internal sealed class ReadersAndUpdates
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return onDiskDocValues.Cost();
-        }
+        public override long Cost => onDiskDocValues.Cost;
 
         public override int NextDoc()
         {
@@ -858,7 +849,7 @@ internal sealed class ReadersAndUpdates
                     if (docIDOut != NoMoreDocs)
                     {
                         currentValuesSupplier = updateDocValues;
-                        hasValue = updateIterator.HasValue();
+                        hasValue = updateIterator.HasValue;
                     }
                     else
                     {
@@ -881,19 +872,19 @@ internal sealed class ReadersAndUpdates
             // we need a scratch bitset because the param bitset doesn't allow bits to be cleared.
             if (scratch == null)
             {
-                scratch = new FixedBitSet(bitSet.Length());
+                scratch = new FixedBitSet(bitSet.Length);
             }
             else
             {
                 // It's OK even if bitset.length() == 0 according the contract.
-                scratch = FixedBitSet.EnsureCapacityAndClear(scratch, bitSet.Length() - 1);
+                scratch = FixedBitSet.EnsureCapacityAndClear(scratch, bitSet.Length - 1);
             }
 
             onDiskDocValues.IntoBitSet(upTo, scratch, offset);
-            docIDOnDisk = onDiskDocValues.DocID();
-            for (int doc = updateDocValues.DocID(); doc < upTo; doc = updateDocValues.NextDoc())
+            docIDOnDisk = onDiskDocValues.DocID;
+            for (int doc = updateDocValues.DocID; doc < upTo; doc = updateDocValues.NextDoc())
             {
-                if (updateIterator.HasValue())
+                if (updateIterator.HasValue)
                 {
                     scratch.Set(doc - offset);
                 }
@@ -903,16 +894,16 @@ internal sealed class ReadersAndUpdates
                 }
             }
 
-            FixedBitSet.OrRange(scratch, 0, bitSet, 0, bitSet.Length());
+            FixedBitSet.OrRange(scratch, 0, bitSet, 0, bitSet.Length);
             // Iterate to find out current doc.
             while (true)
             {
-                while (updateDocValues.DocID() < docIDOnDisk && updateIterator.HasValue() == false)
+                while (updateDocValues.DocID < docIDOnDisk && updateIterator.HasValue == false)
                 {
                     updateDocValues.NextDoc();
                 }
 
-                if (docIDOnDisk != NoMoreDocs && updateDocValues.DocID() == docIDOnDisk && updateIterator.HasValue() == false)
+                if (docIDOnDisk != NoMoreDocs && updateDocValues.DocID == docIDOnDisk && updateIterator.HasValue == false)
                 {
                     // value of docIDOnDisk removed
                     docIDOnDisk = onDiskDocValues.NextDoc();
@@ -924,7 +915,7 @@ internal sealed class ReadersAndUpdates
             }
 
             // update docIDOut and currentValuesSupplier
-            updateDocID = updateDocValues.DocID();
+            updateDocID = updateDocValues.DocID;
             if (docIDOnDisk < updateDocID)
             {
                 docIDOut = docIDOnDisk;
@@ -947,20 +938,14 @@ internal sealed class ReadersAndUpdates
 
     private sealed class AnonymousNumericDocValues(MergedDocValues<NumericDocValues> mergedDocValues) : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return mergedDocValues.currentValuesSupplier.LongValue();
-        }
+        public override long LongValue => mergedDocValues.currentValuesSupplier.LongValue;
 
         public override bool AdvanceExact(int target)
         {
             return mergedDocValues.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return mergedDocValues.DocID();
-        }
+        public override int DocID => mergedDocValues.DocID;
 
         public override int NextDoc()
         {
@@ -977,26 +962,23 @@ internal sealed class ReadersAndUpdates
             mergedDocValues.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override long Cost()
-        {
-            return mergedDocValues.Cost();
-        }
+        public override long Cost => mergedDocValues.Cost;
     }
 
     private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Directory dir, FieldInfosFormat infosFormat)
     {
         lock (this)
         {
-            long nextFieldInfosGen = info.GetNextFieldInfosGen();
+            long nextFieldInfosGen = info.NextFieldInfosGen;
             string segmentSuffix = LongUtils.ToString(nextFieldInfosGen, Character.MaxRadix);
             // we write approximately that many bytes (based on Lucene46DVF):
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
             long estInfosSize = 40 + 90L * fieldInfos.Count();
-            IOContext infosContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), estInfosSize));
+            IOContext infosContext = IOContext.Flush(new FlushInfo(info.Info.MaxDoc, estInfosSize));
             // separately also track which files were created for this gen
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
-            infosFormat.Write(trackingDir, info.info, segmentSuffix, fieldInfos, infosContext);
+            infosFormat.Write(trackingDir, info.Info, segmentSuffix, fieldInfos, infosContext);
             info.AdvanceFieldInfosGen();
             return trackingDir.GetCreatedFiles();
         }
@@ -1037,7 +1019,7 @@ internal sealed class ReadersAndUpdates
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
             try
             {
-                Codec codec = info.info.GetCodec();
+                Codec codec = info.Info.Codec;
                 // reader could be null e.g. for a just merged segment (from
                 // IndexWriter.commitMergedDeletes).
                 SegmentReader reader;
@@ -1057,14 +1039,14 @@ internal sealed class ReadersAndUpdates
                     // the reader's infos and write them to a new fieldInfos_gen file.
                     int maxFieldNumber = -1;
                     Dictionary<string, FieldInfo> byName = new Dictionary<string, FieldInfo>();
-                    foreach (FieldInfo fi in reader.GetFieldInfos())
+                    foreach (FieldInfo fi in reader.FieldInfos)
                     {
                         // cannot use builder.add(fi) because it does not preserve
                         // the local field number. Field numbers can be different from
                         // the global ones if the segment was created externally (and added to
                         // this index with IndexWriter#addIndexes(Directory)).
-                        byName.Put(fi.name, CloneFieldInfo(fi, fi.number));
-                        maxFieldNumber = Math.Max(fi.number, maxFieldNumber);
+                        byName.Put(fi.Name, CloneFieldInfo(fi, fi.Number));
+                        maxFieldNumber = Math.Max(fi.Number, maxFieldNumber);
                     }
 
                     // create new fields with the right DV type
@@ -1094,7 +1076,7 @@ internal sealed class ReadersAndUpdates
                         {
                             // the field already exists in this segment
                             FieldInfo fi = byName[update.field];
-                            if (Asserts.Enabled && !(fi.GetDocValuesType() == update.type))
+                            if (Asserts.Enabled && !(fi.DocValuesType == update.type))
                                 throw new InvalidOperationException("fi.GetDocValuesType()==update.type");
                         }
                         else
@@ -1105,14 +1087,14 @@ internal sealed class ReadersAndUpdates
                             if (Asserts.Enabled && !(fi != null))
                                 throw new InvalidOperationException("fi!=null");
                             maxFieldNumber++;
-                            byName.Put(fi.name, fi);
+                            byName.Put(fi.Name, fi);
                         }
                     }
 
                     fieldInfos = new FieldInfos(byName.Values().ToArray());
-                    DocValuesFormat docValuesFormat = codec.DocValuesFormat();
+                    DocValuesFormat docValuesFormat = codec.DocValuesFormat;
                     HandleDVUpdates(fieldInfos, trackingDir, docValuesFormat, reader, newDVFiles, newOverlays, maxDelGen, infoStream);
-                    fieldInfosFiles = WriteFieldInfosGen(fieldInfos, trackingDir, codec.FieldInfosFormat());
+                    fieldInfosFiles = WriteFieldInfosGen(fieldInfos, trackingDir, codec.FieldInfosFormat);
                 }
                 finally
                 {
@@ -1140,7 +1122,7 @@ internal sealed class ReadersAndUpdates
             // Prune the now-written DV updates:
             long bytesFreed = 0;
             List<string> toRemove = new List<string>();
-            IEnumerator<KeyValuePair<string, IList<DocValuesFieldUpdates>>> it = pendingDVUpdates.EntrySet().GetEnumerator();
+            IEnumerator<KeyValuePair<string, IList<DocValuesFieldUpdates>>> it = pendingDVUpdates.GetEntrySet().GetEnumerator();
             while (it.MoveNext())
             {
                 KeyValuePair<string, IList<DocValuesFieldUpdates>> ent = it.Current;
@@ -1159,7 +1141,7 @@ internal sealed class ReadersAndUpdates
                     }
                     else
                     {
-                        bytesFreed += update.RamBytesUsed();
+                        bytesFreed += update.RamBytesUsed;
                     }
                 }
 
@@ -1188,13 +1170,13 @@ internal sealed class ReadersAndUpdates
             // writing field updates succeeded
             if (Asserts.Enabled && !(fieldInfosFiles != null))
                 throw new InvalidOperationException("fieldInfosFiles!=null");
-            info.SetFieldInfosFiles(fieldInfosFiles);
+            info.FieldInfosFiles = fieldInfosFiles;
             // A field's live update files are those of the generations its overlay still references (the
             // core column, baseGen -1, lives in the segment's own files). Carry over untouched fields; for
             // the rest keep this session's files plus prior files whose generation is still referenced.
             if (Asserts.Enabled && !(newDVFiles.IsEmpty() == false))
                 throw new InvalidOperationException("newDVFiles.IsEmpty()==false");
-            foreach (var e in info.GetDocValuesUpdatesFiles().EntrySet())
+            foreach (var e in info.DocValuesUpdatesFiles.GetEntrySet())
             {
                 int field = e.Key;
                 if (newDVFiles.ContainsKey(e.GetKey()) == false)
@@ -1221,11 +1203,11 @@ internal sealed class ReadersAndUpdates
                 newDVFiles.Put(field, live);
             }
 
-            info.SetDocValuesUpdatesFiles(newDVFiles);
+            info.DocValuesUpdatesFiles = newDVFiles;
 
             // Commit the staged overlay generations now that the write and file bookkeeping succeeded, and
             // before reopening the reader below so it reflects them.
-            foreach (KeyValuePair<int, long[]> e in newOverlays.EntrySet())
+            foreach (KeyValuePair<int, long[]> e in newOverlays.GetEntrySet())
             {
                 long[] packed = e.Value;
                 info.SetDocValuesOverlay(e.Key, packed[0], ArrayUtil.CopyOfSubArray(packed, 1, packed.Length));
@@ -1248,7 +1230,7 @@ internal sealed class ReadersAndUpdates
 
     private FieldInfo CloneFieldInfo(FieldInfo fi, int fieldNumber)
     {
-        return new FieldInfo(fi.name, fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), fi.GetDocValuesGen(), new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
+        return new FieldInfo(fi.Name, fieldNumber, fi.HasTermVectors, fi.OmitsNorms, fi.HasPayloads, fi.IndexOptions, fi.DocValuesType, fi.DocValuesSkipIndexType, fi.DocValuesGen, new Dictionary<string, string>(fi.Attributes), fi.PointDimensionCount, fi.PointIndexDimensionCount, fi.PointNumBytes, fi.VectorDimension, fi.VectorEncoding, fi.VectorSimilarityFunction, fi.IsSoftDeletesField, fi.IsParentField);
     }
 
     private SegmentReader CreateNewReaderWithLatestLiveDocs(SegmentReader reader)
@@ -1257,7 +1239,7 @@ internal sealed class ReadersAndUpdates
             throw new InvalidOperationException("reader!=null");
         if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
             throw new InvalidOperationException(Thread.CurrentThread.GetName());
-        SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
+        SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.HardLiveDocs, pendingDeletes.NumDocs, true);
         try
         {
             pendingDeletes.OnNewReader(newReader, info);
@@ -1338,7 +1320,7 @@ internal sealed class ReadersAndUpdates
         lock (this)
         {
             SegmentReader reader = GetReader(context);
-            if (pendingDeletes.NeedsRefresh(reader) || reader.GetSegmentInfo().GetDelGen() != pendingDeletes.info.GetDelGen())
+            if (pendingDeletes.NeedsRefresh(reader) || reader.SegmentInfo.DelGen != pendingDeletes.info.DelGen)
             {
                 // beware of zombies:
                 if (Asserts.Enabled && !(pendingDeletes.GetLiveDocs() != null))
@@ -1348,7 +1330,7 @@ internal sealed class ReadersAndUpdates
 
             if (Asserts.Enabled && !pendingDeletes.VerifyDocCounts(reader))
                 throw new InvalidOperationException("pendingDeletes.VerifyDocCounts(reader)");
-            MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
+            MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.HardLiveDocs);
             readerConsumer(mergeReader);
             return mergeReader;
         }

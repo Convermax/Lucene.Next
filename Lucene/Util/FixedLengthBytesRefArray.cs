@@ -56,9 +56,9 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
     /// <returns>the index of the appended bytes</returns>
     public int Append(BytesRef bytes)
     {
-        if (bytes.length != valueLength)
+        if (bytes.Length != valueLength)
         {
-            throw new ArgumentException("value length is " + bytes.length + " but is supposed to always be " + valueLength);
+            throw new ArgumentException("value length is " + bytes.Length + " but is supposed to always be " + valueLength);
         }
 
         if (nextEntry == valuesPerBlock)
@@ -76,7 +76,7 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
             nextEntry = 0;
         }
 
-        Array.Copy(bytes.bytes, bytes.offset, blocks[currentBlock], nextEntry * valueLength, valueLength);
+        Array.Copy(bytes.Bytes, bytes.Offset, blocks[currentBlock], nextEntry * valueLength, valueLength);
         nextEntry++;
         return size++;
     }
@@ -91,12 +91,12 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
     public BytesRef Get(BytesRef spare, int index)
     {
         Objects.CheckIndex(index, size);
-        if (Asserts.Enabled && !(spare.length == valueLength))
+        if (Asserts.Enabled && !(spare.Length == valueLength))
             throw new InvalidOperationException("spare.length==valueLength");
         int block = index / valuesPerBlock;
         int pos = index % valuesPerBlock;
-        spare.bytes = blocks[block];
-        spare.offset = pos * valueLength;
+        spare.Bytes = blocks[block];
+        spare.Offset = pos * valueLength;
         return spare;
     }
 
@@ -104,20 +104,17 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
     /// Returns the current size of this <see cref="FixedLengthBytesRefArray"/>
     /// </summary>
     /// <returns>the current size of this <see cref="FixedLengthBytesRefArray"/></returns>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     private int[] Sort(IComparer<BytesRef> comp)
     {
-        int[] orderedEntries = new int[Size()];
+        int[] orderedEntries = new int[Count];
         for (int i = 0; i < orderedEntries.Length; i++)
         {
             orderedEntries[i] = i;
         }
 
-        new AnonymousStringSorter(comp, this, orderedEntries).Sort(0, Size());
+        new AnonymousStringSorter(comp, this, orderedEntries).Sort(0, Count);
         return orderedEntries;
     }
 
@@ -126,8 +123,8 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             int index = orderedEntries[i];
-            result.bytes = this.pclass.blocks[index / this.pclass.valuesPerBlock];
-            result.offset = (index % this.pclass.valuesPerBlock) * this.pclass.valueLength;
+            result.Bytes = this.pclass.blocks[index / this.pclass.valuesPerBlock];
+            result.Offset = (index % this.pclass.valuesPerBlock) * this.pclass.valueLength;
         }
 
         protected override void Swap(int i, int j)
@@ -143,9 +140,9 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
         {
             this.pclass = pclass;
             this.orderedEntries = orderedEntries;
-            scratchBytes1.length = this.pclass.valueLength;
-            scratchBytes2.length = this.pclass.valueLength;
-            pivot.length = this.pclass.valueLength;
+            scratchBytes1.Length = this.pclass.valueLength;
+            scratchBytes2.Length = this.pclass.valueLength;
+            pivot.Length = this.pclass.valueLength;
         }
     }
 
@@ -164,8 +161,8 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
     public IBytesRefIterator GetEnumerator(IComparer<BytesRef> comp)
     {
         BytesRef result = new BytesRef();
-        result.length = valueLength;
-        int size = Size();
+        result.Length = valueLength;
+        int size = Count;
         int[] indices = Sort(comp);
         return new AnonymousBytesRefIterator(this, indices, result, size);
     }
@@ -179,8 +176,8 @@ public sealed class FixedLengthBytesRefArray : ISortableBytesRefArray
             {
                 int index = indices[pos];
                 pos++;
-                result.bytes = this.pclass.blocks[index / this.pclass.valuesPerBlock];
-                result.offset = (index % this.pclass.valuesPerBlock) * this.pclass.valueLength;
+                result.Bytes = this.pclass.blocks[index / this.pclass.valuesPerBlock];
+                result.Offset = (index % this.pclass.valuesPerBlock) * this.pclass.valueLength;
                 return result;
             }
 

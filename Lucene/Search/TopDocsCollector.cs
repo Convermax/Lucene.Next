@@ -65,31 +65,31 @@ public abstract class TopDocsCollector<T> : ICollector
     /// <summary>
     /// The total number of documents that matched this query.
     /// </summary>
-    public virtual int GetTotalHits()
-    {
-        return totalHits;
-    }
+    public virtual int TotalHits => totalHits;
 
     /// <summary>
     /// The number of valid PQ entries
     /// </summary>
-    protected virtual int TopDocsSize()
+    protected virtual int TopDocsSize
     {
-        // In case pq was populated with sentinel values, there might be less
-        // results than pq.size(). Therefore return all results until either
-        // pq.size() or totalHits.
-        return Math.Min(totalHits, pq.Size());
+        get
+        {
+            // In case pq was populated with sentinel values, there might be less
+            // results than pq.size(). Therefore return all results until either
+            // pq.size() or totalHits.
+            return Math.Min(totalHits, pq.Count);
+        }
     }
 
     /// <summary>
     /// Returns the top docs that were collected by this collector.
     /// </summary>
-    public virtual TopDocs TopDocs()
+    public virtual TopDocs GetTopDocs()
     {
         // In case pq was populated with sentinel values, there might be less
         // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
-        return TopDocs(0, TopDocsSize());
+        return GetTopDocs(0, TopDocsSize);
     }
 
     /// <summary>
@@ -99,15 +99,15 @@ public abstract class TopDocsCollector<T> : ICollector
     /// from the last 'page'.<br/>
     /// <b>NOTE:</b> you cannot call this method more than once for each search execution. If you need
     /// to call it more than once, passing each time a different <c>start</c>, you should call
-    /// <see cref="TopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all
+    /// <see cref="GetTopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all
     /// the results this search execution collected.
     /// </summary>
-    public virtual TopDocs TopDocs(int start)
+    public virtual TopDocs GetTopDocs(int start)
     {
         // In case pq was populated with sentinel values, there might be less
         // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
-        return TopDocs(start, TopDocsSize());
+        return GetTopDocs(start, TopDocsSize);
     }
 
     /// <summary>
@@ -119,15 +119,15 @@ public abstract class TopDocsCollector<T> : ICollector
     /// application, as well as it attempts to optimize the memory used by allocating only as much as
     /// requested by howMany.<br/>
     /// <b>NOTE:</b> you cannot call this method more than once for each search execution. If you need
-    /// to call it more than once, passing each time a different range, you should call <see cref="TopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all the
+    /// to call it more than once, passing each time a different range, you should call <see cref="GetTopDocs()"/> and work with the returned <see cref="Lucene.Search.TopDocs"/> object, which will contain all the
     /// results this search execution collected.
     /// </summary>
-    public virtual TopDocs TopDocs(int start, int howMany)
+    public virtual TopDocs GetTopDocs(int start, int howMany)
     {
         // In case pq was populated with sentinel values, there might be less
         // results than pq.size(). Therefore return all results until either
         // pq.size() or totalHits.
-        int size = TopDocsSize();
+        int size = TopDocsSize;
         if (howMany < 0)
         {
             throw new ArgumentException("Number of hits requested must be greater than 0 but value was " + howMany);
@@ -161,20 +161,20 @@ public abstract class TopDocsCollector<T> : ICollector
     /// </summary>
     protected virtual void PruneLeastCompetitiveHitsTo(int keep)
     {
-        for (int i = pq.Size() - keep; i > 0; i--)
+        for (int i = pq.Count - keep; i > 0; i--)
         {
             pq.Pop();
         }
     }
 
     public abstract ILeafCollector GetLeafCollector(LeafReaderContext context);
-    public abstract ScoreMode ScoreMode();
+    public abstract ScoreMode ScoreMode { get; }
 }
 
 public interface IDocCollectorBase
 {
-    int GetTotalHits();
-    TopDocs TopDocs(int start);
-    TopDocs TopDocs(int start, int howMany);
+    int TotalHits { get; }
+    TopDocs GetTopDocs(int start);
+    TopDocs GetTopDocs(int start, int howMany);
     ILeafCollector GetLeafCollector(LeafReaderContext context);
 }

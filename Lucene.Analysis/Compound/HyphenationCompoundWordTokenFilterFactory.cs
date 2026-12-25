@@ -96,8 +96,8 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, IRe
             stream = loader.OpenResource(hypFile);
             InputSource @is = new InputSource(stream);
             // if it's null let xml parser decide
-            @is.SetEncoding(encoding);
-            @is.SetSystemId(hypFile);
+            @is.Encoding = encoding;
+            @is.SystemId = hypFile;
             hyphenator = HyphenationCompoundWordTokenFilter.GetHyphenationTree(@is);
         }
         finally

@@ -103,7 +103,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             {
                 if (started)
                 {
-                    posIncrAtt.SetPositionIncrement(0);
+                    posIncrAtt.PositionIncrement = 0;
                 }
                 else
                 {
@@ -233,16 +233,16 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             if (codePointCount < minGram && preserveOriginal)
             {
                 AssertTrue(tk.IncrementToken());
-                AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length, offsetAtt.EndOffset());
+                AssertEquals(0, offsetAtt.StartOffset);
+                AssertEquals(s.Length, offsetAtt.EndOffset);
                 AssertEquals(s, termAtt.ToString());
             }
 
             for (int j = minGram; j <= Math.Min(codePointCount, maxGram); j++)
             {
                 AssertTrue(tk.IncrementToken());
-                AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length, offsetAtt.EndOffset());
+                AssertEquals(0, offsetAtt.StartOffset);
+                AssertEquals(s.Length, offsetAtt.EndOffset);
                 int end = Character.OffsetByCodePoints(s, 0, j);
                 AssertEquals(s.Substring(0, end), termAtt.ToString());
             }
@@ -250,8 +250,8 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             if (codePointCount > maxGram && preserveOriginal)
             {
                 AssertTrue(tk.IncrementToken());
-                AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length, offsetAtt.EndOffset());
+                AssertEquals(0, offsetAtt.StartOffset);
+                AssertEquals(s.Length, offsetAtt.EndOffset);
                 AssertEquals(s, termAtt.ToString());
             }
 
@@ -271,6 +271,6 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
         }
 
         input.End();
-        AssertEquals(4, posIncAtt.GetPositionIncrement());
+        AssertEquals(4, posIncAtt.PositionIncrement);
     }
 }

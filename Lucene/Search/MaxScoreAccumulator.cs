@@ -21,8 +21,5 @@ internal sealed class MaxScoreAccumulator
         acc.Accumulate(code);
     }
 
-    internal long GetRaw()
-    {
-        return acc.Get();
-    }
+    internal long Raw => acc.Get();
 }

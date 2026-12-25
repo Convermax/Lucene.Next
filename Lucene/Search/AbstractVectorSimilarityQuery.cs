@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// <para>
 /// This class is package-private by design; callers construct one of the concrete public
 /// subclasses (<see cref="FloatVectorSimilarityQuery"/> or <see cref="ByteVectorSimilarityQuery"/>), which
-/// inherit shared public API such as <c>GetSearchStrategy()</c>. This mirrors the visibility
+/// inherit shared public API such as <c>SearchStrategy</c>. This mirrors the visibility
 /// pattern of <see cref="AbstractKnnVectorQuery"/>.
 /// </para>
 /// </summary>
@@ -86,7 +86,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     /// <para>
     /// The manager's <c>strategy</c> and <c>LeafReaderContext</c> parameters are intentionally
     /// ignored: top-k queries may override the strategy on a per-search basis, but similarity-
-    /// threshold queries pin the strategy to the query's own value at construction time so that <see cref="Equals(Query)"/> / <see cref="GetSearchStrategy()"/> remain a faithful description of search behavior.
+    /// threshold queries pin the strategy to the query's own value at construction time so that <see cref="Equals(Query)"/> / <see cref="SearchStrategy"/> remain a faithful description of search behavior.
     /// </para>
     /// </summary>
     protected internal virtual IKnnCollectorManager GetKnnCollectorManager()
@@ -95,10 +95,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
     }
 
     /// <returns>the <see cref="KnnSearchStrategy"/> used during graph search.</returns>
-    public virtual KnnSearchStrategy GetSearchStrategy()
-    {
-        return searchStrategy;
-    }
+    public virtual KnnSearchStrategy SearchStrategy => searchStrategy;
 
     internal abstract IVectorScorer CreateVectorScorer(LeafReaderContext context);
     protected abstract TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitLimit, IKnnCollectorManager knnCollectorManager);
@@ -116,8 +113,8 @@ public abstract class AbstractVectorSimilarityQuery : Query
         {
             if (filterWeight != null)
             {
-                Scorer filterScorer = filterWeight.Scorer(context);
-                if (filterScorer == null || filterScorer.GetEnumerator().Advance(doc) > doc)
+                Scorer filterScorer = filterWeight.GetScorer(context);
+                if (filterScorer == null || filterScorer.GetIterator().Advance(doc) > doc)
                 {
                     return Explanation.NoMatch("Doc does not match the filter");
                 }
@@ -129,7 +126,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 return Explanation.NoMatch("Not indexed as the correct vector field");
             }
 
-            DocIdSetIterator iterator = scorer.GetEnumerator();
+            DocIdSetIterator iterator = scorer.GetIterator();
             int docId = iterator.Advance(doc);
             if (docId == doc)
             {
@@ -149,10 +146,10 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader leafReader = context.Reader();
-            IBits liveDocs = leafReader.GetLiveDocs();
+            LeafReader leafReader = context.Reader;
+            IBits liveDocs = leafReader.LiveDocs;
             // If there is no filter
             if (filterWeight == null)
             {
@@ -161,29 +158,29 @@ public abstract class AbstractVectorSimilarityQuery : Query
                     // With DecayMaxQuality, the intent is to find all vectors above
                     // resultSimilarity. The approximate graph search may miss nodes,
                     // so use exact search to guarantee completeness.
-                    AcceptDocs acceptDocs = AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc());
-                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
+                    AcceptDocs acceptDocs = AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc);
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetIterator(), this.pclass.resultSimilarity);
                 }
 
                 // Return results via approximate graph search
-                TopDocs results = this.pclass.ApproximateSearch(context, AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc()), int.MaxValue, timeLimitingKnnCollectorManager);
-                return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);
+                TopDocs results = this.pclass.ApproximateSearch(context, AcceptDocs.FromLiveDocs(liveDocs, leafReader.MaxDoc), int.MaxValue, timeLimitingKnnCollectorManager);
+                return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.ScoreDocs);
             }
             else
             {
                 AcceptDocs acceptDocs = AcceptDocs.FromIteratorSupplier(() =>
                 {
-                    Scorer scorer = filterWeight.Scorer(context);
+                    Scorer scorer = filterWeight.GetScorer(context);
                     if (scorer == null)
                     {
                         return DocIdSetIterator.Empty();
                     }
                     else
                     {
-                        return scorer.GetEnumerator();
+                        return scorer.GetIterator();
                     }
-                }, liveDocs, leafReader.MaxDoc());
-                int cardinality = acceptDocs.Cost();
+                }, liveDocs, leafReader.MaxDoc);
+                int cardinality = acceptDocs.Cost;
                 if (cardinality == 0)
                 {
                     // If there are no live matching docs
@@ -194,20 +191,20 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 {
                     // With DecayMaxQuality, skip approximate search and go straight
                     // to exact search over the filtered docs.
-                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetIterator(), this.pclass.resultSimilarity);
                 }
 
                 // Perform an approximate search
                 TopDocs results = this.pclass.ApproximateSearch(context, acceptDocs, cardinality, timeLimitingKnnCollectorManager);
-                if (results.totalHits.relation == TotalHitsRelation.EqualTo || (queryTimeout != null && queryTimeout()))
+                if (results.TotalHits.Relation == TotalHitsRelation.EqualTo || (queryTimeout != null && queryTimeout()))
                 {
                     // Return an iterator over the collected results
-                    return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.scoreDocs);
+                    return VectorSimilarityScorerSupplier.FromScoreDocs(boost, results.ScoreDocs);
                 }
                 else
                 {
                     // Return a lazy-loading iterator
-                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetEnumerator(), this.pclass.resultSimilarity);
+                    return VectorSimilarityScorerSupplier.FromAcceptDocs(boost, this.pclass.CreateVectorScorer(context), acceptDocs.GetIterator(), this.pclass.resultSimilarity);
                 }
             }
         }
@@ -224,7 +221,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             this.pclass = pclass;
             this.boost = boost;
             filterWeight = this.pclass.filter == null ? null : searcher.CreateWeight(searcher.Rewrite(this.pclass.filter), ScoreMode.CompleteNoScores, 1);
-            this.queryTimeout = searcher.GetTimeout();
+            this.queryTimeout = searcher.Timeout;
             timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(this.pclass.GetKnnCollectorManager(), this.queryTimeout);
         }
     }
@@ -265,7 +262,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             // Sort in ascending order of docid
-            Arrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
+            Arrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.Doc));
             float[] cachedScore = new float[1];
             DocIdSetIterator iterator = new AnonymousDocIdSetIterator(scoreDocs, boost, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -274,44 +271,44 @@ public abstract class AbstractVectorSimilarityQuery : Query
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
             internal int index = -1;
-            public override int DocID()
+            public override int DocID
             {
-                if (index < 0)
+                get
                 {
-                    return -1;
-                }
-                else if (index >= scoreDocs.Length)
-                {
-                    return NoMoreDocs;
-                }
-                else
-                {
-                    cachedScore[0] = boost * scoreDocs[index].score;
-                    return scoreDocs[index].doc;
+                    if (index < 0)
+                    {
+                        return -1;
+                    }
+                    else if (index >= scoreDocs.Length)
+                    {
+                        return NoMoreDocs;
+                    }
+                    else
+                    {
+                        cachedScore[0] = boost * scoreDocs[index].Score;
+                        return scoreDocs[index].Doc;
+                    }
                 }
             }
 
             public override int NextDoc()
             {
                 index++;
-                return DocID();
+                return DocID;
             }
 
             public override int Advance(int target)
             {
-                index = Arrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
+                index = Arrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.Doc));
                 if (index < 0)
                 {
                     index = -1 - index;
                 }
 
-                return DocID();
+                return DocID;
             }
 
-            public override long Cost()
-            {
-                return scoreDocs.Length;
-            }
+            public override long Cost => scoreDocs.Length;
 
             private readonly float[] cachedScore;
             private readonly ScoreDoc[] scoreDocs;
@@ -332,7 +329,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             float[] cachedScore = new float[1];
-            DocIdSetIterator vectorIterator = scorer.GetEnumerator();
+            DocIdSetIterator vectorIterator = scorer.GetIterator();
             DocIdSetIterator conjunction = ConjunctionDISI.CreateConjunction(new List<DocIdSetIterator> { vectorIterator, acceptDocs }, new List<TwoPhaseIterator>());
             DocIdSetIterator iterator = new AnonymousFilteredDocIdSetIterator(conjunction, vectorIterator, scorer, boost, threshold, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -343,7 +340,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             protected override bool Match(int doc)
             {
                 // Advance the scorer
-                if (Asserts.Enabled && !(doc == vectorIterator.DocID()))
+                if (Asserts.Enabled && !(doc == vectorIterator.DocID))
                     throw new InvalidOperationException("doc==vectorIterator.DocID()");
                 // Compute the dot product
                 float score = scorer.Score();
@@ -373,12 +370,9 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
         private sealed class AnonymousScorer : Scorer
         {
-            public override int DocID()
-            {
-                return this.pclass.iterator.DocID();
-            }
+            public override int DocID => this.pclass.iterator.DocID;
 
-            public override DocIdSetIterator GetEnumerator()
+            public override DocIdSetIterator GetIterator()
             {
                 return this.pclass.iterator;
             }
@@ -400,9 +394,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
         }
 
-        public override long Cost()
-        {
-            return iterator.Cost();
-        }
+        public override long Cost => iterator.Cost;
     }
 }

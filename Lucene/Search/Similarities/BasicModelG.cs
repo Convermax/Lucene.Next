@@ -20,8 +20,8 @@ public class BasicModelG : BasicModel
     public override double Score(BasicStats stats, double tfn, double aeTimes1pTfn)
     {
         // just like in BE, approximation only holds true when F << N, so we use lambda = F / (N + F)
-        double F = stats.GetTotalTermFreq() + 1;
-        double N = stats.GetNumberOfDocuments();
+        double F = stats.TotalTermFreq + 1;
+        double N = stats.NumberOfDocuments;
         double lambda = F / (N + F);
         // -log(1 / (lambda + 1)) -> log(lambda + 1)
         double A = Log2(lambda + 1);
@@ -31,8 +31,8 @@ public class BasicModelG : BasicModel
 
     public override Explanation Explain(BasicStats stats, double tfn, double aeTimes1pTfn)
     {
-        double F = stats.GetTotalTermFreq() + 1;
-        double N = stats.GetNumberOfDocuments();
+        double F = stats.TotalTermFreq + 1;
+        double N = stats.NumberOfDocuments;
         double lambda = F / (N + F);
         Explanation explLambda = Explanation.Match((float)lambda, "lambda, computed as F / (N + F) from:", Explanation.Match((float)F, "F, total number of occurrences of term across all docs + 1"), Explanation.Match((float)N, "N, total number of documents with field"));
         return Explanation.Match((float)(Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn), GetType().GetSimpleName() + ", computed as " + "log2(lambda + 1) + tfn * log2((1 + lambda) / lambda) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"), explLambda);

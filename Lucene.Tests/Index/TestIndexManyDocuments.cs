@@ -28,10 +28,10 @@ public class TestIndexManyDocuments : LuceneTestCase
             thread.Join();
         }
 
-        AssertEquals("lost " + (numDocs - w.GetDocStats().maxDoc) + " documents; maxBufferedDocs=" + iwc.GetMaxBufferedDocs(), numDocs, w.GetDocStats().maxDoc);
+        AssertEquals("lost " + (numDocs - w.GetDocStats().MaxDoc) + " documents; maxBufferedDocs=" + iwc.MaxBufferedDocs, numDocs, w.GetDocStats().MaxDoc);
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(numDocs, r.MaxDoc());
+        AssertEquals(numDocs, r.MaxDoc);
         IOUtils.Dispose(r, dir);
     }
 

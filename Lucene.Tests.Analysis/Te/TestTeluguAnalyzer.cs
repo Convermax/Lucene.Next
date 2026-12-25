@@ -24,7 +24,7 @@ public class TestTeluguAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclusionSet()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("వస్తువులు"), false);
-        Analyzer a = new TeluguAnalyzer(TeluguAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new TeluguAnalyzer(TeluguAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "వస్తువులు", "వస్తుమలు");
         a.Dispose();
     }

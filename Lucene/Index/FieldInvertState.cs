@@ -67,133 +67,90 @@ public sealed class FieldInvertState
         lastPosition = 0;
     }
 
-    // TODO: better name?
-    /// <summary>
-    /// Sets attributeSource to a new instance.
-    /// </summary>
-    internal void SetAttributeSource(AttributeSource attributeSource)
-    {
-        if (this.attributeSource != attributeSource)
-        {
-            this.attributeSource = attributeSource;
-            if (attributeSource == null)
-            {
-                termAttribute = null;
-                termFreqAttribute = null;
-                posIncrAttribute = null;
-                offsetAttribute = null;
-                payloadAttribute = null;
-            }
-            else
-            {
-                termAttribute = attributeSource.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-                termFreqAttribute = attributeSource.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
-                posIncrAttribute = attributeSource.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
-                offsetAttribute = attributeSource.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-                payloadAttribute = attributeSource.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
-            }
-        }
-    }
-
     /// <summary>
     /// Get the last processed term position.
     /// </summary>
     /// <returns>the position</returns>
-    public int GetPosition()
+    public int Position => position;
+
+    /// <summary>
+    /// Gets or sets length value.
+    /// </summary>
+    public int Length
     {
-        return position;
+        get => length;
+        set => this.length = value;
     }
 
     /// <summary>
-    /// Get total number of terms in this field.
+    /// Gets or sets number of terms with <c>positionIncrement == 0</c>.
     /// </summary>
-    /// <returns>the length</returns>
-    public int GetLength()
+    public int NumOverlap
     {
-        return length;
-    }
-
-    /// <summary>
-    /// Set length value.
-    /// </summary>
-    public void SetLength(int length)
-    {
-        this.length = length;
-    }
-
-    /// <summary>
-    /// Get the number of terms with <c>positionIncrement == 0</c>.
-    /// </summary>
-    /// <returns>the numOverlap</returns>
-    public int GetNumOverlap()
-    {
-        return numOverlap;
-    }
-
-    /// <summary>
-    /// Set number of terms with <c>positionIncrement == 0</c>.
-    /// </summary>
-    public void SetNumOverlap(int numOverlap)
-    {
-        this.numOverlap = numOverlap;
+        get => numOverlap;
+        set => this.numOverlap = value;
     }
 
     /// <summary>
     /// Get end offset of the last processed term.
     /// </summary>
     /// <returns>the offset</returns>
-    public int GetOffset()
-    {
-        return offset;
-    }
+    public int Offset => offset;
 
     /// <summary>
     /// Get the maximum term-frequency encountered for any term in the field. A field containing "the
     /// quick brown fox jumps over the lazy dog" would have a value of 2, because "the" appears twice.
     /// </summary>
-    public int GetMaxTermFrequency()
-    {
-        return maxTermFrequency;
-    }
+    public int MaxTermFrequency => maxTermFrequency;
 
     /// <summary>
     /// Return the number of unique terms encountered in this field.
     /// </summary>
-    public int GetUniqueTermCount()
-    {
-        return uniqueTermCount;
-    }
+    public int UniqueTermCount => uniqueTermCount;
 
     /// <summary>
-    /// Returns the <see cref="AttributeSource"/> from the <see cref="Lucene.Analysis.TokenStream"/> that provided the indexed
-    /// tokens for this field.
+    /// Gets or sets attributeSource to a new instance.
     /// </summary>
-    public AttributeSource GetAttributeSource()
+    public AttributeSource AttributeSource
     {
-        return attributeSource;
+        get => attributeSource;
+        internal set
+        {
+            if (this.attributeSource != value)
+            {
+                this.attributeSource = value;
+                if (value == null)
+                {
+                    termAttribute = null;
+                    termFreqAttribute = null;
+                    posIncrAttribute = null;
+                    offsetAttribute = null;
+                    payloadAttribute = null;
+                }
+                else
+                {
+                    termAttribute = value.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
+                    termFreqAttribute = value.AddAttribute<ITermFrequencyAttribute>(typeof(ITermFrequencyAttribute));
+                    posIncrAttribute = value.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
+                    offsetAttribute = value.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
+                    payloadAttribute = value.GetAttribute<IPayloadAttribute>(typeof(IPayloadAttribute));
+                }
+            }
+        }
     }
 
     /// <summary>
     /// Return the field's name
     /// </summary>
-    public string GetName()
-    {
-        return name;
-    }
+    public string Name => name;
 
     /// <summary>
     /// Return the version that was used to create the index, or 6 if it was created before 7.0.
     /// </summary>
-    public int GetIndexCreatedVersionMajor()
-    {
-        return indexCreatedVersionMajor;
-    }
+    public int IndexCreatedVersionMajor => indexCreatedVersionMajor;
 
     /// <summary>
     /// Get the index options for this field
     /// </summary>
-    public IndexOptions GetIndexOptions()
-    {
-        return indexOptions;
-    }
+    public IndexOptions IndexOptions => indexOptions;
 }

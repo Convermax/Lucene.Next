@@ -61,25 +61,15 @@ public class RegexpQueryNode : QueryNodeImpl, ITextableQueryNode, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence GetText()
+    public virtual ICharSequence Text
     {
-        return text;
+        get => text;
+        set => this.text = value;
     }
 
-    public virtual void SetText(ICharSequence text)
-    {
-        this.text = text;
-    }
+    public virtual ICharSequence Field => this.field;
 
-    public virtual ICharSequence GetField()
-    {
-        return field;
-    }
-
-    public virtual string GetFieldAsString()
-    {
-        return field.ToString();
-    }
+    public virtual string FieldAsString => this.field.ToString();
 
     public virtual void SetField(ICharSequence field)
     {

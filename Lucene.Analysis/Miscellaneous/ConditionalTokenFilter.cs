@@ -37,10 +37,10 @@ public abstract class ConditionalTokenFilter : TokenFilter
         {
             if (this.pclass.state == TokenState.Prebuffering)
             {
-                if (posIncAtt.GetPositionIncrement() == 0)
+                if (posIncAtt.PositionIncrement == 0)
                 {
                     this.pclass.adjustPosition = true;
-                    posIncAtt.SetPositionIncrement(1);
+                    posIncAtt.PositionIncrement = 1;
                 }
 
                 this.pclass.state = TokenState.Delegating;
@@ -56,7 +56,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                     return true;
                 }
 
-                this.pclass.endOffset = offsetAtt.EndOffset();
+                this.pclass.endOffset = offsetAtt.EndOffset;
                 this.pclass.bufferedState = CaptureState();
             }
             else
@@ -73,7 +73,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
 
         public override void End()
         {
-            // imitate Tokenizer.end() call - endAttributes, set final offset
+            // imitate Tokenizer.End call - endAttributes, set final offset
             if (this.pclass.exhausted)
             {
                 if (this.pclass.endState == null)
@@ -82,7 +82,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
                     this.pclass.endState = CaptureState();
                 }
 
-                this.pclass.endOffset = offsetAtt.EndOffset();
+                this.pclass.endOffset = offsetAtt.EndOffset;
             }
 
             EndAttributes();
@@ -141,7 +141,7 @@ public abstract class ConditionalTokenFilter : TokenFilter
             RestoreState(endState);
         }
 
-        endOffset = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset();
+        endOffset = GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset;
         if (lastTokenFiltered)
         {
             this.@delegate.End();
@@ -196,8 +196,8 @@ public abstract class ConditionalTokenFilter : TokenFilter
                         state = TokenState.Delegating;
                         if (adjustPosition)
                         {
-                            int posInc = posIncAtt.GetPositionIncrement();
-                            posIncAtt.SetPositionIncrement(posInc - 1);
+                            int posInc = posIncAtt.PositionIncrement;
+                            posIncAtt.PositionIncrement = posInc - 1;
                         }
 
                         adjustPosition = false;
@@ -239,14 +239,14 @@ public abstract class ConditionalTokenFilter : TokenFilter
         }
 
         @delegate.End();
-        int posInc = posIncAtt.GetPositionIncrement();
+        int posInc = posIncAtt.PositionIncrement;
         RestoreState(bufferedState);
-        // System.out.println("Buffered posInc: " + posIncAtt.getPositionIncrement() + "   Delegated
+        // System.out.println("Buffered posInc: " + posIncAtt.PositionIncrement + "   Delegated
         // posInc: " + posInc);
-        posIncAtt.SetPositionIncrement(posIncAtt.GetPositionIncrement() + posInc);
+        posIncAtt.PositionIncrement = posIncAtt.PositionIncrement + posInc;
         if (adjustPosition)
         {
-            posIncAtt.SetPositionIncrement(posIncAtt.GetPositionIncrement() - 1);
+            posIncAtt.PositionIncrement = posIncAtt.PositionIncrement - 1;
             adjustPosition = false;
         }
 

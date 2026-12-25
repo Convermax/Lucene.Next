@@ -72,7 +72,7 @@ public class TestKeywordMarkerFilter : BaseTokenStreamTestCase
         {
             if (input.IncrementToken())
             {
-                if (!keywordAttr.IsKeyword())
+                if (!keywordAttr.IsKeyword)
                 {
                     string term = termAtt.ToString().ToLowerCase(Locale.Root);
                     termAtt.SetEmpty().Append(term);

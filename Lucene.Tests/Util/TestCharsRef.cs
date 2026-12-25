@@ -101,7 +101,7 @@ public class TestCharsRef : LuceneTestCase
     {
         CharsRef from = new CharsRef(new char[] { 'a', 'b' }, 0, 2);
         // now invalid
-        from.offset += 1;
+        from.Offset += 1;
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             CharsRef.DeepCopyOf(from);

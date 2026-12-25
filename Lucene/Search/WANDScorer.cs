@@ -194,7 +194,7 @@ internal sealed class WANDScorer : Scorer
             AddUnpositionedLead(new DisiWrapper(scorer, true));
         }
 
-        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(v => v.GetEnumerator()).MapToLong(v => v.Cost()), scorers.Count, minShouldMatch);
+        this.cost = CostWithMinShouldMatch(scorers.Stream().Map(v => v.GetIterator()).MapToLong(v => v.Cost), scorers.Count, minShouldMatch);
         this.leadCost = leadCost;
     }
 
@@ -207,7 +207,7 @@ internal sealed class WANDScorer : Scorer
             long maxScoreSum = 0;
             for (int i = 0; i < tailSize; ++i)
             {
-                if (Asserts.Enabled && !(tail[i].doc < doc))
+                if (Asserts.Enabled && !(tail[i].Doc < doc))
                     throw new InvalidOperationException("tail[i].doc<doc");
                 maxScoreSum = checked(maxScoreSum + tail[i].scaledMaxScore);
             }
@@ -215,11 +215,11 @@ internal sealed class WANDScorer : Scorer
             if (Asserts.Enabled && !(maxScoreSum == tailMaxScore))
                 throw new InvalidOperationException(maxScoreSum + " " + tailMaxScore);
             IList<float> leadScores = new List<float>();
-            for (DisiWrapper w = lead; w != null; w = w.next)
+            for (DisiWrapper w = lead; w != null; w = w.Next)
             {
-                if (Asserts.Enabled && !(w.doc == doc))
+                if (Asserts.Enabled && !(w.Doc == doc))
                     throw new InvalidOperationException("w.doc==doc");
-                leadScores.Add(w.scorable.Score());
+                leadScores.Add(w.Scorable.Score());
             }
 
             // Make sure to recompute the sum in the same order to get the same floating point rounding
@@ -244,12 +244,12 @@ internal sealed class WANDScorer : Scorer
             if (lead == null)
             {
                 // After calling advance() but before matches()
-                if (Asserts.Enabled && !(w.doc >= doc))
+                if (Asserts.Enabled && !(w.Doc >= doc))
                     throw new InvalidOperationException("w.doc>=doc");
             }
             else
             {
-                if (Asserts.Enabled && !(w.doc > doc))
+                if (Asserts.Enabled && !(w.Doc > doc))
                     throw new InvalidOperationException("w.doc>doc");
             }
         }
@@ -275,20 +275,20 @@ internal sealed class WANDScorer : Scorer
     {
         IList<ChildScorable> matchingChildren = new List<ChildScorable>();
         AdvanceAllTail();
-        for (DisiWrapper s = lead; s != null; s = s.next)
+        for (DisiWrapper s = lead; s != null; s = s.Next)
         {
-            matchingChildren.Add(new ChildScorable(s.scorer, "SHOULD"));
+            matchingChildren.Add(new ChildScorable(s.Scorer, "SHOULD"));
         }
 
         return matchingChildren;
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(GetTwoPhaseIterator());
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         DocIdSetIterator approximation = new AnonymousDocIdSetIterator(this);
         return new AnonymousTwoPhaseIterator(approximation, this);
@@ -296,10 +296,7 @@ internal sealed class WANDScorer : Scorer
 
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
-        public override int DocID()
-        {
-            return this.pclass.doc;
-        }
+        public override int DocID => this.pclass.doc;
 
         public override int NextDoc()
         {
@@ -312,13 +309,13 @@ internal sealed class WANDScorer : Scorer
             PushBackLeads(target);
             // Make sure `head` is also on or beyond `target`
             DisiWrapper headTop = this.pclass.AdvanceHead(target);
-            if (this.pclass.scoreMode == ScoreMode.TopScores && (headTop == null || headTop.doc > this.pclass.upTo))
+            if (this.pclass.scoreMode == ScoreMode.TopScores && (headTop == null || headTop.Doc > this.pclass.upTo))
             {
                 this.pclass.// Update score bounds if necessary
                 MoveToNextBlock(target);
                 if (Asserts.Enabled && !(this.pclass.upTo >= target))
                     throw new InvalidOperationException("upTo>=target");
-                headTop = this.pclass.head.Top();
+                headTop = this.pclass.head.Top;
             }
 
             if (headTop == null)
@@ -327,14 +324,11 @@ internal sealed class WANDScorer : Scorer
             }
             else
             {
-                return this.pclass.doc = headTop.doc;
+                return this.pclass.doc = headTop.Doc;
             }
         }
 
-        public override long Cost()
-        {
-            return this.pclass.cost;
-        }
+        public override long Cost => this.pclass.cost;
 
         private readonly WANDScorer pclass;
         public AnonymousDocIdSetIterator(WANDScorer pclass)
@@ -372,7 +366,7 @@ internal sealed class WANDScorer : Scorer
                     this.pclass.AdvanceTail();
                     if (this.pclass.scoreMode == ScoreMode.TopScores && this.pclass.lead != prevLead)
                     {
-                        if (Asserts.Enabled && !(prevLead == this.pclass.lead.next))
+                        if (Asserts.Enabled && !(prevLead == this.pclass.lead.Next))
                             throw new InvalidOperationException("prevLead==lead.next");
                         scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FloatMantissaBits), this.pclass.scalingFactor);
                     }
@@ -384,10 +378,13 @@ internal sealed class WANDScorer : Scorer
             return true;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // maximum number of scorer that matches() might advance
-            return this.pclass.tail.Length;
+            get
+            {
+                // maximum number of scorer that matches() might advance
+                return this.pclass.tail.Length;
+            }
         }
 
         private readonly WANDScorer pclass;
@@ -402,12 +399,12 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private void AddLead(DisiWrapper lead)
     {
-        lead.next = this.lead;
+        lead.Next = this.lead;
         this.lead = lead;
         freq += 1;
         if (scoreMode == ScoreMode.TopScores)
         {
-            leadScore += lead.scorable.Score();
+            leadScore += lead.Scorable.Score();
         }
     }
 
@@ -416,9 +413,9 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private void AddUnpositionedLead(DisiWrapper lead)
     {
-        if (Asserts.Enabled && !(lead.doc == -1))
+        if (Asserts.Enabled && !(lead.Doc == -1))
             throw new InvalidOperationException("lead.doc==-1");
-        lead.next = this.lead;
+        lead.Next = this.lead;
         this.lead = lead;
         freq += 1;
     }
@@ -428,12 +425,12 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private void PushBackLeads(int target)
     {
-        for (DisiWrapper s = lead; s != null; s = s.next)
+        for (DisiWrapper s = lead; s != null; s = s.Next)
         {
             DisiWrapper evicted = InsertTailWithOverFlow(s);
             if (evicted != null)
             {
-                evicted.doc = evicted.iterator.Advance(target);
+                evicted.Doc = evicted.Iterator.Advance(target);
                 head.Add(evicted);
             }
         }
@@ -446,19 +443,19 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private DisiWrapper AdvanceHead(int target)
     {
-        DisiWrapper headTop = head.Top();
-        while (headTop != null && headTop.doc < target)
+        DisiWrapper headTop = head.Top;
+        while (headTop != null && headTop.Doc < target)
         {
             DisiWrapper evicted = InsertTailWithOverFlow(headTop);
             if (evicted != null)
             {
-                evicted.doc = evicted.iterator.Advance(target);
+                evicted.Doc = evicted.Iterator.Advance(target);
                 headTop = head.UpdateTop(evicted);
             }
             else
             {
                 head.Pop();
-                headTop = head.Top();
+                headTop = head.Top;
             }
         }
 
@@ -467,8 +464,8 @@ internal sealed class WANDScorer : Scorer
 
     private void AdvanceTail(DisiWrapper disi)
     {
-        disi.doc = disi.iterator.Advance(doc);
-        if (disi.doc == doc)
+        disi.Doc = disi.Iterator.Advance(doc);
+        if (disi.Doc == doc)
         {
             AddLead(disi);
         }
@@ -501,22 +498,22 @@ internal sealed class WANDScorer : Scorer
         // NoMoreDocs, this scorer will effectively implement WAND rather than block-max WAND.
         foreach (DisiWrapper w in head)
         {
-            if (w.doc <= newUpTo && w.cost <= leadCost)
+            if (w.Doc <= newUpTo && w.Cost <= leadCost)
             {
-                newUpTo = Math.Min(w.scorer.AdvanceShallow(w.doc), newUpTo);
+                newUpTo = Math.Min(w.Scorer.AdvanceShallow(w.Doc), newUpTo);
             }
         }
 
         // Only look at the tail if none of the `head` clauses had a block we could reuse and if its
         // cost is less than or equal to the lead cost.
-        if (newUpTo == DocIdSetIterator.NoMoreDocs && tailSize > 0 && tail[0].cost <= leadCost)
+        if (newUpTo == DocIdSetIterator.NoMoreDocs && tailSize > 0 && tail[0].Cost <= leadCost)
         {
-            newUpTo = tail[0].scorer.AdvanceShallow(target);
+            newUpTo = tail[0].Scorer.AdvanceShallow(target);
             // upTo must be on or after the least `head` doc
-            DisiWrapper headTop = head.Top();
+            DisiWrapper headTop = head.Top;
             if (headTop != null)
             {
-                newUpTo = Math.Max(newUpTo, headTop.doc);
+                newUpTo = Math.Max(newUpTo, headTop.Doc);
             }
         }
 
@@ -524,9 +521,9 @@ internal sealed class WANDScorer : Scorer
         // Now update the max scores of clauses that are before upTo.
         foreach (DisiWrapper w in head)
         {
-            if (w.doc <= upTo)
+            if (w.Doc <= upTo)
             {
-                w.scaledMaxScore = ScaleMaxScore(w.scorer.GetMaxScore(newUpTo), scalingFactor);
+                w.scaledMaxScore = ScaleMaxScore(w.Scorer.GetMaxScore(newUpTo), scalingFactor);
             }
         }
 
@@ -534,8 +531,8 @@ internal sealed class WANDScorer : Scorer
         for (int i = 0; i < tailSize; ++i)
         {
             DisiWrapper w = tail[i];
-            w.scorer.AdvanceShallow(target);
-            w.scaledMaxScore = ScaleMaxScore(w.scorer.GetMaxScore(upTo), scalingFactor);
+            w.Scorer.AdvanceShallow(target);
+            w.scaledMaxScore = ScaleMaxScore(w.Scorer.GetMaxScore(upTo), scalingFactor);
             // the heap might need to be reordered
             UpHeapMaxScore(tail, i);
             tailMaxScore += w.scaledMaxScore;
@@ -546,7 +543,7 @@ internal sealed class WANDScorer : Scorer
         while (tailSize > 0 && tailMaxScore >= minCompetitiveScore)
         {
             DisiWrapper w = PopTail();
-            w.doc = w.iterator.Advance(target);
+            w.Doc = w.Iterator.Advance(target);
             head.Add(w);
         }
     }
@@ -569,12 +566,12 @@ internal sealed class WANDScorer : Scorer
                 target = Math.Max(target, upTo + 1);
                 UpdateMaxScores(target);
             }
-            else if (head.Top().doc > upTo)
+            else if (head.Top.Doc > upTo)
             {
                 // We have a next candidate but it's not in the current block. We need to
                 // move to the next block in order to not miss any potential hits between
-                // `target` and `head.top().doc`.
-                if (Asserts.Enabled && !(head.Top().doc >= target))
+                // `target` and `head.Top.doc`.
+                if (Asserts.Enabled && !(head.Top.Doc >= target))
                     throw new InvalidOperationException("head.Top().doc>=target");
                 UpdateMaxScores(target);
                 break;
@@ -585,7 +582,7 @@ internal sealed class WANDScorer : Scorer
             }
         }
 
-        if (Asserts.Enabled && !(head.Count() == 0 || head.Top().doc <= upTo))
+        if (Asserts.Enabled && !(head.Count() == 0 || head.Top.Doc <= upTo))
             throw new InvalidOperationException("head.Count==0||head.Top().doc<=upTo");
         if (Asserts.Enabled && !(upTo >= target))
             throw new InvalidOperationException("upTo>=target");
@@ -600,16 +597,16 @@ internal sealed class WANDScorer : Scorer
         // The top of `head` defines the next potential match
         // pop all documents which are on this doc
         lead = head.Pop();
-        if (Asserts.Enabled && !(doc == lead.doc))
+        if (Asserts.Enabled && !(doc == lead.Doc))
             throw new InvalidOperationException("doc==lead.doc");
-        lead.next = null;
+        lead.Next = null;
         freq = 1;
         if (scoreMode == ScoreMode.TopScores)
         {
-            leadScore = lead.scorable.Score();
+            leadScore = lead.Scorable.Score();
         }
 
-        while (head.Count() > 0 && head.Top().doc == doc)
+        while (head.Count() > 0 && head.Top.Doc == doc)
         {
             AddLead(head.Pop());
         }
@@ -644,9 +641,9 @@ internal sealed class WANDScorer : Scorer
         if (scoreMode != ScoreMode.TopScores)
         {
             // With TopScores, the score was already computed on the fly.
-            for (DisiWrapper s = lead; s != null; s = s.next)
+            for (DisiWrapper s = lead; s != null; s = s.Next)
             {
-                leadScore += s.scorable.Score();
+                leadScore += s.Scorable.Score();
             }
         }
 
@@ -661,13 +658,13 @@ internal sealed class WANDScorer : Scorer
         {
             // Use <= instead of < so we still propagate and use the block boundary when already at
             // target.
-            if (scorer.DocID() <= target)
+            if (scorer.DocID <= target)
             {
                 newUpTo = Math.Min(newUpTo, scorer.AdvanceShallow(target));
             }
-            else if (scorer.DocID() != DocIdSetIterator.NoMoreDocs)
+            else if (scorer.DocID != DocIdSetIterator.NoMoreDocs)
             {
-                newUpTo = Math.Min(newUpTo, scorer.DocID() - 1);
+                newUpTo = Math.Min(newUpTo, scorer.DocID - 1);
             }
         }
 
@@ -679,7 +676,7 @@ internal sealed class WANDScorer : Scorer
         double maxScoreSum = 0;
         foreach (Scorer scorer in allScorers)
         {
-            if (scorer.DocID() <= upTo)
+            if (scorer.DocID <= upTo)
             {
                 maxScoreSum += scorer.GetMaxScore(upTo);
             }
@@ -688,10 +685,7 @@ internal sealed class WANDScorer : Scorer
         return (float)MathUtil.SumUpperBound(maxScoreSum, allScorers.Length);
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
     /// <summary>
     /// Insert an entry in 'tail' and evict the least-costly scorer if full.
@@ -815,7 +809,7 @@ internal sealed class WANDScorer : Scorer
         }
         else
         {
-            return w1.cost < w2.cost;
+            return w1.Cost < w2.Cost;
         }
     }
 }

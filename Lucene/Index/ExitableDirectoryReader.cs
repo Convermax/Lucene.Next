@@ -73,9 +73,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitablePointValues(pointValues, queryTimeout);
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = @in.Terms(field);
+            Terms terms = @in.GetTerms(field);
             if (terms == null)
             {
                 return null;
@@ -86,15 +86,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
 
         // this impl does not change deletes or data so we can delegate the
         // CacheHelpers
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
         public override NumericDocValues GetNumericDocValues(string field)
         {
@@ -455,13 +449,13 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 this.@in = @in;
             }
 
-            public override IBits Bits()
+            public override IBits GetBits()
             {
                 if (bits == null)
                 {
                     // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
                     // match all docs to allow timeout checking.
-                    IBits updatedAcceptDocs = @in.Bits() == null ? new IBits.MatchAllBits(this.pclass.MaxDoc()) : @in.Bits();
+                    IBits updatedAcceptDocs = @in.GetBits() == null ? new IBits.MatchAllBits(this.pclass.MaxDoc) : @in.GetBits();
                     bits = new AnonymousBits(this, updatedAcceptDocs);
                 }
 
@@ -482,10 +476,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                     return updatedAcceptDocs[index];
                 }
 
-                public int Length()
-                {
-                    return updatedAcceptDocs.Length();
-                }
+                public int Length => updatedAcceptDocs.Length;
 
                 private readonly ExitableAcceptDocs pclass;
                 private readonly // when acceptDocs is null due to no doc deleted, we will instantiate a new one that would
@@ -500,9 +491,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 }
             }
 
-            public override DocIdSetIterator GetEnumerator()
+            public override DocIdSetIterator GetIterator()
             {
-                return new AnonymousFilterDocIdSetIterator(@in.GetEnumerator(), this);
+                return new AnonymousFilterDocIdSetIterator(@in.GetIterator(), this);
             }
 
             private sealed class AnonymousFilterDocIdSetIterator : FilterDocIdSetIterator
@@ -541,10 +532,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 }
             }
 
-            public override int Cost()
-            {
-                return @in.Cost();
-            }
+            public override int Cost => @in.Cost;
 
             private readonly ExitableFilterAtomicReader pclass;
         }
@@ -605,14 +593,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 this.vectorValues = vectorValues;
             }
 
-            public override int Dimension()
-            {
-                return vectorValues.Dimension();
-            }
+            public override int Dimension => vectorValues.Dimension;
 
-            public override float[] VectorValue(int ord)
+            public override float[] GetVectorValue(int ord)
             {
-                return vectorValues.VectorValue(ord);
+                return vectorValues.GetVectorValue(ord);
             }
 
             public override bool Prefetch(int ord, int count)
@@ -625,19 +610,16 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.OrdToDoc(ord);
             }
 
-            public override int Size()
+            public override int Count => vectorValues.Count;
+
+            public override DocIndexIterator GetIterator()
             {
-                return vectorValues.Size();
+                return CreateExitableIterator(vectorValues.GetIterator(), this.pclass.queryTimeout);
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override IVectorScorer GetScorer(float[] target)
             {
-                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
-            }
-
-            public override IVectorScorer Scorer(float[] target)
-            {
-                return vectorValues.Scorer(target);
+                return vectorValues.GetScorer(target);
             }
 
             public override FloatVectorValues Copy()
@@ -660,14 +642,11 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 this.vectorValues = vectorValues;
             }
 
-            public override int Dimension()
-            {
-                return vectorValues.Dimension();
-            }
+            public override int Dimension => vectorValues.Dimension;
 
-            public override short[] VectorValue(int ord)
+            public override short[] GetVectorValue(int ord)
             {
-                return vectorValues.VectorValue(ord);
+                return vectorValues.GetVectorValue(ord);
             }
 
             public override bool Prefetch(int ord, int count)
@@ -680,19 +659,16 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.OrdToDoc(ord);
             }
 
-            public override int Size()
+            public override int Count => vectorValues.Count;
+
+            public override DocIndexIterator GetIterator()
             {
-                return vectorValues.Size();
+                return CreateExitableIterator(vectorValues.GetIterator(), this.pclass.queryTimeout);
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override IVectorScorer GetScorer(short[] target)
             {
-                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
-            }
-
-            public override IVectorScorer Scorer(short[] target)
-            {
-                return vectorValues.Scorer(target);
+                return vectorValues.GetScorer(target);
             }
 
             public override Float16VectorValues Copy()
@@ -714,19 +690,13 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 this.vectorValues = vectorValues;
             }
 
-            public override int Dimension()
-            {
-                return vectorValues.Dimension();
-            }
+            public override int Dimension => vectorValues.Dimension;
 
-            public override int Size()
-            {
-                return vectorValues.Size();
-            }
+            public override int Count => vectorValues.Count;
 
-            public override byte[] VectorValue(int ord)
+            public override byte[] GetVectorValue(int ord)
             {
-                return vectorValues.VectorValue(ord);
+                return vectorValues.GetVectorValue(ord);
             }
 
             public override bool Prefetch(int ord, int count)
@@ -739,14 +709,14 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                 return vectorValues.OrdToDoc(ord);
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override DocIndexIterator GetIterator()
             {
-                return CreateExitableIterator(vectorValues.GetEnumerator(), this.pclass.queryTimeout);
+                return CreateExitableIterator(vectorValues.GetIterator(), this.pclass.queryTimeout);
             }
 
-            public override IVectorScorer Scorer(byte[] target)
+            public override IVectorScorer GetScorer(byte[] target)
             {
-                return vectorValues.Scorer(target);
+                return vectorValues.GetScorer(target);
             }
 
             public override ByteVectorValues Copy()
@@ -768,15 +738,9 @@ public class ExitableDirectoryReader : FilterDirectoryReader
     private sealed class AnonymousDocIndexIterator : KnnVectorValues.DocIndexIterator
     {
         private int nextCheck;
-        public override int Index()
-        {
-            return @delegate.Index();
-        }
+        public override int Index => @delegate.Index;
 
-        public override int DocID()
-        {
-            return @delegate.DocID();
-        }
+        public override int DocID => @delegate.DocID;
 
         public override int NextDoc()
         {
@@ -790,10 +754,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return doc;
         }
 
-        public override long Cost()
-        {
-            return @delegate.Cost();
-        }
+        public override long Cost => @delegate.Cost;
 
         public override int Advance(int target)
         {
@@ -864,46 +825,67 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitablePointTree(@in, @in.GetPointTree(), queryTimeout);
         }
 
-        public override byte[] GetMinPackedValue()
+        public override byte[] MinPackedValue
         {
-            CheckAndThrow();
-            return @in.GetMinPackedValue();
+            get
+            {
+                CheckAndThrow();
+                return @in.MinPackedValue;
+            }
         }
 
-        public override byte[] GetMaxPackedValue()
+        public override byte[] MaxPackedValue
         {
-            CheckAndThrow();
-            return @in.GetMaxPackedValue();
+            get
+            {
+                CheckAndThrow();
+                return @in.MaxPackedValue;
+            }
         }
 
-        public override int GetNumDimensions()
+        public override int NumDimensions
         {
-            CheckAndThrow();
-            return @in.GetNumDimensions();
+            get
+            {
+                CheckAndThrow();
+                return @in.NumDimensions;
+            }
         }
 
-        public override int GetNumIndexDimensions()
+        public override int NumIndexDimensions
         {
-            CheckAndThrow();
-            return @in.GetNumIndexDimensions();
+            get
+            {
+                CheckAndThrow();
+                return @in.NumIndexDimensions;
+            }
         }
 
-        public override int GetBytesPerDimension()
+        public override int BytesPerDimension
         {
-            CheckAndThrow();
-            return @in.GetBytesPerDimension();
+            get
+            {
+                CheckAndThrow();
+                return @in.BytesPerDimension;
+            }
         }
 
-        public override long Size()
+        public override long Count
         {
-            CheckAndThrow();
-            return @in.Size();
+            get
+            {
+                CheckAndThrow();
+                return @in.Count;
+            }
         }
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            CheckAndThrow();
-            return @in.GetDocCount();
+            get
+            {
+                CheckAndThrow();
+                return @in.DocCount;
+            }
         }
     }
 
@@ -971,22 +953,31 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return @in.MoveToParent();
         }
 
-        public virtual byte[] GetMinPackedValue()
+        public virtual byte[] MinPackedValue
         {
-            CheckAndThrowWithSampling();
-            return @in.GetMinPackedValue();
+            get
+            {
+                CheckAndThrowWithSampling();
+                return @in.MinPackedValue;
+            }
         }
 
-        public virtual byte[] GetMaxPackedValue()
+        public virtual byte[] MaxPackedValue
         {
-            CheckAndThrowWithSampling();
-            return @in.GetMaxPackedValue();
+            get
+            {
+                CheckAndThrowWithSampling();
+                return @in.MaxPackedValue;
+            }
         }
 
-        public virtual long Size()
+        public virtual long Count
         {
-            CheckAndThrow();
-            return @in.Size();
+            get
+            {
+                CheckAndThrow();
+                return @in.Count;
+            }
         }
 
         public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
@@ -1093,20 +1084,14 @@ public class ExitableDirectoryReader : FilterDirectoryReader
             return new ExitableTermsEnum(termsEnum, queryTimeout);
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
-            return new ExitableTermsEnum(@in.GetEnumerator(), queryTimeout);
+            return new ExitableTermsEnum(@in.GetIterator(), queryTimeout);
         }
 
-        public override BytesRef GetMin()
-        {
-            return @in.GetMin();
-        }
+        public override BytesRef Min => @in.Min;
 
-        public override BytesRef GetMax()
-        {
-            return @in.GetMax();
-        }
+        public override BytesRef Max => @in.Max;
     }
 
     /// <summary>
@@ -1182,10 +1167,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
         return new ExitableDirectoryReader(@in, queryTimeout);
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return @in.GetReaderCacheHelper();
-    }
+    public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
     public override string ToString()
     {

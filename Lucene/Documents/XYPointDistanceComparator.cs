@@ -66,10 +66,10 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
             XYRectangle rectangle = XYRectangle.FromPointDistance((float)x, (float)y, (float)bottom);
             // pre-encode our box to our integer encoding, so we don't have to decode
             // to double values for uncompetitive hits. This has some cost!
-            this.minX = XYEncodingUtils.Encode(rectangle.minX);
-            this.maxX = XYEncodingUtils.Encode(rectangle.maxX);
-            this.minY = XYEncodingUtils.Encode(rectangle.minY);
-            this.maxY = XYEncodingUtils.Encode(rectangle.maxY);
+            this.minX = XYEncodingUtils.Encode(rectangle.MinX);
+            this.maxX = XYEncodingUtils.Encode(rectangle.MaxX);
+            this.minY = XYEncodingUtils.Encode(rectangle.MinY);
+            this.maxY = XYEncodingUtils.Encode(rectangle.MaxY);
         }
 
         setBottomCounter++;
@@ -82,12 +82,12 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
 
     private void SetValues()
     {
-        if (valuesDocID != currentDocs.DocID())
+        if (valuesDocID != currentDocs.DocID)
         {
-            if (Asserts.Enabled && !(valuesDocID < currentDocs.DocID()))
-                throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
-            valuesDocID = currentDocs.DocID();
-            int count = currentDocs.DocValueCount();
+            if (Asserts.Enabled && !(valuesDocID < currentDocs.DocID))
+                throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID);
+            valuesDocID = currentDocs.DocID;
+            int count = currentDocs.DocValueCount;
             if (count > currentValues.Length)
             {
                 currentValues = new long[ArrayUtil.Oversize(count, sizeof(long))];
@@ -102,18 +102,18 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
 
     public virtual int CompareBottom(int doc)
     {
-        if (doc > currentDocs.DocID())
+        if (doc > currentDocs.DocID)
         {
             currentDocs.Advance(doc);
         }
 
-        if (doc < currentDocs.DocID())
+        if (doc < currentDocs.DocID)
         {
             return DoubleUtils.Compare(bottom, double.PositiveInfinity);
         }
 
         SetValues();
-        int numValues = currentDocs.DocValueCount();
+        int numValues = currentDocs.DocValueCount;
         int cmp = -1;
         for (int i = 0; i < numValues; i++)
         {
@@ -155,8 +155,8 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
 
     public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        LeafReader reader = context.Reader();
-        FieldInfo info = reader.GetFieldInfos().FieldInfo(field);
+        LeafReader reader = context.Reader;
+        FieldInfo info = reader.FieldInfos.GetFieldInfo(field);
         if (info != null)
         {
             XYDocValuesField.CheckCompatible(info);
@@ -167,7 +167,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
         return this;
     }
 
-    public override double Value(int slot)
+    public override double GetValue(int slot)
     {
         return values[slot];
     }
@@ -179,16 +179,16 @@ internal class XYPointDistanceComparator : FieldComparator<double>, ILeafFieldCo
 
     internal virtual double SortKey(int doc)
     {
-        if (doc > currentDocs.DocID())
+        if (doc > currentDocs.DocID)
         {
             currentDocs.Advance(doc);
         }
 
         double minValue = double.PositiveInfinity;
-        if (doc == currentDocs.DocID())
+        if (doc == currentDocs.DocID)
         {
             SetValues();
-            int numValues = currentDocs.DocValueCount();
+            int numValues = currentDocs.DocValueCount;
             for (int i = 0; i < numValues; i++)
             {
                 long encoded = currentValues[i];

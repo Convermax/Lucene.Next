@@ -415,7 +415,7 @@ public sealed class ForUtil
 
     internal static void Decode8(PostingDecodingUtil pdu, int[] ints)
     {
-        pdu.@in.ReadInts(ints, 0, 64);
+        pdu.In.ReadInts(ints, 0, 64);
     }
 
     internal static void Decode9(PostingDecodingUtil pdu, int[] tmp, int[] ints)
@@ -574,6 +574,6 @@ public sealed class ForUtil
 
     internal static void Decode16(PostingDecodingUtil pdu, int[] ints)
     {
-        pdu.@in.ReadInts(ints, 0, 128);
+        pdu.In.ReadInts(ints, 0, 128);
     }
 }

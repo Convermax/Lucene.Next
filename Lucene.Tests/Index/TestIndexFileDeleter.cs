@@ -17,16 +17,16 @@ public class TestIndexFileDeleter : LuceneTestCase
         MergePolicy mergePolicy = NewLogMergePolicy(10);
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
         // This test expects all of its segments to be in CFS
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
-        writer.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
+        writer.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         int i;
         for (i = 0; i < 35; i++)
         {
             AddDoc(writer, i);
         }
 
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        writer.GetConfig().SetUseCompoundFile(false);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
+        writer.Config.SetUseCompoundFile(false);
         for (; i < 45; i++)
         {
             AddDoc(writer, i);
@@ -40,9 +40,9 @@ public class TestIndexFileDeleter : LuceneTestCase
         writer.Dispose();
         // read in index to try to not depend on codec-specific filenames so much
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        SegmentInfo si0 = sis.Info(0).info;
-        SegmentInfo si1 = sis.Info(1).info;
-        SegmentInfo si3 = sis.Info(3).info;
+        SegmentInfo si0 = sis.GetInfo(0).Info;
+        SegmentInfo si1 = sis.GetInfo(1).Info;
+        SegmentInfo si3 = sis.GetInfo(3).Info;
         // Now, artificially create an extra .del file & extra
         // .s0 file:
         string[] files = dir.ListAll();
@@ -62,7 +62,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // Create a bogus separate del file for a
         // non-existent segment:
         CopyFile(dir, "_0_1" + ext, "_188_1" + ext);
-        string[] cfsFiles0 = si0.GetCodec() is SimpleTextCodec ? new string[]
+        string[] cfsFiles0 = si0.Codec is SimpleTextCodec ? new string[]
         {
             "_0.scf"
         }
@@ -79,7 +79,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // Create a bogus cfs file shadowing a non-cfs segment:
         // TODO: assert is bogus (relies upon codec-specific filenames)
         AssertTrue(SlowFileExists(dir, "_3.fdt") || SlowFileExists(dir, "_3.fld"));
-        string[] cfsFiles3 = si3.GetCodec() is SimpleTextCodec ? new string[]
+        string[] cfsFiles3 = si3.Codec is SimpleTextCodec ? new string[]
         {
             "_3.scf"
         }
@@ -94,7 +94,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             AssertFalse(SlowFileExists(dir, f));
         }
 
-        string[] cfsFiles1 = si1.GetCodec() is SimpleTextCodec ? new string[]
+        string[] cfsFiles1 = si1.Codec is SimpleTextCodec ? new string[]
         {
             "_1.scf"
         }
@@ -167,7 +167,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         IndexInput @in = dir.OpenInput(src, NewIOContext(Random()));
         IndexOutput @out = dir.CreateOutput(dest, NewIOContext(Random()));
         byte[] b = new byte[1024];
-        long remainder = @in.Length();
+        long remainder = @in.Length;
         while (remainder > 0)
         {
             int len = (int)Math.Min(b.Length, remainder);
@@ -214,10 +214,10 @@ public class TestIndexFileDeleter : LuceneTestCase
         // empty commit
         new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.GetGeneration());
+        AssertEquals(1, sis.Generation);
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(1, sis.GetGeneration());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(1, sis.Generation);
         dir.Dispose();
     }
 
@@ -229,16 +229,16 @@ public class TestIndexFileDeleter : LuceneTestCase
         // empty commit
         new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.GetGeneration());
+        AssertEquals(1, sis.Generation);
         // add trash commit
         dir.CreateOutput(IndexFileNames.Segments + "_2", IOContext.Default).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(2, sis.GetGeneration());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(2, sis.Generation);
         // add another trash commit
         dir.CreateOutput(IndexFileNames.Segments + "_4", IOContext.Default).Dispose();
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(4, sis.GetGeneration());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(4, sis.Generation);
         dir.Dispose();
     }
 
@@ -248,27 +248,27 @@ public class TestIndexFileDeleter : LuceneTestCase
         // empty commit
         new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(0, sis.counter);
+        AssertEquals(0, sis.Counter);
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(0, sis.counter);
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(0, sis.Counter);
         // add trash per-segment file
         dir.CreateOutput(IndexFileNames.SegmentFileName("_0", "", "foo"), IOContext.Default).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(1, sis.counter);
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(1, sis.Counter);
         // add trash per-segment file
         dir.CreateOutput(IndexFileNames.SegmentFileName("_3", "", "foo"), IOContext.Default).Dispose();
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(4, sis.counter);
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(4, sis.Counter);
         // ensure we write _4 segment next
         IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
         iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals("_4", sis.Info(0).info.name);
-        AssertEquals(5, sis.counter);
+        AssertEquals("_4", sis.GetInfo(0).Info.Name);
+        AssertEquals(5, sis.Counter);
         dir.Dispose();
     }
 
@@ -282,15 +282,15 @@ public class TestIndexFileDeleter : LuceneTestCase
         iw.Dispose();
         // no deletes: start at 1
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.Info(0).GetNextDelGen());
+        AssertEquals(1, sis.GetInfo(0).NextDelGen);
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(1, sis.Info(0).GetNextDelGen());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(1, sis.GetInfo(0).NextDelGen);
         // add trash per-segment deletes file
         dir.CreateOutput(IndexFileNames.FileNameFromGeneration("_0", "del", 2), IOContext.Default).Dispose();
         // ensure inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(3, sis.Info(0).GetNextDelGen());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(3, sis.GetInfo(0).NextDelGen);
         dir.Dispose();
     }
 
@@ -302,12 +302,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         // empty commit
         new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.GetGeneration());
+        AssertEquals(1, sis.Generation);
         // add trash file
         dir.CreateOutput(IndexFileNames.Segments + "_", IOContext.Default).Dispose();
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(1, sis.GetGeneration());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(1, sis.Generation);
         dir.Dispose();
     }
 
@@ -321,12 +321,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         iw.Dispose();
         // no deletes: start at 1
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        AssertEquals(1, sis.Info(0).GetNextDelGen());
+        AssertEquals(1, sis.GetInfo(0).NextDelGen);
         // add trash file
         dir.CreateOutput("_1_A", IOContext.Default).Dispose();
         // no inflation
-        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
-        AssertEquals(1, sis.Info(0).GetNextDelGen());
+        InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.Default);
+        AssertEquals(1, sis.GetInfo(0).NextDelGen);
         dir.Dispose();
     }
 
@@ -356,12 +356,12 @@ public class TestIndexFileDeleter : LuceneTestCase
         AtomicBoolean doFailExc = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(doFailExc));
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        MergeScheduler ms = iwc.GetMergeScheduler();
+        MergeScheduler ms = iwc.MergeScheduler;
         if (ms is ConcurrentMergeScheduler)
         {
             ConcurrentMergeScheduler suppressFakeFail = new AnonymousConcurrentMergeScheduler();
             ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)ms;
-            suppressFakeFail.SetMaxMergesAndThreads(cms.GetMaxMergeCount(), cms.GetMaxThreadCount());
+            suppressFakeFail.SetMaxMergesAndThreads(cms.MaxMergeCount, cms.MaxThreadCount);
             iwc.SetMergeScheduler(suppressFakeFail);
         }
 
@@ -509,7 +509,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             }
 
             doFailExc.Set(false);
-            AssertFalse(w.w.IsOpen());
+            AssertFalse(w.w.IsOpen);
             foreach (string name in dir.ListAll())
             {
                 if (name.StartsWith(IndexFileNames.Segments))

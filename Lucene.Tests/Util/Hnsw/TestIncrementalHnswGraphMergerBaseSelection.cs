@@ -43,9 +43,9 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                 AssertEquals(2, segments.Count);
                 CodecReader a = segments[0];
                 CodecReader b = segments[1];
-                AssertEquals(ADocs, a.MaxDoc());
-                AssertEquals(ADocs - ADeletes, a.NumDocs());
-                AssertEquals(BDocs, b.NumDocs());
+                AssertEquals(ADocs, a.MaxDoc);
+                AssertEquals(ADocs - ADeletes, a.NumDocs);
+                AssertEquals(BDocs, b.NumDocs);
 
                 foreach (bool aFirst in new bool[] { true, false })
                 {
@@ -53,7 +53,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                     {
                         IncrementalHnswGraphMerger merger = AddReaders(aFirst ? ListUtils.Of(a, b) : ListUtils.Of(b, a), concurrent);
                         AssertNotNull(merger.largestGraphReader);
-                        AssertSame("aFirst=" + JavaText.Format(aFirst) + " concurrent=" + JavaText.Format(concurrent), b.GetVectorReader(), merger.largestGraphReader.reader);
+                        AssertSame("aFirst=" + JavaText.Format(aFirst) + " concurrent=" + JavaText.Format(concurrent), b.VectorReader, merger.largestGraphReader.Reader);
                     }
                 }
             }
@@ -89,8 +89,8 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                 int expectedLive = -1;
                 foreach (CodecReader segment in segments)
                 {
-                    int total = segment.MaxDoc();
-                    int live = segment.NumDocs();
+                    int total = segment.MaxDoc;
+                    int live = segment.NumDocs;
                     if ((total - live) * 100 / total <= DeletePctThreshold)
                     {
                         expectedLive = Math.Max(expectedLive, live);
@@ -110,8 +110,8 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
                         else
                         {
                             AssertNotNull(merger.largestGraphReader);
-                            CodecReader @base = Owner(segments, merger.largestGraphReader.reader);
-                            AssertEquals("concurrent=" + JavaText.Format(concurrent), expectedLive, @base.NumDocs());
+                            CodecReader @base = Owner(segments, merger.largestGraphReader.Reader);
+                            AssertEquals("concurrent=" + JavaText.Format(concurrent), expectedLive, @base.NumDocs);
                         }
                     }
                 }
@@ -121,11 +121,11 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
 
     private static IncrementalHnswGraphMerger AddReaders(IList<CodecReader> segments, bool concurrent)
     {
-        FieldInfo fieldInfo = segments[0].GetFieldInfos().FieldInfo(VectorField);
+        FieldInfo fieldInfo = segments[0].FieldInfos.GetFieldInfo(VectorField);
         IncrementalHnswGraphMerger merger = concurrent ? new ConcurrentHnswMerger(fieldInfo, null, M, BeamWidth, null, 2) : new IncrementalHnswGraphMerger(fieldInfo, null, M, BeamWidth);
         foreach (CodecReader segment in segments)
         {
-            merger.AddReader(segment.GetVectorReader(), doc => doc, segment.GetLiveDocs());
+            merger.AddReader(segment.VectorReader, doc => doc, segment.LiveDocs);
         }
 
         return merger;
@@ -135,7 +135,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     {
         foreach (CodecReader segment in segments)
         {
-            if (segment.GetVectorReader() == vectorReader)
+            if (segment.VectorReader == vectorReader)
             {
                 return segment;
             }
@@ -147,9 +147,9 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     private static IList<CodecReader> Segments(DirectoryReader reader)
     {
         IList<CodecReader> segments = new List<CodecReader>();
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            segments.Add((CodecReader)ctx.Reader());
+            segments.Add((CodecReader)ctx.Reader);
         }
 
         return segments;

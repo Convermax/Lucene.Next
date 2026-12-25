@@ -29,7 +29,7 @@ public class UniqueFieldQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is IFieldableNode fieldNode)
         {
-            QueryConfigHandler queryConfig = GetQueryConfigHandler();
+            QueryConfigHandler queryConfig = QueryConfigHandler;
             if (queryConfig == null)
             {
                 throw new ArgumentException("A config handler is expected by the processor UniqueFieldQueryNodeProcessor!");

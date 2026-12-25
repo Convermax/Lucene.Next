@@ -42,7 +42,7 @@ public sealed class QueryParserUtil
             throw new ArgumentException("queries.length != fields.length");
         BooleanQuery.Builder bQuery = new BooleanQuery.Builder();
         StandardQueryParser qp = new StandardQueryParser();
-        qp.SetAnalyzer(analyzer);
+        qp.Analyzer = analyzer;
         for (int i = 0; i < fields.Length; i++)
         {
             Query q = qp.Parse(queries[i], fields[i]);
@@ -90,7 +90,7 @@ public sealed class QueryParserUtil
             throw new ArgumentException("fields.length != flags.length");
         BooleanQuery.Builder bQuery = new BooleanQuery.Builder();
         StandardQueryParser qp = new StandardQueryParser();
-        qp.SetAnalyzer(analyzer);
+        qp.Analyzer = analyzer;
         for (int i = 0; i < fields.Length; i++)
         {
             Query q = qp.Parse(query, fields[i]);
@@ -138,7 +138,7 @@ public sealed class QueryParserUtil
             throw new ArgumentException("queries, fields, and flags array have have different length");
         BooleanQuery.Builder bQuery = new BooleanQuery.Builder();
         StandardQueryParser qp = new StandardQueryParser();
-        qp.SetAnalyzer(analyzer);
+        qp.Analyzer = analyzer;
         for (int i = 0; i < fields.Length; i++)
         {
             Query q = qp.Parse(queries[i], fields[i]);

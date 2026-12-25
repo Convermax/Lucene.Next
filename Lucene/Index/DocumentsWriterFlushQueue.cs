@@ -72,11 +72,14 @@ internal sealed class DocumentsWriterFlushQueue
         }
     }
 
-    internal bool HasTickets()
+    internal bool HasTickets
     {
-        if (Asserts.Enabled && !(ticketCount.Get() >= 0))
-            throw new InvalidOperationException("ticketCount should be >= 0 but was: " + ticketCount.Get());
-        return ticketCount.Get() != 0;
+        get
+        {
+            if (Asserts.Enabled && !(ticketCount.Get() >= 0))
+                throw new InvalidOperationException("ticketCount should be >= 0 but was: " + ticketCount.Get());
+            return ticketCount.Get() != 0;
+        }
     }
 
     private void InnerPurge(IOConsumer<FlushTicket> consumer)
@@ -91,7 +94,7 @@ internal sealed class DocumentsWriterFlushQueue
             {
                 var result = queue.TryPeek(out head);
                 // do this synced
-                canPublish = result && head.CanPublish();
+                canPublish = result && head.CanPublish;
             }
 
             if (canPublish)
@@ -158,10 +161,7 @@ internal sealed class DocumentsWriterFlushQueue
         }
     }
 
-    internal int GetTicketCount()
-    {
-        return ticketCount.Get();
-    }
+    internal int TicketCount => ticketCount.Get();
 
     internal sealed class FlushTicket
     {
@@ -176,10 +176,7 @@ internal sealed class DocumentsWriterFlushQueue
             this.hasSegment = hasSegment;
         }
 
-        internal bool CanPublish()
-        {
-            return hasSegment == false || segment != null || failed;
-        }
+        internal bool CanPublish => hasSegment == false || segment != null || failed;
 
         internal void MarkPublished()
         {
@@ -209,17 +206,11 @@ internal sealed class DocumentsWriterFlushQueue
         /// Returns the flushed segment or <c>null</c> if this flush ticket doesn't have a segment.
         /// This can be the case if this ticket represents a flushed global frozen updates package.
         /// </summary>
-        internal DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()
-        {
-            return segment;
-        }
+        internal DocumentsWriterPerThread.FlushedSegment FlushedSegment => segment;
 
         /// <summary>
         /// Returns a frozen global deletes package.
         /// </summary>
-        internal FrozenBufferedUpdates GetFrozenUpdates()
-        {
-            return frozenUpdates;
-        }
+        internal FrozenBufferedUpdates FrozenUpdates => frozenUpdates;
     }
 }

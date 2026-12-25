@@ -49,7 +49,7 @@ public class LatLonDocValuesField : Field
     public static readonly FieldType Type = new FieldType();
     static LatLonDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.DocValuesType = DocValuesType.SortedNumeric;
         Type.Freeze();
     }
 
@@ -86,9 +86,9 @@ public class LatLonDocValuesField : Field
     {
         // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
-        if (fieldInfo.GetDocValuesType() != DocValuesType.None && fieldInfo.GetDocValuesType() != Type.DocValuesType())
+        if (fieldInfo.DocValuesType != DocValuesType.None && fieldInfo.DocValuesType != Type.DocValuesType)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType().Name() + " but this type has docValuesType=" + Type.DocValuesType().Name() + ", is the field really a LatLonDocValuesField?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with docValuesType=" + fieldInfo.DocValuesType.Name() + " but this type has docValuesType=" + Type.DocValuesType.Name() + ", is the field really a LatLonDocValuesField?");
         }
     }
 
@@ -219,7 +219,7 @@ public class LatLonDocValuesField : Field
     {
         if (queryRelation == ShapeField.QueryRelation.Intersects && latLonGeometries.Length == 1 && latLonGeometries[0] is Rectangle rect)
         {
-            return NewSlowBoxQuery(field, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
+            return NewSlowBoxQuery(field, rect.MinLat, rect.MaxLat, rect.MinLon, rect.MaxLon);
         }
 
         if (queryRelation == ShapeField.QueryRelation.Contains)

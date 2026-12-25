@@ -12,7 +12,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
     public static Token Tok(int pos, string t, int start, int end)
     {
         Token tok = new Token(t, start, end);
-        tok.SetPositionIncrement(pos);
+        tok.PositionIncrement = pos;
         return tok;
     }
 
@@ -40,8 +40,8 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
                 ClearAttributes();
                 Token tok = toks.Current;
                 termAtt.SetEmpty().Append(tok);
-                offsetAtt.SetOffset(tok.StartOffset(), tok.EndOffset());
-                posIncAtt.SetPositionIncrement(tok.GetPositionIncrement());
+                offsetAtt.SetOffset(tok.StartOffset, tok.EndOffset);
+                posIncAtt.PositionIncrement = tok.PositionIncrement;
                 return true;
             }
             else

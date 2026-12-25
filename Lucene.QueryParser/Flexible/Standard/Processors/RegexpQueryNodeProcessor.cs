@@ -32,14 +32,14 @@ public class RegexpQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is RegexpQueryNode regexpNode)
         {
-            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+            Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
             if (analyzer != null)
             {
-                string text = regexpNode.GetText().ToString();
+                string text = regexpNode.Text.ToString();
                 // because we call utf8ToString, this will only work with the default
                 // TermToBytesRefAttribute
-                text = analyzer.Normalize(regexpNode.GetFieldAsString(), text).Utf8ToString();
-                regexpNode.SetText(text);
+                text = analyzer.Normalize(regexpNode.FieldAsString, text).Utf8ToString();
+                regexpNode.Text = text;
             }
         }
 

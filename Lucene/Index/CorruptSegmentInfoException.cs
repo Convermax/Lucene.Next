@@ -36,8 +36,5 @@ public class CorruptSegmentInfoException : CorruptIndexException
     /// <summary>
     /// Returns the name of the segment whose <c>.si</c> file could not be read.
     /// </summary>
-    public virtual string GetSegmentName()
-    {
-        return segmentName;
-    }
+    public virtual string SegmentName => segmentName;
 }

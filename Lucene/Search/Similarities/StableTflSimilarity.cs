@@ -188,13 +188,13 @@ public class StableTflSimilarity : Similarity
         }
     }
 
-    public sealed override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public sealed override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         float[] cache = new float[256];
         float[] termLengths = new float[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
-            float termLength = GetTermLength(termStats[i].term);
+            float termLength = GetTermLength(termStats[i].Term);
             termLengths[i] = termLength;
             for (int j = 0; j < cache.Length; j++)
             {
@@ -290,7 +290,7 @@ public class StableTflSimilarity : Similarity
             subs.Add(ExplainTF(freq));
             subs.Add(ExplainTR(termLengths, norm));
             float weight = cache[((byte)norm) & 0xFF];
-            return Explanation.Match(weight - weight / (1F + freq.GetValue().FloatValue() / k1), "score(freq=" + freq.GetValue() + "), computed as boost * tr * tf from:", subs);
+            return Explanation.Match(weight - weight / (1F + freq.Value.FloatValue / k1), "score(freq=" + freq.Value + "), computed as boost * tr * tf from:", subs);
         }
 
         private Explanation ExplainTR(float termLength, long norm)
@@ -320,7 +320,7 @@ public class StableTflSimilarity : Similarity
             {
                 Explanation trExplain = ExplainTR(termLength, norm);
                 details.Add(trExplain);
-                tr += trExplain.GetValue().FloatValue();
+                tr += trExplain.Value.FloatValue;
             }
 
             return Explanation.Match(tr, "tr, term rarity, computed as the sum of:", details);
@@ -334,7 +334,7 @@ public class StableTflSimilarity : Similarity
         private Explanation ExplainTF(Explanation freq)
         {
             IList<Explanation> subs = ListUtils.Of(freq, Explanation.Match(k1, "k1, term saturation parameter"));
-            return Explanation.Match(1F - 1F / (1 + freq.GetValue().FloatValue() / k1), "tf, computed as freq / (freq + k1) from:", subs);
+            return Explanation.Match(1F - 1F / (1 + freq.Value.FloatValue / k1), "tf, computed as freq / (freq + k1) from:", subs);
         }
     }
 
@@ -342,28 +342,19 @@ public class StableTflSimilarity : Similarity
     /// Returns the <c>k1</c> parameter.
     /// </summary>
     /// <seealso cref="StableTflSimilarity(float, float)"/>
-    public float GetK1()
-    {
-        return k1;
-    }
+    public float K1 => k1;
 
     /// <summary>
     /// Returns the <c>c</c> parameter.
     /// </summary>
     /// <seealso cref="StableTflSimilarity(float, float)"/>
-    public float GetC()
-    {
-        return c;
-    }
+    public float C => c;
 
     /// <summary>
     /// Returns the <c>k3</c> parameter for query-side term frequency saturation. A negative
     /// value means saturation is disabled.
     /// </summary>
-    public float GetK3()
-    {
-        return k3;
-    }
+    public float K3 => k3;
 
     public override string ToString()
     {

@@ -46,41 +46,41 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
 
     public override void BinaryField(FieldInfo fieldInfo, byte[] value)
     {
-        doc.Add(new StoredField(fieldInfo.name, value));
+        doc.Add(new StoredField(fieldInfo.Name, value));
     }
 
     public override void StringField(FieldInfo fieldInfo, string value)
     {
         FieldType ft = new FieldType(TextField.TypeStored);
-        ft.SetStoreTermVectors(fieldInfo.HasTermVectors());
-        ft.SetOmitNorms(fieldInfo.OmitsNorms());
-        ft.SetIndexOptions(fieldInfo.GetIndexOptions());
-        doc.Add(new StoredField(fieldInfo.name, Objects.RequireNonNull(value, "String value should not be null"), ft));
+        ft.SetStoreTermVectors(fieldInfo.HasTermVectors);
+        ft.SetOmitNorms(fieldInfo.OmitsNorms);
+        ft.SetIndexOptions(fieldInfo.IndexOptions);
+        doc.Add(new StoredField(fieldInfo.Name, Objects.RequireNonNull(value, "String value should not be null"), ft));
     }
 
     public override void IntField(FieldInfo fieldInfo, int value)
     {
-        doc.Add(new StoredField(fieldInfo.name, value));
+        doc.Add(new StoredField(fieldInfo.Name, value));
     }
 
     public override void LongField(FieldInfo fieldInfo, long value)
     {
-        doc.Add(new StoredField(fieldInfo.name, value));
+        doc.Add(new StoredField(fieldInfo.Name, value));
     }
 
     public override void FloatField(FieldInfo fieldInfo, float value)
     {
-        doc.Add(new StoredField(fieldInfo.name, value));
+        doc.Add(new StoredField(fieldInfo.Name, value));
     }
 
     public override void DoubleField(FieldInfo fieldInfo, double value)
     {
-        doc.Add(new StoredField(fieldInfo.name, value));
+        doc.Add(new StoredField(fieldInfo.Name, value));
     }
 
     public override Status NeedsField(FieldInfo fieldInfo)
     {
-        return fieldsToAdd == null || fieldsToAdd.Contains(fieldInfo.name) ? Status.Yes : Status.No;
+        return fieldsToAdd == null || fieldsToAdd.Contains(fieldInfo.Name) ? Status.Yes : Status.No;
     }
 
     /// <summary>
@@ -89,8 +89,5 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     /// <returns><see cref="Document"/> populated with stored fields. Note that only the stored information in
     ///     the field instances is valid, data such as indexing options, term vector options, etc is
     ///     not set.</returns>
-    public virtual Document GetDocument()
-    {
-        return doc;
-    }
+    public virtual Document Document => doc;
 }

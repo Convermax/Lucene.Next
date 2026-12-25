@@ -107,11 +107,11 @@ public class OptimizedScalarQuantizer
     /// <summary>
     /// Quantization result containing the lower and upper interval bounds, the additional correction
     /// </summary>
-    /// <param name = "lowerInterval">the lower interval bound</param>
-    /// <param name = "upperInterval">the upper interval bound</param>
-    /// <param name = "additionalCorrection">the additional correction</param>
-    /// <param name = "quantizedComponentSum">the sum of the quantized components</param>
-    public record QuantizationResult(float lowerInterval, float upperInterval, float additionalCorrection, int quantizedComponentSum)
+    /// <param name = "LowerInterval">the lower interval bound</param>
+    /// <param name = "UpperInterval">the upper interval bound</param>
+    /// <param name = "AdditionalCorrection">the additional correction</param>
+    /// <param name = "QuantizedComponentSum">the sum of the quantized components</param>
+    public record QuantizationResult(float LowerInterval, float UpperInterval, float AdditionalCorrection, int QuantizedComponentSum)
     {
     }
 

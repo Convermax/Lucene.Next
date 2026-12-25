@@ -71,10 +71,7 @@ public class TestEarlyTermination : LuceneTestCase
             }
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>

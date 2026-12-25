@@ -43,10 +43,10 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         int minSkipInterval;
-        if (state.segmentInfo.MaxDoc() > 1000000)
+        if (state.SegmentInfo.MaxDoc > 1000000)
         {
             // Test2BPostings can OOME otherwise:
             minSkipInterval = 3;
@@ -69,13 +69,13 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         long seed = seedRandom.NextLong();
         if (LuceneTestCase.Verbose)
         {
-            JavaSystem.Out.Println("MockRandomCodec: writing to seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
+            JavaSystem.Out.Println("MockRandomCodec: writing to seg=" + state.SegmentInfo.Name + " formatID=" + state.SegmentSuffix + " seed=" + seed);
         }
 
-        string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SeedExt);
-        using (IndexOutput @out = state.directory.CreateOutput(seedFileName, state.context))
+        string seedFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, SeedExt);
+        using (IndexOutput @out = state.Directory.CreateOutput(seedFileName, state.Context))
         {
-            CodecUtil.WriteIndexHeader(@out, "MockRandomSeed", 0, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, "MockRandomSeed", 0, state.SegmentInfo.Id, state.SegmentSuffix);
             @out.WriteLong(seed);
             CodecUtil.WriteFooter(@out);
         }
@@ -268,16 +268,16 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
-        string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SeedExt);
-        ChecksumIndexInput @in = state.directory.OpenChecksumInput(seedFileName);
-        CodecUtil.CheckIndexHeader(@in, "MockRandomSeed", 0, 0, state.segmentInfo.GetId(), state.segmentSuffix);
+        string seedFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, SeedExt);
+        ChecksumIndexInput @in = state.Directory.OpenChecksumInput(seedFileName);
+        CodecUtil.CheckIndexHeader(@in, "MockRandomSeed", 0, 0, state.SegmentInfo.Id, state.SegmentSuffix);
         long seed = @in.ReadLong();
         CodecUtil.CheckFooter(@in);
         if (LuceneTestCase.Verbose)
         {
-            JavaSystem.Out.Println("MockRandomCodec: reading from seg=" + state.segmentInfo.name + " formatID=" + state.segmentSuffix + " seed=" + seed);
+            JavaSystem.Out.Println("MockRandomCodec: reading from seg=" + state.SegmentInfo.Name + " formatID=" + state.SegmentSuffix + " seed=" + seed);
         }
 
         @in.Dispose();

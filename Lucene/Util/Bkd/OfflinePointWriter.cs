@@ -10,8 +10,8 @@ namespace Lucene.Util.Bkd;
 public sealed class OfflinePointWriter : IPointWriter
 {
     internal readonly Directory tempDir;
-    public readonly IndexOutput @out;
-    public readonly string name;
+    public readonly IndexOutput Out;
+    public readonly string Name;
     internal readonly BKDConfig config;
     internal long count;
     private bool closed;
@@ -21,8 +21,8 @@ public sealed class OfflinePointWriter : IPointWriter
     /// </summary>
     public OfflinePointWriter(BKDConfig config, Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
     {
-        this.@out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.Default);
-        this.name = @out.GetName();
+        this.Out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.Default);
+        this.Name = Out.Name;
         this.tempDir = tempDir;
         this.config = config;
         this.expectedCount = expectedCount;
@@ -32,11 +32,11 @@ public sealed class OfflinePointWriter : IPointWriter
     {
         if (Asserts.Enabled && !(closed == false))
             throw new InvalidOperationException("Point writer is already closed");
-        if (Asserts.Enabled && !(packedValue.Length == config.PackedBytesLength()))
-            throw new InvalidOperationException("[packedValue] must have length [" + config.PackedBytesLength() + "] but was [" + packedValue.Length + "]");
-        @out.WriteBytes(packedValue, 0, packedValue.Length);
+        if (Asserts.Enabled && !(packedValue.Length == config.PackedBytesLength))
+            throw new InvalidOperationException("[packedValue] must have length [" + config.PackedBytesLength + "] but was [" + packedValue.Length + "]");
+        Out.WriteBytes(packedValue, 0, packedValue.Length);
         // write bytes in big-endian order for comparing in lexicographically order
-        @out.WriteInt(Integer.ReverseBytes(docID));
+        Out.WriteInt(Integer.ReverseBytes(docID));
         count++;
         if (Asserts.Enabled && !(expectedCount == 0 || count <= expectedCount))
             throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
@@ -46,10 +46,10 @@ public sealed class OfflinePointWriter : IPointWriter
     {
         if (Asserts.Enabled && !(closed == false))
             throw new InvalidOperationException("Point writer is already closed");
-        BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
-        if (Asserts.Enabled && !(packedValueDocID.length == config.BytesPerDoc()))
-            throw new InvalidOperationException("[packedValue and docID] must have length [" + config.BytesPerDoc() + "] but was [" + packedValueDocID.length + "]");
-        @out.WriteBytes(packedValueDocID.bytes, packedValueDocID.offset, packedValueDocID.length);
+        BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes;
+        if (Asserts.Enabled && !(packedValueDocID.Length == config.BytesPerDoc))
+            throw new InvalidOperationException("[packedValue and docID] must have length [" + config.BytesPerDoc + "] but was [" + packedValueDocID.Length + "]");
+        Out.WriteBytes(packedValueDocID.Bytes, packedValueDocID.Offset, packedValueDocID.Length);
         count++;
         if (Asserts.Enabled && !(expectedCount == 0 || count <= expectedCount))
             throw new InvalidOperationException("expectedCount=" + expectedCount + " vs count=" + count);
@@ -57,7 +57,7 @@ public sealed class OfflinePointWriter : IPointWriter
 
     public IPointReader GetReader(long start, long length)
     {
-        byte[] buffer = new byte[config.BytesPerDoc()];
+        byte[] buffer = new byte[config.BytesPerDoc];
         return GetReader(start, length, buffer);
     }
 
@@ -69,13 +69,10 @@ public sealed class OfflinePointWriter : IPointWriter
             throw new InvalidOperationException("start=" + start + " length=" + length + " count=" + count);
         if (Asserts.Enabled && !(expectedCount == 0 || count == expectedCount))
             throw new InvalidOperationException("expectedCount==0||count==expectedCount");
-        return new OfflinePointReader(config, tempDir, name, start, length, reusableBuffer);
+        return new OfflinePointReader(config, tempDir, Name, start, length, reusableBuffer);
     }
 
-    public long Count()
-    {
-        return count;
-    }
+    public long Count => count;
 
     public void Dispose()
     {
@@ -83,11 +80,11 @@ public sealed class OfflinePointWriter : IPointWriter
         {
             try
             {
-                CodecUtil.WriteFooter(@out);
+                CodecUtil.WriteFooter(Out);
             }
             finally
             {
-                @out.Dispose();
+                Out.Dispose();
                 closed = true;
             }
         }
@@ -95,11 +92,11 @@ public sealed class OfflinePointWriter : IPointWriter
 
     public void Destroy()
     {
-        tempDir.DeleteFile(name);
+        tempDir.DeleteFile(Name);
     }
 
     public override string ToString()
     {
-        return "OfflinePointWriter(count=" + count + " tempFileName=" + name + ")";
+        return "OfflinePointWriter(count=" + count + " tempFileName=" + Name + ")";
     }
 }

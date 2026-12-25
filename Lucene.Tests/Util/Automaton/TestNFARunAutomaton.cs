@@ -15,7 +15,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None);
         Automaton nfa = regExp.ToAutomaton();
         NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
-        long estimation = runAutomaton.RamBytesUsed();
+        long estimation = runAutomaton.RamBytesUsed;
         long actual = RamUsageTester.RamUsed(runAutomaton);
         JUnitAssert.AssertEquals((double)actual, (double)estimation, (double)actual * 0.3);
     }
@@ -26,7 +26,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         {
             RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None);
             Automaton nfa = regExp.ToAutomaton();
-            if (nfa.IsDeterministic())
+            if (nfa.IsDeterministic)
             {
                 i--;
                 continue;
@@ -67,7 +67,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     public virtual void TestRandomAccessTransition()
     {
         Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None).ToAutomaton();
-        while (nfa.IsDeterministic())
+        while (nfa.IsDeterministic)
         {
             nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.None).ToAutomaton();
         }
@@ -101,7 +101,7 @@ public class TestNFARunAutomaton : LuceneTestCase
             automaton1.GetNextTransition(t1);
             automaton2.GetTransition(state, i, t2);
             AssertEquals(t1.ToString(), t2.ToString());
-            AssertRandomAccessTransition(automaton1, automaton2, t1.dest, visited);
+            AssertRandomAccessTransition(automaton1, automaton2, t1.Dest, visited);
         }
     }
 
@@ -181,7 +181,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 }
             }
 
-            if (a.IsDeterministic())
+            if (a.IsDeterministic)
             {
                 i--;
                 continue;
@@ -189,7 +189,7 @@ public class TestNFARunAutomaton : LuceneTestCase
 
             AutomatonQuery dfaQuery = new AutomatonQuery(new Term(FieldName), Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit));
             AutomatonQuery nfaQuery = new AutomatonQuery(new Term(FieldName), a);
-            AssertNotNull(nfaQuery.GetCompiled().nfaRunAutomaton);
+            AssertNotNull(nfaQuery.Compiled.nfaRunAutomaton);
             AssertEquals(searcher.Count(dfaQuery), searcher.Count(nfaQuery));
         }
 

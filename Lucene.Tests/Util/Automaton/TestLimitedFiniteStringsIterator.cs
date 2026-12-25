@@ -74,6 +74,6 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
         LimitedFiniteStringsIterator iterator = new LimitedFiniteStringsIterator(a, -1);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);
-        AssertEquals(2, iterator.Size());
+        AssertEquals(2, iterator.Count);
     }
 }

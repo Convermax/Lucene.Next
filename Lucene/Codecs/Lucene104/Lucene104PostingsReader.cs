@@ -48,23 +48,23 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     /// </summary>
     public Lucene104PostingsReader(SegmentReadState state)
     {
-        string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.MetaExtension);
+        string metaName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.MetaExtension);
         long expectedDocFileLength, expectedPosFileLength, expectedPayFileLength;
         int version;
-        using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput metaIn = state.Directory.OpenChecksumInput(metaName))
         {
             try
             {
-                version = CodecUtil.CheckIndexHeader(metaIn, MetaCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                version = CodecUtil.CheckIndexHeader(metaIn, MetaCodec, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 maxNumImpactsAtLevel0 = metaIn.ReadInt();
                 maxImpactNumBytesAtLevel0 = metaIn.ReadInt();
                 maxNumImpactsAtLevel1 = metaIn.ReadInt();
                 maxImpactNumBytesAtLevel1 = metaIn.ReadInt();
                 expectedDocFileLength = metaIn.ReadLong();
-                if (state.fieldInfos.HasProx())
+                if (state.FieldInfos.HasProx)
                 {
                     expectedPosFileLength = metaIn.ReadLong();
-                    if (state.fieldInfos.HasPayloads() || state.fieldInfos.HasOffsets())
+                    if (state.FieldInfos.HasPayloads || state.FieldInfos.HasOffsets)
                     {
                         expectedPayFileLength = metaIn.ReadLong();
                     }
@@ -97,23 +97,23 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         IndexInput docIn = null;
         IndexInput posIn = null;
         IndexInput payIn = null;
-        string docName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.DocExtension);
+        string docName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.DocExtension);
         try
         {
-            docIn = state.directory.OpenInput(docName, state.context.WithHints(FileTypeHint.Data, FileDataHint.Postings));
-            CodecUtil.CheckIndexHeader(docIn, DocCodec, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            docIn = state.Directory.OpenInput(docName, state.Context.WithHints(FileTypeHint.Data, FileDataHint.Postings));
+            CodecUtil.CheckIndexHeader(docIn, DocCodec, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
             CodecUtil.RetrieveChecksum(docIn, expectedDocFileLength);
-            if (state.fieldInfos.HasProx())
+            if (state.FieldInfos.HasProx)
             {
-                string proxName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.PosExtension);
-                posIn = state.directory.OpenInput(proxName, state.context.WithHints(FileTypeHint.Data));
-                CodecUtil.CheckIndexHeader(posIn, PosCodec, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                string proxName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.PosExtension);
+                posIn = state.Directory.OpenInput(proxName, state.Context.WithHints(FileTypeHint.Data));
+                CodecUtil.CheckIndexHeader(posIn, PosCodec, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
                 CodecUtil.RetrieveChecksum(posIn, expectedPosFileLength);
-                if (state.fieldInfos.HasPayloads() || state.fieldInfos.HasOffsets())
+                if (state.FieldInfos.HasPayloads || state.FieldInfos.HasOffsets)
                 {
-                    string payName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.PayExtension);
-                    payIn = state.directory.OpenInput(payName, state.context.WithHints(FileTypeHint.Data));
-                    CodecUtil.CheckIndexHeader(payIn, PayCodec, version, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                    string payName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.PayExtension);
+                    payIn = state.Directory.OpenInput(payName, state.Context.WithHints(FileTypeHint.Data));
+                    CodecUtil.CheckIndexHeader(payIn, PayCodec, version, version, state.SegmentInfo.Id, state.SegmentSuffix);
                     CodecUtil.RetrieveChecksum(payIn, expectedPayFileLength);
                 }
             }
@@ -132,7 +132,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     public override void Init(IndexInput termsIn, SegmentReadState state)
     {
         // Make sure we are talking to the matching postings writer
-        CodecUtil.CheckIndexHeader(termsIn, TermsCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+        CodecUtil.CheckIndexHeader(termsIn, TermsCodec, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
         int indexBlockSize = termsIn.ReadVInt();
         if (indexBlockSize != BlockSize)
         {
@@ -165,58 +165,58 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         IntBlockTermState termState = (IntBlockTermState)_termState;
         if (absolute)
         {
-            termState.docStartFP = 0;
-            termState.posStartFP = 0;
-            termState.payStartFP = 0;
+            termState.DocStartFP = 0;
+            termState.PosStartFP = 0;
+            termState.PayStartFP = 0;
         }
 
         long l = @in.ReadVLong();
         if ((l & 0x01) == 0)
         {
-            termState.docStartFP += l >>> 1;
-            if (termState.docFreq == 1)
+            termState.DocStartFP += l >>> 1;
+            if (termState.DocFreq == 1)
             {
-                termState.singletonDocID = @in.ReadVInt();
+                termState.SingletonDocID = @in.ReadVInt();
             }
             else
             {
-                termState.singletonDocID = -1;
+                termState.SingletonDocID = -1;
             }
         }
         else
         {
             if (Asserts.Enabled && !(absolute == false))
                 throw new InvalidOperationException("absolute==false");
-            if (Asserts.Enabled && !(termState.singletonDocID != -1))
+            if (Asserts.Enabled && !(termState.SingletonDocID != -1))
                 throw new InvalidOperationException("termState.singletonDocID!=-1");
-            termState.singletonDocID += (int)BitUtil.ZigZagDecode(l >>> 1);
+            termState.SingletonDocID += (int)BitUtil.ZigZagDecode(l >>> 1);
         }
 
-        if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions))
+        if (fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions))
         {
-            termState.posStartFP += @in.ReadVLong();
-            if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) || fieldInfo.HasPayloads())
+            termState.PosStartFP += @in.ReadVLong();
+            if (fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) || fieldInfo.HasPayloads)
             {
-                termState.payStartFP += @in.ReadVLong();
+                termState.PayStartFP += @in.ReadVLong();
             }
 
-            if (termState.totalTermFreq > BlockSize)
+            if (termState.TotalTermFreq > BlockSize)
             {
-                termState.lastPosBlockOffset = @in.ReadVLong();
+                termState.LastPosBlockOffset = @in.ReadVLong();
             }
             else
             {
-                termState.lastPosBlockOffset = -1;
+                termState.LastPosBlockOffset = -1;
             }
         }
     }
 
-    public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState termState, PostingsEnum reuse, int flags)
+    public override PostingsEnum GetPostings(FieldInfo fieldInfo, BlockTermState termState, PostingsEnum reuse, int flags)
     {
         return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false, this)).Reset((IntBlockTermState)termState, flags);
     }
 
-    public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
+    public override ImpactsEnum GetImpacts(FieldInfo fieldInfo, BlockTermState state, int flags)
     {
         return new BlockPostingsEnum(fieldInfo, flags, true, this).Reset((IntBlockTermState)state, flags);
     }
@@ -352,11 +352,11 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         {
             this.pclass = pclass;
             docCumulativeWordPopCounts = docBuffer;
-            options = fieldInfo.GetIndexOptions();
+            options = fieldInfo.IndexOptions;
             indexHasFreq = options.Subsumes(IndexOptions.DocsAndFreqs);
             indexHasPos = options.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
             indexHasOffsets = options.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-            indexHasPayloads = fieldInfo.HasPayloads();
+            indexHasPayloads = fieldInfo.HasPayloads;
             indexHasOffsetsOrPayloads = indexHasOffsets || indexHasPayloads;
             this.flags = flags;
             needsFreq = indexHasFreq && PostingsEnum.FeatureRequested(flags, PostingsEnum.Freqs);
@@ -454,15 +454,15 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         public bool CanReuse(IndexInput docIn, FieldInfo fieldInfo, int flags, bool needsImpacts)
         {
-            return docIn == this.pclass.docIn && options == fieldInfo.GetIndexOptions() && indexHasPayloads == fieldInfo.HasPayloads() && this.flags == flags && this.needsImpacts == needsImpacts;
+            return docIn == this.pclass.docIn && options == fieldInfo.IndexOptions && indexHasPayloads == fieldInfo.HasPayloads && this.flags == flags && this.needsImpacts == needsImpacts;
         }
 
         public BlockPostingsEnum Reset(IntBlockTermState termState, int flags)
         {
             if (Asserts.Enabled && !(needsFreq || (freqBuffer == AllOnesFreqs && AllOnes(freqBuffer))))
                 throw new InvalidOperationException("shared read-only freq buffer was modified");
-            docFreq = termState.docFreq;
-            singletonDocID = termState.singletonDocID;
+            docFreq = termState.DocFreq;
+            singletonDocID = termState.SingletonDocID;
             if (docFreq > 1)
             {
                 if (docIn == null)
@@ -480,7 +480,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 forUtil = new ForUtil();
             }
 
-            totalTermFreq = indexHasFreq ? termState.totalTermFreq : termState.docFreq;
+            totalTermFreq = indexHasFreq ? termState.TotalTermFreq : termState.DocFreq;
             if (needsFreq && pforUtil == null && totalTermFreq >= BlockSize)
             {
                 if (forUtil == null)
@@ -492,10 +492,10 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
 
             // Where this term's postings start in the .pos file:
-            long posTermStartFP = termState.posStartFP;
+            long posTermStartFP = termState.PosStartFP;
             // Where this term's payloads/offsets start in the .pay
             // file:
-            long payTermStartFP = termState.payStartFP;
+            long payTermStartFP = termState.PayStartFP;
             if (posIn != null)
             {
                 posIn.Seek(posTermStartFP);
@@ -511,17 +511,17 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             level0PayEndFP = payTermStartFP;
             posPendingCount = 0;
             payloadByteUpto = 0;
-            if (termState.totalTermFreq < BlockSize)
+            if (termState.TotalTermFreq < BlockSize)
             {
                 lastPosBlockFP = posTermStartFP;
             }
-            else if (termState.totalTermFreq == BlockSize)
+            else if (termState.TotalTermFreq == BlockSize)
             {
                 lastPosBlockFP = -1;
             }
             else
             {
-                lastPosBlockFP = posTermStartFP + termState.lastPosBlockOffset;
+                lastPosBlockFP = posTermStartFP + termState.LastPosBlockOffset;
             }
 
             level1BlockPosUpto = 0;
@@ -539,13 +539,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 level1LastDocID = NoMoreDocs;
                 if (docFreq > 1)
                 {
-                    docIn.Seek(termState.docStartFP);
+                    docIn.Seek(termState.DocStartFP);
                 }
             }
             else
             {
                 level1LastDocID = -1;
-                level1DocEndFP = termState.docStartFP;
+                level1DocEndFP = termState.DocStartFP;
             }
 
             level1DocCountUpto = 0;
@@ -555,21 +555,21 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             return this;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override int Freq()
+        public override int Freq
         {
-            if (freqFP != -1)
+            get
             {
-                docIn.Seek(freqFP);
-                pforUtil.Decode(docInUtil, freqBuffer);
-                freqFP = -1;
-            }
+                if (freqFP != -1)
+                {
+                    docIn.Seek(freqFP);
+                    pforUtil.Decode(docInUtil, freqBuffer);
+                    freqFP = -1;
+                }
 
-            return freqBuffer[docBufferUpto - 1];
+                return freqBuffer[docBufferUpto - 1];
+            }
         }
 
         private void RefillFullBlock()
@@ -604,7 +604,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 else
                 {
                     numLongs = -bitsPerValue;
-                    docIn.ReadLongs(docBitSet.GetBits(), 0, numLongs);
+                    docIn.ReadLongs(docBitSet.Bits, 0, numLongs);
                 }
 
                 if (needsFreq)
@@ -614,12 +614,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     // Note: this for loop auto-vectorizes
                     for (int i = 0; i < numLongs - 1; ++i)
                     {
-                        docCumulativeWordPopCounts[i] = LongUtils.BitCount(docBitSet.GetBits()[i]);
+                        docCumulativeWordPopCounts[i] = LongUtils.BitCount(docBitSet.Bits[i]);
                     }
 
                     PrefixSum(docCumulativeWordPopCounts, numLongs - 1, 0);
                     docCumulativeWordPopCounts[numLongs - 1] = BlockSize;
-                    if (Asserts.Enabled && !(docCumulativeWordPopCounts[numLongs - 2] + LongUtils.BitCount(docBitSet.GetBits()[numLongs - 1]) == BlockSize))
+                    if (Asserts.Enabled && !(docCumulativeWordPopCounts[numLongs - 2] + LongUtils.BitCount(docBitSet.Bits[numLongs - 1]) == BlockSize))
                         throw new InvalidOperationException("docCumulativeWordPopCounts[numLongs-2]+LongUtils.BitCount(docBitSet.GetBits()[numLongs-1])==BLOCK_SIZE");
                 }
 
@@ -630,7 +630,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 if (needsFreq)
                 {
-                    freqFP = docIn.GetFilePointer();
+                    freqFP = docIn.FilePointer;
                 }
 
                 PForUtil.Skip(docIn);
@@ -715,15 +715,15 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
                 level1LastDocID += docIn.ReadVInt();
                 long delta = docIn.ReadVLong();
-                level1DocEndFP = delta + docIn.GetFilePointer();
+                level1DocEndFP = delta + docIn.FilePointer;
                 if (indexHasFreq)
                 {
-                    long skip1EndFP = docIn.ReadShort() + docIn.GetFilePointer();
+                    long skip1EndFP = docIn.ReadShort() + docIn.FilePointer;
                     int numImpactBytes = docIn.ReadShort();
                     if (needsImpacts && level1LastDocID >= target)
                     {
-                        docIn.ReadBytes(level1SerializedImpacts.bytes, 0, numImpactBytes);
-                        level1SerializedImpacts.length = numImpactBytes;
+                        docIn.ReadBytes(level1SerializedImpacts.Bytes, 0, numImpactBytes);
+                        level1SerializedImpacts.Length = numImpactBytes;
                     }
                     else
                     {
@@ -741,7 +741,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                         }
                     }
 
-                    if (Asserts.Enabled && !(docIn.GetFilePointer() == skip1EndFP))
+                    if (Asserts.Enabled && !(docIn.FilePointer == skip1EndFP))
                         throw new InvalidOperationException("docIn.GetFilePointer()==skip1EndFP");
                 }
 
@@ -758,13 +758,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 throw new InvalidOperationException("doc==level0LastDocID");
             if (posIn != null)
             {
-                if (level0PosEndFP >= posIn.GetFilePointer())
+                if (level0PosEndFP >= posIn.FilePointer)
                 {
                     posIn.Seek(level0PosEndFP);
                     posPendingCount = level0BlockPosUpto;
                     if (payIn != null)
                     {
-                        if (Asserts.Enabled && !(level0PayEndFP >= payIn.GetFilePointer()))
+                        if (Asserts.Enabled && !(level0PayEndFP >= payIn.FilePointer))
                             throw new InvalidOperationException("level0PayEndFP>=payIn.GetFilePointer()");
                         payIn.Seek(level0PayEndFP);
                         payloadByteUpto = level0BlockPayUpto;
@@ -787,14 +787,14 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 int docDelta = ReadVInt15(docIn);
                 level0LastDocID += docDelta;
                 long blockLength = ReadVLong15(docIn);
-                level0DocEndFP = docIn.GetFilePointer() + blockLength;
+                level0DocEndFP = docIn.FilePointer + blockLength;
                 if (indexHasFreq)
                 {
                     int numImpactBytes = docIn.ReadVInt();
                     if (needsImpacts)
                     {
-                        docIn.ReadBytes(level0SerializedImpacts.bytes, 0, numImpactBytes);
-                        level0SerializedImpacts.length = numImpactBytes;
+                        docIn.ReadBytes(level0SerializedImpacts.Bytes, 0, numImpactBytes);
+                        level0SerializedImpacts.Length = numImpactBytes;
                     }
                     else
                     {
@@ -836,7 +836,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             {
                 // Optimize the common path for exhaustive evaluation
                 long level0NumBytes = docIn.ReadVLong();
-                long level0End = docIn.GetFilePointer() + level0NumBytes;
+                long level0End = docIn.FilePointer + level0NumBytes;
                 level0LastDocID += ReadVInt15(docIn);
                 docIn.Seek(level0End);
                 RefillFullBlock();
@@ -864,14 +864,14 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             // the first docs of the next block are already decoded. In this case we just accumulate
             // frequencies into posPendingCount instead of seeking backwards and decoding the same pos
             // block again.
-            if (posFP >= posIn.GetFilePointer())
+            if (posFP >= posIn.FilePointer)
             {
                 posIn.Seek(posFP);
                 posPendingCount = posUpto;
                 if (payIn != null)
                 {
                     // needs payloads or offsets
-                    if (Asserts.Enabled && !(level0PayEndFP >= payIn.GetFilePointer()))
+                    if (Asserts.Enabled && !(level0PayEndFP >= payIn.FilePointer))
                         throw new InvalidOperationException("level0PayEndFP>=payIn.GetFilePointer()");
                     payIn.Seek(payFP);
                     payloadByteUpto = payUpto;
@@ -901,12 +901,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (docCountLeft >= BlockSize)
                 {
                     long numSkipBytes = docIn.ReadVLong();
-                    long skip0End = docIn.GetFilePointer() + numSkipBytes;
+                    long skip0End = docIn.FilePointer + numSkipBytes;
                     int docDelta = ReadVInt15(docIn);
                     level0LastDocID += docDelta;
                     bool found = target <= level0LastDocID;
                     long blockLength = ReadVLong15(docIn);
-                    level0DocEndFP = docIn.GetFilePointer() + blockLength;
+                    level0DocEndFP = docIn.FilePointer + blockLength;
                     if (indexHasFreq)
                     {
                         if (found == false && needsPos == false)
@@ -918,8 +918,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                             int numImpactBytes = docIn.ReadVInt();
                             if (needsImpacts && found)
                             {
-                                docIn.ReadBytes(level0SerializedImpacts.bytes, 0, numImpactBytes);
-                                level0SerializedImpacts.length = numImpactBytes;
+                                docIn.ReadBytes(level0SerializedImpacts.Bytes, 0, numImpactBytes);
+                                level0SerializedImpacts.Length = numImpactBytes;
                             }
                             else
                             {
@@ -1051,7 +1051,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                             int wordIndex = next >> 6;
                             // Take the cumulative pop count for the given word, and subtract bits on the left of
                             // the current doc.
-                            docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.GetBits()[wordIndex] >>> next);
+                            docBufferUpto = 1 + docCumulativeWordPopCounts[wordIndex] - LongUtils.BitCount(docBitSet.Bits[wordIndex] >>> next);
                         }
                         else
                         {
@@ -1160,7 +1160,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 return;
             }
 
-            buffer.size = 0;
+            buffer.Size = 0;
             if (doc >= upTo)
             {
                 return;
@@ -1171,29 +1171,29 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             // have a free slot after the last element
             buffer.GrowNoCopy(BlockSize + 1);
             upTo = (int)Math.Min(upTo, level0LastDocID + 1L);
-            // Frequencies are decoded lazily, calling freq() makes sure that the freq block is decoded
-            Freq();
+            // Frequencies are decoded lazily, calling Freq makes sure that the freq block is decoded
+            _ = Freq;
             int start = docBufferUpto - 1;
             switch (encoding)
             {
                 case DeltaEncoding.Packed:
                     int end = ComputeBufferEndBoundary(upTo);
-                    buffer.size = end - start;
-                    Array.Copy(docBuffer, start, buffer.docs, 0, buffer.size);
+                    buffer.Size = end - start;
+                    Array.Copy(docBuffer, start, buffer.Docs, 0, buffer.Size);
                     break;
                 case DeltaEncoding.Unary:
-                    buffer.size = docBitSet.IntoArray(doc - docBitSetBase, upTo - docBitSetBase, docBitSetBase, buffer.docs);
+                    buffer.Size = docBitSet.IntoArray(doc - docBitSetBase, upTo - docBitSetBase, docBitSetBase, buffer.Docs);
                     // buffer's capacity is BlockSize+1
-                    if (Asserts.Enabled && !(buffer.size < buffer.docs.Length))
+                    if (Asserts.Enabled && !(buffer.Size < buffer.Docs.Length))
                         throw new InvalidOperationException("buffer.size<buffer.docs.length");
                     break;
             }
 
-            if (Asserts.Enabled && !(buffer.size > 0))
+            if (Asserts.Enabled && !(buffer.Size > 0))
                 throw new InvalidOperationException("buffer.size>0");
             // Java's compiler vectorizes this loop.
-            int size = buffer.size;
-            float[] features = buffer.features;
+            int size = buffer.Size;
+            float[] features = buffer.Features;
             int upToVector = 0;
             for (; upToVector <= size - Vector<int>.Count; upToVector += Vector<int>.Count)
             {
@@ -1232,41 +1232,44 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (encoding == DeltaEncoding.Unary)
+            get
             {
-                // Note: this assumes that BlockSize == 256, this bit of the code would need to be changed
-                // if
-                // the block size was changed.
-                // Hack to avoid compiler warning that both sides of the equal sign are identical.
-                long blockSize = BlockSize;
-                if (Asserts.Enabled && !(blockSize == 4 * (sizeof(long) * 8)))
-                    throw new InvalidOperationException("blockSize==4*(sizeof(long) * 8)");
-                bool level0IsDense = true;
-                for (int i = 0; i < 4; ++i)
+                if (encoding == DeltaEncoding.Unary)
                 {
-                    if (docBitSet.GetBits()[i] != -1L)
+                    // Note: this assumes that BlockSize == 256, this bit of the code would need to be changed
+                    // if
+                    // the block size was changed.
+                    // Hack to avoid compiler warning that both sides of the equal sign are identical.
+                    long blockSize = BlockSize;
+                    if (Asserts.Enabled && !(blockSize == 4 * (sizeof(long) * 8)))
+                        throw new InvalidOperationException("blockSize==4*(sizeof(long) * 8)");
+                    bool level0IsDense = true;
+                    for (int i = 0; i < 4; ++i)
                     {
-                        level0IsDense = false;
-                        break;
+                        if (docBitSet.Bits[i] != -1L)
+                        {
+                            level0IsDense = false;
+                            break;
+                        }
+                    }
+
+                    if (level0IsDense)
+                    {
+                        int level0DocCountUpto = docFreq - docCountLeft;
+                        bool level1IsDense = level1LastDocID - level0LastDocID == level1DocCountUpto - level0DocCountUpto;
+                        if (level1IsDense)
+                        {
+                            return level1LastDocID + 1;
+                        }
+
+                        return level0LastDocID + 1;
                     }
                 }
 
-                if (level0IsDense)
-                {
-                    int level0DocCountUpto = docFreq - docCountLeft;
-                    bool level1IsDense = level1LastDocID - level0LastDocID == level1DocCountUpto - level0DocCountUpto;
-                    if (level1IsDense)
-                    {
-                        return level1LastDocID + 1;
-                    }
-
-                    return level0LastDocID + 1;
-                }
+                return base.DocIDRunEnd;
             }
-
-            return base.DocIDRunEnd();
         }
 
         private void SkipPositions(int freq)
@@ -1289,7 +1292,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 toSkip -= leftInBlock;
                 while (toSkip >= BlockSize)
                 {
-                    if (Asserts.Enabled && !(posIn.GetFilePointer() != lastPosBlockFP))
+                    if (Asserts.Enabled && !(posIn.FilePointer != lastPosBlockFP))
                         throw new InvalidOperationException("posIn.GetFilePointer()!=lastPosBlockFP");
                     PForUtil.Skip(posIn);
                     if (payIn != null)
@@ -1300,7 +1303,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                             PForUtil.Skip(payIn);
                             // Skip payloadBytes block:
                             int numBytes = payIn.ReadVInt();
-                            payIn.Seek(payIn.GetFilePointer() + numBytes);
+                            payIn.Seek(payIn.FilePointer + numBytes);
                         }
 
                         if (indexHasOffsets)
@@ -1410,7 +1413,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     // read length of payloadBytes
                     int numBytes = payIn.ReadVInt();
                     // skip over payloadBytes
-                    payIn.Seek(payIn.GetFilePointer() + numBytes);
+                    payIn.Seek(payIn.FilePointer + numBytes);
                 }
 
                 payloadByteUpto = 0;
@@ -1438,7 +1441,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         private void RefillPositions()
         {
-            if (posIn.GetFilePointer() == lastPosBlockFP)
+            if (posIn.FilePointer == lastPosBlockFP)
             {
                 RefillLastPositionBlock();
                 return;
@@ -1454,7 +1457,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private void AccumulatePendingPositions()
         {
             // trigger lazy decoding of freqs
-            int freq = Freq();
+            int freq = Freq;
             posPendingCount += SumOverRange(freqBuffer, posDocBufferUpto, docBufferUpto);
             posDocBufferUpto = docBufferUpto;
             if (Asserts.Enabled && !(posPendingCount > 0))
@@ -1471,9 +1474,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             if (needsPayloads)
             {
                 payloadLength = payloadLengthBuffer[posBufferUpto];
-                payload.bytes = payloadBytes;
-                payload.offset = payloadByteUpto;
-                payload.length = payloadLength;
+                payload.Bytes = payloadBytes;
+                payload.Offset = payloadByteUpto;
+                payload.Length = payloadLength;
                 payloadByteUpto += payloadLength;
             }
 
@@ -1519,24 +1522,30 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             return position;
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            if (needsOffsets == false)
+            get
             {
-                return -1;
-            }
+                if (needsOffsets == false)
+                {
+                    return -1;
+                }
 
-            return startOffset;
+                return startOffset;
+            }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            if (needsOffsets == false)
+            get
             {
-                return -1;
-            }
+                if (needsOffsets == false)
+                {
+                    return -1;
+                }
 
-            return endOffset;
+                return endOffset;
+            }
         }
 
         public override BytesRef GetPayload()
@@ -1551,19 +1560,13 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             }
         }
 
-        public override long Cost()
-        {
-            return docFreq;
-        }
+        public override long Cost => docFreq;
 
         private readonly Impacts impacts;
         private sealed class AnonymousImpacts : Impacts
         {
             private readonly ByteArrayDataInput scratch = new ByteArrayDataInput();
-            public override int NumLevels()
-            {
-                return this.pclass.indexHasFreq == false || this.pclass.level1LastDocID == NoMoreDocs ? 1 : 2;
-            }
+            public override int NumLevels => this.pclass.indexHasFreq == false || this.pclass.level1LastDocID == NoMoreDocs ? 1 : 2;
 
             public override int GetDocIdUpTo(int level)
             {
@@ -1585,9 +1588,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (this.pclass.indexHasFreq == false)
                 {
                     this.pclass.// Max freq is 1 since freqs are not indexed
-                    impactBuffer.size = 1;
-                    this.pclass.impactBuffer.freqs[0] = 1;
-                    this.pclass.impactBuffer.norms[0] = 1L;
+                    impactBuffer.Size = 1;
+                    this.pclass.impactBuffer.Freqs[0] = 1;
+                    this.pclass.impactBuffer.Norms[0] = 1L;
                     return this.pclass.impactBuffer;
                 }
 
@@ -1601,16 +1604,16 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                     return ReadImpacts(this.pclass.level1SerializedImpacts, this.pclass.impactBuffer);
                 }
 
-                this.pclass.impactBuffer.size = 1;
-                this.pclass.impactBuffer.freqs[0] = int.MaxValue;
-                this.pclass.impactBuffer.norms[0] = 1L;
+                this.pclass.impactBuffer.Size = 1;
+                this.pclass.impactBuffer.Freqs[0] = int.MaxValue;
+                this.pclass.impactBuffer.Norms[0] = 1L;
                 return this.pclass.impactBuffer;
             }
 
             private FreqAndNormBuffer ReadImpacts(BytesRef serialized, FreqAndNormBuffer impactBuffer)
             {
                 var scratch = this.scratch;
-                scratch.Reset(serialized.bytes, 0, serialized.length);
+                scratch.Reset(serialized.Bytes, 0, serialized.Length);
                 Lucene104PostingsReader.ReadImpacts(scratch, impactBuffer);
                 return impactBuffer;
             }
@@ -1663,16 +1666,16 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     private static void PrefetchPostings(IndexInput docIn, IntBlockTermState state)
     {
         // Singletons are inlined in the terms dict, nothing to prefetch
-        if (Asserts.Enabled && !(state.docFreq > 1))
+        if (Asserts.Enabled && !(state.DocFreq > 1))
             throw new InvalidOperationException("state.docFreq>1");
-        if (docIn.GetFilePointer() != state.docStartFP)
+        if (docIn.FilePointer != state.DocStartFP)
         {
             // Don't prefetch if the input is already positioned at the right offset, which suggests that
             // the caller is streaming the entire inverted index (e.g. for merging), let the read-ahead
             // logic do its work instead. Note that this heuristic doesn't work for terms that have skip
             // data, since skip data is stored after the last term, but handling all terms that have <256
             // docs is a good start already.
-            docIn.Prefetch(state.docStartFP, 1);
+            docIn.Prefetch(state.DocStartFP, 1);
         } // Note: we don't prefetch positions or offsets, which are less likely to be needed.
     }
 
@@ -1681,7 +1684,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         int freq = 0;
         long norm = 0;
         int size = 0;
-        while (@in.GetPosition() < @in.Length())
+        while (@in.Position < @in.Length)
         {
             int freqDelta = @in.ReadVInt();
             if ((freqDelta & 0x01) != 0)
@@ -1703,12 +1706,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 norm++;
             }
 
-            reuse.freqs[size] = freq;
-            reuse.norms[size] = norm;
+            reuse.Freqs[size] = freq;
+            reuse.Norms[size] = norm;
             size++;
         }
 
-        reuse.size = size;
+        reuse.Size = size;
         return reuse;
     }
 

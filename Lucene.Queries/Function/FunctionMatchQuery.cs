@@ -33,7 +33,7 @@ public sealed class FunctionMatchQuery : Query
     /// </summary>
     /// <param name="source">a <see cref="DoubleValuesSource"/> to use for values</param>
     /// <param name="filter">the predicate to match against</param>
-    /// <param name="matchCost">to be returned by <c>TwoPhaseIterator.MatchCost()</c></param>
+    /// <param name="matchCost">to be returned by <c>TwoPhaseIterator.MatchCost</c></param>
     public FunctionMatchQuery(DoubleValuesSource source, Func<double, bool> filter, float matchCost)
     {
         this.source = source;
@@ -61,13 +61,16 @@ public sealed class FunctionMatchQuery : Query
     {
         public override bool Matches()
         {
-            return values.AdvanceExact(approximation.DocID()) && this.pclass.filter(values.DoubleValue());
+            return values.AdvanceExact(approximation.DocID) && this.pclass.filter(values.DoubleValue());
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // TODO maybe DoubleValuesSource should have a matchCost?
-            return this.pclass.matchCost;
+            get
+            {
+                // TODO maybe DoubleValuesSource should have a matchCost?
+                return this.pclass.matchCost;
+            }
         }
 
         private new readonly DocIdSetIterator approximation;
@@ -83,10 +86,10 @@ public sealed class FunctionMatchQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             DoubleValues values = vs.GetValues(context, null);
-            DocIdSetIterator approximation = DocIdSetIterator.All(context.Reader().MaxDoc());
+            DocIdSetIterator approximation = DocIdSetIterator.All(context.Reader.MaxDoc);
             TwoPhaseIterator twoPhase = new AnonymousTwoPhaseIterator(approximation, pclass, values);
             var scorer = new ConstantScoreScorer(Score(), scoreMode, twoPhase);
             return new DefaultScorerSupplier(scorer);

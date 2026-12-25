@@ -161,8 +161,8 @@ public sealed class GeoEncodingUtils
         Rectangle boundingBox = Rectangle.FromPointDistance(lat, lon, radiusMeters);
         double axisLat = Rectangle.AxisLat(lat, radiusMeters);
         double distanceSortKey = GeoUtils.DistanceQuerySortKey(radiusMeters);
-        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => GeoUtils.Relate(box.minLat, box.maxLat, box.minLon, box.maxLon, lat, lon, distanceSortKey, axisLat);
-        Grid subBoxes = CreateSubBoxes(boundingBox.minLat, boundingBox.maxLat, boundingBox.minLon, boundingBox.maxLon, boxToRelation);
+        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => GeoUtils.Relate(box.MinLat, box.MaxLat, box.MinLon, box.MaxLon, lat, lon, distanceSortKey, axisLat);
+        Grid subBoxes = CreateSubBoxes(boundingBox.MinLat, boundingBox.MaxLat, boundingBox.MinLon, boundingBox.MaxLon, boxToRelation);
         return new DistancePredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, lat, lon, distanceSortKey);
     }
 
@@ -173,8 +173,8 @@ public sealed class GeoEncodingUtils
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public static Component2DPredicate CreateComponentPredicate(IComponent2D tree)
     {
-        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat);
-        Grid subBoxes = CreateSubBoxes(tree.GetMinY(), tree.GetMaxY(), tree.GetMinX(), tree.GetMaxX(), boxToRelation);
+        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => tree.Relate(box.MinLon, box.MaxLon, box.MinLat, box.MaxLat);
+        Grid subBoxes = CreateSubBoxes(tree.MinY, tree.MaxY, tree.MinX, tree.MaxX, boxToRelation);
         return new Component2DPredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, tree);
     }
 

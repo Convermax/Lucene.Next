@@ -51,7 +51,7 @@ public abstract class FieldComparator<T> : FieldComparator
     /// </summary>
     /// <param name = "slot">the value</param>
     /// <returns>value in this slot</returns>
-    public abstract T Value(int slot);
+    public abstract T GetValue(int slot);
     /// <summary>
     /// Returns a negative integer if first is less than second, 0 if they are equal and a positive
     /// integer otherwise. Default impl to assume the type implements Comparable and invoke .compareTo;
@@ -108,9 +108,9 @@ public abstract class FieldComparator<T> : FieldComparator
         SetTopValue((T)value);
     }
 
-    public override object ObjValue(int slot)
+    public override object GetObjectValue(int slot)
     {
-        T value = Value(slot);
+        T value = GetValue(slot);
         return (object)value;
     }
 }
@@ -157,7 +157,7 @@ public abstract class FieldComparator
     /// <see cref="GetLeafComparator(LeafReaderContext)"/>.
     /// </summary>
     public abstract void SetTopValue(object value);
-    public abstract object ObjValue(int slot);
+    public abstract object GetObjectValue(int slot);
     /// <summary>
     /// Returns a negative integer if first is less than second, 0 if they are equal and a positive
     /// integer otherwise. Default impl to assume the type implements Comparable and invoke .compareTo;
@@ -242,7 +242,7 @@ public abstract class FieldComparator
             this.scorer = scorer;
         }
 
-        public override float Value(int slot)
+        public override float GetValue(int slot)
         {
             return scores[slot];
         }
@@ -293,7 +293,7 @@ public abstract class FieldComparator
         {
             if (docTerms.AdvanceExact(doc))
             {
-                return docTerms.BinaryValue();
+                return docTerms.BinaryValue;
             }
             else
             {
@@ -338,7 +338,7 @@ public abstract class FieldComparator
         /// </summary>
         protected virtual BinaryDocValues GetBinaryDocValues(LeafReaderContext context, string field)
         {
-            return DocValues.GetBinary(context.Reader(), field);
+            return DocValues.GetBinary(context.Reader, field);
         }
 
         public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
@@ -359,7 +359,7 @@ public abstract class FieldComparator
             topValue = value;
         }
 
-        public override BytesRef Value(int slot)
+        public override BytesRef GetValue(int slot)
         {
             return values[slot];
         }

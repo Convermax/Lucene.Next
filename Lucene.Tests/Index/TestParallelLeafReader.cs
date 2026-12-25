@@ -26,9 +26,9 @@ public class TestParallelLeafReader : LuceneTestCase
         bq1.Add(new TermQuery(new Term("f1", "v1")), Occur.Must);
         bq1.Add(new TermQuery(new Term("f4", "v1")), Occur.Must);
         QueryTest(bq1.Build());
-        single.GetIndexReader().Dispose();
+        single.IndexReader.Dispose();
         single = null;
-        parallel.GetIndexReader().Dispose();
+        parallel.IndexReader.Dispose();
         parallel = null;
         dir.Dispose();
         dir = null;
@@ -43,12 +43,12 @@ public class TestParallelLeafReader : LuceneTestCase
         Directory dir1 = GetDir1(Random());
         Directory dir2 = GetDir2(Random());
         ParallelLeafReader pr = new ParallelLeafReader(GetOnlyLeafReader(DirectoryReader.Open(dir1)), GetOnlyLeafReader(DirectoryReader.Open(dir2)));
-        FieldInfos fieldInfos = pr.GetFieldInfos();
+        FieldInfos fieldInfos = pr.FieldInfos;
         AssertEquals(4, fieldInfos.Count());
-        AssertNotNull(fieldInfos.FieldInfo("f1"));
-        AssertNotNull(fieldInfos.FieldInfo("f2"));
-        AssertNotNull(fieldInfos.FieldInfo("f3"));
-        AssertNotNull(fieldInfos.FieldInfo("f4"));
+        AssertNotNull(fieldInfos.GetFieldInfo("f1"));
+        AssertNotNull(fieldInfos.GetFieldInfo("f2"));
+        AssertNotNull(fieldInfos.GetFieldInfo("f3"));
+        AssertNotNull(fieldInfos.GetFieldInfo("f4"));
         pr.Dispose();
         dir1.Dispose();
         dir2.Dispose();
@@ -62,11 +62,11 @@ public class TestParallelLeafReader : LuceneTestCase
         // close subreaders, ParallelReader will not change refCounts, but close on its own close
         ParallelLeafReader pr = new ParallelLeafReader(ir1 = GetOnlyLeafReader(DirectoryReader.Open(dir1)), ir2 = GetOnlyLeafReader(DirectoryReader.Open(dir2)));
         // check RefCounts
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
         pr.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -80,15 +80,15 @@ public class TestParallelLeafReader : LuceneTestCase
         // don't close subreaders, so ParallelReader will increment refcounts
         ParallelLeafReader pr = new ParallelLeafReader(false, ir1, ir2);
         // check RefCounts
-        AssertEquals(2, ir1.GetRefCount());
-        AssertEquals(2, ir2.GetRefCount());
+        AssertEquals(2, ir1.RefCount);
+        AssertEquals(2, ir2.RefCount);
         pr.Dispose();
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
         ir1.Dispose();
         ir2.Dispose();
-        AssertEquals(0, ir1.GetRefCount());
-        AssertEquals(0, ir2.GetRefCount());
+        AssertEquals(0, ir1.RefCount);
+        AssertEquals(0, ir2.RefCount);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -103,7 +103,7 @@ public class TestParallelLeafReader : LuceneTestCase
         // should already be closed because inner reader is closed!
         ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
-            pr.StoredFields().Document(0);
+            pr.GetStoredFields().GetDocument(0);
         });
         // noop:
         pr.Dispose();
@@ -133,8 +133,8 @@ public class TestParallelLeafReader : LuceneTestCase
             new ParallelLeafReader(Random().NextBoolean(), new LeafReader[] { ir1, ir2 }, new LeafReader[] { ir1, ir2 });
         });
         // check RefCounts
-        AssertEquals(1, ir1.GetRefCount());
-        AssertEquals(1, ir2.GetRefCount());
+        AssertEquals(1, ir1.RefCount);
+        AssertEquals(1, ir2.RefCount);
         ir1.Dispose();
         ir2.Dispose();
         dir1.Dispose();
@@ -149,39 +149,39 @@ public class TestParallelLeafReader : LuceneTestCase
         LeafReader ir2 = GetOnlyLeafReader(DirectoryReader.Open(dir2));
         // with overlapping
         ParallelLeafReader pr = new ParallelLeafReader(false, new LeafReader[] { ir1, ir2 }, new LeafReader[] { ir1 });
-        AssertEquals("v1", pr.StoredFields().Document(0)["f1"]);
-        AssertEquals("v1", pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
-        AssertNotNull(pr.Terms("f1"));
-        AssertNotNull(pr.Terms("f2"));
-        AssertNotNull(pr.Terms("f3"));
-        AssertNotNull(pr.Terms("f4"));
+        AssertNotNull(pr.GetTerms("f1"));
+        AssertNotNull(pr.GetTerms("f2"));
+        AssertNotNull(pr.GetTerms("f3"));
+        AssertNotNull(pr.GetTerms("f4"));
         pr.Dispose();
         // no stored fields at all
         pr = new ParallelLeafReader(false, new LeafReader[] { ir2 }, new LeafReader[0]);
-        AssertNull(pr.StoredFields().Document(0)["f1"]);
-        AssertNull(pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
-        AssertNull(pr.Terms("f1"));
-        AssertNull(pr.Terms("f2"));
-        AssertNotNull(pr.Terms("f3"));
-        AssertNotNull(pr.Terms("f4"));
+        AssertNull(pr.GetTerms("f1"));
+        AssertNull(pr.GetTerms("f2"));
+        AssertNotNull(pr.GetTerms("f3"));
+        AssertNotNull(pr.GetTerms("f4"));
         pr.Dispose();
         // without overlapping
         pr = new ParallelLeafReader(true, new LeafReader[] { ir2 }, new LeafReader[] { ir1 });
-        AssertEquals("v1", pr.StoredFields().Document(0)["f1"]);
-        AssertEquals("v1", pr.StoredFields().Document(0)["f2"]);
-        AssertNull(pr.StoredFields().Document(0)["f3"]);
-        AssertNull(pr.StoredFields().Document(0)["f4"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f1"]);
+        AssertEquals("v1", pr.GetStoredFields().GetDocument(0)["f2"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f3"]);
+        AssertNull(pr.GetStoredFields().GetDocument(0)["f4"]);
         // check that fields are there
-        AssertNull(pr.Terms("f1"));
-        AssertNull(pr.Terms("f2"));
-        AssertNotNull(pr.Terms("f3"));
-        AssertNotNull(pr.Terms("f4"));
+        AssertNull(pr.GetTerms("f1"));
+        AssertNull(pr.GetTerms("f2"));
+        AssertNotNull(pr.GetTerms("f3"));
+        AssertNotNull(pr.GetTerms("f4"));
         pr.Dispose();
         // no main readers
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
@@ -194,16 +194,16 @@ public class TestParallelLeafReader : LuceneTestCase
 
     private void QueryTest(Query query)
     {
-        ScoreDoc[] parallelHits = parallel.Search(query, 1000).scoreDocs;
-        ScoreDoc[] singleHits = single.Search(query, 1000).scoreDocs;
+        ScoreDoc[] parallelHits = parallel.Search(query, 1000).ScoreDocs;
+        ScoreDoc[] singleHits = single.Search(query, 1000).ScoreDocs;
         AssertEquals(parallelHits.Length, singleHits.Length);
-        StoredFields parallelFields = parallel.StoredFields();
-        StoredFields singleFields = single.StoredFields();
+        StoredFields parallelFields = parallel.GetStoredFields();
+        StoredFields singleFields = single.GetStoredFields();
         for (int i = 0; i < parallelHits.Length; i++)
         {
-            AssertEquals(parallelHits[i].score, singleHits[i].score, 0.001F);
-            Document docParallel = parallelFields.Document(parallelHits[i].doc);
-            Document docSingle = singleFields.Document(singleHits[i].doc);
+            AssertEquals(parallelHits[i].Score, singleHits[i].Score, 0.001F);
+            Document docParallel = parallelFields.GetDocument(parallelHits[i].Doc);
+            Document docSingle = singleFields.GetDocument(singleHits[i].Doc);
             AssertEquals(docParallel["f1"], docSingle["f1"]);
             AssertEquals(docParallel["f2"], docSingle["f2"]);
             AssertEquals(docParallel["f3"], docSingle["f3"]);
@@ -351,8 +351,8 @@ public class TestParallelLeafReader : LuceneTestCase
         LeafReader lr = new ParallelLeafReader(false, GetOnlyLeafReader(r1));
         NumericDocValues dv = lr.GetNumericDocValues("age");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(22, dv.LongValue());
-        AssertEquals(1, lr.GetFieldInfos().FieldInfo("age").GetDocValuesGen());
+        AssertEquals(22, dv.LongValue);
+        AssertEquals(1, lr.FieldInfos.GetFieldInfo("age").DocValuesGen);
         IOUtils.Dispose(lr, r1, dir1);
     }
 }

@@ -23,6 +23,6 @@ public sealed class DropIfFlaggedFilter : FilteringTokenFilter
 
     protected override bool Accept()
     {
-        return (flagsAtt.GetFlags() & dropFlags) != dropFlags;
+        return (flagsAtt.Flags & dropFlags) != dropFlags;
     }
 }

@@ -52,7 +52,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 AssertValidResults(result);
                 AssertValidQuantizedRange(destination, bit);
                 float[] dequantized = new float[dims];
-                DeQuantize(destination, dequantized, bit, result.lowerInterval, result.upperInterval, centroid);
+                DeQuantize(destination, dequantized, bit, result.LowerInterval, result.UpperInterval, centroid);
                 float mae = 0;
                 for (int k = 0; k < dims; ++k)
                 {
@@ -96,9 +96,9 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 Array.Copy(vectors[i], 0, scratch, 0, dims);
                 OptimizedScalarQuantizer.QuantizationResult result = osq.ScalarQuantize(scratch, destination, bit, centroid);
                 float[] floatDeq = new float[dims];
-                DeQuantize(destination, floatDeq, bit, result.lowerInterval, result.upperInterval, centroid);
+                DeQuantize(destination, floatDeq, bit, result.LowerInterval, result.UpperInterval, centroid);
                 short[] shortDeq = new short[dims];
-                DeQuantize(destination, shortDeq, bit, result.lowerInterval, result.upperInterval, centroid);
+                DeQuantize(destination, shortDeq, bit, result.LowerInterval, result.UpperInterval, centroid);
                 // The short (fp16) overload must equal the float overload rounded to fp16, component-wise.
                 for (int k = 0; k < dims; ++k)
                 {
@@ -309,10 +309,10 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
 
     private static void AssertIdenticalResults(string where, OptimizedScalarQuantizer.QuantizationResult expected, OptimizedScalarQuantizer.QuantizationResult actual)
     {
-        AssertEquals(where + " lowerInterval", FloatUtils.FloatToRawIntBits(expected.lowerInterval), FloatUtils.FloatToRawIntBits(actual.lowerInterval));
-        AssertEquals(where + " upperInterval", FloatUtils.FloatToRawIntBits(expected.upperInterval), FloatUtils.FloatToRawIntBits(actual.upperInterval));
-        AssertEquals(where + " additionalCorrection", FloatUtils.FloatToRawIntBits(expected.additionalCorrection), FloatUtils.FloatToRawIntBits(actual.additionalCorrection));
-        AssertEquals(where + " quantizedComponentSum", expected.quantizedComponentSum, actual.quantizedComponentSum);
+        AssertEquals(where + " lowerInterval", FloatUtils.FloatToRawIntBits(expected.LowerInterval), FloatUtils.FloatToRawIntBits(actual.LowerInterval));
+        AssertEquals(where + " upperInterval", FloatUtils.FloatToRawIntBits(expected.UpperInterval), FloatUtils.FloatToRawIntBits(actual.UpperInterval));
+        AssertEquals(where + " additionalCorrection", FloatUtils.FloatToRawIntBits(expected.AdditionalCorrection), FloatUtils.FloatToRawIntBits(actual.AdditionalCorrection));
+        AssertEquals(where + " quantizedComponentSum", expected.QuantizedComponentSum, actual.QuantizedComponentSum);
     }
 
     public virtual void TestUnpackBinary()
@@ -366,11 +366,11 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
     {
         foreach (OptimizedScalarQuantizer.QuantizationResult result in results)
         {
-            AssertTrue(Float.IsFinite(result.lowerInterval));
-            AssertTrue(Float.IsFinite(result.upperInterval));
-            AssertTrue(result.lowerInterval <= result.upperInterval);
-            AssertTrue(Float.IsFinite(result.additionalCorrection));
-            AssertTrue(result.quantizedComponentSum >= 0);
+            AssertTrue(Float.IsFinite(result.LowerInterval));
+            AssertTrue(Float.IsFinite(result.UpperInterval));
+            AssertTrue(result.LowerInterval <= result.UpperInterval);
+            AssertTrue(Float.IsFinite(result.AdditionalCorrection));
+            AssertTrue(result.QuantizedComponentSum >= 0);
         }
     }
 }

@@ -40,7 +40,7 @@ public class FieldDateResolutionFCListener : IFieldConfigListener
         Dictionary<ICharSequence, DateTools.Resolution> dateResMap = this.config[ConfigurationKeys.FieldDateResolutionMap];
         if (dateResMap != null)
         {
-            dateRes = dateResMap[fieldConfig.GetField()];
+            dateRes = dateResMap[fieldConfig.Field];
         }
 
         if (dateRes == null)

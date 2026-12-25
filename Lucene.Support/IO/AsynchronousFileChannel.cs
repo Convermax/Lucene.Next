@@ -13,13 +13,13 @@ public abstract class AsynchronousFileChannel : IDisposable
         return Open(path, new HashSet<OpenOption>(), null);
     }
 
-    public abstract long Count();
+    public abstract long Count { get; }
 
     public abstract void Dispose();
 
     public abstract void Force(bool metaData);
 
-    public abstract bool IsOpen();
+    public abstract bool IsOpen { get; }
 
     public abstract void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler);
 
@@ -45,7 +45,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
 
     public AsynchronousFileChannelImpl(FileStream stream) => this.stream = stream;
 
-    public override long Count() => stream.Length;
+    public override long Count => stream.Length;
 
     public override void Dispose()
     {
@@ -55,7 +55,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
 
     public override void Force(bool metaData) => RandomAccess.FlushToDisk(stream.SafeFileHandle);
 
-    public override bool IsOpen() => open;
+    public override bool IsOpen => open;
 
     public override void Lock<A>(long position, long size, bool shared, A? attachment, CompletionHandler<FileLock, A> handler)
         where A : default

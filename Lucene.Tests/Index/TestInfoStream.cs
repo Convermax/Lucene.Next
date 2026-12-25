@@ -87,10 +87,7 @@ public class TestInfoStream : LuceneTestCase
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 
     public virtual void TestMergeSmallIndex()

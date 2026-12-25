@@ -40,18 +40,18 @@ internal abstract class DocValuesBulkFuzz
     /// <summary>
     /// A range of docs, and the offset that is subtracted from the docs to get bits of a bit set.
     /// </summary>
-    internal record DocRange(int fromDoc, int toDoc, int offset)
+    internal record DocRange(int FromDoc, int ToDoc, int Offset)
     {
         internal virtual FixedBitSet NewBitSet()
         {
-            return new FixedBitSet(toDoc - offset);
+            return new FixedBitSet(ToDoc - Offset);
         }
     }
 
     /// <summary>
     /// Some docs in ascending order, and where to read them and write their values in arrays.
     /// </summary>
-    internal record Batch(int size, int[] docs, int docsOffset, int valuesOffset)
+    internal record Batch(int Size, int[] Docs, int DocsOffset, int ValuesOffset)
     {
     }
 
@@ -195,9 +195,9 @@ internal abstract class DocValuesBulkFuzz
         using (DirectoryReader reader = readerWrapper(DirectoryReader.Open(dir)))
         {
             TestUtil.CheckReader(reader);
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                NewSegmentCheck(context.Reader()).Run();
+                NewSegmentCheck(context.Reader).Run();
             }
         }
     }
@@ -219,13 +219,13 @@ internal abstract class DocValuesBulkFuzz
         {
             this.outer = outer;
             this.reader = reader;
-            this.maxDoc = reader.MaxDoc();
-            this.liveDocs = reader.GetLiveDocs();
+            this.maxDoc = reader.MaxDoc;
+            this.liveDocs = reader.LiveDocs;
             this.ids = new int[maxDoc];
-            StoredFields storedFields = reader.StoredFields();
+            StoredFields storedFields = reader.GetStoredFields();
             for (int doc = 0; doc < maxDoc; doc++)
             {
-                ids[doc] = int.Parse(storedFields.Document(doc, Collections.Singleton(IdField)).Get(IdField));
+                ids[doc] = int.Parse(storedFields.GetDocument(doc, Collections.Singleton(IdField)).Get(IdField));
             }
 
             this.docsWithValues = Enumerable.Range(0, maxDoc).Where(doc => outer.HasValue(ids[doc])).ToArray();
@@ -290,7 +290,7 @@ internal abstract class DocValuesBulkFuzz
         internal FixedBitSet NewPresetBitSet(DocRange range)
         {
             FixedBitSet bitSet = range.NewBitSet();
-            for (int bit = 0; bit < range.fromDoc - range.offset; bit++)
+            for (int bit = 0; bit < range.FromDoc - range.Offset; bit++)
             {
                 if (LuceneTestCase.Random().NextInt(4) == 0)
                 {
@@ -305,17 +305,17 @@ internal abstract class DocValuesBulkFuzz
         // deleted docs may not be up to date
         internal void AssertMatches(string message, DocRange range, FixedBitSet preset, FixedBitSet actual, Func<int, bool> expectedMatch)
         {
-            for (int bit = 0; bit < range.fromDoc - range.offset; bit++)
+            for (int bit = 0; bit < range.FromDoc - range.Offset; bit++)
             {
                 AssertEquals(message + " bit " + bit, preset.Get(bit), actual.Get(bit));
             }
 
-            for (int doc = range.fromDoc; doc < range.toDoc; doc++)
+            for (int doc = range.FromDoc; doc < range.ToDoc; doc++)
             {
                 if (IsLive(doc))
                 {
                     bool expected = outer.HasValue(ids[doc]) && expectedMatch(doc);
-                    AssertEquals(message + " doc " + doc, expected, actual.Get(doc - range.offset));
+                    AssertEquals(message + " doc " + doc, expected, actual.Get(doc - range.Offset));
                 }
             }
         }
@@ -365,14 +365,14 @@ internal abstract class DocValuesBulkFuzz
                     return;
                 }
 
-                int doc = iterator.DocID();
+                int doc = iterator.DocID;
                 int upTo = Math.Min(maxDoc, doc + 1 + RandomJump());
                 DocRange range = new DocRange(doc, upTo, doc - LuceneTestCase.Random().NextInt(130));
                 FixedBitSet preset = NewPresetBitSet(range);
                 FixedBitSet actual = preset.Clone();
-                iterator.IntoBitSet(upTo, actual, range.offset);
+                iterator.IntoBitSet(upTo, actual, range.Offset);
                 AssertMatches("intoBitSet", range, preset, actual, EveryDoc);
-                AssertEquals("position after intoBitSet", FirstDocWithValueFrom(upTo), iterator.DocID());
+                AssertEquals("position after intoBitSet", FirstDocWithValueFrom(upTo), iterator.DocID);
             }
         }
 
@@ -386,9 +386,9 @@ internal abstract class DocValuesBulkFuzz
                     return;
                 }
 
-                int upTo = Math.Min(maxDoc, iterator.DocID() + 1 + RandomJump());
-                int index = Array.BinarySearch(docsWithValues, iterator.DocID());
-                AssertTrue("doc " + iterator.DocID() + " has a value", index >= 0);
+                int upTo = Math.Min(maxDoc, iterator.DocID + 1 + RandomJump());
+                int index = Array.BinarySearch(docsWithValues, iterator.DocID);
+                AssertTrue("doc " + iterator.DocID + " has a value", index >= 0);
                 while (true)
                 {
                     int[] docs = new int[LuceneTestCase.Random().NextInt(1, 40)];
@@ -407,7 +407,7 @@ internal abstract class DocValuesBulkFuzz
 
                     index += size;
                     int expectedPosition = index < docsWithValues.Length ? docsWithValues[index] : NoMoreDocs;
-                    AssertEquals("position after intoArray", expectedPosition, iterator.DocID());
+                    AssertEquals("position after intoArray", expectedPosition, iterator.DocID);
                     if (size == 0)
                     {
                         break;
@@ -426,12 +426,12 @@ internal abstract class DocValuesBulkFuzz
                     return;
                 }
 
-                for (int i = 0; i < 5 && iterator.DocID() != NoMoreDocs; i++)
+                for (int i = 0; i < 5 && iterator.DocID != NoMoreDocs; i++)
                 {
-                    int doc = iterator.DocID();
-                    int runEnd = iterator.DocIDRunEnd();
+                    int doc = iterator.DocID;
+                    int runEnd = iterator.DocIDRunEnd;
                     AssertTrue("run end " + runEnd + " is after " + doc, runEnd > doc);
-                    AssertEquals("position after docIDRunEnd", doc, iterator.DocID());
+                    AssertEquals("position after docIDRunEnd", doc, iterator.DocID);
                     for (int inRun = doc; inRun < Math.Min(runEnd, maxDoc); inRun++)
                     {
                         AssertTrue("doc " + inRun + " is in the run of " + doc, outer.HasValue(ids[inRun]));

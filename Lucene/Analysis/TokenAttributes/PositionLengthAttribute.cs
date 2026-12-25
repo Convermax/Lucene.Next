@@ -14,19 +14,13 @@ public interface IPositionLengthAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
     /// <para>
-    /// Set the position length of this Token.
+    /// Gets or sets the position length of this Token.
     /// </para>
     /// <para>
     /// The default value is one.
     /// </para>
     /// </summary>
-    /// <param name="positionLength">how many positions this token spans.</param>
+    /// <value>How many positions this token spans.</value>
     /// <exception cref="ArgumentException">if <c>positionLength</c> is zero or negative.</exception>
-    /// <remarks>See <c>GetPositionLength()</c></remarks>
-    void SetPositionLength(int positionLength);
-    /// <summary>
-    /// Returns the position length of this Token.
-    /// </summary>
-    /// <remarks>See <c>SetPositionLength</c></remarks>
-    int GetPositionLength();
+    int PositionLength { get; set; }
 }

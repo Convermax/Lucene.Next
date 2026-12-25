@@ -67,10 +67,7 @@ public class CompletableFuture<T1> : IFuture<T1>
         return tcs.TrySetException(ex);
     }
 
-    public bool IsCompletedExceptionally()
-    {
-        return tcs.Task.IsFaulted || tcs.Task.IsCanceled;
-    }
+    public bool IsCompletedExceptionally => tcs.Task.IsFaulted || tcs.Task.IsCanceled;
 
     public void Get(long timeout, TimeUnit unit)
     {
@@ -102,10 +99,7 @@ public class CompletableFuture<T1> : IFuture<T1>
         return value;
     }
 
-    public bool IsDone()
-    {
-        return this.tcs.Task.IsCompleted;
-    }
+    public bool IsDone => this.tcs.Task.IsCompleted;
 
     public virtual bool Cancel(bool v)
     {

@@ -14,12 +14,12 @@ namespace Lucene.Codecs.SimpleText;
 public class SimpleTextNormsFormat : NormsFormat
 {
     private static readonly string NormsSegExtension = "len";
-    public override NormsConsumer NormsConsumer(SegmentWriteState state)
+    public override NormsConsumer GetNormsConsumer(SegmentWriteState state)
     {
         return new SimpleTextNormsConsumer(state);
     }
 
-    public override NormsProducer NormsProducer(SegmentReadState state)
+    public override NormsProducer GetNormsProducer(SegmentReadState state)
     {
         return new SimpleTextNormsProducer(state);
     }

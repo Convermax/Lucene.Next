@@ -26,7 +26,7 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     private int skipperMinDocId = -1, skipperMaxDocId = -1;
     private bool skipperMinDocIdExact = false, skipperMaxDocIdExact = false;
     /// <param name="skipper">skipper for the doc values range field (same field as <c>sortField</c>)</param>
-    /// <param name="sortField">leaf primary sort; <c>SortField.GetReverse()</c> controls how range endpoints
+    /// <param name="sortField">leaf primary sort; <c>SortField.Reverse</c> controls how range endpoints
     ///     map to ordinal or value predicates</param>
     /// <param name="score">constant score assigned to hits</param>
     /// <param name="scoreMode">scoring mode passed to <see cref="RangeBulkScorer"/></param>
@@ -41,11 +41,11 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     /// <summary>
     /// Lower bound of the query range in the same coordinate space as the skipper values.
     /// </summary>
-    protected abstract long GetLowerValue();
+    protected abstract long LowerValue { get; }
     /// <summary>
     /// Upper bound of the query range in the same coordinate space as the skipper values.
     /// </summary>
-    protected abstract long GetUpperValue();
+    protected abstract long UpperValue { get; }
     /// <summary>
     /// Advance doc values from <c>startDocID</c> and return the first document whose value makes
     /// <c>predicate</c> true, or <c>DocIdSetIterator.NoMoreDocs</c> if there is none. Used to
@@ -57,35 +57,38 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
     public override Scorer Get(long leadCost)
     {
         DocIdRange range = Range();
-        DocIdSetIterator iterator = range.minDocID == range.maxDocID ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(range.minDocID, range.maxDocID);
+        DocIdSetIterator iterator = range.MinDocID == range.MaxDocID ? DocIdSetIterator.Empty() : DocIdSetIterator.Range(range.MinDocID, range.MaxDocID);
         return new ConstantScoreScorer(score, scoreMode, iterator);
     }
 
-    public override BulkScorer BulkScorer()
+    public override BulkScorer GetBulkScorer()
     {
         DocIdRange range = Range();
-        if (range.minDocID == range.maxDocID)
+        if (range.MinDocID == range.MaxDocID)
         {
             return EmptyBulkScorer();
         }
 
-        DocIdSetIterator iterator = DocIdSetIterator.Range(range.minDocID, range.maxDocID);
-        return new RangeBulkScorer(iterator, score, range.minDocID, range.maxDocID);
+        DocIdSetIterator iterator = DocIdSetIterator.Range(range.MinDocID, range.MaxDocID);
+        return new RangeBulkScorer(iterator, score, range.MinDocID, range.MaxDocID);
     }
 
-    public override long Cost()
+    public override long Cost
     {
-        if (skipperMinDocId == -1)
+        get
         {
-            ComputeSkipperDocIds();
-        }
+            if (skipperMinDocId == -1)
+            {
+                ComputeSkipperDocIds();
+            }
 
-        if (skipperMaxDocIdExact)
-        {
-            return skipperMaxDocId - skipperMinDocId;
-        }
+            if (skipperMaxDocIdExact)
+            {
+                return skipperMaxDocId - skipperMinDocId;
+            }
 
-        return skipperMaxDocId - skipperMinDocId + skipper.DocCount(0);
+            return skipperMaxDocId - skipperMinDocId + skipper.GetDocCount(0);
+        }
     }
 
     private DocIdRange Range()
@@ -95,11 +98,11 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
             ComputeSkipperDocIds();
         }
 
-        long minOrd = GetLowerValue();
-        long maxOrd = GetUpperValue();
+        long minOrd = LowerValue;
+        long maxOrd = UpperValue;
         int minDocID;
         int maxDocID;
-        if (sortField.GetReverse())
+        if (sortField.Reverse)
         {
             minDocID = skipperMinDocIdExact ? skipperMinDocId : NextDoc(skipperMinDocId, (l) => l <= maxOrd);
             maxDocID = skipperMaxDocIdExact ? skipperMaxDocId : NextDoc(skipperMaxDocId, (l) => l < minOrd);
@@ -115,26 +118,26 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
 
     private void ComputeSkipperDocIds()
     {
-        long minOrd = GetLowerValue();
-        long maxOrd = GetUpperValue();
-        if (minOrd > maxOrd || minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue())
+        long minOrd = LowerValue;
+        long maxOrd = UpperValue;
+        if (minOrd > maxOrd || minOrd > skipper.MaxValue || maxOrd < skipper.MinValue)
         {
             skipperMinDocId = skipperMaxDocId = DocIdSetIterator.NoMoreDocs;
             skipperMinDocIdExact = skipperMaxDocIdExact = true;
             return;
         }
 
-        if (skipper.MinValue() >= minOrd && skipper.MaxValue() <= maxOrd)
+        if (skipper.MinValue >= minOrd && skipper.MaxValue <= maxOrd)
         {
             skipperMinDocId = 0;
-            skipperMaxDocId = skipper.DocCount();
+            skipperMaxDocId = skipper.DocCount;
             skipperMinDocIdExact = skipperMaxDocIdExact = true;
             return;
         }
 
-        if (sortField.GetReverse())
+        if (sortField.Reverse)
         {
-            if (skipper.MaxValue() <= maxOrd)
+            if (skipper.MaxValue <= maxOrd)
             {
                 skipperMinDocId = 0;
                 skipperMinDocIdExact = true;
@@ -142,25 +145,25 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
             else
             {
                 skipper.Advance(long.MinValue, maxOrd);
-                skipperMinDocId = skipper.MinDocID(0);
-                skipperMinDocIdExact = skipper.MaxValue(0) == maxOrd;
+                skipperMinDocId = skipper.GetMinDocID(0);
+                skipperMinDocIdExact = skipper.GetMaxValue(0) == maxOrd;
             }
 
-            if (skipper.MinValue() >= minOrd)
+            if (skipper.MinValue >= minOrd)
             {
-                skipperMaxDocId = skipper.DocCount();
+                skipperMaxDocId = skipper.DocCount;
                 skipperMaxDocIdExact = true;
             }
             else
             {
                 skipper.Advance(long.MinValue, minOrd - 1);
-                skipperMaxDocId = skipper.MinDocID(0);
-                skipperMaxDocIdExact = skipper.MaxValue(0) < minOrd;
+                skipperMaxDocId = skipper.GetMinDocID(0);
+                skipperMaxDocIdExact = skipper.GetMaxValue(0) < minOrd;
             }
         }
         else
         {
-            if (skipper.MinValue() >= minOrd)
+            if (skipper.MinValue >= minOrd)
             {
                 skipperMinDocId = 0;
                 skipperMinDocIdExact = true;
@@ -168,25 +171,25 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
             else
             {
                 skipper.Advance(minOrd, long.MaxValue);
-                skipperMinDocId = skipper.MinDocID(0);
-                skipperMinDocIdExact = skipper.MinValue(0) == minOrd;
+                skipperMinDocId = skipper.GetMinDocID(0);
+                skipperMinDocIdExact = skipper.GetMinValue(0) == minOrd;
             }
 
-            if (skipper.MaxValue() <= maxOrd)
+            if (skipper.MaxValue <= maxOrd)
             {
-                skipperMaxDocId = skipper.DocCount();
+                skipperMaxDocId = skipper.DocCount;
                 skipperMaxDocIdExact = true;
             }
             else
             {
                 skipper.Advance(maxOrd + 1, long.MaxValue);
-                skipperMaxDocId = skipper.MinDocID(0);
-                skipperMaxDocIdExact = skipper.MinValue(0) > maxOrd;
+                skipperMaxDocId = skipper.GetMinDocID(0);
+                skipperMaxDocIdExact = skipper.GetMinValue(0) > maxOrd;
             }
         }
     }
 
-    record DocIdRange(int minDocID, int maxDocID)
+    record DocIdRange(int MinDocID, int MaxDocID)
     {
     }
 
@@ -202,9 +205,6 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
             return DocIdSetIterator.NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
     }
 }

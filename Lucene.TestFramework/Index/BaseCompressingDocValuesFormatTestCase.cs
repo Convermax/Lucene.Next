@@ -15,7 +15,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         long size = 0;
         foreach (string file in d.ListAll())
         {
-            size += d.FileLength(file);
+            size += d.GetFileLength(file);
         }
 
         return size;
@@ -26,7 +26,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Directory dir = new ByteBuffersDirectory())
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             IndexWriter iwriter = new IndexWriter(dir, iwc);
             int uniqueValueCount = TestUtil.NextInt(Random(), 1, 256);
             IList<long> values = new List<long>();
@@ -70,7 +70,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Directory dir = new ByteBuffersDirectory())
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             IndexWriter iwriter = new IndexWriter(dir, iwc);
             // prime
             long @base = 13;
@@ -104,7 +104,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
         using (Directory dir = new ByteBuffersDirectory())
         {
             IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-            iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             IndexWriter iwriter = new IndexWriter(dir, iwc);
             Document doc = new Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);

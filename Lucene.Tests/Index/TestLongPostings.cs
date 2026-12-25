@@ -25,7 +25,7 @@ public class TestLongPostings : LuceneTestCase
                 continue;
             }
 
-            using (TokenStream ts = a.TokenStream("foo", s))
+            using (TokenStream ts = a.GetTokenStream("foo", s))
             {
                 ITermToBytesRefAttribute termAtt = ts.GetAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
@@ -33,7 +33,7 @@ public class TestLongPostings : LuceneTestCase
                 bool changed = false;
                 while (ts.IncrementToken())
                 {
-                    BytesRef termBytes = termAtt.GetBytesRef();
+                    BytesRef termBytes = termAtt.BytesRef;
                     if (count == 0 && !termBytes.Utf8ToString().Equals(s))
                     {
                         // The value was changed during analysis.  Keep iterating so the
@@ -102,9 +102,9 @@ public class TestLongPostings : LuceneTestCase
 
         r = riw.GetReader();
         riw.Dispose();
-        AssertEquals(NUM_DOCS, r.NumDocs());
-        AssertTrue(r.DocFreq(new Term("field", s1)) > 0);
-        AssertTrue(r.DocFreq(new Term("field", s2)) > 0);
+        AssertEquals(NUM_DOCS, r.NumDocs);
+        AssertTrue(r.GetDocFreq(new Term("field", s1)) > 0);
+        AssertTrue(r.GetDocFreq(new Term("field", s2)) > 0);
         int num = AtLeast(1000);
         for (int iter = 0; iter < num; iter++)
         {
@@ -176,7 +176,7 @@ public class TestLongPostings : LuceneTestCase
                             JavaSystem.Out.Println("    check positions");
                         }
 
-                        int freq = postings.Freq();
+                        int freq = postings.Freq;
                         AssertTrue(freq >= 1 && freq <= 4);
                         for (int pos = 0; pos < freq; pos++)
                         {
@@ -243,7 +243,7 @@ public class TestLongPostings : LuceneTestCase
 
                     if (Random().NextInt(6) == 3)
                     {
-                        int freq = postings.Freq();
+                        int freq = postings.Freq;
                         AssertTrue(freq >= 1 && freq <= 4);
                         for (int pos = 0; pos < freq; pos++)
                         {
@@ -332,9 +332,9 @@ public class TestLongPostings : LuceneTestCase
             r = DirectoryReader.Open(dir);
         }
 
-        AssertEquals(NUM_DOCS, r.NumDocs());
-        AssertTrue(r.DocFreq(new Term("field", s1)) > 0);
-        AssertTrue(r.DocFreq(new Term("field", s2)) > 0);
+        AssertEquals(NUM_DOCS, r.NumDocs);
+        AssertTrue(r.GetDocFreq(new Term("field", s1)) > 0);
+        AssertTrue(r.GetDocFreq(new Term("field", s2)) > 0);
         int num = AtLeast(1000);
         for (int iter = 0; iter < num; iter++)
         {
@@ -416,7 +416,7 @@ public class TestLongPostings : LuceneTestCase
 
                     if (Random().NextInt(6) == 3 && postings != null)
                     {
-                        int freq = postings.Freq();
+                        int freq = postings.Freq;
                         AssertTrue(freq >= 1 && freq <= 4);
                     }
                 }
@@ -470,7 +470,7 @@ public class TestLongPostings : LuceneTestCase
 
                     if (Random().NextInt(6) == 3 && postings != null)
                     {
-                        int freq = postings.Freq();
+                        int freq = postings.Freq;
                         AssertTrue("got invalid freq=" + freq, freq >= 1 && freq <= 4);
                     }
                 }

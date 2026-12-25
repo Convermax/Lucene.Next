@@ -7,7 +7,7 @@ public class MockIndexInputWrapper : FilterIndexInput
 {
     static MockIndexInputWrapper()
     {
-        TestSecrets.GetFilterInputIndexAccess()(typeof(MockIndexInputWrapper));
+        TestSecrets.FilterInputIndexAccess(typeof(MockIndexInputWrapper));
     }
 
     private MockDirectoryWrapper dir;
@@ -99,7 +99,7 @@ public class MockIndexInputWrapper : FilterIndexInput
          synchronized(dir.openFiles) {
          if (dir.openFiles.containsKey(name)) {
          Integer v = (Integer) dir.openFiles.get(name);
-         v = Integer.valueOf(v.intValue()+1);
+         v = Integer.valueOf(v.IntValue+1);
          dir.openFiles.put(name, v);
          } else {
          throw new RuntimeException("BUG: cloned file was not open?");
@@ -137,11 +137,14 @@ public class MockIndexInputWrapper : FilterIndexInput
         return clone;
     }
 
-    public override long GetFilePointer()
+    public override long FilePointer
     {
-        EnsureOpen();
-        EnsureAccessible();
-        return @in.GetFilePointer();
+        get
+        {
+            EnsureOpen();
+            EnsureAccessible();
+            return @in.FilePointer;
+        }
     }
 
     public override void Seek(long pos)
@@ -158,11 +161,14 @@ public class MockIndexInputWrapper : FilterIndexInput
         return @in.Prefetch(offset, length);
     }
 
-    public override Optional<bool> IsLoaded()
+    public override Optional<bool> IsLoaded
     {
-        EnsureOpen();
-        EnsureAccessible();
-        return @in.IsLoaded();
+        get
+        {
+            EnsureOpen();
+            EnsureAccessible();
+            return @in.IsLoaded;
+        }
     }
 
     public override void UpdateIOContext(IOContext context)
@@ -179,10 +185,13 @@ public class MockIndexInputWrapper : FilterIndexInput
         return @in.IsEfficientFor(context);
     }
 
-    public override long Length()
+    public override long Length
     {
-        EnsureOpen();
-        return @in.Length();
+        get
+        {
+            EnsureOpen();
+            return @in.Length;
+        }
     }
 
     public override byte ReadByte()

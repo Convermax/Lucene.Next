@@ -41,16 +41,10 @@ public sealed unsafe class MemorySegment
             this.arena = arena;
         }
 
-        public bool IsAlive()
-        {
-            return !arena.IsDisposed;
-        }
+        public bool IsAlive => !arena.IsDisposed;
     }
 
-    public long Address()
-    {
-        return (long)address;
-    }
+    public long Address => (long)address;
 
     public MemorySegment AsSlice(long offset, long length)
     {
@@ -59,10 +53,7 @@ public sealed unsafe class MemorySegment
         return new MemorySegment(address + offset, length, arena, loadedState);
     }
 
-    public long ByteSize()
-    {
-        return size;
-    }
+    public long ByteSize => size;
 
     public byte Get(ValueLayout.OfByte layout, long i)
     {
@@ -157,11 +148,14 @@ public sealed unsafe class MemorySegment
         return arena.IsAccessibleBy(currentThread);
     }
 
-    public bool IsLoaded()
+    public bool IsLoaded
     {
-        if (size == 0)
-            return true;
-        return OperatingSystem.IsWindows() ? Volatile.Read(ref loadedState[0]) : IsResident();
+        get
+        {
+            if (size == 0)
+                return true;
+            return OperatingSystem.IsWindows() ? Volatile.Read(ref loadedState[0]) : IsResident();
+        }
     }
 
     [DllImport("libc")]
@@ -201,7 +195,7 @@ public sealed unsafe class MemorySegment
 
     public SegmentScope GetScope()
     {
-        return arena.Scope();
+        return arena.Scope;
     }
 
     [DoesNotReturn]

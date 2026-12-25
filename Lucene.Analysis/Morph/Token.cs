@@ -26,77 +26,47 @@ public abstract class Token
     /// <summary>
     /// </summary>
     /// <returns>surfaceForm</returns>
-    public virtual char[] GetSurfaceForm()
-    {
-        return surfaceForm;
-    }
+    public virtual char[] SurfaceForm => surfaceForm;
 
     /// <summary>
     /// </summary>
     /// <returns>offset into surfaceForm</returns>
-    public virtual int GetOffset()
-    {
-        return offset;
-    }
+    public virtual int Offset => offset;
 
     /// <summary>
     /// </summary>
     /// <returns>length of surfaceForm</returns>
-    public virtual int GetLength()
-    {
-        return length;
-    }
+    public virtual int Length => length;
 
     /// <summary>
     /// </summary>
     /// <returns>surfaceForm as a String</returns>
-    public virtual string GetSurfaceFormString()
-    {
-        return new string(surfaceForm, offset, length);
-    }
+    public virtual string SurfaceFormString => new string(surfaceForm, offset, length);
 
     /// <summary>
     /// Get the start offset of the term in the analyzed text.
     /// </summary>
-    public virtual int GetStartOffset()
-    {
-        return startOffset;
-    }
+    public virtual int StartOffset => startOffset;
 
     /// <summary>
     /// Get the end offset of the term in the analyzed text.
     /// </summary>
-    public virtual int GetEndOffset()
-    {
-        return endOffset;
-    }
+    public virtual int EndOffset => endOffset;
 
-    public virtual void SetPositionIncrement(int posIncr)
+    public virtual int PositionIncrement
     {
-        this.posIncr = posIncr;
-    }
-
-    public virtual int GetPositionIncrement()
-    {
-        return posIncr;
+        get => posIncr;
+        set => this.posIncr = value;
     }
 
     /// <summary>
-    /// Set the position length (in tokens) of this token. For normal tokens this is 1; for compound
+    /// Gets or sets the position length (in tokens) of this token. For normal tokens this is 1; for compound
     /// tokens it's &gt; 1.
     /// </summary>
-    public virtual void SetPositionLength(int posLen)
+    public virtual int PositionLength
     {
-        this.posLen = posLen;
-    }
-
-    /// <summary>
-    /// Get the length (in tokens) of this token. For normal tokens this is 1; for compound tokens it's
-    /// &gt; 1.
-    /// </summary>
-    public virtual int GetPositionLength()
-    {
-        return posLen;
+        get => posLen;
+        set => this.posLen = value;
     }
 
     /// <summary>

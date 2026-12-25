@@ -17,7 +17,7 @@ public class TestFactories : BaseTokenStreamTestCase
     private static readonly HashSet<Type> ExcludeFactoriesRandomData = Set.Of(typeof(DelimitedTermFrequencyTokenFilterFactory), typeof(DelimitedBoostTokenFilterFactory));
     public virtual void Test()
     {
-        foreach (string tokenizer in TokenizerFactory.AvailableTokenizers())
+        foreach (string tokenizer in TokenizerFactory.AvailableTokenizers)
         {
             // BreakIterator has no Thai dictionary segmentation (see docs/java-to-csharp.md).
             if ("thai".Equals(tokenizer) && !ThaiTokenizer.DbbiAvailable)
@@ -25,12 +25,12 @@ public class TestFactories : BaseTokenStreamTestCase
             DoTestTokenizer(tokenizer);
         }
 
-        foreach (string tokenFilter in TokenFilterFactory.AvailableTokenFilters())
+        foreach (string tokenFilter in TokenFilterFactory.AvailableTokenFilters)
         {
             DoTestTokenFilter(tokenFilter);
         }
 
-        foreach (string charFilter in CharFilterFactory.AvailableCharFilters())
+        foreach (string charFilter in CharFilterFactory.AvailableCharFilters)
         {
             DoTestCharFilter(charFilter);
         }

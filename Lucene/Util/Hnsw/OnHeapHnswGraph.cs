@@ -73,30 +73,30 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
         return graph[node][level];
     }
 
-    public override int Size()
-    {
-        return size.Get();
-    }
+    public override int Count => size.Get();
 
     /// <summary>
-    /// When we initialize from another graph, the max node id is different from <see cref="Size()"/>,
+    /// When we initialize from another graph, the max node id is different from <see cref="Count"/>,
     /// because we will add nodes out of order, such that we need two method for each
     /// </summary>
     /// <returns>max node id (inclusive)</returns>
-    public override int MaxNodeId()
+    public override int MaxNodeId
     {
-        if (noGrowth)
+        get
         {
-            // we know the eventual graph size and the graph can possibly
-            // being concurrently modified
-            return graph.Length - 1;
-        }
-        else
-        {
-            // The graph cannot be concurrently modified (and searched) if
-            // we don't know the size beforehand, so it's safe to return the
-            // actual maxNodeId
-            return maxNodeId.Get();
+            if (noGrowth)
+            {
+                // we know the eventual graph size and the graph can possibly
+                // being concurrently modified
+                return graph.Length - 1;
+            }
+            else
+            {
+                // The graph cannot be concurrently modified (and searched) if
+                // we don't know the size beforehand, so it's safe to return the
+                // actual maxNodeId
+                return maxNodeId.Get();
+            }
         }
     }
 
@@ -150,16 +150,13 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
         upto = -1;
     }
 
-    public override int NeighborCount()
-    {
-        return cur.Size();
-    }
+    public override int NeighborCount => cur.Count;
 
     public override int NextNeighbor()
     {
-        if (++upto < cur.Size())
+        if (++upto < cur.Count)
         {
-            return cur.Nodes()[upto];
+            return cur.GetNodes()[upto];
         }
 
         return NoMoreDocs;
@@ -169,15 +166,9 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// Returns the current number of levels in the graph
     /// </summary>
     /// <returns>the current number of levels in the graph</returns>
-    public override int NumLevels()
-    {
-        return entryNode.Get().level + 1;
-    }
+    public override int NumLevels => entryNode.Get().Level + 1;
 
-    public override int MaxConn()
-    {
-        return nsize - 1;
-    }
+    public override int MaxConn => nsize - 1;
 
     public bool NodeExistAtLevel(int level, int node)
     {
@@ -189,10 +180,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// level
     /// </summary>
     /// <returns>the graph's current entry node on the top level</returns>
-    public override int EntryNode()
-    {
-        return entryNode.Get().node;
-    }
+    public override int EntryNode => entryNode.Get().Node;
 
     /// <summary>
     /// Try to set the entry node if the graph does not have one
@@ -202,7 +190,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     public bool TrySetNewEntryNode(int node, int level)
     {
         EntryNodeRecord current = entryNode.Get();
-        if (current.node == -1)
+        if (current.Node == -1)
         {
             return entryNode.CompareAndSet(current, new EntryNodeRecord(node, level));
         }
@@ -225,7 +213,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
         if (Asserts.Enabled && !(level > expectOldLevel))
             throw new InvalidOperationException("level>expectOldLevel");
         EntryNodeRecord currentEntry = entryNode.Get();
-        if (currentEntry.level == expectOldLevel)
+        if (currentEntry.Level == expectOldLevel)
         {
             return entryNode.CompareAndSet(currentEntry, new EntryNodeRecord(node, level));
         }
@@ -246,14 +234,14 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// </summary>
     public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
     {
-        if (Size() != MaxNodeId() + 1)
+        if (Count != MaxNodeId + 1)
         {
-            throw new InvalidOperationException("graph build not complete, size=" + Size() + " maxNodeId=" + MaxNodeId());
+            throw new InvalidOperationException("graph build not complete, size=" + Count + " maxNodeId=" + MaxNodeId);
         }
 
         if (level == 0)
         {
-            return new DenseNodesIterator(Size());
+            return new DenseNodesIterator(Count);
         }
         else
         {
@@ -264,12 +252,12 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
 
     private void GenerateLevelToNodes()
     {
-        if (lastFreezeSize == Size())
+        if (lastFreezeSize == Count)
         {
             return;
         }
 
-        int maxLevels = NumLevels();
+        int maxLevels = NumLevels;
         levelToNodes = new IntArrayList[maxLevels];
         for (int i = 1; i < maxLevels; i++)
         {
@@ -291,13 +279,13 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
                 levelToNodes[i].Add(node);
             }
 
-            if (nonNullNode == Size())
+            if (nonNullNode == Count)
             {
                 break;
             }
         }
 
-        lastFreezeSize = Size();
+        lastFreezeSize = Count;
     }
 
     /// <summary>
@@ -305,17 +293,14 @@ public sealed class OnHeapHnswGraph : HnswGraph, IAccountable
     /// meaning the heap utilization if building the graph concurrently may be inaccurate. The main
     /// purpose of this method is during initial document indexing and flush.
     /// </summary>
-    public long RamBytesUsed()
-    {
-        return graphRamBytesUsed.Sum();
-    }
+    public long RamBytesUsed => graphRamBytesUsed.Sum;
 
     public override string ToString()
     {
-        return "OnHeapHnswGraph(size=" + Size() + ", numLevels=" + NumLevels() + ", entryNode=" + EntryNode() + ")";
+        return "OnHeapHnswGraph(size=" + Count + ", numLevels=" + NumLevels + ", entryNode=" + EntryNode + ")";
     }
 
-    private record EntryNodeRecord(int node, int level)
+    private record EntryNodeRecord(int Node, int Level)
     {
     }
 }

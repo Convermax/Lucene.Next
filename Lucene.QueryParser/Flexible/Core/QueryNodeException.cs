@@ -30,7 +30,7 @@ namespace Lucene.QueryParsers.Flexible.Core;
 public class QueryNodeException : Exception, INLSException
 {
     protected IMessage message = new MessageImpl(QueryParserMessages.EmptyMessage);
-    public QueryNodeException(IMessage message) : base(message.GetKey())
+    public QueryNodeException(IMessage message) : base(message.Key)
     {
         this.message = message;
     }
@@ -39,25 +39,16 @@ public class QueryNodeException : Exception, INLSException
     {
     }
 
-    public QueryNodeException(IMessage message, Exception throwable) : base(message.GetKey(), throwable)
+    public QueryNodeException(IMessage message, Exception throwable) : base(message.Key, throwable)
     {
         this.message = message;
     }
 
-    public virtual IMessage GetMessageObject()
-    {
-        return this.message;
-    }
+    public virtual IMessage MessageObject => this.message;
 
-    public virtual string GetMessage()
-    {
-        return GetLocalizedMessage();
-    }
+    public virtual string Message => LocalizedMessage;
 
-    public virtual string GetLocalizedMessage()
-    {
-        return GetLocalizedMessage(Locale.GetDefault());
-    }
+    public virtual string LocalizedMessage => GetLocalizedMessage(Locale.Default);
 
     public virtual string GetLocalizedMessage(Locale locale)
     {
@@ -66,6 +57,6 @@ public class QueryNodeException : Exception, INLSException
 
     public override string ToString()
     {
-        return this.message.GetKey() + ": " + GetLocalizedMessage();
+        return this.message.Key + ": " + LocalizedMessage;
     }
 }

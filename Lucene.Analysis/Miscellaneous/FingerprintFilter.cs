@@ -99,10 +99,10 @@ public class FingerprintFilter : TokenFilter
         inputEnded = true;
         // Gathering complete - now output exactly zero or one token:
         // Set the attributes for the single output token
-        offsetAtt.SetOffset(0, offsetAtt.EndOffset());
-        posLenAtt.SetPositionLength(1);
-        posIncrAtt.SetPositionIncrement(1);
-        typeAtt.SetType("fingerprint");
+        offsetAtt.SetOffset(0, offsetAtt.EndOffset);
+        posLenAtt.PositionLength = 1;
+        posIncrAtt.PositionIncrement = 1;
+        typeAtt.Type = "fingerprint";
         // No tokens gathered - no output
         if (uniqueTerms.Count() < 1)
         {
@@ -172,7 +172,7 @@ public class FingerprintFilter : TokenFilter
         if (!inputEnded)
         {
             // Rare case - If an IOException occurs while performing buildSingleOutputToken
-            // we may not have called input.end() already
+            // we may not have called input.End already
             input.End();
             inputEnded = true;
         }

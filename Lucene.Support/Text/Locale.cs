@@ -27,11 +27,10 @@ public class Locale
             .ToArray();
     }
 
-    public static Locale GetDefault() => new Locale(CultureInfo.CurrentCulture);
-
-    public static void SetDefault(Locale savedLocale)
+    public static Locale Default
     {
-        CultureInfo.CurrentCulture = savedLocale.currentCulture;
+        get => new Locale(CultureInfo.CurrentCulture);
+        set => CultureInfo.CurrentCulture = value.currentCulture;
     }
 
     public string ToLanguageTag() => currentCulture.Name;

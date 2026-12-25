@@ -79,11 +79,11 @@ public class RoaringDocIdSet : DocIdSet
                     throw new InvalidOperationException("denseBuffer!=null");
                 if (Asserts.Enabled && !(denseBuffer.Cardinality() == currentBlockCardinality))
                     throw new InvalidOperationException("denseBuffer.Cardinality()==currentBlockCardinality");
-                if (denseBuffer.Length() == BlockSize && BlockSize - currentBlockCardinality < MaxArrayLength)
+                if (denseBuffer.Length == BlockSize && BlockSize - currentBlockCardinality < MaxArrayLength)
                 {
                     // Doc ids are very dense, inverse the encoding
                     short[] excludedDocs = new short[BlockSize - currentBlockCardinality];
-                    denseBuffer.Flip(0, denseBuffer.Length());
+                    denseBuffer.Flip(0, denseBuffer.Length);
                     int excludedDoc = -1;
                     for (int i = 0; i < excludedDocs.Length; ++i)
                     {
@@ -93,7 +93,7 @@ public class RoaringDocIdSet : DocIdSet
                         excludedDocs[i] = (short)excludedDoc;
                     }
 
-                    if (Asserts.Enabled && !(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NoMoreDocs))
+                    if (Asserts.Enabled && !(excludedDoc + 1 == denseBuffer.Length || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NoMoreDocs))
                         throw new InvalidOperationException("excludedDoc+1==denseBuffer.Length()||denseBuffer.NextSetBit(excludedDoc+1)==DocIdSetIterator.NO_MORE_DOCS");
                     sets[currentBlock] = new NotDocIdSet(BlockSize, new ShortArrayDocIdSet(excludedDocs));
                 }
@@ -282,15 +282,18 @@ public class RoaringDocIdSet : DocIdSet
         {
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return DocIdSetIterator.Range(0, BlockSize);
         }
 
-        public override long RamBytesUsed()
+        public override long RamBytesUsed
         {
-            // we use a static instance
-            return 0;
+            get
+            {
+                // we use a static instance
+                return 0;
+            }
         }
     }
 
@@ -305,15 +308,12 @@ public class RoaringDocIdSet : DocIdSet
             this.maxDocId = maxDocId;
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return DocIdSetIterator.Range(minDocId & 0xFFFF, (maxDocId & 0xFFFF) + 1);
         }
 
-        public override long RamBytesUsed()
-        {
-            return BaseRamBytesUsed;
-        }
+        public override long RamBytesUsed => BaseRamBytesUsed;
     }
 
     /// <summary>
@@ -328,12 +328,9 @@ public class RoaringDocIdSet : DocIdSet
             this.docIDs = docIDs;
         }
 
-        public override long RamBytesUsed()
-        {
-            return BaseRamBytesUsed + RamUsageEstimator.SizeOf(docIDs);
-        }
+        public override long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(docIDs);
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousAbstractDocIdSetIterator(this);
         }
@@ -357,10 +354,7 @@ public class RoaringDocIdSet : DocIdSet
                 return doc = DocId(i);
             }
 
-            public override long Cost()
-            {
-                return this.pclass.docIDs.Length;
-            }
+            public override long Cost => this.pclass.docIDs.Length;
 
             public override int Advance(int target)
             {
@@ -409,17 +403,20 @@ public class RoaringDocIdSet : DocIdSet
                 }
             }
 
-            public override int DocIDRunEnd()
+            public override int DocIDRunEnd
             {
-                int runEnd = doc + 1;
-                int j = i + 1;
-                while (j < this.pclass.docIDs.Length && (this.pclass.docIDs[j] & 0xFFFF) == runEnd)
+                get
                 {
-                    runEnd++;
-                    j++;
-                }
+                    int runEnd = doc + 1;
+                    int j = i + 1;
+                    while (j < this.pclass.docIDs.Length && (this.pclass.docIDs[j] & 0xFFFF) == runEnd)
+                    {
+                        runEnd++;
+                        j++;
+                    }
 
-                return runEnd;
+                    return runEnd;
+                }
             }
 
             private readonly ShortArrayDocIdSet pclass;
@@ -441,7 +438,7 @@ public class RoaringDocIdSet : DocIdSet
         {
             if (set != null)
             {
-                ramBytesUsed += set.RamBytesUsed();
+                ramBytesUsed += set.RamBytesUsed;
             }
         }
 
@@ -449,12 +446,9 @@ public class RoaringDocIdSet : DocIdSet
         this.cardinality = cardinality;
     }
 
-    public override long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public override long RamBytesUsed => ramBytesUsed;
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         if (cardinality == 0)
         {
@@ -503,7 +497,7 @@ public class RoaringDocIdSet : DocIdSet
                     return FirstDocFromNextBlock();
                 }
 
-                sub = this.pclass.docIdSets[block].GetEnumerator();
+                sub = this.pclass.docIdSets[block].GetIterator();
             }
 
             int subNext = sub.Advance(target & 0xFFFF);
@@ -527,7 +521,7 @@ public class RoaringDocIdSet : DocIdSet
                 }
                 else if (this.pclass.docIdSets[block] != null)
                 {
-                    sub = this.pclass.docIdSets[block].GetEnumerator();
+                    sub = this.pclass.docIdSets[block].GetIterator();
                     int subNext = sub.NextDoc();
                     if (Asserts.Enabled && !(subNext != NoMoreDocs))
                         throw new InvalidOperationException("subNext!=NO_MORE_DOCS");
@@ -553,7 +547,7 @@ public class RoaringDocIdSet : DocIdSet
 
                 int subOffset = offset - (block << 16);
                 sub.IntoBitSet(subUpto, bitSet, subOffset);
-                if (sub.DocID() == NoMoreDocs)
+                if (sub.DocID == NoMoreDocs)
                 {
                     if (FirstDocFromNextBlock() == NoMoreDocs)
                     {
@@ -562,46 +556,46 @@ public class RoaringDocIdSet : DocIdSet
                 }
                 else
                 {
-                    doc = (block << 16) | sub.DocID();
+                    doc = (block << 16) | sub.DocID;
                     break;
                 }
             }
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (Asserts.Enabled && !(doc != NoMoreDocs && sub != null))
-                throw new InvalidOperationException("doc!=NO_MORE_DOCS&&sub!=null");
-            int b = block;
-            long globalEnd = ((long)b << 16) + (long)sub.DocIDRunEnd();
-            // Merge with the next block when the sub-run ends exactly on a 64K boundary and the next
-            // block's first doc is the immediate successor (local doc 0).
-            while (globalEnd == ((long)(b + 1) << 16) && globalEnd < (long)int.MaxValue)
+            get
             {
-                int nb = b + 1;
-                if (nb >= this.pclass.docIdSets.Length || this.pclass.docIdSets[nb] == null)
+                if (Asserts.Enabled && !(doc != NoMoreDocs && sub != null))
+                    throw new InvalidOperationException("doc!=NO_MORE_DOCS&&sub!=null");
+                int b = block;
+                long globalEnd = ((long)b << 16) + (long)sub.DocIDRunEnd;
+                // Merge with the next block when the sub-run ends exactly on a 64K boundary and the next
+                // block's first doc is the immediate successor (local doc 0).
+                while (globalEnd == ((long)(b + 1) << 16) && globalEnd < (long)int.MaxValue)
                 {
-                    break;
+                    int nb = b + 1;
+                    if (nb >= this.pclass.docIdSets.Length || this.pclass.docIdSets[nb] == null)
+                    {
+                        break;
+                    }
+
+                    DocIdSetIterator nextIt = this.pclass.docIdSets[nb].GetIterator();
+                    int first = nextIt.NextDoc();
+                    if (first != 0)
+                    {
+                        break;
+                    }
+
+                    b = nb;
+                    globalEnd = ((long)b << 16) + (long)nextIt.DocIDRunEnd;
                 }
 
-                DocIdSetIterator nextIt = this.pclass.docIdSets[nb].GetEnumerator();
-                int first = nextIt.NextDoc();
-                if (first != 0)
-                {
-                    break;
-                }
-
-                b = nb;
-                globalEnd = ((long)b << 16) + (long)nextIt.DocIDRunEnd();
+                return globalEnd >= int.MaxValue ? int.MaxValue : (int)globalEnd;
             }
-
-            return globalEnd >= int.MaxValue ? int.MaxValue : (int)globalEnd;
         }
 
-        public override long Cost()
-        {
-            return this.pclass.cardinality;
-        }
+        public override long Cost => this.pclass.cardinality;
 
         private readonly RoaringDocIdSet pclass;
     }

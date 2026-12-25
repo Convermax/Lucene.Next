@@ -12,11 +12,11 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
     private char[] termBuffer = new char[ArrayUtil.Oversize(MinBufferSize, sizeof(char))];
     private int termLength = 0;
     /// <summary>
-    /// May be used by subclasses to convert to different charsets / encodings for implementing <see cref="GetBytesRef()"/>.
+    /// May be used by subclasses to convert to different charsets / encodings for implementing <see cref="BytesRef"/>.
     /// </summary>
     protected BytesRefBuilder builder = new BytesRefBuilder();
 
-    int ICharSequence.Length => this.Length();
+    int ICharSequence.Length => this.Length;
 
     public char this[int index] => CharAt(index);
 
@@ -73,17 +73,17 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
         return this;
     }
 
-    public virtual BytesRef GetBytesRef()
+    public virtual BytesRef BytesRef
     {
-        builder.CopyChars(termBuffer, 0, termLength);
-        return builder.Get();
+        get
+        {
+            builder.CopyChars(termBuffer, 0, termLength);
+            return builder.Get();
+        }
     }
 
     // *** CharSequence interface ***
-    public virtual int Length()
-    {
-        return termLength;
-    }
+    public virtual int Length => termLength;
 
     public virtual char CharAt(int index)
     {
@@ -261,7 +261,7 @@ public class CharTermAttribute : AttributeImpl, ICharTermAttribute, ITermToBytes
     public override void ReflectWith(AttributeReflector reflector)
     {
         reflector(typeof(ICharTermAttribute), "term", ToString());
-        reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
+        reflector(typeof(ITermToBytesRefAttribute), "bytes", BytesRef);
     }
 
     public override void CopyTo(AttributeImpl target)

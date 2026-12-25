@@ -55,7 +55,7 @@ internal class AssertingSpans : Spans
             throw new InvalidOperationException("invalid position access, state=" + state.Name() + ": " + @in);
         CheckCurrentPositions();
         // move to next position
-        int prev = @in.StartPosition();
+        int prev = @in.StartPosition;
         int start = @in.NextStartPosition();
         if (Asserts.Enabled && !(start >= prev))
             throw new InvalidOperationException("invalid startPosition (positions went backwards, previous=" + prev + "): " + @in);
@@ -76,8 +76,8 @@ internal class AssertingSpans : Spans
 
     private void CheckCurrentPositions()
     {
-        int start = @in.StartPosition();
-        int end = @in.EndPosition();
+        int start = @in.StartPosition;
+        int end = @in.EndPosition;
         if (state == State.DocStart || state == State.DocUnverified || state == State.PosStart)
         {
             if (Asserts.Enabled && !(start == -1))
@@ -101,26 +101,35 @@ internal class AssertingSpans : Spans
         }
     }
 
-    public override int StartPosition()
+    public override int StartPosition
     {
-        CheckCurrentPositions();
-        return @in.StartPosition();
+        get
+        {
+            CheckCurrentPositions();
+            return @in.StartPosition;
+        }
     }
 
-    public override int EndPosition()
+    public override int EndPosition
     {
-        CheckCurrentPositions();
-        return @in.EndPosition();
+        get
+        {
+            CheckCurrentPositions();
+            return @in.EndPosition;
+        }
     }
 
-    public override int Width()
+    public override int Width
     {
-        if (Asserts.Enabled && !(state == State.Iterating))
-            throw new InvalidOperationException("state==State.ITERATING");
-        int distance = @in.Width();
-        if (Asserts.Enabled && !(distance >= 0))
-            throw new InvalidOperationException("distance>=0");
-        return distance;
+        get
+        {
+            if (Asserts.Enabled && !(state == State.Iterating))
+                throw new InvalidOperationException("state==State.ITERATING");
+            int distance = @in.Width;
+            if (Asserts.Enabled && !(distance >= 0))
+                throw new InvalidOperationException("distance>=0");
+            return distance;
+        }
     }
 
     public override void Collect(ISpanCollector collector)
@@ -130,12 +139,15 @@ internal class AssertingSpans : Spans
         @in.Collect(collector);
     }
 
-    public override int DocID()
+    public override int DocID
     {
-        int doc = @in.DocID();
-        if (Asserts.Enabled && !(doc == this.doc))
-            throw new InvalidOperationException("broken docID() impl: docID() = " + doc + ", but next/advance last returned: " + this.doc + ": " + @in);
-        return doc;
+        get
+        {
+            int doc = @in.DocID;
+            if (Asserts.Enabled && !(doc == this.doc))
+                throw new InvalidOperationException("broken docID() impl: docID() = " + doc + ", but next/advance last returned: " + this.doc + ": " + @in);
+            return doc;
+        }
     }
 
     public override int NextDoc()
@@ -151,15 +163,15 @@ internal class AssertingSpans : Spans
         }
         else
         {
-            if (Asserts.Enabled && !(@in.StartPosition() == -1))
+            if (Asserts.Enabled && !(@in.StartPosition == -1))
                 throw new InvalidOperationException("invalid initial startPosition() [should be -1]: " + @in);
-            if (Asserts.Enabled && !(@in.EndPosition() == -1))
+            if (Asserts.Enabled && !(@in.EndPosition == -1))
                 throw new InvalidOperationException("invalid initial endPosition() [should be -1]: " + @in);
             state = State.PosStart;
         }
 
         doc = nextDoc;
-        return DocID();
+        return DocID;
     }
 
     public override int Advance(int target)
@@ -177,15 +189,15 @@ internal class AssertingSpans : Spans
         }
         else
         {
-            if (Asserts.Enabled && !(@in.StartPosition() == -1))
+            if (Asserts.Enabled && !(@in.StartPosition == -1))
                 throw new InvalidOperationException("invalid initial startPosition() [should be -1]: " + @in);
-            if (Asserts.Enabled && !(@in.EndPosition() == -1))
+            if (Asserts.Enabled && !(@in.EndPosition == -1))
                 throw new InvalidOperationException("invalid initial endPosition() [should be -1]: " + @in);
             state = State.PosStart;
         }
 
         doc = advanced;
-        return DocID();
+        return DocID;
     }
 
     public override string ToString()
@@ -193,19 +205,19 @@ internal class AssertingSpans : Spans
         return "Asserting(" + @in + ")";
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
-    public override float PositionsCost()
+    public override float PositionsCost
     {
-        float cost = @in.PositionsCost();
-        if (Asserts.Enabled && !(!float.IsNaN(cost)))
-            throw new InvalidOperationException("positionsCost() should not be NaN");
-        if (Asserts.Enabled && !(cost > 0))
-            throw new InvalidOperationException("positionsCost() must be positive");
-        return cost;
+        get
+        {
+            float cost = @in.PositionsCost;
+            if (Asserts.Enabled && !(!float.IsNaN(cost)))
+                throw new InvalidOperationException("positionsCost() should not be NaN");
+            if (Asserts.Enabled && !(cost > 0))
+                throw new InvalidOperationException("positionsCost() must be positive");
+            return cost;
+        }
     }
 
     public override TwoPhaseIterator AsTwoPhaseIterator()
@@ -223,7 +235,7 @@ internal class AssertingSpans : Spans
     {
         internal readonly TwoPhaseIterator @in;
         internal int lastDoc = -1;
-        internal AssertingTwoPhaseView(AssertingSpans pclass, TwoPhaseIterator iterator) : base(new AssertingDISI(pclass, iterator.Approximation()))
+        internal AssertingTwoPhaseView(AssertingSpans pclass, TwoPhaseIterator iterator) : base(new AssertingDISI(pclass, iterator.Approximation))
         {
             this.pclass = pclass;
             this.@in = iterator;
@@ -231,17 +243,17 @@ internal class AssertingSpans : Spans
 
         public override bool Matches()
         {
-            if (approximation.DocID() == -1 || approximation.DocID() == NoMoreDocs)
+            if (approximation.DocID == -1 || approximation.DocID == NoMoreDocs)
             {
-                throw new InvalidOperationException("matches() should not be called on doc ID " + approximation.DocID());
+                throw new InvalidOperationException("matches() should not be called on doc ID " + approximation.DocID);
             }
 
-            if (lastDoc == approximation.DocID())
+            if (lastDoc == approximation.DocID)
             {
-                throw new InvalidOperationException("matches() has been called twice on doc ID " + approximation.DocID());
+                throw new InvalidOperationException("matches() has been called twice on doc ID " + approximation.DocID);
             }
 
-            lastDoc = approximation.DocID();
+            lastDoc = approximation.DocID;
             bool v = @in.Matches();
             if (v)
             {
@@ -251,20 +263,23 @@ internal class AssertingSpans : Spans
             return v;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            float cost = @in.MatchCost();
-            if (float.IsNaN(cost))
+            get
             {
-                throw new InvalidOperationException("matchCost()=" + cost + " should not be NaN on doc ID " + approximation.DocID());
-            }
+                float cost = @in.MatchCost;
+                if (float.IsNaN(cost))
+                {
+                    throw new InvalidOperationException("matchCost()=" + cost + " should not be NaN on doc ID " + approximation.DocID);
+                }
 
-            if (cost < 0)
-            {
-                throw new InvalidOperationException("matchCost()=" + cost + " should be non negative on doc ID " + approximation.DocID());
-            }
+                if (cost < 0)
+                {
+                    throw new InvalidOperationException("matchCost()=" + cost + " should be non negative on doc ID " + approximation.DocID);
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         private readonly AssertingSpans pclass;
@@ -277,11 +292,14 @@ internal class AssertingSpans : Spans
             this.pclass = pclass;
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            if (Asserts.Enabled && !(@in.DocID() == pclass.DocID()))
-                throw new InvalidOperationException("@in.DocID()==this.DocID()");
-            return @in.DocID();
+            get
+            {
+                if (Asserts.Enabled && !(@in.DocID == pclass.DocID))
+                    throw new InvalidOperationException("@in.DocID()==this.DocID()");
+                return @in.DocID;
+            }
         }
 
         public override int NextDoc()
@@ -301,7 +319,7 @@ internal class AssertingSpans : Spans
             }
 
             this.pclass.doc = nextDoc;
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
@@ -323,7 +341,7 @@ internal class AssertingSpans : Spans
             }
 
             this.pclass.doc = advanced;
-            return DocID();
+            return DocID;
         }
 
         private readonly AssertingSpans pclass;

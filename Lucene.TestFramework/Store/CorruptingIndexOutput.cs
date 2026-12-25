@@ -7,16 +7,13 @@ public class CorruptingIndexOutput : FilterIndexOutput
     internal readonly Directory dir;
     internal readonly long byteToCorrupt;
     private bool closed;
-    public CorruptingIndexOutput(Directory dir, long byteToCorrupt, IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public CorruptingIndexOutput(Directory dir, long byteToCorrupt, IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.Name, @out)
     {
         this.dir = dir;
         this.byteToCorrupt = byteToCorrupt;
     }
 
-    public override string GetName()
-    {
-        return @out.GetName();
-    }
+    public override string Name => @out.Name;
 
     public override void Dispose()
     {
@@ -36,30 +33,27 @@ public class CorruptingIndexOutput : FilterIndexOutput
         // Now corrupt the specified byte:
         string newTempName;
         using (IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.Default))
-        using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.Default))
+        using (IndexInput @in = dir.OpenInput(@out.Name, IOContext.Default))
         {
-            newTempName = tmpOut.GetName();
-            if (byteToCorrupt >= @in.Length())
+            newTempName = tmpOut.Name;
+            if (byteToCorrupt >= @in.Length)
             {
-                throw new ArgumentException("byteToCorrupt=" + byteToCorrupt + " but file \"" + @out.GetName() + "\" is only length=" + @in.Length());
+                throw new ArgumentException("byteToCorrupt=" + byteToCorrupt + " but file \"" + @out.Name + "\" is only length=" + @in.Length);
             }
 
             tmpOut.CopyBytes(@in, byteToCorrupt);
             // Flip the 0th bit:
             tmpOut.WriteByte((byte)(@in.ReadByte() ^ 1));
-            tmpOut.CopyBytes(@in, @in.Length() - byteToCorrupt - 1);
+            tmpOut.CopyBytes(@in, @in.Length - byteToCorrupt - 1);
         }
 
         // Delete original and copy corrupt version back:
-        dir.DeleteFile(@out.GetName());
-        dir.CopyFrom(dir, newTempName, @out.GetName(), IOContext.Default);
+        dir.DeleteFile(@out.Name);
+        dir.CopyFrom(dir, newTempName, @out.Name, IOContext.Default);
         dir.DeleteFile(newTempName);
     }
 
-    public override long GetChecksum()
-    {
-        return @out.GetChecksum() ^ 1;
-    }
+    public override long Checksum => @out.Checksum ^ 1;
 
     public override void WriteBytes(byte[] b, int offset, int length)
     {

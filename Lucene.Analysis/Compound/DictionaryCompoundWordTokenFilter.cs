@@ -66,7 +66,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                     {
                         if (longestMatchToken != null)
                         {
-                            if (longestMatchToken.txt.Length < j)
+                            if (longestMatchToken.Txt.Length < j)
                             {
                                 longestMatchToken = new CompoundToken(this, i, j);
                             }
@@ -88,7 +88,7 @@ public class DictionaryCompoundWordTokenFilter : CompoundWordTokenFilterBase
                 tokens.Add(longestMatchToken);
                 if (onlyLongestMatchNoSubwords)
                 {
-                    i += longestMatchToken.txt.Length - 1;
+                    i += longestMatchToken.Txt.Length - 1;
                 }
             }
         }

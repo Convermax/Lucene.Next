@@ -2,10 +2,10 @@ namespace Lucene.Support;
 
 public abstract class VirtualFileSystemInfo : FileSystemInfo
 {
-    public abstract bool IsAbsolute();
+    public abstract bool IsAbsolute { get; }
     public virtual FileSystemInfo Resolve(string name)
     {
-        return Resolve(GetFileSystem().GetPath(name));
+        return Resolve(FileSystem.GetPath(name));
     }
 
     public abstract FileSystemInfo Resolve(FileSystemInfo name);
@@ -14,13 +14,13 @@ public abstract class VirtualFileSystemInfo : FileSystemInfo
     public abstract FileSystemInfo ResolveSibling(FileSystemInfo other);
     public virtual FileSystemInfo ResolveSibling(string other)
     {
-        return ResolveSibling(GetFileSystem().GetPath(other));
+        return ResolveSibling(FileSystem.GetPath(other));
     }
 
-    public abstract int GetNameCount();
-    public abstract FileSystemInfo GetParent();
-    public abstract FileSystemInfo GetRoot();
-    public abstract FileSystemInfo GetFileName();
+    public abstract int NameCount { get; }
+    public abstract FileSystemInfo Parent { get; }
+    public abstract FileSystemInfo Root { get; }
+    public abstract FileSystemInfo FileName { get; }
     public abstract FileSystemInfo Normalize();
     public abstract FileSystemInfo Relativize(FileSystemInfo other);
     public abstract WatchKey Register(WatchService watcher, Kind<object>[] events, params Modifier[] modifiers);
@@ -43,7 +43,7 @@ public abstract class VirtualFileSystemInfo : FileSystemInfo
     public abstract FileInfo ToFile();
     public abstract FileSystemInfo ToRealPath(LinkOption[] options);
     public abstract FileSystemInfo ToAbsolutePath();
-    public abstract FileSystem GetFileSystem();
+    public abstract FileSystem FileSystem { get; }
 
     public override bool Exists => new DirectoryInfo(FullName).Exists;
     public override string Name => throw new NotImplementedException();

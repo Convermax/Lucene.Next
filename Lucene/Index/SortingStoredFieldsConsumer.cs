@@ -18,7 +18,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            @out.CopyBytes(buffersInput, buffersInput.Length());
+            @out.CopyBytes(buffersInput, buffersInput.Length);
         }
     }
 
@@ -26,11 +26,11 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     {
         public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
-            bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, length);
+            bytes.Bytes = ArrayUtil.GrowNoCopy(bytes.Bytes, length);
             @in.SkipBytes(offset);
-            @in.ReadBytes(bytes.bytes, 0, length);
-            bytes.offset = 0;
-            bytes.length = length;
+            @in.ReadBytes(bytes.Bytes, 0, length);
+            bytes.Offset = 0;
+            bytes.Length = length;
         }
 
         public override Decompressor Clone()
@@ -68,7 +68,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         if (writer == null)
         {
             this.tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
-            this.writer = TempStoredFieldsFormat.FieldsWriter(tmpDirectory, info, IOContext.Default);
+            this.writer = TempStoredFieldsFormat.GetFieldsWriter(tmpDirectory, info, IOContext.Default);
         }
     }
 
@@ -81,10 +81,10 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     internal override void Flush(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
-        StoredFieldsReader reader = TempStoredFieldsFormat.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
+        StoredFieldsReader reader = TempStoredFieldsFormat.GetFieldsReader(tmpDirectory, state.SegmentInfo, state.FieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
         // Don't pull a merge instance, since merge instances optimize for
         // sequential access while we consume stored fields in random order here.
-        StoredFieldsWriter sortWriter = codec.StoredFieldsFormat().FieldsWriter(state.directory, state.segmentInfo, state.context);
+        StoredFieldsWriter sortWriter = codec.StoredFieldsFormat.GetFieldsWriter(state.Directory, state.SegmentInfo, state.Context);
         try
         {
             // Don't perform a full integrity check via reader.checkIntegrity() here,
@@ -93,25 +93,25 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
             // sufficient
             // in the context of flushing.
             CopyVisitor visitor = new CopyVisitor(sortWriter);
-            for (int docID = 0; docID < state.segmentInfo.MaxDoc(); docID++)
+            for (int docID = 0; docID < state.SegmentInfo.MaxDoc; docID++)
             {
                 sortWriter.StartDocument();
                 // Skip per-document stored field reads when no stored fields were written,
                 // avoiding unnecessary seeks and reads on the stored fields file.
                 if (hasStoredFields)
                 {
-                    reader.Document(sortMap == null ? docID : sortMap.NewToOld(docID), visitor);
+                    reader.VisitDocument(sortMap == null ? docID : sortMap.NewToOld(docID), visitor);
                 }
 
                 sortWriter.FinishDocument();
             }
 
-            sortWriter.Finish(state.segmentInfo.MaxDoc());
+            sortWriter.Finish(state.SegmentInfo.MaxDoc);
         }
         finally
         {
             IOUtils.Dispose(reader, sortWriter);
-            IOUtils.DeleteFiles(tmpDirectory, tmpDirectory.GetTemporaryFiles().Values());
+            IOUtils.DeleteFiles(tmpDirectory, tmpDirectory.TemporaryFiles.Values());
         }
     }
 
@@ -125,7 +125,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         {
             if (tmpDirectory != null)
             {
-                IOUtils.DeleteFilesIgnoringExceptions(tmpDirectory, tmpDirectory.GetTemporaryFiles().Values());
+                IOUtils.DeleteFilesIgnoringExceptions(tmpDirectory, tmpDirectory.TemporaryFiles.Values());
             }
         }
     }

@@ -10,15 +10,15 @@ public class TestCollectorMemoryTracker : LuceneTestCase
         long perCollectorMemoryLimit = 100;
         CollectorMemoryTracker collectorMemoryTracker = new CollectorMemoryTracker("testMemoryTracker", perCollectorMemoryLimit);
         collectorMemoryTracker.UpdateBytes(50);
-        AssertEquals(collectorMemoryTracker.GetBytes(), 50);
+        AssertEquals(collectorMemoryTracker.Bytes, 50);
         collectorMemoryTracker.UpdateBytes(-30);
-        AssertEquals(collectorMemoryTracker.GetBytes(), 20);
+        AssertEquals(collectorMemoryTracker.Bytes, 20);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             collectorMemoryTracker.UpdateBytes(130);
         });
         collectorMemoryTracker.UpdateBytes(-110);
-        AssertEquals(collectorMemoryTracker.GetBytes(), 40);
+        AssertEquals(collectorMemoryTracker.Bytes, 40);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             collectorMemoryTracker.UpdateBytes(-90);

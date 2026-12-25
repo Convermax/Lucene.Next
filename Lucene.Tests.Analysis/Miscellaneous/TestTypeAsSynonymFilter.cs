@@ -12,9 +12,9 @@ public class TestTypeAsSynonymFilter : BaseTokenStreamTestCase
     public virtual void TestSimple()
     {
         Token token = new Token("foo", 0, 2);
-        token.SetType("bar");
+        token.Type = "bar";
         Token token2 = new Token("foo", 4, 6);
-        token2.SetFlags(5);
+        token2.Flags = 5;
         TokenStream ts = new CannedTokenStream(token, token2);
         ts = new TypeAsSynonymFilter(ts);
         // "word" is the default type!
@@ -34,8 +34,8 @@ public class TestTypeAsSynonymFilter : BaseTokenStreamTestCase
             new Token("foo", 5, 7),
             new Token("foo", 9, 11)
         };
-        tokens[0].SetType("bar");
-        tokens[2].SetType("ignoreme");
+        tokens[0].Type = "bar";
+        tokens[2].Type = "ignoreme";
         TokenStream ts = new CannedTokenStream(tokens);
         ts = new TypeAsSynonymFilter(ts, "pfx_", Set.Of("word", "ignoreme"), 0);
         AssertTokenStreamContents(ts, new string[] { "foo", "pfx_bar", "foo", "foo" }, new int[] { 1, 1, 5, 9 }, new int[] { 3, 3, 7, 11 }, new int[] { 1, 0, 1, 1 });
@@ -48,8 +48,8 @@ public class TestTypeAsSynonymFilter : BaseTokenStreamTestCase
     public virtual void TestFlagMask()
     {
         Token token = new Token("foo", 0, 2);
-        token.SetType("bar");
-        token.SetFlags(7);
+        token.Type = "bar";
+        token.Flags = 7;
         Token token2 = new Token("foo", 4, 6);
         TokenStream ts = new CannedTokenStream(token, token2);
         ts = new TypeAsSynonymFilter(ts, "", Collections.EmptySet<string>(), 5);

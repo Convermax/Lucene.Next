@@ -51,7 +51,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
         public void Before()
         {
-            if (Asserts.Enabled && !executed.IsEmpty())
+            if (Asserts.Enabled && !executed.IsEmpty)
                 throw new InvalidOperationException("executed.IsEmpty()");
             foreach (var c in callbacks)
             {
@@ -63,7 +63,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         public void After()
         {
             Exception t = null;
-            while (!executed.IsEmpty())
+            while (!executed.IsEmpty)
             {
                 var c = executed.RemoveLast();
                 try

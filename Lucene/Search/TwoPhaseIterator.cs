@@ -3,7 +3,7 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// Returned by <see cref="Scorer.TwoPhaseIterator()"/> to expose an approximation of a <see cref="DocIdSetIterator"/>. When the <c>Approximation()</c>'s <see cref="DocIdSetIterator.NextDoc()"/> or
+/// Returned by <see cref="Scorer.GetTwoPhaseIterator()"/> to expose an approximation of a <see cref="DocIdSetIterator"/>. When the <c>Approximation</c>'s <see cref="DocIdSetIterator.NextDoc()"/> or
 /// <see cref="DocIdSetIterator.Advance(int)"/> return, <c>Matches()</c> needs to be checked in order to
 /// know whether the returned doc ID actually matches.
 /// </summary>
@@ -82,24 +82,21 @@ public abstract class TwoPhaseIterator
     /// documents, and each match needs to be confirmed with <see cref="Matches()"/> in order to know
     /// whether it matches or not.
     /// </summary>
-    public virtual DocIdSetIterator Approximation()
-    {
-        return approximation;
-    }
+    public virtual DocIdSetIterator Approximation => approximation;
 
     /// <summary>
-    /// Return whether the current doc ID that <see cref="Approximation()"/> is on matches. This method
-    /// should only be called when the iterator is positioned -- ie. not when <see cref="DocIdSetIterator.DocID()"/> is <c>-1</c> or <see cref="DocIdSetIterator.NoMoreDocs"/> -- and at most
+    /// Return whether the current doc ID that <see cref="Approximation"/> is on matches. This method
+    /// should only be called when the iterator is positioned -- ie. not when <see cref="DocIdSetIterator.DocID"/> is <c>-1</c> or <see cref="DocIdSetIterator.NoMoreDocs"/> -- and at most
     /// once.
     /// </summary>
     public abstract bool Matches();
     /// <summary>
     /// An estimate of the expected cost to determine that a single document <see cref="Matches()"/>. This
-    /// can be called before iterating the documents of <see cref="Approximation()"/>. Returns an expected
+    /// can be called before iterating the documents of <see cref="Approximation"/>. Returns an expected
     /// cost in number of simple operations like addition, multiplication, comparing two numbers and
     /// indexing an array. The returned value must be positive.
     /// </summary>
-    public abstract float MatchCost();
+    public abstract float MatchCost { get; }
     /// <summary>
     /// <para>
     /// Returns the end of the run of consecutive doc IDs that match this <see cref="TwoPhaseIterator"/> and
@@ -116,26 +113,23 @@ public abstract class TwoPhaseIterator
     /// whose current doc is by definition a match -- a positioned <see cref="TwoPhaseIterator"/> has not yet
     /// confirmed that the current doc matches, so the default cannot claim it as part of a matching
     /// run without a (potentially side-effecting) <see cref="Matches()"/> call. Callers must therefore
-    /// treat a return value equal to <c>approximation().docID()</c> as "no known matching run" and
+    /// treat a return value equal to <c>Approximation.docID()</c> as "no known matching run" and
     /// fall back to per-doc <see cref="Matches()"/> confirmation. Implementations that can cheaply prove
     /// that a run of docs matches -- e.g. a doc-values skipper reporting a fully-matching block --
     /// should override this to return the real run end.
     /// </para>
     /// </summary>
-    public virtual int DocIDRunEnd()
-    {
-        return Approximation().DocID();
-    }
+    public virtual int DocIDRunEnd => Approximation.DocID;
 
     /// <summary>
     /// <para>
-    /// Load the doc IDs that both belong to the <see cref="Approximation()"/> and <see cref="Matches()">match</see>,
-    /// and are in <c>[approximation().docID(), upTo)</c>, into <c>bitSet</c>, the document whose ID
-    /// is <c>i</c> being stored at bit <c>i - offset</c>. Upon return the <see cref="Approximation()"/>
+    /// Load the doc IDs that both belong to the <see cref="Approximation"/> and <see cref="Matches()">match</see>,
+    /// and are in <c>[Approximation.docID(), upTo)</c>, into <c>bitSet</c>, the document whose ID
+    /// is <c>i</c> being stored at bit <c>i - offset</c>. Upon return the <see cref="Approximation"/>
     /// is positioned on the first doc that is <c>&gt;= upTo</c>, mirroring <see cref="DocIdSetIterator.IntoBitSet"/>.
     /// </para>
     /// <para>
-    /// The default implementation walks the <see cref="Approximation()"/> and confirms each doc with
+    /// The default implementation walks the <see cref="Approximation"/> and confirms each doc with
     /// <see cref="Matches()"/> — i.e. it is functionally identical to the leap-frog evaluation, just
     /// writing into a bit set. Implementations that can confirm matches in bulk — for instance a
     /// vectorized scan over a columnar block — should override it; the bit set window is then
@@ -144,8 +138,8 @@ public abstract class TwoPhaseIterator
     /// </summary>
     public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
-        DocIdSetIterator approximation = Approximation();
-        for (int doc = approximation.DocID(); doc < upTo; doc = approximation.NextDoc())
+        DocIdSetIterator approximation = Approximation;
+        for (int doc = approximation.DocID; doc < upTo; doc = approximation.NextDoc())
         {
             if (Matches())
             {
@@ -158,7 +152,7 @@ public abstract class TwoPhaseIterator
     /// <para>
     /// Confirms <see cref="Matches()"/> only for the doc IDs whose bit is set in <c>bitSet</c> (the
     /// document whose ID is <c>i</c> being stored at bit <c>i - offset</c>), clearing bits for docs
-    /// that turn out not to match. Upon return <see cref="Approximation()"/> is positioned on the first doc
+    /// that turn out not to match. Upon return <see cref="Approximation"/> is positioned on the first doc
     /// that is <c>&gt;= upTo</c>, mirroring <see cref="IntoBitSet"/>.
     /// </para>
     /// <para>
@@ -168,7 +162,7 @@ public abstract class TwoPhaseIterator
     /// </para>
     /// <para>
     /// The default implementation walks the set bits of <c>bitSet</c> one at a time, advancing
-    /// <see cref="Approximation()"/> to each and calling <see cref="Matches()"/>. Implementations that can
+    /// <see cref="Approximation"/> to each and calling <see cref="Matches()"/>. Implementations that can
     /// classify a whole span of a sparse candidate set in bulk -- for instance a block-based skip
     /// index that can tell that an entire span is fully matching or fully non-matching without
     /// visiting doc values -- should override this.
@@ -176,12 +170,12 @@ public abstract class TwoPhaseIterator
     /// </summary>
     public virtual void ApplyMask(int upTo, FixedBitSet bitSet, int offset)
     {
-        DocIdSetIterator approximation = Approximation();
-        int upperBound = Math.Min(bitSet.Length(), upTo - offset);
-        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs && i < upperBound; i = i + 1 >= bitSet.Length() ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
+        DocIdSetIterator approximation = Approximation;
+        int upperBound = Math.Min(bitSet.Length, upTo - offset);
+        for (int i = bitSet.NextSetBit(0); i != DocIdSetIterator.NoMoreDocs && i < upperBound; i = i + 1 >= bitSet.Length ? DocIdSetIterator.NoMoreDocs : bitSet.NextSetBit(i + 1))
         {
             int doc = offset + i;
-            int approxDoc = approximation.DocID();
+            int approxDoc = approximation.DocID;
             if (approxDoc < doc)
             {
                 approxDoc = approximation.Advance(doc);
@@ -193,7 +187,7 @@ public abstract class TwoPhaseIterator
             }
         }
 
-        if (approximation.DocID() < upTo)
+        if (approximation.DocID < upTo)
         {
             approximation.Advance(upTo);
         }

@@ -28,9 +28,9 @@ public class FuzzyQueryNodeBuilder : IStandardQueryBuilder
     public virtual FuzzyQuery Build(IQueryNode queryNode)
     {
         FuzzyQueryNode fuzzyNode = (FuzzyQueryNode)(queryNode);
-        string text = fuzzyNode.GetTextAsString();
-        int numEdits = FuzzyQuery.FloatToEdits(fuzzyNode.GetSimilarity(), text.CodePointCount(0, text.Length()));
-        return new FuzzyQuery(new Term(fuzzyNode.GetFieldAsString(), fuzzyNode.GetTextAsString()), numEdits, fuzzyNode.GetPrefixLength());
+        string text = fuzzyNode.TextAsString;
+        int numEdits = FuzzyQuery.FloatToEdits(fuzzyNode.Similarity, text.CodePointCount(0, text.Length()));
+        return new FuzzyQuery(new Term(fuzzyNode.FieldAsString, fuzzyNode.TextAsString), numEdits, fuzzyNode.PrefixLength);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

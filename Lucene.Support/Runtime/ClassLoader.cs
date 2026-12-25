@@ -12,9 +12,12 @@ public class ClassLoader
         this.assembly = assembly;
     }
 
-    public ClassLoader GetParent()
+    public ClassLoader Parent
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 
     // Java looks through the whole class path: here the assembly itself, those loaded beside it, and the default context.

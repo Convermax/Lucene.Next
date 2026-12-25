@@ -11,7 +11,7 @@ public class TestMergePolicy : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 1 + Random().NextInt(10));
-            foreach (MergePolicy.OneMerge m in ms.merges)
+            foreach (MergePolicy.OneMerge m in ms.Merges)
             {
                 AssertFalse(m.HasCompletedSuccessfully().IsPresent());
             }
@@ -20,7 +20,7 @@ public class TestMergePolicy : LuceneTestCase
             {
                 try
                 {
-                    foreach (MergePolicy.OneMerge m in ms.merges)
+                    foreach (MergePolicy.OneMerge m in ms.Merges)
                     {
                         m.Dispose(true, false, (_) =>
                         {
@@ -34,7 +34,7 @@ public class TestMergePolicy : LuceneTestCase
             });
             t.Start();
             AssertTrue(ms.Await(100, TimeUnit.Hours));
-            foreach (MergePolicy.OneMerge m in ms.merges)
+            foreach (MergePolicy.OneMerge m in ms.Merges)
             {
                 AssertTrue(m.HasCompletedSuccessfully().Get());
             }
@@ -48,7 +48,7 @@ public class TestMergePolicy : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 3);
-            foreach (MergePolicy.OneMerge m in ms.merges)
+            foreach (MergePolicy.OneMerge m in ms.Merges)
             {
                 AssertFalse(m.HasCompletedSuccessfully().IsPresent());
             }
@@ -57,7 +57,7 @@ public class TestMergePolicy : LuceneTestCase
             {
                 try
                 {
-                    ms.merges[0].Dispose(true, false, (_) =>
+                    ms.Merges[0].Dispose(true, false, (_) =>
                     {
                     });
                 }
@@ -68,7 +68,7 @@ public class TestMergePolicy : LuceneTestCase
             });
             t.Start();
             AssertFalse(ms.Await(10, TimeUnit.Milliseconds));
-            AssertFalse(ms.merges[1].HasCompletedSuccessfully().IsPresent());
+            AssertFalse(ms.Merges[1].HasCompletedSuccessfully().IsPresent());
             t.Join();
         }
     }
@@ -79,7 +79,7 @@ public class TestMergePolicy : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification ms = CreateRandomMergeSpecification(dir, 10000);
-            foreach (MergePolicy.OneMerge m in ms.merges)
+            foreach (MergePolicy.OneMerge m in ms.Merges)
             {
                 AssertFalse(m.HasCompletedSuccessfully().IsPresent());
             }
@@ -92,7 +92,7 @@ public class TestMergePolicy : LuceneTestCase
                 {
                     try
                     {
-                        ms.merges[i.GetAndIncrement()].Dispose(true, false, (_) =>
+                        ms.Merges[i.GetAndIncrement()].Dispose(true, false, (_) =>
                         {
                         });
                         Thread.Sleep(1);
@@ -111,15 +111,15 @@ public class TestMergePolicy : LuceneTestCase
             AssertFalse(ms.Await(10, TimeUnit.Milliseconds));
             stop.Set(true);
             t.Join();
-            for (int j = 0; j < ms.merges.Count; j++)
+            for (int j = 0; j < ms.Merges.Count; j++)
             {
                 if (j < i.Get())
                 {
-                    AssertTrue(ms.merges[j].HasCompletedSuccessfully().Get());
+                    AssertTrue(ms.Merges[j].HasCompletedSuccessfully().Get());
                 }
                 else
                 {
-                    AssertFalse(ms.merges[j].HasCompletedSuccessfully().IsPresent());
+                    AssertFalse(ms.Merges[j].HasCompletedSuccessfully().IsPresent());
                 }
             }
         }
@@ -130,7 +130,7 @@ public class TestMergePolicy : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
-            MergePolicy.OneMerge oneMerge = spec.merges[0];
+            MergePolicy.OneMerge oneMerge = spec.Merges[0];
             oneMerge.Dispose(true, false, (_) =>
             {
             });
@@ -146,10 +146,10 @@ public class TestMergePolicy : LuceneTestCase
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
             int docs = 0;
-            MergePolicy.OneMerge oneMerge = spec.merges[0];
-            foreach (SegmentCommitInfo info in oneMerge.segments)
+            MergePolicy.OneMerge oneMerge = spec.Merges[0];
+            foreach (SegmentCommitInfo info in oneMerge.Segments)
             {
-                docs += info.info.MaxDoc();
+                docs += info.Info.MaxDoc;
             }
 
             AssertEquals(docs, oneMerge.totalMaxDoc);

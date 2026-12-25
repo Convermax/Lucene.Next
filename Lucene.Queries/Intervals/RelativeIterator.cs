@@ -11,10 +11,7 @@ internal abstract class RelativeIterator : IntervalIterator
         this.b = b;
     }
 
-    public override int DocID()
-    {
-        return a.DocID();
-    }
+    public override int DocID => a.DocID;
 
     public override int NextDoc()
     {
@@ -30,34 +27,19 @@ internal abstract class RelativeIterator : IntervalIterator
         return doc;
     }
 
-    public override long Cost()
-    {
-        return a.Cost();
-    }
+    public override long Cost => a.Cost;
 
     protected virtual void Reset()
     {
-        int doc = a.DocID();
-        bpos = b.DocID() == doc || (b.DocID() < doc && b.Advance(doc) == doc);
+        int doc = a.DocID;
+        bpos = b.DocID == doc || (b.DocID < doc && b.Advance(doc) == doc);
     }
 
-    public override int Start()
-    {
-        return a.Start();
-    }
+    public override int Start => a.Start;
 
-    public override int End()
-    {
-        return a.End();
-    }
+    public override int End => a.End;
 
-    public override int Gaps()
-    {
-        return a.Gaps();
-    }
+    public override int Gaps => a.Gaps;
 
-    public override float MatchCost()
-    {
-        return a.MatchCost() + b.MatchCost();
-    }
+    public override float MatchCost => a.MatchCost + b.MatchCost;
 }

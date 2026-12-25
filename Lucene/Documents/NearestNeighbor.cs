@@ -14,36 +14,36 @@ internal class NearestNeighbor
 {
     record Cell : IComparable<Cell>
     {
-        public PointValues.IPointTree index;
-        public int readerIndex;
-        public byte[] minPacked;
-        public byte[] maxPacked;
-        public double distanceSortKey;
+        public PointValues.IPointTree Index;
+        public int ReaderIndex;
+        public byte[] MinPacked;
+        public byte[] MaxPacked;
+        public double DistanceSortKey;
         /// <param name="distanceSortKey">The closest distance from a point in this cell to the query point,
         ///     computed as a sort key through <c>SloppyMath.HaversinSortKey</c>. Note that this is an
         ///     approximation to the closest distance, and there could be a point in the cell that is
         ///     closer.</param>
         public Cell(PointValues.IPointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
-            this.index = index;
-            this.readerIndex = readerIndex;
-            this.distanceSortKey = distanceSortKey;
-            this.minPacked = (byte[])minPacked.Clone();
-            this.maxPacked = (byte[])maxPacked.Clone();
+            this.Index = index;
+            this.ReaderIndex = readerIndex;
+            this.DistanceSortKey = distanceSortKey;
+            this.MinPacked = (byte[])minPacked.Clone();
+            this.MaxPacked = (byte[])maxPacked.Clone();
         }
 
         public virtual int CompareTo(Cell other)
         {
-            return DoubleUtils.Compare(distanceSortKey, other.distanceSortKey);
+            return DoubleUtils.Compare(DistanceSortKey, other.DistanceSortKey);
         }
 
         public override string ToString()
         {
-            double minLat = DecodeLatitude(minPacked, 0);
-            double minLon = DecodeLongitude(minPacked, sizeof(int));
-            double maxLat = DecodeLatitude(maxPacked, 0);
-            double maxLon = DecodeLongitude(maxPacked, sizeof(int));
-            return "Cell(readerIndex=" + readerIndex + " " + index.ToString() + " lat=" + JavaText.Format(minLat) + " TO " + JavaText.Format(maxLat) + ", lon=" + JavaText.Format(minLon) + " TO " + JavaText.Format(maxLon) + "; distanceSortKey=" + JavaText.Format(distanceSortKey) + ")";
+            double minLat = DecodeLatitude(MinPacked, 0);
+            double minLon = DecodeLongitude(MinPacked, sizeof(int));
+            double maxLat = DecodeLatitude(MaxPacked, 0);
+            double maxLon = DecodeLongitude(MaxPacked, sizeof(int));
+            return "Cell(readerIndex=" + ReaderIndex + " " + Index.ToString() + " lat=" + JavaText.Format(minLat) + " TO " + JavaText.Format(maxLat) + ", lon=" + JavaText.Format(minLon) + " TO " + JavaText.Format(maxLon) + "; distanceSortKey=" + JavaText.Format(DistanceSortKey) + ")";
         }
     }
 
@@ -53,14 +53,14 @@ internal class NearestNeighbor
         {
             // Keep the worst hit (highest distance) at the top so it can be evicted when a
             // better hit arrives.
-            int cmp = DoubleUtils.Compare(a.distanceSortKey, b.distanceSortKey);
+            int cmp = DoubleUtils.Compare(a.DistanceSortKey, b.DistanceSortKey);
             if (cmp != 0)
             {
                 return cmp > 0;
             }
 
             // tie-break by higher docID (higher docID = worse)
-            return a.docID > b.docID;
+            return a.DocID > b.DocID;
         })
         {
         }
@@ -68,8 +68,8 @@ internal class NearestNeighbor
 
     private class NearestVisitor : PointValues.IntersectVisitor
     {
-        public int curDocBase;
-        public IBits curLiveDocs;
+        public int CurDocBase;
+        public IBits CurLiveDocs;
         internal readonly int topN;
         internal readonly NearestHitQueue hitQueue;
         internal readonly double pointLat;
@@ -98,23 +98,23 @@ internal class NearestNeighbor
         {
             if (setBottomCounter < 1024 || (setBottomCounter & 0x3F) == 0x3F)
             {
-                NearestHit hit = hitQueue.Top();
-                Rectangle box = Rectangle.FromPointDistance(pointLat, pointLon, SloppyMath.HaversinMeters(hit.distanceSortKey));
+                NearestHit hit = hitQueue.Top;
+                Rectangle box = Rectangle.FromPointDistance(pointLat, pointLon, SloppyMath.HaversinMeters(hit.DistanceSortKey));
                 // System.out.println("    update bbox to " + box);
-                minLat = box.minLat;
-                maxLat = box.maxLat;
-                if (box.CrossesDateline())
+                minLat = box.MinLat;
+                maxLat = box.MaxLat;
+                if (box.CrossesDateline)
                 {
                     // box1
                     minLon = double.NegativeInfinity;
-                    maxLon = box.maxLon;
+                    maxLon = box.MaxLon;
                     // box2
-                    minLon2 = box.minLon;
+                    minLon2 = box.MinLon;
                 }
                 else
                 {
-                    minLon = box.minLon;
-                    maxLon = box.maxLon;
+                    minLon = box.MinLon;
+                    maxLon = box.MaxLon;
                     // disable box2
                     minLon2 = double.PositiveInfinity;
                 }
@@ -125,7 +125,7 @@ internal class NearestNeighbor
 
         public override void Visit(int docID, byte[] packedValue)
         {
-            if (curLiveDocs != null && curLiveDocs[docID] == false)
+            if (CurLiveDocs != null && CurLiveDocs[docID] == false)
             {
                 return;
             }
@@ -146,17 +146,17 @@ internal class NearestNeighbor
             // Use the haversin sort key when comparing hits, as it is faster to compute than the true
             // distance.
             double distanceSortKey = SloppyMath.HaversinSortKey(pointLat, pointLon, docLatitude, docLongitude);
-            int fullDocID = curDocBase + docID;
-            if (hitQueue.Size() == topN)
+            int fullDocID = CurDocBase + docID;
+            if (hitQueue.Count == topN)
             {
                 // queue already full
-                NearestHit hit = hitQueue.Top();
+                NearestHit hit = hitQueue.Top;
                 // System.out.println("      bottom distanceSortKey=" + hit.distanceSortKey);
                 // we don't collect docs in order here, so we must also test the tie-break case ourselves:
-                if (distanceSortKey < hit.distanceSortKey || (distanceSortKey == hit.distanceSortKey && fullDocID < hit.docID))
+                if (distanceSortKey < hit.DistanceSortKey || (distanceSortKey == hit.DistanceSortKey && fullDocID < hit.DocID))
                 {
-                    hit.docID = fullDocID;
-                    hit.distanceSortKey = distanceSortKey;
+                    hit.DocID = fullDocID;
+                    hit.DistanceSortKey = distanceSortKey;
                     hitQueue.UpdateTop();
                     // System.out.println("      ** keep2, now bottom=" + hit);
                     MaybeUpdateBBox();
@@ -165,8 +165,8 @@ internal class NearestNeighbor
             else
             {
                 NearestHit hit = new NearestHit();
-                hit.docID = fullDocID;
-                hit.distanceSortKey = distanceSortKey;
+                hit.DocID = fullDocID;
+                hit.DistanceSortKey = distanceSortKey;
                 hitQueue.Add(hit); // System.out.println("      ** keep1, now bottom=" + hit);
             }
         }
@@ -192,14 +192,14 @@ internal class NearestNeighbor
     /// </summary>
     internal class NearestHit
     {
-        public int docID;
+        public int DocID;
         /// <summary>
         /// The distance from the hit to the query point, computed as a sort key through <c>SloppyMath.HaversinSortKey</c>.
         /// </summary>
-        public double distanceSortKey;
+        public double DistanceSortKey;
         public override string ToString()
         {
-            return "NearestHit(docID=" + docID + " distanceSortKey=" + JavaText.Format(distanceSortKey) + ")";
+            return "NearestHit(docID=" + DocID + " distanceSortKey=" + JavaText.Format(DistanceSortKey) + ")";
         }
     }
 
@@ -216,47 +216,47 @@ internal class NearestNeighbor
         for (int i = 0; i < readers.Count; i++)
         {
             PointValues reader = readers[i];
-            byte[] minPackedValue = reader.GetMinPackedValue();
-            byte[] maxPackedValue = reader.GetMaxPackedValue();
+            byte[] minPackedValue = reader.MinPackedValue;
+            byte[] maxPackedValue = reader.MaxPackedValue;
             PointValues.IPointTree indexTree = reader.GetPointTree();
-            cellQueue.Offer(new Cell(indexTree, i, reader.GetMinPackedValue(), reader.GetMaxPackedValue(), ApproxBestDistance(minPackedValue, maxPackedValue, pointLat, pointLon)));
+            cellQueue.Offer(new Cell(indexTree, i, reader.MinPackedValue, reader.MaxPackedValue, ApproxBestDistance(minPackedValue, maxPackedValue, pointLat, pointLon)));
         }
 
-        while (cellQueue.Count() > 0)
+        while (cellQueue.Count > 0)
         {
             Cell cell = cellQueue.Poll();
             // System.out.println("  visit " + cell);
-            if (visitor.Compare(cell.minPacked, cell.maxPacked) == Relation.CellOutsideQuery)
+            if (visitor.Compare(cell.MinPacked, cell.MaxPacked) == Relation.CellOutsideQuery)
             {
                 continue;
             }
 
-            if (cell.index.MoveToChild() == false)
+            if (cell.Index.MoveToChild() == false)
             {
                 // System.out.println("    leaf");
                 // Leaf block: visit all points and possibly collect them:
-                visitor.curDocBase = docBases[cell.readerIndex];
-                visitor.curLiveDocs = liveDocs[cell.readerIndex];
-                cell.index.VisitDocValues(visitor); // System.out.println("    now " + hitQueue.size() + " hits");
+                visitor.CurDocBase = docBases[cell.ReaderIndex];
+                visitor.CurLiveDocs = liveDocs[cell.ReaderIndex];
+                cell.Index.VisitDocValues(visitor); // System.out.println("    now " + hitQueue.size() + " hits");
             }
             else
             {
                 // System.out.println("    non-leaf");
                 // Non-leaf block: split into two cells and put them back into the queue:
                 // we must clone the index so that we can recurse left and right "concurrently":
-                PointValues.IPointTree newIndex = cell.index.Clone();
-                cellQueue.Offer(new Cell(newIndex, cell.readerIndex, newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), ApproxBestDistance(newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), pointLat, pointLon)));
+                PointValues.IPointTree newIndex = cell.Index.Clone();
+                cellQueue.Offer(new Cell(newIndex, cell.ReaderIndex, newIndex.MinPackedValue, newIndex.MaxPackedValue, ApproxBestDistance(newIndex.MinPackedValue, newIndex.MaxPackedValue, pointLat, pointLon)));
                 // TODO: we are assuming a binary tree
-                if (cell.index.MoveToSibling())
+                if (cell.Index.MoveToSibling())
                 {
-                    cellQueue.Offer(new Cell(cell.index, cell.readerIndex, cell.index.GetMinPackedValue(), cell.index.GetMaxPackedValue(), ApproxBestDistance(cell.index.GetMinPackedValue(), cell.index.GetMaxPackedValue(), pointLat, pointLon)));
+                    cellQueue.Offer(new Cell(cell.Index, cell.ReaderIndex, cell.Index.MinPackedValue, cell.Index.MaxPackedValue, ApproxBestDistance(cell.Index.MinPackedValue, cell.Index.MaxPackedValue, pointLat, pointLon)));
                 }
             }
         }
 
-        NearestHit[] hits = new NearestHit[hitQueue.Size()];
-        int downTo = hitQueue.Size() - 1;
-        while (hitQueue.Size() != 0)
+        NearestHit[] hits = new NearestHit[hitQueue.Count];
+        int downTo = hitQueue.Count - 1;
+        while (hitQueue.Count != 0)
         {
             hits[downTo] = hitQueue.Pop();
             downTo--;

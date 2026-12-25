@@ -85,7 +85,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         AssertEquals("aaa", termAtt.ToString());
         AssertFalse(t.IncrementToken());
         t.End();
-        AssertEquals(6, offsetAtt.EndOffset());
+        AssertEquals(6, offsetAtt.EndOffset);
     }
 
     public virtual void TestFixedToken()
@@ -136,7 +136,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         a.AddTransition(mid1, end, 'b');
         a.AddTransition(mid2, end, 'b');
         a.FinishState();
-        AssertFalse(a.IsDeterministic());
+        AssertFalse(a.IsDeterministic);
         Tokenizer t = new SimplePatternTokenizer(a);
         t.SetReader(new StringReader("xb ab c"));
         AssertTokenStreamContents(t, new string[] { "xb", "ab" }, new int[] { 0, 3 }, new int[] { 2, 5 });
@@ -144,7 +144,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNonDeterministicRegExp()
     {
-        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic);
         Tokenizer t = new SimplePatternTokenizer("ab|ac");
         t.SetReader(new StringReader("ab ac ad"));
         AssertTokenStreamContents(t, new string[] { "ab", "ac" }, new int[] { 0, 3 }, new int[] { 2, 5 });
@@ -152,7 +152,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNonDeterministicRegExpGreedy()
     {
-        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
+        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic);
         Tokenizer t = new SimplePatternTokenizer("[a-z]+|[a-z]+\\.[a-z]+");
         t.SetReader(new StringReader("foo.bar baz"));
         AssertTokenStreamContents(t, new string[] { "foo.bar", "baz" }, new int[] { 0, 8 }, new int[] { 7, 11 });
@@ -180,7 +180,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.None).ToAutomaton();
-            if (nfa.IsDeterministic())
+            if (nfa.IsDeterministic)
             {
                 iter--;
                 continue;
@@ -229,11 +229,11 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         while (expected.IncrementToken())
         {
             terms.Add(termAtt.ToString());
-            startOffsets.Add(offsetAtt.StartOffset());
-            endOffsets.Add(offsetAtt.EndOffset());
+            startOffsets.Add(offsetAtt.StartOffset);
+            endOffsets.Add(offsetAtt.EndOffset);
         }
         expected.End();
-        int finalOffset = offsetAtt.EndOffset();
+        int finalOffset = offsetAtt.EndOffset;
         expected.Dispose();
 
         actual.SetReader(new StringReader(input));
@@ -298,7 +298,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         Analyzer b = new AnonymousAnalyzer1();
         CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
-        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
+        AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic);
         Analyzer c = new AnonymousAnalyzer2();
         CheckRandomData(Random(), c, 200 * RandomMultiplier);
         c.Dispose();

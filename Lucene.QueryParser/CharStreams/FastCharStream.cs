@@ -88,10 +88,7 @@ public sealed class FastCharStream : ICharStream
         bufferPosition -= amount;
     }
 
-    public string GetImage()
-    {
-        return new string(buffer, tokenStart, bufferPosition - tokenStart);
-    }
+    public string Image => new string(buffer, tokenStart, bufferPosition - tokenStart);
 
     public char[] GetSuffix(int len)
     {
@@ -112,23 +109,11 @@ public sealed class FastCharStream : ICharStream
         }
     }
 
-    public int GetEndColumn()
-    {
-        return bufferStart + bufferPosition;
-    }
+    public int EndColumn => bufferStart + bufferPosition;
 
-    public int GetEndLine()
-    {
-        return 1;
-    }
+    public int EndLine => 1;
 
-    public int GetBeginColumn()
-    {
-        return bufferStart + tokenStart;
-    }
+    public int BeginColumn => bufferStart + tokenStart;
 
-    public int GetBeginLine()
-    {
-        return 1;
-    }
+    public int BeginLine => 1;
 }

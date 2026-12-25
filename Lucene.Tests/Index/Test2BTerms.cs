@@ -29,7 +29,7 @@ public class Test2BTerms : LuceneTestCase
         {
             this.tokensPerDoc = tokensPerDoc;
             AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
-            bytes.length = TokenLen;
+            bytes.Length = TokenLen;
             this.random = random;
             nextSave = TestUtil.NextInt(random, 500000, 1000000);
         }
@@ -45,7 +45,7 @@ public class Test2BTerms : LuceneTestCase
             int shift = 32;
             for (int i = 0; i < 5; i++)
             {
-                bytes.bytes[i] = (byte)((termCounter >> shift) & 0xFF);
+                bytes.Bytes[i] = (byte)((termCounter >> shift) & 0xFF);
                 shift -= 8;
             }
 
@@ -68,10 +68,7 @@ public class Test2BTerms : LuceneTestCase
 
         private sealed class MyTermAttributeImpl : AttributeImpl, ITermToBytesRefAttribute
         {
-            public BytesRef GetBytesRef()
-            {
-                return bytes;
-            }
+            public BytesRef BytesRef => bytes;
 
             public override void Clear()
             {
@@ -89,7 +86,7 @@ public class Test2BTerms : LuceneTestCase
 
             public override void ReflectWith(AttributeReflector reflector)
             {
-                reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
+                reflector(typeof(ITermToBytesRefAttribute), "bytes", BytesRef);
             }
         }
 
@@ -130,12 +127,12 @@ public class Test2BTerms : LuceneTestCase
         if (true)
         {
             IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-            w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-            MergePolicy mp = w.GetConfig().GetMergePolicy();
+            w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
+            MergePolicy mp = w.Config.MergePolicy;
             if (mp is LogByteSizeMergePolicy)
             {
                 // 1 petabyte:
-                ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
+                ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1024 * 1024 * 1024;
             }
 
             Document doc = new Document();
@@ -179,7 +176,7 @@ public class Test2BTerms : LuceneTestCase
         r.Dispose();
         JavaSystem.Out.Println("TEST: now CheckIndex...");
         CheckIndex.Status status = TestUtil.CheckIndex(dir);
-        long tc = status.segmentInfos[0].termIndexStatus.termCount;
+        long tc = status.SegmentInfos[0].TermIndexStatus.TermCount;
         AssertTrue("count " + tc + " is not > " + int.MaxValue, tc > int.MaxValue);
         dir.Dispose();
         JavaSystem.Out.Println("TEST: done!");
@@ -188,7 +185,7 @@ public class Test2BTerms : LuceneTestCase
     private IList<BytesRef> FindTerms(IndexReader r)
     {
         JavaSystem.Out.Println("TEST: findTerms");
-        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetIterator();
         IList<BytesRef> savedTerms = new List<BytesRef>();
         int nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
         BytesRef term;
@@ -210,7 +207,7 @@ public class Test2BTerms : LuceneTestCase
         JavaSystem.Out.Println("TEST: run " + terms.Count + " terms on reader=" + r);
         IndexSearcher s = NewSearcher(r);
         Collections.Shuffle(terms, Random());
-        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetIterator();
         bool failed = false;
         for (int iter = 0; iter < 10 * terms.Count; iter++)
         {
@@ -234,7 +231,7 @@ public class Test2BTerms : LuceneTestCase
                 }
                 else
                 {
-                    JavaSystem.Out.Println("  FAILED: wrong term: got " + termsEnum.Term());
+                    JavaSystem.Out.Println("  FAILED: wrong term: got " + termsEnum.Term);
                 }
 
                 failed = true;

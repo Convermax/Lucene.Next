@@ -18,7 +18,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMergeFactor(2);
+        lmp.MergeFactor = 2;
         iwc.SetMergePolicy(lmp);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();

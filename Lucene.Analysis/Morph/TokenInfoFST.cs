@@ -27,7 +27,7 @@ public abstract class TokenInfoFST
         this.fst = fst;
         this.cacheCeiling = cacheCeiling;
         this.cacheFloor = cacheFloor;
-        NoOutput = fst.outputs.GetNoOutput();
+        NoOutput = fst.Outputs.NoOutput;
         rootCache = CacheRootArcs();
     }
 

@@ -129,7 +129,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     protected virtual float AvgFieldLength(FieldStats fieldStats)
     {
-        return (float)(fieldStats.sumTotalTermFreq / (double)fieldStats.docCount);
+        return (float)(fieldStats.SumTotalTermFreq / (double)fieldStats.DocCount);
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public class BM25Similarity : Similarity
     /// idf(docFreq, docCount);
     /// </code>
     /// <para>
-    /// Note that <c>FieldStats.DocCount()</c> is used instead of IndexReader#numDocs() because also <c>TermStats.DocFreq()</c> is used, and when the latter is inaccurate, so is <c>FieldStats.DocCount()</c>, and in the same direction. In addition, <c>FieldStats.DocCount()</c>
+    /// Note that <c>FieldStats.DocCount</c> is used instead of IndexReader#numDocs() because also <c>TermStats.DocFreq</c> is used, and when the latter is inaccurate, so is <c>FieldStats.DocCount</c>, and in the same direction. In addition, <c>FieldStats.DocCount</c>
     /// does not skew when fields are sparse.
     /// </para>
     /// </summary>
@@ -174,8 +174,8 @@ public class BM25Similarity : Similarity
     /// the     term.</returns>
     public virtual Explanation IdfExplain(FieldStats fieldStats, TermStats termStats)
     {
-        long df = termStats.docFreq;
-        long docCount = fieldStats.docCount;
+        long df = termStats.DocFreq;
+        long docCount = fieldStats.DocCount;
         float idf = Idf(df, docCount);
         return Explanation.Match(idf, "idf, computed as log(1 + (N - n + 0.5) / (n + 0.5)) from:", Explanation.Match(df, "n, number of documents containing term"), Explanation.Match(docCount, "N, total number of documents with field"));
     }
@@ -201,13 +201,13 @@ public class BM25Similarity : Similarity
         {
             Explanation idfExplain = IdfExplain(fieldStats, stat);
             details.Add(idfExplain);
-            idf += idfExplain.GetValue().FloatValue();
+            idf += idfExplain.Value.FloatValue;
         }
 
         return Explanation.Match((float)idf, "idf, sum of:", details);
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float avgdl = AvgFieldLength(fieldStats);
@@ -261,7 +261,7 @@ public class BM25Similarity : Similarity
             this.k1 = k1;
             this.b = b;
             this.cache = cache;
-            this.weight = boost * idf.GetValue().FloatValue();
+            this.weight = boost * idf.Value.FloatValue;
         }
 
         private float DoScore(float freq, float normInverse)
@@ -335,7 +335,7 @@ public class BM25Similarity : Similarity
             float normInverse = cache[((byte)encodedNorm) & 0xFF];
             // not using "product of" since the rewrite that we do in score()
             // introduces a small rounding error that CheckHits complains about
-            return Explanation.Match(weight - weight / (1F + freq.GetValue().FloatValue() * normInverse), "score(freq=" + freq.GetValue() + "), computed as boost * idf * tf from:", subs);
+            return Explanation.Match(weight - weight / (1F + freq.Value.FloatValue * normInverse), "score(freq=" + freq.Value + "), computed as boost * idf * tf from:", subs);
         }
 
         private Explanation ExplainTF(Explanation freq, long norm)
@@ -356,7 +356,7 @@ public class BM25Similarity : Similarity
 
             subs.Add(Explanation.Match(avgdl, "avgdl, average length of field"));
             float normInverse = 1F / (k1 * ((1 - b) + b * doclen / avgdl));
-            return Explanation.Match(1F - 1F / (1 + freq.GetValue().FloatValue() * normInverse), "tf, computed as freq / (freq + k1 * (1 - b + b * dl / avgdl)) from:", subs);
+            return Explanation.Match(1F - 1F / (1 + freq.Value.FloatValue * normInverse), "tf, computed as freq / (freq + k1 * (1 - b + b * dl / avgdl)) from:", subs);
         }
 
         private IList<Explanation> ExplainConstantFactors()
@@ -383,26 +383,17 @@ public class BM25Similarity : Similarity
     /// Returns the <c>k1</c> parameter
     /// </summary>
     /// <seealso cref="BM25Similarity(float, float)"/>
-    public float GetK1()
-    {
-        return k1;
-    }
+    public float K1 => k1;
 
     /// <summary>
     /// Returns the <c>b</c> parameter
     /// </summary>
     /// <seealso cref="BM25Similarity(float, float)"/>
-    public float GetB()
-    {
-        return b;
-    }
+    public float B => b;
 
     /// <summary>
     /// Returns the <c>k3</c> parameter for query-side term frequency saturation. A negative
     /// value means saturation is disabled.
     /// </summary>
-    public float GetK3()
-    {
-        return k3;
-    }
+    public float K3 => k3;
 }

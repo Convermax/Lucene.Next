@@ -16,14 +16,14 @@ public class TestByteSliceReader : LuceneTestCase, IDisposable
         BlockPool = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
         BlockPool.NextBuffer();
         ByteSlicePool slicePool = new ByteSlicePool(BlockPool);
-        byte[] buffer = BlockPool.buffer;
+        byte[] buffer = BlockPool.Buffer;
         int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
         foreach (byte randomByte in RandomData)
         {
             if ((buffer[upto] & 16) != 0)
             {
                 upto = slicePool.AllocSlice(buffer, upto);
-                buffer = BlockPool.buffer;
+                buffer = BlockPool.Buffer;
             }
 
             buffer[upto++] = randomByte;

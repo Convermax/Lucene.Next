@@ -297,9 +297,9 @@ public sealed class Automata
 
     private static bool SuffixIsZeros(BytesRef br, int len)
     {
-        for (int i = len; i < br.length; i++)
+        for (int i = len; i < br.Length; i++)
         {
-            if (br.bytes[br.offset + i] != 0)
+            if (br.Bytes[br.Offset + i] != 0)
             {
                 return false;
             }
@@ -341,7 +341,7 @@ public sealed class Automata
         else
         {
             cmp = -1;
-            if (min.length == 0)
+            if (min.Length == 0)
             {
                 if (minInclusive)
                 {
@@ -371,11 +371,11 @@ public sealed class Automata
             return MakeEmpty();
         }
 
-        if (max != null && StringHelper.StartsWith(max, min) && SuffixIsZeros(max, min.length))
+        if (max != null && StringHelper.StartsWith(max, min) && SuffixIsZeros(max, min.Length))
         {
-            int maxLength = max.length;
+            int maxLength = max.Length;
             // the == case was handled above
-            if (Asserts.Enabled && !(maxLength > min.length))
+            if (Asserts.Enabled && !(maxLength > min.Length))
                 throw new InvalidOperationException("maxLength>min.length");
             //  bar -> bar\0+
             if (maxInclusive == false)
@@ -383,7 +383,7 @@ public sealed class Automata
                 maxLength--;
             }
 
-            if (maxLength == min.length)
+            if (maxLength == min.Length)
             {
                 if (minInclusive == false)
                 {
@@ -397,10 +397,10 @@ public sealed class Automata
 
             Automaton au = new Automaton();
             int lastCreatedState = au.CreateState();
-            for (int i = 0; i < min.length; i++)
+            for (int i = 0; i < min.Length; i++)
             {
                 int state = au.CreateState();
-                int label = min.bytes[min.offset + i] & 0xff;
+                int label = min.Bytes[min.Offset + i] & 0xff;
                 au.AddTransition(lastCreatedState, state, label);
                 lastCreatedState = state;
             }
@@ -410,7 +410,7 @@ public sealed class Automata
                 au.SetAccept(lastCreatedState, true);
             }
 
-            for (int i = min.length; i < maxLength; i++)
+            for (int i = min.Length; i < maxLength; i++)
             {
                 int state = au.CreateState();
                 au.AddTransition(lastCreatedState, state, 0);
@@ -432,13 +432,13 @@ public sealed class Automata
         int lastState = startState;
         int firstMaxState = -1;
         int sharedPrefixLength = 0;
-        for (int i = 0; i < min.length; i++)
+        for (int i = 0; i < min.Length; i++)
         {
-            int minLabel = min.bytes[min.offset + i] & 0xff;
+            int minLabel = min.Bytes[min.Offset + i] & 0xff;
             int maxLabel;
-            if (max != null && equalPrefix && i < max.length)
+            if (max != null && equalPrefix && i < max.Length)
             {
-                maxLabel = max.bytes[max.offset + i] & 0xff;
+                maxLabel = max.Bytes[max.Offset + i] & 0xff;
             }
             else
             {
@@ -446,7 +446,7 @@ public sealed class Automata
             }
 
             int nextState;
-            if (minInclusive && i == min.length - 1 && (equalPrefix == false || minLabel != maxLabel))
+            if (minInclusive && i == min.Length - 1 && (equalPrefix == false || minLabel != maxLabel))
             {
                 nextState = sinkState;
             }
@@ -481,10 +481,10 @@ public sealed class Automata
                     }
 
                     // Now fork off path for max:
-                    if (maxInclusive || i < max.length - 1)
+                    if (maxInclusive || i < max.Length - 1)
                     {
                         firstMaxState = a.CreateState();
-                        if (i < max.length - 1)
+                        if (i < max.Length - 1)
                         {
                             a.SetAccept(firstMaxState, true);
                         }
@@ -527,7 +527,7 @@ public sealed class Automata
             if (firstMaxState == -1)
             {
                 // Min was a full prefix of max
-                sharedPrefixLength = min.length;
+                sharedPrefixLength = min.Length;
             }
             else
             {
@@ -535,18 +535,18 @@ public sealed class Automata
                 sharedPrefixLength++;
             }
 
-            for (int i = sharedPrefixLength; i < max.length; i++)
+            for (int i = sharedPrefixLength; i < max.Length; i++)
             {
-                int maxLabel = max.bytes[max.offset + i] & 0xff;
+                int maxLabel = max.Bytes[max.Offset + i] & 0xff;
                 if (maxLabel > 0)
                 {
                     a.AddTransition(lastState, sinkState, 0, maxLabel - 1);
                 }
 
-                if (maxInclusive || i < max.length - 1)
+                if (maxInclusive || i < max.Length - 1)
                 {
                     int nextState = a.CreateState();
-                    if (i < max.length - 1)
+                    if (i < max.Length - 1)
                     {
                         a.SetAccept(nextState, true);
                     }
@@ -563,7 +563,7 @@ public sealed class Automata
         }
 
         a.FinishState();
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException(a.ToDot());
         return a;
     }
@@ -651,7 +651,7 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
@@ -680,7 +680,7 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
@@ -694,17 +694,17 @@ public sealed class Automata
     {
         Automaton a = new Automaton();
         int lastState = a.CreateState();
-        for (int i = 0; i < term.length; i++)
+        for (int i = 0; i < term.Length; i++)
         {
             int state = a.CreateState();
-            int label = term.bytes[term.offset + i] & 0xff;
+            int label = term.Bytes[term.Offset + i] & 0xff;
             a.AddTransition(lastState, state, label);
             lastState = state;
         }
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !a.IsDeterministic())
+        if (Asserts.Enabled && !a.IsDeterministic)
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");

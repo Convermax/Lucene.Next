@@ -23,7 +23,7 @@ public class TestByteBlockPool : LuceneTestCase
         }
 
         anotherPool.Append(pool, offset, length);
-        AssertEquals(existingBytes.Length + length, anotherPool.GetPosition());
+        AssertEquals(existingBytes.Length + length, anotherPool.Position);
         byte[] results = new byte[length];
         anotherPool.ReadBytes(existingBytes.Length, results, 0, results.Length);
         for (int i = 0; i < length; i++)
@@ -57,18 +57,18 @@ public class TestByteBlockPool : LuceneTestCase
             BytesRefBuilder builder = new BytesRefBuilder();
             foreach (BytesRef expected in list)
             {
-                @ref.Grow(expected.length);
-                @ref.SetLength(expected.length);
+                @ref.Grow(expected.Length);
+                @ref.Length = expected.Length;
                 switch (Random().NextInt(2))
                 {
                     case 0:
                         // copy bytes
-                        pool.ReadBytes(position, @ref.Bytes(), 0, @ref.Length());
+                        pool.ReadBytes(position, @ref.Bytes, 0, @ref.Length);
                         break;
                     case 1:
                         BytesRef scratch = new BytesRef();
-                        pool.SetBytesRef(builder, scratch, position, @ref.Length());
-                        Array.Copy(scratch.bytes, scratch.offset, @ref.Bytes(), 0, @ref.Length());
+                        pool.SetBytesRef(builder, scratch, position, @ref.Length);
+                        Array.Copy(scratch.Bytes, scratch.Offset, @ref.Bytes, 0, @ref.Length);
                         break;
                     default:
                         Fail();
@@ -76,7 +76,7 @@ public class TestByteBlockPool : LuceneTestCase
                 }
 
                 AssertEquals(expected, @ref.Get());
-                position += @ref.Length();
+                position += @ref.Length;
             }
 
             pool.Reset(Random().NextBoolean(), reuseFirst);
@@ -118,7 +118,7 @@ public class TestByteBlockPool : LuceneTestCase
             pool.Append(new BytesRef(bytes));
             totalBytes += size;
             // make sure we report the correct position
-            AssertEquals(totalBytes, pool.GetPosition());
+            AssertEquals(totalBytes, pool.Position);
         }
 
         long position = 0;
@@ -152,7 +152,7 @@ public class TestByteBlockPool : LuceneTestCase
         }
 
         AssertTrue(throwsException);
-        AssertTrue(pool.byteOffset + ByteBlockPool.ByteBlockSize < pool.byteOffset);
+        AssertTrue(pool.ByteOffset + ByteBlockPool.ByteBlockSize < pool.ByteOffset);
     }
 
     private sealed class AnonymousAllocator : ByteBlockPool.Allocator

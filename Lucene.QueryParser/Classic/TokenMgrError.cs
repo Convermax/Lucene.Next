@@ -99,24 +99,6 @@ public class TokenMgrError : Exception
         return ("Lexical error at line " + errorLine + ", column " + errorColumn + ".  Encountered: " + (EOFSeen ? "<EOF>" : ("'" + AddEscapes(Convert.ToString((char)curChar)) + "' (" + curChar + "),")) + (errorAfter == null || errorAfter.Length == 0 ? "" : " after prefix \"" + AddEscapes(errorAfter) + "\"")) + (lexState == 0 ? "" : " (in lexical state " + lexState + ")");
     }
 
-    /// <summary>
-    /// <para>
-    /// You can also modify the body of this method to customize your error messages. For example,
-    /// cases like LoopDetected and InvalidLexicalState are not of end-users concern, so you can
-    /// return something like :
-    /// </para>
-    /// <para>
-    /// "Internal Error : Please file a bug report .... "
-    /// </para>
-    /// <para>
-    /// from this method for such cases in the release version of your parser.
-    /// </para>
-    /// </summary>
-    public virtual string GetMessage()
-    {
-        return base.Message;
-    }
-
     /*
      * Constructors of various flavors follow.
      */

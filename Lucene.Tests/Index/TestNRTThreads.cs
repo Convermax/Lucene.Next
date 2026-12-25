@@ -64,7 +64,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                 JavaSystem.Out.Println("TEST: got new reader=" + r);
             }
 
-            if (r.NumDocs() > 0)
+            if (r.NumDocs > 0)
             {
                 fixedSearcher = new IndexSearcher(r, es);
                 SmokeTestSearcher(fixedSearcher);
@@ -113,7 +113,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         if (s != fixedSearcher)
         {
             // Final searcher:
-            s.GetIndexReader().Dispose();
+            s.IndexReader.Dispose();
         }
     }
 

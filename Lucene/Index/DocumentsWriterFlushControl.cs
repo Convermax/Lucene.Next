@@ -10,7 +10,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// In addition to the <see cref="FlushPolicy"/> the flush control might set certain <see cref="DocumentsWriterPerThread"/> as flush pending iff a <see cref="DocumentsWriterPerThread"/> exceeds the
-/// <see cref="IndexWriterConfig.GetRAMPerThreadHardLimitMB()"/> to prevent address space exhaustion.
+/// <see cref="IndexWriterConfig.RAMPerThreadHardLimitMB"/> to prevent address space exhaustion.
 /// </para>
 /// </summary>
 internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
@@ -69,26 +69,26 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     private readonly InfoStream infoStream;
     internal DocumentsWriterFlushControl(DocumentsWriter documentsWriter, LiveIndexWriterConfig config)
     {
-        this.infoStream = config.GetInfoStream();
+        this.infoStream = config.InfoStream;
         this.perThreadPool = documentsWriter.perThreadPool;
-        this.flushPolicy = config.GetFlushPolicy();
+        this.flushPolicy = config.FlushPolicy;
         this.config = config;
-        this.hardMaxBytesPerDWPT = config.GetRAMPerThreadHardLimitMB() * 1024L * 1024L;
+        this.hardMaxBytesPerDWPT = config.RAMPerThreadHardLimitMB * 1024L * 1024L;
         this.documentsWriter = documentsWriter;
     }
 
-    public long ActiveBytes()
+    public long ActiveBytes
     {
-        lock (this)
+        get
         {
-            return activeBytes;
+            lock (this)
+            {
+                return activeBytes;
+            }
         }
     }
 
-    internal long GetFlushingBytes()
-    {
-        return Interlocked.Read(ref flushBytes);
-    }
+    internal long FlushingBytes => Interlocked.Read(ref flushBytes);
 
     internal long NetBytes()
     {
@@ -100,13 +100,13 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
 
     private long StallLimitBytes()
     {
-        double maxRamMB = config.GetRAMBufferSizeMB();
+        double maxRamMB = config.RAMBufferSizeMB;
         return maxRamMB != IndexWriterConfig.DisableAutoFlush ? (long)(2 * (maxRamMB * 1024 * 1024)) : long.MaxValue;
     }
 
     private bool AssertMemory()
     {
-        double maxRamMB = config.GetRAMBufferSizeMB();
+        double maxRamMB = config.RAMBufferSizeMB;
         // We can only assert if we have always been flushing by RAM usage; otherwise the assert will
         // false trip if e.g. the
         // flush-by-doc-count * doc size was large enough to use far more RAM than the sudden change to
@@ -170,10 +170,10 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// </summary>
     private long RamBufferGranularity()
     {
-        double ramBufferSizeMB = config.GetRAMBufferSizeMB();
+        double ramBufferSizeMB = config.RAMBufferSizeMB;
         if (ramBufferSizeMB == IndexWriterConfig.DisableAutoFlush)
         {
-            ramBufferSizeMB = config.GetRAMPerThreadHardLimitMB();
+            ramBufferSizeMB = config.RAMPerThreadHardLimitMB;
         }
 
         // No more than ~0.1% of the RAM buffer size.
@@ -186,10 +186,10 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
 
     internal DocumentsWriterPerThread DoAfterDocument(DocumentsWriterPerThread perThread)
     {
-        long delta = perThread.GetCommitLastBytesUsedDelta();
+        long delta = perThread.CommitLastBytesUsedDelta;
         // in order to prevent contention in the case of many threads indexing small documents
         // we skip ram accounting unless the DWPT accumulated enough ram to be worthwhile
-        if (config.GetMaxBufferedDocs() == IndexWriterConfig.DisableAutoFlush && delta < RamBufferGranularity())
+        if (config.MaxBufferedDocs == IndexWriterConfig.DisableAutoFlush && delta < RamBufferGranularity())
         {
             // Skip accounting for now, we'll come back to it later when the delta is bigger
             return null;
@@ -224,7 +224,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                     if (Asserts.Enabled && !UpdatePeaks(delta))
                         throw new InvalidOperationException("UpdatePeaks(delta)");
                     flushPolicy.OnChange(this, perThread);
-                    if (!perThread.IsFlushPending() && perThread.RamBytesUsed() > hardMaxBytesPerDWPT)
+                    if (!perThread.IsFlushPending() && perThread.RamBytesUsed > hardMaxBytesPerDWPT)
                     {
                         // Safety check to prevent a single DWPT exceeding its RAM limit. This
                         // is super important since we can not address more than 2048 MB per DWPT
@@ -303,7 +303,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
             try
             {
                 flushingWriters.Remove(dwpt);
-                Interlocked.Add(ref flushBytes, -dwpt.GetLastCommittedBytesUsed());
+                Interlocked.Add(ref flushBytes, -dwpt.LastCommittedBytesUsed);
                 if (Asserts.Enabled && !AssertMemory())
                     throw new InvalidOperationException("AssertMemory()");
             }
@@ -337,19 +337,19 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         bool stall = (activeBytes + Interlocked.Read(ref flushBytes)) > limit && activeBytes < limit && !closed;
         // Deletes cannot be applied during a full flush, so if the buffer fed by the new delete queue
         // reaches its hard limit we must block indexing until the full flush completes.
-        stall |= fullFlush && !closed && GetDeleteBytesUsed() >= Volatile.Read(ref maxDeleteBytes);
+        stall |= fullFlush && !closed && DeleteBytesUsed >= Volatile.Read(ref maxDeleteBytes);
         if (infoStream.IsEnabled("DWFC"))
         {
             if (stall != stallControl.AnyStalledThreads())
             {
                 if (stall)
                 {
-                    infoStream.Message("DW", String.Format(Locale.Root, "now stalling flushes: netBytes: {0:F1} MB flushBytes: {1:F1} MB fullFlush: {2}", NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
+                    infoStream.Message("DW", String.Format(Locale.Root, "now stalling flushes: netBytes: {0:F1} MB flushBytes: {1:F1} MB fullFlush: {2}", NetBytes() / 1024.0 / 1024.0, FlushingBytes / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
                     stallStartNS = JavaSystem.NanoTime();
                 }
                 else
                 {
-                    infoStream.Message("DW", String.Format(Locale.Root, "done stalling flushes for {0:F1} msec: netBytes: {1:F1} MB flushBytes: {2:F1} MB fullFlush: {3}", (JavaSystem.NanoTime() - stallStartNS) / (double)TimeUnit.Milliseconds.ToNanos(1), NetBytes() / 1024.0 / 1024.0, GetFlushingBytes() / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
+                    infoStream.Message("DW", String.Format(Locale.Root, "done stalling flushes for {0:F1} msec: netBytes: {1:F1} MB flushBytes: {2:F1} MB fullFlush: {3}", (JavaSystem.NanoTime() - stallStartNS) / (double)TimeUnit.Milliseconds.ToNanos(1), NetBytes() / 1024.0 / 1024.0, FlushingBytes / 1024.0 / 1024.0, fullFlush ? "true" : "false"));
                 }
             }
         }
@@ -386,11 +386,11 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         {
             if (Asserts.Enabled && !(!perThread.IsFlushPending()))
                 throw new InvalidOperationException("!perThread.IsFlushPending()");
-            if (perThread.GetNumDocsInRAM() > 0)
+            if (perThread.NumDocsInRAM > 0)
             {
                 // write access synced
                 perThread.SetFlushPending();
-                long bytes = perThread.GetLastCommittedBytesUsed();
+                long bytes = perThread.LastCommittedBytesUsed;
                 Interlocked.Add(ref flushBytes, bytes);
                 activeBytes -= bytes;
                 // write access synced
@@ -410,15 +410,15 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
             {
                 if (Asserts.Enabled && !perThreadPool.IsRegistered(perThread))
                     throw new InvalidOperationException("perThreadPool.IsRegistered(perThread)");
-                if (Asserts.Enabled && !perThread.IsHeldByCurrentThread())
+                if (Asserts.Enabled && !perThread.IsHeldByCurrentThread)
                     throw new InvalidOperationException("perThread.IsHeldByCurrentThread()");
                 if (perThread.IsFlushPending())
                 {
-                    Interlocked.Add(ref flushBytes, -perThread.GetLastCommittedBytesUsed());
+                    Interlocked.Add(ref flushBytes, -perThread.LastCommittedBytesUsed);
                 }
                 else
                 {
-                    activeBytes -= perThread.GetLastCommittedBytesUsed();
+                    activeBytes -= perThread.LastCommittedBytesUsed;
                 }
 
                 if (Asserts.Enabled && !AssertMemory())
@@ -443,7 +443,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         if (Asserts.Enabled && !perThreadPool.IsRegistered(perThread))
             throw new InvalidOperationException("perThreadPool.IsRegistered(perThread)");
-        if (Asserts.Enabled && !perThread.IsHeldByCurrentThread())
+        if (Asserts.Enabled && !perThread.IsHeldByCurrentThread)
             throw new InvalidOperationException("perThread.IsHeldByCurrentThread()");
         if (Asserts.Enabled && !perThread.IsFlushPending())
             throw new InvalidOperationException("can not block non-pending threadstate");
@@ -465,7 +465,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                 throw new InvalidOperationException("Thread.HoldsLock(this)");
             if (Asserts.Enabled && !perThread.IsFlushPending())
                 throw new InvalidOperationException("perThread.IsFlushPending()");
-            if (Asserts.Enabled && !perThread.IsHeldByCurrentThread())
+            if (Asserts.Enabled && !perThread.IsHeldByCurrentThread)
                 throw new InvalidOperationException("perThread.IsHeldByCurrentThread()");
             if (Asserts.Enabled && !perThreadPool.IsRegistered(perThread))
                 throw new InvalidOperationException("perThreadPool.IsRegistered(perThread)");
@@ -577,15 +577,15 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// pushed all deletes. This does not include bytes consumed by already pushed delete/update
     /// packets.
     /// </summary>
-    public long GetDeleteBytesUsed()
-    {
-        return documentsWriter.deleteQueue.RamBytesUsed();
-    }
+    public long DeleteBytesUsed => documentsWriter.deleteQueue.RamBytesUsed;
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        // TODO: improve this to return more detailed info?
-        return GetDeleteBytesUsed() + NetBytes();
+        get
+        {
+            // TODO: improve this to return more detailed info?
+            return DeleteBytesUsed + NetBytes();
+        }
     }
 
     internal int NumFlushingDWPT()
@@ -605,10 +605,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// Check whether deletes need to be applied. This can be used as a pre-flight check before calling
     /// <see cref="GetAndResetApplyAllDeletes()"/> to make sure that a single thread applies deletes.
     /// </summary>
-    public bool GetApplyAllDeletes()
-    {
-        return flushDeletes.Get();
-    }
+    public bool ApplyAllDeletes => flushDeletes.Get();
 
     public void SetApplyAllDeletes()
     {
@@ -672,7 +669,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                 // Insert a gap in seqNo of current active thread count, in the worst case each of those
                 // threads now have one operation in flight.  It's fine
                 // if we have some sequence numbers that were never assigned:
-                seqNo = documentsWriter.ResetDeleteQueue(perThreadPool.Size());
+                seqNo = documentsWriter.ResetDeleteQueue(perThreadPool.Count);
             }
             finally
             {
@@ -685,7 +682,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         {
             try
             {
-                if (next.GetNumDocsInRAM() > 0)
+                if (next.NumDocsInRAM > 0)
                 {
                     DocumentsWriterPerThread flushingDWPT;
                     lock (this)
@@ -737,7 +734,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
 
         if (Asserts.Enabled && !AssertActiveDeleteQueue(documentsWriter.deleteQueue))
             throw new InvalidOperationException("AssertActiveDeleteQueue(documentsWriter.deleteQueue)");
-        if (Asserts.Enabled && !(flushingQueue.GetLastSequenceNumber() <= flushingQueue.GetMaxSeqNo()))
+        if (Asserts.Enabled && !(flushingQueue.LastSequenceNumber <= flushingQueue.MaxSeqNo))
             throw new InvalidOperationException("flushingQueue.GetLastSequenceNumber()<=flushingQueue.GetMaxSeqNo()");
         return seqNo;
     }
@@ -747,7 +744,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         foreach (DocumentsWriterPerThread next in perThreadPool)
         {
             if (Asserts.Enabled && !(next.deleteQueue == queue))
-                throw new InvalidOperationException("numDocs: " + next.GetNumDocsInRAM());
+                throw new InvalidOperationException("numDocs: " + next.NumDocsInRAM);
         }
 
         return true;
@@ -842,7 +839,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                 {
                     try
                     {
-                        documentsWriter.SubtractFlushedNumDocs(dwpt.GetNumDocsInRAM());
+                        documentsWriter.SubtractFlushedNumDocs(dwpt.NumDocsInRAM);
                         dwpt.Abort();
                     }
                     catch (Exception)
@@ -859,7 +856,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
                     try
                     {
                         AddFlushingDWPT(blockedFlush); // add the blockedFlushes for correct accounting in doAfterFlush
-                        documentsWriter.SubtractFlushedNumDocs(blockedFlush.GetNumDocsInRAM());
+                        documentsWriter.SubtractFlushedNumDocs(blockedFlush.NumDocsInRAM);
                         blockedFlush.Abort();
                     }
                     catch (Exception)
@@ -883,11 +880,14 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// <summary>
     /// Returns <c>true</c> if a full flush is currently running
     /// </summary>
-    internal bool IsFullFlush()
+    internal bool IsFullFlush
     {
-        lock (this)
+        get
         {
-            return fullFlush;
+            lock (this)
+            {
+                return fullFlush;
+            }
         }
     }
 
@@ -935,10 +935,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
     /// <summary>
     /// Returns the <see cref="IndexWriter"/> <see cref="InfoStream"/>
     /// </summary>
-    public InfoStream GetInfoStream()
-    {
-        return infoStream;
-    }
+    public InfoStream InfoStream => infoStream;
 
     internal DocumentsWriterPerThread FindLargestNonPendingWriter()
     {
@@ -951,12 +948,12 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
             int count = 0;
             foreach (DocumentsWriterPerThread next in perThreadPool)
             {
-                if (next.IsFlushPending() == false && next.GetNumDocsInRAM() > 0)
+                if (next.IsFlushPending() == false && next.NumDocsInRAM > 0)
                 {
-                    long nextRam = next.GetLastCommittedBytesUsed();
+                    long nextRam = next.LastCommittedBytesUsed;
                     if (infoStream.IsEnabled("FP"))
                     {
-                        infoStream.Message("FP", "thread state has " + nextRam + " bytes; docInRAM=" + next.GetNumDocsInRAM());
+                        infoStream.Message("FP", "thread state has " + nextRam + " bytes; docInRAM=" + next.NumDocsInRAM);
                     }
 
                     count++;
@@ -1014,13 +1011,7 @@ internal sealed class DocumentsWriterFlushControl : IAccountable, IDisposable
         return null;
     }
 
-    internal long GetPeakActiveBytes()
-    {
-        return peakActiveBytes;
-    }
+    internal long PeakActiveBytes => peakActiveBytes;
 
-    internal long GetPeakNetBytes()
-    {
-        return peakNetBytes;
-    }
+    internal long PeakNetBytes => peakNetBytes;
 }

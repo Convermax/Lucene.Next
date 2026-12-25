@@ -119,7 +119,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <code>
     /// PriorityQueue&lt;MyObject&gt; pq = new PriorityQueue&lt;MyObject&gt;(numHits, lessThan);
     /// // save the 'top' element, which is guaranteed to not be null.
-    /// MyObject pqTop = pq.top();
+    /// MyObject pqTop = pq.Top;
     /// &lt;...&gt;
     /// // now in order to add a new element, which is 'better' than top (after
     /// // you've verified it is better), it is as simple as:
@@ -138,7 +138,7 @@ public class PriorityQueue<T> : IEnumerable<T>
         int heapSize;
         if (0 == maxSize)
         {
-            // We allocate 1 extra to avoid if statement in top()
+            // We allocate 1 extra to avoid if statement in Top
             heapSize = 2;
         }
         else
@@ -296,12 +296,15 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// Returns the least element of the PriorityQueue in constant time.
     /// </summary>
-    public T? Top()
+    public T? Top
     {
-        // We don't need to check size here: if maxSize is 0,
-        // then heap is length 2 array with both entries null.
-        // If size is 0 then heap[1] is already null.
-        return heap[1];
+        get
+        {
+            // We don't need to check size here: if maxSize is 0,
+            // then heap is length 2 array with both entries null.
+            // If size is 0 then heap[1] is already null.
+            return heap[1];
+        }
     }
 
     /// <summary>
@@ -333,7 +336,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// least twice as fast to
     ///
     /// <code>
-    /// pq.top().change();
+    /// pq.Top.change();
     /// pq.updateTop();
     /// </code>
     ///
@@ -364,10 +367,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// <summary>
     /// Returns the number of elements currently stored in the PriorityQueue.
     /// </summary>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     /// <summary>
     /// Removes all entries from the PriorityQueue.
@@ -460,10 +460,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// This method returns the internal heap array as Object[].
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    protected internal T?[] GetHeapArray()
-    {
-        return heap;
-    }
+    protected internal T?[] HeapArray => heap;
 
     public virtual IPeekableEnumerator<T?> GetEnumerator()
     {

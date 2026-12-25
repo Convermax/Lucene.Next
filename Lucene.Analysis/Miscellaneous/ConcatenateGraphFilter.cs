@@ -132,12 +132,12 @@ public sealed class ConcatenateGraphFilter : TokenStream
             }
 
             // lazy init/consume
-            Automaton automaton = ToAutomaton(); // calls reset(), incrementToken() repeatedly, and end() on
+            Automaton automaton = ToAutomaton(); // calls reset(), incrementToken() repeatedly, and End on
             // inputTokenStream
             finiteStrings = new LimitedFiniteStringsIterator(automaton, maxGraphExpansions);
             // note: would be nice to know the startOffset but toAutomaton doesn't capture it.  We'll
             // assume 0
-            endOffset = inputTokenStream.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset();
+            endOffset = inputTokenStream.GetAttribute<IOffsetAttribute>(typeof(IOffsetAttribute)).EndOffset;
         }
 
         IntsRef @string = finiteStrings.Next();
@@ -147,11 +147,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
         }
 
         ClearAttributes();
-        if (finiteStrings.Size() > 1)
+        if (finiteStrings.Count > 1)
         {
             // if number of iterated strings so far is more than one...
             // stacked
-            posIncrAtt.SetPositionIncrement(0);
+            posIncrAtt.PositionIncrement = 0;
         }
 
         offsetAtt.SetOffset(0, endOffset);
@@ -171,12 +171,12 @@ public sealed class ConcatenateGraphFilter : TokenStream
         base.End();
         if (finiteStrings == null)
         {
-            // thus inputTokenStream hasn't yet received end()
+            // thus inputTokenStream hasn't yet received End
             inputTokenStream.End(); // the input TS may really want to see "end()" called even if incrementToken
                                     // hasn't.
         }
 
-        // else we already eagerly consumed inputTokenStream including end()
+        // else we already eagerly consumed inputTokenStream including End
         if (endOffset != -1)
         {
             offsetAtt.SetOffset(0, endOffset);
@@ -253,9 +253,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
         protected override BytesRef ChangeToken(BytesRef @in)
         {
             int upto = 0;
-            for (int i = 0; i < @in.length; i++)
+            for (int i = 0; i < @in.Length; i++)
             {
-                byte b = @in.bytes[@in.offset + i];
+                byte b = @in.Bytes[@in.Offset + i];
                 if (b == sepLabel)
                 {
                     spare.Grow(upto + 2);
@@ -269,7 +269,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 }
             }
 
-            spare.SetLength(upto);
+            spare.Length = upto;
             return spare.Get();
         }
     }
@@ -280,7 +280,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     {
         Automaton result = new Automaton();
         // Copy all states over
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int s = 0; s < numStates; s++)
         {
             result.CreateState();
@@ -298,23 +298,23 @@ public sealed class ConcatenateGraphFilter : TokenStream
             for (int j = 0; j < count; j++)
             {
                 a.GetNextTransition(t);
-                if (t.min == TokenStreamToAutomaton.PosSep)
+                if (t.Min == TokenStreamToAutomaton.PosSep)
                 {
-                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.PosSep))
+                    if (Asserts.Enabled && !(t.Max == TokenStreamToAutomaton.PosSep))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.POS_SEP");
                     if (tokenSeparator != null)
                     {
                         // Remap to tokenSeparator:
-                        result.AddTransition(state, t.dest, tokenSeparator.Value.Value);
+                        result.AddTransition(state, t.Dest, tokenSeparator.Value.Value);
                     }
                     else
                     {
-                        result.AddEpsilon(state, t.dest);
+                        result.AddEpsilon(state, t.Dest);
                     }
                 }
-                else if (t.min == TokenStreamToAutomaton.Hole)
+                else if (t.Min == TokenStreamToAutomaton.Hole)
                 {
-                    if (Asserts.Enabled && !(t.max == TokenStreamToAutomaton.Hole))
+                    if (Asserts.Enabled && !(t.Max == TokenStreamToAutomaton.Hole))
                         throw new InvalidOperationException("t.max==TokenStreamToAutomaton.HOLE");
                     // Just remove the hole: there will then be two
                     // SEP tokens next to each other, which will only
@@ -323,11 +323,11 @@ public sealed class ConcatenateGraphFilter : TokenStream
                     // that's somehow a problem we can always map HOLE
                     // to a dedicated byte (and escape it in the
                     // input).
-                    result.AddEpsilon(state, t.dest);
+                    result.AddEpsilon(state, t.Dest);
                 }
                 else
                 {
-                    result.AddTransition(state, t.dest, t.min, t.max);
+                    result.AddTransition(state, t.Dest, t.Min, t.Max);
                 }
             }
         }
@@ -373,10 +373,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             return bytes;
         }
 
-        public BytesRef GetBytesRef()
-        {
-            return bytes.Get();
-        }
+        public BytesRef BytesRef => bytes.Get();
 
         public override void Clear()
         {
@@ -398,7 +395,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         public override void ReflectWith(AttributeReflector reflector)
         {
-            reflector(typeof(ITermToBytesRefAttribute), "bytes", GetBytesRef());
+            reflector(typeof(ITermToBytesRefAttribute), "bytes", BytesRef);
         }
 
         public ICharSequence ToUTF16()
@@ -408,7 +405,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
                 charsRef = new CharsRefBuilder();
             }
 
-            charsRef.CopyUTF8Bytes(GetBytesRef());
+            charsRef.CopyUTF8Bytes(BytesRef);
             return charsRef.Get();
         }
     }

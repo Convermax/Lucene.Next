@@ -41,9 +41,9 @@ public class TestExtensions : LuceneTestCase
 
     public virtual void TestGetExtDelimiter()
     {
-        AssertEquals(Extensions.DefaultExtensionFieldDelimiter, this.ext.GetExtensionFieldDelimiter());
+        AssertEquals(Extensions.DefaultExtensionFieldDelimiter, this.ext.ExtensionFieldDelimiter);
         ext = new Extensions('?');
-        AssertEquals('?', this.ext.GetExtensionFieldDelimiter());
+        AssertEquals('?', this.ext.ExtensionFieldDelimiter);
     }
 
     public virtual void TestEscapeExtension()

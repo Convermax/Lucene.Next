@@ -34,14 +34,14 @@ public class AssertingCollector : FilterCollector
     {
         if (Asserts.Enabled && !weightSet)
             throw new InvalidOperationException("Set the weight first");
-        if (Asserts.Enabled && !(context.docBase >= previousLeafMaxDoc))
+        if (Asserts.Enabled && !(context.DocBase >= previousLeafMaxDoc))
             throw new InvalidOperationException("context.docBase>=previousLeafMaxDoc");
-        previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
+        previousLeafMaxDoc = context.DocBase + context.Reader.MaxDoc;
         if (Asserts.Enabled && !hasFinishedCollectingPreviousLeaf)
             throw new InvalidOperationException("hasFinishedCollectingPreviousLeaf");
         ILeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;
-        int docBase = context.docBase;
+        int docBase = context.DocBase;
         return new AnonymousAssertingLeafCollector(@in, 0, DocIdSetIterator.NoMoreDocs, this, docBase);
     }
 

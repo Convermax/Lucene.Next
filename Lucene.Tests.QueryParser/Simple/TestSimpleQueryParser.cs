@@ -19,7 +19,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, "field");
-        parser.SetDefaultOperator(Occur.Must);
+        parser.DefaultOperator = Occur.Must;
         return parser.Parse(text);
     }
 
@@ -31,7 +31,7 @@ public class TestSimpleQueryParser : LuceneTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         SimpleQueryParser parser = new SimpleQueryParser(analyzer, Collections.SingletonMap("field", 1F), flags);
-        parser.SetDefaultOperator(Occur.Must);
+        parser.DefaultOperator = Occur.Must;
         return parser.Parse(text);
     }
 

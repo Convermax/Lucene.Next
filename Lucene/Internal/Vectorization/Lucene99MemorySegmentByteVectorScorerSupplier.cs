@@ -41,7 +41,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
             return Optional<IRandomVectorScorerSupplier>.Empty();
         }
 
-        CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
+        CheckInvariants(values.Count, values.VectorByteLength, input);
         return type switch
         {
             VectorSimilarityFunction.Cosine => Optional<IRandomVectorScorerSupplier>.Of(new CosineSupplier(msInput, values)),
@@ -55,13 +55,13 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
     {
         this.input = input;
         this.values = values;
-        this.vectorByteSize = values.GetVectorByteLength();
-        this.maxOrd = values.Size();
+        this.vectorByteSize = values.VectorByteLength;
+        this.maxOrd = values.Count;
     }
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
     {
-        if (input.Length() < (long)(vectorByteLength) * maxOrd)
+        if (input.Length < (long)(vectorByteLength) * maxOrd)
         {
             throw new ArgumentException("input length is less than expected vector data");
         }
@@ -117,7 +117,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
         {
         }
 
-        public override IUpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer GetScorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer(values, this);
         }
@@ -166,7 +166,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
         {
         }
 
-        public override IUpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer GetScorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer1(values, this);
         }
@@ -216,7 +216,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
         {
         }
 
-        public override IUpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer GetScorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer2(values, this);
         }
@@ -265,7 +265,7 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
         {
         }
 
-        public override IUpdateableRandomVectorScorer Scorer()
+        public override IUpdateableRandomVectorScorer GetScorer()
         {
             return new AnonymousAbstractUpdateableRandomVectorScorer3(values, this);
         }
@@ -313,6 +313,6 @@ public abstract class Lucene99MemorySegmentByteVectorScorerSupplier : IRandomVec
         }
     }
 
-    public abstract Lucene.Util.Hnsw.IUpdateableRandomVectorScorer Scorer();
+    public abstract Lucene.Util.Hnsw.IUpdateableRandomVectorScorer GetScorer();
     public abstract Lucene.Util.Hnsw.IRandomVectorScorerSupplier Copy();
 }

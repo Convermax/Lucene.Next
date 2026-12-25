@@ -46,7 +46,7 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     ///     the input stream)? Note that if outputUnigrams==true, then unigrams are always output,
     ///     regardless of whether any shingles are available.</param>
     /// <param name = "fillerToken">filler token to use when positionIncrement is more than 1</param>
-    public ShingleAnalyzerWrapper(Analyzer @delegate, int minShingleSize, int maxShingleSize, string tokenSeparator, bool outputUnigrams, bool outputUnigramsIfNoShingles, string fillerToken) : base(@delegate.GetReuseStrategy())
+    public ShingleAnalyzerWrapper(Analyzer @delegate, int minShingleSize, int maxShingleSize, string tokenSeparator, bool outputUnigrams, bool outputUnigramsIfNoShingles, string fillerToken) : base(@delegate.ReuseStrategy)
     {
         this.@delegate = @delegate;
         if (maxShingleSize < 2)
@@ -90,39 +90,21 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
     /// The max shingle (token ngram) size
     /// </summary>
     /// <returns>The max shingle (token ngram) size</returns>
-    public int GetMaxShingleSize()
-    {
-        return maxShingleSize;
-    }
+    public int MaxShingleSize => maxShingleSize;
 
     /// <summary>
     /// The min shingle (token ngram) size
     /// </summary>
     /// <returns>The min shingle (token ngram) size</returns>
-    public int GetMinShingleSize()
-    {
-        return minShingleSize;
-    }
+    public int MinShingleSize => minShingleSize;
 
-    public string GetTokenSeparator()
-    {
-        return tokenSeparator;
-    }
+    public string TokenSeparator => tokenSeparator;
 
-    public bool IsOutputUnigrams()
-    {
-        return outputUnigrams;
-    }
+    public bool IsOutputUnigrams => outputUnigrams;
 
-    public bool IsOutputUnigramsIfNoShingles()
-    {
-        return outputUnigramsIfNoShingles;
-    }
+    public bool IsOutputUnigramsIfNoShingles => outputUnigramsIfNoShingles;
 
-    public string GetFillerToken()
-    {
-        return fillerToken;
-    }
+    public string FillerToken => fillerToken;
 
     protected override Analyzer GetWrappedAnalyzer(string fieldName)
     {
@@ -138,6 +120,6 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
         filter.SetOutputUnigrams(outputUnigrams);
         filter.SetOutputUnigramsIfNoShingles(outputUnigramsIfNoShingles);
         filter.SetFillerToken(fillerToken);
-        return new TokenStreamComponents(components.GetSource(), filter);
+        return new TokenStreamComponents(components.Source, filter);
     }
 }

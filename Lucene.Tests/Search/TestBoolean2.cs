@@ -102,7 +102,7 @@ public class TestBoolean2 : LuceneTestCase
         searcher = NewSearcher(littleReader);
         // this is intentionally using the baseline sim, because it compares against bigSearcher (which
         // uses a random one)
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         // make a copy of our index using a single segment
         if (NumFillerDocs * PreFillerDocs > 100000)
         {
@@ -136,7 +136,7 @@ public class TestBoolean2 : LuceneTestCase
 
         singleSegmentReader = DirectoryReader.Open(singleSegmentDirectory);
         singleSegmentSearcher = NewSearcher(singleSegmentReader);
-        singleSegmentSearcher.SetSimilarity(searcher.GetSimilarity());
+        singleSegmentSearcher.Similarity = searcher.Similarity;
         // Make big index
         dir2 = CopyOf(directory);
         // First multiply small test index:
@@ -161,7 +161,7 @@ public class TestBoolean2 : LuceneTestCase
             RandomIndexWriter subw = new RandomIndexWriter(Random(), dir2, iwc);
             subw.AddIndexes(copy);
             copy.Dispose();
-            docCount = subw.GetDocStats().maxDoc;
+            docCount = subw.GetDocStats().MaxDoc;
             subw.Dispose();
             mulFactor *= 2;
         }
@@ -234,23 +234,23 @@ public class TestBoolean2 : LuceneTestCase
         // sometimes return a default impl around the scorer so that we can
         // compare BS1 and BS2
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
-        ScoreDoc[] hits1 = searcher.Search(query, collectorManager).scoreDocs;
+        ScoreDoc[] hits1 = searcher.Search(query, collectorManager).ScoreDocs;
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
-        ScoreDoc[] hits2 = searcher.Search(query, collectorManager).scoreDocs;
+        ScoreDoc[] hits2 = searcher.Search(query, collectorManager).ScoreDocs;
         CheckHits.CheckHitsQuery(query, hits1, hits2, expDocNrs);
         // Since we have no deleted docs, we should also be able to verify identical matches &
         // scores against an single segment copy of our index
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
         TopDocs topDocs = singleSegmentSearcher.Search(query, collectorManager);
-        hits2 = topDocs.scoreDocs;
+        hits2 = topDocs.ScoreDocs;
         CheckHits.CheckHitsQuery(query, hits1, hits2, expDocNrs);
         // sanity check expected num matches in bigSearcher
-        AssertEquals(mulFactor * topDocs.totalHits.value, bigSearcher.Count(query));
+        AssertEquals(mulFactor * topDocs.TotalHits.Value, bigSearcher.Count(query));
         // now check 2 diff scorers from the bigSearcher as well
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
-        hits1 = bigSearcher.Search(query, collectorManager).scoreDocs;
+        hits1 = bigSearcher.Search(query, collectorManager).ScoreDocs;
         collectorManager = new TopScoreDocCollectorManager(topDocsToCheck, int.MaxValue);
-        hits2 = bigSearcher.Search(query, collectorManager).scoreDocs;
+        hits2 = bigSearcher.Search(query, collectorManager).ScoreDocs;
         // NOTE: just comparing results, not vetting against expDocNrs
         // since we have dups in bigSearcher
         CheckHits.CheckEqual(query, hits1, hits2);
@@ -411,27 +411,27 @@ public class TestBoolean2 : LuceneTestCase
                 {
                     // a little hackish, QueryUtils.check is too costly to do on bigSearcher in this loop.
                     // random sim
-                    searcher.SetSimilarity(bigSearcher.GetSimilarity());
+                    searcher.Similarity = bigSearcher.Similarity;
                     QueryUtils.Check(Random(), q1, searcher);
                 }
                 finally
                 {
                     // restore
-                    searcher.SetSimilarity(new ClassicSimilarity());
+                    searcher.Similarity = new ClassicSimilarity();
                 }
 
                 // check diff (randomized) scorers (from AssertingSearcher) produce the same results
-                ScoreDoc[] hits1 = searcher.Search(q1, new TopFieldCollectorManager(sort, 1000, 1)).scoreDocs;
+                ScoreDoc[] hits1 = searcher.Search(q1, new TopFieldCollectorManager(sort, 1000, 1)).ScoreDocs;
                 TopDocs topDocs = searcher.Search(q1, new TopFieldCollectorManager(sort, 1000, 1));
-                ScoreDoc[] hits2 = topDocs.scoreDocs;
+                ScoreDoc[] hits2 = topDocs.ScoreDocs;
                 CheckHits.CheckEqual(q1, hits1, hits2);
                 BooleanQuery.Builder q3 = new BooleanQuery.Builder();
                 q3.Add(q1, Occur.Should);
                 q3.Add(new PrefixQuery(new Term("field2", "b")), Occur.Should);
-                AssertEquals(mulFactor * topDocs.totalHits.value + NumExtraDocs / 2, bigSearcher.Count(q3.Build()));
+                AssertEquals(mulFactor * topDocs.TotalHits.Value + NumExtraDocs / 2, bigSearcher.Count(q3.Build()));
                 // test diff (randomized) scorers produce the same results on bigSearcher as well
-                hits1 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
-                hits2 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).scoreDocs;
+                hits1 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).ScoreDocs;
+                hits2 = bigSearcher.Search(q1, new TopFieldCollectorManager(sort, mulFactor, 1)).ScoreDocs;
                 CheckHits.CheckEqual(q1, hits1, hits2);
             }
         }

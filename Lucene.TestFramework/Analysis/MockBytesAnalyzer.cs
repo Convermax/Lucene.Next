@@ -11,7 +11,7 @@ public sealed class MockBytesAnalyzer : Analyzer
         return new TokenStreamComponents(t);
     }
 
-    protected internal override AttributeFactory AttributeFactory(string fieldName)
+    protected internal override AttributeFactory GetAttributeFactory(string fieldName)
     {
         return MockUTF16TermAttributeImpl.Utf16TermAttributeFactory;
     }

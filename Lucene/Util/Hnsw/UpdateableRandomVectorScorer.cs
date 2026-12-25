@@ -31,10 +31,7 @@ public interface IUpdateableRandomVectorScorer : IRandomVectorScorer
             this.values = values;
         }
 
-        public virtual int MaxOrd()
-        {
-            return values.Size();
-        }
+        public virtual int MaxOrd => values.Count;
 
         public virtual int OrdToDoc(int ord)
         {
@@ -46,10 +43,7 @@ public interface IUpdateableRandomVectorScorer : IRandomVectorScorer
             return values.GetAcceptOrds(acceptDocs);
         }
 
-        public virtual KnnVectorValues Values()
-        {
-            return values;
-        }
+        public virtual KnnVectorValues Values => values;
 
         public abstract void SetScoringOrdinal(int node);
         public abstract float Score(int node);

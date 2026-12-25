@@ -28,22 +28,22 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
-        SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
+        AssertEquals(1, reader.Leaves.Count);
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves[0].Reader;
+        SegmentCommitInfo segmentInfo = segmentReader.SegmentInfo;
         PendingSoftDeletes pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
-        AssertEquals(1, pendingSoftDeletes.GetDelCount());
+        AssertEquals(1, pendingSoftDeletes.DelCount);
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[0]);
         AssertFalse(pendingSoftDeletes.GetLiveDocs()[1]);
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[2]);
-        AssertNull(pendingSoftDeletes.GetHardLiveDocs());
+        AssertNull(pendingSoftDeletes.HardLiveDocs);
         AssertTrue(pendingSoftDeletes.Delete(1));
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
         // transferred the delete
         AssertEquals(-1, pendingSoftDeletes.pendingDeleteCount);
-        AssertEquals(1, pendingSoftDeletes.GetDelCount());
+        AssertEquals(1, pendingSoftDeletes.DelCount);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -62,52 +62,52 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
-        SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
+        AssertEquals(1, reader.Leaves.Count);
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves[0].Reader;
+        SegmentCommitInfo segmentInfo = segmentReader.SegmentInfo;
         PendingSoftDeletes pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
-        AssertEquals(1, pendingSoftDeletes.GetDelCount());
+        AssertEquals(1, pendingSoftDeletes.DelCount);
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[0]);
         AssertFalse(pendingSoftDeletes.GetLiveDocs()[1]);
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[2]);
-        AssertNull(pendingSoftDeletes.GetHardLiveDocs());
+        AssertNull(pendingSoftDeletes.HardLiveDocs);
         // pass reader again
         IBits liveDocs = pendingSoftDeletes.GetLiveDocs();
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
-        AssertEquals(1, pendingSoftDeletes.GetDelCount());
+        AssertEquals(1, pendingSoftDeletes.DelCount);
         AssertSame(liveDocs, pendingSoftDeletes.GetLiveDocs());
         // now apply a hard delete
         writer.DeleteDocuments(new Term("id", "1"));
         writer.Commit();
         IOUtils.Dispose(reader);
         reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
-        segmentInfo = segmentReader.GetSegmentInfo();
+        AssertEquals(1, reader.Leaves.Count);
+        segmentReader = (SegmentReader)reader.Leaves[0].Reader;
+        segmentInfo = segmentReader.SegmentInfo;
         pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
         AssertEquals(0, pendingSoftDeletes.NumPendingDeletes());
-        AssertEquals(2, pendingSoftDeletes.GetDelCount());
+        AssertEquals(2, pendingSoftDeletes.DelCount);
         AssertFalse(pendingSoftDeletes.GetLiveDocs()[0]);
         AssertFalse(pendingSoftDeletes.GetLiveDocs()[1]);
         AssertTrue(pendingSoftDeletes.GetLiveDocs()[2]);
-        AssertNotNull(pendingSoftDeletes.GetHardLiveDocs());
-        AssertFalse(pendingSoftDeletes.GetHardLiveDocs()[0]);
-        AssertTrue(pendingSoftDeletes.GetHardLiveDocs()[1]);
-        AssertTrue(pendingSoftDeletes.GetHardLiveDocs()[2]);
+        AssertNotNull(pendingSoftDeletes.HardLiveDocs);
+        AssertFalse(pendingSoftDeletes.HardLiveDocs[0]);
+        AssertTrue(pendingSoftDeletes.HardLiveDocs[1]);
+        AssertTrue(pendingSoftDeletes.HardLiveDocs[2]);
         IOUtils.Dispose(reader, writer, dir);
     }
 
     public virtual void TestApplyUpdates()
     {
         Directory dir = new ByteBuffersDirectory();
-        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 10, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.Latest, Version.Latest, "test", 10, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentCommitInfo commitInfo = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig());
-        for (int i = 0; i < si.MaxDoc(); i++)
+        for (int i = 0; i < si.MaxDoc; i++)
         {
             writer.AddDocument(new Document());
         }
@@ -115,8 +115,8 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.ForceMerge(1);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(writer);
-        AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
+        AssertEquals(1, reader.Leaves.Count);
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves[0].Reader;
         PendingSoftDeletes deletes = NewPendingDeletes(commitInfo);
         deletes.OnNewReader(segmentReader, commitInfo);
         reader.Dispose();
@@ -126,11 +126,11 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 10, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
-            deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
+            deletes.OnDocValuesUpdate(fieldInfo, update.GetIterator());
         }
 
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(4, deletes.GetDelCount());
+        AssertEquals(4, deletes.DelCount);
         AssertTrue(deletes.GetLiveDocs()[0]);
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
@@ -146,11 +146,11 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, 1, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
         foreach (DocValuesFieldUpdates update in updates)
         {
-            deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
+            deletes.OnDocValuesUpdate(fieldInfo, update.GetIterator());
         }
 
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(5, deletes.GetDelCount());
+        AssertEquals(5, deletes.DelCount);
         AssertTrue(deletes.GetLiveDocs()[0]);
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertFalse(deletes.GetLiveDocs()[2]);
@@ -178,21 +178,21 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
-        SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
+        AssertEquals(1, reader.Leaves.Count);
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves[0].Reader;
+        SegmentCommitInfo segmentInfo = segmentReader.SegmentInfo;
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.NextDocValuesGen, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
         IList<int> docsDeleted = Arrays.AsList(1, DocIdSetIterator.NoMoreDocs);
         IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(docsDeleted, 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
-            deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
+            deletes.OnDocValuesUpdate(fieldInfo, update.GetIterator());
         }
 
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(1, deletes.GetDelCount());
+        AssertEquals(1, deletes.DelCount);
         AssertTrue(deletes.GetLiveDocs()[0]);
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
@@ -204,7 +204,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(1, deletes.GetDelCount());
+        AssertEquals(1, deletes.DelCount);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -223,16 +223,16 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.SoftUpdateDocument(new Term("id", "2"), doc, new NumericDocValuesField("_soft_deletes", 1));
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
-        SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
+        AssertEquals(1, reader.Leaves.Count);
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves[0].Reader;
+        SegmentCommitInfo segmentInfo = segmentReader.SegmentInfo;
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
-        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        FieldInfo fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.NextDocValuesGen, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
         IList<DocValuesFieldUpdates> updates = Arrays.AsList(SingleUpdate(Arrays.AsList(0, 1, DocIdSetIterator.NoMoreDocs), 3, false));
         foreach (DocValuesFieldUpdates update in updates)
         {
-            deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
+            deletes.OnDocValuesUpdate(fieldInfo, update.GetIterator());
         }
 
         AssertEquals(0, deletes.NumPendingDeletes());
@@ -248,11 +248,11 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertTrue(deletes.GetLiveDocs()[2]);
         AssertEquals(0, deletes.NumPendingDeletes());
         segmentInfo.AdvanceDocValuesGen();
-        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.GetNextDocValuesGen(), Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
+        fieldInfo = new FieldInfo("_soft_deletes", 1, false, false, false, IndexOptions.None, DocValuesType.Numeric, DocValuesSkipIndexType.None, segmentInfo.NextDocValuesGen, Collections.EmptyMap<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, true, false);
         updates = Arrays.AsList(SingleUpdate(Arrays.AsList(1, DocIdSetIterator.NoMoreDocs), 3, true));
         foreach (DocValuesFieldUpdates update in updates)
         {
-            deletes.OnDocValuesUpdate(fieldInfo, update.GetEnumerator());
+            deletes.OnDocValuesUpdate(fieldInfo, update.GetIterator());
         }
 
         // no changes we keep this update
@@ -261,7 +261,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         AssertFalse(deletes.GetLiveDocs()[1]);
         AssertTrue(deletes.GetLiveDocs()[2]);
         AssertEquals(0, deletes.NumPendingDeletes());
-        AssertEquals(1, deletes.GetDelCount());
+        AssertEquals(1, deletes.DelCount);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -287,30 +287,24 @@ public class TestPendingSoftDeletes : TestPendingDeletes
             return doc = iter.Next();
         }
 
-        internal override long LongValue()
+        internal override long LongValue => 1;
+
+        internal override BytesRef BinaryValue
         {
-            return 1;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        internal override BytesRef BinaryValue()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         internal override long DelGen()
         {
             return 0;
         }
 
-        internal override bool HasValue()
-        {
-            return hasValue;
-        }
+        internal override bool HasValue => hasValue;
     }
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
@@ -339,7 +333,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
             throw new NotSupportedException();
         }
 
-        internal override Iterator GetEnumerator()
+        internal override Iterator GetIterator()
         {
             return new AnonymousIEnumerator(hasValue, docsChanged);
         }

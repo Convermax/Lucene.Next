@@ -7,18 +7,18 @@ public class TestProtectedTermFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestInform()
     {
         ProtectedTermFilterFactory factory = (ProtectedTermFilterFactory)TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt", "ignoreCase", "true", "wrappedFilters", "lowercase");
-        CharArraySet protectedTerms = factory.GetProtectedTerms();
+        CharArraySet protectedTerms = factory.ProtectedTerms;
         AssertTrue("protectedTerms is null and it shouldn't be", protectedTerms != null);
         AssertTrue("protectedTerms Size: " + protectedTerms.Count() + " is not: " + 2, protectedTerms.Count() == 2);
-        AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
+        AssertTrue(factory.IsIgnoreCase + " does not equal: " + true, factory.IsIgnoreCase == true);
         factory = (ProtectedTermFilterFactory)TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt, protected-2.txt", "ignoreCase", "true", "wrappedFilters", "lowercase");
-        protectedTerms = factory.GetProtectedTerms();
+        protectedTerms = factory.ProtectedTerms;
         AssertTrue("protectedTerms is null and it shouldn't be", protectedTerms != null);
         AssertTrue("protectedTerms Size: " + protectedTerms.Count() + " is not: " + 4, protectedTerms.Count() == 4);
-        AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
+        AssertTrue(factory.IsIgnoreCase + " does not equal: " + true, factory.IsIgnoreCase == true);
         // defaults
         factory = (ProtectedTermFilterFactory)TokenFilterFactory("ProtectedTerm", "protected", "protected-1.txt");
-        AssertEquals(false, factory.IsIgnoreCase());
+        AssertEquals(false, factory.IsIgnoreCase);
     }
 
     public virtual void TestBasic()

@@ -20,25 +20,19 @@ public class SrndPrefixQuery : SimpleTerm
     }
 
     private readonly string prefix;
-    public virtual string GetPrefix()
-    {
-        return prefix;
-    }
+    public virtual string Prefix => prefix;
 
     private readonly char truncator;
-    public virtual char GetSuffixOperator()
-    {
-        return truncator;
-    }
+    public virtual char SuffixOperator => truncator;
 
     public override string ToStringUnquoted()
     {
-        return GetPrefix();
+        return Prefix;
     }
 
     protected override void SuffixToString(StringBuilder r)
     {
-        r.Append(GetSuffixOperator());
+        r.Append(SuffixOperator);
     }
 
     public override void VisitMatchingTerms(IndexReader reader, string fieldName, IMatchingTermVisitor mtv)

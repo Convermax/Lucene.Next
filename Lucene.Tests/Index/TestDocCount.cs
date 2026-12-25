@@ -52,15 +52,15 @@ public class TestDocCount : LuceneTestCase
                 continue;
             }
 
-            int docCount = terms.GetDocCount();
-            FixedBitSet visited = new FixedBitSet(ir.MaxDoc());
-            TermsEnum te = terms.GetEnumerator();
+            int docCount = terms.DocCount;
+            FixedBitSet visited = new FixedBitSet(ir.MaxDoc);
+            TermsEnum te = terms.GetIterator();
             while (te.Next() != null)
             {
                 PostingsEnum de = TestUtil.Docs(Random(), te, null, PostingsEnum.None);
                 while (de.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    visited.Set(de.DocID());
+                    visited.Set(de.DocID);
                 }
             }
 

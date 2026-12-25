@@ -11,11 +11,11 @@ public class TestCharacterUtils : LuceneTestCase
         TextReader reader = new StringReader("ABc");
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(3);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(3, buffer.GetLength());
-        CharacterUtils.ToLowerCase(buffer.GetBuffer(), 1, 3);
-        AssertEquals("Abc", new string(buffer.GetBuffer()));
-        CharacterUtils.ToUpperCase(buffer.GetBuffer(), 1, 3);
-        AssertEquals("ABC", new string(buffer.GetBuffer()));
+        AssertEquals(3, buffer.Length);
+        CharacterUtils.ToLowerCase(buffer.Buffer, 1, 3);
+        AssertEquals("Abc", new string(buffer.Buffer));
+        CharacterUtils.ToUpperCase(buffer.Buffer, 1, 3);
+        AssertEquals("ABC", new string(buffer.Buffer));
     }
 
     public virtual void TestConversions()
@@ -35,13 +35,13 @@ public class TestCharacterUtils : LuceneTestCase
     public virtual void TestNewCharacterBuffer()
     {
         CharacterBuffer newCharacterBuffer = CharacterUtils.NewCharacterBuffer(1024);
-        AssertEquals(1024, newCharacterBuffer.GetBuffer().Length);
-        AssertEquals(0, newCharacterBuffer.GetOffset());
-        AssertEquals(0, newCharacterBuffer.GetLength());
+        AssertEquals(1024, newCharacterBuffer.Buffer.Length);
+        AssertEquals(0, newCharacterBuffer.Offset);
+        AssertEquals(0, newCharacterBuffer.Length);
         newCharacterBuffer = CharacterUtils.NewCharacterBuffer(2);
-        AssertEquals(2, newCharacterBuffer.GetBuffer().Length);
-        AssertEquals(0, newCharacterBuffer.GetOffset());
-        AssertEquals(0, newCharacterBuffer.GetLength());
+        AssertEquals(2, newCharacterBuffer.Buffer.Length);
+        AssertEquals(0, newCharacterBuffer.Offset);
+        AssertEquals(0, newCharacterBuffer.Length);
         // length must be >= 2
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
@@ -54,13 +54,13 @@ public class TestCharacterUtils : LuceneTestCase
         TextReader reader = new StringReader("helloworld");
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(6);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(0, buffer.GetOffset());
-        AssertEquals(6, buffer.GetLength());
-        AssertEquals("hellow", new string(buffer.GetBuffer()));
+        AssertEquals(0, buffer.Offset);
+        AssertEquals(6, buffer.Length);
+        AssertEquals("hellow", new string(buffer.Buffer));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(4, buffer.GetLength());
-        AssertEquals(0, buffer.GetOffset());
-        AssertEquals("orld", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals(4, buffer.Length);
+        AssertEquals(0, buffer.Offset);
+        AssertEquals("orld", new string(buffer.Buffer, buffer.Offset, buffer.Length));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
     }
 
@@ -70,19 +70,19 @@ public class TestCharacterUtils : LuceneTestCase
         TextReader reader = new StringReader(input);
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(5);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(4, buffer.GetLength());
-        AssertEquals("1234", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals(4, buffer.Length);
+        AssertEquals("1234", new string(buffer.Buffer, buffer.Offset, buffer.Length));
         AssertTrue(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(5, buffer.GetLength());
-        AssertEquals("𐐜789", new string(buffer.GetBuffer()));
+        AssertEquals(5, buffer.Length);
+        AssertEquals("𐐜789", new string(buffer.Buffer));
         AssertTrue(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(4, buffer.GetLength());
-        AssertEquals("123\ud801", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals(4, buffer.Length);
+        AssertEquals("123\ud801", new string(buffer.Buffer, buffer.Offset, buffer.Length));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(3, buffer.GetLength());
-        AssertEquals("𐐜\ud801", new string(buffer.GetBuffer(), buffer.GetOffset(), buffer.GetLength()));
+        AssertEquals(3, buffer.Length);
+        AssertEquals("𐐜\ud801", new string(buffer.Buffer, buffer.Offset, buffer.Length));
         AssertFalse(CharacterUtils.Fill(buffer, reader));
-        AssertEquals(0, buffer.GetLength());
+        AssertEquals(0, buffer.Length);
     }
 
     public virtual void TestAsciiFoldMatchesToLowerCase()

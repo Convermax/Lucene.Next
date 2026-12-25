@@ -28,7 +28,7 @@ public interface ICollectorManager<C, out T>
     /// </summary>
     C NewCollector();
     /// <summary>
-    /// Reduce the results of individual collectors into a meaningful result. For instance a <see cref="TopDocsCollector{T}"/> would compute the <see cref="TopDocsCollector{T}.TopDocs()">top docs</see> of each
+    /// Reduce the results of individual collectors into a meaningful result. For instance a <see cref="TopDocsCollector{T}"/> would compute the <see cref="TopDocsCollector{T}.GetTopDocs()">top docs</see> of each
     /// collector and then merge them using <see cref="TopDocs.Merge(int, TopDocs[])"/>. This method must be
     /// called after collection is finished on all provided collectors.
     /// </summary>

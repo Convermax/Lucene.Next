@@ -36,7 +36,7 @@ public class RandomApproximationQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + query.GetHashCode();
+        return 31 * ClassHash + query.GetHashCode();
     }
 
     public override string ToString(string field)
@@ -58,10 +58,10 @@ public class RandomApproximationQuery : Query
             this.random = random;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             Scorer scorer;
-            var scorerSupplier = @in.ScorerSupplier(context);
+            var scorerSupplier = @in.GetScorerSupplier(context);
             if (scorerSupplier == null)
             {
                 return null;
@@ -88,10 +88,10 @@ public class RandomApproximationQuery : Query
         internal RandomApproximationScorer(Scorer scorer, Random random)
         {
             this.scorer = scorer;
-            this.twoPhaseView = new RandomTwoPhaseView(random, scorer.GetEnumerator());
+            this.twoPhaseView = new RandomTwoPhaseView(random, scorer.GetIterator());
         }
 
-        public override TwoPhaseIterator TwoPhaseIterator()
+        public override TwoPhaseIterator GetTwoPhaseIterator()
         {
             return twoPhaseView;
         }
@@ -103,12 +103,12 @@ public class RandomApproximationQuery : Query
 
         public override int AdvanceShallow(int target)
         {
-            if (scorer.DocID() > target && twoPhaseView.Approximation().DocID() != scorer.DocID())
+            if (scorer.DocID > target && twoPhaseView.Approximation.DocID != scorer.DocID)
             {
                 // The random approximation can return doc ids that are not present in the underlying
                 // scorer. These additional doc ids are always *before* the next matching doc so we
                 // cannot use them to shallow advance the main scorer which is already ahead.
-                target = scorer.DocID();
+                target = scorer.DocID;
             }
 
             return scorer.AdvanceShallow(target);
@@ -119,12 +119,9 @@ public class RandomApproximationQuery : Query
             return scorer.GetMaxScore(upTo);
         }
 
-        public override int DocID()
-        {
-            return twoPhaseView.Approximation().DocID();
-        }
+        public override int DocID => twoPhaseView.Approximation.DocID;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return Lucene.Search.TwoPhaseIterator.AsDocIdSetIterator(twoPhaseView);
         }
@@ -151,33 +148,33 @@ public class RandomApproximationQuery : Query
 
         public override bool Matches()
         {
-            if (approximation.DocID() == -1 || approximation.DocID() == DocIdSetIterator.NoMoreDocs)
+            if (approximation.DocID == -1 || approximation.DocID == DocIdSetIterator.NoMoreDocs)
             {
-                throw new InvalidOperationException("matches() should not be called on doc ID " + approximation.DocID());
+                throw new InvalidOperationException("matches() should not be called on doc ID " + approximation.DocID);
             }
 
-            if (lastDoc == approximation.DocID())
+            if (lastDoc == approximation.DocID)
             {
-                throw new InvalidOperationException("matches() has been called twice on doc ID " + approximation.DocID());
+                throw new InvalidOperationException("matches() has been called twice on doc ID " + approximation.DocID);
             }
 
-            lastDoc = approximation.DocID();
-            return approximation.DocID() == disi.DocID();
+            lastDoc = approximation.DocID;
+            return approximation.DocID == disi.DocID;
         }
 
-        public override float MatchCost()
-        {
-            return randomMatchCost;
-        }
+        public override float MatchCost => randomMatchCost;
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (approximation.DocID() == disi.DocID())
+            get
             {
-                return disi.DocIDRunEnd();
-            }
+                if (approximation.DocID == disi.DocID)
+                {
+                    return disi.DocIDRunEnd;
+                }
 
-            return base.DocIDRunEnd();
+                return base.DocIDRunEnd;
+            }
         }
     }
 
@@ -198,22 +195,19 @@ public class RandomApproximationQuery : Query
 
         public override int Advance(int target)
         {
-            if (disi.DocID() < target)
+            if (disi.DocID < target)
             {
                 disi.Advance(target);
             }
 
-            if (disi.DocID() == NoMoreDocs)
+            if (disi.DocID == NoMoreDocs)
             {
                 return doc = NoMoreDocs;
             }
 
-            return doc = RandomNumbers.RandomIntBetween(random, target, disi.DocID());
+            return doc = RandomNumbers.RandomIntBetween(random, target, disi.DocID);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
     }
 }

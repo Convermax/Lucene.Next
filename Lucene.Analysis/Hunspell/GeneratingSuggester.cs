@@ -39,21 +39,21 @@ internal class GeneratingSuggester
         TrigramAutomaton automaton = new TrigramAutomaton(word);
         ProcessSuggestibleWords(Math.Max(1, word.Length - MaxRootLengthDiff), word.Length + MaxRootLengthDiff, (entry) =>
         {
-            if (ignoreTitleCaseRoots && entry.HasTitleCase())
+            if (ignoreTitleCaseRoots && entry.HasTitleCase)
             {
                 return;
             }
 
-            int sc = automaton.NgramScore(entry.LowerCaseRoot());
+            int sc = automaton.NgramScore(entry.LowerCaseRoot);
             if (sc == 0)
             {
                 // no common characters at all, don't suggest this root
                 return;
             }
 
-            CharsRef rootChars = entry.Root();
-            sc += CommonPrefix(CharBuffer.Wrap(word), rootChars) - LongerWorsePenalty(word.Length, rootChars.length);
-            if (roots.Count() == MaxRoots && IsWorseThan(sc, rootChars, roots.Peek()))
+            CharsRef rootChars = entry.Root;
+            sc += CommonPrefix(CharBuffer.Wrap(word), rootChars) - LongerWorsePenalty(word.Length, rootChars.Length);
+            if (roots.Count == MaxRoots && IsWorseThan(sc, rootChars, roots.Peek()))
             {
                 return;
             }
@@ -61,11 +61,11 @@ internal class GeneratingSuggester
             speller.checkCanceled();
             string root = rootChars.ToString();
             IntsRef forms = entry.Forms();
-            for (int i = 0; i < forms.length; i += dictionary.FormStep())
+            for (int i = 0; i < forms.Length; i += dictionary.FormStep())
             {
-                int form = forms.ints[forms.offset + i];
+                int form = forms.Ints[forms.Offset + i];
                 roots.Offer(new Weighted<Root<string>>(new Root<string>(root, form), sc));
-                if (roots.Count() > MaxRoots)
+                if (roots.Count > MaxRoots)
                 {
                     roots.Poll();
                 }
@@ -76,7 +76,7 @@ internal class GeneratingSuggester
 
     private static bool IsWorseThan(int score, CharsRef candidate, Weighted<Root<string>> root)
     {
-        return score < root.score || score == root.score && candidate.CompareTo(root.word.word) > 0;
+        return score < root.Score || score == root.Score && candidate.CompareTo(root.Word.Word) > 0;
     }
 
     private void ProcessSuggestibleWords(int minLength, int maxLength, Action<FlyweightEntry> processor)
@@ -97,7 +97,7 @@ internal class GeneratingSuggester
         TreeSet<Weighted<string>> expanded = new TreeSet<Weighted<string>>();
         foreach (Weighted<Root<string>> weighted in roots)
         {
-            foreach (string guess in ExpandRoot(weighted.word, misspelled))
+            foreach (string guess in ExpandRoot(weighted.Word, misspelled))
             {
                 string lower = dictionary.ToLowerCase(guess);
                 int sc = AnyMismatchNgram(misspelled.Length, misspelled, lower, false) + CommonPrefix(CharBuffer.Wrap(misspelled), CharBuffer.Wrap(guess));
@@ -135,12 +135,12 @@ internal class GeneratingSuggester
     {
         IList<char[]> crossProducts = new List<char[]>();
         HashSet<string> result = new LinkedHashSet<string>();
-        if (!dictionary.HasFlag(root.entryId, dictionary.needaffix))
+        if (!dictionary.HasFlag(root.EntryId, dictionary.needaffix))
         {
-            result.Add(root.word);
+            result.Add(root.Word);
         }
 
-        char[] wordChars = root.word.ToCharArray();
+        char[] wordChars = root.Word.ToCharArray();
         // suffixes
         ProcessAffixes(false, misspelled, (suffixLength, suffixId) =>
         {
@@ -151,7 +151,7 @@ internal class GeneratingSuggester
             }
 
             string suffix = misspelled.Substring(misspelled.Length - suffixLength);
-            string withSuffix = root.word.Substring(0, root.word.Length - stripLength) + suffix;
+            string withSuffix = root.Word.Substring(0, root.Word.Length - stripLength) + suffix;
             result.Add(withSuffix);
             if (dictionary.IsCrossProduct(suffixId))
             {
@@ -161,7 +161,7 @@ internal class GeneratingSuggester
         // cross-product prefixes
         ProcessAffixes(true, misspelled, (prefixLength, prefixId) =>
         {
-            if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(prefixId, AffixFlag)) || !dictionary.IsCrossProduct(prefixId))
+            if (!dictionary.HasFlag(root.EntryId, dictionary.AffixData(prefixId, AffixFlag)) || !dictionary.IsCrossProduct(prefixId))
             {
                 return;
             }
@@ -185,7 +185,7 @@ internal class GeneratingSuggester
             if (HasCompatibleFlags(root, prefixId) && CheckAffixCondition(prefixId, wordChars, stripLength, stemLength))
             {
                 string prefix = misspelled.Substring(0, prefixLength);
-                result.Add(prefix + root.word.Substring(stripLength));
+                result.Add(prefix + root.Word.Substring(stripLength));
             }
         });
         return result.Stream().Limit(MaxWords).ToList();
@@ -197,13 +197,13 @@ internal class GeneratingSuggester
         if (fst == null)
             return;
         FST.Arc<IntsRef> arc = fst.GetFirstArc(new FST.Arc<IntsRef>());
-        if (arc.IsFinal())
+        if (arc.IsFinal)
         {
-            ProcessAffixIds(0, arc.NextFinalOutput(), processor);
+            ProcessAffixIds(0, arc.NextFinalOutput, processor);
         }
 
         FST.BytesReader reader = fst.GetBytesReader();
-        IntsRef output = fst.outputs.GetNoOutput();
+        IntsRef output = fst.Outputs.NoOutput;
         int length = word.Length;
         int step = prefixes ? 1 : -1;
         int limit = prefixes ? length : -1;
@@ -215,9 +215,9 @@ internal class GeneratingSuggester
                 break;
             }
 
-            if (arc.IsFinal())
+            if (arc.IsFinal)
             {
-                IntsRef affixIds = fst.outputs.Add(output, arc.NextFinalOutput());
+                IntsRef affixIds = fst.Outputs.Add(output, arc.NextFinalOutput);
                 ProcessAffixIds(prefixes ? i + 1 : length - i, affixIds, processor);
             }
         }
@@ -225,9 +225,9 @@ internal class GeneratingSuggester
 
     private void ProcessAffixIds(int affixLength, IntsRef affixIds, AffixProcessor processor)
     {
-        for (int j = 0; j < affixIds.length; j++)
+        for (int j = 0; j < affixIds.Length; j++)
         {
-            processor(affixLength, affixIds.ints[affixIds.offset + j]);
+            processor(affixLength, affixIds.Ints[affixIds.Offset + j]);
         }
     }
 
@@ -235,7 +235,7 @@ internal class GeneratingSuggester
 
     private bool HasCompatibleFlags(Root<string> root, int affixId)
     {
-        if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(affixId, AffixFlag)))
+        if (!dictionary.HasFlag(root.EntryId, dictionary.AffixData(affixId, AffixFlag)))
         {
             return false;
         }
@@ -264,11 +264,11 @@ internal class GeneratingSuggester
         TreeSet<Weighted<string>> bySimilarity = new TreeSet<Weighted<string>>();
         foreach (Weighted<string> weighted in expanded)
         {
-            string guess = weighted.word;
+            string guess = weighted.Word;
             string lower = dictionary.ToLowerCase(guess);
             if (lower.Equals(word))
             {
-                bySimilarity.Add(new Weighted<string>(guess, weighted.score + 2000));
+                bySimilarity.Add(new Weighted<string>(guess, weighted.Score + 2000));
                 break;
             }
 
@@ -286,7 +286,7 @@ internal class GeneratingSuggester
         bool hasExcellent = false;
         foreach (Weighted<string> weighted in bySimilarity)
         {
-            if (weighted.score > 1000)
+            if (weighted.Score > 1000)
             {
                 hasExcellent = true;
             }
@@ -296,16 +296,16 @@ internal class GeneratingSuggester
                 break;
             }
 
-            bool bad = weighted.score < -100;
+            bool bad = weighted.Score < -100;
             // keep the best ngram suggestions, unless in ONLYMAXDIFF mode
             if (bad && (!result.IsEmpty() || dictionary.onlyMaxDiff))
             {
                 break;
             }
 
-            if (prevSuggestions.Stream().NoneMatch((s) => weighted.word.Contains(s.raw)) && result.Stream().NoneMatch(weighted.word.Contains) && speller.CheckWord(weighted.word))
+            if (prevSuggestions.Stream().NoneMatch((s) => weighted.Word.Contains(s.raw)) && result.Stream().NoneMatch(weighted.Word.Contains) && speller.CheckWord(weighted.Word))
             {
-                result.Add(weighted.word);
+                result.Add(weighted.Word);
                 if (result.Count >= dictionary.maxNGramSuggestions)
                 {
                     break;
@@ -452,18 +452,18 @@ internal class GeneratingSuggester
         return commonScore;
     }
 
-    private record Weighted<T>(T word, int score) : IComparable<Weighted<T>>
+    private record Weighted<T>(T Word, int Score) : IComparable<Weighted<T>>
         where T : IComparable<T>
     {
         public override string ToString()
         {
-            return word + "(" + score + ")";
+            return Word + "(" + Score + ")";
         }
 
         public virtual int CompareTo(Weighted<T> o)
         {
-            int cmp = score.CompareTo(o.score);
-            return cmp != 0 ? -cmp : Comparator.NaturalOrder<T>().Compare(word, o.word);
+            int cmp = Score.CompareTo(o.Score);
+            return cmp != 0 ? -cmp : Comparator.NaturalOrder<T>().Compare(Word, o.Word);
         }
     }
 }

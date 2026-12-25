@@ -62,9 +62,9 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     {
         // Note: an empty list of fields passed in
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Collections.EmptyList<string>(), 1);
-        TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("variedField", "quick");
+        TokenStream protectedTokenStream = protectedAnalyzer.GetTokenStream("variedField", "quick");
         AssertTokenStreamContents(protectedTokenStream, new string[] { "quick" });
-        protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         AssertTokenStreamContents(protectedTokenStream, new string[] { "boring" });
         protectedAnalyzer.Dispose();
     }
@@ -72,7 +72,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestDefaultStopwordsAllFields()
     {
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader);
-        TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        TokenStream protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         AssertTokenStreamContents(protectedTokenStream, new string[0]); // Default stop word filtering will remove boring
         protectedAnalyzer.Dispose();
     }
@@ -80,15 +80,15 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestStopwordsAllFieldsMaxPercentDocs()
     {
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, 1F / 2F);
-        TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        TokenStream protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         // A filter on terms in > one half of docs remove boring
         AssertTokenStreamContents(protectedTokenStream, new string[0]);
-        protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "vaguelyboring");
+        protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "vaguelyboring");
         // A filter on terms in > half of docs should not remove vaguelyBoring
         AssertTokenStreamContents(protectedTokenStream, new string[] { "vaguelyboring" });
         protectedAnalyzer.Dispose();
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, 1F / 4F);
-        protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "vaguelyboring");
+        protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "vaguelyboring");
         // A filter on terms in > quarter of docs should remove vaguelyBoring
         AssertTokenStreamContents(protectedTokenStream, new string[0]);
         protectedAnalyzer.Dispose();
@@ -97,12 +97,12 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestStopwordsPerFieldMaxPercentDocs()
     {
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("variedField"), 1F / 2F);
-        TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        TokenStream protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         // A filter on one Field should not affect queries on another
         AssertTokenStreamContents(protectedTokenStream, new string[] { "boring" });
         protectedAnalyzer.Dispose();
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("variedField", "repetitiveField"), 1F / 2F);
-        protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         // A filter on the right Field should affect queries on it
         AssertTokenStreamContents(protectedTokenStream, new string[0]);
         protectedAnalyzer.Dispose();
@@ -123,10 +123,10 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestNoFieldNamePollution()
     {
         protectedAnalyzer = new QueryAutoStopWordAnalyzer(appAnalyzer, reader, Arrays.AsList("repetitiveField"), 10);
-        TokenStream protectedTokenStream = protectedAnalyzer.TokenStream("repetitiveField", "boring");
+        TokenStream protectedTokenStream = protectedAnalyzer.GetTokenStream("repetitiveField", "boring");
         // Check filter set up OK
         AssertTokenStreamContents(protectedTokenStream, new string[0]);
-        protectedTokenStream = protectedAnalyzer.TokenStream("variedField", "boring");
+        protectedTokenStream = protectedAnalyzer.GetTokenStream("variedField", "boring");
         // Filter should not prevent stopwords in one field being used in another
         AssertTokenStreamContents(protectedTokenStream, new string[] { "boring" });
         protectedAnalyzer.Dispose();
@@ -135,7 +135,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestTokenStream()
     {
         QueryAutoStopWordAnalyzer a = new QueryAutoStopWordAnalyzer(new MockAnalyzer(Random(), MockTokenizer.Whitespace, false), reader, 10);
-        TokenStream ts = a.TokenStream("repetitiveField", "this boring");
+        TokenStream ts = a.GetTokenStream("repetitiveField", "this boring");
         AssertTokenStreamContents(ts, new string[] { "this" });
         a.Dispose();
     }

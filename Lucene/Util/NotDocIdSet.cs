@@ -21,14 +21,11 @@ public sealed class NotDocIdSet : DocIdSet
         this.@in = @in;
     }
 
-    public override long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + @in.RamBytesUsed();
-    }
+    public override long RamBytesUsed => BaseRamBytesUsed + @in.RamBytesUsed;
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        DocIdSetIterator inIterator = @in.GetEnumerator();
+        DocIdSetIterator inIterator = @in.GetIterator();
         return new AnonymousAbstractDocIdSetIterator(this, inIterator);
     }
 
@@ -67,20 +64,26 @@ public sealed class NotDocIdSet : DocIdSet
             }
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (Asserts.Enabled && !(doc != NoMoreDocs))
-                throw new InvalidOperationException("doc!=NO_MORE_DOCS");
-            if (Asserts.Enabled && !(nextSkippedDoc > doc))
-                throw new InvalidOperationException("nextSkippedDoc>doc");
-            return Math.Min(nextSkippedDoc, this.pclass.maxDoc);
+            get
+            {
+                if (Asserts.Enabled && !(doc != NoMoreDocs))
+                    throw new InvalidOperationException("doc!=NO_MORE_DOCS");
+                if (Asserts.Enabled && !(nextSkippedDoc > doc))
+                    throw new InvalidOperationException("nextSkippedDoc>doc");
+                return Math.Min(nextSkippedDoc, this.pclass.maxDoc);
+            }
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            // even if there are few docs in this set, iterating over all documents
-            // costs O(maxDoc) in all cases
-            return this.pclass.maxDoc;
+            get
+            {
+                // even if there are few docs in this set, iterating over all documents
+                // costs O(maxDoc) in all cases
+                return this.pclass.maxDoc;
+            }
         }
 
         private readonly NotDocIdSet pclass;

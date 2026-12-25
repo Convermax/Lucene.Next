@@ -65,7 +65,7 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
                 {
                     using (IndexInput input = dir.OpenChecksumInput(file))
                     {
-                        long length = input.Length();
+                        long length = input.Length;
                         if (length > 20000)
                         {
                             // Avoid allocating a huge array if the length is wrong

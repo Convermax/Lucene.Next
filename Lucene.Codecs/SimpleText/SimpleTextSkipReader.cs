@@ -34,10 +34,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
 
     private sealed class AnonymousImpacts : Impacts
     {
-        public override int NumLevels()
-        {
-            return this.pclass.numLevels;
-        }
+        public override int NumLevels => this.pclass.numLevels;
 
         public override int GetDocIdUpTo(int level)
         {
@@ -85,7 +82,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
 
     protected override int ReadSkipData(int level, IndexInput skipStream)
     {
-        perLevelImpacts[level].size = 0;
+        perLevelImpacts[level].Size = 0;
         int skipDoc = DocIdSetIterator.NoMoreDocs;
         ChecksumIndexInput input = new BufferedChecksumIndexInput(skipStream);
         int freq = 1;
@@ -106,28 +103,28 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
             }
             else if (StringHelper.StartsWith(scratch.Get(), SkipDoc))
             {
-                scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), SkipDoc.length, scratch.Length() - SkipDoc.length);
-                skipDoc = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                scratchUTF16.CopyUTF8Bytes(scratch.Bytes, SkipDoc.Length, scratch.Length - SkipDoc.Length);
+                skipDoc = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
                 // Because the MultiLevelSkipListReader stores doc id delta,but simple text codec stores doc
                 // id
                 skipDoc = skipDoc - base.skipDoc[level];
             }
             else if (StringHelper.StartsWith(scratch.Get(), SkipDocFp))
             {
-                scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), SkipDocFp.length, scratch.Length() - SkipDocFp.length);
-                nextSkipDocFP = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                scratchUTF16.CopyUTF8Bytes(scratch.Bytes, SkipDocFp.Length, scratch.Length - SkipDocFp.Length);
+                nextSkipDocFP = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
             }
             else if (StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.impacts) || StringHelper.StartsWith(scratch.Get(), impact))
             {
             }
             else if (StringHelper.StartsWith(scratch.Get(), Freq))
             {
-                scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Freq.length, scratch.Length() - Freq.length);
-                freq = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Freq.Length, scratch.Length - Freq.Length);
+                freq = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
             }
             else if (StringHelper.StartsWith(scratch.Get(), Norm))
             {
-                scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Norm.length, scratch.Length() - Norm.length);
+                scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Norm.Length, scratch.Length - Norm.Length);
                 long norm = long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
                 perLevelImpacts[level].Add(freq, norm);
             }
@@ -139,14 +136,14 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     protected override long ReadLevelLength(IndexInput skipStream)
     {
         SimpleTextUtil.ReadLine(skipStream, scratch);
-        scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), LevelLength.length, scratch.Length() - LevelLength.length);
+        scratchUTF16.CopyUTF8Bytes(scratch.Bytes, LevelLength.Length, scratch.Length - LevelLength.Length);
         return long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
     }
 
     protected override long ReadChildPointer(IndexInput skipStream)
     {
         SimpleTextUtil.ReadLine(skipStream, scratch);
-        scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), ChildPointer.length, scratch.Length() - ChildPointer.length);
+        scratchUTF16.CopyUTF8Bytes(scratch.Bytes, ChildPointer.Length, scratch.Length - ChildPointer.Length);
         return long.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture);
     }
 
@@ -180,23 +177,20 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
         return impacts;
     }
 
-    internal virtual long GetNextSkipDocFP()
-    {
-        return nextSkipDocFP;
-    }
+    internal virtual long NextSkipDocFP => nextSkipDocFP;
 
-    internal virtual int GetNextSkipDoc()
+    internal virtual int NextSkipDoc
     {
-        if (!hasSkipList)
+        get
         {
-            return DocIdSetIterator.NoMoreDocs;
+            if (!hasSkipList)
+            {
+                return DocIdSetIterator.NoMoreDocs;
+            }
+
+            return skipDoc[0];
         }
-
-        return skipDoc[0];
     }
 
-    internal virtual bool HasSkipList()
-    {
-        return hasSkipList;
-    }
+    internal virtual bool HasSkipList => hasSkipList;
 }

@@ -15,10 +15,7 @@ public class IntFieldSource : FieldCacheSource
     {
     }
 
-    public override string Description()
-    {
-        return "int(" + field + ')';
-    }
+    public override string Description => "int(" + this.field + ')';
 
     public override SortField GetSortField(bool reverse)
     {
@@ -38,7 +35,7 @@ public class IntFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return (int)arr.LongValue();
+                return (int)arr.LongValue;
             }
             else
             {
@@ -59,7 +56,7 @@ public class IntFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);
@@ -77,7 +74,7 @@ public class IntFieldSource : FieldCacheSource
 
     protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return Index.DocValues.GetNumeric(readerContext.Reader(), field);
+        return Index.DocValues.GetNumeric(readerContext.Reader, field);
     }
 
     public override bool Equals(object o)

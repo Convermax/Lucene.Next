@@ -26,7 +26,7 @@ public sealed class PortugueseStemFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAttr.IsKeyword())
+            if (!keywordAttr.IsKeyword)
             {
                 // this stemmer increases word length by 1: worst case '*ã' -> '*ão'
                 int len = termAtt.Length;

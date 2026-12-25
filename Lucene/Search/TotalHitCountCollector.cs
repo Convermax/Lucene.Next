@@ -14,15 +14,9 @@ public class TotalHitCountCollector : ICollector
     /// <summary>
     /// Returns how many hits matched the search.
     /// </summary>
-    public virtual int GetTotalHits()
-    {
-        return totalHits;
-    }
+    public virtual int TotalHits => totalHits;
 
-    public virtual ScoreMode ScoreMode()
-    {
-        return Search.ScoreMode.CompleteNoScores;
-    }
+    public virtual ScoreMode ScoreMode => Search.ScoreMode.CompleteNoScores;
 
     public virtual void SetWeight(Weight weight)
     {

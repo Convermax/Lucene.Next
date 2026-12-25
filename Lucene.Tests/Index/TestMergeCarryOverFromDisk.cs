@@ -65,17 +65,17 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                     merger.Join(60000);
                 }
 
-                AssertFalse(merger.IsAlive());
+                AssertFalse(merger.IsAlive);
                 AssertNull("forceMerge failed: " + dir.failure.Get(), dir.failure.Get());
                 writer.Commit();
                 using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
-                    AssertEquals(3, reader.NumDocs());
+                    AssertEquals(3, reader.NumDocs);
                     int updatedDocs = 0;
                     NumericDocValues values = MultiDocValues.GetNumericValues(reader, "ndv");
                     while (values.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
-                        AssertEquals(200, values.LongValue());
+                        AssertEquals(200, values.LongValue);
                         updatedDocs++;
                     }
                     // Both two documents must retain the latest value.
@@ -100,7 +100,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 
         public override IndexOutput CreateOutput(string name, IOContext context)
         {
-            if (context != null && context.MergeInfo() != null && mergeStarted.GetCount() > 0)
+            if (context != null && context.MergeInfo != null && mergeStarted.Count > 0)
             {
                 mergeStarted.CountDown();
                 try
@@ -211,8 +211,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
         // multi-valued one) kept the value it had before the merge.
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count); // single merged segment
-            LeafReader leaf = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count); // single merged segment
+            LeafReader leaf = reader.Leaves[0].Reader;
             NumericDocValues ndv = leaf.GetNumericDocValues("ndv");
             BinaryDocValues bdv = leaf.GetBinaryDocValues("bdv");
             SortedNumericDocValues svsnv = leaf.GetSortedNumericDocValues("svsnv");
@@ -222,11 +222,11 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
             // docId -> id, so per-doc sorted-numeric value sets can be checked by id (postings iterate
             // per term, not in doc order).
             Dictionary<int, string> idByDoc = new Dictionary<int, string>();
-            TermsEnum te = leaf.Terms("id").GetEnumerator();
+            TermsEnum te = leaf.GetTerms("id").GetIterator();
             BytesRef t;
             while ((t = te.Next()) != null)
             {
-                PostingsEnum pe = te.Postings(null, PostingsEnum.None);
+                PostingsEnum pe = te.GetPostings(null, PostingsEnum.None);
                 for (int d = pe.NextDoc(); d != DocIdSetIterator.NoMoreDocs; d = pe.NextDoc())
                 {
                     idByDoc.Put(d, t.Utf8ToString());
@@ -236,15 +236,15 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
             Dictionary<string, long> ndvById = new Dictionary<string, long>();
             Dictionary<string, string> bdvById = new Dictionary<string, string>();
             Dictionary<string, long[]> snvById = new Dictionary<string, long[]>();
-            for (int d = 0; d < leaf.MaxDoc(); d++)
+            for (int d = 0; d < leaf.MaxDoc; d++)
             {
                 string id = idByDoc.GetValueOrDefault(d);
                 AssertTrue(ndv.AdvanceExact(d));
-                ndvById.Put(id, ndv.LongValue());
+                ndvById.Put(id, ndv.LongValue);
                 AssertTrue(bdv.AdvanceExact(d));
-                bdvById.Put(id, bdv.BinaryValue().Utf8ToString());
+                bdvById.Put(id, bdv.BinaryValue.Utf8ToString());
                 AssertTrue(snv.AdvanceExact(d)); // doc order, so advanceExact is monotonic
-                long[] vals = new long[snv.DocValueCount()];
+                long[] vals = new long[snv.DocValueCount];
                 for (int i = 0; i < vals.Length; i++)
                 {
                     vals[i] = snv.NextValue();
@@ -349,18 +349,18 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader leaf = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader leaf = reader.Leaves[0].Reader;
             NumericDocValues ndv = leaf.GetNumericDocValues("ndv");
             SortedNumericDocValues snv = leaf.GetSortedNumericDocValues("snv");
             HashSet<long> values = new HashSet<long>();
             HashSet<long> snvValues = new HashSet<long>();
-            for (int d = 0; d < leaf.MaxDoc(); d++)
+            for (int d = 0; d < leaf.MaxDoc; d++)
             {
                 AssertTrue(ndv.AdvanceExact(d));
-                values.Add(ndv.LongValue());
+                values.Add(ndv.LongValue);
                 AssertTrue(snv.AdvanceExact(d));
-                for (int i = 0, count = snv.DocValueCount(); i < count; i++)
+                for (int i = 0, count = snv.DocValueCount; i < count; i++)
                 {
                     snvValues.Add(snv.NextValue());
                 }
@@ -438,13 +438,13 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
         {
             int live = 0;
             bool sawCarriedSnv = false;
-            foreach (LeafReaderContext ctx in reader.Leaves())
+            foreach (LeafReaderContext ctx in reader.Leaves)
             {
-                LeafReader leaf = ctx.Reader();
+                LeafReader leaf = ctx.Reader;
                 NumericDocValues ndv = leaf.GetNumericDocValues("ndv");
                 SortedNumericDocValues snv = leaf.GetSortedNumericDocValues("snv");
-                IBits liveDocs = leaf.GetLiveDocs();
-                for (int d = 0; d < leaf.MaxDoc(); d++)
+                IBits liveDocs = leaf.LiveDocs;
+                for (int d = 0; d < leaf.MaxDoc; d++)
                 {
                     if (liveDocs != null && liveDocs.Get(d) == false)
                     {
@@ -453,13 +453,13 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 
                     AssertTrue(ndv.AdvanceExact(d));
                     AssertTrue(snv.AdvanceExact(d)); // doc order, so advanceExact is monotonic
-                    long[] snvVals = new long[snv.DocValueCount()];
+                    long[] snvVals = new long[snv.DocValueCount];
                     for (int i = 0; i < snvVals.Length; i++)
                     {
                         snvVals[i] = snv.NextValue();
                     }
 
-                    if (ndv.LongValue() == 101)
+                    if (ndv.LongValue == 101)
                     {
                         live++;
                         // the replacement doc is in the single-valued segment

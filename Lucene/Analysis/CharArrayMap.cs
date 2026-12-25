@@ -43,10 +43,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// Returns <c>true</c> if this map matches keys case-insensitively.
     /// </summary>
-    public virtual bool IsIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IsIgnoreCase => ignoreCase;
 
     /// <summary>
     /// Creates a map from the mappings in another map.
@@ -431,15 +428,12 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         throw new NotSupportedException();
     }
 
-    public override int Size()
-    {
-        return count;
-    }
+    public override int Count => count;
 
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("{");
-        foreach (var entry in EntrySet())
+        foreach (var entry in GetEntrySet())
         {
             if (sb.Length > 1)
                 sb.Append(", ");
@@ -449,16 +443,16 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return sb.Append('}').ToString();
     }
 
-    private EntrySetClass entrySet = null;
+    private EntrySet entrySet = null;
     //private CharArraySet keySet = null;
     private ICollection<object> keySet = null;
 
-    internal virtual EntrySetClass CreateEntrySet()
+    internal virtual EntrySet CreateEntrySet()
     {
-        return new EntrySetClass(true, this);
+        return new EntrySet(true, this);
     }
 
-    public virtual EntrySetClass EntrySet()
+    public virtual EntrySet GetEntrySet()
     {
         if (entrySet == null)
         {
@@ -499,7 +493,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             this.vs = vs;
         }
 
-        public int Count => vs.Size();
+        public int Count => vs.Count;
 
         public bool IsReadOnly => false;
 
@@ -523,7 +517,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             ArgumentNullException.ThrowIfNull(array);
             if (arrayIndex < 0 || arrayIndex > array.Length)
                 throw new ArgumentOutOfRangeException(nameof(arrayIndex));
-            if (array.Length - arrayIndex < vs.Size())
+            if (array.Length - arrayIndex < vs.Count)
                 throw new ArgumentException("Destination array is not long enough.");
             int i = arrayIndex;
             foreach (object item in this)
@@ -626,10 +620,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         /// <summary>
         /// returns the value associated with the last key returned
         /// </summary>
-        public virtual V CurrentValue()
-        {
-            return this.pclass.values[lastPos];
-        }
+        public virtual V CurrentValue => this.pclass.values[lastPos];
 
         /// <summary>
         /// sets the value associated with the last key returned
@@ -644,7 +635,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         }
 
         /// <summary>
-        /// use nextCharArray() + currentValue() for better efficiency.
+        /// use nextCharArray() + CurrentValue for better efficiency.
         /// </summary>
         public override MapEntry Next()
         {
@@ -671,17 +662,17 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             this.allowModify = allowModify;
         }
 
-        public object GetKey()
+        public object Key
         {
-            // we must clone here, as putAll to another CharArrayMap
-            // with other case sensitivity flag would corrupt the keys
-            return this.pclass.keys[pos].Clone();
+            get
+            {
+                // we must clone here, as putAll to another CharArrayMap
+                // with other case sensitivity flag would corrupt the keys
+                return this.pclass.keys[pos].Clone();
+            }
         }
 
-        public V GetValue()
-        {
-            return this.pclass.values[pos];
-        }
+        public V Value => this.pclass.values[pos];
 
         public V SetValue(V value)
         {
@@ -703,10 +694,10 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// <summary>
     /// public EntrySet class so efficient methods are exposed to users
     /// </summary>
-    public sealed class EntrySetClass : IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
+    public sealed class EntrySet : IEnumerable<MapEntry> /* : AbstractSet<MapEntry>*/
     {
         private readonly bool allowModify;
-        internal EntrySetClass(bool allowModify, CharArrayMap<V> pclass)
+        internal EntrySet(bool allowModify, CharArrayMap<V> pclass)
         {
             this.allowModify = allowModify;
             this.pclass = pclass;
@@ -733,10 +724,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        public int Size()
-        {
-            return this.pclass.count;
-        }
+        public int Count => this.pclass.count;
 
         public void Clear()
         {
@@ -747,7 +735,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public override string ToString()
         {
-            return $"[{string.Join(", ", this.Select(v => $"{new string((char[])v.GetKey())}={v.GetValue()}"))}]";
+            return $"[{string.Join(", ", this.Select(v => $"{new string((char[])v.Key)}={v.Value}"))}]";
         }
 
         IEnumerator<MapEntry> IEnumerable<MapEntry>.GetEnumerator()
@@ -774,7 +762,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         if (map == null)
             throw new NullReferenceException("Given map is null");
-        if (map == EmptyMap<V>() || map.IsEmpty())
+        if (map == EmptyMap<V>() || map.IsEmpty)
             return EmptyMap<V>();
         if (map is UnmodifiableCharArrayMap<V>)
             return map;
@@ -884,9 +872,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             throw new NotSupportedException();
         }
 
-        internal override EntrySetClass CreateEntrySet()
+        internal override EntrySet CreateEntrySet()
         {
-            return new EntrySetClass(false, this);
+            return new EntrySet(false, this);
         }
     }
 
@@ -948,9 +936,9 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
     public override IEnumerator<KeyValuePair<object, V>> GetEnumerator()
     {
-        foreach (var item in EntrySet())
+        foreach (var item in GetEntrySet())
         {
-            yield return new KeyValuePair<object, V>(item.GetKey(), item.GetValue());
+            yield return new KeyValuePair<object, V>(item.Key, item.Value);
         }
     }
 

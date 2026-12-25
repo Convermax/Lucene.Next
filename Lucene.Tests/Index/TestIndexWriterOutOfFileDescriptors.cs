@@ -41,7 +41,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
                 }
 
-                MergeScheduler ms = iwc.GetMergeScheduler();
+                MergeScheduler ms = iwc.MergeScheduler;
                 if (ms is ConcurrentMergeScheduler)
                 {
                     ((ConcurrentMergeScheduler)ms).SetSuppressExceptions();
@@ -86,7 +86,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 }
 
                 // If exc hit CMS then writer will be tragically closed:
-                if (w.GetTragicException() == null)
+                if (w.TragicException == null)
                 {
                     w.Dispose();
                 }
@@ -114,8 +114,8 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     }
                 }
 
-                AssertTrue("before=" + lastNumDocs + " after=" + r2.NumDocs(), r2.NumDocs() >= lastNumDocs);
-                lastNumDocs = r2.NumDocs();
+                AssertTrue("before=" + lastNumDocs + " after=" + r2.NumDocs, r2.NumDocs >= lastNumDocs);
+                lastNumDocs = r2.NumDocs;
                 // System.out.println("numDocs=" + lastNumDocs);
                 dir.SetRandomIOExceptionRateOnOpen(rate);
                 any = true;

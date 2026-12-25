@@ -65,7 +65,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                                 }
                                 catch (ArgumentException e)
                                 {
-                                    AssertEquals("number of documents in the index cannot exceed " + IndexWriter.GetActualMaxDocs(), e.GetMessage());
+                                    AssertEquals("number of documents in the index cannot exceed " + IndexWriter.ActualMaxDocs, e.GetMessage());
                                 }
                             }
                         }

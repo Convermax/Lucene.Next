@@ -85,8 +85,8 @@ public class TestBasics : LuceneTestCase
     {
         SpanQuery query = SpanNearOrderedQuery("field", 0, "seventy", "seven");
         CheckHits(query, new int[] { 77, 177, 277, 377, 477, 577, 677, 777, 877, 977, 1077, 1177, 1277, 1377, 1477, 1577, 1677, 1777, 1877, 1977 });
-        AssertTrue(searcher.Explain(query, 77).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 977).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 77).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 977).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanTermQuery()
@@ -109,8 +109,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery near = SpanNearOrderedQuery("field", 4, "eight", "one");
         SpanQuery query = SpanNotQuery(near, SpanTermQuery("field", "forty"));
         CheckHits(query, new int[] { 801, 821, 831, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1851, 1861, 1871, 1881, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNotNoOverflowOnLargeSpans()
@@ -126,8 +126,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery or = SpanOrQuery("field", "forty");
         SpanQuery query = SpanNotQuery(near, or);
         CheckHits(query, new int[] { 801, 821, 831, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1851, 1861, 1871, 1881, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanWithMultipleNotMany()
@@ -136,8 +136,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery or = SpanOrQuery("field", "forty", "sixty", "eighty");
         SpanQuery query = SpanNotQuery(near, or);
         CheckHits(query, new int[] { 801, 821, 831, 851, 871, 891, 1801, 1821, 1831, 1851, 1871, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestNpeInSpanNearWithSpanNot()
@@ -146,8 +146,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery exclude = SpanNearOrderedQuery("field", 1, "hundred", "forty");
         SpanQuery query = SpanNotQuery(near, exclude);
         CheckHits(query, new int[] { 801, 821, 831, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1851, 1861, 1871, 1881, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestNpeInSpanNearInSpanFirstInSpanNot()
@@ -165,8 +165,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery near = SpanNearOrderedQuery("field", 4, "eight", "forty");
         SpanQuery query = SpanNotQuery(near, SpanTermQuery("field", "one"), 1, 1);
         CheckHits(query, new int[] { 840, 842, 843, 844, 845, 846, 847, 848, 849, 1840, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849 });
-        AssertTrue(searcher.Explain(query, 840).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 1842).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 840).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 1842).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNotWindowTwoBefore()
@@ -174,8 +174,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery near = SpanNearOrderedQuery("field", 4, "eight", "forty");
         SpanQuery query = SpanNotQuery(near, SpanTermQuery("field", "one"), 2, 0);
         CheckHits(query, new int[] { 840, 841, 842, 843, 844, 845, 846, 847, 848, 849 });
-        AssertTrue(searcher.Explain(query, 840).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 849).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 840).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 849).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNotWindowNegPost()
@@ -187,8 +187,8 @@ public class TestBasics : LuceneTestCase
         CheckHits(query, new int[] { 801, 821, 831, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1851, 1861, 1871, 1881, 1891 });
         query = SpanNotQuery(near, or, 0, -2);
         CheckHits(query, new int[] { 801, 821, 831, 841, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1841, 1851, 1861, 1871, 1881, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNotWindowNegPre()
@@ -200,8 +200,8 @@ public class TestBasics : LuceneTestCase
         CheckHits(query, new int[] { 801, 821, 831, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1851, 1861, 1871, 1881, 1891 });
         query = SpanNotQuery(near, or, -3, 0);
         CheckHits(query, new int[] { 801, 821, 831, 841, 851, 861, 871, 881, 891, 1801, 1821, 1831, 1841, 1851, 1861, 1871, 1881, 1891 });
-        AssertTrue(searcher.Explain(query, 801).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 891).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 801).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 891).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNotWindowDoubleExcludesBefore()
@@ -211,16 +211,16 @@ public class TestBasics : LuceneTestCase
         SpanQuery exclude = SpanTermQuery("field", "one");
         SpanQuery query = SpanNotQuery(near, exclude, 4, 1);
         CheckHits(query, new int[] { 42, 242, 342, 442, 542, 642, 742, 842, 942 });
-        AssertTrue(searcher.Explain(query, 242).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 942).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 242).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 942).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanFirst()
     {
         SpanQuery query = SpanFirstQuery(SpanTermQuery("field", "five"), 1);
         CheckHits(query, new int[] { 5, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599 });
-        AssertTrue(searcher.Explain(query, 5).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 599).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 5).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 599).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanPositionRange()
@@ -228,8 +228,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery term1 = SpanTermQuery("field", "five");
         SpanQuery query = SpanPositionRangeQuery(term1, 1, 2);
         CheckHits(query, new int[] { 25, 35, 45, 55, 65, 75, 85, 95 });
-        AssertTrue(searcher.Explain(query, 25).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 95).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 25).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 95).Value.DoubleValue > 0.0F);
         query = SpanPositionRangeQuery(term1, 0, 1);
         CheckHits(query, new int[] { 5, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599 });
         query = SpanPositionRangeQuery(term1, 6, 7);
@@ -242,8 +242,8 @@ public class TestBasics : LuceneTestCase
         SpanQuery near2 = SpanNearOrderedQuery("field", 0, "forty", "seven");
         SpanQuery query = SpanTestUtil.SpanOrQuery(near1, near2);
         CheckHits(query, new int[] { 33, 47, 133, 147, 233, 247, 333, 347, 433, 447, 533, 547, 633, 647, 733, 747, 833, 847, 933, 947, 1033, 1047, 1133, 1147, 1233, 1247, 1333, 1347, 1433, 1447, 1533, 1547, 1633, 1647, 1733, 1747, 1833, 1847, 1933, 1947 });
-        AssertTrue(searcher.Explain(query, 33).GetValue().DoubleValue() > 0.0F);
-        AssertTrue(searcher.Explain(query, 947).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 33).Value.DoubleValue > 0.0F);
+        AssertTrue(searcher.Explain(query, 947).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanExactNested()
@@ -252,7 +252,7 @@ public class TestBasics : LuceneTestCase
         SpanQuery near2 = SpanNearOrderedQuery("field", 0, "thirty", "three");
         SpanQuery query = SpanTestUtil.SpanNearOrderedQuery(0, near1, near2);
         CheckHits(query, new int[] { 333, 1333 });
-        AssertTrue(searcher.Explain(query, 333).GetValue().DoubleValue() > 0.0F);
+        AssertTrue(searcher.Explain(query, 333).Value.DoubleValue > 0.0F);
     }
 
     public virtual void TestSpanNearOr()
@@ -301,10 +301,10 @@ public class TestBasics : LuceneTestCase
         query.Add(sq2, Occur.Should);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
         TopDocs topDocs = searcher.Search(query.Build(), collectorManager);
-        hits = topDocs.scoreDocs.Length;
-        foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+        hits = topDocs.ScoreDocs.Length;
+        foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
         {
-            JavaSystem.Out.Println(scoreDoc.doc);
+            JavaSystem.Out.Println(scoreDoc.Doc);
         }
 
         indexReader.Dispose();
@@ -331,10 +331,10 @@ public class TestBasics : LuceneTestCase
         DisjunctionMaxQuery query = new DisjunctionMaxQuery(Arrays.AsList(new SpanTermQuery(new Term(FIELD, "clockwork")), new SpanTermQuery(new Term(FIELD, "clckwork"))), 1.0F);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        hits = topDocs.scoreDocs.Length;
-        foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+        hits = topDocs.ScoreDocs.Length;
+        foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
         {
-            JavaSystem.Out.Println(scoreDoc.doc);
+            JavaSystem.Out.Println(scoreDoc.Doc);
         }
 
         indexReader.Dispose();

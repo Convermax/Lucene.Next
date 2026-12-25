@@ -45,15 +45,15 @@ public sealed class DirectPostingsFormat : PostingsFormat
         this.lowFreqCutoff = lowFreqCutoff;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
-        return PostingsFormat.ForName("Lucene104").FieldsConsumer(state);
+        return PostingsFormat.ForName("Lucene104").GetFieldsConsumer(state);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
-        FieldsProducer postings = PostingsFormat.ForName("Lucene104").FieldsProducer(state);
-        if (state.context.DoContext() != UsageContext.Merge)
+        FieldsProducer postings = PostingsFormat.ForName("Lucene104").GetFieldsProducer(state);
+        if (state.Context.Context != UsageContext.Merge)
         {
             FieldsProducer loadedPostings;
             try
@@ -82,7 +82,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             foreach (string field in fields)
             {
-                this.fields.Put(field, new DirectField(state, field, fields.Terms(field), minSkipCount, lowFreqCutoff));
+                this.fields.Put(field, new DirectField(state, field, fields.GetTerms(field), minSkipCount, lowFreqCutoff));
             }
         }
 
@@ -91,15 +91,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             return fields.GetValueOrDefaultNullable(field);
         }
 
-        public override int Size()
-        {
-            return fields.Count;
-        }
+        public override int Count => fields.Count;
 
         public override void Dispose()
         {
@@ -120,80 +117,80 @@ public sealed class DirectPostingsFormat : PostingsFormat
         private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(DirectField));
         private abstract class TermAndSkip : IAccountable
         {
-            public int[] skips;
-            public abstract long RamBytesUsed();
+            public int[] Skips;
+            public abstract long RamBytesUsed { get; }
         }
 
         private sealed class LowFreqTerm : TermAndSkip
         {
             private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
-            public readonly int[] postings;
-            public readonly byte[] payloads;
-            public readonly int docFreq;
-            public readonly int totalTermFreq;
+            public readonly int[] Postings;
+            public readonly byte[] Payloads;
+            public readonly int DocFreq;
+            public readonly int TotalTermFreq;
             public LowFreqTerm(int[] postings, byte[] payloads, int docFreq, int totalTermFreq)
             {
-                this.postings = postings;
-                this.payloads = payloads;
-                this.docFreq = docFreq;
-                this.totalTermFreq = totalTermFreq;
+                this.Postings = postings;
+                this.Payloads = payloads;
+                this.DocFreq = docFreq;
+                this.TotalTermFreq = totalTermFreq;
             }
 
-            public override long RamBytesUsed()
-            {
-                return BaseRamBytesUsed + ((postings != null) ? RamUsageEstimator.SizeOf(postings) : 0) + ((payloads != null) ? RamUsageEstimator.SizeOf(payloads) : 0);
-            }
+            public override long RamBytesUsed => BaseRamBytesUsed + ((Postings != null) ? RamUsageEstimator.SizeOf(Postings) : 0) + ((Payloads != null) ? RamUsageEstimator.SizeOf(Payloads) : 0);
         }
 
         // TODO: maybe specialize into prx/no-prx/no-frq cases?
         private sealed class HighFreqTerm : TermAndSkip
         {
             private static readonly long BaseRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(HighFreqTerm));
-            public readonly long totalTermFreq;
-            public readonly int[] docIDs;
-            public readonly int[] freqs;
-            public readonly int[][] positions;
-            public readonly byte[][][] payloads;
+            public readonly long TotalTermFreq;
+            public readonly int[] DocIDs;
+            public readonly int[] Freqs;
+            public readonly int[][] Positions;
+            public readonly byte[][][] Payloads;
             public HighFreqTerm(int[] docIDs, int[] freqs, int[][] positions, byte[][][] payloads, long totalTermFreq)
             {
-                this.docIDs = docIDs;
-                this.freqs = freqs;
-                this.positions = positions;
-                this.payloads = payloads;
-                this.totalTermFreq = totalTermFreq;
+                this.DocIDs = docIDs;
+                this.Freqs = freqs;
+                this.Positions = positions;
+                this.Payloads = payloads;
+                this.TotalTermFreq = totalTermFreq;
             }
 
-            public override long RamBytesUsed()
+            public override long RamBytesUsed
             {
-                long sizeInBytes = BaseRamBytesUsed;
-                sizeInBytes += (docIDs != null) ? RamUsageEstimator.SizeOf(docIDs) : 0;
-                sizeInBytes += (freqs != null) ? RamUsageEstimator.SizeOf(freqs) : 0;
-                if (positions != null)
+                get
                 {
-                    sizeInBytes += RamUsageEstimator.ShallowSizeOf(positions);
-                    foreach (int[] position in positions)
+                    long sizeInBytes = BaseRamBytesUsed;
+                    sizeInBytes += (DocIDs != null) ? RamUsageEstimator.SizeOf(DocIDs) : 0;
+                    sizeInBytes += (Freqs != null) ? RamUsageEstimator.SizeOf(Freqs) : 0;
+                    if (Positions != null)
                     {
-                        sizeInBytes += (position != null) ? RamUsageEstimator.SizeOf(position) : 0;
-                    }
-                }
-
-                if (payloads != null)
-                {
-                    sizeInBytes += RamUsageEstimator.ShallowSizeOf(payloads);
-                    foreach (byte[][] payload in payloads)
-                    {
-                        if (payload != null)
+                        sizeInBytes += RamUsageEstimator.ShallowSizeOf(Positions);
+                        foreach (int[] position in Positions)
                         {
-                            sizeInBytes += RamUsageEstimator.ShallowSizeOf(payload);
-                            foreach (byte[] pload in payload)
+                            sizeInBytes += (position != null) ? RamUsageEstimator.SizeOf(position) : 0;
+                        }
+                    }
+
+                    if (Payloads != null)
+                    {
+                        sizeInBytes += RamUsageEstimator.ShallowSizeOf(Payloads);
+                        foreach (byte[][] payload in Payloads)
+                        {
+                            if (payload != null)
                             {
-                                sizeInBytes += (pload != null) ? RamUsageEstimator.SizeOf(pload) : 0;
+                                sizeInBytes += RamUsageEstimator.ShallowSizeOf(payload);
+                                foreach (byte[] pload in payload)
+                                {
+                                    sizeInBytes += (pload != null) ? RamUsageEstimator.SizeOf(pload) : 0;
+                                }
                             }
                         }
                     }
-                }
 
-                return sizeInBytes;
+                    return sizeInBytes;
+                }
             }
         }
 
@@ -239,11 +236,11 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
         public DirectField(SegmentReadState state, string field, Terms termsIn, int minSkipCount, int lowFreqCutoff)
         {
-            FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-            sumTotalTermFreq = termsIn.GetSumTotalTermFreq();
-            sumDocFreq = termsIn.GetSumDocFreq();
-            docCount = termsIn.GetDocCount();
-            int numTerms = (int)termsIn.Size();
+            FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
+            sumTotalTermFreq = termsIn.SumTotalTermFreq;
+            sumDocFreq = termsIn.SumDocFreq;
+            docCount = termsIn.DocCount;
+            int numTerms = (int)termsIn.Count;
             if (numTerms == -1)
             {
                 throw new ArgumentException("codec does not provide Terms.size()");
@@ -253,38 +250,38 @@ public sealed class DirectPostingsFormat : PostingsFormat
             termOffsets = new int[1 + numTerms];
             byte[] termBytes = new byte[1024];
             this.minSkipCount = minSkipCount;
-            hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-            hasPos = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-            hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-            hasPayloads = fieldInfo.HasPayloads();
+            hasFreq = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+            hasPos = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+            hasOffsets = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            hasPayloads = fieldInfo.HasPayloads;
             BytesRef term;
             PostingsEnum postingsEnum = null;
             PostingsEnum docsAndPositionsEnum = null;
-            TermsEnum termsEnum = termsIn.GetEnumerator();
+            TermsEnum termsEnum = termsIn.GetIterator();
             int termOffset = 0;
             IntArrayWriter scratch = new IntArrayWriter();
             // Used for payloads, if any:
             ByteBuffersDataOutput ros = ByteBuffersDataOutput.NewResettableInstance();
             while ((term = termsEnum.Next()) != null)
             {
-                int docFreq = termsEnum.DocFreq();
-                long totalTermFreq = termsEnum.TotalTermFreq();
+                int docFreq = termsEnum.DocFreq;
+                long totalTermFreq = termsEnum.TotalTermFreq;
                 termOffsets[count] = termOffset;
-                if (termBytes.Length < (termOffset + term.length))
+                if (termBytes.Length < (termOffset + term.Length))
                 {
-                    termBytes = ArrayUtil.Grow(termBytes, termOffset + term.length);
+                    termBytes = ArrayUtil.Grow(termBytes, termOffset + term.Length);
                 }
 
-                Array.Copy(term.bytes, term.offset, termBytes, termOffset, term.length);
-                termOffset += term.length;
+                Array.Copy(term.Bytes, term.Offset, termBytes, termOffset, term.Length);
+                termOffset += term.Length;
                 termOffsets[count + 1] = termOffset;
                 if (hasPos)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.All);
+                    docsAndPositionsEnum = termsEnum.GetPostings(docsAndPositionsEnum, PostingsEnum.All);
                 }
                 else
                 {
-                    postingsEnum = termsEnum.Postings(postingsEnum);
+                    postingsEnum = termsEnum.GetPostings(postingsEnum);
                 }
 
                 TermAndSkip ent;
@@ -308,7 +305,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         scratch.Add(docID);
                         if (hasFreq)
                         {
-                            int freq = postingsEnum2.Freq();
+                            int freq = postingsEnum2.Freq;
                             scratch.Add(freq);
                             if (hasPos)
                             {
@@ -317,8 +314,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                     scratch.Add(docsAndPositionsEnum.NextPosition());
                                     if (hasOffsets)
                                     {
-                                        scratch.Add(docsAndPositionsEnum.StartOffset());
-                                        scratch.Add(docsAndPositionsEnum.EndOffset());
+                                        scratch.Add(docsAndPositionsEnum.StartOffset);
+                                        scratch.Add(docsAndPositionsEnum.EndOffset);
                                     }
 
                                     if (hasPayloads)
@@ -326,8 +323,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                                         if (payload != null)
                                         {
-                                            scratch.Add(payload.length);
-                                            ros.WriteBytes(payload.bytes, payload.offset, payload.length);
+                                            scratch.Add(payload.Length);
+                                            ros.WriteBytes(payload.Bytes, payload.Offset, payload.Length);
                                         }
                                         else
                                         {
@@ -385,7 +382,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         docs[upto] = docID;
                         if (hasFreq)
                         {
-                            int freq = postingsEnum2.Freq();
+                            int freq = postingsEnum2.Freq;
                             freqs[upto] = freq;
                             if (hasPos)
                             {
@@ -414,15 +411,15 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                                         if (payload != null)
                                         {
-                                            payloads[upto][pos] = ArrayUtil.CopyOfSubArray(payload.bytes, payload.offset, payload.offset + payload.length);
+                                            payloads[upto][pos] = ArrayUtil.CopyOfSubArray(payload.Bytes, payload.Offset, payload.Offset + payload.Length);
                                         }
                                     }
 
                                     posUpto++;
                                     if (hasOffsets)
                                     {
-                                        positions[upto][posUpto++] = docsAndPositionsEnum.StartOffset();
-                                        positions[upto][posUpto++] = docsAndPositionsEnum.EndOffset();
+                                        positions[upto][posUpto++] = docsAndPositionsEnum.StartOffset;
+                                        positions[upto][posUpto++] = docsAndPositionsEnum.EndOffset;
                                     }
                                 }
                             }
@@ -451,13 +448,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
             int skipOffset = 0;
             for (int i = 0; i < numTerms; i++)
             {
-                int[] termSkips = terms[i].skips;
+                int[] termSkips = terms[i].Skips;
                 skipOffsets[i] = skipOffset;
                 if (termSkips != null)
                 {
                     Array.Copy(termSkips, 0, skips, skipOffset, termSkips.Length);
                     skipOffset += termSkips.Length;
-                    terms[i].skips = null;
+                    terms[i].Skips = null;
                 }
             }
 
@@ -466,24 +463,27 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 throw new InvalidOperationException("skipOffset==skipCount");
         }
 
-        public long RamBytesUsed()
+        public long RamBytesUsed
         {
-            long sizeInBytes = BaseRamBytesUsed;
-            sizeInBytes += (termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0;
-            sizeInBytes += (termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0;
-            sizeInBytes += (skips != null) ? RamUsageEstimator.SizeOf(skips) : 0;
-            sizeInBytes += (skipOffsets != null) ? RamUsageEstimator.SizeOf(skipOffsets) : 0;
-            sizeInBytes += (sameCounts != null) ? RamUsageEstimator.SizeOf(sameCounts) : 0;
-            if (terms != null)
+            get
             {
-                sizeInBytes += RamUsageEstimator.ShallowSizeOf(terms);
-                foreach (TermAndSkip termAndSkip in terms)
+                long sizeInBytes = BaseRamBytesUsed;
+                sizeInBytes += (termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0;
+                sizeInBytes += (termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0;
+                sizeInBytes += (skips != null) ? RamUsageEstimator.SizeOf(skips) : 0;
+                sizeInBytes += (skipOffsets != null) ? RamUsageEstimator.SizeOf(skipOffsets) : 0;
+                sizeInBytes += (sameCounts != null) ? RamUsageEstimator.SizeOf(sameCounts) : 0;
+                if (terms != null)
                 {
-                    sizeInBytes += (termAndSkip != null) ? termAndSkip.RamBytesUsed() : 0;
+                    sizeInBytes += RamUsageEstimator.ShallowSizeOf(terms);
+                    foreach (TermAndSkip termAndSkip in terms)
+                    {
+                        sizeInBytes += (termAndSkip != null) ? termAndSkip.RamBytesUsed : 0;
+                    }
                 }
-            }
 
-            return sizeInBytes;
+                return sizeInBytes;
+            }
         }
 
         public override string ToString()
@@ -494,11 +494,11 @@ public sealed class DirectPostingsFormat : PostingsFormat
         // Compares in unicode (UTF8) order:
         internal int Compare(int ord, BytesRef other)
         {
-            byte[] otherBytes = other.bytes;
+            byte[] otherBytes = other.Bytes;
             int upto = termOffsets[ord];
             int termLen = termOffsets[1 + ord] - upto;
-            int otherUpto = other.offset;
-            int stop = upto + Math.Min(termLen, other.length);
+            int otherUpto = other.Offset;
+            int stop = upto + Math.Min(termLen, other.Length);
             while (upto < stop)
             {
                 int diff = (termBytes[upto++] & 0xFF) - (otherBytes[otherUpto++] & 0xFF);
@@ -509,7 +509,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
 
             // One is a prefix of the other, or, they are equal:
-            return termLen - other.length;
+            return termLen - other.Length;
         }
 
         private void SetSkips(int termOrd, byte[] termBytes)
@@ -595,14 +595,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
             for (int termID = 0; termID < terms.Length; termID++)
             {
                 TermAndSkip term = terms[termID];
-                if (term.skips != null && term.skips.Length > 1)
+                if (term.Skips != null && term.Skips.Length > 1)
                 {
-                    for (int pos = 0; pos < term.skips.Length / 2; pos++)
+                    for (int pos = 0; pos < term.Skips.Length / 2; pos++)
                     {
-                        int otherPos = term.skips.Length - pos - 1;
-                        int temp = term.skips[pos];
-                        term.skips[pos] = term.skips[otherPos];
-                        term.skips[otherPos] = temp;
+                        int otherPos = term.Skips.Length - pos - 1;
+                        int temp = term.Skips[pos];
+                        term.Skips[pos] = term.Skips[otherPos];
+                        term.Skips[otherPos] = temp;
                     }
                 }
             }
@@ -612,9 +612,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             TermAndSkip term = terms[ord - backCount];
             skipCount++;
-            if (term.skips == null)
+            if (term.Skips == null)
             {
-                term.skips = new int[]
+                term.Skips = new int[]
                 {
                     ord
                 };
@@ -625,21 +625,21 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 // given that the skips themselves are already log(N)
                 // we can grow by only 1 and still have amortized
                 // linear time:
-                int[] newSkips = new int[term.skips.Length + 1];
-                Array.Copy(term.skips, 0, newSkips, 0, term.skips.Length);
-                term.skips = newSkips;
-                term.skips[term.skips.Length - 1] = ord;
+                int[] newSkips = new int[term.Skips.Length + 1];
+                Array.Copy(term.Skips, 0, newSkips, 0, term.Skips.Length);
+                term.Skips = newSkips;
+                term.Skips[term.Skips.Length - 1] = ord;
             }
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return new DirectTermsEnum(this);
         }
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+            if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -647,45 +647,21 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return new DirectIntersectTermsEnum(compiled, startTerm, this);
         }
 
-        public override long Size()
-        {
-            return terms.Length;
-        }
+        public override long Count => terms.Length;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return sumTotalTermFreq;
-        }
+        public override long SumTotalTermFreq => sumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return sumDocFreq;
-        }
+        public override long SumDocFreq => sumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
-        public override bool HasFreqs()
-        {
-            return hasFreq;
-        }
+        public override bool HasFreqs => hasFreq;
 
-        public override bool HasOffsets()
-        {
-            return hasOffsets;
-        }
+        public override bool HasOffsets => hasOffsets;
 
-        public override bool HasPositions()
-        {
-            return hasPos;
-        }
+        public override bool HasPositions => hasPos;
 
-        public override bool HasPayloads()
-        {
-            return hasPayloads;
-        }
+        public override bool HasPayloads => hasPayloads;
 
         private sealed class DirectTermsEnum : BaseTermsEnum
         {
@@ -699,9 +675,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             private BytesRef SetTerm()
             {
-                scratch.bytes = this.pclass.termBytes;
-                scratch.offset = this.pclass.termOffsets[termOrd];
-                scratch.length = this.pclass.termOffsets[termOrd + 1] - this.pclass.termOffsets[termOrd];
+                scratch.Bytes = this.pclass.termBytes;
+                scratch.Offset = this.pclass.termOffsets[termOrd];
+                scratch.Length = this.pclass.termOffsets[termOrd + 1] - this.pclass.termOffsets[termOrd];
                 return scratch;
             }
 
@@ -718,10 +694,10 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
             }
 
-            public override TermState TermState()
+            public override TermState GetTermState()
             {
                 OrdTermState state = new OrdTermState();
-                state.ord = termOrd;
+                state.Ord = termOrd;
                 return state;
             }
 
@@ -811,47 +787,47 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override void SeekExact(BytesRef term, TermState state)
             {
-                termOrd = (int)((OrdTermState)state).ord;
+                termOrd = (int)((OrdTermState)state).Ord;
                 SetTerm();
                 if (Asserts.Enabled && !term.Equals(scratch))
                     throw new InvalidOperationException("term.Equals(scratch)");
             }
 
-            public override BytesRef Term()
-            {
-                return scratch;
-            }
+            public override BytesRef Term => scratch;
 
-            public override long Ord()
-            {
-                return termOrd;
-            }
+            public override long Ord => termOrd;
 
-            public override int DocFreq()
+            public override int DocFreq
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                get
                 {
-                    return lowFreqTerm.docFreq;
-                }
-                else
-                {
-                    return ((HighFreqTerm)this.pclass.terms[termOrd]).docIDs.Length;
+                    if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                    {
+                        return lowFreqTerm.DocFreq;
+                    }
+                    else
+                    {
+                        return ((HighFreqTerm)this.pclass.terms[termOrd]).DocIDs.Length;
+                    }
                 }
             }
 
-            public override long TotalTermFreq()
+            public override long TotalTermFreq
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                get
                 {
-                    return lowFreqTerm.totalTermFreq;
-                }
-                else
-                {
-                    return ((HighFreqTerm)this.pclass.terms[termOrd]).totalTermFreq;
+                    if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                    {
+                        return lowFreqTerm.TotalTermFreq;
+                    }
+                    else
+                    {
+                        return ((HighFreqTerm)this.pclass.terms[termOrd]).TotalTermFreq;
+                    }
                 }
             }
 
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
                 // TODO: implement reuse
                 // it's hairy!
@@ -861,7 +837,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
                         LowFreqTerm term = (LowFreqTerm)this.pclass.terms[termOrd];
-                        int[] postings = term.postings;
+                        int[] postings = term.Postings;
                         if (this.pclass.hasFreq == false)
                         {
                             LowFreqDocsEnumNoTF docsEnum;
@@ -891,7 +867,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                             return docsEnum.Reset(postings);
                         }
 
-                        byte[] payloads = term.payloads;
+                        byte[] payloads = term.Payloads;
                         return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
                     }
                     else
@@ -899,18 +875,18 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                         if (this.pclass.hasPos == false)
                         {
-                            return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
+                            return new HighFreqDocsEnum().Reset(term.DocIDs, term.Freqs);
                         }
                         else
                         {
-                            return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.docIDs, term.freqs, term.positions, term.payloads);
+                            return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.DocIDs, term.Freqs, term.Positions, term.Payloads);
                         }
                     }
                 }
 
                 if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    int[] postings = lowFreqTerm.postings;
+                    int[] postings = lowFreqTerm.Postings;
                     if (this.pclass.hasFreq)
                     {
                         if (this.pclass.hasPos)
@@ -991,13 +967,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                     // System.out.println("  DE for term=" + new BytesRef(terms[termOrd].term).utf8ToString()
                     // + ": " + term.docIDs.length + " docs");
-                    return docsEnum.Reset(term.docIDs, term.freqs);
+                    return docsEnum.Reset(term.DocIDs, term.Freqs);
                 }
             }
 
-            public override ImpactsEnum Impacts(int flags)
+            public override ImpactsEnum GetImpacts(int flags)
             {
-                return new SlowImpactsEnum(Postings(null, flags));
+                return new SlowImpactsEnum(GetPostings(null, flags));
             }
 
             private readonly DirectField pclass;
@@ -1026,9 +1002,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             public DirectIntersectTermsEnum(CompiledAutomaton compiled, BytesRef startTerm, DirectField pclass)
             {
                 this.pclass = pclass;
-                this.byteRunnable = compiled.GetByteRunnable();
-                this.transitionAccessor = compiled.GetTransitionAccessor();
-                commonSuffixRef = compiled.commonSuffixRef;
+                this.byteRunnable = compiled.ByteRunnable;
+                this.transitionAccessor = compiled.TransitionAccessor;
+                commonSuffixRef = compiled.CommonSuffixRef;
                 termOrd = -1;
                 states = new State[1];
                 states[0] = new State();
@@ -1041,7 +1017,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 if (startTerm != null)
                 {
                     int skipUpto = 0;
-                    if (startTerm.length == 0)
+                    if (startTerm.Length == 0)
                     {
                         if (this.pclass.terms.Length > 0 && this.pclass.termOffsets[1] == 0)
                         {
@@ -1051,9 +1027,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     else
                     {
                         termOrd++;
-                        for (int i = 0; i < startTerm.length; i++)
+                        for (int i = 0; i < startTerm.Length; i++)
                         {
-                            int label = startTerm.bytes[startTerm.offset + i] & 0xFF;
+                            int label = startTerm.Bytes[startTerm.Offset + i] & 0xFF;
                             while (label > states[i].transitionMax)
                             {
                                 states[i].transitionUpto++;
@@ -1064,8 +1040,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 }
 
                                 transitionAccessor.GetNextTransition(states[i].transition);
-                                states[i].transitionMin = states[i].transition.min;
-                                states[i].transitionMax = states[i].transition.max;
+                                states[i].transitionMin = states[i].transition.Min;
+                                states[i].transitionMax = states[i].transition.Max;
                                 if (Asserts.Enabled && !(states[i].transitionMin >= 0))
                                     throw new InvalidOperationException("states[i].transitionMin>=0");
                                 if (Asserts.Enabled && !(states[i].transitionMin <= 255))
@@ -1238,9 +1214,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     // }
                     if (byteRunnable.IsAccept(states[0].state))
                     {
-                        scratch.bytes = this.pclass.termBytes;
-                        scratch.offset = 0;
-                        scratch.length = 0;
+                        scratch.Bytes = this.pclass.termBytes;
+                        scratch.Offset = 0;
+                        scratch.Length = 0;
                         return scratch;
                     }
 
@@ -1317,8 +1293,8 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         transitionAccessor.GetNextTransition(state.transition);
                         if (Asserts.Enabled && !(state.transitionUpto < state.transitionCount))
                             throw new InvalidOperationException(" state.transitionUpto=" + state.transitionUpto + " vs " + state.transitionCount);
-                        state.transitionMin = state.transition.min;
-                        state.transitionMax = state.transition.max;
+                        state.transitionMin = state.transition.Min;
+                        state.transitionMax = state.transition.Max;
                         if (Asserts.Enabled && !(state.transitionMin >= 0))
                             throw new InvalidOperationException("state.transitionMin>=0");
                         if (Asserts.Enabled && !(state.transitionMin <= 255))
@@ -1427,9 +1403,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
                                 // if (DEBUG) {
                                 //   System.out.println("  automaton accepts: return");
                                 // }
-                                scratch.bytes = this.pclass.termBytes;
-                                scratch.offset = this.pclass.termOffsets[termOrd];
-                                scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                                scratch.Bytes = this.pclass.termBytes;
+                                scratch.Offset = this.pclass.termOffsets[termOrd];
+                                scratch.Length = this.pclass.termOffsets[1 + termOrd] - scratch.Offset;
                                 // if (DEBUG) {
                                 //   System.out.println("  ret " + scratch.utf8ToString());
                                 // }
@@ -1450,19 +1426,19 @@ public sealed class DirectPostingsFormat : PostingsFormat
                         if (commonSuffixRef != null)
                         {
                             // System.out.println("suffix " + commonSuffixRef.utf8ToString());
-                            if (Asserts.Enabled && !(commonSuffixRef.offset == 0))
+                            if (Asserts.Enabled && !(commonSuffixRef.Offset == 0))
                                 throw new InvalidOperationException("commonSuffixRef.offset==0");
-                            if (termLength < commonSuffixRef.length)
+                            if (termLength < commonSuffixRef.Length)
                             {
                                 termOrd++;
                                 skipUpto = 0;
                                 goto nextTerm;
                             }
 
-                            int offset = termOffset + termLength - commonSuffixRef.length;
-                            for (int suffix = 0; suffix < commonSuffixRef.length; suffix++)
+                            int offset = termOffset + termLength - commonSuffixRef.Length;
+                            for (int suffix = 0; suffix < commonSuffixRef.Length; suffix++)
                             {
-                                if (this.pclass.termBytes[offset + suffix] != commonSuffixRef.bytes[suffix])
+                                if (this.pclass.termBytes[offset + suffix] != commonSuffixRef.Bytes[suffix])
                                 {
                                     termOrd++;
                                     skipUpto = 0;
@@ -1490,9 +1466,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                         if (byteRunnable.IsAccept(nextState))
                         {
-                            scratch.bytes = this.pclass.termBytes;
-                            scratch.offset = this.pclass.termOffsets[termOrd];
-                            scratch.length = this.pclass.termOffsets[1 + termOrd] - scratch.offset;
+                            scratch.Bytes = this.pclass.termBytes;
+                            scratch.Offset = this.pclass.termOffsets[termOrd];
+                            scratch.Length = this.pclass.termOffsets[1 + termOrd] - scratch.Offset;
                             // if (DEBUG) {
                             //   System.out.println("  match tail; return " + scratch.utf8ToString());
                             //   System.out.println("  ret2 " + scratch.utf8ToString());
@@ -1510,48 +1486,48 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
             }
 
-            public override TermState TermState()
+            public override TermState GetTermState()
             {
                 OrdTermState state = new OrdTermState();
-                state.ord = termOrd;
+                state.Ord = termOrd;
                 return state;
             }
 
-            public override BytesRef Term()
-            {
-                return scratch;
-            }
+            public override BytesRef Term => scratch;
 
-            public override long Ord()
-            {
-                return termOrd;
-            }
+            public override long Ord => termOrd;
 
-            public override int DocFreq()
+            public override int DocFreq
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                get
                 {
-                    return lowFreqTerm.docFreq;
-                }
-                else
-                {
-                    return ((HighFreqTerm)this.pclass.terms[termOrd]).docIDs.Length;
+                    if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                    {
+                        return lowFreqTerm.DocFreq;
+                    }
+                    else
+                    {
+                        return ((HighFreqTerm)this.pclass.terms[termOrd]).DocIDs.Length;
+                    }
                 }
             }
 
-            public override long TotalTermFreq()
+            public override long TotalTermFreq
             {
-                if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                get
                 {
-                    return lowFreqTerm.totalTermFreq;
-                }
-                else
-                {
-                    return ((HighFreqTerm)this.pclass.terms[termOrd]).totalTermFreq;
+                    if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
+                    {
+                        return lowFreqTerm.TotalTermFreq;
+                    }
+                    else
+                    {
+                        return ((HighFreqTerm)this.pclass.terms[termOrd]).TotalTermFreq;
+                    }
                 }
             }
 
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
                 // TODO: implement reuse
                 // it's hairy!
@@ -1561,20 +1537,20 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
                         LowFreqTerm term = (LowFreqTerm)this.pclass.terms[termOrd];
-                        int[] postings = term.postings;
-                        byte[] payloads = term.payloads;
+                        int[] postings = term.Postings;
+                        byte[] payloads = term.Payloads;
                         return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
                     }
                     else
                     {
                         HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
-                        return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.docIDs, term.freqs, term.positions, term.payloads);
+                        return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.DocIDs, term.Freqs, term.Positions, term.Payloads);
                     }
                 }
 
                 if (this.pclass.terms[termOrd] is LowFreqTerm lowFreqTerm)
                 {
-                    int[] postings = lowFreqTerm.postings;
+                    int[] postings = lowFreqTerm.Postings;
                     if (this.pclass.hasFreq)
                     {
                         if (this.pclass.hasPos)
@@ -1611,13 +1587,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                     //  System.out.println("DE for term=" + new BytesRef(terms[termOrd].term).utf8ToString() +
                     // ": " + term.docIDs.length + " docs");
-                    return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
+                    return new HighFreqDocsEnum().Reset(term.DocIDs, term.Freqs);
                 }
             }
 
-            public override ImpactsEnum Impacts(int flags)
+            public override ImpactsEnum GetImpacts(int flags)
             {
-                return new SlowImpactsEnum(Postings(null, flags));
+                return new SlowImpactsEnum(GetPostings(null, flags));
             }
 
             public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
@@ -1657,41 +1633,35 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return NoMoreDocs;
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            if (upto < 0)
+            get
             {
-                return -1;
-            }
-            else if (upto < postings.Length)
-            {
-                return postings[upto];
-            }
-            else
-            {
-                return NoMoreDocs;
+                if (upto < 0)
+                {
+                    return -1;
+                }
+                else if (upto < postings.Length)
+                {
+                    return postings[upto];
+                }
+                else
+                {
+                    return NoMoreDocs;
+                }
             }
         }
 
-        public override int Freq()
-        {
-            return 1;
-        }
+        public override int Freq => 1;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -1705,10 +1675,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return postings.Length;
-        }
+        public override long Cost => postings.Length;
     }
 
     // Docs + freqs:
@@ -1739,41 +1706,35 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return NoMoreDocs;
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            if (upto < 0)
+            get
             {
-                return -1;
-            }
-            else if (upto < postings.Length)
-            {
-                return postings[upto];
-            }
-            else
-            {
-                return NoMoreDocs;
+                if (upto < 0)
+                {
+                    return -1;
+                }
+                else if (upto < postings.Length)
+                {
+                    return postings[upto];
+                }
+                else
+                {
+                    return NoMoreDocs;
+                }
             }
         }
 
-        public override int Freq()
-        {
-            return postings[upto + 1];
-        }
+        public override int Freq => postings[upto + 1];
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -1787,10 +1748,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return postings.Length / 2;
-        }
+        public override long Cost => postings.Length / 2;
     }
 
     // Docs + freqs + positions/offsets:
@@ -1839,27 +1797,33 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return NoMoreDocs;
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            // TODO: store docID member?
-            if (upto < 0)
+            get
             {
-                return -1;
-            }
-            else if (upto < postings.Length)
-            {
-                return postings[upto];
-            }
-            else
-            {
-                return NoMoreDocs;
+                // TODO: store docID member?
+                if (upto < 0)
+                {
+                    return -1;
+                }
+                else if (upto < postings.Length)
+                {
+                    return postings[upto];
+                }
+                else
+                {
+                    return NoMoreDocs;
+                }
             }
         }
 
-        public override int Freq()
+        public override int Freq
         {
-            // TODO: can I do postings[upto+1]?
-            return freq;
+            get
+            {
+                // TODO: can I do postings[upto+1]?
+                return freq;
+            }
         }
 
         public override int NextPosition()
@@ -1867,15 +1831,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -1889,10 +1847,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return SlowAdvance(target);
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            // TODO: could do a better estimate
-            return postings.Length / 2;
+            get
+            {
+                // TODO: could do a better estimate
+                return postings.Length / 2;
+            }
         }
     }
 
@@ -1985,15 +1946,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return docID = NoMoreDocs;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
-        {
-            return freq;
-        }
+        public override int Freq => freq;
 
         public override int NextPosition()
         {
@@ -2017,15 +1972,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return pos;
         }
 
-        public override int StartOffset()
-        {
-            return startOffset;
-        }
+        public override int StartOffset => startOffset;
 
-        public override int EndOffset()
-        {
-            return endOffset;
-        }
+        public override int EndOffset => endOffset;
 
         public override int Advance(int target)
         {
@@ -2036,9 +1985,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
         {
             if (payloadLength > 0)
             {
-                payload.bytes = payloadBytes;
-                payload.offset = lastPayloadOffset;
-                payload.length = payloadLength;
+                payload.Bytes = payloadBytes;
+                payload.Offset = lastPayloadOffset;
+                payload.Length = payloadLength;
                 return payload;
             }
             else
@@ -2047,10 +1996,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            // TODO: could do a better estimate
-            return postings.Length / 2;
+            get
+            {
+                // TODO: could do a better estimate
+                return postings.Length / 2;
+            }
         }
     }
 
@@ -2087,20 +2039,20 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return docID = NoMoreDocs;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
+        public override int Freq
         {
-            if (freqs == null)
+            get
             {
-                return 1;
-            }
-            else
-            {
-                return freqs[upto];
+                if (freqs == null)
+                {
+                    return 1;
+                }
+                else
+                {
+                    return freqs[upto];
+                }
             }
         }
 
@@ -2210,25 +2162,16 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
         }
 
-        public override long Cost()
-        {
-            return docIDs.Length;
-        }
+        public override long Cost => docIDs.Length;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -2278,15 +2221,9 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return docID = NoMoreDocs;
         }
 
-        public override int Freq()
-        {
-            return freqs[upto];
-        }
+        public override int Freq => freqs[upto];
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextPosition()
         {
@@ -2296,27 +2233,33 @@ public sealed class DirectPostingsFormat : PostingsFormat
             return curPositions[posUpto];
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            if (hasOffsets)
+            get
             {
-                return curPositions[posUpto + 1];
-            }
-            else
-            {
-                return -1;
+                if (hasOffsets)
+                {
+                    return curPositions[posUpto + 1];
+                }
+                else
+                {
+                    return -1;
+                }
             }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            if (hasOffsets)
+            get
             {
-                return curPositions[posUpto + 2];
-            }
-            else
-            {
-                return -1;
+                if (hasOffsets)
+                {
+                    return curPositions[posUpto + 2];
+                }
+                else
+                {
+                    return -1;
+                }
             }
         }
 
@@ -2444,16 +2387,13 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     return null;
                 }
 
-                payload.bytes = payloadBytes;
-                payload.length = payloadBytes.Length;
-                payload.offset = 0;
+                payload.Bytes = payloadBytes;
+                payload.Length = payloadBytes.Length;
+                payload.Offset = 0;
                 return payload;
             }
         }
 
-        public override long Cost()
-        {
-            return docIDs.Length;
-        }
+        public override long Cost => docIDs.Length;
     }
 }

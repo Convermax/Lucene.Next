@@ -47,16 +47,16 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
                 continue;
             }
 
-            if (wildcardMatcher.Start() > 0)
+            if (wildcardMatcher.Start > 0)
             {
-                string chunk = wildcard.Substring(last, wildcardMatcher.Start());
+                string chunk = wildcard.Substring(last, wildcardMatcher.Start);
                 BytesRef normalized = a.Normalize(field, chunk);
                 sb.Append(normalized.Utf8ToString());
             }
 
             // append the wildcard character
             sb.Append(wildcardMatcher.Group(2));
-            last = wildcardMatcher.End();
+            last = wildcardMatcher.End;
         }
 
         if (last < wildcard.Length)
@@ -81,10 +81,10 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
         if (node is FieldQueryNode || node is FuzzyQueryNode)
         {
             FieldQueryNode fqn = (FieldQueryNode)(node);
-            ICharSequence text = fqn.GetText();
+            ICharSequence text = fqn.Text;
             // do not process wildcards for TermRangeQueryNode children and
             // QuotedFieldQueryNode to reproduce the old parser behavior
-            if (fqn.GetParent() is TermRangeQueryNode || fqn is QuotedFieldQueryNode || text.Length <= 0)
+            if (fqn.Parent is TermRangeQueryNode || fqn is QuotedFieldQueryNode || text.Length <= 0)
             {
                 // Ignore empty terms
                 return node;
@@ -92,19 +92,19 @@ public class WildcardQueryNodeProcessor : QueryNodeProcessorImpl
 
             if (IsWildcard(text))
             {
-                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+                Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
                 if (analyzer != null)
                 {
-                    text = AnalyzeWildcard(analyzer, fqn.GetFieldAsString(), text.ToString());
+                    text = AnalyzeWildcard(analyzer, fqn.FieldAsString, text.ToString());
                 }
 
                 if (IsPrefixWildcard(text))
                 {
-                    return new PrefixWildcardQueryNode(fqn.GetField(), text, fqn.GetBegin(), fqn.GetEnd());
+                    return new PrefixWildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
                 }
                 else
                 {
-                    return new WildcardQueryNode(fqn.GetField(), text, fqn.GetBegin(), fqn.GetEnd());
+                    return new WildcardQueryNode(fqn.Field, text, fqn.Begin, fqn.End);
                 }
             }
         }

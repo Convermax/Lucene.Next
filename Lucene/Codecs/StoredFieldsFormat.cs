@@ -18,9 +18,9 @@ public abstract class StoredFieldsFormat
     /// <summary>
     /// Returns a <see cref="StoredFieldsReader"/> to load stored fields.
     /// </summary>
-    public abstract StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context);
+    public abstract StoredFieldsReader GetFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context);
     /// <summary>
     /// Returns a <see cref="StoredFieldsWriter"/> to write stored fields.
     /// </summary>
-    public abstract StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context);
+    public abstract StoredFieldsWriter GetFieldsWriter(Directory directory, SegmentInfo si, IOContext context);
 }

@@ -30,7 +30,7 @@ public class AutomatonToTokenStream
         {
             for (int edge = 0; edge < transitions[i].Length; edge++)
             {
-                indegree[transitions[i][edge].dest] += 1;
+                indegree[transitions[i][edge].Dest] += 1;
             }
         }
 
@@ -42,30 +42,30 @@ public class AutomatonToTokenStream
         ArrayDeque<RemapNode> noIncomingEdges = new ArrayDeque<RemapNode>();
         IntIntHashMap idToPos = new IntIntHashMap();
         noIncomingEdges.AddLast(new RemapNode(0, 0));
-        while (!noIncomingEdges.IsEmpty())
+        while (!noIncomingEdges.IsEmpty)
         {
             RemapNode currState = noIncomingEdges.Remove();
-            for (int i = 0; i < transitions[currState.id].Length; i++)
+            for (int i = 0; i < transitions[currState.Id].Length; i++)
             {
-                indegree[transitions[currState.id][i].dest] -= 1;
-                if (indegree[transitions[currState.id][i].dest] == 0)
+                indegree[transitions[currState.Id][i].Dest] -= 1;
+                if (indegree[transitions[currState.Id][i].Dest] == 0)
                 {
-                    noIncomingEdges.AddLast(new RemapNode(transitions[currState.id][i].dest, currState.pos + 1));
+                    noIncomingEdges.AddLast(new RemapNode(transitions[currState.Id][i].Dest, currState.Pos + 1));
                 }
             }
 
-            if (positionNodes.Count == currState.pos)
+            if (positionNodes.Count == currState.Pos)
             {
                 IntArrayList posIncs = new IntArrayList();
-                posIncs.Add(currState.id);
+                posIncs.Add(currState.Id);
                 positionNodes.Add(posIncs);
             }
             else
             {
-                positionNodes[currState.pos].Add(currState.id);
+                positionNodes[currState.Pos].Add(currState.Id);
             }
 
-            idToPos.Put(currState.id, currState.pos);
+            idToPos.Put(currState.Id, currState.Pos);
         }
 
         for (int i = 0; i < indegree.Length; i++)
@@ -85,12 +85,12 @@ public class AutomatonToTokenStream
                 foreach (Transition t in transitions[state.value])
                 {
                     // each edge in the token stream can only be on value, though a transition takes a range.
-                    for (int val = t.min; val <= t.max; val++)
+                    for (int val = t.Min; val <= t.Max; val++)
                     {
-                        int destLayer = idToPos[t.dest];
+                        int destLayer = idToPos[t.Dest];
                         edges.Add(new EdgeToken(destLayer, val));
                         // If there's an intermediate accept state, add an edge to the terminal state.
-                        if (automaton.IsAccept(t.dest) && destLayer != positionNodes.Count - 1)
+                        if (automaton.IsAccept(t.Dest) && destLayer != positionNodes.Count - 1)
                         {
                             edges.Add(new EdgeToken(positionNodes.Count - 1, val));
                         }
@@ -140,10 +140,10 @@ public class AutomatonToTokenStream
             }
 
             EdgeToken currentEdge = edgesByPos[currentPos][currentEdgeIndex];
-            charAttr.Append((char)currentEdge.value);
-            incAttr.SetPositionIncrement(currentEdgeIndex == 0 ? 1 : 0);
-            lenAttr.SetPositionLength(currentEdge.destination - currentPos);
-            offAttr.SetOffset(currentPos, currentEdge.destination);
+            charAttr.Append((char)currentEdge.Value);
+            incAttr.PositionIncrement = currentEdgeIndex == 0 ? 1 : 0;
+            lenAttr.PositionLength = currentEdge.Destination - currentPos;
+            offAttr.SetOffset(currentPos, currentEdge.Destination);
             currentEdgeIndex++;
             return true;
         }
@@ -159,7 +159,7 @@ public class AutomatonToTokenStream
         public override void End()
         {
             ClearAttributes();
-            incAttr.SetPositionIncrement(0);
+            incAttr.PositionIncrement = 0;
             // -1 because we don't count the terminal state as a position in the TokenStream
             offAttr.SetOffset(edgesByPos.Count - 1, edgesByPos.Count - 1);
         }
@@ -168,14 +168,14 @@ public class AutomatonToTokenStream
     /// <summary>
     /// Edge between position nodes. These edges will be output as tokens in the TokenStream
     /// </summary>
-    private record EdgeToken(int destination, int value)
+    private record EdgeToken(int Destination, int Value)
     {
     }
 
     /// <summary>
     /// Node that contains original node id and position in TokenStream
     /// </summary>
-    private record RemapNode(int id, int pos)
+    private record RemapNode(int Id, int Pos)
     {
     }
 }

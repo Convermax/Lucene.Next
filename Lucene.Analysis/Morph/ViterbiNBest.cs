@@ -27,7 +27,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             lattice = new Lattice<U>();
         }
 
-        int endPos = endPosData.GetPos();
+        int endPos = endPosData.Pos;
         char[] fragment = buffer.Get(lastBackTracePos, endPos - lastBackTracePos);
         lattice.Setup(fragment, dictionaryMap, positions, lastBackTracePos, endPos, useEOS);
         lattice.MarkUnreachable();
@@ -47,7 +47,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         for (int n = 2; ; ++n)
         {
             IntArrayList nbest = lattice.NBestNodeList(n);
-            if (nbest.IsEmpty())
+            if (nbest.IsEmpty)
             {
                 break;
             }
@@ -85,15 +85,15 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         // USER token should be ahead from normal one.
         Collections.Sort(pending, WrapperUtils.Create<T>((a, b) =>
         {
-            int aOff = a.GetOffset();
-            int bOff = b.GetOffset();
+            int aOff = a.Offset;
+            int bOff = b.Offset;
             if (aOff != bOff)
             {
                 return aOff - bOff;
             }
 
-            int aLen = a.GetLength();
-            int bLen = b.GetLength();
+            int aLen = a.Length;
+            int bLen = b.Length;
             if (aLen != bLen)
             {
                 return aLen - bLen;
@@ -108,7 +108,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         {
             Token a = pending[i - 1];
             Token b = pending[i];
-            if (a.GetOffset() == b.GetOffset() && a.GetLength() == b.GetLength())
+            if (a.Offset == b.Offset && a.Length == b.Length)
             {
                 pending.Remove(i);
                 // It is important to decrement "i" here, because a next may be removed.
@@ -120,12 +120,12 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         IntIntHashMap map = new IntIntHashMap();
         foreach (Token t in pending)
         {
-            map.Put(t.GetOffset(), 0);
-            map.Put(t.GetOffset() + t.GetLength(), 0);
+            map.Put(t.Offset, 0);
+            map.Put(t.Offset + t.Length, 0);
         }
 
         // Get unique and sorted list of all edge position of tokens.
-        int[] offsets = map.Keys().ToArray();
+        int[] offsets = map.Keys.ToArray();
         Arrays.Sort(offsets);
         // setup all value of map.  It specifies N-th position from begin.
         for (int i = 0; i < offsets.Length; ++i)
@@ -136,7 +136,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         // We got all position length now.
         foreach (Token t in pending)
         {
-            t.SetPositionLength(map[t.GetOffset() + t.GetLength()] - map[t.GetOffset()]);
+            t.PositionLength = map[t.Offset + t.Length] - map[t.Offset];
         }
 
         // Make PENDING to be reversed order to fit its usage.
@@ -145,21 +145,17 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         Collections.Reverse(pending);
     }
 
-    protected virtual void SetNBestCost(int value)
+    protected virtual int NBestCost
     {
-        nBestCost = value;
-        outputNBest = 0 < nBestCost;
+        get => nBestCost;
+        set
+        {
+            nBestCost = value;
+            outputNBest = 0 < nBestCost;
+        }
     }
 
-    protected virtual int GetNBestCost()
-    {
-        return nBestCost;
-    }
-
-    public virtual int GetLatticeRootBase()
-    {
-        return lattice.GetRootBase();
-    }
+    public virtual int LatticeRootBase => lattice.RootBase;
 
     public virtual int ProbeDelta(int start, int end)
     {
@@ -210,17 +206,13 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             base.Reset();
             // forwardCount naturally resets after it runs:
             if (Asserts.Enabled && !(forwardCount == 0))
-                throw new InvalidOperationException("pos=" + GetPos() + " forwardCount=" + forwardCount);
+                throw new InvalidOperationException("pos=" + Pos + " forwardCount=" + forwardCount);
         }
 
-        public int GetForwardCount()
+        public int ForwardCount
         {
-            return forwardCount;
-        }
-
-        public void SetForwardCount(int forwardCount)
-        {
-            this.forwardCount = forwardCount;
+            get => forwardCount;
+            set => this.forwardCount = value;
         }
 
         public TokenType GetForwardType(int index)
@@ -295,10 +287,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             return nodeWordID[node];
         }
 
-        public int GetRootBase()
-        {
-            return rootBase;
-        }
+        public int RootBase => rootBase;
 
         private void SetupRoot(int baseOffset, int lastOffset)
         {
@@ -432,7 +421,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             int count = 0;
             for (int i = beg; i < end; ++i)
             {
-                count += positions[i].GetCount();
+                count += positions[i].Count;
             }
 
             return count;
@@ -440,7 +429,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
 
         internal void Setup(char[] fragment, EnumMap<TokenType, IDictionary<U>> dictionaryMap, WrappedPositionArray<PositionNBest> positions, int prevOffset, int endOffset, bool useEOS)
         {
-            if (Asserts.Enabled && !(positions[prevOffset].GetCount() == 1))
+            if (Asserts.Enabled && !(positions[prevOffset].Count == 1))
                 throw new InvalidOperationException("positions[prevOffset].GetCount()==1");
             if (Verbose)
             {
@@ -476,7 +465,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                 if (0 <= lRoot[right])
                 {
                     Position pos = positions[offset];
-                    for (int i = 0; i < pos.GetCount(); ++i)
+                    for (int i = 0; i < pos.Count; ++i)
                     {
                         AddNode(pos.GetBackType(i), pos.GetBackID(i), pos.GetBackPos(i) - rootBase, right);
                     }

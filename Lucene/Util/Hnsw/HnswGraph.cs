@@ -47,14 +47,11 @@ public abstract class HnswGraph
     /// <summary>
     /// Returns the number of nodes in the graph
     /// </summary>
-    public abstract int Size();
+    public abstract int Count { get; }
     /// <summary>
     /// Returns max node id, inclusive. Normally this value will be size - 1.
     /// </summary>
-    public virtual int MaxNodeId()
-    {
-        return Size() - 1;
-    }
+    public virtual int MaxNodeId => Count - 1;
 
     /// <summary>
     /// Iterates over the neighbor list. It is illegal to call this method after it returns
@@ -65,15 +62,15 @@ public abstract class HnswGraph
     /// <summary>
     /// Returns the number of levels of the graph
     /// </summary>
-    public abstract int NumLevels();
+    public abstract int NumLevels { get; }
     /// <summary>
     /// returns M, the maximum number of connections for a node.
     /// </summary>
-    public abstract int MaxConn();
+    public abstract int MaxConn { get; }
     /// <summary>
     /// Returns graph's entry point on the top level *
     /// </summary>
-    public abstract int EntryNode();
+    public abstract int EntryNode { get; }
     /// <summary>
     /// Get all nodes on a given level as node 0th ordinals. The nodes are NOT guaranteed to be
     /// presented in any particular order.
@@ -81,7 +78,7 @@ public abstract class HnswGraph
     /// <param name="level">level for which to get all nodes</param>
     /// <returns>an iterator over nodes where <c>nextInt</c> returns a next node on the level</returns>
     public abstract HnswGraph.NodesIterator GetNodesOnLevel(int level);
-    public abstract int NeighborCount();
+    public abstract int NeighborCount { get; }
     /// <summary>
     /// Empty graph value
     /// </summary>
@@ -97,30 +94,15 @@ public abstract class HnswGraph
         {
         }
 
-        public override int Size()
-        {
-            return 0;
-        }
+        public override int Count => 0;
 
-        public override int NumLevels()
-        {
-            return 0;
-        }
+        public override int NumLevels => 0;
 
-        public override int EntryNode()
-        {
-            return 0;
-        }
+        public override int EntryNode => 0;
 
-        public override int NeighborCount()
-        {
-            return 0;
-        }
+        public override int NeighborCount => 0;
 
-        public override int MaxConn()
-        {
-            return UnknownMaxConn;
-        }
+        public override int MaxConn => UnknownMaxConn;
 
         public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
@@ -132,11 +114,11 @@ public abstract class HnswGraph
     {
         if (level == 0)
         {
-            return new DenseNodesIterator(Size());
+            return new DenseNodesIterator(Count);
         }
 
         HnswGraph.NodesIterator nodesOnLevel = GetNodesOnLevel(level);
-        int[] sortedNodes = new int[nodesOnLevel.Size()];
+        int[] sortedNodes = new int[nodesOnLevel.Count];
         for (int n = 0; nodesOnLevel.HasNext(); n++)
         {
             sortedNodes[n] = nodesOnLevel.NextInt();
@@ -165,10 +147,7 @@ public abstract class HnswGraph
         /// <summary>
         /// The number of elements in this iterator *
         /// </summary>
-        public virtual int Size()
-        {
-            return size;
-        }
+        public virtual int Count => size;
 
         /// <summary>
         /// Consume integers from the iterator and place them into the `dest` array.
@@ -284,7 +263,7 @@ public abstract class HnswGraph
         /// <summary>
         /// Constructor for iterator based on collection representing nodes
         /// </summary>
-        public CollectionNodesIterator(IntArrayList nodes) : base(nodes.Size())
+        public CollectionNodesIterator(IntArrayList nodes) : base(nodes.Count)
         {
             this.nodes = nodes.GetPeekableEnumerator();
         }

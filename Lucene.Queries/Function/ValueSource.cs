@@ -20,10 +20,10 @@ public abstract class ValueSource : IEquatable<object>
     /// <summary>
     /// description of field, used in explain()
     /// </summary>
-    public abstract string Description();
+    public abstract string Description { get; }
     public override string ToString()
     {
-        return Description();
+        return Description;
     }
 
     /// <summary>
@@ -204,7 +204,7 @@ public abstract class ValueSource : IEquatable<object>
             public override bool AdvanceExact(int doc)
             {
                 scorer.docId = doc;
-                // ValueSource will return values even if exists() is false, generally a default
+                // ValueSource will return values even if Exists is false, generally a default
                 // of some kind.  To preserve this behaviour with the iterator, we need to always
                 // return 'true' here.
                 return true;
@@ -233,7 +233,7 @@ public abstract class ValueSource : IEquatable<object>
         public override Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
         {
             Dictionary<object, object> context = NewContext(searcher);
-            context.Put("scorer", new ScorableView(docId, scoreExplanation.GetValue().FloatValue()));
+            context.Put("scorer", new ScorableView(docId, scoreExplanation.Value.FloatValue));
             FunctionValues fv = @in.GetValues(context, ctx);
             return fv.Explain(docId);
         }
@@ -369,10 +369,7 @@ public abstract class ValueSource : IEquatable<object>
             return @in.GetHashCode();
         }
 
-        public override string Description()
-        {
-            return @in.ToString();
-        }
+        public override string Description => @in.ToString();
     }
 
     //
@@ -395,7 +392,7 @@ public abstract class ValueSource : IEquatable<object>
 
     internal class ValueSourceSortField : SortField
     {
-        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description(), SortFieldType.Rewriteable, reverse)
+        public ValueSourceSortField(ValueSource pclass, bool reverse) : base(pclass.Description, SortFieldType.Rewriteable, reverse)
         {
             this.pclass = pclass;
         }
@@ -404,7 +401,7 @@ public abstract class ValueSource : IEquatable<object>
         {
             Dictionary<object, object> context = NewContext(searcher);
             this.pclass.CreateWeight(context, searcher);
-            return new SortField(GetField(), new ValueSourceComparatorSource(pclass, context), GetReverse());
+            return new SortField(Field, new ValueSourceComparatorSource(pclass, context), Reverse);
         }
 
         private readonly ValueSource pclass;
@@ -475,7 +472,7 @@ public abstract class ValueSource : IEquatable<object>
             this.topValue = value;
         }
 
-        public override double Value(int slot)
+        public override double GetValue(int slot)
         {
             return values[slot];
         }

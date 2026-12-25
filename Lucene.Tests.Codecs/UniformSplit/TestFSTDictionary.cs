@@ -10,7 +10,7 @@ public class TestFSTDictionary : LuceneTestCase
     public virtual void TestEmptyTermSupported()
     {
         FSTDictionary indexDictionary = CreateFSTDictionary(Collections.SingletonList(new BytesRef()), new int[] { 588 });
-        AssertEquals(588, indexDictionary.Browser().SeekBlock(new BytesRef()));
+        AssertEquals(588, indexDictionary.GetBrowser().SeekBlock(new BytesRef()));
     }
 
     public virtual void TestRepeatedTermNotAllowed()
@@ -43,8 +43,8 @@ public class TestFSTDictionary : LuceneTestCase
             new BytesRef("b")
         };
         FSTDictionary indexDictionary = CreateFSTDictionary(Arrays.AsList(terms), new int[] { 588, 588 });
-        AssertEquals(588, indexDictionary.Browser().SeekBlock(new BytesRef("a")));
-        AssertEquals(588, indexDictionary.Browser().SeekBlock(new BytesRef("b")));
+        AssertEquals(588, indexDictionary.GetBrowser().SeekBlock(new BytesRef("a")));
+        AssertEquals(588, indexDictionary.GetBrowser().SeekBlock(new BytesRef("b")));
     }
 
     public virtual void TestSerialization()
@@ -61,9 +61,9 @@ public class TestFSTDictionary : LuceneTestCase
             FSTDictionary srcDictionary = CreateFSTDictionary(vocab);
             FSTDictionary fstDictionary = SerializeAndReadDictionary(srcDictionary, shouldEncode);
             AssertNotSame(srcDictionary, fstDictionary);
-            AssertEquals(-1L, fstDictionary.Browser().SeekBlock(new BytesRef()));
-            AssertNotSame(-1L, fstDictionary.Browser().SeekBlock(new BytesRef("aswoon")));
-            AssertNotSame(-1L, fstDictionary.Browser().SeekBlock(new BytesRef("z")));
+            AssertEquals(-1L, fstDictionary.GetBrowser().SeekBlock(new BytesRef()));
+            AssertNotSame(-1L, fstDictionary.GetBrowser().SeekBlock(new BytesRef("aswoon")));
+            AssertNotSame(-1L, fstDictionary.GetBrowser().SeekBlock(new BytesRef("z")));
         }
     }
 
@@ -80,7 +80,7 @@ public class TestFSTDictionary : LuceneTestCase
             FSTDictionary srcDictionary = CreateFSTDictionary(Collections.SingletonList(new BytesRef()), new int[1]);
             FSTDictionary fstDictionary = SerializeAndReadDictionary(srcDictionary, shouldEncode);
             AssertNotSame(srcDictionary, fstDictionary);
-            AssertEquals(0, fstDictionary.Browser().SeekBlock(new BytesRef()));
+            AssertEquals(0, fstDictionary.GetBrowser().SeekBlock(new BytesRef()));
         }
     }
 
@@ -115,7 +115,7 @@ public class TestFSTDictionary : LuceneTestCase
 
         IList<BytesRef> blockKeys = vocab.Stream().Map(v => new BytesRef(v)).ToList();
         FSTDictionary indexDictionary = CreateFSTDictionary(blockKeys, blockFPs);
-        IIndexDictionary.BrowserInterface browser = indexDictionary.Browser();
+        IIndexDictionary.IBrowserInterface browser = indexDictionary.GetBrowser();
         for (int i = 0; i < vocab.Count; i++)
         {
             AssertEquals(blockFPs[i], browser.SeekBlock(blockKeys[i]));

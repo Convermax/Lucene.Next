@@ -44,22 +44,16 @@ internal class MockFloat16VectorValues : Float16VectorValues
         this.scratch = new short[dimension];
     }
 
-    public override int Size()
-    {
-        return values.Length;
-    }
+    public override int Count => values.Length;
 
-    public override int Dimension()
-    {
-        return dimension;
-    }
+    public override int Dimension => dimension;
 
     public override MockFloat16VectorValues Copy()
     {
         return new MockFloat16VectorValues(ArrayUtil.CopyArray(values), dimension, ArrayUtil.CopyArray(denseValues), numVectors);
     }
 
-    public override short[] VectorValue(int ord)
+    public override short[] GetVectorValue(int ord)
     {
         if (LuceneTestCase.Random().NextBoolean())
         {
@@ -75,7 +69,7 @@ internal class MockFloat16VectorValues : Float16VectorValues
         }
     }
 
-    public override DocIndexIterator GetEnumerator()
+    public override DocIndexIterator GetIterator()
     {
         return CreateDenseIterator();
     }

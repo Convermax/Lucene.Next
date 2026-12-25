@@ -56,7 +56,7 @@ public class TestTermInSetQuery : LuceneTestCase
         queryTerms.Add(denseTerm);
         TermInSetQuery query = new TermInSetQuery(field, queryTerms);
         TopDocs topDocs = searcher.Search(query, numDocs);
-        AssertEquals(numDocs, topDocs.totalHits.value);
+        AssertEquals(numDocs, topDocs.TotalHits.Value);
         reader.Dispose();
         dir.Dispose();
     }
@@ -101,9 +101,9 @@ public class TestTermInSetQuery : LuceneTestCase
             IndexSearcher searcher = NewSearcher(reader);
             // This test checks query equivalence, not query-cache behavior. Keep the randomized
             // test-framework searcher, but avoid retaining cached doc-id sets across iterations.
-            searcher.SetQueryCache(null);
+            searcher.QueryCache = null;
             iw.Dispose();
-            if (reader.NumDocs() == 0)
+            if (reader.NumDocs == 0)
             {
                 // may occasionally happen if all documents got the same term
                 IOUtils.Dispose(reader, dir);
@@ -170,14 +170,14 @@ public class TestTermInSetQuery : LuceneTestCase
                     queryBuilder.Add(query2, Occur.Filter);
                     Query boolQuery = queryBuilder.Build();
                     IndexSearcher searcher = new IndexSearcher(reader);
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
                     Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.Complete, 1);
-                    ScorerSupplier scorerSupplier1 = weight1.ScorerSupplier(ctx);
+                    ScorerSupplier scorerSupplier1 = weight1.GetScorerSupplier(ctx);
                     // as query1 doesn't match any documents, its scorerSupplier must be null
                     AssertNull(scorerSupplier1);
                     Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.Complete, 1);
                     // scorerSupplier of a bool query where query1 is mandatory must be null
-                    ScorerSupplier scorerSupplier = weight.ScorerSupplier(ctx);
+                    ScorerSupplier scorerSupplier = weight.GetScorerSupplier(ctx);
                     AssertNull(scorerSupplier);
                 }
 
@@ -189,14 +189,14 @@ public class TestTermInSetQuery : LuceneTestCase
                     queryBuilder.Add(query2, Occur.Filter);
                     Query boolQuery = queryBuilder.Build();
                     IndexSearcher searcher = new IndexSearcher(reader);
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
                     Weight weight1 = searcher.CreateWeight(searcher.Rewrite(query1), ScoreMode.Complete, 1);
-                    ScorerSupplier scorerSupplier1 = weight1.ScorerSupplier(ctx);
+                    ScorerSupplier scorerSupplier1 = weight1.GetScorerSupplier(ctx);
                     // as query1 matches some documents, its scorerSupplier must not be null
                     AssertNotNull(scorerSupplier1);
                     Weight weight = searcher.CreateWeight(searcher.Rewrite(boolQuery), ScoreMode.Complete, 1);
                     // scorerSupplier of a bool query where query1 is mandatory must not be null
-                    ScorerSupplier scorerSupplier = weight.ScorerSupplier(ctx);
+                    ScorerSupplier scorerSupplier = weight.GetScorerSupplier(ctx);
                     AssertNotNull(scorerSupplier);
                 }
             }
@@ -251,16 +251,16 @@ public class TestTermInSetQuery : LuceneTestCase
 
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         if (scores)
         {
             TopDocs td1 = searcher.Search(q1, maxDoc);
             TopDocs td2 = searcher.Search(q2, maxDoc);
-            AssertEquals(td1.totalHits.value, td2.totalHits.value);
-            for (int i = 0; i < td1.scoreDocs.Length; ++i)
+            AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+            for (int i = 0; i < td1.ScoreDocs.Length; ++i)
             {
-                AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
+                AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
+                AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-7);
             }
         }
         else
@@ -354,7 +354,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
         TermInSetQuery query = new TermInSetQuery("f", terms);
         long actualRamBytesUsed = RamUsageTester.RamUsed(query);
-        long expectedRamBytesUsed = query.RamBytesUsed();
+        long expectedRamBytesUsed = query.RamBytesUsed;
         // error margin within 5%
         AssertEquals((double)expectedRamBytesUsed, (double)actualRamBytesUsed, actualRamBytesUsed / 20.0D);
     }
@@ -389,9 +389,9 @@ public class TestTermInSetQuery : LuceneTestCase
                 this.counter = counter;
             }
 
-            public override Terms Terms(string field)
+            public override Terms GetTerms(string field)
             {
-                Terms terms = base.Terms(field);
+                Terms terms = base.GetTerms(field);
                 if (terms == null)
                 {
                     return null;
@@ -402,10 +402,10 @@ public class TestTermInSetQuery : LuceneTestCase
 
             private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
             {
-                public override TermsEnum GetEnumerator()
+                public override TermsEnum GetIterator()
                 {
                     this.pclass.counter.IncrementAndGet();
-                    return base.GetEnumerator();
+                    return base.GetIterator();
                 }
 
                 private readonly TermsCountingLeafReaderWrapper pclass;
@@ -415,15 +415,9 @@ public class TestTermInSetQuery : LuceneTestCase
                 }
             }
 
-            public override ICacheHelper GetCoreCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper CoreCacheHelper => null;
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper ReaderCacheHelper => null;
         }
 
         protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
@@ -431,10 +425,7 @@ public class TestTermInSetQuery : LuceneTestCase
             return new TermsCountingDirectoryReaderWrapper(@in, counter);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     public virtual void TestPullOneTermsEnum()
@@ -531,10 +522,10 @@ public class TestTermInSetQuery : LuceneTestCase
         {
             IByteRunnable a = automaton.Get();
             BytesRef test = NewBytesRef("nonmatching");
-            AssertFalse(((IByteRunnable)a).Run(test.bytes, test.offset, test.length));
+            AssertFalse(((IByteRunnable)a).Run(test.Bytes, test.Offset, test.Length));
             foreach (BytesRef term in terms)
             {
-                AssertTrue(((IByteRunnable)a).Run(term.bytes, term.offset, term.length));
+                AssertTrue(((IByteRunnable)a).Run(term.Bytes, term.Offset, term.Length));
             }
         }
     }

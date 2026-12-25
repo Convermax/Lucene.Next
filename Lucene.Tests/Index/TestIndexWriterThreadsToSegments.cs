@@ -33,8 +33,8 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         startingGun.CountDown();
         startDone.Await();
         IndexReader r = DirectoryReader.Open(w);
-        AssertEquals(2, r.NumDocs());
-        int numSegments = r.Leaves().Count;
+        AssertEquals(2, r.NumDocs);
+        int numSegments = r.Leaves.Count;
         // 1 segment if the threads ran sequentially, else 2:
         AssertTrue(numSegments <= 2);
         r.Dispose();
@@ -43,10 +43,10 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         finalGun.CountDown();
         threads[1].Join();
         r = DirectoryReader.Open(w);
-        AssertEquals(4, r.NumDocs());
+        AssertEquals(4, r.NumDocs);
         // Both threads should have shared a single thread state since they did not try to index
         // concurrently:
-        AssertEquals(1 + numSegments, r.Leaves().Count);
+        AssertEquals(1 + numSegments, r.Leaves.Count);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -111,7 +111,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             this.maxThreadCountPerIter = maxThreadCountPerIter;
             this.indexingCount = indexingCount;
             r = DirectoryReader.Open(w);
-            AssertEquals(0, r.Leaves().Count);
+            AssertEquals(0, r.Leaves.Count);
             SetNextIterThreadCount();
         }
 
@@ -119,7 +119,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         {
             try
             {
-                int oldSegmentCount = r.Leaves().Count;
+                int oldSegmentCount = r.Leaves.Count;
                 DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                 AssertNotNull(r2);
                 r.Dispose();
@@ -127,12 +127,12 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 int maxExpectedSegments = oldSegmentCount + maxThreadCountPerIter.Get();
                 if (Verbose)
                 {
-                    JavaSystem.Out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
+                    JavaSystem.Out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves.Count + " maxExpected=" + maxExpectedSegments);
                 }
 
                 // NOTE: it won't necessarily be ==, in case some threads were strangely scheduled and never
                 // conflicted with one another (should be uncommon...?):
-                AssertTrue(r.Leaves().Count <= maxExpectedSegments);
+                AssertTrue(r.Leaves.Count <= maxExpectedSegments);
                 SetNextIterThreadCount();
             }
             catch (Exception e)
@@ -388,14 +388,14 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         {
                             segSeen.Add(segName);
                             byte[] id = ReadSegmentInfoID(dir, fileName);
-                            SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat().Read(dir, segName, id, IOContext.Default);
-                            si.SetCodec(codec);
+                            SegmentInfo si = TestUtil.GetDefaultCodec().SegmentInfoFormat.Read(dir, segName, id, IOContext.Default);
+                            si.Codec = codec;
                             SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, -1, -1, -1, StringHelper.RandomId());
-                            SegmentReader sr = new SegmentReader(sci, Version.Latest.major, IOContext.Default);
+                            SegmentReader sr = new SegmentReader(sci, Version.Latest.Major, IOContext.Default);
                             try
                             {
-                                thread0Count += sr.DocFreq(new Term("field", "threadID0"));
-                                thread1Count += sr.DocFreq(new Term("field", "threadID1"));
+                                thread0Count += sr.GetDocFreq(new Term("field", "threadID0"));
+                                thread1Count += sr.GetDocFreq(new Term("field", "threadID1"));
                             }
                             finally
                             {

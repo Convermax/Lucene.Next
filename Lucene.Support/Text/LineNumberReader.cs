@@ -10,10 +10,7 @@ public class LineNumberReader : TextReader, IDisposable
         this.streamReader = streamReader;
     }
 
-    public int GetLineNumber()
-    {
-        return lineNumber;
-    }
+    public int LineNumber => lineNumber;
 
     public override int Read()
     {

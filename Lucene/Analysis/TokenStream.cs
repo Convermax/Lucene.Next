@@ -32,7 +32,7 @@ namespace Lucene.Analysis;
 ///       attributes it wants to access.</description></item>
 /// <item><description>The consumer calls <c>IncrementToken()</c> until it returns false consuming the
 ///       attributes after each call.</description></item>
-/// <item><description>The consumer calls <c>End()</c> so that any end-of-stream operations can be performed.</description></item>
+/// <item><description>The consumer calls <c>End</c> so that any end-of-stream operations can be performed.</description></item>
 /// <item><description>The consumer calls <c>Dispose()</c> to release any resource when finished using the <c>TokenStream</c>.</description></item>
 /// </list>
 /// <para>
@@ -143,7 +143,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// be important.
     /// </para>
     /// <para>
-    /// If you override this method, always call <c>super.end()</c>.
+    /// If you override this method, always call <c>super.End</c>.
     /// </para>
     /// </summary>
     /// <exception cref="IOException">If an I/O error occurs</exception>

@@ -43,17 +43,17 @@ public class TestStressDeletes : LuceneTestCase
 
         IndexReader r = DirectoryReader.Open(w);
         IndexSearcher s = NewSearcher(r);
-        foreach (KeyValuePair<int, bool> ent in exists.EntrySet())
+        foreach (KeyValuePair<int, bool> ent in exists.GetEntrySet())
         {
             int id = ent.GetKey();
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
             if (ent.GetValue())
             {
-                AssertEquals(1, hits.totalHits.value);
+                AssertEquals(1, hits.TotalHits.Value);
             }
             else
             {
-                AssertEquals(0, hits.totalHits.value);
+                AssertEquals(0, hits.TotalHits.Value);
             }
         }
 

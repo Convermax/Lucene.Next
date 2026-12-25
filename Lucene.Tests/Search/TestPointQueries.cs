@@ -348,7 +348,7 @@ public class TestPointQueries : LuceneTestCase
     {
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < values.Length / 100)
         {
             iwc.SetMaxBufferedDocs(values.Length / 100);
@@ -464,7 +464,7 @@ public class TestPointQueries : LuceneTestCase
         for (int i = 0; i < numThreads; i++)
         {
             ThreadWrapper thread = new AnonymousThreadWrapper(failed, startingGun, iters, s, r, missing, deleted, values);
-            thread.SetName("T" + i);
+            thread.Name = "T" + i;
             thread.Start();
             threads.Add(thread);
         }
@@ -536,17 +536,17 @@ public class TestPointQueries : LuceneTestCase
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
-                FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
+                FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc));
                 if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
-                for (int docID = 0; docID < r.MaxDoc(); docID++)
+                for (int docID = 0; docID < r.MaxDoc; docID++)
                 {
                     AssertEquals(docID, docIDToID.NextDoc());
-                    int id = (int)docIDToID.LongValue();
+                    int id = (int)docIDToID.LongValue;
                     bool expected = missing[id] == false && deleted[id] == false && values[id] >= lower && values[id] <= upper;
                     if (hits[docID] != expected)
                     {
@@ -645,7 +645,7 @@ public class TestPointQueries : LuceneTestCase
         int numDims = docValues[0].Length;
         int bytesPerDim = docValues[0][0].Length;
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < docValues.Length / 100)
         {
             iwc.SetMaxBufferedDocs(docValues.Length / 100);
@@ -766,7 +766,7 @@ public class TestPointQueries : LuceneTestCase
         for (int i = 0; i < numThreads; i++)
         {
             ThreadWrapper thread = new AnonymousThreadWrapper1(failed, startingGun, iters, numDims, bytesPerDim, s, r, numValues, ids, missing, deleted, docValues);
-            thread.SetName("T" + i);
+            thread.Name = "T" + i;
             thread.Start();
             threads.Add(thread);
         }
@@ -831,7 +831,7 @@ public class TestPointQueries : LuceneTestCase
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
-                FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
+                FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc));
                 if (Verbose)
                 {
                     JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
@@ -849,10 +849,10 @@ public class TestPointQueries : LuceneTestCase
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
                 int failCount = 0;
-                for (int docID = 0; docID < r.MaxDoc(); docID++)
+                for (int docID = 0; docID < r.MaxDoc; docID++)
                 {
                     AssertEquals(docID, docIDToID.NextDoc());
-                    int id = (int)docIDToID.LongValue();
+                    int id = (int)docIDToID.LongValue;
                     if (hits[docID] != expected[id])
                     {
                         JavaSystem.Out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
@@ -1178,7 +1178,7 @@ public class TestPointQueries : LuceneTestCase
 
     private static Codec GetCodec()
     {
-        if (Codec.GetDefault().GetName().Equals("Lucene84"))
+        if (Codec.Default.Name.Equals("Lucene84"))
         {
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 16, 2048);
             double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
@@ -1187,11 +1187,11 @@ public class TestPointQueries : LuceneTestCase
                 JavaSystem.Out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
-            return new AnonymousFilterCodec("Lucene84", Codec.GetDefault(), maxPointsInLeafNode, maxMBSortInHeap);
+            return new AnonymousFilterCodec("Lucene84", Codec.Default, maxPointsInLeafNode, maxMBSortInHeap);
         }
         else
         {
-            return Codec.GetDefault();
+            return Codec.Default;
         }
     }
 
@@ -1206,12 +1206,12 @@ public class TestPointQueries : LuceneTestCase
             this.maxMBSortInHeap = maxMBSortInHeap;
         }
 
-        public override PointsWriter FieldsWriter(SegmentWriteState writeState)
+        public override PointsWriter GetFieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, maxPointsInLeafNode, maxMBSortInHeap);
         }
 
-        public override PointsReader FieldsReader(SegmentReadState readState)
+        public override PointsReader GetFieldsReader(SegmentReadState readState)
         {
             return new Lucene90PointsReader(readState);
         }
@@ -1228,10 +1228,7 @@ public class TestPointQueries : LuceneTestCase
             this.maxMBSortInHeap = maxMBSortInHeap;
         }
 
-        public override PointsFormat PointsFormat()
-        {
-            return new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap);
-        }
+        public override PointsFormat PointsFormat => new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap);
     }
 
     public virtual void TestExactPoints()
@@ -1391,7 +1388,7 @@ public class TestPointQueries : LuceneTestCase
         for (int i = 0; i < numThreads; i++)
         {
             ThreadWrapper thread = new AnonymousThreadWrapper2(this, failed, startingGun, iters, values, docValues, s);
-            thread.SetName("T" + i);
+            thread.Name = "T" + i;
             thread.Start();
             threads.Add(thread);
         }
@@ -1500,7 +1497,7 @@ public class TestPointQueries : LuceneTestCase
         // Sort:
         Arrays.Sort(packedValues, new AnonymousIComparer());
         BytesRef value = new BytesRef();
-        value.length = numDims * sizeof(int);
+        value.Length = numDims * sizeof(int);
         return new AnonymousPointInSetQuery(field, numDims, sizeof(int), new AnonymousStream(packedValues, value));
     }
 
@@ -1556,7 +1553,7 @@ public class TestPointQueries : LuceneTestCase
                 return null;
             }
 
-            value.bytes = packedValues[upto];
+            value.Bytes = packedValues[upto];
             upto++;
             return value;
         }
@@ -2026,7 +2023,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         PointInSetQuery query = (PointInSetQuery)BinaryPoint.NewSetQuery("field", values.ToArray());
-        ICollection<byte[]> packedPoints = query.GetPackedPoints();
+        ICollection<byte[]> packedPoints = query.PackedPoints;
         AssertEquals(numValues, packedPoints.Count);
         IEnumerator<byte[]> iterator = packedPoints.GetEnumerator();
         foreach (byte[] expectedValue in values)
@@ -2054,7 +2051,7 @@ public class TestPointQueries : LuceneTestCase
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         int[] lowerBound = new int[numDims];
         int[] upperBound = new int[numDims];
         for (int i = 0; i < numDims; ++i)
@@ -2065,18 +2062,18 @@ public class TestPointQueries : LuceneTestCase
 
         Query query = IntPoint.NewRangeQuery("point", lowerBound, upperBound);
         Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
-        Scorer scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
-        AssertEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
+        Scorer scorer = weight.GetScorer(searcher.IndexReader.Leaves[0]);
+        AssertEquals(DocIdSetIterator.All(1).GetType(), scorer.GetIterator().GetType());
         // When not all documents in the query have a value, the optimization is not applicable
         reader.Dispose();
         w.AddDocument(new Document());
         w.ForceMerge(1);
         reader = w.GetReader();
         searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(null);
+        searcher.QueryCache = null;
         weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
-        scorer = weight.Scorer(searcher.GetIndexReader().Leaves()[0]);
-        AssertNotEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
+        scorer = weight.GetScorer(searcher.IndexReader.Leaves[0]);
+        AssertNotEquals(DocIdSetIterator.All(1).GetType(), scorer.GetIterator().GetType());
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2190,8 +2187,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         PointRangeQuery pq1 = (PointRangeQuery)q1;
         PointRangeQuery pq2 = (PointRangeQuery)q2;
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.LowerPoint, pq2.LowerPoint));
+        AssertTrue(Arrays.Equals(pq1.UpperPoint, pq2.UpperPoint));
         q1 = LongPoint.NewExactQuery("a", 1000);
         q2 = LongPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2200,8 +2197,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)q1;
         pq2 = (PointRangeQuery)q2;
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.LowerPoint, pq2.LowerPoint));
+        AssertTrue(Arrays.Equals(pq1.UpperPoint, pq2.UpperPoint));
         q1 = FloatPoint.NewExactQuery("a", 1000);
         q2 = FloatPoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2210,8 +2207,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)q1;
         pq2 = (PointRangeQuery)q2;
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.LowerPoint, pq2.LowerPoint));
+        AssertTrue(Arrays.Equals(pq1.UpperPoint, pq2.UpperPoint));
         q1 = DoublePoint.NewExactQuery("a", 1000);
         q2 = DoublePoint.NewExactQuery("a", 1000);
         AssertEquals(q1, q2);
@@ -2220,8 +2217,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)q1;
         pq2 = (PointRangeQuery)q2;
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.LowerPoint, pq2.LowerPoint));
+        AssertTrue(Arrays.Equals(pq1.UpperPoint, pq2.UpperPoint));
         byte[] ones = new byte[5];
         Arrays.Fill(ones, (byte)0xff);
         q1 = BinaryPoint.NewExactQuery("a", ones);
@@ -2234,8 +2231,8 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
         pq1 = (PointRangeQuery)q1;
         pq2 = (PointRangeQuery)q2;
-        AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
-        AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
+        AssertTrue(Arrays.Equals(pq1.LowerPoint, pq2.LowerPoint));
+        AssertTrue(Arrays.Equals(pq1.UpperPoint, pq2.UpperPoint));
     }
 
     public virtual void TestPointInSetEquals()
@@ -2420,16 +2417,16 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewRangeQuery("field", 0, 1);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = IntPoint.NewRangeQuery("field", 3, 4);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = IntPoint.NewRangeQuery("field2d", new int[] { 0, 0 }, new int[] { 2, 2 });
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = IntPoint.NewRangeQuery("field2d", new int[] { 2, 2 }, new int[] { 4, 4 });
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2447,22 +2444,22 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewSetQuery("field", 1, 3, 5);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = IntPoint.NewSetQuery("field", 11, 13, 15);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = IntPoint.NewSetQuery("field", 5, 10, 15);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNotNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 5, 5);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 15, 15);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNull(weight.GetScorerSupplier(reader.Leaves[0]));
         query = NewMultiDimIntSetQuery("field2d", 2, 10, 10);
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1F);
-        AssertNotNull(weight.ScorerSupplier(reader.Leaves()[0]));
+        AssertNotNull(weight.GetScorerSupplier(reader.Leaves[0]));
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2481,12 +2478,12 @@ public class TestPointQueries : LuceneTestCase
     {
         // The constructor allocates lowerPoint/upperPoint and retains them for the whole
         // lifetime of the query (scorerSupplier uses them for a per-segment pre-check).
-        // Both must contribute to ramBytesUsed().
+        // Both must contribute to RamBytesUsed.
         PointInSetQuery q = (PointInSetQuery)BinaryPoint.NewSetQuery("f", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 });
         AssertNotNull(q.lowerPoint);
         AssertNotNull(q.upperPoint);
         long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(PointInSetQuery)) + RamUsageEstimator.SizeOfObject(q.field) + RamUsageEstimator.SizeOfObject(q.sortedPackedPoints) + RamUsageEstimator.SizeOfObject(q.lowerPoint) + RamUsageEstimator.SizeOfObject(q.upperPoint);
-        AssertEquals(expected, q.RamBytesUsed());
+        AssertEquals(expected, q.RamBytesUsed);
     }
 
     public void TestRamBytesUsedMatchesActualWithinTolerance()
@@ -2504,7 +2501,7 @@ public class TestPointQueries : LuceneTestCase
 
         PointInSetQuery query = (PointInSetQuery)BinaryPoint.NewSetQuery("f", values);
         long actualRamBytesUsed = RamUsageTester.RamUsed(query);
-        long expectedRamBytesUsed = query.RamBytesUsed();
+        long expectedRamBytesUsed = query.RamBytesUsed;
         // error margin within 5%
         AssertEquals((double)expectedRamBytesUsed, (double)actualRamBytesUsed, actualRamBytesUsed / 20.0D);
     }

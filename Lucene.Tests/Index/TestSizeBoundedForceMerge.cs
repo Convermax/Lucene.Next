@@ -60,17 +60,17 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         int numberOfSegmentsOfMinimumSize = 1;
         for (int i = 1; i < sis.Count(); ++i)
         {
-            if (sis.Info(i).SizeInBytes() == sis.Info(0).SizeInBytes())
+            if (sis.GetInfo(i).SizeInBytes == sis.GetInfo(0).SizeInBytes)
             {
                 numberOfSegmentsOfMinimumSize++;
             }
         }
 
         AssertEquals(numSegments - 1, numberOfSegmentsOfMinimumSize);
-        double min = sis.Info(0).SizeInBytes();
+        double min = sis.GetInfo(0).SizeInBytes;
         conf = NewWriterConfig();
         LogByteSizeMergePolicy lmp = new LogByteSizeMergePolicy();
-        lmp.SetMaxMergeMBForForcedMerge(min / (1 << 20));
+        lmp.MaxMergeMBForForcedMerge = min / (1 << 20);
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -97,7 +97,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -119,7 +119,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -140,7 +140,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -161,7 +161,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -181,7 +181,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(2);
+        lmp.MaxMergeDocs = 2;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -202,7 +202,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -226,8 +226,8 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
-        lmp.SetMergeFactor(2);
+        lmp.MaxMergeDocs = 3;
+        lmp.MergeFactor = 2;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -251,7 +251,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -259,7 +259,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         // Verify that the last segment does not have deletions.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(3, sis.Count());
-        AssertFalse(sis.Info(2).HasDeletions());
+        AssertFalse(sis.GetInfo(2).HasDeletions);
     }
 
     public virtual void TestSingleNonMergeableSegment()
@@ -271,7 +271,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(3);
+        lmp.MaxMergeDocs = 3;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -291,7 +291,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         writer.Dispose();
         conf = NewWriterConfig();
         LogMergePolicy lmp = new LogDocMergePolicy();
-        lmp.SetMaxMergeDocs(2);
+        lmp.MaxMergeDocs = 2;
         conf.SetMergePolicy(lmp);
         writer = new IndexWriter(dir, conf);
         writer.ForceMerge(1);
@@ -299,6 +299,6 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
         // Verify that the last segment does not have deletions.
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.Count());
-        AssertTrue(sis.Info(0).HasDeletions());
+        AssertTrue(sis.GetInfo(0).HasDeletions);
     }
 }

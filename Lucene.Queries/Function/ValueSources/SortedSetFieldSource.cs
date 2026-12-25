@@ -33,7 +33,7 @@ public class SortedSetFieldSource : FieldCacheSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        SortedSetDocValues sortedSet = Index.DocValues.GetSortedSet(readerContext.Reader(), field);
+        SortedSetDocValues sortedSet = Index.DocValues.GetSortedSet(readerContext.Reader, field);
         SortedDocValues view = SortedSetSelector.Wrap(sortedSet, selector);
         return new AnonymousDocTermsIndexDocValues(this, view);
     }
@@ -55,10 +55,7 @@ public class SortedSetFieldSource : FieldCacheSource
         }
     }
 
-    public override string Description()
-    {
-        return "sortedset(" + field + ",selector=" + selector.Name() + ')';
-    }
+    public override string Description => "sortedset(" + this.field + ",selector=" + selector.Name() + ')';
 
     public override int GetHashCode()
     {

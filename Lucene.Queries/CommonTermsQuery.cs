@@ -81,7 +81,7 @@ public class CommonTermsQuery : Query
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        IndexReader reader = indexSearcher.GetIndexReader();
+        IndexReader reader = indexSearcher.IndexReader;
         if (this.terms.IsEmpty())
         {
             return new MatchNoDocsQuery("CommonTermsQuery with no terms");
@@ -91,8 +91,8 @@ public class CommonTermsQuery : Query
             return NewTermQuery(this.terms[0], null);
         }
 
-        IList<LeafReaderContext> leaves = reader.Leaves();
-        int maxDoc = reader.MaxDoc();
+        IList<LeafReaderContext> leaves = reader.Leaves;
+        int maxDoc = reader.MaxDoc;
         TermStates[] contextArray = new TermStates[terms.Count];
         Term[] queryTerms = this.terms.ToArray();
         CollectTermStates(reader, leaves, contextArray, queryTerms);
@@ -101,7 +101,7 @@ public class CommonTermsQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = terms.Stream().Filter((t) => visitor.AcceptField(t.Field())).ToArray();
+        Term[] selectedTerms = terms.Stream().Filter((t) => visitor.AcceptField(t.Field)).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
@@ -142,7 +142,7 @@ public class CommonTermsQuery : Query
             }
             else
             {
-                if ((maxTermFrequency >= 1F && termStates.DocFreq() > maxTermFrequency) || (termStates.DocFreq() > (int)Math.Ceiling(maxTermFrequency * (float)maxDoc)))
+                if ((maxTermFrequency >= 1F && termStates.DocFreq > maxTermFrequency) || (termStates.DocFreq > (int)Math.Ceiling(maxTermFrequency * (float)maxDoc)))
                 {
                     highFreqQueries.Add(NewTermQuery(queryTerms[i], termStates));
                 }
@@ -220,27 +220,27 @@ public class CommonTermsQuery : Query
             {
                 Term term = queryTerms[i];
                 TermStates termStates = contextArray[i];
-                Terms terms = context.Reader().Terms(term.Field());
+                Terms terms = context.Reader.GetTerms(term.Field);
                 if (terms == null)
                 {
                     // field does not exist
                     continue;
                 }
 
-                termsEnum = terms.GetEnumerator();
+                termsEnum = terms.GetIterator();
                 if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
                 if (termsEnum == TermsEnum.Empty)
                     continue;
-                if (termsEnum.SeekExact(term.Bytes()))
+                if (termsEnum.SeekExact(term.Bytes))
                 {
                     if (termStates == null)
                     {
-                        contextArray[i] = new TermStates(reader.GetContext(), termsEnum.TermState(), context.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+                        contextArray[i] = new TermStates(reader.Context, termsEnum.GetTermState(), context.Ord, termsEnum.DocFreq, termsEnum.TotalTermFreq);
                     }
                     else
                     {
-                        termStates.Register(termsEnum.TermState(), context.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+                        termStates.Register(termsEnum.GetTermState(), context.Ord, termsEnum.DocFreq, termsEnum.TotalTermFreq);
                     }
                 }
             }
@@ -259,18 +259,11 @@ public class CommonTermsQuery : Query
     /// clauses). If this method is used, then the specified number of clauses is required.
     /// </para>
     /// </summary>
-    /// <param name="min">the number of optional clauses that must match</param>
-    public virtual void SetLowFreqMinimumNumberShouldMatch(float min)
+    /// <value>The number of optional clauses that must match</value>
+    public virtual float LowFreqMinimumNumberShouldMatch
     {
-        this.lowFreqMinNrShouldMatch = min;
-    }
-
-    /// <summary>
-    /// Gets the minimum number of the optional low frequent BooleanClauses which must be satisfied.
-    /// </summary>
-    public virtual float GetLowFreqMinimumNumberShouldMatch()
-    {
-        return lowFreqMinNrShouldMatch;
+        get => lowFreqMinNrShouldMatch;
+        set => this.lowFreqMinNrShouldMatch = value;
     }
 
     /// <summary>
@@ -285,72 +278,47 @@ public class CommonTermsQuery : Query
     /// clauses). If this method is used, then the specified number of clauses is required.
     /// </para>
     /// </summary>
-    /// <param name="min">the number of optional clauses that must match</param>
-    public virtual void SetHighFreqMinimumNumberShouldMatch(float min)
+    /// <value>The number of optional clauses that must match</value>
+    public virtual float HighFreqMinimumNumberShouldMatch
     {
-        this.highFreqMinNrShouldMatch = min;
-    }
-
-    /// <summary>
-    /// Gets the minimum number of the optional high frequent BooleanClauses which must be satisfied.
-    /// </summary>
-    public virtual float GetHighFreqMinimumNumberShouldMatch()
-    {
-        return highFreqMinNrShouldMatch;
+        get => highFreqMinNrShouldMatch;
+        set => this.highFreqMinNrShouldMatch = value;
     }
 
     /// <summary>
     /// Gets the list of terms.
     /// </summary>
-    public virtual IList<Term> GetTerms()
-    {
-        return Collections.UnmodifiableList(terms);
-    }
+    public virtual IList<Term> Terms => Collections.UnmodifiableList(terms);
 
     /// <summary>
     /// Gets the maximum threshold of a terms document frequency to be considered a low frequency term.
     /// </summary>
-    public virtual float GetMaxTermFrequency()
-    {
-        return maxTermFrequency;
-    }
+    public virtual float MaxTermFrequency => maxTermFrequency;
 
     /// <summary>
     /// Gets the <see cref="Occur"/> used for low frequency terms.
     /// </summary>
-    public virtual Occur GetLowFreqOccur()
-    {
-        return lowFreqOccur;
-    }
+    public virtual Occur LowFreqOccur => lowFreqOccur;
 
     /// <summary>
     /// Gets the <see cref="Occur"/> used for high frequency terms.
     /// </summary>
-    public virtual Occur GetHighFreqOccur()
-    {
-        return highFreqOccur;
-    }
+    public virtual Occur HighFreqOccur => highFreqOccur;
 
     /// <summary>
     /// Gets the boost used for low frequency terms.
     /// </summary>
-    public virtual float GetLowFreqBoost()
-    {
-        return lowFreqBoost;
-    }
+    public virtual float LowFreqBoost => lowFreqBoost;
 
     /// <summary>
     /// Gets the boost used for high frequency terms.
     /// </summary>
-    public virtual float GetHighFreqBoost()
-    {
-        return highFreqBoost;
-    }
+    public virtual float HighFreqBoost => highFreqBoost;
 
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        bool needParens = (GetLowFreqMinimumNumberShouldMatch() > 0);
+        bool needParens = (LowFreqMinimumNumberShouldMatch > 0);
         if (needParens)
         {
             buffer.Append("(");
@@ -369,12 +337,12 @@ public class CommonTermsQuery : Query
             buffer.Append(")");
         }
 
-        if (GetLowFreqMinimumNumberShouldMatch() > 0 || GetHighFreqMinimumNumberShouldMatch() > 0)
+        if (LowFreqMinimumNumberShouldMatch > 0 || HighFreqMinimumNumberShouldMatch > 0)
         {
             buffer.Append('~');
             buffer.Append("(");
-            buffer.Append(GetLowFreqMinimumNumberShouldMatch());
-            buffer.Append(GetHighFreqMinimumNumberShouldMatch());
+            buffer.Append(LowFreqMinimumNumberShouldMatch);
+            buffer.Append(HighFreqMinimumNumberShouldMatch);
             buffer.Append(")");
         }
 
@@ -384,7 +352,7 @@ public class CommonTermsQuery : Query
     public override int GetHashCode()
     {
         int prime = 31;
-        int result = ClassHash();
+        int result = ClassHash;
         result = prime * result + FloatUtils.FloatToIntBits(highFreqBoost);
         result = prime * result + highFreqOccur.GetHashCode();
         result = prime * result + lowFreqOccur.GetHashCode();

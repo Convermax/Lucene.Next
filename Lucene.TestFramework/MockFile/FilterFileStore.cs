@@ -21,40 +21,22 @@ public class FilterFileStore : FileStore
         this.scheme = Objects.RequireNonNull(scheme);
     }
 
-    public override string Name()
-    {
-        return @delegate.Name();
-    }
+    public override string Name => @delegate.Name;
 
-    public override string Type()
-    {
-        return @delegate.Type();
-    }
+    public override string Type => @delegate.Type;
 
     public override string ToString()
     {
         return @delegate.ToString();
     }
 
-    public override bool IsReadOnly()
-    {
-        return @delegate.IsReadOnly();
-    }
+    public override bool IsReadOnly => @delegate.IsReadOnly;
 
-    public override long GetTotalSpace()
-    {
-        return @delegate.GetTotalSpace();
-    }
+    public override long TotalSpace => @delegate.TotalSpace;
 
-    public override long GetUsableSpace()
-    {
-        return @delegate.GetUsableSpace();
-    }
+    public override long UsableSpace => @delegate.UsableSpace;
 
-    public override long GetUnallocatedSpace()
-    {
-        return @delegate.GetUnallocatedSpace();
-    }
+    public override long UnallocatedSpace => @delegate.UnallocatedSpace;
 
     public override bool SupportsFileAttributeView(Type type)
     {
@@ -76,8 +58,5 @@ public class FilterFileStore : FileStore
         return @delegate.GetAttribute(attribute);
     }
 
-    public override int GetBlockSize()
-    {
-        return @delegate.GetBlockSize();
-    }
+    public override int BlockSize => @delegate.BlockSize;
 }

@@ -35,8 +35,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     {
         // System.out.println("dir=" + state.directory + " seg=" + state.segmentInfo.name + " file=" +
         // IndexFileNames.segmentFileName(state.segmentInfo.name, state.segmentSuffix, ext));
-        data = state.directory.OpenInput(IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, ext), state.context);
-        maxDoc = state.segmentInfo.MaxDoc();
+        data = state.Directory.OpenInput(IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, ext), state.Context);
+        maxDoc = state.SegmentInfo.MaxDoc;
         while (true)
         {
             ReadLine();
@@ -101,8 +101,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 if (Asserts.Enabled && !StartsWith(Pattern))
                     throw new InvalidOperationException("StartsWith(PATTERN)");
                 field.pattern = StripPrefix(Pattern);
-                field.dataStartFilePointer = data.GetFilePointer();
-                data.Seek(data.GetFilePointer() + (1 + field.pattern.Length + 2) * (long)maxDoc);
+                field.dataStartFilePointer = data.FilePointer;
+                data.Seek(data.FilePointer + (1 + field.pattern.Length + 2) * (long)maxDoc);
                 field.skipIntervals = ReadSkipData();
             }
             else if (dvType == DocValuesType.Binary || dvType == DocValuesType.SortedNumeric)
@@ -114,8 +114,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 if (Asserts.Enabled && !StartsWith(Pattern))
                     throw new InvalidOperationException("StartsWith(PATTERN)");
                 field.pattern = StripPrefix(Pattern);
-                field.dataStartFilePointer = data.GetFilePointer();
-                data.Seek(data.GetFilePointer() + (9 + field.pattern.Length + field.maxLength + 2) * (long)maxDoc);
+                field.dataStartFilePointer = data.FilePointer;
+                data.Seek(data.FilePointer + (9 + field.pattern.Length + field.maxLength + 2) * (long)maxDoc);
                 if (dvType == DocValuesType.SortedNumeric)
                 {
                     field.skipIntervals = ReadSkipData();
@@ -138,8 +138,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 if (Asserts.Enabled && !StartsWith(Ordpattern))
                     throw new InvalidOperationException("StartsWith(ORDPATTERN)");
                 field.ordPattern = StripPrefix(Ordpattern);
-                field.dataStartFilePointer = data.GetFilePointer();
-                data.Seek(data.GetFilePointer() + (9 + field.pattern.Length + field.maxLength) * field.numValues + (1 + field.ordPattern.Length) * (long)maxDoc);
+                field.dataStartFilePointer = data.FilePointer;
+                data.Seek(data.FilePointer + (9 + field.pattern.Length + field.maxLength) * field.numValues + (1 + field.ordPattern.Length) * (long)maxDoc);
                 field.skipIntervals = ReadSkipData();
             }
             else
@@ -217,15 +217,9 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return docsWithField.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override int Advance(int target)
         {
@@ -237,10 +231,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return docsWithField.AdvanceExact(target);
         }
 
-        public override long LongValue()
-        {
-            return values(docsWithField.DocID());
-        }
+        public override long LongValue => values(docsWithField.DocID);
 
         private readonly DocValuesIterator docsWithField;
         private readonly IntFunction<long> values;
@@ -253,13 +244,13 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     internal virtual IntFunction<long> GetNumericNonIterator(FieldInfo fieldInfo)
     {
-        OneField field = fields[fieldInfo.name];
+        OneField field = fields[fieldInfo.Name];
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         // SegmentCoreReaders already verifies this field is
         // valid:
         if (Asserts.Enabled && !(field != null))
-            throw new InvalidOperationException("field=" + fieldInfo.name + " fields=" + JavaText.Format(fields));
+            throw new InvalidOperationException("field=" + fieldInfo.Name + " fields=" + JavaText.Format(fields));
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.Root));
@@ -325,7 +316,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     private DocValuesIterator GetNumericDocsWithField(FieldInfo fieldInfo)
     {
-        OneField field = fields[fieldInfo.name];
+        OneField field = fields[fieldInfo.Name];
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         return new AnonymousDocValuesIterator(this, @in, field, scratch);
@@ -336,18 +327,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal int doc = -1;
         public override int NextDoc()
         {
-            return Advance(DocID() + 1);
+            return Advance(DocID + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override long Cost => this.pclass.maxDoc;
 
         public override int Advance(int target)
         {
@@ -395,7 +380,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     {
         lock (this)
         {
-            OneField field = fields[fieldInfo.name];
+            OneField field = fields[fieldInfo.Name];
             // SegmentCoreReaders already verifies this field is
             // valid:
             if (Asserts.Enabled && !(field != null))
@@ -429,7 +414,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 int len;
                 try
                 {
-                    len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes(), Length.length, scratch.Length() - Length.length)).IntValue();
+                    len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes, Length.Length, scratch.Length - Length.Length)).IntValue;
                 }
                 catch (ParseException pe)
                 {
@@ -437,8 +422,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 }
 
                 termByteArray.GrowNoCopy(len);
-                termByteArray.SetLength(len);
-                @in.ReadBytes(termByteArray.Bytes(), 0, len);
+                termByteArray.Length = len;
+                @in.ReadBytes(termByteArray.Bytes, 0, len);
                 term.CopyBytes(SimpleTextUtil.FromBytesRefString(termByteArray.Get().Utf8ToString()));
                 return term.Get();
             }
@@ -470,15 +455,9 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return docsWithField.NextDoc();
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override int Advance(int target)
         {
@@ -490,10 +469,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return docsWithField.AdvanceExact(target);
         }
 
-        public override BytesRef BinaryValue()
-        {
-            return values(docsWithField.DocID());
-        }
+        public override BytesRef BinaryValue => values(docsWithField.DocID);
 
         private readonly DocValuesIterator docsWithField;
         private readonly IntFunction<BytesRef> values;
@@ -506,7 +482,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     private DocValuesIterator GetBinaryDocsWithField(FieldInfo fieldInfo)
     {
-        OneField field = fields[fieldInfo.name];
+        OneField field = fields[fieldInfo.Name];
         IndexInput @in = data.Clone();
         BytesRefBuilder scratch = new BytesRefBuilder();
         DecimalFormat decoder = new DecimalFormat(field.pattern, new DecimalFormatSymbols(Locale.Root));
@@ -518,18 +494,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal int doc = -1;
         public override int NextDoc()
         {
-            return Advance(DocID() + 1);
+            return Advance(DocID + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override long Cost => this.pclass.maxDoc;
 
         public override int Advance(int target)
         {
@@ -542,7 +512,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 int len;
                 try
                 {
-                    len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes(), Length.length, scratch.Length() - Length.length)).IntValue();
+                    len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes, Length.Length, scratch.Length - Length.Length)).IntValue;
                 }
                 catch (ParseException pe)
                 {
@@ -575,7 +545,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             int len;
             try
             {
-                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes(), Length.length, scratch.Length() - Length.length)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes, Length.Length, scratch.Length - Length.Length)).IntValue;
             }
             catch (ParseException pe)
             {
@@ -609,7 +579,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     public override SortedDocValues GetSorted(FieldInfo fieldInfo)
     {
-        OneField field = fields[fieldInfo.name];
+        OneField field = fields[fieldInfo.Name];
         // SegmentCoreReaders already verifies this field is
         // valid:
         if (Asserts.Enabled && !(field != null))
@@ -626,18 +596,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal int doc = -1;
         public override int NextDoc()
         {
-            return Advance(DocID() + 1);
+            return Advance(DocID + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override long Cost => this.pclass.maxDoc;
 
         internal int ord;
         public override int Advance(int target)
@@ -648,7 +612,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 SimpleTextUtil.ReadLine(@in, scratch);
                 try
                 {
-                    ord = (int)ordDecoder.Parse(scratch.Get().Utf8ToString()).LongValue() - 1;
+                    ord = (int)ordDecoder.Parse(scratch.Get().Utf8ToString()).LongValue - 1;
                 }
                 catch (ParseException pe)
                 {
@@ -671,7 +635,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             SimpleTextUtil.ReadLine(@in, scratch);
             try
             {
-                ord = (int)ordDecoder.Parse(scratch.Get().Utf8ToString()).LongValue() - 1;
+                ord = (int)ordDecoder.Parse(scratch.Get().Utf8ToString()).LongValue - 1;
             }
             catch (ParseException pe)
             {
@@ -681,10 +645,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return ord >= 0;
         }
 
-        public override int OrdValue()
-        {
-            return ord;
-        }
+        public override int OrdValue => ord;
 
         internal readonly BytesRefBuilder term = new BytesRefBuilder();
         public override BytesRef LookupOrd(int ord)
@@ -701,7 +662,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             int len;
             try
             {
-                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes(), Length.length, scratch.Length() - Length.length)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes, Length.Length, scratch.Length - Length.Length)).IntValue;
             }
             catch (ParseException pe)
             {
@@ -709,15 +670,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
 
             term.GrowNoCopy(len);
-            term.SetLength(len);
-            @in.ReadBytes(term.Bytes(), 0, len);
+            term.Length = len;
+            @in.ReadBytes(term.Bytes, 0, len);
             return term.Get();
         }
 
-        public override int GetValueCount()
-        {
-            return (int)field.numValues;
-        }
+        public override int ValueCount => (int)this.field.numValues;
 
         private readonly SimpleTextDocValuesReader pclass;
         private readonly IndexInput @in;
@@ -738,7 +696,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo fieldInfo)
     {
-        OneField field = fields.GetValueOrDefault(fieldInfo.name);
+        OneField field = fields.GetValueOrDefault(fieldInfo.Name);
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         SortedNumericDocValues multi = GetMultiValuedSortedNumeric(fieldInfo);
@@ -776,15 +734,9 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return doc;
         }
 
-        public override int DocID()
-        {
-            return binary.DocID();
-        }
+        public override int DocID => binary.DocID;
 
-        public override long Cost()
-        {
-            return binary.Cost();
-        }
+        public override long Cost => binary.Cost;
 
         public override int Advance(int target)
         {
@@ -808,12 +760,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         internal int index;
         private void SetCurrentDoc()
         {
-            if (DocID() == NoMoreDocs)
+            if (DocID == NoMoreDocs)
             {
                 return;
             }
 
-            string csv = binary.BinaryValue().Utf8ToString();
+            string csv = binary.BinaryValue.Utf8ToString();
             if (csv.Length == 0)
             {
                 values = new long[0];
@@ -836,10 +788,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return values[index++];
         }
 
-        public override int DocValueCount()
-        {
-            return values.Length;
-        }
+        public override int DocValueCount => values.Length;
 
         private readonly BinaryDocValues binary;
         public AnonymousSortedNumericDocValues(BinaryDocValues binary)
@@ -850,7 +799,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     public override SortedSetDocValues GetSortedSet(FieldInfo fieldInfo)
     {
-        OneField field = fields[fieldInfo.name];
+        OneField field = fields[fieldInfo.Name];
         // SegmentCoreReaders already verifies this field is
         // valid:
         if (Asserts.Enabled && !(field != null))
@@ -885,15 +834,9 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return Advance(doc + 1);
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return this.pclass.maxDoc;
-        }
+        public override long Cost => this.pclass.maxDoc;
 
         public override int Advance(int target)
         {
@@ -934,10 +877,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             return long.Parse(currentOrds[currentIndex++], CultureInfo.InvariantCulture);
         }
 
-        public override int DocValueCount()
-        {
-            return currentOrds.Length;
-        }
+        public override int DocValueCount => currentOrds.Length;
 
         public override BytesRef LookupOrd(long ord)
         {
@@ -953,7 +893,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             int len;
             try
             {
-                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes(), Length.length, scratch.Length() - Length.length)).IntValue();
+                len = decoder.Parse(Encoding.UTF8.GetString(scratch.Bytes, Length.Length, scratch.Length - Length.Length)).IntValue;
             }
             catch (ParseException pe)
             {
@@ -961,15 +901,12 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
 
             term.GrowNoCopy(len);
-            term.SetLength(len);
-            @in.ReadBytes(term.Bytes(), 0, len);
+            term.Length = len;
+            @in.ReadBytes(term.Bytes, 0, len);
             return term.Get();
         }
 
-        public override long GetValueCount()
-        {
-            return field.numValues;
-        }
+        public override long ValueCount => this.field.numValues;
 
         private readonly SimpleTextDocValuesReader pclass;
         private readonly IndexInput @in;
@@ -1012,7 +949,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     /// </summary>
     private string StripPrefix(BytesRef prefix)
     {
-        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
+        return Encoding.UTF8.GetString(scratch.Bytes, prefix.Length, scratch.Length - prefix.Length);
     }
 
     public override string ToString()
@@ -1027,17 +964,17 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         clone.Seek(0);
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
-        long footerStartPos = clone.Length() - (SimpleTextUtil.checksum.length + 21);
+        long footerStartPos = clone.Length - (SimpleTextUtil.checksum.Length + 21);
         ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (input.GetFilePointer() >= footerStartPos)
+            if (input.FilePointer >= footerStartPos)
             {
                 // Make sure we landed at precisely the right location:
-                if (input.GetFilePointer() != footerStartPos)
+                if (input.FilePointer != footerStartPos)
                 {
-                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.FilePointer + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);
@@ -1048,8 +985,8 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
 
     public override DocValuesSkipper GetSkipper(FieldInfo fieldInfo)
     {
-        bool numeric = fieldInfo.GetDocValuesType() == DocValuesType.Numeric || fieldInfo.GetDocValuesType() == DocValuesType.SortedNumeric;
-        OneField field = fields[fieldInfo.name];
+        bool numeric = fieldInfo.DocValuesType == DocValuesType.Numeric || fieldInfo.DocValuesType == DocValuesType.SortedNumeric;
+        OneField field = fields[fieldInfo.Name];
         // SegmentCoreReaders already verifies this field is
         // valid:
         if (Asserts.Enabled && !(field != null))
@@ -1061,62 +998,47 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
     private sealed class AnonymousDocValuesSkipper : DocValuesSkipper
     {
         internal int cursor = -1;
-        public override int NumLevels()
-        {
-            return 1;
-        }
+        public override int NumLevels => 1;
 
-        public override long MinValue(int level)
+        public override long GetMinValue(int level)
         {
             if (cursor < 0 || cursor >= intervals.Count)
             {
-                return MinValue();
+                return MinValue;
             }
 
-            return intervals[cursor].minValue;
+            return intervals[cursor].MinValue;
         }
 
-        public override long MaxValue(int level)
+        public override long GetMaxValue(int level)
         {
             if (cursor < 0 || cursor >= intervals.Count)
             {
-                return MaxValue();
+                return MaxValue;
             }
 
-            return intervals[cursor].maxValue;
+            return intervals[cursor].MaxValue;
         }
 
-        public override int DocCount(int level)
+        public override int GetDocCount(int level)
         {
             if (cursor < 0 || cursor >= intervals.Count)
             {
-                return DocCount();
+                return DocCount;
             }
 
-            return intervals[cursor].docCount;
+            return intervals[cursor].DocCount;
         }
 
-        public override long MinValue()
-        {
-            return numeric ? field.minValue : 0;
-        }
+        public override long MinValue => numeric ? this.field.minValue : 0;
 
-        public override long MaxValue()
-        {
-            return numeric ? field.maxValue : field.numValues - 1;
-        }
+        public override long MaxValue => numeric ? this.field.maxValue : this.field.numValues - 1;
 
-        public override int DocCount()
-        {
-            return field.docCount;
-        }
+        public override int DocCount => this.field.docCount;
 
-        public override int MaxValueCount()
-        {
-            return field.maxValueCount;
-        }
+        public override int MaxValueCount => this.field.maxValueCount;
 
-        public override int MinDocID(int level)
+        public override int GetMinDocID(int level)
         {
             if (cursor == -1)
             {
@@ -1127,10 +1049,10 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 return DocIdSetIterator.NoMoreDocs;
             }
 
-            return intervals[cursor].minDocID;
+            return intervals[cursor].MinDocID;
         }
 
-        public override int MaxDocID(int level)
+        public override int GetMaxDocID(int level)
         {
             if (cursor == -1)
             {
@@ -1141,7 +1063,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 return DocIdSetIterator.NoMoreDocs;
             }
 
-            return intervals[cursor].maxDocID;
+            return intervals[cursor].MaxDocID;
         }
 
         public override void Advance(int target)
@@ -1157,7 +1079,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 cursor = 0;
             }
 
-            while (cursor < intervals.Count && intervals[cursor].maxDocID < target)
+            while (cursor < intervals.Count && intervals[cursor].MaxDocID < target)
             {
                 cursor++;
             }

@@ -11,7 +11,7 @@ public class TestFeatureDoubleValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         doc.Add(new FeatureField("field", "name", 30F));
@@ -25,8 +25,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
         writer.ForceMerge(1);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReaderContext context = ir.Leaves()[0];
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReaderContext context = ir.Leaves[0];
         DoubleValuesSource valuesSource = FeatureField.NewDoubleValues("field", "name");
         DoubleValues values = valuesSource.GetValues(context, null);
         AssertTrue(values.AdvanceExact(0));
@@ -44,7 +44,7 @@ public class TestFeatureDoubleValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
@@ -57,8 +57,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
         writer.ForceMerge(1);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReaderContext context = ir.Leaves()[0];
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReaderContext context = ir.Leaves[0];
         DoubleValuesSource valuesSource = FeatureField.NewDoubleValues("field", "name");
         DoubleValues values = valuesSource.GetValues(context, null);
         AssertFalse(values.AdvanceExact(0));
@@ -75,15 +75,15 @@ public class TestFeatureDoubleValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
         writer.Commit();
         IndexReader ir = writer.GetReader();
         writer.Dispose();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReaderContext context = ir.Leaves()[0];
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReaderContext context = ir.Leaves[0];
         DoubleValuesSource valuesSource = FeatureField.NewDoubleValues("field", "name");
         DoubleValues values = valuesSource.GetValues(context, null);
         AssertFalse(values.AdvanceExact(0));
@@ -96,7 +96,7 @@ public class TestFeatureDoubleValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         doc.Add(new FeatureField("field", "different_name", 0.5F));
@@ -104,8 +104,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
         writer.Commit();
         IndexReader ir = writer.GetReader();
         writer.Dispose();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReaderContext context = ir.Leaves()[0];
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReaderContext context = ir.Leaves[0];
         DoubleValuesSource valuesSource = FeatureField.NewDoubleValues("field", "name");
         DoubleValues values = valuesSource.GetValues(context, null);
         AssertFalse(values.AdvanceExact(0));
@@ -118,7 +118,7 @@ public class TestFeatureDoubleValues : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
@@ -139,8 +139,8 @@ public class TestFeatureDoubleValues : LuceneTestCase
         writer.ForceMerge(1);
         IndexReader ir = writer.GetReader();
         writer.Dispose();
-        AssertEquals(1, ir.Leaves().Count);
-        LeafReaderContext context = ir.Leaves()[0];
+        AssertEquals(1, ir.Leaves.Count);
+        LeafReaderContext context = ir.Leaves[0];
         DoubleValuesSource valuesSource = FeatureField.NewDoubleValues("field", "name");
         DoubleValues values = valuesSource.GetValues(context, null);
         AssertFalse(values.AdvanceExact(0));

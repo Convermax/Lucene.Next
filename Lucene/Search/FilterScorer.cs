@@ -31,19 +31,16 @@ public abstract class FilterScorer : Scorer, IUnwrappable<Scorer>
         return @in.Score();
     }
 
-    public override int DocID()
+    public override int DocID => @in.DocID;
+
+    public override DocIdSetIterator GetIterator()
     {
-        return @in.DocID();
+        return @in.GetIterator();
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
-        return @in.GetEnumerator();
-    }
-
-    public override TwoPhaseIterator TwoPhaseIterator()
-    {
-        return @in.TwoPhaseIterator();
+        return @in.GetTwoPhaseIterator();
     }
 
     public virtual Scorer Unwrap()

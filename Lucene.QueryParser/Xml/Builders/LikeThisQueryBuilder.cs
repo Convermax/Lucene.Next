@@ -64,7 +64,7 @@ public class LikeThisQueryBuilder : IQueryBuilder
             {
                 try
                 {
-                    using (TokenStream ts = analyzer.TokenStream(field, stopWords))
+                    using (TokenStream ts = analyzer.GetTokenStream(field, stopWords))
                     {
                         ICharTermAttribute termAtt = ts.AddAttribute(typeof(ICharTermAttribute));
                         ts.Reset();
@@ -84,14 +84,14 @@ public class LikeThisQueryBuilder : IQueryBuilder
         }
 
         MoreLikeThisQuery mlt = new MoreLikeThisQuery(DOMUtils.GetText(e), fields, analyzer, fields[0]);
-        mlt.SetMaxQueryTerms(DOMUtils.GetAttribute(e, "maxQueryTerms", DefaultMaxQueryTerms));
-        mlt.SetMinTermFrequency(DOMUtils.GetAttribute(e, "minTermFrequency", DefaultMinTermFrequency));
-        mlt.SetPercentTermsToMatch(DOMUtils.GetAttribute(e, "percentTermsToMatch", DefaultPercentTermsToMatch) / 100);
+        mlt.MaxQueryTerms = DOMUtils.GetAttribute(e, "maxQueryTerms", DefaultMaxQueryTerms);
+        mlt.MinTermFrequency = DOMUtils.GetAttribute(e, "minTermFrequency", DefaultMinTermFrequency);
+        mlt.PercentTermsToMatch = DOMUtils.GetAttribute(e, "percentTermsToMatch", DefaultPercentTermsToMatch) / 100;
         mlt.SetStopWords(stopWordsSet);
         int minDocFreq = DOMUtils.GetAttribute(e, "minDocFreq", -1);
         if (minDocFreq >= 0)
         {
-            mlt.SetMinDocFreq(minDocFreq);
+            mlt.MinDocFreq = minDocFreq;
         }
 
         Query q = mlt;

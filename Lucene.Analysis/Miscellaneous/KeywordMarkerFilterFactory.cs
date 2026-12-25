@@ -67,10 +67,7 @@ public class KeywordMarkerFilterFactory : TokenFilterFactory, IResourceLoaderAwa
         }
     }
 
-    public virtual bool IsIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IsIgnoreCase => ignoreCase;
 
     public override TokenStream Create(TokenStream input)
     {

@@ -75,7 +75,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
             vectors[i] = randomVectors[i];
         }
 
-        for (int currentOrd = 0; currentOrd < pvv.Size(); currentOrd++)
+        for (int currentOrd = 0; currentOrd < pvv.Count; currentOrd++)
         {
             vectors[pregeneratedOffset + currentOrd] = pvv.values[currentOrd];
         }
@@ -91,10 +91,10 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
     internal override MockByteVectorValues VectorValues(LeafReader reader, string fieldName)
     {
         ByteVectorValues vectorValues = reader.GetByteVectorValues(fieldName);
-        byte[][] vectors = new byte[reader.MaxDoc()][];
-        for (int i = 0; i < vectorValues.Size(); i++)
+        byte[][] vectors = new byte[reader.MaxDoc][];
+        for (int i = 0; i < vectorValues.Count; i++)
         {
-            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.VectorValue(i), 0, vectorValues.Dimension());
+            vectors[vectorValues.OrdToDoc(i)] = ArrayUtil.CopyOfSubArray(vectorValues.GetVectorValue(i), 0, vectorValues.Dimension);
         }
 
         return MockByteVectorValues.FromValues(vectors);

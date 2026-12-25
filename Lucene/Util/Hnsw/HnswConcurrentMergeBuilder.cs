@@ -31,7 +31,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     private readonly IList<IOSupplier<HnswGraph>> graphs;
     private readonly int[][] ordMaps;
     private readonly InitializedHnswGraphBuilder.PrunedGraph prunedGraph;
-    private InfoStream infoStream = InfoStream.GetDefault();
+    private InfoStream infoStream = InfoStream.Default;
     private bool frozen;
 
     public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, IRandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, null, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
@@ -80,7 +80,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         hnswLock = new HnswLock();
         for (int i = 0; i < numWorker; i++)
         {
-            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), beamWidth, HnswGraphBuilder.randSeed, hnsw, hnswLock, initializedNodes, workProgress);
+            workers[i] = new ConcurrentMergeWorker(scorerSupplier.Copy(), beamWidth, HnswGraphBuilder.RandSeed, hnsw, hnswLock, initializedNodes, workProgress);
         }
 
         this.prunedGraph = prunedGraph;
@@ -121,7 +121,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             tasks.Add(() =>
             {
                 long rebalanceStartNs = JavaSystem.NanoTime();
-                prunedGraph.builder.RebalanceGraph();
+                prunedGraph.Builder.RebalanceGraph();
                 rebalanceNs.Set(JavaSystem.NanoTime() - rebalanceStartNs);
                 return null;
             });
@@ -192,13 +192,13 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         {
             JoinPlan plan = plans[g];
             plans[g] = null; // not needed once joined
-            FixedBitSet joinSet = plan.joinSet;
-            int size = joinSet.Length();
+            FixedBitSet joinSet = plan.JoinSet;
+            int size = joinSet.Length;
             RunInBatches(size, cumulativeWorkTimeNs, (worker, start, end) =>
             {
                 for (int u = joinSet.NextSetBit(start, end); u != NoMoreDocs; u = u + 1 < end ? joinSet.NextSetBit(u + 1, end) : NoMoreDocs)
                 {
-                    worker.AddJoinSetNode(plan.ordMap[u], inserted);
+                    worker.AddJoinSetNode(plan.OrdMap[u], inserted);
                 }
             });
             // every worker reads the graph being joined through its own instance
@@ -216,7 +216,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
                 {
                     if (joinSet.Get(u) == false)
                     {
-                        worker.AddJoinedNode(plan.ordMap, u, inserted);
+                        worker.AddJoinedNode(plan.OrdMap, u, inserted);
                     }
                 }
             });
@@ -246,13 +246,13 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     /// <summary>
     /// How a graph is joined.
     /// </summary>
-    /// <param name = "ordMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
-    /// <param name = "joinSet">the join set of the graph being joined; its other nodes are the clear bits</param>
-    private record JoinPlan(int[] ordMap, FixedBitSet joinSet)
+    /// <param name = "OrdMap">maps ordinals of the graph being joined to ordinals of the merged graph</param>
+    /// <param name = "JoinSet">the join set of the graph being joined; its other nodes are the clear bits</param>
+    private record JoinPlan(int[] OrdMap, FixedBitSet JoinSet)
     {
         internal static JoinPlan Create(HnswGraph graph, int[] ordMap)
         {
-            FixedBitSet joinSet = new FixedBitSet(graph.Size());
+            FixedBitSet joinSet = new FixedBitSet(graph.Count);
             foreach (IntCursor node in UpdateGraphsUtils.ComputeJoinSet(graph))
             {
                 joinSet.Set(node.value);
@@ -325,15 +325,15 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
     private int RepairDisconnectedNodes()
     {
         int repairedNodes = 0;
-        for (int level = prunedGraph.NumLevels() - 1; level >= 0; level--)
+        for (int level = prunedGraph.NumLevels - 1; level >= 0; level--)
         {
-            IntsRef disconnectedNodes = prunedGraph.disconnectedNodesByLevel[level];
+            IntsRef disconnectedNodes = prunedGraph.DisconnectedNodesByLevel[level];
             if (disconnectedNodes == null)
             {
                 continue;
             }
 
-            int total = disconnectedNodes.length;
+            int total = disconnectedNodes.Length;
             repairedNodes += total;
             // Use at most one task per worker and no more tasks than repair batches; each task
             // dynamically claims batches below.
@@ -350,7 +350,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
                     while ((from = repairProgress.GetAndAdd(RepairBatchSize)) < total)
                     {
                         int length = Math.Min(RepairBatchSize, total - from);
-                        worker.FixDisconnectedNodes(new IntsRef(disconnectedNodes.ints, disconnectedNodes.offset + from, length), repairLevel, worker.scorer);
+                        worker.FixDisconnectedNodes(new IntsRef(disconnectedNodes.Ints, disconnectedNodes.Offset + from, length), repairLevel, worker.scorer);
                     }
 
                     return null;
@@ -400,7 +400,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             frozen = true;
         }
 
-        return GetGraph();
+        return Graph;
     }
 
     private void Finish()
@@ -408,10 +408,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         workers[0].Finish();
     }
 
-    public virtual OnHeapHnswGraph GetGraph()
-    {
-        return workers[0].GetGraph();
-    }
+    public virtual OnHeapHnswGraph Graph => workers[0].Graph;
 
     /* test only for now */
     internal virtual void SetBatchSize(int newSize)
@@ -442,7 +439,7 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
         /// </summary>
         internal HnswGraph joinedGraph;
 
-        internal ConcurrentMergeWorker(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        internal ConcurrentMergeWorker(IRandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -527,9 +524,9 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
                 try
                 {
                     NeighborArray neighbors = hnsw.GetNeighbors(0, neighbor);
-                    for (int n = 0; n < neighbors.Size(); n++)
+                    for (int n = 0; n < neighbors.Count; n++)
                     {
-                        eps.Add(neighbors.Nodes()[n]);
+                        eps.Add(neighbors.GetNodes()[n]);
                     }
                 }
                 finally
@@ -565,13 +562,13 @@ public class HnswConcurrentMergeBuilder : IHnswBuilder
             try
             {
                 NeighborArray neighborArray = ((OnHeapHnswGraph)graph).GetNeighbors(level, targetNode);
-                if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Size())
+                if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Count)
                 {
-                    nodeBuffer = new int[neighborArray.Size()];
+                    nodeBuffer = new int[neighborArray.Count];
                 }
 
-                size = neighborArray.Size();
-                Array.Copy(neighborArray.Nodes(), 0, nodeBuffer, 0, size);
+                size = neighborArray.Count;
+                Array.Copy(neighborArray.GetNodes(), 0, nodeBuffer, 0, size);
             }
             finally
             {

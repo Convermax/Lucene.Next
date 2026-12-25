@@ -13,7 +13,7 @@ internal interface ISortableBytesRefArray
     /// <summary>
     /// Returns the number of values appended so far
     /// </summary>
-    int Size();
+    int Count { get; }
     /// <summary>
     /// Sort all values by the provided comparator and return an iterator over the sorted values
     /// </summary>

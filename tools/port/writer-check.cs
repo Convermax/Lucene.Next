@@ -52,7 +52,7 @@ void Startup()
     {
         ProcessStartInfo start = new(Environment.ProcessPath!) { RedirectStandardOutput = true };
         if (Path.GetFileNameWithoutExtension(start.FileName) == "dotnet") start.ArgumentList.Add(typeof(Errors).Assembly.Location);
-        foreach (string argument in new[] { "first-use", Any(Codec.AvailableCodecs()), Any(PostingsFormat.AvailablePostingsFormats()), Any(DocValuesFormat.AvailableDocValuesFormats()) }) start.ArgumentList.Add(argument);
+        foreach (string argument in new[] { "first-use", Any(Codec.AvailableCodecs), Any(PostingsFormat.AvailablePostingsFormats), Any(DocValuesFormat.AvailableDocValuesFormats) }) start.ArgumentList.Add(argument);
         using Process process = Process.Start(start)!;
         Task<string> output = process.StandardOutput.ReadToEndAsync();
         if (!process.WaitForExit(30_000)) { process.Kill(); throw new TimeoutException("a process that did not end"); }
@@ -65,8 +65,8 @@ static int FirstUse(string codec, string postings, string docValues)
 {
     Action[] uses =
     [
-        () => Codec.GetDefault(), () => Codec.ForName(codec), () => PostingsFormat.ForName(postings), () => DocValuesFormat.ForName(docValues),
-        () => Codec.AvailableCodecs(), () => PostingsFormat.AvailablePostingsFormats(), () => DocValuesFormat.AvailableDocValuesFormats(),
+        () => _ = Codec.Default, () => Codec.ForName(codec), () => PostingsFormat.ForName(postings), () => DocValuesFormat.ForName(docValues),
+        () => _ = Codec.AvailableCodecs, () => _ = PostingsFormat.AvailablePostingsFormats, () => _ = DocValuesFormat.AvailableDocValuesFormats,
         () => RuntimeHelpers.RunClassConstructor(typeof(IndexWriter).TypeHandle), () => RuntimeHelpers.RunClassConstructor(typeof(SegmentReader).TypeHandle),
         () => { using ByteBuffersDirectory directory = new(); using IndexWriter writer = new(directory, Config()); Add(writer, "1"); writer.Commit(); Count(directory); },
     ];
@@ -167,7 +167,7 @@ void Mapped()
             try
             {
                 mine = (IndexInput)input.Clone();
-                IRandomAccessInput numbers = mine.RandomAccessSlice(0, mine.Length());
+                IRandomAccessInput numbers = mine.GetRandomAccessSlice(0, mine.Length);
                 while (true)
                 {
                     int i = random.Next(count - some.Length);
@@ -263,8 +263,8 @@ void Cache()
     using DirectoryReader reader = DirectoryReader.Open(directory);
     LRUQueryCache cache = new(50, 100_000_000);
     IndexSearcher searcher = new(reader);
-    searcher.SetQueryCache(cache);
-    searcher.SetQueryCachingPolicy(new Always());
+    searcher.QueryCache = cache;
+    searcher.QueryCachingPolicy = new Always();
     long smallest = long.MaxValue, wrong = 0;
     for (int i = 0; i < 1000; i++)
     {
@@ -272,13 +272,13 @@ void Cache()
         Query range = IntPoint.NewRangeQuery("n", low, high);
         if (searcher.Count(new ConstantScoreQuery(range)) != high - low + 1) wrong++;
         searcher.Search(new BooleanQuery.Builder().Add(range, Occur.Filter).Build(), 1);
-        if (i > 60) smallest = Math.Min(smallest, cache.GetCacheSize());
+        if (i > 60) smallest = Math.Min(smallest, cache.CacheSize);
     }
     Report("cache", smallest > 25 && wrong == 0, $"never below {smallest} of 50 entries once full, {wrong} wrong counts");
 
-    long before = cache.GetHitCount();
+    long before = cache.HitCount;
     for (int i = 0; i < 10; i++) searcher.Search(new BooleanQuery.Builder().Add(new TermInSetQuery("s", [.. Enumerable.Range(0, 40).Select(term => new BytesRef(term.ToString()))]), Occur.Filter).Build(), 1);
-    long hits = cache.GetHitCount() - before;
+    long hits = cache.HitCount - before;
     Report("cache", hits == 9, $"{hits} of 9 repeated sets of terms came from the cache");
 }
 
@@ -366,7 +366,7 @@ void Culture()
     {
         CultureInfo.CurrentCulture = new CultureInfo(name);
         using StandardAnalyzer analyzer = new();
-        using TokenStream stream = analyzer.TokenStream("text", "TITLE \u0130zmir");
+        using TokenStream stream = analyzer.GetTokenStream("text", "TITLE \u0130zmir");
         ICharTermAttribute term = stream.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         List<string> terms = [];
         stream.Reset();
@@ -411,7 +411,7 @@ static void Add(IndexWriter writer, string id)
 static int Count(Lucene.Store.Directory directory)
 {
     using DirectoryReader reader = DirectoryReader.Open(directory);
-    return reader.NumDocs();
+    return reader.NumDocs;
 }
 
 static void InThreads(int count, Action<int> run)

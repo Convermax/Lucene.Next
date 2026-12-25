@@ -53,7 +53,7 @@ public class AnyQueryNodeBuilder : IStandardQueryBuilder
             }
         }
 
-        bQuery.SetMinimumNumberShouldMatch(andNode.GetMinimumMatchingElements());
+        bQuery.SetMinimumNumberShouldMatch(andNode.MinimumMatchingElements);
         return bQuery.Build();
     }
 

@@ -25,12 +25,12 @@ internal static class Group6Threads
         @out.Section("CompletableFutureSection");
 
         var cf = new CompletableFuture<int>();
-        @out.Line("cf.initDone", cf.IsDone());
-        @out.Line("cf.initEx", cf.IsCompletedExceptionally());
+        @out.Line("cf.initDone", cf.IsDone);
+        @out.Line("cf.initEx", cf.IsCompletedExceptionally);
         @out.Line("cf.getNowInit", cf.GetNow<int>(99)!.Value);
         @out.Line("cf.complete1", cf.Complete(7));
         @out.Line("cf.complete2", cf.Complete(8));
-        @out.Line("cf.done", cf.IsDone());
+        @out.Line("cf.done", cf.IsDone);
         @out.Line("cf.get", @out.CatchVal(() => cf.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
         @out.Line("cf.getTimeoutNeg", @out.CatchVal(() => cf.Get(-1, TimeUnit.Milliseconds), v => v.ToString(CultureInfo.InvariantCulture)));
         @out.Line("cf.getNowDone", cf.GetNow<int>(99)!.Value);
@@ -44,8 +44,8 @@ internal static class Group6Threads
         var cfFail = new CompletableFuture<int>();
         @out.Line("cf.compEx1", cfFail.CompleteExceptionally(new ArgumentException("bad")));
         @out.Line("cf.compEx2", cfFail.CompleteExceptionally(new InvalidOperationException("ignored")));
-        @out.Line("cf.failDone", cfFail.IsDone());
-        @out.Line("cf.failEx", cfFail.IsCompletedExceptionally());
+        @out.Line("cf.failDone", cfFail.IsDone);
+        @out.Line("cf.failEx", cfFail.IsCompletedExceptionally);
         string failGet;
         try { cfFail.Get(); failGet = "OK"; } catch (Exception t) { failGet = CauseTag(t); }
         @out.Line("cf.failGet", failGet);
@@ -56,18 +56,18 @@ internal static class Group6Threads
         var cfCanc = new CompletableFuture<int>();
         @out.Line("cf.cancel1", cfCanc.Cancel(false));
         @out.Line("cf.cancel2", cfCanc.Cancel(false));
-        @out.Line("cf.cancDone", cfCanc.IsDone());
-        @out.Line("cf.cancEx", cfCanc.IsCompletedExceptionally());
+        @out.Line("cf.cancDone", cfCanc.IsDone);
+        @out.Line("cf.cancEx", cfCanc.IsCompletedExceptionally);
         @out.Line("cf.cancGet", @out.Catch(() => cfCanc.Get()));
         @out.Line("cf.cancGetNow", @out.Catch(() => cfCanc.GetNow<int>(99)));
 
-        @out.Line("cf.allOfEmpty", CompletableFuture<int>.AllOf<int>().IsDone());
+        @out.Line("cf.allOfEmpty", CompletableFuture<int>.AllOf<int>().IsDone);
         var a1 = new CompletableFuture<int>();
         var a2 = new CompletableFuture<int>();
         CompletableFuture<JavaVoid> all = CompletableFuture<int>.AllOf(a1, a2);
-        @out.Line("cf.allOfWait1", all.IsDone());
+        @out.Line("cf.allOfWait1", all.IsDone);
         a1.Complete(1);
-        @out.Line("cf.allOfWait2", all.IsDone());
+        @out.Line("cf.allOfWait2", all.IsDone);
         a2.Complete(2);
         @out.Line("cf.allOfDone", @out.Catch(() => all.Get()));
         string allFail;
@@ -79,7 +79,7 @@ internal static class Group6Threads
         @out.Line("cf.allOfNullArr", @out.Catch(() => CompletableFuture<int>.AllOf<int>(null!)));
         @out.Line("cf.allOfNullElem", @out.Catch(() => CompletableFuture<int>.AllOf(a1, null!)));
 
-        ExecutorService inline = ForkJoinPool.CommonPool();
+        ExecutorService inline = ForkJoinPool.CommonPool;
         CompletableFuture<int> saOk = CompletableFuture<int>.SupplyAsync(() => 42, inline);
         @out.Line("cf.supplyOk", @out.CatchVal(() => saOk.Get(), v => v.ToString(CultureInfo.InvariantCulture)));
         CompletableFuture<int> saFail = CompletableFuture<int>.SupplyAsync<int>(() => throw new ArgumentException("boom"), inline);
@@ -90,7 +90,7 @@ internal static class Group6Threads
         @out.Line("cf.supplyNullEx", @out.Catch(() => CompletableFuture<int>.SupplyAsync(() => 1, null!)));
 
         CompletableFuture<JavaVoid> doneNull = CompletableFuture<JavaVoid>.CompletedFuture(null!);
-        @out.Line("cf.completedNull", doneNull.IsDone().ToString().ToLowerInvariant() + ":" + @out.CatchVal(() => doneNull.Get(), v => v is null ? "null" : v.ToString()!));
+        @out.Line("cf.completedNull", doneNull.IsDone.ToString().ToLowerInvariant() + ":" + @out.CatchVal(() => doneNull.Get(), v => v is null ? "null" : v.ToString()!));
         @out.Count(23);
 
         @out.EndSection("CompletableFutureSection");
@@ -102,7 +102,7 @@ internal static class Group6Threads
 
         int ftRuns = 0;
         var ft = new FutureTask<string>(() => { ftRuns++; return "val"; });
-        @out.Line("ft.initDone", ft.IsDone());
+        @out.Line("ft.initDone", ft.IsDone);
         @out.Line("ft.timeout", @out.Catch(() => ft.Get(0, TimeUnit.Milliseconds)));
         ft.Run();
         ft.Run();
@@ -253,14 +253,14 @@ internal static class Group6Threads
 
         @out.Line("latch.neg", @out.Catch(() => new CountDownLatch(-1)));
         var l0 = new CountDownLatch(0);
-        @out.Line("latch.zero", l0.GetCount() + ":" + @out.CatchVal(() => l0.Await(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
+        @out.Line("latch.zero", l0.Count + ":" + @out.CatchVal(() => l0.Await(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         var l1 = new CountDownLatch(1);
         @out.Line("latch.await0", @out.CatchVal(() => l1.Await(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("latch.awaitNeg", @out.CatchVal(() => l1.Await(-5, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("latch.nullUnit", @out.Catch(() => l1.Await(1, null!)));
         l1.CountDown();
         l1.CountDown();
-        @out.Line("latch.floor0", l1.GetCount());
+        @out.Line("latch.floor0", l1.Count);
         var lw = new CountDownLatch(1);
         var lwt = new Thread(() => lw.CountDown());
         lwt.Start();
@@ -268,7 +268,7 @@ internal static class Group6Threads
         lwt.Join();
 
         var sPos = new Semaphore(2);
-        @out.Line("sem.pos", sPos.AvailablePermits() + ":" + sPos.TryAcquire().ToString().ToLowerInvariant() + ":" + sPos.AvailablePermits());
+        @out.Line("sem.pos", sPos.AvailablePermits + ":" + sPos.TryAcquire().ToString().ToLowerInvariant() + ":" + sPos.AvailablePermits);
         @out.Line("sem.try0", @out.CatchVal(() => sPos.TryAcquire(0, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("sem.tryNeg", @out.CatchVal(() => sPos.TryAcquire(-5, TimeUnit.Milliseconds), b => b ? "true" : "false"));
         @out.Line("sem.tryEmpty", sPos.TryAcquire());
@@ -284,9 +284,9 @@ internal static class Group6Threads
         sRel.Start();
         @out.Line("sem.maxTimeout", @out.CatchVal(() => sBig.TryAcquire(long.MaxValue, TimeUnit.Seconds), b => b ? "true" : "false"));
         sRel.Join();
-        @out.Line("sem.drainPos", sBig.DrainPermits() + ":" + sBig.AvailablePermits());
+        @out.Line("sem.drainPos", sBig.DrainPermits() + ":" + sBig.AvailablePermits);
         var sNeg = new Semaphore(-2);
-        @out.Line("sem.drainNeg", sNeg.AvailablePermits() + ":" + sNeg.DrainPermits() + ":" + sNeg.AvailablePermits());
+        @out.Line("sem.drainNeg", sNeg.AvailablePermits + ":" + sNeg.DrainPermits() + ":" + sNeg.AvailablePermits);
 
         var rw = new ReentrantReadWriteLock();
         ReentrantReadWriteLock.ReadLock rl = rw.GetReadLock();
@@ -296,7 +296,7 @@ internal static class Group6Threads
 
         rl.Lock();
         rl.Lock();
-        @out.Line("rw.readReent", rl.IsHeldByCurrentThread());
+        @out.Line("rw.readReent", rl.IsHeldByCurrentThread);
         rl.Unlock();
         rl.Unlock();
 
@@ -304,11 +304,11 @@ internal static class Group6Threads
         wl.Lock();
         rl.Lock();
         wl.Unlock();
-        @out.Line("rw.downgradeMid", $"{wl.IsHeldByCurrentThread()}:{rl.IsHeldByCurrentThread()}".ToLowerInvariant());
+        @out.Line("rw.downgradeMid", $"{wl.IsHeldByCurrentThread}:{rl.IsHeldByCurrentThread}".ToLowerInvariant());
         wl.Unlock();
-        @out.Line("rw.downgradeAfterW", $"{wl.IsHeldByCurrentThread()}:{rl.IsHeldByCurrentThread()}".ToLowerInvariant());
+        @out.Line("rw.downgradeAfterW", $"{wl.IsHeldByCurrentThread}:{rl.IsHeldByCurrentThread}".ToLowerInvariant());
         rl.Unlock();
-        @out.Line("rw.downgradeDone", $"{wl.IsHeldByCurrentThread()}:{rl.IsHeldByCurrentThread()}".ToLowerInvariant());
+        @out.Line("rw.downgradeDone", $"{wl.IsHeldByCurrentThread}:{rl.IsHeldByCurrentThread}".ToLowerInvariant());
 
         var twoReaders = new CountDownLatch(2);
         bool[] readersOk = [false, false];
@@ -394,12 +394,12 @@ internal static class Group6Threads
         @out.Section("ThreadsAndAtomics");
 
         var named = new ThreadWrapper(() => { }, "custom");
-        @out.Line("th.name", named.GetName());
-        named.SetName("renamed");
+        @out.Line("th.name", named.Name);
+        named.Name = "renamed";
         named.SetDaemon(true);
-        @out.Line("th.renamed", named.GetName() + ":true");
+        @out.Line("th.renamed", named.Name + ":true");
         var defName = new ThreadWrapper(() => { });
-        @out.Line("th.defNameNonEmpty", !string.IsNullOrEmpty(defName.GetName()));
+        @out.Line("th.defNameNonEmpty", !string.IsNullOrEmpty(defName.Name));
         @out.Line("th.joinNeg", @out.Catch(() => named.Join(-1)));
         @out.Line("th.sleepNeg", @out.Catch(() => named.Sleep(-1)));
         @out.Line("th.sleepOk", @out.Catch(() => named.Sleep(1)));
@@ -408,7 +408,7 @@ internal static class Group6Threads
         var worker = new ThreadWrapper(() => ran.Set(true));
         worker.Start();
         worker.Join();
-        @out.Line("th.startJoin", ran.Get().ToString().ToLowerInvariant() + ":" + worker.IsAlive().ToString().ToLowerInvariant());
+        @out.Line("th.startJoin", ran.Get().ToString().ToLowerInvariant() + ":" + worker.IsAlive.ToString().ToLowerInvariant());
 
         var uncaught = new AtomicReference<string>();
         var throwing = new ThreadWrapper(() => throw new InvalidOperationException("uex"));
@@ -447,7 +447,7 @@ internal static class Group6Threads
         var adder = new LongAdder();
         adder.Increment();
         adder.Add(41L);
-        @out.Line("adder", $"{adder.Sum()}:{adder.IntValue()}:{adder}");
+        @out.Line("adder", $"{adder.Sum}:{adder.IntValue}:{adder}");
 
         @out.Line("lacc.nullCtor", @out.Catch(() => new LongAccumulator(null!, 0)));
         var acc = new LongAccumulator(Math.Max, 5L);

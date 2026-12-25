@@ -27,32 +27,29 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     private SoftDeletesDirectoryReaderWrapper(DirectoryReader @in, SoftDeletesSubReaderWrapper wrapper) : base(@in, wrapper)
     {
         this.field = wrapper.field;
-        readerCacheHelper = @in.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
+        readerCacheHelper = @in.ReaderCacheHelper == null ? null : new DelegatingCacheHelper(@in.ReaderCacheHelper);
     }
 
     protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
     {
         Dictionary<IndexReader.CacheKey, LeafReader> readerCache = new Dictionary<IndexReader.CacheKey, LeafReader>();
-        foreach (LeafReader reader in GetSequentialSubReaders())
+        foreach (LeafReader reader in SequentialSubReaders)
         {
             // we try to reuse the live docs instances here if the reader cache key didn't change
-            if (reader is SoftDeletesFilterLeafReader sdflr && reader.GetReaderCacheHelper() != null)
+            if (reader is SoftDeletesFilterLeafReader sdflr && reader.ReaderCacheHelper != null)
             {
-                readerCache.Put(sdflr.reader.GetReaderCacheHelper().GetKey(), reader);
+                readerCache.Put(sdflr.reader.ReaderCacheHelper.Key, reader);
             }
-            else if (reader is SoftDeletesFilterCodecReader sdfcr && reader.GetReaderCacheHelper() != null)
+            else if (reader is SoftDeletesFilterCodecReader sdfcr && reader.ReaderCacheHelper != null)
             {
-                readerCache.Put(sdfcr.reader.GetReaderCacheHelper().GetKey(), reader);
+                readerCache.Put(sdfcr.reader.ReaderCacheHelper.Key, reader);
             }
         }
 
         return new SoftDeletesDirectoryReaderWrapper(@in, new SoftDeletesSubReaderWrapper(readerCache, field));
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return readerCacheHelper;
-    }
+    public override ICacheHelper ReaderCacheHelper => readerCacheHelper;
 
     private class SoftDeletesSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
@@ -75,7 +72,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
                 LeafReader wrap = Wrap(reader);
                 if (Asserts.Enabled && !(wrap != null))
                     throw new InvalidOperationException("wrap!=null");
-                if (wrap.NumDocs() != 0)
+                if (wrap.NumDocs != 0)
                 {
                     wrapped.Add(wrap);
                 }
@@ -86,12 +83,12 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         public override LeafReader Wrap(LeafReader reader)
         {
-            ICacheHelper readerCacheHelper = reader.GetReaderCacheHelper();
-            if (readerCacheHelper != null && mapping.ContainsKey(readerCacheHelper.GetKey()))
+            ICacheHelper readerCacheHelper = reader.ReaderCacheHelper;
+            if (readerCacheHelper != null && mapping.ContainsKey(readerCacheHelper.Key))
             {
                 // if the reader cache helper didn't change and we have it in the cache don't bother
                 // creating a new one
-                return mapping.GetOrDefault(readerCacheHelper.GetKey(), null);
+                return mapping.GetOrDefault(readerCacheHelper.Key, null);
             }
 
             try
@@ -113,7 +110,7 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             return reader;
         }
 
-        IBits liveDocs = reader.GetLiveDocs();
+        IBits liveDocs = reader.LiveDocs;
         FixedBitSet bits;
         if (liveDocs != null)
         {
@@ -121,8 +118,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         }
         else
         {
-            bits = new FixedBitSet(reader.MaxDoc());
-            bits.Set(0, reader.MaxDoc());
+            bits = new FixedBitSet(reader.MaxDoc);
+            bits.Set(0, reader.MaxDoc);
         }
 
         int numSoftDeletes = PendingSoftDeletes.ApplySoftDeletes(iterator, bits);
@@ -131,8 +128,8 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             return reader;
         }
 
-        int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
-        int numDocs = reader.MaxDoc() - numDeletes;
+        int numDeletes = reader.NumDeletedDocs + numSoftDeletes;
+        int numDocs = reader.MaxDoc - numDeletes;
         if (Asserts.Enabled && !AssertDocCounts(numDocs, numSoftDeletes, reader))
             throw new InvalidOperationException("AssertDocCounts(numDocs,numSoftDeletes,reader)");
         return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)reader, bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
@@ -142,12 +139,12 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     {
         if (reader is SegmentReader segmentReader)
         {
-            SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
+            SegmentCommitInfo segmentInfo = segmentReader.SegmentInfo;
             if (segmentReader.isNRT == false)
             {
-                int numDocs = segmentInfo.info.MaxDoc() - segmentInfo.GetSoftDelCount() - segmentInfo.GetDelCount();
+                int numDocs = segmentInfo.Info.MaxDoc - segmentInfo.SoftDelCount - segmentInfo.DelCount;
                 if (Asserts.Enabled && !(numDocs == expectedNumDocs))
-                    throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.info.MaxDoc() + " getDelCount: " + segmentInfo.GetDelCount() + " getSoftDelCount: " + segmentInfo.GetSoftDelCount() + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs());
+                    throw new InvalidOperationException("numDocs: " + numDocs + " expected: " + expectedNumDocs + " maxDoc: " + segmentInfo.Info.MaxDoc + " getDelCount: " + segmentInfo.DelCount + " getSoftDelCount: " + segmentInfo.SoftDelCount + " numSoftDeletes: " + numSoftDeletes + " reader.numDeletedDocs(): " + reader.NumDeletedDocs);
             } // in the NRT case we don't have accurate numbers for getDelCount and getSoftDelCount since
               // they might not be
               // flushed to disk when this reader is opened. We don't necessarily flush deleted doc on
@@ -169,28 +166,16 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             this.reader = reader;
             this.bits = bits;
             this.numDocs = numDocs;
-            this.readerCacheHelper = reader.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(reader.GetReaderCacheHelper());
+            this.readerCacheHelper = reader.ReaderCacheHelper == null ? null : new DelegatingCacheHelper(reader.ReaderCacheHelper);
         }
 
-        public override IBits GetLiveDocs()
-        {
-            return bits;
-        }
+        public override IBits LiveDocs => bits;
 
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return reader.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => reader.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return readerCacheHelper;
-        }
+        public override ICacheHelper ReaderCacheHelper => readerCacheHelper;
     }
 
     internal sealed class SoftDeletesFilterCodecReader : FilterCodecReader
@@ -204,27 +189,15 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             this.reader = reader;
             this.bits = bits;
             this.numDocs = numDocs;
-            this.readerCacheHelper = reader.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(reader.GetReaderCacheHelper());
+            this.readerCacheHelper = reader.ReaderCacheHelper == null ? null : new DelegatingCacheHelper(reader.ReaderCacheHelper);
         }
 
-        public override IBits GetLiveDocs()
-        {
-            return bits;
-        }
+        public override IBits LiveDocs => bits;
 
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return reader.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => reader.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return readerCacheHelper;
-        }
+        public override ICacheHelper ReaderCacheHelper => readerCacheHelper;
     }
 }

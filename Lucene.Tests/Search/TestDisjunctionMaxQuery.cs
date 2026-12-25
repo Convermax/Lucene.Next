@@ -129,7 +129,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         r = GetOnlyLeafReader(writer.GetReader());
         writer.Dispose();
         s = new IndexSearcher(r);
-        s.SetSimilarity(sim);
+        s.Similarity = sim;
     }
 
     public override void Dispose()
@@ -143,41 +143,41 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("id", "d1"), Tq("dek", "DOES_NOT_EXIST")), 0.0F);
         QueryUtils.Check(Random(), dq, s);
-        AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
+        AssertTrue(s.TopReaderContext is LeafReaderContext);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.Complete, 1);
-        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
-        Scorer ds = dw.Scorer(context);
-        bool skipOk = ds.GetEnumerator().Advance(3) != DocIdSetIterator.NoMoreDocs;
+        LeafReaderContext context = (LeafReaderContext)s.TopReaderContext;
+        Scorer ds = dw.GetScorer(context);
+        bool skipOk = ds.GetIterator().Advance(3) != DocIdSetIterator.NoMoreDocs;
         if (skipOk)
         {
-            Fail("firsttime skipTo found a match? ... " + r.StoredFields().Document(ds.DocID())["id"]);
+            Fail("firsttime skipTo found a match? ... " + r.GetStoredFields().GetDocument(ds.DocID)["id"]);
         }
     }
 
     public virtual void TestSkipToFirsttimeHit()
     {
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "DOES_NOT_EXIST")), 0.0F);
-        AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
+        AssertTrue(s.TopReaderContext is LeafReaderContext);
         QueryUtils.Check(Random(), dq, s);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.Complete, 1);
-        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
-        Scorer ds = dw.Scorer(context);
-        AssertTrue("firsttime skipTo found no match", ds.GetEnumerator().Advance(3) != DocIdSetIterator.NoMoreDocs);
-        AssertEquals("found wrong docid", "d4", r.StoredFields().Document(ds.DocID())["id"]);
+        LeafReaderContext context = (LeafReaderContext)s.TopReaderContext;
+        Scorer ds = dw.GetScorer(context);
+        AssertTrue("firsttime skipTo found no match", ds.GetIterator().Advance(3) != DocIdSetIterator.NoMoreDocs);
+        AssertEquals("found wrong docid", "d4", r.GetStoredFields().GetDocument(ds.DocID)["id"]);
     }
 
     public virtual void TestSimpleEqualScores1()
     {
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("all docs should match " + q.ToString(), 4, h.Length);
-            float score = h[0].score;
+            float score = h[0].Score;
             for (int i = 1; i < h.Length; i++)
             {
-                AssertEquals("score #" + i + " is not the same", score, h[i].score, ScoreCompThresh);
+                AssertEquals("score #" + i + " is not the same", score, h[i].Score, ScoreCompThresh);
             }
         }
         catch (Exception)
@@ -191,14 +191,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("3 docs should match " + q.ToString(), 3, h.Length);
-            float score = h[0].score;
+            float score = h[0].Score;
             for (int i = 1; i < h.Length; i++)
             {
-                AssertEquals("score #" + i + " is not the same", score, h[i].score, ScoreCompThresh);
+                AssertEquals("score #" + i + " is not the same", score, h[i].Score, ScoreCompThresh);
             }
         }
         catch (Exception)
@@ -212,14 +212,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("hed", "albino"), Tq("hed", "elephant"), Tq("dek", "albino"), Tq("dek", "elephant")), 0.0F);
         QueryUtils.Check(Random(), q, s);
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("all docs should match " + q.ToString(), 4, h.Length);
-            float score = h[0].score;
+            float score = h[0].Score;
             for (int i = 1; i < h.Length; i++)
             {
-                AssertEquals("score #" + i + " is not the same", score, h[i].score, ScoreCompThresh);
+                AssertEquals("score #" + i + " is not the same", score, h[i].Score, ScoreCompThresh);
             }
         }
         catch (Exception)
@@ -233,14 +233,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         DisjunctionMaxQuery q = new DisjunctionMaxQuery(Arrays.AsList(Tq("dek", "albino"), Tq("dek", "elephant")), 0.01F);
         QueryUtils.Check(Random(), q, s);
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("3 docs should match " + q.ToString(), 3, h.Length);
-            AssertEquals("wrong first", "d2", s.StoredFields().Document(h[0].doc)["id"]);
-            float score0 = h[0].score;
-            float score1 = h[1].score;
-            float score2 = h[2].score;
+            AssertEquals("wrong first", "d2", s.GetStoredFields().GetDocument(h[0].Doc)["id"]);
+            float score0 = h[0].Score;
+            float score1 = h[1].Score;
+            float score2 = h[2].Score;
             AssertTrue("d2 does not have better score then others: " + score0 + " >? " + score1, score0 > score1);
             AssertEquals("d4 and d1 don't have equal scores", score1, score2, ScoreCompThresh);
         }
@@ -269,14 +269,14 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
-        ScoreDoc[] h = s.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q.Build(), 1000).ScoreDocs;
         try
         {
             AssertEquals("3 docs should match " + q.ToString(), 3, h.Length);
-            float score = h[0].score;
+            float score = h[0].Score;
             for (int i = 1; i < h.Length; i++)
             {
-                AssertEquals("score #" + i + " is not the same", score, h[i].score, ScoreCompThresh);
+                AssertEquals("score #" + i + " is not the same", score, h[i].Score, ScoreCompThresh);
             }
         }
         catch (Exception)
@@ -302,19 +302,19 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
-        ScoreDoc[] h = s.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q.Build(), 1000).ScoreDocs;
         try
         {
             AssertEquals("4 docs should match " + q.ToString(), 4, h.Length);
-            float score = h[0].score;
+            float score = h[0].Score;
             for (int i = 1; i < h.Length - 1; i++)
             {
                 /* note: -1 */
-                AssertEquals("score #" + i + " is not the same", score, h[i].score, ScoreCompThresh);
+                AssertEquals("score #" + i + " is not the same", score, h[i].Score, ScoreCompThresh);
             }
 
-            AssertEquals("wrong last", "d1", s.StoredFields().Document(h[h.Length - 1].doc)["id"]);
-            float score1 = h[h.Length - 1].score;
+            AssertEquals("wrong last", "d1", s.GetStoredFields().GetDocument(h[h.Length - 1].Doc)["id"]);
+            float score1 = h[h.Length - 1].Score;
             AssertTrue("d1 does not have worse score then others: " + score + " >? " + score1, score > score1);
         }
         catch (Exception)
@@ -340,18 +340,18 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
-        ScoreDoc[] h = s.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q.Build(), 1000).ScoreDocs;
         try
         {
             AssertEquals("4 docs should match " + q.ToString(), 4, h.Length);
-            float score0 = h[0].score;
-            float score1 = h[1].score;
-            float score2 = h[2].score;
-            float score3 = h[3].score;
-            string doc0 = s.StoredFields().Document(h[0].doc)["id"];
-            string doc1 = s.StoredFields().Document(h[1].doc)["id"];
-            string doc2 = s.StoredFields().Document(h[2].doc)["id"];
-            string doc3 = s.StoredFields().Document(h[3].doc)["id"];
+            float score0 = h[0].Score;
+            float score1 = h[1].Score;
+            float score2 = h[2].Score;
+            float score3 = h[3].Score;
+            string doc0 = s.GetStoredFields().GetDocument(h[0].Doc)["id"];
+            string doc1 = s.GetStoredFields().GetDocument(h[1].Doc)["id"];
+            string doc2 = s.GetStoredFields().GetDocument(h[2].Doc)["id"];
+            string doc3 = s.GetStoredFields().GetDocument(h[3].Doc)["id"];
             AssertTrue("doc0 should be d2 or d4: " + doc0, doc0.Equals("d2") || doc0.Equals("d4"));
             AssertTrue("doc1 should be d2 or d4: " + doc0, doc1.Equals("d2") || doc1.Equals("d4"));
             AssertEquals("score0 and score1 should match", score0, score1, ScoreCompThresh);
@@ -383,18 +383,18 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         }
 
         QueryUtils.Check(Random(), q.Build(), s);
-        ScoreDoc[] h = s.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q.Build(), 1000).ScoreDocs;
         try
         {
             AssertEquals("4 docs should match " + q.ToString(), 4, h.Length);
-            float score0 = h[0].score;
-            float score1 = h[1].score;
-            float score2 = h[2].score;
-            float score3 = h[3].score;
-            string doc0 = s.StoredFields().Document(h[0].doc)["id"];
-            string doc1 = s.StoredFields().Document(h[1].doc)["id"];
-            string doc2 = s.StoredFields().Document(h[2].doc)["id"];
-            string doc3 = s.StoredFields().Document(h[3].doc)["id"];
+            float score0 = h[0].Score;
+            float score1 = h[1].Score;
+            float score2 = h[2].Score;
+            float score3 = h[3].Score;
+            string doc0 = s.GetStoredFields().GetDocument(h[0].Doc)["id"];
+            string doc1 = s.GetStoredFields().GetDocument(h[1].Doc)["id"];
+            string doc2 = s.GetStoredFields().GetDocument(h[2].Doc)["id"];
+            string doc3 = s.GetStoredFields().GetDocument(h[3].Doc)["id"];
             AssertEquals("doc0 should be d4: ", "d4", doc0);
             AssertEquals("doc1 should be d3: ", "d3", doc1);
             AssertEquals("doc2 should be d2: ", "d2", doc2);
@@ -492,12 +492,12 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         string expected = Arrays.Stream(terms).Map((term) => "test:" + term).Collect(Collectors.Joining(" | ", "(", ")~1.0"));
         DisjunctionMaxQuery source = new DisjunctionMaxQuery(terms.Select(term => Tq("test", term)).ToList(), 1.0F);
         AssertEquals(expected, source.ToString(""));
-        ICollection<Query> disjuncts = source.GetDisjuncts();
+        ICollection<Query> disjuncts = source.Disjuncts;
         AssertEquals(terms.Length, disjuncts.Count);
         int idx = 0;
         foreach (Query query in disjuncts)
         {
-            AssertEquals(terms[idx], ((TermQuery)query).GetTerm().Text());
+            AssertEquals(terms[idx], ((TermQuery)query).Term.Text);
             idx++;
         }
     }
@@ -518,11 +518,11 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("dek", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.Complete, 1);
-        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
+        LeafReaderContext context = (LeafReaderContext)s.TopReaderContext;
         Explanation explanation = dw.Explain(context, 1);
-        AssertEquals("max of:", explanation.GetDescription());
+        AssertEquals("max of:", explanation.Description);
         // Two matching sub queries should be included in the explanation details
-        AssertEquals(2, explanation.GetDetails().Length);
+        AssertEquals(2, explanation.Details.Length);
     }
 
     public virtual void TestExplainNoMatch()
@@ -532,11 +532,11 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("def", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.Complete, 1);
-        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
+        LeafReaderContext context = (LeafReaderContext)s.TopReaderContext;
         Explanation explanation = dw.Explain(context, 1);
-        AssertEquals("No matching clause", explanation.GetDescription());
+        AssertEquals("No matching clause", explanation.Description);
         // Two non-matching sub queries should be included in the explanation details
-        AssertEquals(2, explanation.GetDetails().Length);
+        AssertEquals(2, explanation.Details.Length);
     }
 
     public virtual void TestExplainMatch_OneNonMatchingSubQuery_NotIncludedInExplanation()
@@ -547,11 +547,11 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("def", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.Complete, 1);
-        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
+        LeafReaderContext context = (LeafReaderContext)s.TopReaderContext;
         Explanation explanation = dw.Explain(context, 1);
-        AssertEquals("max of:", explanation.GetDescription());
+        AssertEquals("max of:", explanation.Description);
         // Only the matching sub query (sub1) should be included in the explanation details
-        AssertEquals(1, explanation.GetDetails().Length);
+        AssertEquals(1, explanation.Details.Length);
     }
 
     private void DoTestRandomTopDocs(int numFields, params double[] freqs)
@@ -642,10 +642,10 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     public virtual void TestGenerics()
     {
         var query = new DisjunctionMaxQuery(new string[] { "term" }.Select(term => Tq("test", term)).ToList(), 1.0F);
-        AssertEquals(1, query.GetDisjuncts().Count);
+        AssertEquals(1, query.Disjuncts.Count);
         var disjuncts = ListUtils.Of<Query>(new RegexpQuery(new Term("field", "foobar")), new WildcardQuery(new Term("field", "foobar")));
         query = new DisjunctionMaxQuery(disjuncts, 1.0F);
-        AssertEquals(2, query.GetDisjuncts().Count);
+        AssertEquals(2, query.Disjuncts.Count);
     }
 
     /// <summary>
@@ -669,11 +669,11 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         JavaSystem.Err.Println("------- " + test + " -------");
         DecimalFormat f = new DecimalFormat("0.000000000", DecimalFormatSymbols.GetInstance(Locale.Root));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Document d = storedFields.Document(h[i].doc);
-            float score = h[i].score;
+            Document d = storedFields.GetDocument(h[i].Doc);
+            float score = h[i].Score;
             JavaSystem.Err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"]);
         }
     }

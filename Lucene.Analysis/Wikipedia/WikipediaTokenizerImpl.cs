@@ -359,10 +359,7 @@ internal class WikipediaTokenizerImpl
     /// Returns the number of tokens seen inside a category or link, etc.
     /// </summary>
     /// <returns>the number of tokens seen inside the context of wiki syntax.</returns>
-    public int GetNumWikiTokensSeen()
-    {
-        return numWikiTokensSeen;
-    }
+    public int NumWikiTokensSeen => numWikiTokensSeen;
 
     public int Yychar()
     {
@@ -370,10 +367,7 @@ internal class WikipediaTokenizerImpl
         return (int)yychar;
     }
 
-    public int GetPositionIncrement()
-    {
-        return positionInc;
-    }
+    public int PositionIncrement => positionInc;
 
     /// <summary>
     /// Fills Lucene token with the current token text.

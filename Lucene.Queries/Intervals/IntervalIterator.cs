@@ -10,7 +10,7 @@ namespace Lucene.Queries.Intervals;
 /// Once the iterator is positioned on a document by calling <c>Advance(int)</c> or <c>NextDoc()</c>, intervals may be retrieved by calling <c>NextInterval()</c> until <c>NoMoreIntervals</c> is returned.
 /// </para>
 /// <para>
-/// The limits of the current interval are returned by <c>Start()</c> and <c>End()</c>. When
+/// The limits of the current interval are returned by <c>Start</c> and <c>End</c>. When
 /// the iterator has been moved to a new document, but before <c>NextInterval()</c> has been
 /// called, both these methods return <c>-1</c>.
 /// </para>
@@ -35,7 +35,7 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// once the iterator is exhausted.
     /// </para>
     /// </summary>
-    public abstract int Start();
+    public abstract int Start { get; }
     /// <summary>
     /// <para>
     /// The end of the current interval
@@ -45,7 +45,7 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// once the iterator is exhausted.
     /// </para>
     /// </summary>
-    public abstract int End();
+    public abstract int End { get; }
     /// <summary>
     /// <para>
     /// The number of gaps within the current interval
@@ -58,14 +58,11 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// Should not be called before <see cref="NextInterval()"/>, or after it has returned <see cref="NoMoreIntervals"/>
     /// </para>
     /// </summary>
-    public abstract int Gaps();
+    public abstract int Gaps { get; }
     /// <summary>
     /// The width of the current interval
     /// </summary>
-    public virtual int Width()
-    {
-        return End() - Start() + 1;
-    }
+    public virtual int Width => End - Start + 1;
 
     /// <summary>
     /// <para>
@@ -82,10 +79,10 @@ public abstract class IntervalIterator : DocIdSetIterator
     /// <summary>
     /// An indication of the average cost of iterating over all intervals in a document
     /// </summary>
-    /// <remarks>See <c>TwoPhaseIterator.MatchCost()</c></remarks>
-    public abstract float MatchCost();
+    /// <remarks>See <c>TwoPhaseIterator.MatchCost</c></remarks>
+    public abstract float MatchCost { get; }
     public override string ToString()
     {
-        return DocID() + ":[" + Start() + "->" + End() + "]";
+        return DocID + ":[" + Start + "->" + End + "]";
     }
 }

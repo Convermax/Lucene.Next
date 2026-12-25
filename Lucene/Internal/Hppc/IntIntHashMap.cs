@@ -31,9 +31,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     public int[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
-    /// <see cref="Size()"/> instead).
+    /// <see cref="Count"/> instead).
     /// </summary>
-    /// <seealso cref="Size()"/>
+    /// <seealso cref="Count"/>
     internal int assigned;
     /// <summary>
     /// Mask for slot scans in <see cref="Keys"/>.
@@ -88,7 +88,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public IntIntHashMap(IntIntHashMap map) : this(map.Size())
+    public IntIntHashMap(IntIntHashMap map) : this(map.Count)
     {
         PutAll(map);
     }
@@ -139,13 +139,13 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
 
     public virtual int PutAll(IEnumerable<IntIntCursor> iterable)
     {
-        int count = Size();
+        int count = Count;
         foreach (IntIntCursor c in iterable)
         {
             Put(c.key, c.value);
         }
 
-        return Size() - count;
+        return Count - count;
     }
 
     /// <summary>
@@ -447,15 +447,9 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
         EnsureCapacity(DefaultExpectedElements);
     }
 
-    public virtual int Size()
-    {
-        return assigned + (hasEmptyKey ? 1 : 0);
-    }
+    public virtual int Count => assigned + (hasEmptyKey ? 1 : 0);
 
-    public virtual bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public virtual bool IsEmpty => Count == 0;
 
     public override int GetHashCode()
     {
@@ -478,7 +472,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     /// </summary>
     protected virtual bool EqualElements(IntIntHashMap other)
     {
-        if (other.Count() != Size())
+        if (other.Count() != Count)
         {
             return false;
         }
@@ -507,7 +501,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
             int[] prevKeys = this.keys;
             int[] prevValues = this.values;
             AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
-            if (prevKeys != null && !IsEmpty())
+            if (prevKeys != null && !IsEmpty)
             {
                 Rehash(prevKeys, prevValues);
             }
@@ -524,10 +518,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
         return iterationSeed = BitMixer.MixPhi(iterationSeed);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
 
     /// <summary>
     /// An iterator implementation for <see cref="GetEnumerator"/>.
@@ -586,10 +577,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     /// <summary>
     /// Returns a specialized view of the keys of this associated container.
     /// </summary>
-    public virtual KeysContainer Keys()
-    {
-        return new KeysContainer(this);
-    }
+    public virtual KeysContainer Keys => new KeysContainer(this);
 
     /// <summary>
     /// A view of the keys inside this hash map.
@@ -659,10 +647,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
     /// <summary>
     /// </summary>
     /// <returns>Returns a container with all values stored in this map.</returns>
-    public virtual IntContainer Values()
-    {
-        return new ValuesContainer(this);
-    }
+    public virtual IntContainer Values => new ValuesContainer(this);
 
     /// <summary>
     /// A view over the set of values of this map.
@@ -694,14 +679,11 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
 
         public abstract IEnumerator<IntCursor> GetEnumerator();
 
-        public virtual int Size()
-        {
-            return this.pclass.Size();
-        }
+        public virtual int Count => this.pclass.Count;
 
         public virtual int[] ToArray()
         {
-            int[] array = new int[Size()];
+            int[] array = new int[Count];
             int i = 0;
             foreach (IntCursor cursor in this)
             {
@@ -930,7 +912,7 @@ public class IntIntHashMap : IEnumerable<IntIntHashMap.IntIntCursor>, IAccountab
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
         int[] prevValues = this.values;
-        AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        AllocateBuffers(NextBufferSize(mask + 1, Count, loadFactor));
         if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at

@@ -141,25 +141,14 @@ public abstract class QueryNodeProcessorImpl : IQueryNodeProcessor
     }
 
     /// <summary>
-    /// For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.
-    /// </summary>
-    /// <param name="queryConfigHandler">the query configuration handler to be set.</param>
-    /// <remarks>See <c>QueryNodeProcessor.GetQueryConfigHandler()</c></remarks>
-    /// <seealso cref="QueryConfigHandler"/>
-    public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
-    {
-        this.queryConfig = queryConfigHandler;
-    }
-
-    /// <summary>
     /// For reference about this method check: <c>QueryNodeProcessor.GetQueryConfigHandler()</c>.
+    /// <para>For reference about this method check: <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c>.</para>
     /// </summary>
-    /// <returns>QueryConfigHandler the query configuration handler to be set.</returns>
-    /// <remarks>See <c>QueryNodeProcessor.SetQueryConfigHandler(QueryConfigHandler)</c></remarks>
-    /// <seealso cref="QueryConfigHandler"/>
-    public virtual QueryConfigHandler GetQueryConfigHandler()
+    /// <value>The query configuration handler to be set.</value>
+    public virtual QueryConfigHandler QueryConfigHandler
     {
-        return this.queryConfig;
+        get => this.queryConfig;
+        set => this.queryConfig = value;
     }
 
     /// <summary>

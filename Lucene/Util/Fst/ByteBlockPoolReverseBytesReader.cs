@@ -32,14 +32,10 @@ internal sealed class ByteBlockPoolReverseBytesReader : FST.BytesReader
         pos -= numBytes;
     }
 
-    public override long GetPosition()
+    public override long Position
     {
-        return pos + posDelta;
-    }
-
-    public override void SetPosition(long pos)
-    {
-        this.pos = pos - posDelta;
+        get => pos + posDelta;
+        set => this.pos = value - posDelta;
     }
 
     public void SetPosDelta(long posDelta)

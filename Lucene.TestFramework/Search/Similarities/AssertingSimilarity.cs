@@ -16,24 +16,24 @@ public class AssertingSimilarity : Similarity
     {
         if (Asserts.Enabled && !(state != null))
             throw new InvalidOperationException("state!=null");
-        if (Asserts.Enabled && !(state.GetLength() > 0))
+        if (Asserts.Enabled && !(state.Length > 0))
             throw new InvalidOperationException("state.GetLength()>0");
-        if (Asserts.Enabled && !(state.GetPosition() >= 0))
+        if (Asserts.Enabled && !(state.Position >= 0))
             throw new InvalidOperationException("state.GetPosition()>=0");
-        if (Asserts.Enabled && !(state.GetOffset() >= 0))
+        if (Asserts.Enabled && !(state.Offset >= 0))
             throw new InvalidOperationException("state.GetOffset()>=0");
         // TODO: seems to be 0 for omitTFAP?
-        if (Asserts.Enabled && !(state.GetMaxTermFrequency() >= 0))
+        if (Asserts.Enabled && !(state.MaxTermFrequency >= 0))
             throw new InvalidOperationException("state.GetMaxTermFrequency()>=0");
-        if (Asserts.Enabled && !(state.GetMaxTermFrequency() <= state.GetLength()))
+        if (Asserts.Enabled && !(state.MaxTermFrequency <= state.Length))
             throw new InvalidOperationException("state.GetMaxTermFrequency()<=state.GetLength()");
-        if (Asserts.Enabled && !(state.GetNumOverlap() >= 0))
+        if (Asserts.Enabled && !(state.NumOverlap >= 0))
             throw new InvalidOperationException("state.GetNumOverlap()>=0");
-        if (Asserts.Enabled && !(state.GetNumOverlap() < state.GetLength()))
+        if (Asserts.Enabled && !(state.NumOverlap < state.Length))
             throw new InvalidOperationException("state.GetNumOverlap()<state.GetLength()");
-        if (Asserts.Enabled && !(state.GetUniqueTermCount() > 0))
+        if (Asserts.Enabled && !(state.UniqueTermCount > 0))
             throw new InvalidOperationException("state.GetUniqueTermCount()>0");
-        if (Asserts.Enabled && !(state.GetUniqueTermCount() <= state.GetLength()))
+        if (Asserts.Enabled && !(state.UniqueTermCount <= state.Length))
             throw new InvalidOperationException("state.GetUniqueTermCount()<=state.GetLength()");
         long norm = @delegate.ComputeNorm(state);
         if (Asserts.Enabled && !(norm != 0))
@@ -41,7 +41,7 @@ public class AssertingSimilarity : Similarity
         return norm;
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         if (Asserts.Enabled && !(boost >= 0))
             throw new InvalidOperationException("boost>=0");
@@ -56,7 +56,7 @@ public class AssertingSimilarity : Similarity
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
-        Similarity.SimScorer scorer = @delegate.Scorer(boost, fieldStats, termStats);
+        Similarity.SimScorer scorer = @delegate.GetScorer(boost, fieldStats, termStats);
         if (Asserts.Enabled && !(scorer != null))
             throw new InvalidOperationException("scorer!=null");
         return new AssertingSimScorer(scorer, boost);
@@ -95,16 +95,16 @@ public class AssertingSimilarity : Similarity
             // freq in bounds
             if (Asserts.Enabled && !(freq != null))
                 throw new InvalidOperationException("freq!=null");
-            if (Asserts.Enabled && !float.IsFinite(freq.GetValue().FloatValue()))
+            if (Asserts.Enabled && !float.IsFinite(freq.Value.FloatValue))
                 throw new InvalidOperationException("Float.IsFinite(freq.GetValue().FloatValue())");
             // result in bounds
             Explanation explanation = @delegate.Explain(freq, norm);
             if (Asserts.Enabled && !(explanation != null))
                 throw new InvalidOperationException("explanation!=null");
-            if (Asserts.Enabled && !float.IsFinite(explanation.GetValue().FloatValue()))
+            if (Asserts.Enabled && !float.IsFinite(explanation.Value.FloatValue))
                 throw new InvalidOperationException("Float.IsFinite(explanation.GetValue().FloatValue())");
             // result matches score exactly
-            if (Asserts.Enabled && !(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))
+            if (Asserts.Enabled && !(explanation.Value.FloatValue == @delegate.Score(freq.Value.FloatValue, norm)))
                 throw new InvalidOperationException("explanation.GetValue().FloatValue()==@delegate.Score(freq.GetValue().FloatValue(),norm)");
             return explanation;
         }

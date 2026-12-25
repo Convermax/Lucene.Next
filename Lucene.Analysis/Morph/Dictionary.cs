@@ -12,7 +12,7 @@ public interface IDictionary<T>
     /// <returns>left id</returns>
     int GetLeftId(int morphId)
     {
-        return GetMorphAttributes().GetLeftId(morphId);
+        return MorphAttributes.GetLeftId(morphId);
     }
 
     /// <summary>
@@ -21,7 +21,7 @@ public interface IDictionary<T>
     /// <returns>right id</returns>
     int GetRightId(int morphId)
     {
-        return GetMorphAttributes().GetRightId(morphId);
+        return MorphAttributes.GetRightId(morphId);
     }
 
     /// <summary>
@@ -30,8 +30,8 @@ public interface IDictionary<T>
     /// <returns>word's cost</returns>
     int GetWordCost(int morphId)
     {
-        return GetMorphAttributes().GetWordCost(morphId);
+        return MorphAttributes.GetWordCost(morphId);
     }
 
-    T GetMorphAttributes();
+    T MorphAttributes { get; }
 }

@@ -83,9 +83,9 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
             this.vectorValues = vectorValues;
         }
 
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
-            return new PrefetchableUpdatableRandomVectorScorer(this.randomVectorScorerSupplier.Scorer(), vectorValues);
+            return new PrefetchableUpdatableRandomVectorScorer(this.randomVectorScorerSupplier.GetScorer(), vectorValues);
         }
 
         public IRandomVectorScorerSupplier Copy()
@@ -111,7 +111,7 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
         /// </summary>
         /// <param name="delegate">the underlying scorer to delegate to</param>
         public PrefetchableRandomVectorScorer(IRandomVectorScorer.AbstractRandomVectorScorer @delegate)
-            : base(@delegate.Values())
+            : base(@delegate.Values)
         {
             this.@delegate = @delegate;
         }
@@ -137,14 +137,11 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
         /// <exception cref="IOException">if an I/O error occurs</exception>
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
-            Values().Prefetch(nodes, numNodes);
+            Values.Prefetch(nodes, numNodes);
             return ((IRandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
         }
 
-        public override int MaxOrd()
-        {
-            return @delegate.MaxOrd();
-        }
+        public override int MaxOrd => @delegate.MaxOrd;
 
         public override int OrdToDoc(int ord)
         {
@@ -156,10 +153,7 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
             return @delegate.GetAcceptOrds(acceptDocs);
         }
 
-        public override KnnVectorValues Values()
-        {
-            return @delegate.Values();
-        }
+        public override KnnVectorValues Values => @delegate.Values;
     }
 
     /// <summary>
@@ -211,14 +205,11 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
         /// <exception cref="IOException">if an I/O error occurs</exception>
         public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
-            Values().Prefetch(nodes, numNodes);
+            Values.Prefetch(nodes, numNodes);
             return ((IRandomVectorScorer)@delegate).BulkScore(nodes, scores, numNodes);
         }
 
-        public override int MaxOrd()
-        {
-            return @delegate.MaxOrd();
-        }
+        public override int MaxOrd => @delegate.MaxOrd;
 
         public override int OrdToDoc(int ord)
         {
@@ -230,9 +221,6 @@ public class PrefetchableFlatVectorScorer : IFlatVectorsScorer
             return @delegate.GetAcceptOrds(acceptDocs);
         }
 
-        public override KnnVectorValues Values()
-        {
-            return base.Values();
-        }
+        public override KnnVectorValues Values => base.Values;
     }
 }

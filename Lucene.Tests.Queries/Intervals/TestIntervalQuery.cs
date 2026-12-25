@@ -112,7 +112,7 @@ public class TestIntervalQuery : LuceneTestCase
         IntervalQuery f2w1 = new IntervalQuery(field2, Intervals.Term("w1"));
         AssertTrue(f2w1.ToString().Contains(field2 + ":"));
         AssertFalse("suppress default field", f2w1.ToString(field2).Contains(field2));
-        Explanation explain = searcher.Explain(new IntervalQuery(field, Intervals.Ordered(Intervals.Term("w1"), Intervals.Term("w2"))), searcher.Search(fieldW1, 1).scoreDocs[0].doc);
+        Explanation explain = searcher.Explain(new IntervalQuery(field, Intervals.Ordered(Intervals.Term("w1"), Intervals.Term("w2"))), searcher.Search(fieldW1, 1).ScoreDocs[0].Doc);
         AssertTrue(explain.ToString().Contains(field));
     }
 
@@ -245,45 +245,45 @@ public class TestIntervalQuery : LuceneTestCase
         IntervalsSource source = Intervals.Ordered(Intervals.Or(Intervals.Term("w1"), Intervals.Term("w2")), Intervals.Term("w3"));
         Query q = new IntervalQuery(field, source);
         TopDocs td = searcher.Search(q, 10);
-        AssertEquals(5, td.totalHits.value);
-        AssertEquals(1, td.scoreDocs[0].doc);
-        AssertEquals(3, td.scoreDocs[1].doc);
-        AssertEquals(0, td.scoreDocs[2].doc);
-        AssertEquals(5, td.scoreDocs[3].doc);
-        AssertEquals(2, td.scoreDocs[4].doc);
+        AssertEquals(5, td.TotalHits.Value);
+        AssertEquals(1, td.ScoreDocs[0].Doc);
+        AssertEquals(3, td.ScoreDocs[1].Doc);
+        AssertEquals(0, td.ScoreDocs[2].Doc);
+        AssertEquals(5, td.ScoreDocs[3].Doc);
+        AssertEquals(2, td.ScoreDocs[4].Doc);
         Query boostQ = new BoostQuery(q, 2);
         TopDocs boostTD = searcher.Search(boostQ, 10);
-        AssertEquals(5, boostTD.totalHits.value);
+        AssertEquals(5, boostTD.TotalHits.Value);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals(td.scoreDocs[i].score * 2, boostTD.scoreDocs[i].score, 0);
+            AssertEquals(td.ScoreDocs[i].Score * 2, boostTD.ScoreDocs[i].Score, 0);
         }
 
         // change the pivot - order should remain the same
         Query q1 = new IntervalQuery(field, source, 2);
         TopDocs td1 = searcher.Search(q1, 10);
-        AssertEquals(5, td1.totalHits.value);
+        AssertEquals(5, td1.TotalHits.Value);
         // freq=pivot
-        AssertEquals(0.5F, td1.scoreDocs[0].score, 0);
+        AssertEquals(0.5F, td1.ScoreDocs[0].Score, 0);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals(td.scoreDocs[i].doc, td1.scoreDocs[i].doc);
+            AssertEquals(td.ScoreDocs[i].Doc, td1.ScoreDocs[i].Doc);
         }
 
         // increase the exp, docs higher than pivot should get a higher score, and vice versa
         Query q2 = new IntervalQuery(field, source, 1.2F, 2F);
         TopDocs td2 = searcher.Search(q2, 10);
-        AssertEquals(5, td2.totalHits.value);
+        AssertEquals(5, td2.TotalHits.Value);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals(td.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            AssertEquals(td.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
             if (i < 2)
             {
-                AssertTrue(td.scoreDocs[i].score < td2.scoreDocs[i].score);
+                AssertTrue(td.ScoreDocs[i].Score < td2.ScoreDocs[i].Score);
             }
             else
             {
-                AssertTrue(td.scoreDocs[i].score > td2.scoreDocs[i].score);
+                AssertTrue(td.ScoreDocs[i].Score > td2.ScoreDocs[i].Score);
             }
         }
 
@@ -306,7 +306,7 @@ public class TestIntervalQuery : LuceneTestCase
 
     public virtual void TestExtendDisjunctions()
     {
-        Query q = new IntervalQuery(field, Or(Term("XXX"), Containing(Extend(Term("message"), 0, 10), Term("intend"))));
+        Query q = new IntervalQuery(field, Or(Intervals.Term("XXX"), Containing(Extend(Intervals.Term("message"), 0, 10), Intervals.Term("intend"))));
         CheckHits(q, new int[] { });
     }
 

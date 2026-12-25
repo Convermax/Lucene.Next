@@ -21,14 +21,14 @@ public class CheckHits : JUnitAssert
             ignore.Add(results[i]);
         }
 
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         for (int doc = 0; doc < maxDoc; doc++)
         {
             if (ignore.Contains(doc))
                 continue;
             Explanation exp = searcher.Explain(q, doc);
             AssertNotNull("Explanation of [[" + d + "]] for #" + doc + " is null", exp);
-            AssertFalse("Explanation of [[" + d + "]] for #" + doc + " doesn't indicate non-match: " + exp.ToString(), exp.IsMatch());
+            AssertFalse("Explanation of [[" + d + "]] for #" + doc + " doesn't indicate non-match: " + exp.ToString(), exp.IsMatch);
         }
     }
 
@@ -105,13 +105,10 @@ public class CheckHits : JUnitAssert
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            @base = context.docBase;
+            @base = context.DocBase;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     /// <summary>
@@ -127,7 +124,7 @@ public class CheckHits : JUnitAssert
     /// <remarks>@see#checkHitCollector</remarks>
     public static void DoCheckHits(Random random, Query query, string defaultFieldName, IndexSearcher searcher, int[] results)
     {
-        ScoreDoc[] hits = searcher.Search(query, Math.Max(10, results.Length * 2)).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, Math.Max(10, results.Length * 2)).ScoreDocs;
         ISet<int> correct = new TreeSet<int>();
         foreach (int result in results)
         {
@@ -137,7 +134,7 @@ public class CheckHits : JUnitAssert
         ISet<int> actual = new TreeSet<int>();
         foreach (ScoreDoc hit in hits)
         {
-            actual.Add(hit.doc);
+            actual.Add(hit.Doc);
         }
 
         AssertEquals(query.ToString(defaultFieldName), correct, actual);
@@ -152,7 +149,7 @@ public class CheckHits : JUnitAssert
         AssertEquals(mes + " nr of hits", hits.Length, results.Length);
         for (int i = 0; i < results.Length; i++)
         {
-            AssertEquals(mes + " doc nrs for hit " + i, results[i], hits[i].doc);
+            AssertEquals(mes + " doc nrs for hit " + i, results[i], hits[i].Doc);
         }
     }
 
@@ -177,14 +174,14 @@ public class CheckHits : JUnitAssert
 
         for (int i = 0; i < hits1.Length; i++)
         {
-            if (hits1[i].doc != hits2[i].doc)
+            if (hits1[i].Doc != hits2[i].Doc)
             {
                 Fail(("Hit " + i) + (" docnumbers don't match\n" + Hits2str(hits1, hits2, 0, 0)) + ("for query:" + query.ToString()));
             }
 
-            if ((hits1[i].doc != hits2[i].doc) || Math.Abs(hits1[i].score - hits2[i].score) > scoreTolerance)
+            if ((hits1[i].Doc != hits2[i].Doc) || Math.Abs(hits1[i].Score - hits2[i].Score) > scoreTolerance)
             {
-                Fail(("Hit " + i) + (", doc nrs " + hits1[i].doc) + (" and " + hits2[i].doc) + ("\nunequal       : " + hits1[i].score) + ("\n           and: " + hits2[i].score) + ("\nfor query:" + query.ToString()));
+                Fail(("Hit " + i) + (", doc nrs " + hits1[i].Doc) + (" and " + hits2[i].Doc) + ("\nunequal       : " + hits1[i].Score) + ("\n           and: " + hits2[i].Score) + ("\nfor query:" + query.ToString()));
             }
         }
     }
@@ -206,7 +203,7 @@ public class CheckHits : JUnitAssert
             sb.Append("hit=").Append(i).Append(':');
             if (i < len1)
             {
-                sb.Append(" doc").Append(hits1[i].doc).Append('=').Append(hits1[i].score).Append(" shardIndex=").Append(hits1[i].shardIndex);
+                sb.Append(" doc").Append(hits1[i].Doc).Append('=').Append(hits1[i].Score).Append(" shardIndex=").Append(hits1[i].ShardIndex);
             }
             else
             {
@@ -216,7 +213,7 @@ public class CheckHits : JUnitAssert
             sb.Append(",\t");
             if (i < len2)
             {
-                sb.Append(" doc").Append(hits2[i].doc).Append('=').Append(hits2[i].score).Append(" shardIndex=").Append(hits2[i].shardIndex);
+                sb.Append(" doc").Append(hits2[i].Doc).Append('=').Append(hits2[i].Score).Append(" shardIndex=").Append(hits2[i].ShardIndex);
             }
 
             sb.Append('\n');
@@ -228,19 +225,19 @@ public class CheckHits : JUnitAssert
     public static string TopdocsString(TopDocs docs, int start, int end)
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append("TopDocs totalHits=").Append(docs.totalHits).Append(" top=").Append(docs.scoreDocs.Length).Append('\n');
+        sb.Append("TopDocs totalHits=").Append(docs.TotalHits).Append(" top=").Append(docs.ScoreDocs.Length).Append('\n');
         if (end <= 0)
-            end = docs.scoreDocs.Length;
+            end = docs.ScoreDocs.Length;
         else
-            end = Math.Min(end, docs.scoreDocs.Length);
+            end = Math.Min(end, docs.ScoreDocs.Length);
         for (int i = start; i < end; i++)
         {
             sb.Append('\t');
             sb.Append(i);
             sb.Append(") doc=");
-            sb.Append(docs.scoreDocs[i].doc);
+            sb.Append(docs.ScoreDocs[i].Doc);
             sb.Append("\tscore=");
-            sb.Append(docs.scoreDocs[i].score);
+            sb.Append(docs.ScoreDocs[i].Score);
             sb.Append('\n');
         }
 
@@ -350,7 +347,7 @@ public class CheckHits : JUnitAssert
      // TODO: speed up this method to not be so slow
     public static void VerifyExplanation(string q, int doc, float score, bool deep, Explanation expl)
     {
-        float value = expl.GetValue().FloatValue();
+        float value = expl.Value.FloatValue;
         // TODO: clean this up if we use junit 5 (the assert message is costly)
         try
         {
@@ -363,28 +360,28 @@ public class CheckHits : JUnitAssert
 
         if (!deep)
             return;
-        Explanation[] detail = expl.GetDetails();
+        Explanation[] detail = expl.Details;
         // TODO: can we improve this entire method? it's really geared to work only with TF/IDF
-        if (expl.GetDescription().EndsWith("computed from:", StringComparison.Ordinal))
+        if (expl.Description.EndsWith("computed from:", StringComparison.Ordinal))
         {
             // something more complicated.
             return;
         }
 
-        string descr = expl.GetDescription().ToLowerCase(Locale.Root);
+        string descr = expl.Description.ToLowerCase(Locale.Root);
         if (descr.StartsWith("score based on ", StringComparison.Ordinal) && descr.Contains("child docs in range"))
         {
             AssertTrue("Child doc explanations are missing", detail.Length > 0);
         }
 
-        if (detail.Length > 0 && expl.IsMatch())
+        if (detail.Length > 0 && expl.IsMatch)
         {
             if (detail.Length == 1 && ComputedFromPattern.Matcher(descr).Matches() == false)
             {
                 // simple containment, unless it's a freq of: (which lets a query explain how the freq is
                 // calculated),
                 // just verify contained expl has same score
-                if (expl.GetDescription().EndsWith("with freq of:", StringComparison.Ordinal) == false && (score >= 0 || expl.GetDescription().EndsWith("times others of:", StringComparison.Ordinal) == false))
+                if (expl.Description.EndsWith("with freq of:", StringComparison.Ordinal) == false && (score >= 0 || expl.Description.EndsWith("times others of:", StringComparison.Ordinal) == false))
                 {
                     VerifyExplanation(q, doc, score, deep, detail[0]);
                 }
@@ -434,7 +431,7 @@ public class CheckHits : JUnitAssert
                 double maxError = 0;
                 for (int i = 0; i < detail.Length; i++)
                 {
-                    float dval = detail[i].GetValue().FloatValue();
+                    float dval = detail[i].Value.FloatValue;
                     VerifyExplanation(q, doc, dval, deep, detail[i]);
                     product *= dval;
                     sum += dval;
@@ -595,18 +592,15 @@ public class CheckHits : JUnitAssert
 
             AssertNotNull("Explanation of [[" + d + "]] for #" + doc + " is null", exp);
             VerifyExplanation(d, doc, scorer.Score(), deep, exp);
-            AssertTrue("Explanation of [[" + d + "]] for #" + doc + " does not indicate match: " + exp.ToString(), exp.IsMatch());
+            AssertTrue("Explanation of [[" + d + "]] for #" + doc + " does not indicate match: " + exp.ToString(), exp.IsMatch);
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            @base = context.docBase;
+            @base = context.DocBase;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     /// <summary>
@@ -637,21 +631,18 @@ public class CheckHits : JUnitAssert
 
         public override void Collect(int doc)
         {
-            IMatches matches = this.weight.Matches(context, doc);
-            AssertNotNull("Unexpected null Matches object in doc" + doc + " for query " + this.weight.GetQuery(), matches);
+            IMatches matches = this.weight.GetMatches(context, doc);
+            AssertNotNull("Unexpected null Matches object in doc" + doc + " for query " + this.weight.Query, matches);
             if (collectedOnce && lastCheckedDoc != doc - 1)
             {
-                AssertNull("Unexpected non-null Matches object in non-matching doc" + doc + " for query " + this.weight.GetQuery(), this.weight.Matches(context, doc - 1));
+                AssertNull("Unexpected non-null Matches object in non-matching doc" + doc + " for query " + this.weight.Query, this.weight.GetMatches(context, doc - 1));
             }
 
             collectedOnce = true;
             lastCheckedDoc = doc;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     public static void CheckTopScores(Random random, Query query, IndexSearcher searcher)
@@ -669,7 +660,7 @@ public class CheckHits : JUnitAssert
         TopScoreDocCollectorManager topScores = new TopScoreDocCollectorManager(numHits, null, 1); // TopScores
         TopDocs completeTopDocs = searcher.Search(query, complete);
         TopDocs topScoresTopDocs = searcher.Search(query, topScores);
-        CheckEqual(query, completeTopDocs.scoreDocs, topScoresTopDocs.scoreDocs);
+        CheckEqual(query, completeTopDocs.ScoreDocs, topScoresTopDocs.ScoreDocs);
     }
 
     private static void DoCheckMaxScores(Random random, Query query, IndexSearcher searcher)
@@ -678,10 +669,10 @@ public class CheckHits : JUnitAssert
         Weight w1 = searcher.CreateWeight(query, ScoreMode.Complete, 1);
         Weight w2 = searcher.CreateWeight(query, ScoreMode.TopScores, 1);
         // Check boundaries and max scores when iterating all matches
-        foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
         {
-            Scorer s1 = w1.Scorer(ctx);
-            ScorerSupplier ss2 = w2.ScorerSupplier(ctx);
+            Scorer s1 = w1.GetScorer(ctx);
+            ScorerSupplier ss2 = w2.GetScorerSupplier(ctx);
             Scorer s2;
             if (ss2 == null)
             {
@@ -696,20 +687,20 @@ public class CheckHits : JUnitAssert
 
             if (s1 == null)
             {
-                AssertTrue(s2 == null || s2.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs);
+                AssertTrue(s2 == null || s2.GetIterator().NextDoc() == DocIdSetIterator.NoMoreDocs);
                 continue;
             }
 
             if (s2 == null)
             {
-                AssertTrue(s1.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs);
+                AssertTrue(s1.GetIterator().NextDoc() == DocIdSetIterator.NoMoreDocs);
                 continue;
             }
 
-            TwoPhaseIterator twoPhase1 = s1.TwoPhaseIterator();
-            TwoPhaseIterator twoPhase2 = s2.TwoPhaseIterator();
-            DocIdSetIterator approx1 = twoPhase1 == null ? s1.GetEnumerator() : twoPhase1.Approximation();
-            DocIdSetIterator approx2 = twoPhase2 == null ? s2.GetEnumerator() : twoPhase2.Approximation();
+            TwoPhaseIterator twoPhase1 = s1.GetTwoPhaseIterator();
+            TwoPhaseIterator twoPhase2 = s2.GetTwoPhaseIterator();
+            DocIdSetIterator approx1 = twoPhase1 == null ? s1.GetIterator() : twoPhase1.Approximation;
+            DocIdSetIterator approx2 = twoPhase2 == null ? s2.GetIterator() : twoPhase2.Approximation;
             int upTo = -1;
             float maxScore = 0;
             float minScore = 0;
@@ -754,10 +745,10 @@ public class CheckHits : JUnitAssert
         }
 
         // Now check advancing
-        foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
         {
-            Scorer s1 = w1.Scorer(ctx);
-            ScorerSupplier ss2 = w2.ScorerSupplier(ctx);
+            Scorer s1 = w1.GetScorer(ctx);
+            ScorerSupplier ss2 = w2.GetScorerSupplier(ctx);
             Scorer s2;
             if (ss2 == null)
             {
@@ -772,26 +763,26 @@ public class CheckHits : JUnitAssert
 
             if (s1 == null)
             {
-                AssertTrue(s2 == null || s2.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs);
+                AssertTrue(s2 == null || s2.GetIterator().NextDoc() == DocIdSetIterator.NoMoreDocs);
                 continue;
             }
 
             if (s2 == null)
             {
-                AssertTrue(s1.GetEnumerator().NextDoc() == DocIdSetIterator.NoMoreDocs);
+                AssertTrue(s1.GetIterator().NextDoc() == DocIdSetIterator.NoMoreDocs);
                 continue;
             }
 
-            TwoPhaseIterator twoPhase1 = s1.TwoPhaseIterator();
-            TwoPhaseIterator twoPhase2 = s2.TwoPhaseIterator();
-            DocIdSetIterator approx1 = twoPhase1 == null ? s1.GetEnumerator() : twoPhase1.Approximation();
-            DocIdSetIterator approx2 = twoPhase2 == null ? s2.GetEnumerator() : twoPhase2.Approximation();
+            TwoPhaseIterator twoPhase1 = s1.GetTwoPhaseIterator();
+            TwoPhaseIterator twoPhase2 = s2.GetTwoPhaseIterator();
+            DocIdSetIterator approx1 = twoPhase1 == null ? s1.GetIterator() : twoPhase1.Approximation;
+            DocIdSetIterator approx2 = twoPhase2 == null ? s2.GetIterator() : twoPhase2.Approximation;
             int upTo = -1;
             float minScore = 0;
             float maxScore = 0;
             while (true)
             {
-                int doc2 = s2.DocID();
+                int doc2 = s2.DocID;
                 bool advance;
                 int target;
                 if (random.NextBoolean())
@@ -803,7 +794,7 @@ public class CheckHits : JUnitAssert
                 {
                     advance = true;
                     int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NoMoreDocs - doc2);
-                    target = s2.DocID() + delta;
+                    target = s2.DocID + delta;
                 }
 
                 if (target > upTo && random.NextBoolean())

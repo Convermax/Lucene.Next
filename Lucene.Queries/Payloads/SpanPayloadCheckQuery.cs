@@ -81,10 +81,7 @@ public class SpanPayloadCheckQuery : SpanQuery
         this.operation = operation;
     }
 
-    public override string GetField()
-    {
-        return match.GetField();
-    }
+    public override string Field => match.Field;
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
@@ -105,7 +102,7 @@ public class SpanPayloadCheckQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(match.GetField()))
+        if (visitor.AcceptField(match.Field))
         {
             match.Visit(visitor.GetSubVisitor(Occur.Must, this));
         }
@@ -152,15 +149,15 @@ public class SpanPayloadCheckQuery : SpanQuery
             }
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             if (field == null)
             {
                 return null;
             }
 
-            Terms terms = context.Reader().Terms(field);
-            if (terms != null && terms.HasPositions() == false)
+            Terms terms = context.Reader.GetTerms(field);
+            if (terms != null && terms.HasPositions == false)
             {
                 throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run SpanQuery (query=" + this.parentQuery + ")");
             }
@@ -171,8 +168,8 @@ public class SpanPayloadCheckQuery : SpanQuery
                 return null;
             }
 
-            NumericDocValues norms = context.Reader().GetNormValues(field);
-            var scorer = new SpanScorer(spans, GetSimScorer(), norms);
+            NumericDocValues norms = context.Reader.GetNormValues(field);
+            var scorer = new SpanScorer(spans, SimScorer, norms);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -264,7 +261,7 @@ public class SpanPayloadCheckQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        int result = ClassHash();
+        int result = ClassHash;
         result = 31 * result + match.GetHashCode();
         result = 31 * result + Objects.Hash(payloadToMatch);
         result = 31 * result + operation.GetHashCode();

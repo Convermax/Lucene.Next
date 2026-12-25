@@ -17,13 +17,7 @@ public sealed class FlatVectorScorerUtil
     /// Returns a FlatVectorsScorer that supports the Lucene99 format. Scorers retrieved through this
     /// method may be optimized on certain platforms. Otherwise, a DefaultFlatVectorScorer is returned.
     /// </summary>
-    public static IFlatVectorsScorer GetLucene99FlatVectorsScorer()
-    {
-        return Impl.GetLucene99FlatVectorsScorer();
-    }
+    public static IFlatVectorsScorer Lucene99FlatVectorsScorer => Impl.Lucene99FlatVectorsScorer;
 
-    public static IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
-    {
-        return Impl.GetLucene99ScalarQuantizedVectorsScorer();
-    }
+    public static IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => Impl.Lucene99ScalarQuantizedVectorsScorer;
 }

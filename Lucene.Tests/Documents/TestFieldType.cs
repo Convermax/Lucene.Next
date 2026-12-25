@@ -18,7 +18,7 @@ public class TestFieldType : LuceneTestCase
         ft3.SetIndexOptions(IndexOptions.DocsAndFreqs);
         AssertFalse(ft3.Equals(ft));
         FieldType ft4 = new FieldType();
-        ft4.SetDocValuesType(DocValuesType.Binary);
+        ft4.DocValuesType = DocValuesType.Binary;
         AssertFalse(ft4.Equals(ft));
         FieldType ft5 = new FieldType();
         ft5.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
@@ -63,8 +63,8 @@ public class TestFieldType : LuceneTestCase
         FieldType ft = new FieldType();
         ft.PutAttribute("dummy", "d");
         ft.PutAttribute("dummy", "a");
-        AssertEquals(ft.GetAttributes().Count, 1);
-        AssertEquals(ft.GetAttributes()["dummy"], "a");
+        AssertEquals(ft.Attributes.Count, 1);
+        AssertEquals(ft.Attributes["dummy"], "a");
     }
 
     private static object RandomValue(Type clazz)
@@ -93,7 +93,7 @@ public class TestFieldType : LuceneTestCase
         FieldType ft = new FieldType();
         foreach (MethodInfo method in typeof(FieldType).GetMethods())
         {
-            if (method.Name.StartsWith("Set"))
+            if (method.Name.StartsWith("Set") || method.Name.StartsWith("set_"))
             {
                 Type[] parameterTypes = method.GetParameters().Select(p => p.ParameterType).ToArray();
                 object[] args = new object[parameterTypes.Length];

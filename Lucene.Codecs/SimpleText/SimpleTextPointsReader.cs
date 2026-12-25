@@ -18,8 +18,8 @@ internal class SimpleTextPointsReader : PointsReader
         // Initialize readers now:
         // Read index:
         Dictionary<string, long> fieldToFileOffset = new Dictionary<string, long>();
-        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
-        using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
+        string indexFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, SimpleTextPointsFormat.PointIndexExtension);
+        using (ChecksumIndexInput @in = readState.Directory.OpenChecksumInput(indexFileName))
         {
             ReadLine(@in);
             int count = ParseInt(FieldCount);
@@ -35,11 +35,11 @@ internal class SimpleTextPointsReader : PointsReader
             SimpleTextUtil.CheckFooter(@in);
         }
 
-        string fileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.PointExtension);
-        dataIn = readState.directory.OpenInput(fileName, IOContext.Default);
+        string fileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, SimpleTextPointsFormat.PointExtension);
+        dataIn = readState.Directory.OpenInput(fileName, IOContext.Default);
         try
         {
-            foreach (KeyValuePair<string, long> ent in fieldToFileOffset.EntrySet())
+            foreach (KeyValuePair<string, long> ent in fieldToFileOffset.GetEntrySet())
             {
                 readers.Put(ent.GetKey(), InitReader(ent.GetValue()));
             }
@@ -71,13 +71,13 @@ internal class SimpleTextPointsReader : PointsReader
         if (Asserts.Enabled && !StartsWith(MinValue))
             throw new InvalidOperationException("StartsWith(MIN_VALUE)");
         BytesRef minValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MinValue));
-        if (Asserts.Enabled && !(minValue.length == numIndexDims * bytesPerDim))
+        if (Asserts.Enabled && !(minValue.Length == numIndexDims * bytesPerDim))
             throw new InvalidOperationException("minValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
         if (Asserts.Enabled && !StartsWith(MaxValue))
             throw new InvalidOperationException("StartsWith(MAX_VALUE)");
         BytesRef maxValue = SimpleTextUtil.FromBytesRefString(StripPrefix(MaxValue));
-        if (Asserts.Enabled && !(maxValue.length == numIndexDims * bytesPerDim))
+        if (Asserts.Enabled && !(maxValue.Length == numIndexDims * bytesPerDim))
             throw new InvalidOperationException("maxValue.length==numIndexDims*bytesPerDim");
         ReadLine(dataIn);
         if (Asserts.Enabled && !StartsWith(PointCount))
@@ -122,12 +122,12 @@ internal class SimpleTextPointsReader : PointsReader
             if (Asserts.Enabled && !StartsWith(SplitValue))
                 throw new InvalidOperationException("StartsWith(SPLIT_VALUE)");
             BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(SplitValue));
-            if (Asserts.Enabled && !(br.length == bytesPerDim))
+            if (Asserts.Enabled && !(br.Length == bytesPerDim))
                 throw new InvalidOperationException("br.length==bytesPerDim");
-            Array.Copy(br.bytes, br.offset, splitPackedValues, address, bytesPerDim);
+            Array.Copy(br.Bytes, br.Offset, splitPackedValues, address, bytesPerDim);
         }
 
-        return new SimpleTextBKDReader(dataIn, numDataDims, numIndexDims, maxPointsInLeafNode, bytesPerDim, leafBlockFPs, splitPackedValues, minValue.bytes, maxValue.bytes, pointCount, docCount);
+        return new SimpleTextBKDReader(dataIn, numDataDims, numIndexDims, maxPointsInLeafNode, bytesPerDim, leafBlockFPs, splitPackedValues, minValue.Bytes, maxValue.Bytes, pointCount, docCount);
     }
 
     private void ReadLine(IndexInput @in)
@@ -156,18 +156,18 @@ internal class SimpleTextPointsReader : PointsReader
 
     private string StripPrefix(BytesRef prefix)
     {
-        return Encoding.UTF8.GetString(scratch.Bytes(), prefix.length, scratch.Length() - prefix.length);
+        return Encoding.UTF8.GetString(scratch.Bytes, prefix.Length, scratch.Length - prefix.Length);
     }
 
     public override PointValues GetValues(string fieldName)
     {
-        FieldInfo fieldInfo = readState.fieldInfos.FieldInfo(fieldName);
+        FieldInfo fieldInfo = readState.FieldInfos.GetFieldInfo(fieldName);
         if (fieldInfo == null)
         {
             throw new ArgumentException("field=\"" + fieldName + "\" is unrecognized");
         }
 
-        if (fieldInfo.GetPointDimensionCount() == 0)
+        if (fieldInfo.PointDimensionCount == 0)
         {
             throw new ArgumentException("field=\"" + fieldName + "\" did not index points");
         }
@@ -182,17 +182,17 @@ internal class SimpleTextPointsReader : PointsReader
         clone.Seek(0);
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
-        long footerStartPos = clone.Length() - (SimpleTextUtil.checksum.length + 21);
+        long footerStartPos = clone.Length - (SimpleTextUtil.checksum.Length + 21);
         ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
-            if (input.GetFilePointer() >= footerStartPos)
+            if (input.FilePointer >= footerStartPos)
             {
                 // Make sure we landed at precisely the right location:
-                if (input.GetFilePointer() != footerStartPos)
+                if (input.FilePointer != footerStartPos)
                 {
-                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.FilePointer + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);
@@ -208,6 +208,6 @@ internal class SimpleTextPointsReader : PointsReader
 
     public override string ToString()
     {
-        return "SimpleTextPointsReader(segment=" + readState.segmentInfo.name + " maxDoc=" + readState.segmentInfo.MaxDoc() + ")";
+        return "SimpleTextPointsReader(segment=" + readState.SegmentInfo.Name + " maxDoc=" + readState.SegmentInfo.MaxDoc + ")";
     }
 }

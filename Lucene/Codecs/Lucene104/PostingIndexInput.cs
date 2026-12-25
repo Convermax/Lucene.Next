@@ -11,11 +11,11 @@ namespace Lucene.Codecs.Lucene104;
 public sealed class PostingIndexInput
 {
     private static readonly VectorizationProvider vectorizationProvider = VectorizationProvider.GetInstance();
-    public readonly ForUtil forUtil;
+    public readonly ForUtil ForUtil;
     private readonly PostingDecodingUtil postingDecodingUtil;
     public PostingIndexInput(IndexInput @in, ForUtil forUtil)
     {
-        this.forUtil = forUtil;
+        this.ForUtil = forUtil;
         this.postingDecodingUtil = vectorizationProvider.NewPostingDecodingUtil(@in);
     }
 
@@ -24,6 +24,6 @@ public sealed class PostingIndexInput
     /// </summary>
     public void Decode(int bitsPerValue, int[] ints)
     {
-        forUtil.Decode(bitsPerValue, postingDecodingUtil, ints);
+        ForUtil.Decode(bitsPerValue, postingDecodingUtil, ints);
     }
 }

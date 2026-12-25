@@ -21,7 +21,7 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
 {
     public TokenizedPhraseQueryNode()
     {
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
     }
 
@@ -65,21 +65,24 @@ public class TokenizedPhraseQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence GetField()
+    public virtual ICharSequence Field
     {
-        IList<IQueryNode> children = GetChildren();
-        if (children != null)
+        get
         {
-            foreach (IQueryNode child in children)
+            IList<IQueryNode> children = GetChildren();
+            if (children != null)
             {
-                if (child is IFieldableNode fieldableNode)
+                foreach (IQueryNode child in children)
                 {
-                    return fieldableNode.GetField();
+                    if (child is IFieldableNode fieldableNode)
+                    {
+                        return fieldableNode.Field;
+                    }
                 }
             }
-        }
 
-        return null;
+            return null;
+        }
     }
 
     public virtual void SetField(ICharSequence fieldName)

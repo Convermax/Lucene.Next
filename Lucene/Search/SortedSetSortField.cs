@@ -112,7 +112,7 @@ public class SortedSetSortField : SortField
 
     private void Serialize(DataOutput @out)
     {
-        @out.WriteString(GetField());
+        @out.WriteString(Field);
         @out.WriteInt(reverse ? 1 : 0);
         @out.WriteInt(selector.Ordinal());
         if (missingValue == SortField.StringFirst)
@@ -132,10 +132,7 @@ public class SortedSetSortField : SortField
     /// <summary>
     /// Returns the selector in use for this sort
     /// </summary>
-    public virtual SortedSetSelector.Type GetSelector()
-    {
-        return selector;
-    }
+    public virtual SortedSetSelector.Type Selector => selector;
 
     public override int GetHashCode()
     {
@@ -159,8 +156,8 @@ public class SortedSetSortField : SortField
     public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
-        buffer.Append("<sortedset" + ": \"").Append(GetField()).Append("\">");
-        if (GetReverse())
+        buffer.Append("<sortedset" + ": \"").Append(Field).Append("\">");
+        if (Reverse)
             buffer.Append('!');
         if (missingValue != null)
         {
@@ -175,14 +172,14 @@ public class SortedSetSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new AnonymousTermOrdValComparator(numHits, GetField(), missingValue == StringLast, reverse, pruning, this);
+        return new AnonymousTermOrdValComparator(numHits, Field, missingValue == StringLast, reverse, pruning, this);
     }
 
     private sealed class AnonymousTermOrdValComparator : TermOrdValComparator
     {
         protected override SortedDocValues GetSortedDocValues(LeafReaderContext context, string field)
         {
-            return SortedSetSelector.Wrap(DocValues.GetSortedSet(context.Reader(), field), this.pclass.selector);
+            return SortedSetSelector.Wrap(DocValues.GetSortedSet(context.Reader, field), this.pclass.selector);
         }
 
         private readonly SortedSetSortField pclass;
@@ -194,7 +191,7 @@ public class SortedSetSortField : SortField
 
     private SortedDocValues GetValues(LeafReader reader)
     {
-        return SortedSetSelector.Wrap(DocValues.GetSortedSet(reader, GetField()), selector);
+        return SortedSetSelector.Wrap(DocValues.GetSortedSet(reader, Field), selector);
     }
 
     public override IIndexSorter GetIndexSorter()

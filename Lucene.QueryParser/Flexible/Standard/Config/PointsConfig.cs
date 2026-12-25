@@ -28,20 +28,30 @@ public class PointsConfig
     /// </summary>
     /// <param name="format">the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/></param>
     /// <param name="type">the numeric type used to index the numeric values</param>
-    /// <seealso cref="PointsConfig.SetNumberFormat(NumberFormat)"/>
+    /// <seealso cref="PointsConfig.NumberFormat"/>
     public PointsConfig(NumberFormat format, Type type)
     {
-        SetNumberFormat(format);
+        NumberFormat = format;
         SetType(type);
     }
 
     /// <summary>
-    /// Returns the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
+    /// Gets or sets the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
     /// </summary>
-    /// <returns>the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/></returns>
-    public virtual NumberFormat GetNumberFormat()
+    /// <value>The <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>, must
+    /// not be <c>null</c></value>
+    public virtual NumberFormat NumberFormat
     {
-        return format;
+        get => format;
+        set
+        {
+            if (value == null)
+            {
+                throw new ArgumentException("format must not be null!");
+            }
+
+            this.format = value;
+        }
     }
 
     /// <summary>
@@ -70,21 +80,6 @@ public class PointsConfig
         }
 
         this.type = type;
-    }
-
-    /// <summary>
-    /// Sets the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>
-    /// </summary>
-    /// <param name="format">the <see cref="NumberFormat"/> used to parse a <see cref="string"/> to <see cref="Number"/>, must
-    ///     not be <c>null</c></param>
-    public virtual void SetNumberFormat(NumberFormat format)
-    {
-        if (format == null)
-        {
-            throw new ArgumentException("format must not be null!");
-        }
-
-        this.format = format;
     }
 
     public override int GetHashCode()

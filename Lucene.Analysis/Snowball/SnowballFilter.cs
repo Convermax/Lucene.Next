@@ -81,7 +81,7 @@ public sealed class SnowballFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAttr.IsKeyword())
+            if (!keywordAttr.IsKeyword)
             {
                 char[] termBuffer = termAtt.Buffer;
                 int length = termAtt.Length;

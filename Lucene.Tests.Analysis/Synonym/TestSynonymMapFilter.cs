@@ -53,12 +53,12 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         {
             if (Verbose)
             {
-                JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.PositionIncrement + " startOff=" + offsetAtt.StartOffset + " endOff=" + offsetAtt.EndOffset);
             }
 
             AssertTrue(expectedUpto < expected.Length);
-            int startOffset = offsetAtt.StartOffset();
-            int endOffset = offsetAtt.EndOffset();
+            int startOffset = offsetAtt.StartOffset;
+            int endOffset = offsetAtt.EndOffset;
             string[] expectedAtPos = expected[expectedUpto++].SplitJava("/");
             for (int atPos = 0; atPos < expectedAtPos.Length; atPos++)
             {
@@ -67,7 +67,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                     AssertTrue(tokensOut.IncrementToken());
                     if (Verbose)
                     {
-                        JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                        JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.PositionIncrement + " startOff=" + offsetAtt.StartOffset + " endOff=" + offsetAtt.EndOffset);
                     }
                 }
 
@@ -98,12 +98,12 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                 }
 
                 AssertEquals(expectedToken, termAtt.ToString());
-                AssertEquals(atPos == 0 ? 1 : 0, posIncrAtt.GetPositionIncrement());
+                AssertEquals(atPos == 0 ? 1 : 0, posIncrAtt.PositionIncrement);
                 // start/end offset of all tokens at same pos should
                 // be the same:
-                AssertEquals(startOffset, offsetAtt.StartOffset());
-                AssertEquals(expectedEndOffset, offsetAtt.EndOffset());
-                AssertEquals(expectedPosLen, posLenAtt.GetPositionLength());
+                AssertEquals(startOffset, offsetAtt.StartOffset);
+                AssertEquals(expectedEndOffset, offsetAtt.EndOffset);
+                AssertEquals(expectedPosLen, posLenAtt.PositionLength);
             }
         }
 
@@ -207,14 +207,14 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         // mixed keepOrig true/false:
         Verify("a m c e x", "a/foo dog barks loudly x");
         Verify("c d m c e x", "c/dog d/harness holder/dog extras/barks loudly x");
-        AssertTrue(tokensOut.GetCaptureCount() > 0);
+        AssertTrue(tokensOut.CaptureCount > 0);
         // no captureStates when no syns matched
         Verify("p q r s t", "p q r s t");
-        AssertEquals(0, tokensOut.GetCaptureCount());
+        AssertEquals(0, tokensOut.CaptureCount);
         // no captureStates when only single-input syns, w/ no
         // lookahead needed, matched
         Verify("p q z y t", "p q boo y/bee t");
-        AssertEquals(0, tokensOut.GetCaptureCount());
+        AssertEquals(0, tokensOut.CaptureCount);
     }
 
     private string GetRandomString(char start, int alphabetSize, int length)

@@ -33,9 +33,12 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
         {
         }
 
-        public override long Count()
+        public override long Count
         {
-            throw new IOException("simulated");
+            get
+            {
+                throw new IOException("simulated");
+            }
         }
     }
 

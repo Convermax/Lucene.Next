@@ -12,8 +12,8 @@ public class TestDocValuesSupport : BaseVectorizationTestCase
     [Fact]
     public virtual void TestRangeIntoBitSet()
     {
-        IDocValuesRangeSupport expectedSupport = LuceneProvider.GetDocValuesRangeSupport();
-        IDocValuesRangeSupport actualSupport = PanamaOrNativeProvider.GetDocValuesRangeSupport();
+        IDocValuesRangeSupport expectedSupport = LuceneProvider.DocValuesRangeSupport;
+        IDocValuesRangeSupport actualSupport = PanamaOrNativeProvider.DocValuesRangeSupport;
 
         int[] sizes = [0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 129, 1025];
         foreach (int size in sizes)
@@ -60,8 +60,8 @@ public class TestDocValuesSupport : BaseVectorizationTestCase
     [Fact]
     public virtual void TestSortedNumericRangeIntoBitSet()
     {
-        IDocValuesRangeSupport expectedSupport = LuceneProvider.GetDocValuesRangeSupport();
-        IDocValuesRangeSupport actualSupport = PanamaOrNativeProvider.GetDocValuesRangeSupport();
+        IDocValuesRangeSupport expectedSupport = LuceneProvider.DocValuesRangeSupport;
+        IDocValuesRangeSupport actualSupport = PanamaOrNativeProvider.DocValuesRangeSupport;
 
         int[] cardinalities = [1, 2, 3, 4, 8];
         foreach (int card in cardinalities)
@@ -92,8 +92,8 @@ public class TestDocValuesSupport : BaseVectorizationTestCase
     [Fact]
     public virtual void TestDecodeByteAligned()
     {
-        IDocValuesBulkDecodeSupport expectedSupport = LuceneProvider.GetDocValuesBulkDecodeSupport();
-        IDocValuesBulkDecodeSupport actualSupport = PanamaOrNativeProvider.GetDocValuesBulkDecodeSupport();
+        IDocValuesBulkDecodeSupport expectedSupport = LuceneProvider.DocValuesBulkDecodeSupport;
+        IDocValuesBulkDecodeSupport actualSupport = PanamaOrNativeProvider.DocValuesBulkDecodeSupport;
 
         int[] widths = [8, 16, 24, 32, 40, 48, 56, 64];
         int[] sizes = [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 1025];

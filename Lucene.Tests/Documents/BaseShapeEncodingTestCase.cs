@@ -33,12 +33,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // One shared point with MBR -> MinLat, MaxLon
@@ -61,12 +61,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // One shared point with MBR -> MaxLat, MaxLon
@@ -89,12 +89,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // One shared point with MBR -> MaxLat, MinLon
@@ -117,12 +117,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // Two shared point with MBR -> [MinLat, MinLon], [MaxLat, MaxLon], third point below
@@ -145,12 +145,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // Two shared point with MBR -> [MinLat, MinLon], [MaxLat, MaxLon], third point above
@@ -173,12 +173,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // Two shared point with MBR -> [MinLat, MaxLon], [MaxLat, MinLon], third point below
@@ -201,12 +201,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // Two shared point with MBR -> [MinLat, MaxLon], [MaxLat, MinLon], third point above
@@ -229,12 +229,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // all points shared with MBR
@@ -257,12 +257,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // all points shared with MBR
@@ -284,12 +284,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, cyEnc);
-        AssertEquals(encoded.cX, cxEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, cyEnc);
+        AssertEquals(encoded.CX, cxEnc);
     }
 
     // [a,b,c] == [c,a,b] == [b,c,a] == [c,b,a] == [b,a,c] == [a,c,b]
@@ -339,12 +339,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, latEnc, lonEnc, true, latEnc, lonEnc, true, latEnc, lonEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, latEnc);
-        AssertEquals(encoded.aX, lonEnc);
-        AssertEquals(encoded.bY, latEnc);
-        AssertEquals(encoded.bX, lonEnc);
-        AssertEquals(encoded.cY, latEnc);
-        AssertEquals(encoded.cX, lonEnc);
+        AssertEquals(encoded.AY, latEnc);
+        AssertEquals(encoded.AX, lonEnc);
+        AssertEquals(encoded.BY, latEnc);
+        AssertEquals(encoded.BX, lonEnc);
+        AssertEquals(encoded.CY, latEnc);
+        AssertEquals(encoded.CX, lonEnc);
     }
 
     public virtual void TestLineEncodingSameLat()
@@ -359,28 +359,28 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, latEnc, axEnc, true, latEnc, bxEnc, true, latEnc, axEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, latEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, latEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, latEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, latEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, latEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, latEnc);
+        AssertEquals(encoded.CX, axEnc);
         ShapeField.EncodeTriangle(b, latEnc, axEnc, true, latEnc, axEnc, true, latEnc, bxEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, latEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, latEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, latEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, latEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, latEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, latEnc);
+        AssertEquals(encoded.CX, axEnc);
         ShapeField.EncodeTriangle(b, latEnc, bxEnc, true, latEnc, axEnc, true, latEnc, axEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, latEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, latEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, latEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, latEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, latEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, latEnc);
+        AssertEquals(encoded.CX, axEnc);
     }
 
     public virtual void TestLineEncodingSameLon()
@@ -395,28 +395,28 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, lonEnc, true, byEnc, lonEnc, true, ayEnc, lonEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, lonEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, lonEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, lonEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, lonEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, lonEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, lonEnc);
         ShapeField.EncodeTriangle(b, ayEnc, lonEnc, true, ayEnc, lonEnc, true, byEnc, lonEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, lonEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, lonEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, lonEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, lonEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, lonEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, lonEnc);
         ShapeField.EncodeTriangle(b, byEnc, lonEnc, true, ayEnc, lonEnc, true, ayEnc, lonEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, lonEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, lonEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, lonEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, lonEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, lonEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, lonEnc);
     }
 
     public virtual void TestLineEncoding()
@@ -433,28 +433,28 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, ayEnc, axEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, axEnc);
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, ayEnc, axEnc, true, byEnc, bxEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, axEnc);
         ShapeField.EncodeTriangle(b, byEnc, bxEnc, true, ayEnc, axEnc, true, ayEnc, axEnc, true);
         ShapeField.DecodeTriangle(b, encoded);
-        AssertEquals(encoded.aY, ayEnc);
-        AssertEquals(encoded.aX, axEnc);
-        AssertEquals(encoded.bY, byEnc);
-        AssertEquals(encoded.bX, bxEnc);
-        AssertEquals(encoded.cY, ayEnc);
-        AssertEquals(encoded.cX, axEnc);
+        AssertEquals(encoded.AY, ayEnc);
+        AssertEquals(encoded.AX, axEnc);
+        AssertEquals(encoded.BY, byEnc);
+        AssertEquals(encoded.BX, bxEnc);
+        AssertEquals(encoded.CY, ayEnc);
+        AssertEquals(encoded.CX, axEnc);
     }
 
     public virtual void TestRandomPointEncoding()
@@ -503,12 +503,12 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         // quantize decoded triangle
         double[] encodedQuantize = new double[]
         {
-            DecodeX(encoded.aX),
-            DecodeY(encoded.aY),
-            DecodeX(encoded.bX),
-            DecodeY(encoded.bY),
-            DecodeX(encoded.cX),
-            DecodeY(encoded.cY)
+            DecodeX(encoded.AX),
+            DecodeY(encoded.AY),
+            DecodeX(encoded.BX),
+            DecodeY(encoded.BY),
+            DecodeX(encoded.CX),
+            DecodeY(encoded.CY)
         };
         // quantize original and order it to reflect encoding
         double[] originalQuantize = OrderTriangle(original[0], original[1], original[2], original[3], original[4], original[5]);
@@ -520,7 +520,7 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
             bool encodedIntersects = false;
             bool originalContains = false;
             bool encodedContains = false;
-            switch (encoded.type)
+            switch (encoded.Type)
             {
                 case ShapeField.DecodedTriangle.TYPE.Point:
                     originalIntersects = polygon2D.Contains(originalQuantize[0], originalQuantize[1]);
@@ -652,11 +652,11 @@ public abstract class BaseShapeEncodingTestCase : LuceneTestCase
         ShapeField.EncodeTriangle(b, ayEnc, axEnc, true, byEnc, bxEnc, true, cyEnc, cxEnc, true);
         ShapeField.DecodedTriangle encoded = new ShapeField.DecodedTriangle();
         ShapeField.DecodeTriangle(b, encoded);
-        AssertTrue(encoded.aY == byEnc);
-        AssertTrue(encoded.aX == bxEnc);
-        AssertTrue(encoded.bY == cyEnc);
-        AssertTrue(encoded.bX == cxEnc);
-        AssertTrue(encoded.cY == ayEnc);
-        AssertTrue(encoded.cX == axEnc);
+        AssertTrue(encoded.AY == byEnc);
+        AssertTrue(encoded.AX == bxEnc);
+        AssertTrue(encoded.BY == cyEnc);
+        AssertTrue(encoded.BX == cxEnc);
+        AssertTrue(encoded.CY == ayEnc);
+        AssertTrue(encoded.CX == axEnc);
     }
 }

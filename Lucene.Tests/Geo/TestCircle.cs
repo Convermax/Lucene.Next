@@ -59,11 +59,11 @@ public class TestCircle : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         Circle circle = GeoTestUtil.NextCircle();
-        Circle copy = new Circle(circle.GetLat(), circle.GetLon(), circle.GetRadius());
+        Circle copy = new Circle(circle.Lat, circle.Lon, circle.Radius);
         AssertEquals(circle, copy);
         AssertEquals(circle.GetHashCode(), copy.GetHashCode());
         Circle otherCircle = GeoTestUtil.NextCircle();
-        if (DoubleUtils.Compare(circle.GetLon(), otherCircle.GetLon()) != 0 || DoubleUtils.Compare(circle.GetLat(), otherCircle.GetLat()) != 0 || DoubleUtils.Compare(circle.GetRadius(), otherCircle.GetRadius()) != 0)
+        if (DoubleUtils.Compare(circle.Lon, otherCircle.Lon) != 0 || DoubleUtils.Compare(circle.Lat, otherCircle.Lat) != 0 || DoubleUtils.Compare(circle.Radius, otherCircle.Radius) != 0)
         {
             AssertNotEquals(circle, otherCircle);
             AssertNotEquals(circle.GetHashCode(), otherCircle.GetHashCode());

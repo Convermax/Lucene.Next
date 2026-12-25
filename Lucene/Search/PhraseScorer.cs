@@ -21,13 +21,13 @@ internal class PhraseScorer : Scorer
         this.scoreMode = scoreMode;
         this.simScorer = simScorer;
         this.norms = norms;
-        this.matchCost = matcher.GetMatchCost();
-        this.approximation = matcher.Approximation();
+        this.matchCost = matcher.MatchCost;
+        this.approximation = matcher.Approximation;
         this.impactsApproximation = matcher.ImpactsApproximation();
-        this.maxScoreCache = impactsApproximation.GetMaxScoreCache();
+        this.maxScoreCache = impactsApproximation.MaxScoreCache;
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return new AnonymousTwoPhaseIterator(approximation, this);
     }
@@ -40,9 +40,9 @@ internal class PhraseScorer : Scorer
             {
                 float maxFreq = this.pclass.matcher.MaxFreq();
                 long norm = 1L;
-                if (this.pclass.norms != null && this.pclass.norms.AdvanceExact(this.pclass.DocID()))
+                if (this.pclass.norms != null && this.pclass.norms.AdvanceExact(this.pclass.DocID))
                 {
-                    norm = this.pclass.norms.LongValue();
+                    norm = this.pclass.norms.LongValue;
                 }
 
                 if (this.pclass.simScorer.Score(maxFreq, norm) < this.pclass.minCompetitiveScore)
@@ -57,10 +57,7 @@ internal class PhraseScorer : Scorer
             return this.pclass.matcher.NextMatch();
         }
 
-        public override float MatchCost()
-        {
-            return this.pclass.matchCost;
-        }
+        public override float MatchCost => this.pclass.matchCost;
 
         private readonly PhraseScorer pclass;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
@@ -69,10 +66,7 @@ internal class PhraseScorer : Scorer
         }
     }
 
-    public override int DocID()
-    {
-        return approximation.DocID();
-    }
+    public override int DocID => approximation.DocID;
 
     public override float Score()
     {
@@ -86,17 +80,17 @@ internal class PhraseScorer : Scorer
         }
 
         long norm = 1L;
-        if (norms != null && norms.AdvanceExact(DocID()))
+        if (norms != null && norms.AdvanceExact(DocID))
         {
-            norm = norms.LongValue();
+            norm = norms.LongValue;
         }
 
         return simScorer.Score(freq, norm);
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(GetTwoPhaseIterator());
     }
 
     public override void SetMinCompetitiveScore(float minScore)

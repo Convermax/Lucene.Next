@@ -35,7 +35,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         /// </summary>
         public virtual Builder AddClause(SpanQuery clause)
         {
-            if (!Objects.Equals(clause.GetField(), field))
+            if (!Objects.Equals(clause.Field, field))
                 throw new ArgumentException("Cannot add clause " + clause + " to SpanNearQuery for field " + field);
             this.clauses.Add(clause);
             return this;
@@ -108,9 +108,9 @@ public class SpanNearQuery : SpanQuery, ICloneable
             if (this.field == null)
             {
                 // check field
-                this.field = clause.GetField();
+                this.field = clause.Field;
             }
-            else if (clause.GetField() != null && !clause.GetField().Equals(field))
+            else if (clause.Field != null && !clause.Field.Equals(field))
             {
                 throw new ArgumentException("Clauses must have same field.");
             }
@@ -125,31 +125,19 @@ public class SpanNearQuery : SpanQuery, ICloneable
     /// <summary>
     /// Return the clauses whose spans are matched.
     /// </summary>
-    public virtual SpanQuery[] GetClauses()
-    {
-        return clauses.ToArray();
-    }
+    public virtual SpanQuery[] Clauses => clauses.ToArray();
 
     /// <summary>
     /// Return the maximum number of intervening unmatched positions permitted.
     /// </summary>
-    public virtual int GetSlop()
-    {
-        return slop;
-    }
+    public virtual int Slop => slop;
 
     /// <summary>
     /// Return true if matches are required to be in-order.
     /// </summary>
-    public virtual bool IsInOrder()
-    {
-        return inOrder;
-    }
+    public virtual bool IsInOrder => inOrder;
 
-    public override string GetField()
-    {
-        return field;
-    }
+    public override string Field => this.field;
 
     public override string ToString(string field)
     {
@@ -208,7 +196,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
-            Terms terms = context.Reader().Terms(field);
+            Terms terms = context.Reader.GetTerms(field);
             if (terms == null)
             {
                 // field does not exist
@@ -245,7 +233,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return true;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             Spans spans = GetSpans(context, Postings.Positions);
             if (spans == null)
@@ -253,7 +241,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
                 return null;
             }
 
-            var scorer = new SpanScorer(spans, GetSimScorer(), context.Reader().GetNormValues(field));
+            var scorer = new SpanScorer(spans, SimScorer, context.Reader.GetNormValues(field));
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -291,7 +279,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()) == false)
+        if (visitor.AcceptField(Field) == false)
         {
             return;
         }
@@ -315,7 +303,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public override int GetHashCode()
     {
-        int result = ClassHash();
+        int result = ClassHash;
         result ^= Objects.Hash(clauses);
         result += slop;
         int fac = 1 + (inOrder ? 8 : 4);
@@ -332,10 +320,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
             this.width = width;
         }
 
-        public override string GetField()
-        {
-            return field;
-        }
+        public override string Field => this.field;
 
         public override void Visit(QueryVisitor visitor)
         {
@@ -388,7 +373,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override int GetHashCode()
         {
-            int result = ClassHash();
+            int result = ClassHash;
             result -= 7 * width;
             return result * 15 - field.GetHashCode();
         }
@@ -414,29 +399,17 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return pos = position;
         }
 
-        public override int StartPosition()
-        {
-            return pos;
-        }
+        public override int StartPosition => pos;
 
-        public override int EndPosition()
-        {
-            return pos + width;
-        }
+        public override int EndPosition => pos + width;
 
-        public override int Width()
-        {
-            return width;
-        }
+        public override int Width => width;
 
         public override void Collect(ISpanCollector collector)
         {
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -450,15 +423,9 @@ public class SpanNearQuery : SpanQuery, ICloneable
             return doc = target;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
-        public override float PositionsCost()
-        {
-            return 0;
-        }
+        public override float PositionsCost => 0;
     }
 
     public object Clone()

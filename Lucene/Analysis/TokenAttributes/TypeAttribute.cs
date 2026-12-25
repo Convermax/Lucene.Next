@@ -10,13 +10,7 @@ public interface ITypeAttribute : Lucene.Util.IAttribute
     /// </summary>
     public static readonly string DefaultType = "word";
     /// <summary>
-    /// Returns this Token's lexical type. Defaults to "word".
+    /// Gets or sets the lexical type.
     /// </summary>
-    /// <remarks>See <c>SetType(string)</c></remarks>
-    string Type();
-    /// <summary>
-    /// Set the lexical type.
-    /// </summary>
-    /// <remarks>See <c>Type()</c></remarks>
-    void SetType(string type);
+    string Type { get; set; }
 }

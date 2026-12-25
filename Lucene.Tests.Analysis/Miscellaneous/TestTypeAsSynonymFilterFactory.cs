@@ -35,7 +35,7 @@ public class TestTypeAsSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         Token token = new Token();
         token.SetEmpty();
         token.Append(term);
-        token.SetType(type);
+        token.Type = type;
         return token;
     }
 }

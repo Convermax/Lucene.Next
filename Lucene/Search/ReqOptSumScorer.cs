@@ -32,11 +32,11 @@ internal class ReqOptSumScorer : Scorer
             throw new InvalidOperationException("optScorer!=null");
         this.reqScorer = reqScorer;
         this.optScorer = optScorer;
-        TwoPhaseIterator reqTwoPhase = reqScorer.TwoPhaseIterator();
-        this.optTwoPhase = optScorer.TwoPhaseIterator();
+        TwoPhaseIterator reqTwoPhase = reqScorer.GetTwoPhaseIterator();
+        this.optTwoPhase = optScorer.GetTwoPhaseIterator();
         if (reqTwoPhase == null)
         {
-            reqApproximation = reqScorer.GetEnumerator();
+            reqApproximation = reqScorer.GetIterator();
         }
         else
         {
@@ -45,7 +45,7 @@ internal class ReqOptSumScorer : Scorer
 
         if (optTwoPhase == null)
         {
-            optApproximation = optScorer.GetEnumerator();
+            optApproximation = optScorer.GetIterator();
         }
         else
         {
@@ -114,7 +114,7 @@ internal class ReqOptSumScorer : Scorer
 
         public override int NextDoc()
         {
-            return AdvanceInternal(this.pclass.reqApproximation.DocID() + 1);
+            return AdvanceInternal(this.pclass.reqApproximation.DocID + 1);
         }
 
         public override int Advance(int target)
@@ -138,7 +138,7 @@ internal class ReqOptSumScorer : Scorer
                     reqDoc = AdvanceImpacts(reqDoc);
                 }
 
-                if (this.pclass.reqApproximation.DocID() < reqDoc)
+                if (this.pclass.reqApproximation.DocID < reqDoc)
                 {
                     reqDoc = this.pclass.reqApproximation.Advance(reqDoc);
                 }
@@ -158,7 +158,7 @@ internal class ReqOptSumScorer : Scorer
                 for (; ; )
                 {
                     // invariant: reqDoc >= optDoc
-                    int optDoc = this.pclass.optApproximation.DocID();
+                    int optDoc = this.pclass.optApproximation.DocID;
                     if (optDoc < reqDoc)
                     {
                         optDoc = this.pclass.optApproximation.Advance(reqDoc);
@@ -212,14 +212,14 @@ internal class ReqOptSumScorer : Scorer
                     // The below condition is rare and can only happen if we transitioned to
                     // optIsRequired=true
                     // after the opt approximation was advanced and before it was confirmed.
-                    if (this.pclass.reqScorer.DocID() != this.pclass.optApproximation.DocID())
+                    if (this.pclass.reqScorer.DocID != this.pclass.optApproximation.DocID)
                     {
-                        if (this.pclass.optApproximation.DocID() < this.pclass.reqScorer.DocID())
+                        if (this.pclass.optApproximation.DocID < this.pclass.reqScorer.DocID)
                         {
-                            this.pclass.optApproximation.Advance(this.pclass.reqScorer.DocID());
+                            this.pclass.optApproximation.Advance(this.pclass.reqScorer.DocID);
                         }
 
-                        if (this.pclass.reqScorer.DocID() != this.pclass.optApproximation.DocID())
+                        if (this.pclass.reqScorer.DocID != this.pclass.optApproximation.DocID)
                         {
                             return false;
                         }
@@ -232,7 +232,7 @@ internal class ReqOptSumScorer : Scorer
                         return false;
                     }
                 }
-                else if (this.pclass.optApproximation.DocID() == this.pclass.reqScorer.DocID() && this.pclass.optTwoPhase.Matches() == false)
+                else if (this.pclass.optApproximation.DocID == this.pclass.reqScorer.DocID && this.pclass.optTwoPhase.Matches() == false)
                 {
                     this.pclass.// Advance the iterator to make it clear it doesn't match the current doc id
                     optApproximation.NextDoc();
@@ -242,20 +242,23 @@ internal class ReqOptSumScorer : Scorer
             return true;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            float matchCost = 1;
-            if (reqTwoPhase != null)
+            get
             {
-                matchCost += reqTwoPhase.MatchCost();
-            }
+                float matchCost = 1;
+                if (reqTwoPhase != null)
+                {
+                    matchCost += reqTwoPhase.MatchCost;
+                }
 
-            if (this.pclass.optTwoPhase != null)
-            {
-                matchCost += this.pclass.optTwoPhase.MatchCost();
-            }
+                if (this.pclass.optTwoPhase != null)
+                {
+                    matchCost += this.pclass.optTwoPhase.MatchCost;
+                }
 
-            return matchCost;
+                return matchCost;
+            }
         }
 
         private readonly ReqOptSumScorer pclass;
@@ -267,12 +270,12 @@ internal class ReqOptSumScorer : Scorer
         }
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return twoPhase;
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         if (twoPhase == null)
         {
@@ -284,17 +287,14 @@ internal class ReqOptSumScorer : Scorer
         }
     }
 
-    public override int DocID()
-    {
-        return reqScorer.DocID();
-    }
+    public override int DocID => reqScorer.DocID;
 
     public override float Score()
     {
         // TODO: sum into a double and cast to float if we ever send required clauses to BS1
-        int curDoc = reqScorer.DocID();
+        int curDoc = reqScorer.DocID;
         float score = reqScorer.Score();
-        int optScorerDoc = optApproximation.DocID();
+        int optScorerDoc = optApproximation.DocID;
         if (optScorerDoc < curDoc)
         {
             optScorerDoc = optApproximation.Advance(curDoc);
@@ -315,13 +315,13 @@ internal class ReqOptSumScorer : Scorer
     public override int AdvanceShallow(int target)
     {
         int upTo = reqScorer.AdvanceShallow(target);
-        if (optScorer.DocID() <= target)
+        if (optScorer.DocID <= target)
         {
             upTo = Math.Min(upTo, optScorer.AdvanceShallow(target));
         }
-        else if (optScorer.DocID() != NoMoreDocs)
+        else if (optScorer.DocID != NoMoreDocs)
         {
-            upTo = Math.Min(upTo, optScorer.DocID() - 1);
+            upTo = Math.Min(upTo, optScorer.DocID - 1);
         }
 
         return upTo;
@@ -330,7 +330,7 @@ internal class ReqOptSumScorer : Scorer
     public override float GetMaxScore(int upTo)
     {
         float maxScore = reqScorer.GetMaxScore(upTo);
-        if (optScorer.DocID() <= upTo)
+        if (optScorer.DocID <= upTo)
         {
             maxScore += optScorer.GetMaxScore(upTo);
         }

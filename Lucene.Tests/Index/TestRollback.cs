@@ -33,7 +33,7 @@ public class TestRollback : LuceneTestCase
 
         w.Rollback();
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals("index should contain same number of docs post rollback", 5, r.NumDocs());
+        AssertEquals("index should contain same number of docs post rollback", 5, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }

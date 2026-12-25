@@ -33,12 +33,12 @@ public class PrecedenceQueryParser : StandardQueryParser
     /// <seealso cref="Lucene.QueryParsers.Flexible.Standard.StandardQueryParser.StandardQueryParser()"/>
     public PrecedenceQueryParser()
     {
-        SetQueryNodeProcessor(new PrecedenceQueryNodeProcessorPipeline(GetQueryConfigHandler()));
+        QueryNodeProcessor = new PrecedenceQueryNodeProcessorPipeline(QueryConfigHandler);
     }
 
     /// <seealso cref="Lucene.QueryParsers.Flexible.Standard.StandardQueryParser.StandardQueryParser(Analyzer)"/>
     public PrecedenceQueryParser(Analyzer analyzer) : base(analyzer)
     {
-        SetQueryNodeProcessor(new PrecedenceQueryNodeProcessorPipeline(GetQueryConfigHandler()));
+        QueryNodeProcessor = new PrecedenceQueryNodeProcessorPipeline(QueryConfigHandler);
     }
 }

@@ -28,7 +28,7 @@ public class MockRandomMergePolicy : MergePolicy
     {
         MergePolicy.MergeSpecification mergeSpec = null;
         IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
-        ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
+        ISet<SegmentCommitInfo> merging = mergeContext.MergingSegments;
         foreach (SegmentCommitInfo sipc in segmentInfos)
         {
             if (!merging.Contains(sipc))
@@ -96,9 +96,9 @@ public class MockRandomMergePolicy : MergePolicy
 
         if (mergeSpec != null)
         {
-            foreach (MergePolicy.OneMerge merge in mergeSpec.merges)
+            foreach (MergePolicy.OneMerge merge in mergeSpec.Merges)
             {
-                foreach (SegmentCommitInfo info in merge.segments)
+                foreach (SegmentCommitInfo info in merge.Segments)
                 {
                     if (Asserts.Enabled && !segmentsToMerge.ContainsKey(info))
                         throw new InvalidOperationException("segmentsToMerge.ContainsKey(info)");
@@ -124,13 +124,13 @@ public class MockRandomMergePolicy : MergePolicy
 
         // Do not return any merges involving already-merging segments.
         MergePolicy.MergeSpecification filteredMergeSpecification = new MergePolicy.MergeSpecification();
-        foreach (MergePolicy.OneMerge oneMerge in mergeSpecification.merges)
+        foreach (MergePolicy.OneMerge oneMerge in mergeSpecification.Merges)
         {
             bool filtered = false;
             IList<SegmentCommitInfo> nonMergingSegments = new List<SegmentCommitInfo>();
-            foreach (SegmentCommitInfo sci in oneMerge.segments)
+            foreach (SegmentCommitInfo sci in oneMerge.Segments)
             {
-                if (mergeContext.GetMergingSegments().Contains(sci) == false)
+                if (mergeContext.MergingSegments.Contains(sci) == false)
                 {
                     nonMergingSegments.Add(sci);
                 }
@@ -153,7 +153,7 @@ public class MockRandomMergePolicy : MergePolicy
             }
         }
 
-        if (filteredMergeSpecification.merges.Count > 0)
+        if (filteredMergeSpecification.Merges.Count > 0)
         {
             return filteredMergeSpecification;
         }
@@ -211,15 +211,9 @@ public class MockRandomMergePolicy : MergePolicy
             {
             }
 
-            public override ICacheHelper GetCoreCacheHelper()
-            {
-                return @in.GetCoreCacheHelper();
-            }
+            public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return @in.GetReaderCacheHelper();
-            }
+            public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
         }
 
         public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
@@ -263,15 +257,15 @@ public class MockRandomMergePolicy : MergePolicy
 
     internal static Lucene.Index.Sorter.DocMap Reverse(CodecReader reader)
     {
-        int maxDoc = reader.MaxDoc();
+        int maxDoc = reader.MaxDoc;
         BitSet parents;
-        if (reader.GetFieldInfos().GetParentField() == null)
+        if (reader.FieldInfos.ParentField == null)
         {
             parents = null;
         }
         else
         {
-            parents = BitSet.Of(DocValues.GetNumeric(reader, reader.GetFieldInfos().GetParentField()), maxDoc);
+            parents = BitSet.Of(DocValues.GetNumeric(reader, reader.FieldInfos.ParentField), maxDoc);
         }
 
         return new AnonymousDocMap(maxDoc, parents);
@@ -279,10 +273,7 @@ public class MockRandomMergePolicy : MergePolicy
 
     private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
     {
-        public override int Size()
-        {
-            return maxDoc;
-        }
+        public override int Count => maxDoc;
 
         public override int OldToNew(int docID)
         {

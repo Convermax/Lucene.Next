@@ -35,7 +35,7 @@ public class TestSearch : LuceneTestCase
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
         IndexWriter writer = new IndexWriter(directory, conf);
         string[] docs = new[]
         {
@@ -68,13 +68,13 @@ public class TestSearch : LuceneTestCase
                 JavaSystem.Out.Println("TEST: query=" + query);
             }
 
-            hits = searcher.Search(query, 1000, sort).scoreDocs;
+            hits = searcher.Search(query, 1000, sort).ScoreDocs;
             @out.Println(hits.Length + " total results");
-            StoredFields storedFields = searcher.StoredFields();
+            StoredFields storedFields = searcher.GetStoredFields();
             for (int i = 0; i < hits.Length && i < 10; i++)
             {
-                Document d = storedFields.Document(hits[i].doc);
-                @out.Println(i + " " + hits[i].score + " " + d["contents"]);
+                Document d = storedFields.GetDocument(hits[i].Doc);
+                @out.Println(i + " " + hits[i].Score + " " + d["contents"]);
             }
         }
 

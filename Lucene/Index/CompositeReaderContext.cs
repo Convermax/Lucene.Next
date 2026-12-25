@@ -35,24 +35,21 @@ public sealed class CompositeReaderContext : IndexReaderContext
         this.reader = reader;
     }
 
-    public override IList<LeafReaderContext> Leaves()
+    public override IList<LeafReaderContext> Leaves
     {
-        if (!isTopLevel)
-            throw new NotSupportedException("This is not a top-level context.");
-        if (Asserts.Enabled && !(leaves != null))
-            throw new InvalidOperationException("leaves!=null");
-        return leaves;
+        get
+        {
+            if (!IsTopLevel)
+                throw new NotSupportedException("This is not a top-level context.");
+            if (Asserts.Enabled && !(leaves != null))
+                throw new InvalidOperationException("leaves!=null");
+            return leaves;
+        }
     }
 
-    public override IList<IndexReaderContext> Children()
-    {
-        return children;
-    }
+    public override IList<IndexReaderContext> Children => children;
 
-    public override CompositeReader Reader()
-    {
-        return reader;
-    }
+    public override CompositeReader Reader => reader;
 
     private sealed class Builder
     {
@@ -75,13 +72,13 @@ public sealed class CompositeReaderContext : IndexReaderContext
             {
                 LeafReaderContext atomic = new LeafReaderContext(parent, ar, ord, docBase, leaves.Count, leafDocBase);
                 leaves.Add(atomic);
-                leafDocBase += reader.MaxDoc();
+                leafDocBase += reader.MaxDoc;
                 return atomic;
             }
             else
             {
                 CompositeReader cr = (CompositeReader)reader;
-                IReadOnlyList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
+                IReadOnlyList<IndexReader> sequentialSubReaders = cr.SequentialSubReaders;
                 List<IndexReaderContext> children = Arrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;
                 if (parent == null)
@@ -98,10 +95,10 @@ public sealed class CompositeReaderContext : IndexReaderContext
                 {
                     IndexReader r = sequentialSubReaders[i];
                     children[i] = Build(newParent, r, i, newDocBase);
-                    newDocBase += r.MaxDoc();
+                    newDocBase += r.MaxDoc;
                 }
 
-                if (Asserts.Enabled && !(newDocBase == cr.MaxDoc()))
+                if (Asserts.Enabled && !(newDocBase == cr.MaxDoc))
                     throw new InvalidOperationException("newDocBase==cr.MaxDoc()");
                 return newParent;
             }

@@ -93,10 +93,7 @@ public sealed class FloatHeap
     /// Returns the number of elements in this heap.
     /// </summary>
     /// <returns>the number of elements in this heap</returns>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     public void Clear()
     {

@@ -58,7 +58,7 @@ public sealed class TruncateTokenFilter : TokenFilter
             return false;
         }
 
-        if (keywordAttr.IsKeyword())
+        if (keywordAttr.IsKeyword)
         {
             return true;
         }

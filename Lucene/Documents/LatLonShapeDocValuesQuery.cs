@@ -26,12 +26,15 @@ internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
     /// <summary>
     /// compute the cost of the query
     /// </summary>
-    protected override float MatchCost()
+    protected override float MatchCost
     {
-        // multiply number of terms (averaged at 100) by worst number of comparisons (estimated 60
-        // comparisons)
-        // todo: revisit?
-        return 60 * 100;
+        get
+        {
+            // multiply number of terms (averaged at 100) by worst number of comparisons (estimated 60
+            // comparisons)
+            // todo: revisit?
+            return 60 * 100;
+        }
     }
 
     protected override SpatialVisitor GetSpatialVisitor()

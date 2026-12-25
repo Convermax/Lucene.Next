@@ -68,21 +68,21 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     public Lucene90CompressingTermVectorsReader(Directory d, SegmentInfo si, string segmentSuffix, FieldInfos fn, IOContext context, string formatName, CompressionMode compressionMode)
     {
         this.compressionMode = compressionMode;
-        string segment = si.name;
+        string segment = si.Name;
         fieldInfos = fn;
-        numDocs = si.MaxDoc();
+        numDocs = si.MaxDoc;
         ChecksumIndexInput metaIn = null;
         try
         {
             // Open the data file
             string vectorsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VectorsExtension);
             vectorsStream = d.OpenInput(vectorsStreamFN, context.OverrideHints(FileTypeHint.Data, DataAccessHint.Random, NoReuseHint.Instance));
-            version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VersionStart, VersionCurrent, si.GetId(), segmentSuffix);
-            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == vectorsStream.GetFilePointer()))
+            version = CodecUtil.CheckIndexHeader(vectorsStream, formatName, VersionStart, VersionCurrent, si.Id, segmentSuffix);
+            if (Asserts.Enabled && !(CodecUtil.GetIndexHeaderLength(formatName, segmentSuffix) == vectorsStream.FilePointer))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==vectorsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, VectorsMetaExtension);
             metaIn = d.OpenChecksumInput(metaStreamFN);
-            CodecUtil.CheckIndexHeader(metaIn, VectorsIndexCodecName + "Meta", MetaVersionStart, version, si.GetId(), segmentSuffix);
+            CodecUtil.CheckIndexHeader(metaIn, VectorsIndexCodecName + "Meta", MetaVersionStart, version, si.Id, segmentSuffix);
             packedIntsVersion = metaIn.ReadVInt();
             chunkSize = metaIn.ReadVInt();
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
@@ -90,9 +90,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
             // such as file truncation.
             CodecUtil.RetrieveChecksum(vectorsStream);
-            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.name, segmentSuffix, VectorsIndexExtension, VectorsIndexCodecName, si.GetId(), metaIn, context);
+            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.Name, segmentSuffix, VectorsIndexExtension, VectorsIndexCodecName, si.Id, metaIn, context);
             this.indexReader = fieldsIndexReader;
-            this.maxPointer = fieldsIndexReader.GetMaxPointer();
+            this.maxPointer = fieldsIndexReader.MaxPointer;
             numChunks = metaIn.ReadVLong();
             numDirtyChunks = metaIn.ReadVLong();
             numDirtyDocs = metaIn.ReadVLong();
@@ -139,81 +139,66 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         }
     }
 
-    internal CompressionMode GetCompressionMode()
-    {
-        return compressionMode;
-    }
+    internal CompressionMode CompressionMode => compressionMode;
 
-    internal int GetChunkSize()
-    {
-        return chunkSize;
-    }
+    internal int ChunkSize => chunkSize;
 
-    internal int GetPackedIntsVersion()
-    {
-        return packedIntsVersion;
-    }
+    internal int PackedIntsVersion => packedIntsVersion;
 
-    internal int GetVersion()
-    {
-        return version;
-    }
+    internal int Version => version;
 
-    internal FieldsIndex GetIndexReader()
-    {
-        return indexReader;
-    }
+    internal FieldsIndex IndexReader => indexReader;
 
-    internal IndexInput GetVectorsStream()
-    {
-        return vectorsStream;
-    }
+    internal IndexInput VectorsStream => vectorsStream;
 
-    internal long GetMaxPointer()
-    {
-        return maxPointer;
-    }
+    internal long MaxPointer => maxPointer;
 
-    internal long GetNumDirtyDocs()
+    internal long NumDirtyDocs
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
-        }
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
+            }
 
-        if (Asserts.Enabled && !(numDirtyDocs >= 0))
-            throw new InvalidOperationException("numDirtyDocs>=0");
-        return numDirtyDocs;
+            if (Asserts.Enabled && !(numDirtyDocs >= 0))
+                throw new InvalidOperationException("numDirtyDocs>=0");
+            return numDirtyDocs;
+        }
     }
 
-    internal long GetNumDirtyChunks()
+    internal long NumDirtyChunks
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
-        }
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
+            }
 
-        if (Asserts.Enabled && !(numDirtyChunks >= 0))
-            throw new InvalidOperationException("numDirtyChunks>=0");
-        return numDirtyChunks;
+            if (Asserts.Enabled && !(numDirtyChunks >= 0))
+                throw new InvalidOperationException("numDirtyChunks>=0");
+            return numDirtyChunks;
+        }
     }
 
-    internal long GetNumChunks()
+    internal long NumChunks
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
+            }
+
+            if (Asserts.Enabled && !(numChunks >= 0))
+                throw new InvalidOperationException("numChunks>=0");
+            return numChunks;
         }
-
-        if (Asserts.Enabled && !(numChunks >= 0))
-            throw new InvalidOperationException("numChunks>=0");
-        return numChunks;
     }
 
-    internal int GetNumDocs()
-    {
-        return numDocs;
-    }
+    internal int NumDocs => numDocs;
 
     /// <exception cref="ObjectDisposedException">if this TermVectorsReader is closed</exception>
     private void EnsureOpen()
@@ -256,10 +241,10 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
     /// </summary>
     internal bool IsLoaded(int docID)
     {
-        return blockState.docBase <= docID && docID < blockState.docBase + blockState.chunkDocs;
+        return blockState.DocBase <= docID && docID < blockState.DocBase + blockState.ChunkDocs;
     }
 
-    private record BlockState(long startPointer, int docBase, int chunkDocs)
+    private record BlockState(long StartPointer, int DocBase, int ChunkDocs)
     {
     }
 
@@ -290,7 +275,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         if (IsLoaded(doc))
         {
             // avoid searching the start pointer
-            startPointer = blockState.startPointer;
+            startPointer = blockState.StartPointer;
         }
         else
         {
@@ -446,14 +431,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 for (int j = 0; j < termCount;)
                 {
                     LongsRef next = reader.Next(termCount - j);
-                    for (int k = 0; k < next.length; ++k)
+                    for (int k = 0; k < next.Length; ++k)
                     {
-                        fieldPrefixLengths[j++] = (int)next.longs[next.offset + k];
+                        fieldPrefixLengths[j++] = (int)next.Longs[next.Offset + k];
                     }
                 }
             }
 
-            reader.Skip(totalTerms - reader.Ord());
+            reader.Skip(totalTerms - reader.Ord);
             reader.Reset(vectorsStream, totalTerms);
             // skip
             toSkip = 0;
@@ -473,9 +458,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 for (int j = 0; j < termCount;)
                 {
                     LongsRef next = reader.Next(termCount - j);
-                    for (int k = 0; k < next.length; ++k)
+                    for (int k = 0; k < next.Length; ++k)
                     {
-                        fieldSuffixLengths[j++] = (int)next.longs[next.offset + k];
+                        fieldSuffixLengths[j++] = (int)next.Longs[next.Offset + k];
                     }
                 }
 
@@ -500,9 +485,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             for (int i = 0; i < totalTerms;)
             {
                 LongsRef next = reader.Next(totalTerms - i);
-                for (int k = 0; k < next.length; ++k)
+                for (int k = 0; k < next.Length; ++k)
                 {
-                    termFreqs[i++] = 1 + (int)next.longs[next.offset + k];
+                    termFreqs[i++] = 1 + (int)next.Longs[next.Offset + k];
                 }
             }
         }
@@ -712,8 +697,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             decompressedStartPointer = startPointer;
         }
 
-        suffixBytes.length = docLen;
-        BytesRef payloadBytes = new BytesRef(suffixBytes.bytes, suffixBytes.offset + docLen, payloadLen);
+        suffixBytes.Length = docLen;
+        BytesRef payloadBytes = new BytesRef(suffixBytes.Bytes, suffixBytes.Offset + docLen, payloadLen);
         int[] fieldFlags = new int[numFields];
         for (int i = 0; i < numFields; ++i)
         {
@@ -814,9 +799,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 for (int j = 0; j < totalFreq;)
                 {
                     LongsRef nextPositions = reader.Next(totalFreq - j);
-                    for (int k = 0; k < nextPositions.length; ++k)
+                    for (int k = 0; k < nextPositions.Length; ++k)
                     {
-                        fieldPositions[j++] = (int)nextPositions.longs[nextPositions.offset + k];
+                        fieldPositions[j++] = (int)nextPositions.Longs[nextPositions.Offset + k];
                     }
                 }
             }
@@ -824,7 +809,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             termIndex += termCount;
         }
 
-        reader.Skip(totalPositions - reader.Ord());
+        reader.Skip(totalPositions - reader.Ord);
         return positions;
     }
 
@@ -874,7 +859,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 }
 
                 int fieldNum = this.pclass.fieldNums[this.pclass.fieldNumOffs[i++]];
-                return this.pclass.pclass.fieldInfos.FieldInfo(fieldNum).name;
+                return this.pclass.pclass.fieldInfos.GetFieldInfo(fieldNum).Name;
             }
 
             public void Remove()
@@ -889,9 +874,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            FieldInfo fieldInfo = this.pclass.fieldInfos.FieldInfo(field);
+            FieldInfo fieldInfo = this.pclass.fieldInfos.GetFieldInfo(field);
             if (fieldInfo == null)
             {
                 return null;
@@ -900,7 +885,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int idx = -1;
             for (int i = 0; i < fieldNumOffs.Length; ++i)
             {
-                if (fieldNums[fieldNumOffs[i]] == fieldInfo.number)
+                if (fieldNums[fieldNumOffs[i]] == fieldInfo.Number)
                 {
                     idx = i;
                     break;
@@ -929,13 +914,10 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
             if (Asserts.Enabled && !(fieldLen >= 0))
                 throw new InvalidOperationException("fieldLen>=0");
-            return new TVTerms(numTerms[idx], fieldFlags[idx], prefixLengths[idx], suffixLengths[idx], termFreqs[idx], positionIndex[idx], positions[idx], startOffsets[idx], lengths[idx], payloadIndex[idx], payloadBytes, new BytesRef(suffixBytes.bytes, suffixBytes.offset + fieldOff, fieldLen));
+            return new TVTerms(numTerms[idx], fieldFlags[idx], prefixLengths[idx], suffixLengths[idx], termFreqs[idx], positionIndex[idx], positions[idx], startOffsets[idx], lengths[idx], payloadIndex[idx], payloadBytes, new BytesRef(suffixBytes.Bytes, suffixBytes.Offset + fieldOff, fieldLen));
         }
 
-        public override int Size()
-        {
-            return fieldNumOffs.Length;
-        }
+        public override int Count => fieldNumOffs.Length;
 
         private readonly Lucene90CompressingTermVectorsReader pclass;
     }
@@ -969,52 +951,28 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             this.totalTermFreq = ttf;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             TVTermsEnum termsEnum = new TVTermsEnum();
-            termsEnum.Reset(numTerms, flags, prefixLengths, suffixLengths, termFreqs, positionIndex, positions, startOffsets, lengths, payloadIndex, payloadBytes, new ByteArrayDataInput(termBytes.bytes, termBytes.offset, termBytes.length));
+            termsEnum.Reset(numTerms, flags, prefixLengths, suffixLengths, termFreqs, positionIndex, positions, startOffsets, lengths, payloadIndex, payloadBytes, new ByteArrayDataInput(termBytes.Bytes, termBytes.Offset, termBytes.Length));
             return termsEnum;
         }
 
-        public override long Size()
-        {
-            return numTerms;
-        }
+        public override long Count => numTerms;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return totalTermFreq;
-        }
+        public override long SumTotalTermFreq => totalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return numTerms;
-        }
+        public override long SumDocFreq => numTerms;
 
-        public override int GetDocCount()
-        {
-            return 1;
-        }
+        public override int DocCount => 1;
 
-        public override bool HasFreqs()
-        {
-            return true;
-        }
+        public override bool HasFreqs => true;
 
-        public override bool HasOffsets()
-        {
-            return (flags & Offsets) != 0;
-        }
+        public override bool HasOffsets => (flags & Offsets) != 0;
 
-        public override bool HasPositions()
-        {
-            return (flags & Lucene90CompressingTermVectorsWriter.positions) != 0;
-        }
+        public override bool HasPositions => (flags & Lucene90CompressingTermVectorsWriter.positions) != 0;
 
-        public override bool HasPayloads()
-        {
-            return (flags & Payloads) != 0;
-        }
+        public override bool HasPayloads => (flags & Payloads) != 0;
     }
 
     private class TVTermsEnum : BaseTermsEnum
@@ -1042,14 +1000,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             this.payloadIndex = payloadIndex;
             this.payloads = payloads;
             this.@in = @in;
-            startPos = @in.GetPosition();
+            startPos = @in.Position;
             Reset();
         }
 
         internal virtual void Reset()
         {
-            term.length = 0;
-            @in.SetPosition(startPos);
+            term.Length = 0;
+            @in.Position = startPos;
             ord = -1;
         }
 
@@ -1067,14 +1025,14 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             // read term
-            term.offset = 0;
-            term.length = prefixLengths[ord] + suffixLengths[ord];
-            if (term.length > term.bytes.Length)
+            term.Offset = 0;
+            term.Length = prefixLengths[ord] + suffixLengths[ord];
+            if (term.Length > term.Bytes.Length)
             {
-                term.bytes = ArrayUtil.Grow(term.bytes, term.length);
+                term.Bytes = ArrayUtil.Grow(term.Bytes, term.Length);
             }
 
-            @in.ReadBytes(term.bytes, prefixLengths[ord], suffixLengths[ord]);
+            @in.ReadBytes(term.Bytes, prefixLengths[ord], suffixLengths[ord]);
             return term;
         }
 
@@ -1082,7 +1040,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         {
             if (ord < numTerms && ord >= 0)
             {
-                int cmp = Term().CompareTo(text);
+                int cmp = Term.CompareTo(text);
                 if (cmp == 0)
                 {
                     return SeekStatus.Found;
@@ -1119,27 +1077,21 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             throw new NotSupportedException();
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term => term;
+
+        public override long Ord
         {
-            return term;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Ord()
-        {
-            throw new NotSupportedException();
-        }
+        public override int DocFreq => 1;
 
-        public override int DocFreq()
-        {
-            return 1;
-        }
+        public override long TotalTermFreq => termFreqs[ord];
 
-        public override long TotalTermFreq()
-        {
-            return termFreqs[ord];
-        }
-
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             TVPostingsEnum docsEnum;
             if (reuse != null && reuse is TVPostingsEnum tvpe)
@@ -1155,9 +1107,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return docsEnum;
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
-            PostingsEnum @delegate = Postings(null, PostingsEnum.Freqs);
+            PostingsEnum @delegate = GetPostings(null, PostingsEnum.Freqs);
             return new SlowImpactsEnum(@delegate);
         }
     }
@@ -1186,9 +1138,9 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             this.positions = positions;
             this.startOffsets = startOffsets;
             this.lengths = lengths;
-            this.basePayloadOffset = payloads.offset;
-            this.payload.bytes = payloads.bytes;
-            payload.offset = payload.length = 0;
+            this.basePayloadOffset = payloads.Offset;
+            this.payload.Bytes = payloads.Bytes;
+            payload.Offset = payload.Length = 0;
             this.payloadIndex = payloadIndex;
             doc = i = -1;
         }
@@ -1232,8 +1184,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             ++i;
             if (payloadIndex != null)
             {
-                payload.offset = basePayloadOffset + payloadIndex[positionIndex + i];
-                payload.length = payloadIndex[positionIndex + i + 1] - payloadIndex[positionIndex + i];
+                payload.Offset = basePayloadOffset + payloadIndex[positionIndex + i];
+                payload.Length = payloadIndex[positionIndex + i + 1] - payloadIndex[positionIndex + i];
             }
 
             if (positions == null)
@@ -1246,36 +1198,42 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            CheckPosition();
-            if (startOffsets == null)
+            get
             {
-                return -1;
-            }
-            else
-            {
-                return startOffsets[positionIndex + i];
+                CheckPosition();
+                if (startOffsets == null)
+                {
+                    return -1;
+                }
+                else
+                {
+                    return startOffsets[positionIndex + i];
+                }
             }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            CheckPosition();
-            if (startOffsets == null)
+            get
             {
-                return -1;
-            }
-            else
-            {
-                return startOffsets[positionIndex + i] + lengths[positionIndex + i];
+                CheckPosition();
+                if (startOffsets == null)
+                {
+                    return -1;
+                }
+                else
+                {
+                    return startOffsets[positionIndex + i] + lengths[positionIndex + i];
+                }
             }
         }
 
         public override BytesRef GetPayload()
         {
             CheckPosition();
-            if (payloadIndex == null || payload.length == 0)
+            if (payloadIndex == null || payload.Length == 0)
             {
                 return null;
             }
@@ -1285,16 +1243,16 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
         }
 
-        public override int Freq()
+        public override int Freq
         {
-            CheckDoc();
-            return termFreq;
+            get
+            {
+                CheckDoc();
+                return termFreq;
+            }
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -1313,10 +1271,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return 1;
-        }
+        public override long Cost => 1;
     }
 
     private static int Sum(int[] arr)

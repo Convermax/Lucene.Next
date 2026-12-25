@@ -63,7 +63,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         Rectangle box = GeoTestUtil.NextBox();
-        Query q1 = LatLonPoint.NewBoxQuery(FieldName, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        Query q1 = LatLonPoint.NewBoxQuery(FieldName, box.MinLat, box.MaxLat, box.MinLon, box.MaxLon);
         Query q2 = new LatLonPointQuery(FieldName, QueryRelation.Intersects, box);
         AssertEquals(searcher.Count(q1), searcher.Count(q2));
         IOUtils.Dispose(w, reader, dir);

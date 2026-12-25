@@ -28,13 +28,13 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     /// <summary>
     /// Holds two long outputs.
     /// </summary>
-    public record TwoLongs(long first, long second) : ValidatedRecord
+    public record TwoLongs(long First, long Second) : ValidatedRecord
     {
         protected override void Validate()
         {
-            if (Asserts.Enabled && !(first >= 0))
+            if (Asserts.Enabled && !(First >= 0))
                 throw new InvalidOperationException("first>=0");
-            if (Asserts.Enabled && !(second >= 0))
+            if (Asserts.Enabled && !(Second >= 0))
                 throw new InvalidOperationException("second>=0");
         }
     }
@@ -152,7 +152,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         {
             TwoLongs output = (TwoLongs)_output;
             long v = prefix;
-            return new TwoLongs(output.first + v, output.second + v);
+            return new TwoLongs(output.First + v, output.Second + v);
         }
     }
 
@@ -168,8 +168,8 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         else
         {
             TwoLongs output = (TwoLongs)_output;
-            @out.WriteVLong((output.first << 1) | 1);
-            @out.WriteVLong(output.second);
+            @out.WriteVLong((output.First << 1) | 1);
+            @out.WriteVLong(output.Second);
         }
     }
 
@@ -224,10 +224,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
     }
 
-    public override object GetNoOutput()
-    {
-        return NoOutputObj;
-    }
+    public override object NoOutput => NoOutputObj;
 
     public override string OutputToString(object output)
     {
@@ -244,7 +241,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
     }
 
     private static readonly long TwoLongsNumBytes = RamUsageEstimator.ShallowSizeOf(new TwoLongs(0, 0));
-    public override long RamBytesUsed(object o)
+    public override long GetRamBytesUsed(object o)
     {
         if (o is long)
         {

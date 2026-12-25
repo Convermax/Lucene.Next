@@ -157,7 +157,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
     {
         Type testClass = ctxt.TestClass.Class;
         RandomizedContext.Current().BeginSuite(testClass);
-        ThreadWrapper.SetDefaultUncaughtExceptionHandler((thread, e) => uncaughtExceptions.Enqueue((thread.GetName(), e)));
+        ThreadWrapper.SetDefaultUncaughtExceptionHandler((thread, e) => uncaughtExceptions.Enqueue((thread.Name, e)));
         if (typeof(LuceneTestCaseParent).IsAssignableFrom(testClass))
         {
             classEnv = new SetupAndRestoreStaticEnv(() => RandomizedContext.Current().GetRandom(), () => testClass);

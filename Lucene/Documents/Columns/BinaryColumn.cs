@@ -20,7 +20,7 @@ public abstract class BinaryColumn : Column
     /// <summary>
     /// Creates a BinaryColumn with the given field name, type, and density.
     /// </summary>
-    protected BinaryColumn(string name, IIndexableFieldType fieldType, DensityEnum density) : base(name, fieldType, density)
+    protected BinaryColumn(string name, IIndexableFieldType fieldType, Density density) : base(name, fieldType, density)
     {
     }
 
@@ -30,23 +30,23 @@ public abstract class BinaryColumn : Column
     /// <c>Lucene.document.StoredValue.Type.BINARY</c> and <c>Lucene.document.StoredValue.Type.STRING</c> are supported; numeric stored types require
     /// <see cref="LongColumn"/>.
     /// </summary>
-    public virtual StoredValueType StoredType()
-    {
-        return StoredValueType.Binary;
-    }
+    public virtual StoredValueType StoredType => StoredValueType.Binary;
 
     /// <summary>
     /// Returns a fresh tuple cursor starting at the beginning of the batch.
     /// </summary>
-    public abstract ObjectTupleCursor<BytesRef> Tuples();
+    public abstract ObjectTupleCursor<BytesRef> GetTuples();
     /// <summary>
     /// Returns a fresh values cursor iterating dense binary values for doc-ids <c>[0, numDocs)</c>.
-    /// Must be overridden when <see cref="Column.Density()"/> is DENSE; the
+    /// Must be overridden when <see cref="Column.Density"/> is DENSE; the
     /// default implementation throws <see cref="NotSupportedException"/> and is never called for
     /// SPARSE columns.
     /// </summary>
-    public virtual BytesRefValuesCursor Values()
+    public virtual BytesRefValuesCursor Values
     {
-        throw new NotSupportedException("values() requires density() == DENSE for column \"" + Name() + "\"");
+        get
+        {
+            throw new NotSupportedException("values() requires density() == DENSE for column \"" + Name + "\"");
+        }
     }
 }

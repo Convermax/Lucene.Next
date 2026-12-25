@@ -44,7 +44,7 @@ public class JUnitAssert
     // A boxed long never equals the J2N number of the same value, in Java both are a Long.
     private static object Plain(object value) => value switch
     {
-        Long number => number.LongValue(),
+        Long number => number.LongValue,
         _ => value,
     };
 

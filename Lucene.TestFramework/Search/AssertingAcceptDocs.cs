@@ -27,27 +27,30 @@ public sealed class AssertingAcceptDocs : AcceptDocs
         this.acceptDocs = acceptDocs;
     }
 
-    public override IBits Bits()
+    public override IBits GetBits()
     {
         if (Asserts.Enabled && !(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
-        return acceptDocs.Bits();
+        return acceptDocs.GetBits();
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         if (Asserts.Enabled && !(Thread.CurrentThread == creationThread))
             throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
-        DocIdSetIterator iterator = acceptDocs.GetEnumerator();
-        if (Asserts.Enabled && !(iterator.DocID() == -1))
+        DocIdSetIterator iterator = acceptDocs.GetIterator();
+        if (Asserts.Enabled && !(iterator.DocID == -1))
             throw new InvalidOperationException("Iterator must be unpositioned");
         return iterator;
     }
 
-    public override int Cost()
+    public override int Cost
     {
-        if (Asserts.Enabled && !(Thread.CurrentThread == creationThread))
-            throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
-        return acceptDocs.Cost();
+        get
+        {
+            if (Asserts.Enabled && !(Thread.CurrentThread == creationThread))
+                throw new InvalidOperationException("Usage of AcceptDocs should be confined to a single thread");
+            return acceptDocs.Cost;
+        }
     }
 }

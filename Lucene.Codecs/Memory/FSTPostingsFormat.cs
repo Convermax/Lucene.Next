@@ -15,10 +15,10 @@ public sealed class FSTPostingsFormat : PostingsFormat
 
     public override string ToString()
     {
-        return GetName();
+        return Name;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         try
@@ -32,7 +32,7 @@ public sealed class FSTPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try

@@ -64,18 +64,18 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                AssertEquals(4, reader.NumDocs());
+                AssertEquals(4, reader.NumDocs);
                 TopDocs hits = new IndexSearcher(reader).Search(new TermQuery(new Term("id", "a")), 1);
-                AssertEquals(1, hits.totalHits.value);
-                int docID = hits.scoreDocs[0].doc;
-                LeafReaderContext leaf = reader.Leaves()[ReaderUtil.SubIndex(docID, reader.Leaves())];
-                int segDoc = docID - leaf.docBase;
-                NumericDocValues num = leaf.Reader().GetNumericDocValues("num");
+                AssertEquals(1, hits.TotalHits.Value);
+                int docID = hits.ScoreDocs[0].Doc;
+                LeafReaderContext leaf = reader.Leaves[ReaderUtil.GetSubIndex(docID, reader.Leaves)];
+                int segDoc = docID - leaf.DocBase;
+                NumericDocValues num = leaf.Reader.GetNumericDocValues("num");
                 AssertTrue(num.AdvanceExact(segDoc));
-                AssertEquals(7, num.LongValue());
-                BinaryDocValues tag = leaf.Reader().GetBinaryDocValues("tag");
+                AssertEquals(7, num.LongValue);
+                BinaryDocValues tag = leaf.Reader.GetBinaryDocValues("tag");
                 AssertTrue(tag.AdvanceExact(segDoc));
-                AssertEquals(new BytesRef("a"), tag.BinaryValue());
+                AssertEquals(new BytesRef("a"), tag.BinaryValue);
             }
         }
     }

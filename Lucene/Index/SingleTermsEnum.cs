@@ -8,7 +8,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// For example, this can be used by <see cref="Lucene.Search.MultiTermQuery"/>s that need only visit one term, but
-/// want to preserve MultiTermQuery semantics such as <see cref="Lucene.Search.MultiTermQuery.GetRewriteMethod"/>.
+/// want to preserve MultiTermQuery semantics such as <see cref="Lucene.Search.MultiTermQuery.RewriteMethod"/>.
 /// </para>
 /// </summary>
 public sealed class SingleTermsEnum : FilteredTermsEnum

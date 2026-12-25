@@ -36,7 +36,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer(analyzerSeed);
         // create lots of aborting exceptions with a broken codec
         // we don't need a random codec, as we aren't trying to find bugs in the codec here.
-        Codec inner = RandomMultiplier > 1 ? Codec.GetDefault() : new AssertingCodec();
+        Codec inner = RandomMultiplier > 1 ? Codec.Default : new AssertingCodec();
         Codec codec = new CrankyCodec(inner, new Random(Random().NextInt()));
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
@@ -95,7 +95,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
-                        AssertTrue(iw.IsDeleterClosed());
+                        AssertTrue(iw.IsDeleterClosed);
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
@@ -139,7 +139,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
-                        AssertTrue(iw.IsDeleterClosed());
+                        AssertTrue(iw.IsDeleterClosed);
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);
@@ -194,7 +194,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
-                        AssertTrue(iw.IsDeleterClosed());
+                        AssertTrue(iw.IsDeleterClosed);
                         AssertTrue(allowAlreadyClosed);
                         allowAlreadyClosed = false;
                         conf = NewIndexWriterConfig(analyzer);

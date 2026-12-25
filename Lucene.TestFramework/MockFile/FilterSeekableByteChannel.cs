@@ -17,10 +17,7 @@ public class FilterSeekableByteChannel : SeekableByteChannel
         this.@delegate = @delegate;
     }
 
-    public override bool IsOpen()
-    {
-        return @delegate.IsOpen();
-    }
+    public override bool IsOpen => @delegate.IsOpen;
 
     public override void Dispose()
     {
@@ -37,21 +34,15 @@ public class FilterSeekableByteChannel : SeekableByteChannel
         return @delegate.Write(src);
     }
 
-    public override long Position()
-    {
-        return @delegate.Position();
-    }
+    public override long Position => @delegate.Position;
 
-    public override SeekableByteChannel Position(long newPosition)
+    public override SeekableByteChannel SetPosition(long newPosition)
     {
-        @delegate.Position(newPosition);
+        @delegate.SetPosition(newPosition);
         return this;
     }
 
-    public override long Size()
-    {
-        return @delegate.Size();
-    }
+    public override long Count => @delegate.Count;
 
     public override SeekableByteChannel Truncate(long size)
     {

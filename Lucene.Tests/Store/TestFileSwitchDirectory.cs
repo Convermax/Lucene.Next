@@ -27,10 +27,10 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         FileSwitchDirectory fsd = new FileSwitchDirectory(fileExtensions, primaryDir, secondaryDir, true);
         // for now we wire the default codec because we rely upon its specific impl
         IndexWriter writer = new IndexWriter(fsd, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         TestIndexWriterReader.CreateIndexNoClose(true, "ram", writer);
         IndexReader reader = DirectoryReader.Open(writer);
-        AssertEquals(100, reader.MaxDoc());
+        AssertEquals(100, reader.MaxDoc);
         writer.Commit();
         // we should see only fdx,fdt files here
         string[] files = primaryDir.ListAll();
@@ -93,7 +93,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             using (IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.Default))
             {
                 @out.WriteInt(1);
-                name = @out.GetName();
+                name = @out.Name;
             }
 
             AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter((f) => f.Equals(name)).Count());
@@ -109,7 +109,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             using (IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.Default))
             {
                 @out.WriteInt(1);
-                brokenName = @out.GetName();
+                brokenName = @out.Name;
             }
 
             AtomicMoveNotSupportedException exception = ExpectThrows<AtomicMoveNotSupportedException>(typeof(AtomicMoveNotSupportedException), () => directory.Rename(brokenName, "foo.bar"));
@@ -168,18 +168,18 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
                 if (Asserts.Enabled && !(indexInput != null))
                     throw new InvalidOperationException("indexInput!=null");
                 dir.DeleteFile("foo.tim");
-                AssertEquals(1, dir.GetPrimaryDir().GetPendingDeletions().Count);
+                AssertEquals(1, dir.PrimaryDir.GetPendingDeletions().Count);
                 AssertEquals(1, dir.GetPendingDeletions().Count);
                 AssertEquals(0, stripExtra.Apply(dir.ListAll()).IntValue());
-                AssertEquals(0, stripExtra.Apply(dir.GetPrimaryDir().ListAll()).IntValue());
-                AssertEquals(1, stripExtra.Apply(dir.GetSecondaryDir().ListAll()).IntValue());
+                AssertEquals(0, stripExtra.Apply(dir.PrimaryDir.ListAll()).IntValue());
+                AssertEquals(1, stripExtra.Apply(dir.SecondaryDir.ListAll()).IntValue());
             }
 
-            AssertEquals(0, dir.GetPrimaryDir().GetPendingDeletions().Count);
+            AssertEquals(0, dir.PrimaryDir.GetPendingDeletions().Count);
             AssertEquals(0, dir.GetPendingDeletions().Count);
             AssertEquals(0, stripExtra.Apply(dir.ListAll()).IntValue());
-            AssertEquals(0, stripExtra.Apply(dir.GetPrimaryDir().ListAll()).IntValue());
-            AssertEquals(0, stripExtra.Apply(dir.GetSecondaryDir().ListAll()).IntValue());
+            AssertEquals(0, stripExtra.Apply(dir.PrimaryDir.ListAll()).IntValue());
+            AssertEquals(0, stripExtra.Apply(dir.SecondaryDir.ListAll()).IntValue());
         }
     }
 }

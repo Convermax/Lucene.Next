@@ -29,16 +29,16 @@ public class TestQueryTreeBuilder : LuceneTestCase
         AssertEquals("OK", result);
         // LUCENE-4890
         qtb = new QueryTreeBuilder();
-        qtb.SetBuilder(typeof(DummyQueryNodeInterface), new DummyBuilder());
+        qtb.SetBuilder(typeof(IDummyQueryNodeInterface), new DummyBuilder());
         result = qtb.Build(new DummyQueryNode());
         AssertEquals("OK", result);
     }
 
-    private interface DummyQueryNodeInterface : IQueryNode
+    private interface IDummyQueryNodeInterface : IQueryNode
     {
     }
 
-    private abstract class AbstractDummyQueryNode : QueryNodeImpl, DummyQueryNodeInterface
+    private abstract class AbstractDummyQueryNode : QueryNodeImpl, IDummyQueryNodeInterface
     {
     }
 

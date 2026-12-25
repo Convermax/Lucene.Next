@@ -17,9 +17,9 @@ internal class SimpleTextUtil
 
     public static void Write(DataOutput @out, BytesRef b)
     {
-        for (int i = 0; i < b.length; i++)
+        for (int i = 0; i < b.Length; i++)
         {
-            byte bx = b.bytes[b.offset + i];
+            byte bx = b.Bytes[b.Offset + i];
             if (bx == Newline || bx == Escape)
             {
                 @out.WriteByte(Escape);
@@ -58,7 +58,7 @@ internal class SimpleTextUtil
             }
         }
 
-        scratch.SetLength(upto);
+        scratch.Length = upto;
     }
 
     public static void WriteChecksum(IndexOutput @out, BytesRefBuilder scratch)
@@ -66,7 +66,7 @@ internal class SimpleTextUtil
         // Pad with zeros so different checksum values use the
         // same number of bytes
         // (BaseIndexFileFormatTestCase.testMergeStability cares):
-        string checksum = String.Format(Locale.Root, "{0:D20}", @out.GetChecksum());
+        string checksum = String.Format(Locale.Root, "{0:D20}", @out.Checksum);
         Write(@out, SimpleTextUtil.checksum);
         Write(@out, checksum, scratch);
         WriteNewline(@out);
@@ -75,20 +75,20 @@ internal class SimpleTextUtil
     public static void CheckFooter(ChecksumIndexInput input)
     {
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string expectedChecksum = String.Format(Locale.Root, "{0:D20}", input.GetChecksum());
+        string expectedChecksum = String.Format(Locale.Root, "{0:D20}", input.Checksum);
         ReadLine(input, scratch);
         if (StringHelper.StartsWith(scratch.Get(), checksum) == false)
         {
             throw new CorruptIndexException("SimpleText failure: expected checksum line but got " + scratch.Get().Utf8ToString(), input);
         }
 
-        string actualChecksum = new BytesRef(scratch.Bytes(), checksum.length, scratch.Length() - checksum.length).Utf8ToString();
+        string actualChecksum = new BytesRef(scratch.Bytes, checksum.Length, scratch.Length - checksum.Length).Utf8ToString();
         if (!expectedChecksum.Equals(actualChecksum))
         {
             throw new CorruptIndexException("SimpleText checksum failure: " + actualChecksum + " != " + expectedChecksum, input);
         }
 
-        if (input.Length() != input.GetFilePointer())
+        if (input.Length != input.FilePointer)
         {
             throw new CorruptIndexException("Unexpected stuff at the end of file, please be careful with your text editor!", input);
         }

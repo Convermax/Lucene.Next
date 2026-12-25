@@ -13,18 +13,18 @@ internal class MultiTermIntervalsSource : IntervalsSource
     internal MultiTermIntervalsSource(CompiledAutomaton automaton, int maxExpansions, string pattern)
     {
         this.automaton = automaton;
-        if (maxExpansions > IndexSearcher.GetMaxClauseCount())
+        if (maxExpansions > IndexSearcher.MaxClauseCount)
         {
-            throw new ArgumentException("maxExpansions [" + maxExpansions + "] cannot be greater than BooleanQuery.getMaxClauseCount [" + IndexSearcher.GetMaxClauseCount() + "]");
+            throw new ArgumentException("maxExpansions [" + maxExpansions + "] cannot be greater than BooleanQuery.getMaxClauseCount [" + IndexSearcher.MaxClauseCount + "]");
         }
 
         this.maxExpansions = maxExpansions;
         this.pattern = pattern;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
@@ -36,7 +36,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
         int count = 0;
         while ((term = te.Next()) != null)
         {
-            subSources.Add(TermIntervalsSource.Intervals(term, te));
+            subSources.Add(TermIntervalsSource.GetIntervals(term, te));
             if (++count > maxExpansions)
             {
                 throw TooManyTerms();
@@ -53,7 +53,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
@@ -89,50 +89,29 @@ internal class MultiTermIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
-        public int Gaps()
-        {
-            return 0;
-        }
+        public int Gaps => 0;
 
-        public int Width()
-        {
-            return 1;
-        }
+        public int Width => 1;
 
         public bool Next()
         {
             return mi.Next();
         }
 
-        public int StartPosition()
-        {
-            return mi.StartPosition();
-        }
+        public int StartPosition => mi.StartPosition;
 
-        public int EndPosition()
-        {
-            return mi.EndPosition();
-        }
+        public int EndPosition => mi.EndPosition;
 
-        public int StartOffset()
-        {
-            return mi.StartOffset();
-        }
+        public int StartOffset => mi.StartOffset;
 
-        public int EndOffset()
-        {
-            return mi.EndOffset();
-        }
+        public int EndOffset => mi.EndOffset;
 
         public IMatchesIterator GetSubMatches()
         {
             return mi.GetSubMatches();
         }
 
-        public Query GetQuery()
-        {
-            return mi.GetQuery();
-        }
+        public Query Query => mi.Query;
 
         private readonly IMatchesIterator mi;
         public AnonymousIntervalMatchesIterator(IMatchesIterator mi)
@@ -151,15 +130,9 @@ internal class MultiTermIntervalsSource : IntervalsSource
         automaton.Visit(visitor, new IntervalQuery(field, this), field);
     }
 
-    public override int MinExtent()
-    {
-        return 1;
-    }
+    public override int MinExtent => 1;
 
-    public override int MaxExtent()
-    {
-        return 1;
-    }
+    public override int MaxExtent => 1;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

@@ -32,7 +32,7 @@ public class TestFinnishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("edeltäjistään"), false);
-        Analyzer a = new FinnishAnalyzer(FinnishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new FinnishAnalyzer(FinnishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "edeltäjiinsä", "edeltäj");
         CheckOneTerm(a, "edeltäjistään", "edeltäjistään");
         a.Dispose();

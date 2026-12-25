@@ -21,10 +21,7 @@ public class LinearFloatFunction : ValueSource
         this.intercept = intercept;
     }
 
-    public override string Description()
-    {
-        return JavaText.Format(slope) + "*float(" + source.Description() + ")+" + JavaText.Format(intercept);
-    }
+    public override string Description => JavaText.Format(slope) + "*float(" + source.Description + ")+" + JavaText.Format(intercept);
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {

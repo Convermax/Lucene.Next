@@ -12,7 +12,7 @@ public class IsSystemThread
 
     public virtual bool Test(ThreadWrapper t)
     {
-        var threadName = t.GetName();
+        var threadName = t.Name;
         switch (threadName)
         {
             case "ClassCache Reaper":
@@ -21,7 +21,7 @@ public class IsSystemThread
                 return true;
         }
 
-        if (isJ9 && t.GetStackTrace().Any(frame => frame.GetClassName().Equals("java.util.Timer$TimerImpl")))
+        if (isJ9 && t.StackTrace.Any(frame => frame.ClassName.Equals("java.util.Timer$TimerImpl")))
         {
             return true;
         }

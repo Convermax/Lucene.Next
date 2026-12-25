@@ -14,7 +14,7 @@ public abstract class BitSet : IBits, IAccountable
     /// </summary>
     public static BitSet Of(DocIdSetIterator it, int maxDoc)
     {
-        long cost = it.Cost();
+        long cost = it.Cost;
         int threshold = maxDoc >>> 7;
         BitSet set;
         if (cost < threshold)
@@ -41,7 +41,7 @@ public abstract class BitSet : IBits, IAccountable
     public virtual void Clear()
     {
         // default implementation for compatibility
-        Clear(0, Length());
+        Clear(0, Length);
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public abstract class BitSet : IBits, IAccountable
     {
         // Default implementation. Subclasses may be able to override with a more performant
         // implementation.
-        return NextSetBit(index, Length());
+        return NextSetBit(index, Length);
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public abstract class BitSet : IBits, IAccountable
     /// </summary>
     public virtual int NextClearBit(int index)
     {
-        return NextClearBit(index, Length());
+        return NextClearBit(index, Length);
     }
 
     /// <summary>
@@ -108,9 +108,9 @@ public abstract class BitSet : IBits, IAccountable
     /// </summary>
     protected void CheckUnpositioned(DocIdSetIterator iter)
     {
-        if (iter.DocID() != -1)
+        if (iter.DocID != -1)
         {
-            throw new InvalidOperationException("This operation only works with an unpositioned iterator, got current position = " + iter.DocID());
+            throw new InvalidOperationException("This operation only works with an unpositioned iterator, got current position = " + iter.DocID);
         }
     }
 
@@ -127,9 +127,9 @@ public abstract class BitSet : IBits, IAccountable
         }
     }
 
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
     public abstract bool Get(int index);
-    public abstract int Length();
+    public abstract int Length { get; }
     public bool this[int index]
     {
         get

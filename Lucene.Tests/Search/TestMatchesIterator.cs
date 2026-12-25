@@ -182,7 +182,7 @@ public class TestMatchesIterator : MatchesTestBase
     public virtual void TestNoMatchWildcards()
     {
         Query nomatch = new PrefixQuery(new Term(FieldWithOffsets, "wibble"));
-        IMatches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.CompleteNoScores, 1).Matches(searcher.leafContexts[0], 0);
+        IMatches matches = searcher.CreateWeight(searcher.Rewrite(nomatch), ScoreMode.CompleteNoScores, 1).GetMatches(searcher.leafContexts[0], 0);
         AssertNull(matches);
     }
 
@@ -227,8 +227,8 @@ public class TestMatchesIterator : MatchesTestBase
     {
         Query q = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), Occur.Should).Add(new TermQuery(new Term(FieldWithOffsets, "w3")), Occur.Must).Build();
         Weight w = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.Complete, 1);
-        LeafReaderContext ctx = searcher.leafContexts[ReaderUtil.SubIndex(1, searcher.leafContexts)];
-        IMatches m = w.Matches(ctx, 1 - ctx.docBase);
+        LeafReaderContext ctx = searcher.leafContexts[ReaderUtil.GetSubIndex(1, searcher.leafContexts)];
+        IMatches m = w.GetMatches(ctx, 1 - ctx.DocBase);
         AssertNotNull(m);
         CheckFieldMatches(m.GetMatches("id"), new int[] { -1, 0, 0, -1, -1 });
         CheckFieldMatches(m.GetMatches(FieldWithOffsets), new int[] { -1, 1, 1, 3, 5, 3, 3, 9, 11 });
@@ -322,12 +322,12 @@ public class TestMatchesIterator : MatchesTestBase
             6
         };
         int i = 0;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+            for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
             {
                 reader.seeks = 0;
-                w.Matches(ctx, doc);
+                w.GetMatches(ctx, doc);
                 AssertEquals("Unexpected seek count on doc " + doc, expectedSeeks[i], reader.seeks);
                 i++;
             }
@@ -447,24 +447,24 @@ public class TestMatchesIterator : MatchesTestBase
             }
         }
 
-        public virtual int StartPosition()
+        public virtual int StartPosition => max - count;
+
+        public virtual int EndPosition => max - count;
+
+        public virtual int StartOffset
         {
-            return max - count;
+            get
+            {
+                throw new InvalidOperationException();
+            }
         }
 
-        public virtual int EndPosition()
+        public virtual int EndOffset
         {
-            return max - count;
-        }
-
-        public virtual int StartOffset()
-        {
-            throw new InvalidOperationException();
-        }
-
-        public virtual int EndOffset()
-        {
-            throw new InvalidOperationException();
+            get
+            {
+                throw new InvalidOperationException();
+            }
         }
 
         public virtual IMatchesIterator GetSubMatches()
@@ -472,9 +472,12 @@ public class TestMatchesIterator : MatchesTestBase
             throw new InvalidOperationException();
         }
 
-        public virtual Query GetQuery()
+        public virtual Query Query
         {
-            throw new InvalidOperationException();
+            get
+            {
+                throw new InvalidOperationException();
+            }
         }
     }
 
@@ -485,9 +488,9 @@ public class TestMatchesIterator : MatchesTestBase
         {
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = base.Terms(field);
+            Terms terms = base.GetTerms(field);
             if (terms == null)
             {
                 return null;
@@ -519,20 +522,14 @@ public class TestMatchesIterator : MatchesTestBase
                 this.pclass = pclass;
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return new AnonymousFilterTermsEnum(base.GetEnumerator(), pclass);
+                return new AnonymousFilterTermsEnum(base.GetIterator(), pclass);
             }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 }

@@ -11,7 +11,7 @@ namespace Lucene.Util;
 /// </para>
 /// <list type="bullet">
 /// <item><description>O(1) random access via <c>Get(int)</c></description></item>
-/// <item><description>O(deletedDocs) iteration via <c>DeletedDocsIterator()</c></description></item>
+/// <item><description>O(deletedDocs) iteration via <c>GetDeletedDocsIterator()</c></description></item>
 /// <item><description>Memory usage proportional to number of deleted documents, not total documents</description></item>
 /// </list>
 /// <para>
@@ -24,7 +24,7 @@ namespace Lucene.Util;
 /// </para>
 /// <list type="bullet">
 /// <item><description><c>Get(int)</c> returns <c>true</c> if doc is LIVE (bit is NOT set in deletedDocs)</description></item>
-/// <item><description><c>DeletedDocsIterator()</c> iterates documents where bit IS set in deletedDocs</description></item>
+/// <item><description><c>GetDeletedDocsIterator()</c> iterates documents where bit IS set in deletedDocs</description></item>
 /// </list>
 /// <para>
 /// <b>Immutability:</b> This class is immutable once constructed. Instances are typically created
@@ -45,20 +45,20 @@ public sealed class SparseLiveDocs : ILiveDocs
     /// <param name = "deletedDocs">bit set where set bits represent DELETED documents</param>
     /// <param name = "maxDoc">the maximum document ID (exclusive)</param>
     /// <returns>a new builder instance</returns>
-    public static BuilderClass Builder(SparseFixedBitSet deletedDocs, int maxDoc)
+    public static Builder CreateBuilder(SparseFixedBitSet deletedDocs, int maxDoc)
     {
-        return new BuilderClass(deletedDocs, maxDoc);
+        return new Builder(deletedDocs, maxDoc);
     }
 
     /// <summary>
     /// Builder for creating SparseLiveDocs instances with optional pre-computed deleted count.
     /// </summary>
-    public sealed class BuilderClass
+    public sealed class Builder
     {
         private readonly SparseFixedBitSet deletedDocs;
         private readonly int maxDoc;
         private int? deletedCount;
-        internal BuilderClass(SparseFixedBitSet deletedDocs, int maxDoc)
+        internal Builder(SparseFixedBitSet deletedDocs, int maxDoc)
         {
             this.deletedDocs = deletedDocs;
             this.maxDoc = maxDoc;
@@ -69,7 +69,7 @@ public sealed class SparseLiveDocs : ILiveDocs
         /// </summary>
         /// <param name = "deletedCount">the number of deleted documents</param>
         /// <returns>this builder</returns>
-        public BuilderClass WithDeletedCount(int deletedCount)
+        public Builder WithDeletedCount(int deletedCount)
         {
             this.deletedCount = deletedCount;
             return this;
@@ -108,10 +108,7 @@ public sealed class SparseLiveDocs : ILiveDocs
         return !deletedDocs[index];
     }
 
-    public int Length()
-    {
-        return maxDoc;
-    }
+    public int Length => maxDoc;
 
     /// <summary>
     /// <para>
@@ -132,45 +129,39 @@ public sealed class SparseLiveDocs : ILiveDocs
     {
         // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is
         // beyond maxDoc.
-        int length = Math.Min(bitSet.Length(), maxDoc - offset);
+        int length = Math.Min(bitSet.Length, maxDoc - offset);
         if (length > 0)
         {
             SparseFixedBitSet.AndNotRange(deletedDocs, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
+        if (length < bitSet.Length && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }
     }
 
-    public DocIdSetIterator LiveDocsIterator()
+    public DocIdSetIterator GetLiveDocsIterator()
     {
         return new FilteredDocIdSetIterator(maxDoc, maxDoc - deletedCount, (doc) => !deletedDocs[doc]);
     }
 
-    public DocIdSetIterator DeletedDocsIterator()
+    public DocIdSetIterator GetDeletedDocsIterator()
     {
         return new BitSetIterator(deletedDocs, deletedCount);
     }
 
-    public int DeletedCount()
-    {
-        return deletedCount;
-    }
+    public int DeletedCount => deletedCount;
 
     /// <summary>
     /// Returns the memory usage in bytes.
     /// </summary>
     /// <returns>estimated memory usage in bytes</returns>
-    public long RamBytesUsed()
-    {
-        return deletedDocs.RamBytesUsed();
-    }
+    public long RamBytesUsed => deletedDocs.RamBytesUsed;
 
     public override string ToString()
     {
-        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
+        return "SparseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount / maxDoc) + ")";
     }
 
     public bool this[int index]

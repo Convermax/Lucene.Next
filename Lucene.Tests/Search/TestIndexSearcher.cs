@@ -101,7 +101,7 @@ public class TestIndexSearcher : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            s.SearchAfter(new ScoreDoc(r.MaxDoc(), 0.54F), MatchAllDocsQuery.Instance, 10);
+            s.SearchAfter(new ScoreDoc(r.MaxDoc, 0.54F), MatchAllDocsQuery.Instance, 10);
         });
         IOUtils.Dispose(r, dir);
     }
@@ -150,7 +150,7 @@ public class TestIndexSearcher : LuceneTestCase
             // Test multiple queries, some of them are optimized by IndexSearcher.count()
             foreach (Query query in Arrays.AsList<Query>(MatchAllDocsQuery.Instance, MatchNoDocsQuery.Instance, new TermQuery(new Term("foo", "bar")), new ConstantScoreQuery(new TermQuery(new Term("foo", "baz"))), new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Add(new TermQuery(new Term("foo", "baz")), Occur.Should).Build()))
             {
-                AssertEquals(searcher.Count(query), searcher.Search(query, 1).totalHits.value);
+                AssertEquals(searcher.Count(query), searcher.Search(query, 1).TotalHits.Value);
             }
 
             reader.Dispose();
@@ -162,18 +162,18 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestGetQueryCache()
     {
         IndexSearcher searcher = new IndexSearcher(new MultiReader());
-        AssertEquals(IndexSearcher.GetDefaultQueryCache(), searcher.GetQueryCache());
+        AssertEquals(IndexSearcher.DefaultQueryCache, searcher.QueryCache);
         IQueryCache dummyCache = new AnonymousQueryCache();
-        searcher.SetQueryCache(dummyCache);
-        AssertEquals(dummyCache, searcher.GetQueryCache());
-        IndexSearcher.SetDefaultQueryCache(dummyCache);
+        searcher.QueryCache = dummyCache;
+        AssertEquals(dummyCache, searcher.QueryCache);
+        IndexSearcher.DefaultQueryCache = dummyCache;
         searcher = new IndexSearcher(new MultiReader());
-        AssertEquals(dummyCache, searcher.GetQueryCache());
-        searcher.SetQueryCache(null);
-        AssertNull(searcher.GetQueryCache());
-        IndexSearcher.SetDefaultQueryCache(null);
+        AssertEquals(dummyCache, searcher.QueryCache);
+        searcher.QueryCache = null;
+        AssertNull(searcher.QueryCache);
+        IndexSearcher.DefaultQueryCache = null;
         searcher = new IndexSearcher(new MultiReader());
-        AssertNull(searcher.GetQueryCache());
+        AssertNull(searcher.QueryCache);
     }
 
     private sealed class AnonymousQueryCache : IQueryCache
@@ -187,13 +187,13 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestGetQueryCachingPolicy()
     {
         IndexSearcher searcher = new IndexSearcher(new MultiReader());
-        AssertEquals(IndexSearcher.GetDefaultQueryCachingPolicy(), searcher.GetQueryCachingPolicy());
+        AssertEquals(IndexSearcher.DefaultQueryCachingPolicy, searcher.QueryCachingPolicy);
         IQueryCachingPolicy dummyPolicy = new AnonymousQueryCachingPolicy();
-        searcher.SetQueryCachingPolicy(dummyPolicy);
-        AssertEquals(dummyPolicy, searcher.GetQueryCachingPolicy());
-        IndexSearcher.SetDefaultQueryCachingPolicy(dummyPolicy);
+        searcher.QueryCachingPolicy = dummyPolicy;
+        AssertEquals(dummyPolicy, searcher.QueryCachingPolicy);
+        IndexSearcher.DefaultQueryCachingPolicy = dummyPolicy;
         searcher = new IndexSearcher(new MultiReader());
-        AssertEquals(dummyPolicy, searcher.GetQueryCachingPolicy());
+        AssertEquals(dummyPolicy, searcher.QueryCachingPolicy);
     }
 
     private sealed class AnonymousQueryCachingPolicy : IQueryCachingPolicy
@@ -210,13 +210,13 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlicesNoLeavesNoExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader()).GetSlices();
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader()).Slices;
         AssertEquals(0, slices.Length);
     }
 
     public virtual void TestGetSlicesNoLeavesWithExecutor()
     {
-        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v) => v())).GetSlices();
+        IndexSearcher.LeafSlice[] slices = new IndexSearcher(new MultiReader(), WrapperUtils.Create((Runnable v) => v())).Slices;
         AssertEquals(0, slices.Length);
     }
 
@@ -236,21 +236,21 @@ public class TestIndexSearcher : LuceneTestCase
         w.Dispose();
         {
             // without executor
-            IndexSearcher.LeafSlice[] slices = new IndexSearcher(r).GetSlices();
+            IndexSearcher.LeafSlice[] slices = new IndexSearcher(r).Slices;
             AssertEquals(1, slices.Length);
-            AssertEquals(r.Leaves().Count, slices[0].partitions.Length);
+            AssertEquals(r.Leaves.Count, slices[0].Partitions.Length);
         }
 
         {
             // force creation of multiple slices, and provide an executor
             IndexSearcher searcher = new AnonymousIndexSearcher(r, WrapperUtils.Create((Runnable v) => v()));
-            IndexSearcher.LeafSlice[] slices = searcher.GetSlices();
+            IndexSearcher.LeafSlice[] slices = searcher.Slices;
             foreach (IndexSearcher.LeafSlice slice in slices)
             {
-                AssertEquals(1, slice.partitions.Length);
+                AssertEquals(1, slice.Partitions.Length);
             }
 
-            AssertEquals(r.Leaves().Count, slices.Length);
+            AssertEquals(r.Leaves.Count, slices.Length);
         }
 
         IOUtils.Dispose(r, dir);
@@ -262,15 +262,15 @@ public class TestIndexSearcher : LuceneTestCase
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1, false);
+            return GetSlices(leaves, 1, 1, false);
         }
     }
 
     public virtual void TestSlicesOffloadedToTheExecutor()
     {
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        IList<LeafReaderContext> leaves = reader.Leaves;
         AtomicInt32 numExecutions = new AtomicInt32(0);
         IndexSearcher searcher = new AnonymousIndexSearcher1(reader, WrapperUtils.Create((task) =>
         {
@@ -287,7 +287,7 @@ public class TestIndexSearcher : LuceneTestCase
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             List<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
@@ -302,14 +302,14 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestNullExecutorNonNullTaskExecutor()
     {
         IndexSearcher indexSearcher = new IndexSearcher(reader);
-        AssertNotNull(indexSearcher.GetTaskExecutor());
+        AssertNotNull(indexSearcher.TaskExecutor);
     }
 
     public virtual void TestSegmentPartitionsSameSlice()
     {
         IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Runnable v) => v()));
-        AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch((ctx) => ctx.Reader().MaxDoc() > 1));
-        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => indexSearcher.GetSlices());
+        AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch((ctx) => ctx.Reader.MaxDoc > 1));
+        InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = indexSearcher.Slices);
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
     }
 
@@ -319,12 +319,12 @@ public class TestIndexSearcher : LuceneTestCase
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             IList<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
             {
-                slices.Add(new LeafSlice(new List<LeafReaderContextPartition>(ListUtils.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader().MaxDoc())))));
+                slices.Add(new LeafSlice(new List<LeafReaderContextPartition>(ListUtils.Of(LeafReaderContextPartition.CreateFromAndTo(ctx, 0, 1), LeafReaderContextPartition.CreateFromAndTo(ctx, 1, ctx.Reader.MaxDoc)))));
             }
 
             return slices.ToArray();

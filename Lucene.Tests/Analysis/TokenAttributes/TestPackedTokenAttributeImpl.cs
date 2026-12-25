@@ -50,10 +50,10 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
         PackedTokenAttributeImpl t = new PackedTokenAttributeImpl();
         t.Append("foobar");
         t.SetOffset(6, 22);
-        t.SetPositionIncrement(3);
-        t.SetPositionLength(11);
-        t.SetType("foobar");
-        t.SetTermFrequency(42);
+        t.PositionIncrement = 3;
+        t.PositionLength = 11;
+        t.Type = "foobar";
+        t.TermFrequency = 42;
         TestUtil.AssertAttributeReflection(t, new AnonymousDictionary());
     }
 

@@ -62,7 +62,7 @@ public class PhraseQuery : Query
         /// <summary>
         /// Set the slop.
         /// </summary>
-        /// <seealso cref="PhraseQuery.GetSlop()"/>
+        /// <seealso cref="PhraseQuery.Slop"/>
         public virtual Builder SetSlop(int slop)
         {
             this.slop = slop;
@@ -91,7 +91,7 @@ public class PhraseQuery : Query
         /// </summary>
         public virtual Builder Add(Term term)
         {
-            return Add(term, positions.IsEmpty() ? 0 : 1 + positions[positions.Count() - 1]);
+            return Add(term, positions.IsEmpty ? 0 : 1 + positions[positions.Count() - 1]);
         }
 
         /// <summary>
@@ -109,7 +109,7 @@ public class PhraseQuery : Query
                 throw new ArgumentException("Positions must be >= 0, got " + position);
             }
 
-            if (positions.IsEmpty() == false)
+            if (positions.IsEmpty == false)
             {
                 int lastPosition = positions[positions.Count() - 1];
                 if (position < lastPosition)
@@ -118,9 +118,9 @@ public class PhraseQuery : Query
                 }
             }
 
-            if (terms.IsEmpty() == false && term.Field().Equals(terms[0].Field()) == false)
+            if (terms.IsEmpty() == false && term.Field.Equals(terms[0].Field) == false)
             {
-                throw new ArgumentException("All terms must be on the same field, got " + term.Field() + " and " + terms[0].Field());
+                throw new ArgumentException("All terms must be on the same field, got " + term.Field + " and " + terms[0].Field);
             }
 
             if (maxTerms > 0 && terms.Count >= maxTerms)
@@ -166,7 +166,7 @@ public class PhraseQuery : Query
 
         for (int i = 1; i < terms.Length; ++i)
         {
-            if (terms[i - 1].Field().Equals(terms[i].Field()) == false)
+            if (terms[i - 1].Field.Equals(terms[i].Field) == false)
             {
                 throw new ArgumentException("All terms should have the same field");
             }
@@ -191,7 +191,7 @@ public class PhraseQuery : Query
         this.slop = slop;
         this.terms = terms;
         this.positions = positions;
-        this.field = terms.Length == 0 ? null : terms[0].Field();
+        this.field = terms.Length == 0 ? null : terms[0].Field;
     }
 
     private static int[] IncrementalPositions(int length)
@@ -234,7 +234,7 @@ public class PhraseQuery : Query
     /// consecutive positions in <c>field</c>, and at a maximum edit distance of <c>slop</c>. For
     /// more complicated use-cases, use <see cref="Lucene.Search.PhraseQuery.Builder"/>.
     /// </summary>
-    /// <seealso cref="GetSlop()"/>
+    /// <seealso cref="Slop"/>
     public PhraseQuery(int slop, string field, params string[] terms) : this(slop, ToTerms(field, terms), IncrementalPositions(terms.Length))
     {
     }
@@ -252,7 +252,7 @@ public class PhraseQuery : Query
     /// consecutive positions in <c>field</c>, and at a maximum edit distance of <c>slop</c>. For
     /// more complicated use-cases, use <see cref="Lucene.Search.PhraseQuery.Builder"/>.
     /// </summary>
-    /// <seealso cref="GetSlop()"/>
+    /// <seealso cref="Slop"/>
     public PhraseQuery(int slop, string field, params BytesRef[] terms) : this(slop, ToTerms(field, terms), IncrementalPositions(terms.Length))
     {
     }
@@ -285,34 +285,22 @@ public class PhraseQuery : Query
     /// by exactness.
     /// </para>
     /// </summary>
-    public virtual int GetSlop()
-    {
-        return slop;
-    }
+    public virtual int Slop => slop;
 
     /// <summary>
     /// Returns the field this query applies to
     /// </summary>
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
     /// <summary>
     /// Returns the list of terms in this phrase.
     /// </summary>
-    public virtual Term[] GetTerms()
-    {
-        return terms;
-    }
+    public virtual Term[] Terms => terms;
 
     /// <summary>
     /// Returns the relative positions of terms in this phrase.
     /// </summary>
-    public virtual int[] GetPositions()
-    {
-        return positions;
-    }
+    public virtual int[] Positions => positions;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -477,7 +465,7 @@ public class PhraseQuery : Query
     /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
     /// </para>
     /// <para>
-    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <see cref="DocIdSetIterator.Cost()"/> (expected number of matching docs),
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq</c>, <c>TermsEnum.TotalTermFreq</c>, <see cref="DocIdSetIterator.Cost"/> (expected number of matching docs),
     /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
     /// </para>
@@ -494,12 +482,12 @@ public class PhraseQuery : Query
     /// implementations.
     /// </summary>
     /// <param name="termsEnum">The term is the term at which this TermsEnum is positioned.</param>
-    public static float TermPositionsCost(TermsEnum termsEnum)
+    public static float GetTermPositionsCost(TermsEnum termsEnum)
     {
-        int docFreq = termsEnum.DocFreq();
+        int docFreq = termsEnum.DocFreq;
         if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
-        long totalTermFreq = termsEnum.TotalTermFreq();
+        long totalTermFreq = termsEnum.TotalTermFreq;
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
         return TermPosnsSeekOpsPerDoc + expOccurrencesInMatchingDoc * TermOpsPerPos;
     }
@@ -514,7 +502,7 @@ public class PhraseQuery : Query
         private TermStates[] states;
         protected override Similarity.SimScorer GetStats(IndexSearcher searcher)
         {
-            int[] positions = this.pclass.GetPositions();
+            int[] positions = this.pclass.Positions;
             if (positions.Length < 2)
             {
                 throw new InvalidOperationException("PhraseWeight does not support less than 2 terms, call rewrite first");
@@ -534,16 +522,16 @@ public class PhraseQuery : Query
                 if (scoreMode.NeedsScores())
                 {
                     TermStates ts = states[i];
-                    if (ts.DocFreq() > 0)
+                    if (ts.DocFreq > 0)
                     {
-                        termStats[termUpTo++] = searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq());
+                        termStats[termUpTo++] = searcher.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq);
                     }
                 }
             }
 
             if (termUpTo > 0)
             {
-                return similarity.Scorer(boost, searcher.FieldStats(field), ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
+                return similarity.GetScorer(boost, searcher.GetFieldStats(field), ArrayUtil.CopyOfSubArray(termStats, 0, termUpTo));
             }
             else
             {
@@ -556,21 +544,21 @@ public class PhraseQuery : Query
         {
             if (Asserts.Enabled && !(this.pclass.terms.Length > 0))
                 throw new InvalidOperationException("terms.length>0");
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PostingsAndFreq[] postingsFreqs = new PostingsAndFreq[this.pclass.terms.Length];
-            Terms fieldTerms = reader.Terms(field);
+            Terms fieldTerms = reader.GetTerms(field);
             if (fieldTerms == null)
             {
                 return null;
             }
 
-            if (fieldTerms.HasPositions() == false)
+            if (fieldTerms.HasPositions == false)
             {
-                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run PhraseQuery (phrase=" + GetQuery() + ")");
+                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data; cannot run PhraseQuery (phrase=" + Query + ")");
             }
 
             // Reuse single TermsEnum below:
-            TermsEnum te = fieldTerms.GetEnumerator();
+            TermsEnum te = fieldTerms.GetIterator();
             float totalMatchCost = 0;
             for (int i = 0; i < this.pclass.terms.Length; i++)
             {
@@ -585,21 +573,21 @@ public class PhraseQuery : Query
                     return null;
                 }
 
-                te.SeekExact(t.Bytes(), state);
+                te.SeekExact(t.Bytes, state);
                 PostingsEnum postingsEnum;
                 ImpactsEnum impactsEnum;
                 if (scoreMode == ScoreMode.TopScores)
                 {
-                    postingsEnum = impactsEnum = te.Impacts(exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
+                    postingsEnum = impactsEnum = te.GetImpacts(exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
                 }
                 else
                 {
-                    postingsEnum = te.Postings(null, exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
+                    postingsEnum = te.GetPostings(null, exposeOffsets ? PostingsEnum.Offsets : PostingsEnum.Positions);
                     impactsEnum = new SlowImpactsEnum(postingsEnum);
                 }
 
                 postingsFreqs[i] = new PostingsAndFreq(postingsEnum, impactsEnum, this.pclass.positions[i], t);
-                totalMatchCost += TermPositionsCost(te);
+                totalMatchCost += GetTermPositionsCost(te);
             }
 
             // sort by increasing docFreq order
@@ -631,7 +619,7 @@ public class PhraseQuery : Query
     // only called from assert
     private static bool TermNotInReader(LeafReader reader, Term term)
     {
-        return reader.DocFreq(term) == 0;
+        return reader.GetDocFreq(term) == 0;
     }
 
     /// <summary>
@@ -664,11 +652,11 @@ public class PhraseQuery : Query
             string s = pieces[pos];
             if (s == null)
             {
-                s = terms[i].Text();
+                s = terms[i].Text;
             }
             else
             {
-                s = s + "|" + terms[i].Text();
+                s = s + "|" + terms[i].Text;
             }
 
             pieces[pos] = s;
@@ -720,7 +708,7 @@ public class PhraseQuery : Query
     /// </summary>
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + slop;
         h = 31 * h + Arrays.GetHashCode(terms);
         h = 31 * h + Arrays.GetHashCode(positions);

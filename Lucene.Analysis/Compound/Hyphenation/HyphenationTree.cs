@@ -485,7 +485,7 @@ public class HyphenationTree : TernaryTree, IPatternConsumer
 
     public override void PrintStats(Stream @out)
     {
-        @out.Println("Value space size = " + Convert.ToString(vspace.Length(), CultureInfo.InvariantCulture));
+        @out.Println("Value space size = " + Convert.ToString(vspace.Length, CultureInfo.InvariantCulture));
         base.PrintStats(@out);
     }
 }

@@ -22,34 +22,22 @@ public sealed class AffixedWord
     /// <summary>
     /// </summary>
     /// <returns>the word being analyzed</returns>
-    public string GetWord()
-    {
-        return word;
-    }
+    public string Word => word;
 
     /// <summary>
     /// </summary>
     /// <returns>the dictionary entry for the stem in this analysis</returns>
-    public DictEntry GetDictEntry()
-    {
-        return entry;
-    }
+    public DictEntry DictEntry => entry;
 
     /// <summary>
     /// </summary>
     /// <returns>the list of prefixes applied to the stem, at most two, outermost first</returns>
-    public IList<Affix> GetPrefixes()
-    {
-        return prefixes;
-    }
+    public IList<Affix> Prefixes => prefixes;
 
     /// <summary>
     /// </summary>
     /// <returns>the list of suffixes applied to the stem, at most two, outermost first</returns>
-    public IList<Affix> GetSuffixes()
-    {
-        return suffixes;
-    }
+    public IList<Affix> Suffixes => suffixes;
 
     public override bool Equals(object o)
     {
@@ -89,10 +77,7 @@ public sealed class AffixedWord
         /// <returns>the corresponding affix flag as it appears in the *.aff file. Depending on the
         ///     format, it could be a Unicode character, two ASCII characters, or an integer in decimal
         ///     form</returns>
-        public string GetFlag()
-        {
-            return presentableFlag;
-        }
+        public string Flag => presentableFlag;
 
         public override bool Equals(object o)
         {

@@ -33,7 +33,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// <summary>
     /// A copy of the data file and the context each inner file was first opened with on it.
     /// </summary>
-    private record Copy(IndexInput data, Dictionary<string, IOContext> contexts)
+    private record Copy(IndexInput Data, Dictionary<string, IOContext> Contexts)
     {
     }
 
@@ -45,17 +45,17 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     public Lucene90CompoundReader(Directory directory, SegmentInfo si)
     {
         this.directory = directory;
-        this.segmentName = si.name;
+        this.segmentName = si.Name;
         this.dataFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.DataExtension);
         string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.EntriesExtension);
-        this.entries = ReadEntries(si.GetId(), directory, entriesFileName);
+        this.entries = ReadEntries(si.Id, directory, entriesFileName);
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
-        long expectedLength = entries.Values().Stream().MapToLong((e) => e.offset + e.length).Max().OrElseGet(() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DataCodec, "")) + CodecUtil.FooterLength();
+        long expectedLength = entries.Values().Stream().MapToLong((e) => e.offset + e.length).Max().OrElseGet(() => CodecUtil.GetIndexHeaderLength(Lucene90CompoundFormat.DataCodec, "")) + CodecUtil.FooterLength;
         handle = directory.OpenInput(dataFileName, IOContext.Default);
         copies.Add(new Copy(handle, new Dictionary<string, IOContext>()));
         try
         {
-            CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DataCodec, version, version, si.GetId(), "");
+            CodecUtil.CheckIndexHeader(handle, Lucene90CompoundFormat.DataCodec, version, version, si.Id, "");
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
             // but for now we at least verify proper structure of the checksum footer: which looks
             // for FooterMagic + algorithmID. This is cheap and can detect some forms of corruption
@@ -63,9 +63,9 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             CodecUtil.RetrieveChecksum(handle);
             // We also validate length, because e.g. if you strip 16 bytes off the .cfs we otherwise
             // would not detect it:
-            if (handle.Length() != expectedLength)
+            if (handle.Length != expectedLength)
             {
-                throw new CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
+                throw new CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length + " instead", handle);
             }
         }
         catch (Exception t)
@@ -131,7 +131,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             closed = true;
             foreach (Copy copy in copies)
             {
-                toClose.Add(copy.data);
+                toClose.Add(copy.Data);
             }
 
             copies.Clear();
@@ -161,8 +161,8 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             foreach (Copy copy in copies)
             {
                 // an inner file keeps the advice it was first opened with on a copy
-                IOContext first = copy.contexts.PutIfAbsent(id, context);
-                IndexInput slice = copy.data.Slice(name, entry.offset, entry.length, first == null ? context : first);
+                IOContext first = copy.Contexts.PutIfAbsent(id, context);
+                IndexInput slice = copy.Data.Slice(name, entry.offset, entry.length, first == null ? context : first);
                 if (first == null || slice.IsEfficientFor(context))
                 {
                     return slice;
@@ -178,7 +178,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             catch (FileNotFoundException)
             {
                 // an open reader outlives its files, so read through the copy it already holds
-                IOContext first = copies[0].contexts.GetValueOrDefault(id);
+                IOContext first = copies[0].Contexts.GetValueOrDefault(id);
                 return handle.Slice(name, entry.offset, entry.length, first);
             }
 
@@ -207,7 +207,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// Returns the length of a file in the directory.
     /// </summary>
     /// <exception cref = "IOException">if the file does not exist</exception>
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
         EnsureOpen();
         FileEntry e = entries.GetOrDefault(IndexFileNames.StripSegmentName(name), null);

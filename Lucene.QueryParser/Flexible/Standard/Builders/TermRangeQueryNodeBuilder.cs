@@ -30,11 +30,11 @@ public class TermRangeQueryNodeBuilder : IStandardQueryBuilder
     public virtual TermRangeQuery Build(IQueryNode queryNode)
     {
         TermRangeQueryNode rangeNode = (TermRangeQueryNode)(queryNode);
-        FieldQueryNode upper = rangeNode.GetUpperBound();
-        FieldQueryNode lower = rangeNode.GetLowerBound();
-        string field = StringUtils.ToString(rangeNode.GetField());
-        string lowerText = lower.GetTextAsString();
-        string upperText = upper.GetTextAsString();
+        FieldQueryNode upper = rangeNode.UpperBound;
+        FieldQueryNode lower = rangeNode.LowerBound;
+        string field = StringUtils.ToString(rangeNode.Field);
+        string lowerText = lower.TextAsString;
+        string upperText = upper.TextAsString;
         if (lowerText.Length() == 0)
         {
             lowerText = null;
@@ -51,7 +51,7 @@ public class TermRangeQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        return TermRangeQuery.NewStringRange(field, lowerText, upperText, rangeNode.IsLowerInclusive(), rangeNode.IsUpperInclusive(), method);
+        return TermRangeQuery.NewStringRange(field, lowerText, upperText, rangeNode.IsLowerInclusive, rangeNode.IsUpperInclusive, method);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

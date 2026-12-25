@@ -88,12 +88,9 @@ public sealed class DocsWithFieldSet : DocIdSet
         cardinality += count;
     }
 
-    public override long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + (set == null ? 0 : set.RamBytesUsed());
-    }
+    public override long RamBytesUsed => BaseRamBytesUsed + (set == null ? 0 : set.RamBytesUsed);
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return set != null ? new BitSetIterator(set, cardinality) : DocIdSetIterator.All(cardinality);
     }

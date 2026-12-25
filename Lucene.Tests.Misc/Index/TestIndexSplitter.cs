@@ -23,8 +23,8 @@ public class TestIndexSplitter : LuceneTestCase
 
         MergePolicy mergePolicy = new LogByteSizeMergePolicy();
         IndexWriter iw = new IndexWriter(fsDir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMergePolicy(mergePolicy));
-        iw.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
-        iw.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+        iw.Config.Codec.CompoundFormat.ShouldUseCompoundFile = true;
+        iw.Config.Codec.CompoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         for (int x = 0; x < 100; x++)
         {
             Document doc = DocHelper.CreateDocument(x, "index", 5);
@@ -47,16 +47,16 @@ public class TestIndexSplitter : LuceneTestCase
 
         iw.Commit();
         DirectoryReader iwReader = DirectoryReader.Open(iw);
-        AssertEquals(3, iwReader.Leaves().Count);
+        AssertEquals(3, iwReader.Leaves.Count);
         iwReader.Dispose();
         iw.Dispose();
         // we should have 2 segments now
         IndexSplitter @is = new IndexSplitter(dir);
-        string splitSegName = @is.infos.Info(1).info.name;
+        string splitSegName = @is.Infos.GetInfo(1).Info.Name;
         @is.Split(destDir, new string[] { splitSegName });
         Directory fsDirDest = NewFSDirectory(destDir);
         DirectoryReader r = DirectoryReader.Open(fsDirDest);
-        AssertEquals(50, r.MaxDoc());
+        AssertEquals(50, r.MaxDoc);
         r.Dispose();
         fsDirDest.Dispose();
         // now test cmdline
@@ -64,15 +64,15 @@ public class TestIndexSplitter : LuceneTestCase
         IndexSplitter.Main(new string[] { dir.ToAbsolutePath().ToString(), destDir2.ToAbsolutePath().ToString(), splitSegName });
         Directory fsDirDest2 = NewFSDirectory(destDir2);
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(fsDirDest2);
-        AssertEquals(1, sis.Size());
+        AssertEquals(1, sis.Count);
         r = DirectoryReader.Open(fsDirDest2);
-        AssertEquals(50, r.MaxDoc());
+        AssertEquals(50, r.MaxDoc);
         r.Dispose();
         fsDirDest2.Dispose();
         // now remove the copied segment from src
         IndexSplitter.Main(new string[] { dir.ToAbsolutePath().ToString(), "-d", splitSegName });
         r = DirectoryReader.Open(fsDir);
-        AssertEquals(2, r.Leaves().Count);
+        AssertEquals(2, r.Leaves.Count);
         r.Dispose();
         fsDir.Dispose();
     }

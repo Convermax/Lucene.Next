@@ -54,7 +54,7 @@ public class MockTokenizer : Tokenizer
         Increment,
         // consumer has called incrementToken() which returned false
         IncrementFalse,
-        // consumer has called end() to perform end of stream operations
+        // consumer has called End to perform end of stream operations
         End,
         // consumer has called close() to release any resources
         Close
@@ -374,7 +374,7 @@ public class MockTokenizer : Tokenizer
             base.End();
             int finalOffset = CorrectOffset(off);
             offsetAtt.SetOffset(finalOffset, finalOffset);
-            // some tokenizers, such as limiting tokenizers, call end() before incrementToken() returns
+            // some tokenizers, such as limiting tokenizers, call End before incrementToken() returns
             // false.
             // these tests should disable this check (in general you should consume the entire stream)
             if (streamState != State.IncrementFalse)

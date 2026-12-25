@@ -26,7 +26,7 @@ public sealed class GalicianStemFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAttr.IsKeyword())
+            if (!keywordAttr.IsKeyword)
             {
                 // this stemmer increases word length by 1: worst case '*çom' -> '*ción'
                 int len = termAtt.Length;

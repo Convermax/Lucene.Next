@@ -51,14 +51,14 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(MatchAllDocsQuery.Instance, bitsetCollectorManager);
-        AssertEquals(1000, result.bitSet.Cardinality());
+        AssertEquals(1000, result.BitSet.Cardinality());
         for (int i = 0; i < 1000; i++)
         {
-            AssertTrue(result.bitSet[i]);
+            AssertTrue(result.BitSet[i]);
         }
 
         // For collector with collecting only 1 doc, 80 bytes are required.
-        AssertTrue(result.totalBytesUsed >= 80);
+        AssertTrue(result.TotalBytesUsed >= 80);
     }
 
     public virtual void TestResultBitSetSizedToHighestMatchedDoc()
@@ -71,10 +71,10 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(new TermQuery(new Term("field", "5")), bitsetCollectorManager);
-        AssertEquals(1, result.bitSet.Cardinality());
-        int matchedDoc = result.bitSet.NextSetBit(0);
-        AssertEquals(matchedDoc + 1, result.bitSet.Length());
-        AssertTrue(result.bitSet.Length() < reader.MaxDoc());
+        AssertEquals(1, result.BitSet.Cardinality());
+        int matchedDoc = result.BitSet.NextSetBit(0);
+        AssertEquals(matchedDoc + 1, result.BitSet.Length);
+        AssertTrue(result.BitSet.Length < reader.MaxDoc);
     }
 
     public virtual void TestResultBitSetSizedToHighestMatchedDocUnderIntraSegmentConcurrency()
@@ -85,10 +85,10 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         // Use a mid-index match so any given leaf's slice split lands the match in a non-trivial
         // partition, and the highest-set bit differs from the other tests.
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(new TermQuery(new Term("field", "500")), bitsetCollectorManager);
-        AssertEquals(1, result.bitSet.Cardinality());
-        int matchedDoc = result.bitSet.NextSetBit(0);
-        AssertEquals(matchedDoc + 1, result.bitSet.Length());
-        AssertTrue(result.bitSet.Length() < reader.MaxDoc());
+        AssertEquals(1, result.BitSet.Cardinality());
+        int matchedDoc = result.BitSet.NextSetBit(0);
+        AssertEquals(matchedDoc + 1, result.BitSet.Length);
+        AssertTrue(result.BitSet.Length < reader.MaxDoc);
     }
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
@@ -97,14 +97,14 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             // Split each leaf into two partitions, each in its own slice, to force
             // intra-segment concurrency.
             IList<LeafSlice> slices = new List<LeafSlice>();
             foreach (LeafReaderContext ctx in leaves)
             {
-                int maxDoc = ctx.Reader().MaxDoc();
+                int maxDoc = ctx.Reader.MaxDoc;
                 if (maxDoc <= 1)
                 {
                     slices.Add(new LeafSlice(Collections.SingletonList(LeafReaderContextPartition.CreateForEntireSegment(ctx))));
@@ -126,12 +126,12 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
         MemoryAccountingBitsetCollectorManager.Result result = searcher.Search(new TermQuery(new Term("field", "does-not-exist")), bitsetCollectorManager);
-        AssertEquals(0, result.bitSet.Cardinality());
+        AssertEquals(0, result.BitSet.Cardinality());
         // The bitset must have at least one bit so that the natural iteration idiom stays safe on
         // empty results: without this guard, NextSetBit(0) would read past an empty long[] and throw
         // IndexOutOfRangeException (see #16452 review).
-        AssertEquals(1, result.bitSet.Length());
-        AssertEquals(DocIdSetIterator.NoMoreDocs, result.bitSet.NextSetBit(0));
-        AssertFalse(result.bitSet[0]);
+        AssertEquals(1, result.BitSet.Length);
+        AssertEquals(DocIdSetIterator.NoMoreDocs, result.BitSet.NextSetBit(0));
+        AssertFalse(result.BitSet[0]);
     }
 }

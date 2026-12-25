@@ -51,7 +51,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 AssertTopNMatch(searcher);
                 TopFieldDocs withSkip = SearchSort(searcher, SortFieldSkip);
                 TopFieldDocs withoutSkip = SearchSort(searcher, SortFieldNoSkip);
-                AssertTrue("Expected skip-enabled totalHits (" + withSkip.totalHits.value + ") to be significantly lower than non-skip (" + withoutSkip.totalHits.value + "), proving skipping was not incorrectly disabled", withSkip.totalHits.value < withoutSkip.totalHits.value * 3 / 4);
+                AssertTrue("Expected skip-enabled totalHits (" + withSkip.TotalHits.Value + ") to be significantly lower than non-skip (" + withoutSkip.TotalHits.Value + "), proving skipping was not incorrectly disabled", withSkip.TotalHits.Value < withoutSkip.TotalHits.Value * 3 / 4);
             }
         }
     }
@@ -91,9 +91,9 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
             BuildIndex(dir, (i) => (i & 1) == 0 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                LeafReaderContext leafContext = reader.Leaves()[0];
-                int maxDoc = leafContext.Reader().MaxDoc();
+                AssertEquals(1, reader.Leaves.Count);
+                LeafReaderContext leafContext = reader.Leaves[0];
+                int maxDoc = leafContext.Reader.MaxDoc;
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SortFieldSkip, false, false, Pruning.GreaterThan);
                 ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
@@ -101,9 +101,9 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 leafComp.Copy(0, 0);
                 leafComp.SetBottom(0);
                 leafComp.SetHitsThresholdReached();
-                DocIdSetIterator competitiveIter = leafComp.CompetitiveIterator();
+                DocIdSetIterator competitiveIter = leafComp.GetCompetitiveIterator();
                 AssumeTrue("Competitive iterator not available (codec may not support skip index)", competitiveIter != null);
-                AssertFalse("Skipping should not be disabled before iteration", typedLeafComp.IsSkippingDisabled());
+                AssertFalse("Skipping should not be disabled before iteration", typedLeafComp.IsSkippingDisabled);
                 // Advance through the entire segment
                 int doc = 0;
                 while (doc < maxDoc)
@@ -114,7 +114,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                     doc = next + 1;
                 }
 
-                AssertTrue("Skipping should be adaptively disabled after traversing interleaved data", typedLeafComp.IsSkippingDisabled());
+                AssertTrue("Skipping should be adaptively disabled after traversing interleaved data", typedLeafComp.IsSkippingDisabled);
             }
         }
     }
@@ -132,9 +132,9 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
             BuildIndex(dir, (i) => i < NumDocs / 2 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(1, reader.Leaves().Count);
-                LeafReaderContext leafContext = reader.Leaves()[0];
-                int maxDoc = leafContext.Reader().MaxDoc();
+                AssertEquals(1, reader.Leaves.Count);
+                LeafReaderContext leafContext = reader.Leaves[0];
+                int maxDoc = leafContext.Reader.MaxDoc;
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SortFieldSkip, false, false, Pruning.GreaterThan);
                 ILeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
@@ -142,7 +142,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 leafComp.Copy(0, 0);
                 leafComp.SetBottom(0);
                 leafComp.SetHitsThresholdReached();
-                DocIdSetIterator competitiveIter = leafComp.CompetitiveIterator();
+                DocIdSetIterator competitiveIter = leafComp.GetCompetitiveIterator();
                 AssumeTrue("Competitive iterator not available (codec may not support skip index)", competitiveIter != null);
                 // Advance through the entire segment
                 int doc = 0;
@@ -154,7 +154,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                     doc = next + 1;
                 }
 
-                AssertFalse("Skipping should remain active for clustered data", typedLeafComp.IsSkippingDisabled());
+                AssertFalse("Skipping should remain active for clustered data", typedLeafComp.IsSkippingDisabled);
             }
         }
     }
@@ -189,12 +189,12 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     {
         TopFieldDocs withSkip = SearchSort(searcher, SortFieldSkip);
         TopFieldDocs withoutSkip = SearchSort(searcher, SortFieldNoSkip);
-        AssertEquals("Top-N result count should match", withSkip.scoreDocs.Length, withoutSkip.scoreDocs.Length);
-        for (int i = 0; i < withSkip.scoreDocs.Length; i++)
+        AssertEquals("Top-N result count should match", withSkip.ScoreDocs.Length, withoutSkip.ScoreDocs.Length);
+        for (int i = 0; i < withSkip.ScoreDocs.Length; i++)
         {
-            FieldDoc skipDoc = (FieldDoc)withSkip.scoreDocs[i];
-            FieldDoc noSkipDoc = (FieldDoc)withoutSkip.scoreDocs[i];
-            AssertEquals("Sort value at position " + i + " should match", skipDoc.fields.GetValue(0), noSkipDoc.fields.GetValue(0));
+            FieldDoc skipDoc = (FieldDoc)withSkip.ScoreDocs[i];
+            FieldDoc noSkipDoc = (FieldDoc)withoutSkip.ScoreDocs[i];
+            AssertEquals("Sort value at position " + i + " should match", skipDoc.Fields.GetValue(0), noSkipDoc.Fields.GetValue(0));
         }
     }
 

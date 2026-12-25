@@ -37,7 +37,7 @@ public abstract class FileChannel : IDisposable
     [DllImport("libc", EntryPoint = "open", SetLastError = true)]
     private static extern int OpenReadOnly(string path, int flags);
 
-    public abstract long Count();
+    public abstract long Count { get; }
 
     public virtual void Dispose()
     {
@@ -54,7 +54,7 @@ public abstract class FileChannel : IDisposable
     }
 
     public abstract MappedByteBuffer Map(MapMode mode, long position, long size);
-    public abstract long Position();
+    public abstract long Position { get; }
 
     public abstract int Read(ByteBuffer b, long pos);
 
@@ -74,7 +74,7 @@ public abstract class FileChannel : IDisposable
     public abstract long Write(ByteBuffer[] srcs, int offset, int length);
     protected abstract void ImplCloseChannel();
     public abstract int Write(ByteBuffer src, long position);
-    public abstract FileChannel Position(long newPosition);
+    public abstract FileChannel SetPosition(long newPosition);
 }
 
 internal class FileChannelImpl : FileChannel
@@ -87,10 +87,7 @@ internal class FileChannelImpl : FileChannel
         this.stream = stream;
     }
 
-    public override long Count()
-    {
-        return stream.Length;
-    }
+    public override long Count => stream.Length;
 
     public override void Force(bool v)
     {
@@ -107,12 +104,9 @@ internal class FileChannelImpl : FileChannel
         throw new NotImplementedException();
     }
 
-    public override long Position()
-    {
-        return stream.Position;
-    }
+    public override long Position => stream.Position;
 
-    public override FileChannel Position(long newPosition)
+    public override FileChannel SetPosition(long newPosition)
     {
         stream.Position = newPosition;
         return this;

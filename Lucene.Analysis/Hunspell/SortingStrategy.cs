@@ -17,7 +17,7 @@ namespace Lucene.Analysis.Hunspell;
 /// </remarks>
 public abstract class SortingStrategy
 {
-    internal abstract IEntryAccumulator Start();
+    internal abstract IEntryAccumulator Start { get; }
     internal interface IEntryAccumulator
     {
         void AddEntry(string entry);
@@ -105,15 +105,15 @@ public abstract class SortingStrategy
             string sorted;
             try
             {
-                sorted = sorter.Sort(output.GetName());
+                sorted = sorter.Sort(output.Name);
             }
             catch (Exception t)
             {
-                IOUtils.DeleteFilesSuppressingExceptions(t, tempDir, output.GetName());
+                IOUtils.DeleteFilesSuppressingExceptions(t, tempDir, output.Name);
                 throw;
             }
 
-            tempDir.DeleteFile(output.GetName());
+            tempDir.DeleteFile(output.Name);
             return sorted;
         }
 
@@ -133,11 +133,14 @@ public abstract class SortingStrategy
 
     private sealed class AnonymousSortingStrategy : SortingStrategy
     {
-        internal override IEntryAccumulator Start()
+        internal override IEntryAccumulator Start
         {
-            IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.Default);
-            ByteSequencesWriter writer = new ByteSequencesWriter(output);
-            return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
+            get
+            {
+                IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.Default);
+                ByteSequencesWriter writer = new ByteSequencesWriter(output);
+                return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
+            }
         }
 
         private readonly Directory tempDir;
@@ -206,10 +209,13 @@ public abstract class SortingStrategy
 
     private sealed class AnonymousSortingStrategy1 : SortingStrategy
     {
-        internal override IEntryAccumulator Start()
+        internal override IEntryAccumulator Start
         {
-            IList<string> entries = new List<string>();
-            return new AnonymousEntryAccumulator1(entries);
+            get
+            {
+                IList<string> entries = new List<string>();
+                return new AnonymousEntryAccumulator1(entries);
+            }
         }
     }
 }

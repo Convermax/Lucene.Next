@@ -131,7 +131,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     /// </summary>
     protected virtual SortedDocValues GetSortedDocValues(LeafReaderContext context, string field)
     {
-        return DocValues.GetSorted(context.Reader(), field);
+        return DocValues.GetSorted(context.Reader, field);
     }
 
     public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
@@ -148,7 +148,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         topValueSet = true;
     }
 
-    public override BytesRef Value(int slot)
+    public override BytesRef GetValue(int slot)
     {
         return values[slot];
     }
@@ -238,10 +238,10 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             }
             else
             {
-                FieldInfo fieldInfo = context.Reader().GetFieldInfos().FieldInfo(this.pclass.field);
+                FieldInfo fieldInfo = context.Reader.FieldInfos.GetFieldInfo(this.pclass.field);
                 if (fieldInfo == null)
                 {
-                    if (termsIndex.GetValueCount() != 0)
+                    if (termsIndex.ValueCount != 0)
                     {
                         throw new InvalidOperationException("Field [" + this.pclass.field + "] cannot be found in field infos");
                     }
@@ -249,16 +249,16 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     dense = false;
                     enableSkipping = true;
                 }
-                else if (fieldInfo.GetIndexOptions() != IndexOptions.None)
+                else if (fieldInfo.IndexOptions != IndexOptions.None)
                 {
-                    terms = context.Reader().Terms(this.pclass.field);
-                    dense = terms != null && terms.GetDocCount() == context.Reader().MaxDoc();
+                    terms = context.Reader.GetTerms(this.pclass.field);
+                    dense = terms != null && terms.DocCount == context.Reader.MaxDoc;
                     enableSkipping = ShouldEnableSkipping(dense);
                 }
-                else if (fieldInfo.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
+                else if (fieldInfo.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
                 {
-                    skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
-                    dense = skipper != null && skipper.DocCount() == context.Reader().MaxDoc();
+                    skipper = context.Reader.GetDocValuesSkipper(this.pclass.field);
+                    dense = skipper != null && skipper.DocCount == context.Reader.MaxDoc;
                     enableSkipping = ShouldEnableSkipping(dense);
                 }
                 else
@@ -272,7 +272,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 if (terms != null)
                 {
-                    competitiveState = new PostingsBasedCompetitiveState(context, this.pclass.field, dense, values.TermsEnum(), this.pclass);
+                    competitiveState = new PostingsBasedCompetitiveState(context, this.pclass.field, dense, values.GetTermsEnum(), this.pclass);
                 }
                 else if (skipper != null)
                 {
@@ -314,7 +314,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         {
             if (termsIndex.AdvanceExact(doc))
             {
-                return termsIndex.OrdValue();
+                return termsIndex.OrdValue;
             }
             else
             {
@@ -505,7 +505,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                     if (this.pclass.NoTieBreaker())
                     {
                         // If there is no tie breaker, we can start ignoring missing values from now on.
-                        maxOrd = termsIndex.GetValueCount() - 1;
+                        maxOrd = termsIndex.ValueCount - 1;
                     }
                     else
                     {
@@ -555,7 +555,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
                 else if (this.pclass.sortMissingLast == false || dense)
                 {
-                    maxOrd = termsIndex.GetValueCount() - 1;
+                    maxOrd = termsIndex.ValueCount - 1;
                 }
                 else
                 {
@@ -571,27 +571,30 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             if (Asserts.Enabled && !(minOrd >= 0))
                 throw new InvalidOperationException("minOrd>=0");
-            if (Asserts.Enabled && !(maxOrd < termsIndex.GetValueCount()))
+            if (Asserts.Enabled && !(maxOrd < termsIndex.ValueCount))
                 throw new InvalidOperationException("maxOrd<termsIndex.GetValueCount()");
             competitiveState.Update(minOrd, maxOrd);
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveState != null ? competitiveState.iterator : null;
         }
 
         // package-private for testing
-        internal virtual bool IsSkippingDisabled()
+        internal virtual bool IsSkippingDisabled
         {
-            // index-based competitive iterators are never disabled
-            return competitiveState is SkipperBasedCompetitiveState skipperState && skipperState.state == SkipperBasedCompetitiveState.State.Disabled;
+            get
+            {
+                // index-based competitive iterators are never disabled
+                return competitiveState is SkipperBasedCompetitiveState skipperState && skipperState.state == SkipperBasedCompetitiveState.State.Disabled;
+            }
         }
 
         private readonly TermOrdValComparator pclass;
     }
 
-    private record PostingsEnumAndOrd(PostingsEnum postings, int ord)
+    private record PostingsEnumAndOrd(PostingsEnum Postings, int Ord)
     {
     }
 
@@ -601,7 +604,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         internal CompetitiveState(LeafReaderContext context)
         {
             iterator = new UpdateableDocIdSetIterator();
-            iterator.Update(DocIdSetIterator.All(context.Reader().MaxDoc()));
+            iterator.Update(DocIdSetIterator.All(context.Reader.MaxDoc));
         }
 
         internal abstract void Update(int minOrd, int maxOrd);
@@ -649,31 +652,34 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
 
             public override int Advance(int target)
             {
-                PostingsEnumAndOrd top = this.pclass.disjunction.Top();
+                PostingsEnumAndOrd top = this.pclass.disjunction.Top;
                 if (top == null)
                 {
                     // priority queue is empty, none of the remaining documents are competitive
                     return doc = NoMoreDocs;
                 }
 
-                while (top.postings.DocID() < target)
+                while (top.Postings.DocID < target)
                 {
-                    top.postings.Advance(target);
+                    top.Postings.Advance(target);
                     top = this.pclass.disjunction.UpdateTop();
                 }
 
-                return this.doc = top.postings.DocID();
+                return this.doc = top.Postings.DocID;
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                long cost = 0;
-                foreach (PostingsEnumAndOrd posting in this.pclass.disjunction)
+                get
                 {
-                    cost += posting.postings.Cost();
-                }
+                    long cost = 0;
+                    foreach (PostingsEnumAndOrd posting in this.pclass.disjunction)
+                    {
+                        cost += posting.Postings.Cost;
+                    }
 
-                return cost;
+                    return cost;
+                }
             }
 
             private readonly PostingsBasedCompetitiveState pclass;
@@ -689,7 +695,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         /// </summary>
         internal override void Update(int minOrd, int maxOrd)
         {
-            int maxTerms = Math.Min(MaxTerms, IndexSearcher.GetMaxClauseCount());
+            int maxTerms = Math.Min(MaxTerms, IndexSearcher.MaxClauseCount);
             int size = Math.Max(0, maxOrd - minOrd + 1);
             if (size > maxTerms)
             {
@@ -707,16 +713,16 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             else if (size < postings.Count)
             {
                 // One or more ords got removed
-                if (Asserts.Enabled && !(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
+                if (Asserts.Enabled && !(postings.IsEmpty || postings.First.Ord <= minOrd))
                     throw new InvalidOperationException("postings.IsEmpty()||postings.GetFirst().ord<=minOrd");
-                while (postings.IsEmpty() == false && postings.GetFirst().ord < minOrd)
+                while (postings.IsEmpty == false && postings.First.Ord < minOrd)
                 {
                     postings.RemoveFirst();
                 }
 
-                if (Asserts.Enabled && !(postings.IsEmpty() || postings.GetLast().ord >= maxOrd))
+                if (Asserts.Enabled && !(postings.IsEmpty || postings.Last.Ord >= maxOrd))
                     throw new InvalidOperationException("postings.IsEmpty()||postings.GetLast().ord>=maxOrd");
-                while (postings.IsEmpty() == false && postings.GetLast().ord > maxOrd)
+                while (postings.IsEmpty == false && postings.Last.Ord > maxOrd)
                 {
                     postings.RemoveLast();
                 }
@@ -737,14 +743,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             if (size > 0)
             {
                 docValuesTerms.SeekExact(minOrd);
-                BytesRef minTerm = docValuesTerms.Term();
-                TermsEnum terms = context.Reader().Terms(field).GetEnumerator();
+                BytesRef minTerm = docValuesTerms.Term;
+                TermsEnum terms = context.Reader.GetTerms(field).GetIterator();
                 if (terms.SeekExact(minTerm) == false)
                 {
                     throw new InvalidOperationException("Term " + minTerm + " exists in doc values but not in the terms index");
                 }
 
-                postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.None), minOrd));
+                postings.Add(new PostingsEnumAndOrd(terms.GetPostings(null, PostingsEnum.None), minOrd));
                 for (int ord = minOrd + 1; ord <= maxOrd; ++ord)
                 {
                     BytesRef next = terms.Next();
@@ -753,13 +759,13 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                         throw new InvalidOperationException("Terms have more than " + ord + " unique terms while doc values have exactly " + ord + " terms");
                     }
 
-                    if (Asserts.Enabled && !(docValuesTerms.SeekExact(next) && docValuesTerms.Ord() == ord))
+                    if (Asserts.Enabled && !(docValuesTerms.SeekExact(next) && docValuesTerms.Ord == ord))
                         throw new InvalidOperationException("docValuesTerms.SeekExact(next)&&docValuesTerms.Ord()==ord");
-                    postings.Add(new PostingsEnumAndOrd(terms.Postings(null, PostingsEnum.None), ord));
+                    postings.Add(new PostingsEnumAndOrd(terms.GetPostings(null, PostingsEnum.None), ord));
                 }
             }
 
-            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size, (a, b) => a.postings.DocID() < b.postings.DocID());
+            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size, (a, b) => a.Postings.DocID < b.Postings.DocID);
             disjunction.AddAll(postings);
         }
 
@@ -784,7 +790,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         internal SkipperBasedCompetitiveState(LeafReaderContext context, DocValuesSkipper skipper) : base(context)
         {
             this.skipper = skipper;
-            this.maxDoc = context.Reader().MaxDoc();
+            this.maxDoc = context.Reader.MaxDoc;
             this.iterator.Update(DocIdSetIterator.All(maxDoc));
         }
 
@@ -840,7 +846,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                         int result = @in.Advance(target);
                         if (target > blockEndDoc)
                         {
-                            blockEndDoc = this.pclass.skipper.MaxDocID(0);
+                            blockEndDoc = this.pclass.skipper.GetMaxDocID(0);
                             boundaryCrossings++;
                             if (result > target)
                             {
@@ -862,19 +868,19 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 };
             }
 
-            public override long Cost()
-            {
-                return @in.Cost();
-            }
+            public override long Cost => @in.Cost;
 
-            public override int DocIDRunEnd()
+            public override int DocIDRunEnd
             {
-                if (this.pclass.state == State.Disabled)
+                get
                 {
-                    return NoMoreDocs;
-                }
+                    if (this.pclass.state == State.Disabled)
+                    {
+                        return NoMoreDocs;
+                    }
 
-                return @in.DocIDRunEnd();
+                    return @in.DocIDRunEnd;
+                }
             }
 
             public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
@@ -887,7 +893,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
 
                 @in.IntoBitSet(upTo, bitSet, offset);
-                doc = @in.DocID();
+                doc = @in.DocID;
             }
 
             private readonly SkipperBasedCompetitiveState pclass;

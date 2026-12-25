@@ -22,11 +22,11 @@ public class TestMultiTermsEnum : LuceneTestCase
         writer.Dispose();
         Directory directory2 = new ByteBuffersDirectory();
         writer = new IndexWriter(directory2, new IndexWriterConfig(new MockAnalyzer(Random())));
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        IList<LeafReaderContext> leaves = reader.Leaves;
         CodecReader[] codecReaders = new CodecReader[leaves.Count];
         for (int i = 0; i < leaves.Count; i++)
         {
-            codecReaders[i] = new MigratingCodecReader((CodecReader)leaves[i].Reader());
+            codecReaders[i] = new MigratingCodecReader((CodecReader)leaves[i].Reader);
         }
 
         // <- bang
@@ -40,10 +40,7 @@ public class TestMultiTermsEnum : LuceneTestCase
         {
         }
 
-        public override FieldsProducer GetPostingsReader()
-        {
-            return new MigratingFieldsProducer(base.GetPostingsReader(), GetFieldInfos());
-        }
+        public override FieldsProducer PostingsReader => new MigratingFieldsProducer(base.PostingsReader, FieldInfos);
 
         private class MigratingFieldsProducer : BaseMigratingFieldsProducer
         {
@@ -51,11 +48,11 @@ public class TestMultiTermsEnum : LuceneTestCase
             {
             }
 
-            public override Terms Terms(string field)
+            public override Terms GetTerms(string field)
             {
                 if ("deleted".Equals(field))
                 {
-                    Terms deletedTerms = base.Terms("deleted");
+                    Terms deletedTerms = base.GetTerms("deleted");
                     if (deletedTerms != null)
                     {
                         return new ValueFilteredTerms(deletedTerms, new BytesRef("1"));
@@ -65,7 +62,7 @@ public class TestMultiTermsEnum : LuceneTestCase
                 }
                 else
                 {
-                    return base.Terms(field);
+                    return base.GetTerms(field);
                 }
             }
 
@@ -84,9 +81,9 @@ public class TestMultiTermsEnum : LuceneTestCase
                     this.value = value;
                 }
 
-                public override TermsEnum GetEnumerator()
+                public override TermsEnum GetIterator()
                 {
-                    return new AnonymousFilteredTermsEnum(@delegate.GetEnumerator(), this);
+                    return new AnonymousFilteredTermsEnum(@delegate.GetIterator(), this);
                 }
 
                 private sealed class AnonymousFilteredTermsEnum : FilteredTermsEnum
@@ -129,45 +126,45 @@ public class TestMultiTermsEnum : LuceneTestCase
                     }
                 }
 
-                public override long Size()
+                public override long Count
                 {
-                    throw new NotSupportedException();
+                    get
+                    {
+                        throw new NotSupportedException();
+                    }
                 }
 
-                public override long GetSumTotalTermFreq()
+                public override long SumTotalTermFreq
                 {
-                    throw new NotSupportedException();
+                    get
+                    {
+                        throw new NotSupportedException();
+                    }
                 }
 
-                public override long GetSumDocFreq()
+                public override long SumDocFreq
                 {
-                    throw new NotSupportedException();
+                    get
+                    {
+                        throw new NotSupportedException();
+                    }
                 }
 
-                public override int GetDocCount()
+                public override int DocCount
                 {
-                    throw new NotSupportedException();
+                    get
+                    {
+                        throw new NotSupportedException();
+                    }
                 }
 
-                public override bool HasFreqs()
-                {
-                    return @delegate.HasFreqs();
-                }
+                public override bool HasFreqs => @delegate.HasFreqs;
 
-                public override bool HasOffsets()
-                {
-                    return @delegate.HasOffsets();
-                }
+                public override bool HasOffsets => @delegate.HasOffsets;
 
-                public override bool HasPositions()
-                {
-                    return @delegate.HasPositions();
-                }
+                public override bool HasPositions => @delegate.HasPositions;
 
-                public override bool HasPayloads()
-                {
-                    return @delegate.HasPayloads();
-                }
+                public override bool HasPayloads => @delegate.HasPayloads;
             }
         }
 
@@ -189,7 +186,7 @@ public class TestMultiTermsEnum : LuceneTestCase
 
             private sealed class AnonymousIEnumerator : IEnumerator<string>
             {
-                public string Current => fieldInfoIterator.Current.name;
+                public string Current => fieldInfoIterator.Current.Name;
                 object IEnumerator.Current => Current;
                 public bool MoveNext() => fieldInfoIterator.MoveNext();
                 public void Reset() => fieldInfoIterator.Reset();
@@ -202,14 +199,11 @@ public class TestMultiTermsEnum : LuceneTestCase
                 }
             }
 
-            public override int Size()
-            {
-                return newFieldInfo.Count();
-            }
+            public override int Count => newFieldInfo.Count();
 
-            public override Terms Terms(string field)
+            public override Terms GetTerms(string field)
             {
-                return @delegate.Terms(field);
+                return @delegate.GetTerms(field);
             }
 
             public override FieldsProducer GetMergeInstance()
@@ -233,14 +227,8 @@ public class TestMultiTermsEnum : LuceneTestCase
             }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 }

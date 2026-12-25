@@ -5,7 +5,7 @@ namespace Lucene.Index;
 /// <summary>
 /// <para>
 /// Instances of this reader type can only be used to get stored fields from the underlying
-/// LeafReaders, but it is not possible to directly retrieve postings. To do that, get the <see cref="LeafReaderContext"/> for all sub-readers via <c>Leaves()</c>.
+/// LeafReaders, but it is not possible to directly retrieve postings. To do that, get the <see cref="LeafReaderContext"/> for all sub-readers via <c>Leaves</c>.
 /// </para>
 /// <para>
 /// IndexReader instances for indexes on disk are usually constructed with a call to one of the
@@ -56,7 +56,7 @@ public abstract class CompositeReader : IndexReader
         }
 
         buffer.Append('(');
-        IReadOnlyList<IndexReader> subReaders = GetSequentialSubReaders();
+        IReadOnlyList<IndexReader> subReaders = SequentialSubReaders;
         if (Asserts.Enabled && !(subReaders != null))
             throw new InvalidOperationException("subReaders!=null");
         if (!subReaders.IsEmpty())
@@ -79,23 +79,26 @@ public abstract class CompositeReader : IndexReader
     /// </para>
     /// <para>
     /// <b>NOTE:</b> In contrast to previous Lucene versions this method is no longer public, code
-    /// that wants to get all <see cref="LeafReader"/>s this composite is composed of should use <see cref="IndexReader.Leaves()"/>.
+    /// that wants to get all <see cref="LeafReader"/>s this composite is composed of should use <see cref="IndexReader.Leaves"/>.
     /// </para>
     /// </summary>
-    /// <seealso cref="IndexReader.Leaves()"/>
-    protected internal abstract IReadOnlyList<IndexReader> GetSequentialSubReaders();
-    public override CompositeReaderContext GetContext()
+    /// <seealso cref="IndexReader.Leaves"/>
+    protected internal abstract IReadOnlyList<IndexReader> SequentialSubReaders { get; }
+    public override CompositeReaderContext Context
     {
-        EnsureOpen();
-        // lazy init without thread safety for perf reasons: Building the readerContext twice does not
-        // hurt!
-        if (readerContext == null)
+        get
         {
-            if (Asserts.Enabled && !(GetSequentialSubReaders() != null))
-                throw new InvalidOperationException("GetSequentialSubReaders()!=null");
-            readerContext = CompositeReaderContext.Create(this);
-        }
+            EnsureOpen();
+            // lazy init without thread safety for perf reasons: Building the readerContext twice does not
+            // hurt!
+            if (readerContext == null)
+            {
+                if (Asserts.Enabled && !(SequentialSubReaders != null))
+                    throw new InvalidOperationException("GetSequentialSubReaders()!=null");
+                readerContext = CompositeReaderContext.Create(this);
+            }
 
-        return readerContext;
+            return readerContext;
+        }
     }
 }

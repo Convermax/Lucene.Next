@@ -49,15 +49,9 @@ public sealed class XYShapeDocValuesField : ShapeDocValuesField
     /// <summary>
     /// retrieves the centroid location for the geometry
     /// </summary>
-    public override XYPoint GetCentroid()
-    {
-        return (XYPoint)shapeDocValues.GetCentroid();
-    }
+    public override XYPoint Centroid => (XYPoint)shapeDocValues.Centroid;
 
-    public override XYRectangle GetBoundingBox()
-    {
-        return (XYRectangle)shapeDocValues.GetBoundingBox();
-    }
+    public override XYRectangle BoundingBox => (XYRectangle)shapeDocValues.BoundingBox;
 
     protected override double DecodeX(int encoded)
     {

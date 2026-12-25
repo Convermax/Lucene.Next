@@ -58,7 +58,7 @@ public class OrQueryNode : BooleanQueryNode
         }
 
         // in case is root or the parent is a group node avoid parenthesis
-        if ((GetParent() != null && GetParent() is GroupQueryNode) || IsRoot())
+        if ((Parent != null && Parent is GroupQueryNode) || IsRoot)
             return sb.ToString();
         else
             return "( " + sb.ToString() + " )";

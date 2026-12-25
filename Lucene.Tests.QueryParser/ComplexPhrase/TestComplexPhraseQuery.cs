@@ -124,7 +124,7 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser(defaultFieldName, anAnalyzer);
         qp.SetInOrder(inOrder);
         // usually a good idea
-        qp.SetFuzzyPrefixLength(1);
+        qp.FuzzyPrefixLength = 1;
         Query q = qp.Parse(qString);
         HashSet<string> expecteds = new HashSet<string>();
         string[] vals = expectedVals.Split(",");
@@ -135,11 +135,11 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         }
 
         TopDocs td = searcher.Search(q, 10);
-        ScoreDoc[] sd = td.scoreDocs;
-        StoredFields storedFields = searcher.StoredFields();
+        ScoreDoc[] sd = td.ScoreDocs;
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < sd.Length; i++)
         {
-            Document doc = storedFields.Document(sd[i].doc);
+            Document doc = storedFields.GetDocument(sd[i].Doc);
             string id = doc["id"];
             AssertTrue(qString + "matched doc#" + id + " not expected", expecteds.Contains(id));
             expecteds.Remove(id);
@@ -182,7 +182,7 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
     {
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser(defaultFieldName, analyzer);
         qp.SetInOrder(true);
-        qp.SetFuzzyPrefixLength(1);
+        qp.FuzzyPrefixLength = 1;
         string qString = "\"aaa* bbb*\"";
         Query q = qp.Parse(qString);
         Query q2 = qp.Parse(qString);

@@ -36,7 +36,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
             return Optional<Lucene99MemorySegmentByteVectorScorer>.Empty();
         }
 
-        CheckInvariants(values.Size(), values.GetVectorByteLength(), input);
+        CheckInvariants(values.Count, values.VectorByteLength, input);
         return type switch
         {
             VectorSimilarityFunction.Cosine => Optional<Lucene99MemorySegmentByteVectorScorer>.Of(new CosineScorer(msInput, values, queryVector)),
@@ -49,7 +49,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
     internal Lucene99MemorySegmentByteVectorScorer(IMemorySegmentAccessInput input, KnnVectorValues values, byte[] queryVector) : base(values)
     {
         this.input = input;
-        this.vectorByteSize = values.GetVectorByteLength();
+        this.vectorByteSize = values.VectorByteLength;
         this.query = queryVector;
     }
 
@@ -74,7 +74,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
     {
-        if (input.Length() < (long)(vectorByteLength) * maxOrd)
+        if (input.Length < (long)(vectorByteLength) * maxOrd)
         {
             throw new ArgumentException("input length is less than expected vector data");
         }
@@ -82,7 +82,7 @@ internal abstract class Lucene99MemorySegmentByteVectorScorer : IRandomVectorSco
 
     internal void CheckOrdinal(int ord)
     {
-        if (ord < 0 || ord >= MaxOrd())
+        if (ord < 0 || ord >= MaxOrd)
         {
             throw new ArgumentException("illegal ordinal: " + ord);
         }

@@ -186,19 +186,13 @@ public class TestOffHeapVectorValues : LuceneTestCase
         {
         }
 
-        public override long GetFilePointer()
-        {
-            return 0;
-        }
+        public override long FilePointer => 0;
 
         public override void Seek(long pos)
         {
         }
 
-        public override long Length()
-        {
-            return 0;
-        }
+        public override long Length => 0;
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {

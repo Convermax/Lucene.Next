@@ -20,10 +20,7 @@ public abstract class FilterBinaryDocValues : BinaryDocValues
         this.@in = @in;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -40,13 +37,7 @@ public abstract class FilterBinaryDocValues : BinaryDocValues
         return @in.AdvanceExact(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
-    public override BytesRef BinaryValue()
-    {
-        return @in.BinaryValue();
-    }
+    public override BytesRef BinaryValue => @in.BinaryValue;
 }

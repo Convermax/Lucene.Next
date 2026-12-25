@@ -20,7 +20,7 @@ public abstract class ByteVectorValues : KnnVectorValues
     /// otherwise IndexOutOfRangeException is thrown. The returned array may be shared across calls.
     /// </summary>
     /// <returns>the vector value</returns>
-    public abstract byte[] VectorValue(int ord);
+    public abstract byte[] GetVectorValue(int ord);
     public abstract override ByteVectorValues Copy();
     /// <summary>
     /// Checks the Vector Encoding of a field
@@ -30,10 +30,10 @@ public abstract class ByteVectorValues : KnnVectorValues
     /// This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static void CheckField(LeafReader @in, string field)
     {
-        FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
-        if (fi != null && fi.HasVectorValues() && fi.GetVectorEncoding() != VectorEncoding.Byte)
+        FieldInfo fi = @in.FieldInfos.GetFieldInfo(field);
+        if (fi != null && fi.HasVectorValues && fi.VectorEncoding != VectorEncoding.Byte)
         {
-            throw new InvalidOperationException("Unexpected vector encoding (" + fi.GetVectorEncoding().Name() + ") for field " + field + "(expected=" + VectorEncoding.Byte.Name() + ")");
+            throw new InvalidOperationException("Unexpected vector encoding (" + fi.VectorEncoding.Name() + ") for field " + field + "(expected=" + VectorEncoding.Byte.Name() + ")");
         }
     }
 
@@ -43,31 +43,28 @@ public abstract class ByteVectorValues : KnnVectorValues
     /// </summary>
     /// <param name="query">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
-    public virtual IVectorScorer Scorer(byte[] query)
+    public virtual IVectorScorer GetScorer(byte[] query)
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
     /// Rescore using the given query vector and the current <see cref="ByteVectorValues"/>. This is unique
-    /// from scorer() in that it is explicitly for rescoring an existing set of hits and thus will
+    /// from GetScorer() in that it is explicitly for rescoring an existing set of hits and thus will
     /// often utilize the highest fidelity scoring algorithm available. This is useful when the initial
     /// search used a quantized index or an approximate scoring algorithm, and now we want to rescore
-    /// the hits using the full fidelity vectors. The default implementation is to call <see cref="Scorer(byte[])"/> assuming that the scorer is already the highest fidelity implementation
+    /// the hits using the full fidelity vectors. The default implementation is to call <see cref="GetScorer(byte[])"/> assuming that the scorer is already the highest fidelity implementation
     /// available.
     /// </summary>
     /// <param name="target">the query vector</param>
     /// <returns>a <see cref="IVectorScorer"/> instance or null</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public virtual IVectorScorer Rescorer(byte[] target)
+    public virtual IVectorScorer GetRescorer(byte[] target)
     {
-        return Scorer(target);
+        return GetScorer(target);
     }
 
-    public override VectorEncoding GetEncoding()
-    {
-        return VectorEncoding.Byte;
-    }
+    public override VectorEncoding Encoding => VectorEncoding.Byte;
 
     /// <summary>
     /// Creates a <see cref="ByteVectorValues"/> from a list of byte arrays.
@@ -82,17 +79,11 @@ public abstract class ByteVectorValues : KnnVectorValues
 
     private sealed class AnonymousByteVectorValues : ByteVectorValues
     {
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
-        public override int Dimension()
-        {
-            return dim;
-        }
+        public override int Dimension => dim;
 
-        public override byte[] VectorValue(int targetOrd)
+        public override byte[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
@@ -102,7 +93,7 @@ public abstract class ByteVectorValues : KnnVectorValues
             return this;
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateDenseIterator();
         }

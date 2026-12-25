@@ -118,7 +118,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit)
     {
-        return StandardDirectoryReader.Open(commit.GetDirectory(), commit, null, null);
+        return StandardDirectoryReader.Open(commit.Directory, commit, null, null);
     }
 
     /// <summary>
@@ -129,7 +129,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit, ExecutorService executorService)
     {
-        return StandardDirectoryReader.Open(commit.GetDirectory(), commit, null, executorService);
+        return StandardDirectoryReader.Open(commit.Directory, commit, null, executorService);
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter)
     {
-        return StandardDirectoryReader.Open(commit.GetDirectory(), minSupportedMajorVersion, commit, leafSorter, null);
+        return StandardDirectoryReader.Open(commit.Directory, minSupportedMajorVersion, commit, leafSorter, null);
     }
 
     /// <summary>
@@ -172,7 +172,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref="IOException">if there is a low-level IO error</exception>
     public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, ExecutorService executorService)
     {
-        return StandardDirectoryReader.Open(commit.GetDirectory(), minSupportedMajorVersion, commit, leafSorter, executorService);
+        return StandardDirectoryReader.Open(commit.Directory, minSupportedMajorVersion, commit, leafSorter, executorService);
     }
 
     /// <summary>
@@ -406,7 +406,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
         string[] files = dir.ListAll();
         IList<IndexCommit> commits = new List<IndexCommit>();
         SegmentInfos latest = SegmentInfos.ReadLatestCommit(dir, 0);
-        long currentGen = latest.GetGeneration();
+        long currentGen = latest.Generation;
         commits.Add(new StandardDirectoryReader.ReaderCommit(null, latest, dir));
         for (int i = 0; i < files.Length; i++)
         {
@@ -489,12 +489,15 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <summary>
     /// Returns the directory this index resides in.
     /// </summary>
-    public Directory Directory()
+    public Directory Directory
     {
-        // Don't ensureOpen here -- in certain cases, when a
-        // cloned/reopened reader needs to commit, it may call
-        // this method on the closed original reader
-        return directory;
+        get
+        {
+            // Don't ensureOpen here -- in certain cases, when a
+            // cloned/reopened reader needs to commit, it may call
+            // this method on the closed original reader
+            return directory;
+        }
     }
 
     /// <summary>
@@ -551,7 +554,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// is advanced every time a change is made with <see cref="IndexWriter"/>.
     /// </para>
     /// </summary>
-    public abstract long GetVersion();
+    public abstract long Version { get; }
     /// <summary>
     /// <para>
     /// Check whether any new changes have occurred to the index since this reader was opened.
@@ -577,5 +580,5 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// Expert: return the IndexCommit that this reader has opened.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public abstract IndexCommit GetIndexCommit();
+    public abstract IndexCommit IndexCommit { get; }
 }

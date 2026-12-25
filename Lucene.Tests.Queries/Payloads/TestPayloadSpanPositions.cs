@@ -35,11 +35,11 @@ public class TestPayloadSpanPositions : LuceneTestCase
         writer.AddDocument(doc);
         IndexReader readerFromWriter = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(readerFromWriter);
-        PostingsEnum tp = r.Postings(new Term("content", "a"), PostingsEnum.All);
+        PostingsEnum tp = r.GetPostings(new Term("content", "a"), PostingsEnum.All);
         int count = 0;
         AssertTrue(tp.NextDoc() != DocIdSetIterator.NoMoreDocs);
         // "a" occurs 4 times
-        AssertEquals(4, tp.Freq());
+        AssertEquals(4, tp.Freq);
         AssertEquals(0, tp.NextPosition());
         AssertEquals(1, tp.NextPosition());
         AssertEquals(3, tp.NextPosition());
@@ -63,19 +63,19 @@ public class TestPayloadSpanPositions : LuceneTestCase
         }
 
         PayloadSpanCollector collector = new PayloadSpanCollector();
-        Lucene.Queries.Spans.Spans pspans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        Lucene.Queries.Spans.Spans pspans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         while (pspans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
         {
             while (pspans.NextStartPosition() != Lucene.Queries.Spans.Spans.NoMorePositions)
             {
                 if (Verbose)
                 {
-                    JavaSystem.Out.Println("doc " + pspans.DocID() + ": span " + pspans.StartPosition() + " to " + pspans.EndPosition());
+                    JavaSystem.Out.Println("doc " + pspans.DocID + ": span " + pspans.StartPosition + " to " + pspans.EndPosition);
                 }
 
                 collector.Reset();
                 pspans.Collect(collector);
-                sawZero |= pspans.StartPosition() == 0;
+                sawZero |= pspans.StartPosition == 0;
                 foreach (BytesRef payload in collector.payloads)
                 {
                     count++;
@@ -90,7 +90,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
         AssertTrue(sawZero);
         AssertEquals(8, count);
         // System.out.println("\ngetSpans test");
-        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         count = 0;
         sawZero = false;
         while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
@@ -98,15 +98,15 @@ public class TestPayloadSpanPositions : LuceneTestCase
             while (spans.NextStartPosition() != Lucene.Queries.Spans.Spans.NoMorePositions)
             {
                 count++;
-                sawZero |= spans.StartPosition() == 0; // System.out.println(spans.storedFields().document() + " - " + spans.start() + " - " +
-                                                       // spans.end());
+                sawZero |= spans.StartPosition == 0; // System.out.println(spans.GetStoredFields().document() + " - " + spans.Start + " - " +
+                                                     // spans.End);
             }
         }
 
         AssertEquals(4, count);
         AssertTrue(sawZero);
         writer.Dispose();
-        @is.GetIndexReader().Dispose();
+        @is.IndexReader.Dispose();
         dir.Dispose();
     }
 }

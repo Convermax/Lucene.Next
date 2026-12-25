@@ -7,9 +7,9 @@ public class TestNamedSPILoader : LuceneTestCase
 {
     public virtual void TestLookup()
     {
-        string currentName = TestUtil.GetDefaultCodec().GetName();
+        string currentName = TestUtil.GetDefaultCodec().Name;
         Codec codec = Codec.ForName(currentName);
-        AssertEquals(currentName, codec.GetName());
+        AssertEquals(currentName, codec.Name);
     }
 
     // we want an exception if it's not found.
@@ -23,7 +23,7 @@ public class TestNamedSPILoader : LuceneTestCase
 
     public virtual void TestAvailableServices()
     {
-        ISet<string> codecs = Codec.AvailableCodecs();
-        AssertTrue(codecs.Contains(TestUtil.GetDefaultCodec().GetName()));
+        ISet<string> codecs = Codec.AvailableCodecs;
+        AssertTrue(codecs.Contains(TestUtil.GetDefaultCodec().Name));
     }
 }

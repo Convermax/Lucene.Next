@@ -6,7 +6,7 @@ namespace Lucene.Search;
 /// <para>
 /// A query that uses either an index structure (points or terms) or doc values in order to run a
 /// query, depending which one is more efficient. This is typically useful for range queries, whose
-/// <see cref="Weight.Scorer"/> is costly to create since it usually needs to sort large lists of doc ids.
+/// <see cref="Weight.GetScorer"/> is costly to create since it usually needs to sort large lists of doc ids.
 /// For instance, for a field that both indexed <see cref="Lucene.Documents.LongPoint"/>s and <see cref="Lucene.Documents.SortedNumericDocValuesField"/>s with the same values, an efficient range query could be created by
 /// doing:
 /// </para>
@@ -53,19 +53,13 @@ public sealed class IndexOrDocValuesQuery : Query
     /// <summary>
     /// Return the wrapped query that may be costly to initialize but has a good iterator.
     /// </summary>
-    public Query GetIndexQuery()
-    {
-        return indexQuery;
-    }
+    public Query IndexQuery => indexQuery;
 
     /// <summary>
     /// Return the wrapped query that may be slow at identifying all matching documents, but which is
     /// cheap to initialize and can efficiently verify that some documents match.
     /// </summary>
-    public Query GetRandomAccessQuery()
-    {
-        return dvQuery;
-    }
+    public Query RandomAccessQuery => dvQuery;
 
     public override string ToString(string field)
     {
@@ -85,7 +79,7 @@ public sealed class IndexOrDocValuesQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + indexQuery.GetHashCode();
         h = 31 * h + dvQuery.GetHashCode();
         return h;
@@ -150,7 +144,7 @@ public sealed class IndexOrDocValuesQuery : Query
             // still need to perform one comparison per document while points can
             // do much better than that given how values are organized. So we give
             // an arbitrary 8x penalty to doc values.
-            long threshold = Cost() >>> 3;
+            long threshold = Cost >>> 3;
             if (threshold <= leadCost)
             {
                 return indexScorerSupplier[leadCost];
@@ -161,17 +155,14 @@ public sealed class IndexOrDocValuesQuery : Query
             }
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             // Bulk scorers need to consume the entire set of docs, so using an
             // index structure should perform better
-            return indexScorerSupplier.BulkScorer();
+            return indexScorerSupplier.GetBulkScorer();
         }
 
-        public override long Cost()
-        {
-            return indexScorerSupplier.Cost();
-        }
+        public override long Cost => indexScorerSupplier.Cost;
 
         private readonly ScorerSupplier indexScorerSupplier;
         private readonly ScorerSupplier dvScorerSupplier;
@@ -184,10 +175,10 @@ public sealed class IndexOrDocValuesQuery : Query
 
     private sealed class AnonymousWeight : Weight
     {
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
             // We need to check a single doc, so the dv query should perform better
-            return dvWeight.Matches(context, doc);
+            return dvWeight.GetMatches(context, doc);
         }
 
         public override Explanation Explain(LeafReaderContext context, int doc)
@@ -207,10 +198,10 @@ public sealed class IndexOrDocValuesQuery : Query
             return dvWeight.Count(context);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            ScorerSupplier indexScorerSupplier = indexWeight.ScorerSupplier(context);
-            ScorerSupplier dvScorerSupplier = dvWeight.ScorerSupplier(context);
+            ScorerSupplier indexScorerSupplier = indexWeight.GetScorerSupplier(context);
+            ScorerSupplier dvScorerSupplier = dvWeight.GetScorerSupplier(context);
             if (indexScorerSupplier == null || dvScorerSupplier == null)
             {
                 return null;

@@ -57,22 +57,22 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
         Query query = new TermQuery(new Term("fieldname", "text"));
         TopDocs hits = isearcher.Search(query, 1);
-        AssertEquals(1, hits.totalHits.value);
-        StoredFields storedFields = isearcher.StoredFields();
+        AssertEquals(1, hits.TotalHits.Value);
+        StoredFields storedFields = isearcher.GetStoredFields();
         // Iterate through the results:
-        for (int i = 0; i < hits.scoreDocs.Length; i++)
+        for (int i = 0; i < hits.ScoreDocs.Length; i++)
         {
-            int hitDocID = hits.scoreDocs[i].doc;
-            Document hitDoc = storedFields.Document(hitDocID);
+            int hitDocID = hits.ScoreDocs[i].Doc;
+            Document hitDoc = storedFields.GetDocument(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
-            if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(ireader.Leaves.Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
-            NumericDocValues dv = ireader.Leaves()[0].Reader().GetNumericDocValues("dv1");
+            NumericDocValues dv = ireader.Leaves[0].Reader.GetNumericDocValues("dv1");
             AssertEquals(hitDocID, dv.Advance(hitDocID));
-            AssertEquals(5, dv.LongValue());
-            BinaryDocValues dv2 = ireader.Leaves()[0].Reader().GetBinaryDocValues("dv2");
+            AssertEquals(5, dv.LongValue);
+            BinaryDocValues dv2 = ireader.Leaves[0].Reader.GetBinaryDocValues("dv2");
             AssertEquals(hitDocID, dv2.Advance(hitDocID));
-            BytesRef term = dv2.BinaryValue();
+            BytesRef term = dv2.BinaryValue;
             AssertEquals(new BytesRef("hello world"), term);
         }
 
@@ -204,14 +204,14 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
         private readonly DocValuesFormat @delegate;
         internal readonly IList<string> fieldNames = new List<string>();
         internal volatile int nbMergeCalls = 0;
-        internal MergeRecordingDocValueFormatWrapper(DocValuesFormat @delegate) : base(@delegate.GetName())
+        internal MergeRecordingDocValueFormatWrapper(DocValuesFormat @delegate) : base(@delegate.Name)
         {
             this.@delegate = @delegate;
         }
 
-        public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+        public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
         {
-            DocValuesConsumer consumer = @delegate.FieldsConsumer(state);
+            DocValuesConsumer consumer = @delegate.GetFieldsConsumer(state);
             return new AnonymousDocValuesConsumer(this, consumer);
         }
 
@@ -245,9 +245,9 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
             public override void Merge(MergeState mergeState)
             {
                 this.pclass.nbMergeCalls++;
-                foreach (FieldInfo fi in mergeState.mergeFieldInfos)
+                foreach (FieldInfo fi in mergeState.MergeFieldInfos)
                 {
-                    this.pclass.fieldNames.Add(fi.name);
+                    this.pclass.fieldNames.Add(fi.Name);
                 }
 
                 consumer.Merge(mergeState);
@@ -267,9 +267,9 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
             }
         }
 
-        public override DocValuesProducer FieldsProducer(SegmentReadState state)
+        public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
         {
-            return @delegate.FieldsProducer(state);
+            return @delegate.GetFieldsProducer(state);
         }
     }
 }

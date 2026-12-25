@@ -9,7 +9,7 @@ namespace Lucene.Queries.Intervals;
 /// field and segment
 /// </para>
 /// <para>
-/// Static constructor functions for various different sources can be found in the <see cref="Intervals"/> class
+/// Static constructor functions for various different sources can be found in the <see cref="GetIntervals"/> class
 /// </para>
 /// </summary>
 public abstract class IntervalsSource : IEquatable<object>
@@ -24,7 +24,7 @@ public abstract class IntervalsSource : IEquatable<object>
     /// </summary>
     /// <param name="field">the field to read positions from</param>
     /// <param name="ctx">the context for which to return the iterator</param>
-    public abstract IntervalIterator Intervals(string field, LeafReaderContext ctx);
+    public abstract IntervalIterator GetIntervals(string field, LeafReaderContext ctx);
     /// <summary>
     /// <para>
     /// Return a <see cref="IMatchesIterator"/> over the intervals defined by this <see cref="IntervalsSource"/> for
@@ -45,7 +45,7 @@ public abstract class IntervalsSource : IEquatable<object>
     /// <summary>
     /// Return the minimum possible width of an interval returned by this source
     /// </summary>
-    public abstract int MinExtent();
+    public abstract int MinExtent { get; }
     /// <summary>
     /// <para>
     /// Return the maximum possible width of an interval returned by this source, or <c>int.MaxValue</c> if the width is unbounded
@@ -56,7 +56,7 @@ public abstract class IntervalsSource : IEquatable<object>
     /// Sources that cannot guarantee a bound should return <c>Integer.MaxValue</c>
     /// </para>
     /// </summary>
-    public abstract int MaxExtent();
+    public abstract int MaxExtent { get; }
     /// <summary>
     /// <para>
     /// Expert: return the set of disjunctions that make up this IntervalsSource

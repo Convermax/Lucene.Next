@@ -41,13 +41,13 @@ public class TestIndexMergeTool : LuceneTestCase
     public virtual void TestVerboseOption()
     {
         Options options = Options.Parse(new string[] { "-verbose", "target", "source1", "source2" });
-        AssertEquals(typeof(PrintStreamInfoStream), options.config.GetInfoStream().GetType());
+        AssertEquals(typeof(PrintStreamInfoStream), options.config.InfoStream.GetType());
     }
 
     public virtual void TestMergePolicyOption()
     {
         Options options = Options.Parse(new string[] { "-merge-policy", typeof(LogDocMergePolicy).GetName(), "target", "source1", "source2" });
-        AssertEquals(typeof(LogDocMergePolicy), options.config.GetMergePolicy().GetType());
+        AssertEquals(typeof(LogDocMergePolicy), options.config.MergePolicy.GetType());
     }
 
     public virtual void TestMaxSegmentsOption()

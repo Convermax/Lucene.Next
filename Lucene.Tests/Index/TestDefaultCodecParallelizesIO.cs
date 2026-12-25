@@ -18,7 +18,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
         using (LineFileDocs docs = new LineFileDocs(Random()))
         using (IndexWriter w = new IndexWriter(bbDir, new IndexWriterConfig().SetUseCompoundFile(false).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec())))
         {
-            w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
             int numDocs = AtLeast(10000);
             for (int d = 0; d < numDocs; ++d)
             {
@@ -45,7 +45,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
     public virtual void TestTermsSeekExact()
     {
         long prevCount = dir.Count();
-        Terms terms = GetOnlyLeafReader(reader).Terms("body");
+        Terms terms = GetOnlyLeafReader(reader).GetTerms("body");
         string[] termValues = new string[]
         {
             "a",
@@ -57,7 +57,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
         IOBooleanSupplier[] suppliers = new IOBooleanSupplier[termValues.Length];
         for (int i = 0; i < termValues.Length; ++i)
         {
-            TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetIterator();
             suppliers[i] = te.PrepareSeekExact(new BytesRef(termValues[i]));
         }
 
@@ -84,17 +84,17 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
     {
         long prevCount = dir.Count();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        StoredFields storedFields = leafReader.StoredFields();
+        StoredFields storedFields = leafReader.GetStoredFields();
         int[] docs = new int[20];
         for (int i = 0; i < docs.Length; ++i)
         {
-            docs[i] = Random().NextInt(leafReader.MaxDoc());
+            docs[i] = Random().NextInt(leafReader.MaxDoc);
             storedFields.Prefetch(docs[i]);
         }
 
         foreach (int doc in docs)
         {
-            storedFields.Document(doc);
+            storedFields.GetDocument(doc);
         }
 
         long newCount = dir.Count();

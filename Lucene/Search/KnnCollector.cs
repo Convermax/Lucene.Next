@@ -20,7 +20,7 @@ public interface IKnnCollector
     /// </para>
     /// </summary>
     /// <returns>is the current result set marked as incomplete?</returns>
-    bool EarlyTerminated();
+    bool EarlyTerminated { get; }
     /// <summary>
     /// </summary>
     /// <param name = "count">increments the visited vector count, must be greater than 0.</param>
@@ -28,15 +28,15 @@ public interface IKnnCollector
     /// <summary>
     /// </summary>
     /// <returns>the current visited vector count</returns>
-    long VisitedCount();
+    long VisitedCount { get; }
     /// <summary>
     /// </summary>
     /// <returns>the visited vector limit</returns>
-    long VisitLimit();
+    long VisitLimit { get; }
     /// <summary>
     /// </summary>
     /// <returns>the expected number of collected results</returns>
-    int K();
+    int K { get; }
     /// <summary>
     /// Collect the provided docId and include in the result set.
     /// </summary>
@@ -57,18 +57,18 @@ public interface IKnnCollector
     /// </para>
     /// </summary>
     /// <returns>the current minimum competitive similarity in the collection</returns>
-    float MinCompetitiveSimilarity();
+    float MinCompetitiveSimilarity { get; }
     /// <summary>
-    /// This drains the collected nearest kNN results and returns them in a new <see cref="TopDocs"/>
+    /// This drains the collected nearest kNN results and returns them in a new <see cref="GetTopDocs"/>
     /// collection, ordered by score descending. NOTE: This is generally a destructive action and the
     /// collector should not be used after topDocs() is called.
     /// </summary>
     /// <returns>The collected top documents</returns>
-    TopDocs TopDocs();
+    TopDocs GetTopDocs();
     /// <summary>
     /// </summary>
     /// <returns>the search strategy used by this collector, can be null</returns>
-    KnnSearchStrategy GetSearchStrategy();
+    KnnSearchStrategy SearchStrategy { get; }
     /// <summary>
     /// KnnCollector.Decorator is the base class for decorators of KnnCollector objects, which extend
     /// the object with new behaviors.
@@ -82,49 +82,31 @@ public interface IKnnCollector
             this.collector = collector;
         }
 
-        public virtual bool EarlyTerminated()
-        {
-            return collector.EarlyTerminated();
-        }
+        public virtual bool EarlyTerminated => collector.EarlyTerminated;
 
         public virtual void IncVisitedCount(int count)
         {
             collector.IncVisitedCount(count);
         }
 
-        public virtual long VisitedCount()
-        {
-            return collector.VisitedCount();
-        }
+        public virtual long VisitedCount => collector.VisitedCount;
 
-        public virtual long VisitLimit()
-        {
-            return collector.VisitLimit();
-        }
+        public virtual long VisitLimit => collector.VisitLimit;
 
-        public virtual int K()
-        {
-            return collector.K();
-        }
+        public virtual int K => collector.K;
 
         public virtual bool Collect(int docId, float similarity)
         {
             return collector.Collect(docId, similarity);
         }
 
-        public virtual float MinCompetitiveSimilarity()
+        public virtual float MinCompetitiveSimilarity => collector.MinCompetitiveSimilarity;
+
+        public virtual TopDocs GetTopDocs()
         {
-            return collector.MinCompetitiveSimilarity();
+            return collector.GetTopDocs();
         }
 
-        public virtual TopDocs TopDocs()
-        {
-            return collector.TopDocs();
-        }
-
-        public virtual KnnSearchStrategy GetSearchStrategy()
-        {
-            return collector.GetSearchStrategy();
-        }
+        public virtual KnnSearchStrategy SearchStrategy => collector.SearchStrategy;
     }
 }

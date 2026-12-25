@@ -71,13 +71,10 @@ public class TestScorerPerf : LuceneTestCase
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            docBase = context.docBase;
+            docBase = context.DocBase;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     private class BitSetQuery : Query
@@ -95,7 +92,7 @@ public class TestScorerPerf : LuceneTestCase
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new ConstantScoreScorer(Score(), scoreMode, new BitSetIterator(this.pclass.docs, this.pclass.docs.ApproximateCardinality()));
                 return new DefaultScorerSupplier(scorer);
@@ -131,7 +128,7 @@ public class TestScorerPerf : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return 31 * ClassHash() + docs.GetHashCode();
+            return 31 * ClassHash + docs.GetHashCode();
         }
     }
 
@@ -222,7 +219,7 @@ public class TestScorerPerf : LuceneTestCase
             using (DirectoryReader r = DirectoryReader.Open(d))
             {
                 IndexSearcher s = NewSearcher(r);
-                s.SetQueryCache(null);
+                s.QueryCache = null;
                 FixedBitSet[] sets = RandBitSets(AtLeast(1000), AtLeast(10));
                 int iterations = TestNightly ? AtLeast(10000) : AtLeast(500);
                 DoConjunctions(s, sets, iterations, AtLeast(5));

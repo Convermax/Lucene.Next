@@ -50,10 +50,7 @@ public sealed class UnescapedCharSequence : ICharSequence
         return this.chars[index];
     }
 
-    public int Length()
-    {
-        return this.chars.Length;
-    }
+    public int Length => this.chars.Length;
 
     public ICharSequence SubSequence(int start, int end)
     {
@@ -73,8 +70,8 @@ public sealed class UnescapedCharSequence : ICharSequence
     public string ToStringEscaped()
     {
         // non efficient implementation
-        StringBuilder result = new StringBuilder(this.Length());
-        for (int i = 0; i < this.Length(); i++)
+        StringBuilder result = new StringBuilder(this.Length);
+        for (int i = 0; i < this.Length; i++)
         {
             if (this.chars[i] == '\\' || this.wasEscaped[i])
             {
@@ -95,8 +92,8 @@ public sealed class UnescapedCharSequence : ICharSequence
     public string ToStringEscaped(char[] enabledChars)
     {
         // TODO: non efficient implementation, refactor this code
-        StringBuilder result = new StringBuilder(this.Length());
-        for (int i = 0; i < this.Length(); i++)
+        StringBuilder result = new StringBuilder(this.Length);
+        for (int i = 0; i < this.Length; i++)
         {
             if (this.chars[i] == '\\')
             {
@@ -150,7 +147,7 @@ public sealed class UnescapedCharSequence : ICharSequence
         throw new NotImplementedException();
     }
 
-    int ICharSequence.Length => Length();
+    int ICharSequence.Length => Length;
 
     public char this[int index] => CharAt(index);
 }

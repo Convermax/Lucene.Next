@@ -14,7 +14,7 @@ internal class FreqProxFields : Fields
         // NOTE: fields are already sorted by field name
         foreach (FreqProxTermsWriterPerField field in fieldList)
         {
-            fields.Put(field.GetFieldName(), field);
+            fields.Put(field.FieldName, field);
         }
     }
 
@@ -23,15 +23,18 @@ internal class FreqProxFields : Fields
         return fields.KeySet().GetEnumerator();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         FreqProxTermsWriterPerField? perField = fields.GetValueOrDefault(field);
         return perField == null ? null : new FreqProxTerms(perField);
     }
 
-    public override int Size()
+    public override int Count
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private class FreqProxTerms : Terms
@@ -42,58 +45,70 @@ internal class FreqProxFields : Fields
             this.terms = terms;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             FreqProxTermsEnum termsEnum = new FreqProxTermsEnum(terms);
             termsEnum.Reset();
             return termsEnum;
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumTotalTermFreq()
+        public override long SumTotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumDocFreq()
+        public override long SumDocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override bool HasFreqs()
+        public override bool HasFreqs => terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+
+        public override bool HasOffsets
         {
-            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+            get
+            {
+                // NOTE: the in-memory buffer may have indexed offsets
+                // because that's what FieldInfo said when we started,
+                // but during indexing this may have been downgraded:
+                return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            }
         }
 
-        public override bool HasOffsets()
+        public override bool HasPositions
         {
-            // NOTE: the in-memory buffer may have indexed offsets
-            // because that's what FieldInfo said when we started,
-            // but during indexing this may have been downgraded:
-            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+            get
+            {
+                // NOTE: the in-memory buffer may have indexed positions
+                // because that's what FieldInfo said when we started,
+                // but during indexing this may have been downgraded:
+                return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+            }
         }
 
-        public override bool HasPositions()
-        {
-            // NOTE: the in-memory buffer may have indexed positions
-            // because that's what FieldInfo said when we started,
-            // but during indexing this may have been downgraded:
-            return terms.indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
-
-        public override bool HasPayloads()
-        {
-            return terms.sawPayloads;
-        }
+        public override bool HasPayloads => terms.sawPayloads;
     }
 
     private class FreqProxTermsEnum : BaseTermsEnum
@@ -109,8 +124,8 @@ internal class FreqProxFields : Fields
         {
             this.terms = terms;
             this.termsPool = new BytesRefBlockPool(terms.bytePool);
-            this.numTerms = terms.GetNumTerms();
-            sortedTermIDs = terms.GetSortedTermIDs();
+            this.numTerms = terms.NumTerms;
+            sortedTermIDs = terms.SortedTermIDs;
             if (Asserts.Enabled && !(sortedTermIDs != null))
                 throw new InvalidOperationException("sortedTermIDs!=null");
             postingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)terms.postingsArray;
@@ -146,7 +161,7 @@ internal class FreqProxFields : Fields
                 {
                     // found:
                     ord = mid;
-                    if (Asserts.Enabled && !(Term().CompareTo(text) == 0))
+                    if (Asserts.Enabled && !(Term.CompareTo(text) == 0))
                         throw new InvalidOperationException("Term().CompareTo(text)==0");
                     return SeekStatus.Found;
                 }
@@ -162,7 +177,7 @@ internal class FreqProxFields : Fields
             {
                 int textStart = postingsArray.textStarts[sortedTermIDs[ord]];
                 termsPool.FillBytesRef(scratch, textStart);
-                if (Asserts.Enabled && !(Term().CompareTo(text) > 0))
+                if (Asserts.Enabled && !(Term.CompareTo(text) > 0))
                     throw new InvalidOperationException("Term().CompareTo(text)>0");
                 return SeekStatus.NotFound;
             }
@@ -190,33 +205,33 @@ internal class FreqProxFields : Fields
             }
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term => scratch;
+
+        public override long Ord => ord;
+
+        public override int DocFreq
         {
-            return scratch;
+            get
+            {
+                // We do not store this per-term, and we cannot
+                // implement this at merge time w/o an added pass
+                // through the postings:
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Ord()
+        public override long TotalTermFreq
         {
-            return ord;
+            get
+            {
+                // We do not store this per-term, and we cannot
+                // implement this at merge time w/o an added pass
+                // through the postings:
+                throw new NotSupportedException();
+            }
         }
 
-        public override int DocFreq()
-        {
-            // We do not store this per-term, and we cannot
-            // implement this at merge time w/o an added pass
-            // through the postings:
-            throw new NotSupportedException();
-        }
-
-        public override long TotalTermFreq()
-        {
-            // We do not store this per-term, and we cannot
-            // implement this at merge time w/o an added pass
-            // through the postings:
-            throw new NotSupportedException();
-        }
-
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
             {
@@ -277,7 +292,7 @@ internal class FreqProxFields : Fields
             return docsEnum;
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new NotSupportedException();
         }
@@ -294,7 +309,7 @@ internal class FreqProxFields : Fields
         /// </summary>
         /// <seealso cref="Lucene.Index.TermState"/>
         /// <seealso cref="SeekExact"/>
-        public override TermState TermState()
+        public override TermState GetTermState()
         {
             return new AnonymousTermState();
         }
@@ -333,22 +348,22 @@ internal class FreqProxFields : Fields
             docID = -1;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
+        public override int Freq
         {
-            // Don't lie here ... don't want codecs writings lots
-            // of wasted 1s into the index:
-            if (!readTermFreq)
+            get
             {
-                throw new InvalidOperationException("freq was not indexed");
-            }
-            else
-            {
-                return freq;
+                // Don't lie here ... don't want codecs writings lots
+                // of wasted 1s into the index:
+                if (!readTermFreq)
+                {
+                    throw new InvalidOperationException("freq was not indexed");
+                }
+                else
+                {
+                    return freq;
+                }
             }
         }
 
@@ -357,15 +372,9 @@ internal class FreqProxFields : Fields
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -379,7 +388,7 @@ internal class FreqProxFields : Fields
                 docID = 0;
             }
 
-            if (reader.Eof())
+            if (reader.Eof)
             {
                 if (ended)
                 {
@@ -427,9 +436,12 @@ internal class FreqProxFields : Fields
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -471,15 +483,9 @@ internal class FreqProxFields : Fields
             posLeft = 0;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
-        {
-            return freq;
-        }
+        public override int Freq => freq;
 
         public override int NextDoc()
         {
@@ -493,7 +499,7 @@ internal class FreqProxFields : Fields
                 NextPosition();
             }
 
-            if (reader.Eof())
+            if (reader.Eof)
             {
                 if (ended)
                 {
@@ -534,9 +540,12 @@ internal class FreqProxFields : Fields
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextPosition()
@@ -550,9 +559,9 @@ internal class FreqProxFields : Fields
             {
                 hasPayload = true;
                 // has a payload
-                payload.SetLength(posReader.ReadVInt());
-                payload.GrowNoCopy(payload.Length());
-                posReader.ReadBytes(payload.Bytes(), 0, payload.Length());
+                payload.Length = posReader.ReadVInt();
+                payload.GrowNoCopy(payload.Length);
+                posReader.ReadBytes(payload.Bytes, 0, payload.Length);
             }
             else
             {
@@ -568,24 +577,30 @@ internal class FreqProxFields : Fields
             return pos;
         }
 
-        public override int StartOffset()
+        public override int StartOffset
         {
-            if (!readOffsets)
+            get
             {
-                throw new InvalidOperationException("offsets were not indexed");
-            }
+                if (!readOffsets)
+                {
+                    throw new InvalidOperationException("offsets were not indexed");
+                }
 
-            return startOffset;
+                return startOffset;
+            }
         }
 
-        public override int EndOffset()
+        public override int EndOffset
         {
-            if (!readOffsets)
+            get
             {
-                throw new InvalidOperationException("offsets were not indexed");
-            }
+                if (!readOffsets)
+                {
+                    throw new InvalidOperationException("offsets were not indexed");
+                }
 
-            return endOffset;
+                return endOffset;
+            }
         }
 
         public override BytesRef GetPayload()

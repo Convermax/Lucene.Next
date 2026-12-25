@@ -156,11 +156,11 @@ public class TestBpVectorReorderer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
-                for (int docid = 0; docid < reader.MaxDoc(); docid++)
+                for (int docid = 0; docid < reader.MaxDoc; docid++)
                 {
-                    if (leafReader.GetLiveDocs() == null || leafReader.GetLiveDocs()[docid])
+                    if (leafReader.LiveDocs == null || leafReader.LiveDocs[docid])
                     {
-                        int oldid = int.Parse(leafReader.StoredFields().Document(docid)["id"]);
+                        int oldid = int.Parse(leafReader.GetStoredFields().GetDocument(docid)["id"]);
                         newToOld[docid] = oldid;
                         oldToNew[oldid] = docid;
                     }
@@ -195,10 +195,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             return newToOld[docID];
         }
 
-        public override int Size()
-        {
-            return newToOld.Length;
-        }
+        public override int Count => newToOld.Length;
     }
 
     private static IList<float[]> ShuffleVectors(IList<float[]> vectors)
@@ -227,7 +224,7 @@ public class TestBpVectorReorderer : LuceneTestCase
     private static void VerifyEuclideanLinear(Lucene.Index.Sorter.DocMap map, IList<float[]> vectors, IList<float[]> shuffled)
     {
         int count = shuffled.Count;
-        AssertEquals(count, map.Size());
+        AssertEquals(count, map.Count);
         float[] midPoint = vectors[count / 2];
         float[] first = shuffled[map.NewToOld(0)];
         bool lowFirst = first[0] < midPoint[0];
@@ -285,7 +282,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         }
 
         Lucene.Index.Sorter.DocMap map = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.DotProduct, executor);
-        AssertEquals(n, map.Size());
+        AssertEquals(n, map.Count);
         double t0min = 2 * Math.PI, t0max = 0;
         double t1min = 2 * Math.PI, t1max = 0;
         // find the range of the lower half and the range of the upper half
@@ -341,13 +338,13 @@ public class TestBpVectorReorderer : LuceneTestCase
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
                 FloatVectorValues values = leafReader.GetFloatVectorValues("f");
-                StoredFields storedFields = reader.StoredFields();
-                KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+                StoredFields storedFields = reader.GetStoredFields();
+                KnnVectorValues.DocIndexIterator it = values.GetIterator();
                 while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    int storedId = int.Parse(storedFields.Document(it.DocID())["id"]);
-                    vectors.Add((float[])values.VectorValue(it.Index()).Clone());
-                    storedIdToDocId[storedId] = it.DocID();
+                    int storedId = int.Parse(storedFields.GetDocument(it.DocID)["id"]);
+                    vectors.Add((float[])values.GetVectorValue(it.Index).Clone());
+                    storedIdToDocId[storedId] = it.DocID;
                 }
             }
 
@@ -363,15 +360,15 @@ public class TestBpVectorReorderer : LuceneTestCase
                 LeafReader leafReader = GetOnlyLeafReader(reader);
                 FloatVectorValues values = leafReader.GetFloatVectorValues("f");
                 int newId = 0;
-                StoredFields storedFields = reader.StoredFields();
-                KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+                StoredFields storedFields = reader.GetStoredFields();
+                KnnVectorValues.DocIndexIterator it = values.GetIterator();
                 while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    int oldDocId = storedIdToDocId[int.Parse(storedFields.Document(it.DocID())["id"])];
+                    int oldDocId = storedIdToDocId[int.Parse(storedFields.GetDocument(it.DocID)["id"])];
                     AssertEquals(expected.OldToNew(oldDocId), newId);
-                    float[] expectedVector = vectors[expected.NewToOld(it.DocID())];
-                    float[] actualVector = values.VectorValue(it.Index());
-                    AssertArrayEquals("values differ at index " + oldDocId + "->" + newId + " docid=" + it.DocID(), expectedVector, actualVector, 0);
+                    float[] expectedVector = vectors[expected.NewToOld(it.DocID)];
+                    float[] actualVector = values.GetVectorValue(it.Index);
+                    AssertArrayEquals("values differ at index " + oldDocId + "->" + newId + " docid=" + it.DocID, expectedVector, actualVector, 0);
                     newId++;
                 }
             }
@@ -415,15 +412,15 @@ public class TestBpVectorReorderer : LuceneTestCase
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
-                AssertEquals(maxDoc, leafReader.MaxDoc());
+                AssertEquals(maxDoc, leafReader.MaxDoc);
                 FloatVectorValues values = leafReader.GetFloatVectorValues("f");
                 int lastDocID = 0;
-                KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
+                KnnVectorValues.DocIndexIterator it = values.GetIterator();
                 while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    lastDocID = it.DocID();
+                    lastDocID = it.DocID;
                     float[] expectedVector = vectors[expected.NewToOld(lastDocID)];
-                    float[] actualVector = values.VectorValue(it.Index());
+                    float[] actualVector = values.GetVectorValue(it.Index);
                     AssertArrayEquals(expectedVector, actualVector, 0);
                 }
 

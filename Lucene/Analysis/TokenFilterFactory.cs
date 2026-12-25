@@ -47,10 +47,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available tokenfilter names from context classpath
     /// </summary>
-    public static ISet<string> AvailableTokenFilters()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableTokenFilters => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// looks up a SPI name for the specified token filter factory
@@ -74,7 +71,7 @@ public abstract class TokenFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// <para>
     /// Reloads the factory list from the given <see cref="ClassLoader"/>. Changes to the factories are
-    /// visible after the method ends, all iterators (<see cref="AvailableTokenFilters()"/>,...) stay
+    /// visible after the method ends, all iterators (<see cref="AvailableTokenFilters"/>,...) stay
     /// consistent.
     /// </para>
     /// <para>

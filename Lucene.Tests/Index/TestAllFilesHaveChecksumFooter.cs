@@ -44,17 +44,17 @@ public class TestAllFilesHaveChecksumFooter : LuceneTestCase
     private void CheckFooters(Directory dir)
     {
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        CheckFooter(dir, sis.GetSegmentsFileName());
+        CheckFooter(dir, sis.SegmentsFileName);
         foreach (SegmentCommitInfo si in sis)
         {
-            foreach (string file in si.Files())
+            foreach (string file in si.GetFiles())
             {
                 CheckFooter(dir, file);
             }
 
-            if (si.info.GetUseCompoundFile())
+            if (si.Info.UseCompoundFile)
             {
-                using (Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
+                using (Directory cfsDir = si.Info.Codec.CompoundFormat.GetCompoundReader(dir, si.Info))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {

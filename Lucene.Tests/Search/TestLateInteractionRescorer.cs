@@ -28,19 +28,19 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create(LateIField, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
-                AssertEquals(topN, rerankedHits.scoreDocs.Length);
-                StoredFields storedFields = reader.StoredFields();
-                for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.ScoreDocs).Map((k) => k.Doc).Collect(Collectors.ToSet<int>());
+                AssertEquals(topN, rerankedHits.ScoreDocs.Length);
+                StoredFields storedFields = reader.GetStoredFields();
+                for (int i = 0; i < rerankedHits.ScoreDocs.Length; i++)
                 {
-                    AssertTrue(knnHitDocs.Contains(rerankedHits.scoreDocs[i].doc));
-                    int idValue = int.Parse(storedFields.Document(rerankedHits.scoreDocs[i].doc)["id"]);
+                    AssertTrue(knnHitDocs.Contains(rerankedHits.ScoreDocs[i].Doc));
+                    int idValue = int.Parse(storedFields.GetDocument(rerankedHits.ScoreDocs[i].Doc)["id"]);
                     float[][] docVector = corpus[idValue];
                     float expected = scoreFunction.Compare(lateIQueryVector, docVector, vectorSimilarityFunction);
-                    AssertEquals(expected, rerankedHits.scoreDocs[i].score, 1E-4F);
+                    AssertEquals(expected, rerankedHits.ScoreDocs[i].Score, 1E-4F);
                     if (i > 0)
                     {
-                        AssertTrue(rerankedHits.scoreDocs[i].score <= rerankedHits.scoreDocs[i - 1].score);
+                        AssertTrue(rerankedHits.ScoreDocs[i].Score <= rerankedHits.ScoreDocs[i - 1].Score);
                     }
                 }
             }
@@ -64,23 +64,23 @@ public class TestLateInteractionRescorer : LuceneTestCase
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
                 LateInteractionRescorer rescorer = LateInteractionRescorer.Create("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 TopDocs rerankedHits = rescorer.Rescore(s, knnHits, topN);
-                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
-                AssertEquals(topN, rerankedHits.scoreDocs.Length);
-                for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.ScoreDocs).Map((k) => k.Doc).Collect(Collectors.ToSet<int>());
+                AssertEquals(topN, rerankedHits.ScoreDocs.Length);
+                for (int i = 0; i < rerankedHits.ScoreDocs.Length; i++)
                 {
-                    AssertTrue(knnHitDocs.Contains(rerankedHits.scoreDocs[i].doc));
-                    AssertEquals(0F, rerankedHits.scoreDocs[i].score, 1E-5);
+                    AssertTrue(knnHitDocs.Contains(rerankedHits.ScoreDocs[i].Doc));
+                    AssertEquals(0F, rerankedHits.ScoreDocs[i].Score, 1E-5);
                 }
 
                 LateInteractionRescorer rescorerWithFallback = LateInteractionRescorer.WithFallbackToFirstPassScore("bad-test-field", lateIQueryVector, vectorSimilarityFunction);
                 knnHits = s.Search(knnQuery, 5 * topN);
                 rerankedHits = rescorerWithFallback.Rescore(s, knnHits, topN);
-                knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
-                AssertEquals(topN, rerankedHits.scoreDocs.Length);
-                for (int i = 0; i < rerankedHits.scoreDocs.Length; i++)
+                knnHitDocs = Arrays.Stream(knnHits.ScoreDocs).Map((k) => k.Doc).Collect(Collectors.ToSet<int>());
+                AssertEquals(topN, rerankedHits.ScoreDocs.Length);
+                for (int i = 0; i < rerankedHits.ScoreDocs.Length; i++)
                 {
-                    AssertTrue(knnHitDocs.Contains(rerankedHits.scoreDocs[i].doc));
-                    AssertEquals(knnHits.scoreDocs[i].score, rerankedHits.scoreDocs[i].score, 1E-5);
+                    AssertTrue(knnHitDocs.Contains(rerankedHits.ScoreDocs[i].Doc));
+                    AssertEquals(knnHits.ScoreDocs[i].Score, rerankedHits.ScoreDocs[i].Score, 1E-5);
                 }
             }
         }

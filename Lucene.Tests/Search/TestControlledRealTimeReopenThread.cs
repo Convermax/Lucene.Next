@@ -67,7 +67,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
-            AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
+            AssertTrue(gen <= nrtDeletesThread.SearchingGen);
             IndexSearcher s = nrtDeletes.Acquire();
             if (Verbose)
             {
@@ -76,7 +76,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
             try
             {
-                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.value);
+                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).TotalHits.Value);
             }
             finally
             {
@@ -99,7 +99,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
-            AssertTrue(gen <= nrtNoDeletesThread.GetSearchingGen());
+            AssertTrue(gen <= nrtNoDeletesThread.SearchingGen);
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (Verbose)
             {
@@ -108,7 +108,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
             try
             {
-                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).totalHits.value);
+                AssertEquals("generation: " + gen, docs.Count, s.Search(new TermQuery(id), 10).TotalHits.Value);
             }
             finally
             {
@@ -131,7 +131,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
-            AssertTrue(gen <= nrtNoDeletesThread.GetSearchingGen());
+            AssertTrue(gen <= nrtNoDeletesThread.SearchingGen);
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (Verbose)
             {
@@ -140,7 +140,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
             try
             {
-                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.value);
+                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).TotalHits.Value);
             }
             finally
             {
@@ -163,7 +163,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
-            AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
+            AssertTrue(gen <= nrtDeletesThread.SearchingGen);
             IndexSearcher s = nrtDeletes.Acquire();
             if (Verbose)
             {
@@ -172,7 +172,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
             try
             {
-                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).totalHits.value);
+                AssertEquals("generation: " + gen, 1, s.Search(new TermQuery(id), 10).TotalHits.Value);
             }
             finally
             {
@@ -195,7 +195,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
-            AssertTrue(gen <= nrtDeletesThread.GetSearchingGen());
+            AssertTrue(gen <= nrtDeletesThread.SearchingGen);
             IndexSearcher s = nrtDeletes.Acquire();
             if (Verbose)
             {
@@ -204,7 +204,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
             try
             {
-                AssertEquals(0, s.Search(new TermQuery(id), 10).totalHits.value);
+                AssertEquals(0, s.Search(new TermQuery(id), 10).TotalHits.Value);
             }
             finally
             {
@@ -229,12 +229,12 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         nrtNoDeletes = new SearcherManager(writer, false, false, sf);
         nrtDeletes = new SearcherManager(writer, sf);
         nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtDeletes, maxReopenSec, minReopenSec);
-        nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
+        nrtDeletesThread.Name = "NRTDeletes Reopen Thread";
         nrtDeletesThread.SetPriority((ThreadPriority)Math.Min(((int)Thread.CurrentThread.Priority) + 2, (int)ThreadPriority.Highest));
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
         nrtNoDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(genWriter, nrtNoDeletes, maxReopenSec, minReopenSec);
-        nrtNoDeletesThread.SetName("NRTNoDeletes Reopen Thread");
+        nrtNoDeletesThread.Name = "NRTNoDeletes Reopen Thread";
         nrtNoDeletesThread.SetPriority((ThreadPriority)Math.Min((int)Thread.CurrentThread.Priority + 2, (int)ThreadPriority.Highest));
         nrtNoDeletesThread.SetDaemon(true);
         nrtNoDeletesThread.Start();
@@ -347,7 +347,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         IndexSearcher searcher = manager.Acquire();
         try
         {
-            AssertEquals(2, searcher.GetIndexReader().NumDocs());
+            AssertEquals(2, searcher.IndexReader.NumDocs);
         }
         finally
         {
@@ -589,7 +589,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher searcher = sm.Acquire();
             TopDocs td = searcher.Search(new TermQuery(new Term("count", i + "")), 10);
             sm.Release(searcher);
-            AssertEquals(1, td.totalHits.value);
+            AssertEquals(1, td.TotalHits.Value);
         }
 
         foreach (ThreadWrapper commitThread in commitThreads)
@@ -611,7 +611,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             {
                 iw.Commit();
                 IndexCommit ic = sdp.Snapshot();
-                foreach (string name in ic.GetFileNames())
+                foreach (string name in ic.FileNames)
                 {
                     // distribute, and backup
                     // System.out.println(names);
@@ -642,7 +642,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         SearcherManager mgr = new SearcherManager(w, new SearcherFactory());
         nrtDeletesThread = new ControlledRealTimeReopenThread<IndexSearcher>(w, mgr, Duration.OfMillis(10), Duration.OfMillis(1));
-        nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
+        nrtDeletesThread.Name = "NRTDeletes Reopen Thread";
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
         w.AddDocument(new Document());

@@ -17,7 +17,7 @@ public class TestOnHeapHnswGraph : LuceneTestCase
         OnHeapHnswGraph graph = new OnHeapHnswGraph(10, -1);
         graph.AddNode(1, 0);
         graph.AddNode(0, 0);
-        AssertEquals(1, graph.GetNodesOnLevel(1).Size());
+        AssertEquals(1, graph.GetNodesOnLevel(1).Count);
         graph.AddNode(0, 5);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => graph.GetNodesOnLevel(0));
     }
@@ -39,9 +39,9 @@ public class TestOnHeapHnswGraph : LuceneTestCase
             {
                 graph.AddNode(l, i);
                 graph.TrySetNewEntryNode(i, l);
-                if (l > graph.NumLevels() - 1)
+                if (l > graph.NumLevels - 1)
                 {
-                    graph.TryPromoteNewEntryNode(i, l, graph.NumLevels() - 1);
+                    graph.TryPromoteNewEntryNode(i, l, graph.NumLevels - 1);
                 }
 
                 levelToNodes[l].Add(i);
@@ -85,9 +85,9 @@ public class TestOnHeapHnswGraph : LuceneTestCase
             {
                 graph.AddNode(l, i);
                 graph.TrySetNewEntryNode(i, l);
-                if (l > graph.NumLevels() - 1)
+                if (l > graph.NumLevels - 1)
                 {
-                    graph.TryPromoteNewEntryNode(i, l, graph.NumLevels() - 1);
+                    graph.TryPromoteNewEntryNode(i, l, graph.NumLevels - 1);
                 }
 
                 levelToNodes[l].Add(i);
@@ -104,10 +104,10 @@ public class TestOnHeapHnswGraph : LuceneTestCase
 
     private static void AssertGraphEquals(OnHeapHnswGraph graph, IList<IList<int>> levelToNodes)
     {
-        for (int l = 0; l < graph.NumLevels(); l++)
+        for (int l = 0; l < graph.NumLevels; l++)
         {
             HnswGraph.NodesIterator nodesIterator = graph.GetNodesOnLevel(l);
-            AssertEquals(levelToNodes[l].Count, nodesIterator.Size());
+            AssertEquals(levelToNodes[l].Count, nodesIterator.Count);
             int idx = 0;
             while (nodesIterator.HasNext())
             {

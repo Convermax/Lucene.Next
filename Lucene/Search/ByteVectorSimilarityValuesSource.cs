@@ -16,14 +16,14 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
 
     protected override IVectorScorer GetScorer(LeafReaderContext ctx)
     {
-        ByteVectorValues vectorValues = ctx.Reader().GetByteVectorValues(fieldName);
+        ByteVectorValues vectorValues = ctx.Reader.GetByteVectorValues(fieldName);
         if (vectorValues == null)
         {
-            ByteVectorValues.CheckField(ctx.Reader(), fieldName);
+            ByteVectorValues.CheckField(ctx.Reader, fieldName);
             return null;
         }
 
-        return vectorValues.Scorer(queryVector);
+        return vectorValues.GetScorer(queryVector);
     }
 
     public override int GetHashCode()

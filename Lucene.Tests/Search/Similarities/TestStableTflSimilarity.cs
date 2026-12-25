@@ -66,15 +66,15 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
     {
         // negative k3 disables saturation — should be allowed
         StableTflSimilarity sim = new StableTflSimilarity(1.2F, 0.917F, -1F);
-        AssertEquals(-1F, sim.GetK3(), 0F);
+        AssertEquals(-1F, sim.K3, 0F);
 
         // zero k3 — maximum saturation
         sim = new StableTflSimilarity(1.2F, 0.917F, 0F);
-        AssertEquals(0F, sim.GetK3(), 0F);
+        AssertEquals(0F, sim.K3, 0F);
 
         // typical k3 value
         sim = new StableTflSimilarity(1.2F, 0.917F, 8F);
-        AssertEquals(8F, sim.GetK3(), 0F);
+        AssertEquals(8F, sim.K3, 0F);
     }
 
     public virtual void TestComputeQueryTermWeight()
@@ -112,20 +112,20 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
     {
         // boundary values: zero is allowed for both parameters
         StableTflSimilarity sim = new StableTflSimilarity(0F, 0F);
-        AssertEquals(0F, sim.GetK1(), 0F);
-        AssertEquals(0F, sim.GetC(), 0F);
+        AssertEquals(0F, sim.K1, 0F);
+        AssertEquals(0F, sim.C, 0F);
 
         // typical values are returned as set
         sim = new StableTflSimilarity(1.5F, 0.9F, 8F);
-        AssertEquals(1.5F, sim.GetK1(), 0F);
-        AssertEquals(0.9F, sim.GetC(), 0F);
-        AssertEquals(8F, sim.GetK3(), 0F);
+        AssertEquals(1.5F, sim.K1, 0F);
+        AssertEquals(0.9F, sim.C, 0F);
+        AssertEquals(8F, sim.K3, 0F);
 
         // the no-arg constructor uses the documented defaults
         StableTflSimilarity defaults = new StableTflSimilarity();
-        AssertEquals(StableTflSimilarity.DefaultK1, defaults.GetK1(), 0F);
-        AssertEquals(StableTflSimilarity.DefaultC, defaults.GetC(), 0F);
-        AssertEquals(StableTflSimilarity.DefaultK3, defaults.GetK3(), 0F);
+        AssertEquals(StableTflSimilarity.DefaultK1, defaults.K1, 0F);
+        AssertEquals(StableTflSimilarity.DefaultC, defaults.C, 0F);
+        AssertEquals(StableTflSimilarity.DefaultK3, defaults.K3, 0F);
     }
 
     public virtual void TestToString()
@@ -148,13 +148,13 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
         StableTflSimilarity similarity = new StableTflSimilarity();
         FieldStats fieldStats = new FieldStats("field", 4, 4, 3003, 2000);
         TermStats termStats = new TermStats(new BytesRef("photosynthesis"), 3, 3);
-        Similarity.SimScorer scorer = similarity.Scorer(1, fieldStats, termStats);
+        Similarity.SimScorer scorer = similarity.GetScorer(1, fieldStats, termStats);
         int numTerms = 1000;
         long norm = SmallFloat.IntToByte4(numTerms);
         float score = scorer.Score(1, norm);
         AssertEquals(1.3955811F, score, 0F);
         Explanation explain = scorer.Explain(Explanation.Match(1, "freq"), norm);
-        AssertEquals(score, explain.GetValue().FloatValue(), 0F);
+        AssertEquals(score, explain.Value.FloatValue, 0F);
         string explainString = "1.3955811 = score(freq=1), computed as boost * tr * tf from:\n"
             + "  1.0 = boost\n"
             + "  0.45454544 = tf, computed as freq / (freq + k1) from:\n"
@@ -176,13 +176,13 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
     {
         StableTflSimilarity similarity = new StableTflSimilarity();
         FieldStats fieldStats = new FieldStats("field", 4, 4, 3003, 2000);
-        Similarity.SimScorer scorer = similarity.Scorer(1, fieldStats, new TermStats(new BytesRef("photosynthesis"), 3, 3), new TermStats(new BytesRef("chlorophyll"), 3, 3));
+        Similarity.SimScorer scorer = similarity.GetScorer(1, fieldStats, new TermStats(new BytesRef("photosynthesis"), 3, 3), new TermStats(new BytesRef("chlorophyll"), 3, 3));
         long norm = SmallFloat.IntToByte4(1000);
         Explanation explain = scorer.Explain(Explanation.Match(1, "freq"), norm);
 
         // the combined term rarity must be the sum of the individual per-term rarities
         AssertTrue(explain.ToString().Contains("tr, term rarity, computed as the sum of:"));
-        AssertEquals(scorer.Score(1, norm), explain.GetValue().FloatValue(), 0F);
+        AssertEquals(scorer.Score(1, norm), explain.Value.FloatValue, 0F);
     }
 
     /// <summary>
@@ -197,10 +197,10 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
 
         // 0xFF is never a valid UTF-8 leading byte
         BytesRef invalidUtf8 = new BytesRef(new byte[] { (byte)0xFF, (byte)0xFF });
-        Similarity.SimScorer invalidScorer = similarity.Scorer(1, fieldStats, new TermStats(invalidUtf8, 3, 3));
+        Similarity.SimScorer invalidScorer = similarity.GetScorer(1, fieldStats, new TermStats(invalidUtf8, 3, 3));
 
         // "hello" has exactly 5 code points, the default term length for undecodable terms
-        Similarity.SimScorer fiveCharScorer = similarity.Scorer(1, fieldStats, new TermStats(new BytesRef("hello"), 3, 3));
+        Similarity.SimScorer fiveCharScorer = similarity.GetScorer(1, fieldStats, new TermStats(new BytesRef("hello"), 3, 3));
         AssertEquals(fiveCharScorer.Score(1, norm), invalidScorer.Score(1, norm), 0F);
     }
 
@@ -212,8 +212,8 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
         StableTflSimilarity similarity = new StableTflSimilarity();
         BytesRef term = new BytesRef("photosynthesis");
         long norm = SmallFloat.IntToByte4(1000);
-        Similarity.SimScorer sparse = similarity.Scorer(1, new FieldStats("field", 4, 4, 3003, 2000), new TermStats(term, 1, 1));
-        Similarity.SimScorer dense = similarity.Scorer(1, new FieldStats("field", 1_000_000, 999_999, 123_456_789, 99_999_999), new TermStats(term, 999_999, 12_345_678));
+        Similarity.SimScorer sparse = similarity.GetScorer(1, new FieldStats("field", 4, 4, 3003, 2000), new TermStats(term, 1, 1));
+        Similarity.SimScorer dense = similarity.GetScorer(1, new FieldStats("field", 1_000_000, 999_999, 123_456_789, 99_999_999), new TermStats(term, 999_999, 12_345_678));
         AssertEquals(sparse.Score(1, norm), dense.Score(1, norm), 0F);
     }
 
@@ -229,8 +229,8 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
         TermStats term2 = new TermStats(new BytesRef("chlorophyll"), 3, 3);
         long norm = SmallFloat.IntToByte4(1000);
         float freq = 2;
-        float combined = similarity.Scorer(1, fieldStats, term1, term2).Score(freq, norm);
-        float sum = similarity.Scorer(1, fieldStats, term1).Score(freq, norm) + similarity.Scorer(1, fieldStats, term2).Score(freq, norm);
+        float combined = similarity.GetScorer(1, fieldStats, term1, term2).Score(freq, norm);
+        float sum = similarity.GetScorer(1, fieldStats, term1).Score(freq, norm) + similarity.GetScorer(1, fieldStats, term2).Score(freq, norm);
         AssertEquals(sum, combined, 1E-6F);
     }
 

@@ -31,26 +31,20 @@ public sealed class LatLonShapeDocValues : ShapeDocValues
     {
     }
 
-    public override Point GetCentroid()
-    {
-        return (Point)centroid;
-    }
+    public override Point Centroid => (Point)centroid;
 
-    public override Rectangle GetBoundingBox()
-    {
-        return (Rectangle)boundingBox;
-    }
+    public override Rectangle BoundingBox => (Rectangle)boundingBox;
 
     protected override Point ComputeCentroid()
     {
         IEncoder encoder = GetEncoder();
-        return new Point(encoder.DecodeY(GetEncodedCentroidY()), encoder.DecodeX(GetEncodedCentroidX()));
+        return new Point(encoder.DecodeY(EncodedCentroidY), encoder.DecodeX(EncodedCentroidX));
     }
 
     protected override Rectangle ComputeBoundingBox()
     {
         IEncoder encoder = GetEncoder();
-        return new Rectangle(encoder.DecodeY(GetEncodedMinY()), encoder.DecodeY(GetEncodedMaxY()), encoder.DecodeX(GetEncodedMinX()), encoder.DecodeX(GetEncodedMaxX()));
+        return new Rectangle(encoder.DecodeY(EncodedMinY), encoder.DecodeY(EncodedMaxY), encoder.DecodeX(EncodedMinX), encoder.DecodeX(EncodedMaxX));
     }
 
     protected override IEncoder GetEncoder()

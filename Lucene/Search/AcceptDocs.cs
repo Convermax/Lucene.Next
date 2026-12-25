@@ -14,34 +14,34 @@ public abstract class AcceptDocs
     /// </summary>
     /// <returns>Bits instance for random access, or null if all documents are accepted</returns>
     /// <exception cref = "IOException">if an I/O error occurs</exception>
-    public abstract IBits Bits();
+    public abstract IBits GetBits();
     /// <summary>
     /// <para>
     /// Create a new iterator of accepted docs. There accepted docs already ignore deleted docs.
     /// </para>
     /// <para>
-    /// <b>NOTE</b>: If you also plan on calling <see cref="Bits()"/> or <see cref="Cost()"/>, it is
-    /// recommended to call these methods before <see cref="GetEnumerator()"/> for better performance.
+    /// <b>NOTE</b>: If you also plan on calling <see cref="GetBits()"/> or <see cref="Cost"/>, it is
+    /// recommended to call these methods before <see cref="GetIterator()"/> for better performance.
     /// </para>
     /// </summary>
     /// <returns>DocIdSetIterator for sequential access</returns>
     /// <exception cref="IOException">if an I/O error occurs</exception>
-    public abstract DocIdSetIterator GetEnumerator();
+    public abstract DocIdSetIterator GetIterator();
     /// <summary>
     /// <para>
     /// Return an approximation of the number of accepted documents. This is typically useful to decide
-    /// whether to consume these accept docs using random access (<see cref="Bits()"/>) or sequential access
-    /// (<see cref="GetEnumerator()"/>).
+    /// whether to consume these accept docs using random access (<see cref="GetBits()"/>) or sequential access
+    /// (<see cref="GetIterator()"/>).
     /// </para>
     /// <para>
-    /// <b>NOTE</b>: This must not be called after <see cref="GetEnumerator()"/>.
+    /// <b>NOTE</b>: This must not be called after <see cref="GetIterator()"/>.
     /// </para>
     /// </summary>
     /// <returns>approximate cost</returns>
-    public abstract int Cost();
+    public abstract int Cost { get; }
     /// <summary>
     /// Create AcceptDocs from a <see cref="Lucene.Util.IBits"/> instance representing live documents. A <c>null</c>
-    /// instance is interpreted as matching all documents, like in <see cref="Lucene.Index.LeafReader.GetLiveDocs()"/>.
+    /// instance is interpreted as matching all documents, like in <see cref="Lucene.Index.LeafReader.LiveDocs"/>.
     /// </summary>
     /// <param name="bits">the Bits instance for random access</param>
     /// <param name="maxDoc">the number of documents in the reader</param>
@@ -69,13 +69,13 @@ public abstract class AcceptDocs
         if (liveDocs == null && iterator is BitSetIterator bitSetIterator)
         {
             // If we already have a BitSet and no deletions, reuse the BitSet
-            return bitSetIterator.GetBitSet();
+            return bitSetIterator.BitSet;
         }
         else
         {
             // same as BitSet#of
             int threshold = maxDoc >> 7;
-            if (iterator.Cost() >= threshold)
+            if (iterator.Cost >= threshold)
             {
                 // take advantage of Disi#intoBitset and Bits#applyMask
                 FixedBitSet bitSet = new FixedBitSet(maxDoc);
@@ -104,9 +104,9 @@ public abstract class AcceptDocs
         private readonly int maxDoc;
         internal BitsAcceptDocs(IBits bits, int maxDoc)
         {
-            if (bits != null && bits.Length() != maxDoc)
+            if (bits != null && bits.Length != maxDoc)
             {
-                throw new ArgumentException("Bits length = " + bits.Length() + " != maxDoc = " + maxDoc);
+                throw new ArgumentException("Bits length = " + bits.Length + " != maxDoc = " + maxDoc);
             }
 
             this.bits = bits;
@@ -120,12 +120,12 @@ public abstract class AcceptDocs
             }
         }
 
-        public override IBits Bits()
+        public override IBits GetBits()
         {
             return bits;
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             if (bits is BitSet bitSet)
             {
@@ -135,16 +135,19 @@ public abstract class AcceptDocs
             return AcceptDocs.GetFilteredDocIdSetIterator(DocIdSetIterator.All(maxDoc), bits);
         }
 
-        public override int Cost()
+        public override int Cost
         {
-            // We have no better estimate. This should be ok in practice since background merges should
-            // keep the number of deletes under control (< 20% by default).
-            return maxDoc;
+            get
+            {
+                // We have no better estimate. This should be ok in practice since background merges should
+                // keep the number of deletes under control (< 20% by default).
+                return maxDoc;
+            }
         }
     }
 
     /// <summary>
-    /// Impl backed by a <see cref="DocIdSetIterator"/>, which lazily creates a <see cref="BitSet"/> if <see cref="Cost()"/> or <see cref="Bits()"/> are called.
+    /// Impl backed by a <see cref="DocIdSetIterator"/>, which lazily creates a <see cref="BitSet"/> if <see cref="Cost"/> or <see cref="GetBits()"/> are called.
     /// </summary>
     private class DocIdSetIteratorAcceptDocs : AcceptDocs
     {
@@ -172,19 +175,22 @@ public abstract class AcceptDocs
             }
         }
 
-        public override IBits Bits()
+        public override IBits GetBits()
         {
             CreateBitSetAcceptDocsIfNecessary();
             return acceptBitSet;
         }
 
-        public override int Cost()
+        public override int Cost
         {
-            CreateBitSetAcceptDocsIfNecessary();
-            return cardinality;
+            get
+            {
+                CreateBitSetAcceptDocsIfNecessary();
+                return cardinality;
+            }
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             if (acceptBitSet != null)
             {

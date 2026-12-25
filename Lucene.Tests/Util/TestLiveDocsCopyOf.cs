@@ -17,10 +17,10 @@ public class TestLiveDocsCopyOf : LuceneTestCase
         liveBits.Clear(42);
         liveBits.Clear(maxDoc - 1);
 
-        DenseLiveDocs dense = DenseLiveDocs.Builder(liveBits, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(liveBits, maxDoc).Build();
         FixedBitSet copy = FixedBitSet.CopyOf(dense);
 
-        AssertEquals(maxDoc, copy.Length());
+        AssertEquals(maxDoc, copy.Length);
         for (int i = 0; i < maxDoc; i++)
         {
             AssertEquals("mismatch at doc " + i, dense.Get(i), copy.Get(i));
@@ -39,10 +39,10 @@ public class TestLiveDocsCopyOf : LuceneTestCase
         deletedDocs.Set(42);
         deletedDocs.Set(maxDoc - 1);
 
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(deletedDocs, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(deletedDocs, maxDoc).Build();
         FixedBitSet copy = FixedBitSet.CopyOf(sparse);
 
-        AssertEquals(maxDoc, copy.Length());
+        AssertEquals(maxDoc, copy.Length);
         for (int i = 0; i < maxDoc; i++)
         {
             AssertEquals("mismatch at doc " + i, sparse.Get(i), copy.Get(i));
@@ -83,8 +83,8 @@ public class TestLiveDocsCopyOf : LuceneTestCase
             reference.Clear(doc);
         }
 
-        DenseLiveDocs dense = DenseLiveDocs.Builder(liveBits, maxDoc).Build();
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(deletedDocs, maxDoc).Build();
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(liveBits, maxDoc).Build();
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(deletedDocs, maxDoc).Build();
 
         AssertEquals(reference, FixedBitSet.CopyOf(dense));
         AssertEquals(reference, FixedBitSet.CopyOf(sparse));
@@ -96,13 +96,13 @@ public class TestLiveDocsCopyOf : LuceneTestCase
         FixedBitSet backing = new FixedBitSet(256);
         backing.Set(0, maxDoc);
         backing.Clear(7);
-        DenseLiveDocs dense = DenseLiveDocs.Builder(backing, maxDoc).Build();
-        AssertEquals(maxDoc, dense.Length());
+        DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(backing, maxDoc).Build();
+        AssertEquals(maxDoc, dense.Length);
 
         FixedBitSet copy = FixedBitSet.CopyOf(dense);
 
-        AssertEquals(dense.Length(), copy.Length());
-        AssertEquals(dense.Length() - dense.DeletedCount(), copy.Cardinality());
+        AssertEquals(dense.Length, copy.Length);
+        AssertEquals(dense.Length - dense.DeletedCount, copy.Cardinality());
     }
 
     public virtual void TestCopyOfPaddedSparseLiveDocsPreservesLength()
@@ -110,13 +110,13 @@ public class TestLiveDocsCopyOf : LuceneTestCase
         int maxDoc = 100;
         SparseFixedBitSet backing = new SparseFixedBitSet(256);
         backing.Set(7);
-        SparseLiveDocs sparse = SparseLiveDocs.Builder(backing, maxDoc).Build();
-        AssertEquals(maxDoc, sparse.Length());
+        SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(backing, maxDoc).Build();
+        AssertEquals(maxDoc, sparse.Length);
 
         FixedBitSet copy = FixedBitSet.CopyOf(sparse);
 
-        AssertEquals(sparse.Length(), copy.Length());
-        AssertEquals(sparse.Length() - sparse.DeletedCount(), copy.Cardinality());
+        AssertEquals(sparse.Length, copy.Length);
+        AssertEquals(sparse.Length - sparse.DeletedCount, copy.Cardinality());
     }
 
     public virtual void TestRandomized()
@@ -143,8 +143,8 @@ public class TestLiveDocsCopyOf : LuceneTestCase
                 reference.Clear(docId);
             }
 
-            DenseLiveDocs dense = DenseLiveDocs.Builder(liveBits, maxDoc).Build();
-            SparseLiveDocs sparse = SparseLiveDocs.Builder(deletedDocs, maxDoc).Build();
+            DenseLiveDocs dense = DenseLiveDocs.CreateBuilder(liveBits, maxDoc).Build();
+            SparseLiveDocs sparse = SparseLiveDocs.CreateBuilder(deletedDocs, maxDoc).Build();
 
             FixedBitSet denseCopy = FixedBitSet.CopyOf(dense);
             FixedBitSet sparseCopy = FixedBitSet.CopyOf(sparse);

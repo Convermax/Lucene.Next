@@ -29,19 +29,19 @@ public class TermQuery : Query
 
             this.scoreMode = scoreMode;
             this.termStates = termStates;
-            this.similarity = searcher.GetSimilarity();
+            this.similarity = searcher.Similarity;
             FieldStats fieldStats;
             TermStats termStats;
             if (scoreMode.NeedsScores())
             {
-                fieldStats = searcher.FieldStats(this.pclass.term.Field());
-                termStats = termStates.DocFreq() > 0 ? searcher.TermStats(this.pclass.term, termStates.DocFreq(), termStates.TotalTermFreq()) : null;
+                fieldStats = searcher.GetFieldStats(this.pclass.term.Field);
+                termStats = termStates.DocFreq > 0 ? searcher.GetTermStats(this.pclass.term, termStates.DocFreq, termStates.TotalTermFreq) : null;
             }
             else
             {
                 // we do not need the actual stats, use fake stats with docFreq=maxDoc=ttf=1
-                fieldStats = new FieldStats(this.pclass.term.Field(), 1, 1, 1, 1);
-                termStats = new TermStats(this.pclass.term.Bytes(), 1, 1);
+                fieldStats = new FieldStats(this.pclass.term.Field, 1, 1, 1, 1);
+                termStats = new TermStats(this.pclass.term.Bytes, 1, 1);
             }
 
             if (termStats == null)
@@ -56,7 +56,7 @@ public class TermQuery : Query
                 // See: https://github.com/apache/lucene/issues/12297
                 if (scoreMode.NeedsScores())
                 {
-                    this.simScorer = similarity.Scorer(boost, fieldStats, termStats);
+                    this.simScorer = similarity.GetScorer(boost, fieldStats, termStats);
                 }
                 else
                 {
@@ -75,7 +75,7 @@ public class TermQuery : Query
             }
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
             TermsEnum te = GetTermsEnum(context);
             if (te == null)
@@ -83,15 +83,15 @@ public class TermQuery : Query
                 return null;
             }
 
-            return MatchesUtils.ForField(this.pclass.term.Field(), () =>
+            return MatchesUtils.ForField(this.pclass.term.Field, () =>
             {
-                PostingsEnum pe = te.Postings(null, PostingsEnum.Offsets);
+                PostingsEnum pe = te.GetPostings(null, PostingsEnum.Offsets);
                 if (pe.Advance(doc) != doc)
                 {
                     return null;
                 }
 
-                return new TermMatchesIterator(GetQuery(), pe);
+                return new TermMatchesIterator(Query, pe);
             });
         }
 
@@ -100,7 +100,7 @@ public class TermQuery : Query
             return "weight(" + this + ")";
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             if (Asserts.Enabled && !(termStates == null || termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
@@ -127,8 +127,8 @@ public class TermQuery : Query
                         return null;
                     }
 
-                    termsEnum = context.Reader().Terms(this.pclass.pclass.term.Field()).GetEnumerator();
-                    termsEnum.SeekExact(this.pclass.pclass.term.Bytes(), state);
+                    termsEnum = context.Reader.GetTerms(this.pclass.pclass.term.Field).GetIterator();
+                    termsEnum.SeekExact(this.pclass.pclass.term.Bytes, state);
                 }
 
                 return termsEnum;
@@ -145,36 +145,39 @@ public class TermQuery : Query
                 NumericDocValues norms = null;
                 if (this.pclass.scoreMode.NeedsScores())
                 {
-                    norms = context.Reader().GetNormValues(this.pclass.pclass.term.Field());
+                    norms = context.Reader.GetNormValues(this.pclass.pclass.term.Field);
                 }
 
                 if (this.pclass.scoreMode == ScoreMode.TopScores)
                 {
-                    return new TermScorer(termsEnum.Impacts(PostingsEnum.Freqs), this.pclass.simScorer, norms, topLevelScoringClause);
+                    return new TermScorer(termsEnum.GetImpacts(PostingsEnum.Freqs), this.pclass.simScorer, norms, topLevelScoringClause);
                 }
                 else
                 {
                     int flags = this.pclass.scoreMode.NeedsScores() ? PostingsEnum.Freqs : PostingsEnum.None;
-                    return new TermScorer(termsEnum.Postings(null, flags), this.pclass.simScorer, norms);
+                    return new TermScorer(termsEnum.GetPostings(null, flags), this.pclass.simScorer, norms);
                 }
             }
 
-            public override BulkScorer BulkScorer()
+            public override BulkScorer GetBulkScorer()
             {
                 if (this.pclass.scoreMode.NeedsScores() == false)
                 {
-                    DocIdSetIterator iterator = Get(long.MaxValue).GetEnumerator();
-                    int maxDoc = context.Reader().MaxDoc();
-                    return ConstantScoreScorerSupplier.FromIterator(iterator, 0F, this.pclass.scoreMode, maxDoc).BulkScorer();
+                    DocIdSetIterator iterator = Get(long.MaxValue).GetIterator();
+                    int maxDoc = context.Reader.MaxDoc;
+                    return ConstantScoreScorerSupplier.FromIterator(iterator, 0F, this.pclass.scoreMode, maxDoc).GetBulkScorer();
                 }
 
                 return new BatchScoreBulkScorer(Get(long.MaxValue));
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                TermsEnum te = GetTermsEnum();
-                return te == null ? 0 : te.DocFreq();
+                get
+                {
+                    TermsEnum te = GetTermsEnum();
+                    return te == null ? 0 : te.DocFreq;
+                }
             }
 
             public override void SetTopLevelScoringClause()
@@ -213,13 +216,13 @@ public class TermQuery : Query
             if (state == null)
             {
                 // term is not present in that reader
-                if (Asserts.Enabled && !TermNotInReader(context.Reader(), this.pclass.term))
+                if (Asserts.Enabled && !TermNotInReader(context.Reader, this.pclass.term))
                     throw new InvalidOperationException("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
 
-            TermsEnum termsEnum = context.Reader().Terms(this.pclass.term.Field()).GetEnumerator();
-            termsEnum.SeekExact(this.pclass.term.Bytes(), state);
+            TermsEnum termsEnum = context.Reader.GetTerms(this.pclass.term.Field).GetIterator();
+            termsEnum.SeekExact(this.pclass.term.Bytes, state);
             return termsEnum;
         }
 
@@ -228,28 +231,28 @@ public class TermQuery : Query
             // only called from assert
             // System.out.println("TQ.termNotInReader reader=" + reader + " term=" +
             // field + ":" + bytes.utf8ToString());
-            return reader.DocFreq(term) == 0;
+            return reader.GetDocFreq(term) == 0;
         }
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            Scorer scorer = Scorer(context);
+            Scorer scorer = GetScorer(context);
             if (scorer != null)
             {
-                int newDoc = scorer.GetEnumerator().Advance(doc);
+                int newDoc = scorer.GetIterator().Advance(doc);
                 if (newDoc == doc)
                 {
-                    float freq = ((TermScorer)scorer).Freq();
-                    NumericDocValues norms = context.Reader().GetNormValues(this.pclass.term.Field());
+                    float freq = ((TermScorer)scorer).Freq;
+                    NumericDocValues norms = context.Reader.GetNormValues(this.pclass.term.Field);
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))
                     {
-                        norm = norms.LongValue();
+                        norm = norms.LongValue;
                     }
 
                     Explanation freqExplanation = Explanation.Match(freq, "freq, occurrences of term within document");
                     Explanation scoreExplanation = simScorer.Explain(freqExplanation, norm);
-                    return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
+                    return Explanation.Match(scoreExplanation.Value, "weight(" + Query + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
                 }
             }
 
@@ -258,13 +261,13 @@ public class TermQuery : Query
 
         public override int Count(LeafReaderContext context)
         {
-            if (context.Reader().HasDeletions() == false)
+            if (context.Reader.HasDeletions == false)
             {
                 TermsEnum termsEnum = GetTermsEnum(context);
                 // termsEnum is not null if term state is available
                 if (termsEnum != null)
                 {
-                    return termsEnum.DocFreq();
+                    return termsEnum.DocFreq;
                 }
                 else
                 {
@@ -305,14 +308,11 @@ public class TermQuery : Query
     /// <summary>
     /// Returns the term of this query.
     /// </summary>
-    public virtual Term GetTerm()
-    {
-        return term;
-    }
+    public virtual Term Term => term;
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
-        IndexReaderContext context = searcher.GetTopReaderContext();
+        IndexReaderContext context = searcher.TopReaderContext;
         TermStates termState;
         if (perReaderTermState == null || perReaderTermState.WasBuiltFor(context) == false)
         {
@@ -329,7 +329,7 @@ public class TermQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(term.Field()))
+        if (visitor.AcceptField(term.Field))
         {
             visitor.ConsumeTerms(this, term);
         }
@@ -341,13 +341,13 @@ public class TermQuery : Query
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!term.Field().Equals(field))
+        if (!term.Field.Equals(field))
         {
-            buffer.Append(term.Field());
+            buffer.Append(term.Field);
             buffer.Append(":");
         }
 
-        buffer.Append(term.Text());
+        buffer.Append(term.Text);
         return buffer.ToString();
     }
 
@@ -355,10 +355,7 @@ public class TermQuery : Query
     /// Returns the <see cref="TermStates"/> passed to the constructor, or null if it was not passed.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual TermStates GetTermStates()
-    {
-        return perReaderTermState;
-    }
+    public virtual TermStates TermStates => perReaderTermState;
 
     /// <summary>
     /// Returns true iff <c>other</c> is equal to <c>this</c>.
@@ -375,6 +372,6 @@ public class TermQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ term.GetHashCode() ^ Objects.GetHashCode(perReaderTermState);
+        return ClassHash ^ term.GetHashCode() ^ Objects.GetHashCode(perReaderTermState);
     }
 }

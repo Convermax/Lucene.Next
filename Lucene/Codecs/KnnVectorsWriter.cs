@@ -47,16 +47,16 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
     /// <exception cref="IOException">if an I/O error occurs</exception>
     public virtual IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
-        switch (fieldInfo.GetVectorEncoding())
+        switch (fieldInfo.VectorEncoding)
         {
             case VectorEncoding.Byte:
                 {
                     KnnFieldVectorsWriter<byte[]> byteWriter = (KnnFieldVectorsWriter<byte[]>)AddField(fieldInfo);
                     ByteVectorValues mergedBytes = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
-                    KnnVectorValues.DocIndexIterator iter = mergedBytes.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator iter = mergedBytes.GetIterator();
                     for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
                     {
-                        byteWriter.AddValue(doc, mergedBytes.VectorValue(iter.Index()));
+                        byteWriter.AddValue(doc, mergedBytes.GetVectorValue(iter.Index));
                     }
                 }
                 break;
@@ -65,10 +65,10 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                 {
                     KnnFieldVectorsWriter<float[]> floatWriter = (KnnFieldVectorsWriter<float[]>)AddField(fieldInfo);
                     FloatVectorValues mergedFloats = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
-                    KnnVectorValues.DocIndexIterator iter = mergedFloats.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator iter = mergedFloats.GetIterator();
                     for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
                     {
-                        floatWriter.AddValue(doc, mergedFloats.VectorValue(iter.Index()));
+                        floatWriter.AddValue(doc, mergedFloats.GetVectorValue(iter.Index));
                     }
                 }
 
@@ -77,10 +77,10 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                 {
                     KnnFieldVectorsWriter<short[]> floatWriter = (KnnFieldVectorsWriter<short[]>)AddField(fieldInfo);
                     Float16VectorValues mergedValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
-                    KnnVectorValues.DocIndexIterator iter = mergedValues.GetEnumerator();
+                    KnnVectorValues.DocIndexIterator iter = mergedValues.GetIterator();
                     for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = iter.NextDoc())
                     {
-                        floatWriter.AddValue(doc, mergedValues.VectorValue(iter.Index()));
+                        floatWriter.AddValue(doc, mergedValues.GetVectorValue(iter.Index));
                     }
                     break;
                 }
@@ -100,27 +100,27 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
     /// </summary>
     public void Merge(MergeState mergeState)
     {
-        for (int i = 0; i < mergeState.fieldInfos.Length; i++)
+        for (int i = 0; i < mergeState.FieldInfos.Length; i++)
         {
-            KnnVectorsReader reader = mergeState.knnVectorsReaders[i];
-            if (Asserts.Enabled && !(reader != null || mergeState.fieldInfos[i].HasVectorValues() == false))
+            KnnVectorsReader reader = mergeState.KnnVectorsReaders[i];
+            if (Asserts.Enabled && !(reader != null || mergeState.FieldInfos[i].HasVectorValues == false))
                 throw new InvalidOperationException("reader!=null||mergeState.fieldInfos[i].HasVectorValues()==false");
             if (reader != null)
             {
                 mergeState.CheckAborted();
-                reader.CheckIntegrity(mergeState.oneMerge);
+                reader.CheckIntegrity(mergeState.OneMerge);
             }
         }
 
         // Phase 1: merge flat vectors for all fields, collecting deferred work
         IList<IORunnable> deferredWork = new List<IORunnable>();
-        foreach (FieldInfo fieldInfo in mergeState.mergeFieldInfos)
+        foreach (FieldInfo fieldInfo in mergeState.MergeFieldInfos)
         {
-            if (fieldInfo.HasVectorValues())
+            if (fieldInfo.HasVectorValues)
             {
-                if (mergeState.infoStream.IsEnabled("VV"))
+                if (mergeState.InfoStream.IsEnabled("VV"))
                 {
-                    mergeState.infoStream.Message("VV", "merging " + mergeState.segmentInfo);
+                    mergeState.InfoStream.Message("VV", "merging " + mergeState.SegmentInfo);
                 }
 
                 IORunnable deferred = MergeOneField(fieldInfo, mergeState);
@@ -129,9 +129,9 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     deferredWork.Add(deferred);
                 }
 
-                if (mergeState.infoStream.IsEnabled("VV"))
+                if (mergeState.InfoStream.IsEnabled("VV"))
                 {
-                    mergeState.infoStream.Message("VV", "merge done " + mergeState.segmentInfo);
+                    mergeState.InfoStream.Message("VV", "merge done " + mergeState.SegmentInfo);
                 }
             }
         }
@@ -139,15 +139,15 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         // Phase 2: execute deferred work (e.g., graph construction using the written flat vectors)
         foreach (IORunnable runnable in deferredWork)
         {
-            if (mergeState.infoStream.IsEnabled("VV"))
+            if (mergeState.InfoStream.IsEnabled("VV"))
             {
-                mergeState.infoStream.Message("VV", "merging deferred work" + mergeState.segmentInfo);
+                mergeState.InfoStream.Message("VV", "merging deferred work" + mergeState.SegmentInfo);
             }
 
             runnable();
-            if (mergeState.infoStream.IsEnabled("VV"))
+            if (mergeState.InfoStream.IsEnabled("VV"))
             {
-                mergeState.infoStream.Message("VV", "merge deferred work done " + mergeState.segmentInfo);
+                mergeState.InfoStream.Message("VV", "merge deferred work done " + mergeState.SegmentInfo);
             }
         }
 
@@ -165,8 +165,8 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         internal FloatVectorValuesSub(MergeState.DocMap docMap, FloatVectorValues values) : base(docMap)
         {
             this.values = values;
-            this.iterator = values.GetEnumerator();
-            if (Asserts.Enabled && !(iterator.DocID() == -1))
+            this.iterator = values.GetIterator();
+            if (Asserts.Enabled && !(iterator.DocID == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -180,10 +180,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             iterator.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public virtual int Index()
-        {
-            return iterator.Index();
-        }
+        public virtual int Index => iterator.Index;
     }
 
     /// <summary>
@@ -198,8 +195,8 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         internal Float16VectorValuesSub(MergeState.DocMap docMap, Float16VectorValues values) : base(docMap)
         {
             this.values = values;
-            this.iterator = values.GetEnumerator();
-            if (Asserts.Enabled && !(iterator.DocID() == -1))
+            this.iterator = values.GetIterator();
+            if (Asserts.Enabled && !(iterator.DocID == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -208,10 +205,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             return iterator.NextDoc();
         }
 
-        public virtual int Index()
-        {
-            return iterator.Index();
-        }
+        public virtual int Index => iterator.Index;
     }
 
     /// <summary>
@@ -225,8 +219,8 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         internal ByteVectorValuesSub(MergeState.DocMap docMap, ByteVectorValues values) : base(docMap)
         {
             this.values = values;
-            iterator = values.GetEnumerator();
-            if (Asserts.Enabled && !(iterator.DocID() == -1))
+            iterator = values.GetIterator();
+            if (Asserts.Enabled && !(iterator.DocID == -1))
                 throw new InvalidOperationException("iterator.DocID()==-1");
         }
 
@@ -240,10 +234,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             iterator.IntoBitSet(upTo, bitSet, offset);
         }
 
-        internal virtual int Index()
-        {
-            return iterator.Index();
-        }
+        internal virtual int Index => iterator.Index;
     }
 
     /// <summary>
@@ -268,7 +259,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         if (Asserts.Enabled && !(new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality()))
             throw new InvalidOperationException("(new2OldOrd==null||new2OldOrd.length==oldDocIds.Cardinality())");
         IntIntHashMap newIdToOldOrd = new IntIntHashMap();
-        DocIdSetIterator iterator = oldDocIds.GetEnumerator();
+        DocIdSetIterator iterator = oldDocIds.GetIterator();
         int[] newDocIds = new int[oldDocIds.Cardinality()];
         int oldOrd = 0;
         for (int oldDocId = iterator.NextDoc(); oldDocId != DocIdSetIterator.NoMoreDocs; oldDocId = iterator.NextDoc())
@@ -314,9 +305,9 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
 
         private static void ValidateFieldEncoding(FieldInfo fieldInfo, VectorEncoding expected)
         {
-            if (Asserts.Enabled && !(fieldInfo != null && fieldInfo.HasVectorValues()))
+            if (Asserts.Enabled && !(fieldInfo != null && fieldInfo.HasVectorValues))
                 throw new InvalidOperationException("fieldInfo!=null&&fieldInfo.HasVectorValues()");
-            VectorEncoding fieldEncoding = fieldInfo.GetVectorEncoding();
+            VectorEncoding fieldEncoding = fieldInfo.VectorEncoding;
             if (fieldEncoding != expected)
             {
                 throw new NotSupportedException("Cannot merge vectors encoded as [" + fieldEncoding.Name() + "] as " + expected.Name());
@@ -331,13 +322,13 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         /// <returns>true if the fieldInfos has vector values for the field.</returns>
         public static bool HasVectorValues(FieldInfos fieldInfos, string fieldName)
         {
-            if (fieldInfos.HasVectorValues() == false)
+            if (fieldInfos.HasVectorValues == false)
             {
                 return false;
             }
 
-            FieldInfo info = fieldInfos.FieldInfo(fieldName);
-            return info != null && info.HasVectorValues();
+            FieldInfo info = fieldInfos.GetFieldInfo(fieldName);
+            return info != null && info.HasVectorValues;
         }
 
         private static IList<S> MergeVectorValues<V, S>(KnnVectorsReader[] knnVectorsReaders, MergeState.DocMap[] docMaps, FieldInfo mergingField, FieldInfos[] sourceFieldInfos, IOFunction<KnnVectorsReader, V> valuesSupplier, Func<MergeState.DocMap, V, S> newSub)
@@ -346,7 +337,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             for (int i = 0; i < knnVectorsReaders.Length; i++)
             {
                 FieldInfos sourceFieldInfo = sourceFieldInfos[i];
-                if (HasVectorValues(sourceFieldInfo, mergingField.name) == false)
+                if (HasVectorValues(sourceFieldInfo, mergingField.Name) == false)
                 {
                     continue;
                 }
@@ -371,7 +362,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         public static FloatVectorValues MergeFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.Float32);
-            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.name), (v, s) => new FloatVectorValuesSub(v, s)), mergeState);
+            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.KnnVectorsReaders, mergeState.DocMaps, fieldInfo, mergeState.FieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.Name), (v, s) => new FloatVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -380,7 +371,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         public static Float16VectorValues MergeFloat16VectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.Float16);
-            return new MergedFloat16VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloat16VectorValues(fieldInfo.name), (v, s) => new Float16VectorValuesSub(v, s)), mergeState);
+            return new MergedFloat16VectorValues(MergeVectorValues(mergeState.KnnVectorsReaders, mergeState.DocMaps, fieldInfo, mergeState.FieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloat16VectorValues(fieldInfo.Name), (v, s) => new Float16VectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -389,7 +380,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
         public static ByteVectorValues MergeByteVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.Byte);
-            return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name), (v, s) => new ByteVectorValuesSub(v, s)), mergeState);
+            return new MergedByteVectorValues(MergeVectorValues(mergeState.KnnVectorsReaders, mergeState.DocMaps, fieldInfo, mergeState.FieldInfos, (knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.Name), (v, s) => new ByteVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -408,17 +399,17 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             internal MergedFloat32VectorValues(IList<FloatVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
-                docIdMerger = DocIDMerger<FloatVectorValuesSub>.Of(subs, mergeState.needsIndexSort);
+                docIdMerger = DocIDMerger<FloatVectorValuesSub>.Of(subs, mergeState.NeedsIndexSort);
                 int totalSize = 0;
                 foreach (FloatVectorValuesSub sub in subs)
                 {
-                    totalSize += sub.values.Size();
+                    totalSize += sub.values.Count;
                 }
 
                 size = totalSize;
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override DocIndexIterator GetIterator()
             {
                 return new AnonymousDocIndexIterator(this);
             }
@@ -426,15 +417,9 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             private sealed class AnonymousDocIndexIterator : DocIndexIterator
             {
                 private int index = -1;
-                public override int DocID()
-                {
-                    return this.pclass.docId;
-                }
+                public override int DocID => this.pclass.docId;
 
-                public override int Index()
-                {
-                    return index;
-                }
+                public override int Index => index;
 
                 public override int NextDoc()
                 {
@@ -446,7 +431,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     }
                     else
                     {
-                        this.pclass.docId = this.pclass.current.mappedDocID;
+                        this.pclass.docId = this.pclass.current.MappedDocID;
                         ++this.pclass.lastOrd;
                         ++index;
                     }
@@ -459,10 +444,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     throw new NotSupportedException();
                 }
 
-                public override long Cost()
-                {
-                    return this.pclass.size;
-                }
+                public override long Cost => this.pclass.size;
 
                 private readonly MergedFloat32VectorValues pclass;
                 public AnonymousDocIndexIterator(MergedFloat32VectorValues pclass)
@@ -471,32 +453,26 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                 }
             }
 
-            public override float[] VectorValue(int ord)
+            public override float[] GetVectorValue(int ord)
             {
                 if (ord != lastOrd)
                 {
                     throw new InvalidOperationException("only supports forward iteration with a single iterator: ord=" + ord + ", lastOrd=" + lastOrd);
                 }
 
-                return current.values.VectorValue(current.Index());
+                return current.values.GetVectorValue(current.Index);
             }
 
-            public override int Size()
-            {
-                return size;
-            }
+            public override int Count => size;
 
-            public override int Dimension()
-            {
-                return subs[0].values.Dimension();
-            }
+            public override int Dimension => subs[0].values.Dimension;
 
             public override int OrdToDoc(int ord)
             {
                 throw new NotSupportedException();
             }
 
-            public override IVectorScorer Scorer(float[] target)
+            public override IVectorScorer GetScorer(float[] target)
             {
                 throw new NotSupportedException();
             }
@@ -519,17 +495,17 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             internal MergedFloat16VectorValues(IList<Float16VectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
-                docIdMerger = DocIDMerger<Float16VectorValuesSub>.Of(subs, mergeState.needsIndexSort);
+                docIdMerger = DocIDMerger<Float16VectorValuesSub>.Of(subs, mergeState.NeedsIndexSort);
                 int totalSize = 0;
                 foreach (Float16VectorValuesSub sub in subs)
                 {
-                    totalSize += sub.values.Size();
+                    totalSize += sub.values.Count;
                 }
 
                 size = totalSize;
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override DocIndexIterator GetIterator()
             {
                 return new AnonymousDocIndexIterator1(this);
             }
@@ -538,15 +514,9 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             {
                 private int index = -1;
 
-                public override int DocID()
-                {
-                    return pclass.docId;
-                }
+                public override int DocID => pclass.docId;
 
-                public override int Index()
-                {
-                    return index;
-                }
+                public override int Index => index;
 
                 public override int NextDoc()
                 {
@@ -558,7 +528,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     }
                     else
                     {
-                        pclass.docId = pclass.current.mappedDocID;
+                        pclass.docId = pclass.current.MappedDocID;
                         ++pclass.lastOrd;
                         ++index;
                     }
@@ -571,38 +541,29 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     throw new NotSupportedException();
                 }
 
-                public override long Cost()
-                {
-                    return pclass.size;
-                }
+                public override long Cost => pclass.size;
             }
 
-            public override short[] VectorValue(int ord)
+            public override short[] GetVectorValue(int ord)
             {
                 if (ord != lastOrd)
                 {
                     throw new InvalidOperationException("only supports forward iteration with a single iterator: ord=" + ord + ", lastOrd=" + lastOrd);
                 }
 
-                return current.values.VectorValue(current.Index());
+                return current.values.GetVectorValue(current.Index);
             }
 
-            public override int Size()
-            {
-                return size;
-            }
+            public override int Count => size;
 
-            public override int Dimension()
-            {
-                return subs[0].values.Dimension();
-            }
+            public override int Dimension => subs[0].values.Dimension;
 
             public override int OrdToDoc(int ord)
             {
                 throw new NotSupportedException();
             }
 
-            public override IVectorScorer Scorer(short[] target)
+            public override IVectorScorer GetScorer(short[] target)
             {
                 throw new NotSupportedException();
             }
@@ -629,27 +590,27 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             internal MergedByteVectorValues(IList<ByteVectorValuesSub> subs, MergeState mergeState)
             {
                 this.subs = subs;
-                docIdMerger = DocIDMerger<ByteVectorValuesSub>.Of(subs, mergeState.needsIndexSort);
+                docIdMerger = DocIDMerger<ByteVectorValuesSub>.Of(subs, mergeState.NeedsIndexSort);
                 int totalSize = 0;
                 foreach (ByteVectorValuesSub sub in subs)
                 {
-                    totalSize += sub.values.Size();
+                    totalSize += sub.values.Count;
                 }
 
                 size = totalSize;
             }
 
-            public override byte[] VectorValue(int ord)
+            public override byte[] GetVectorValue(int ord)
             {
                 if (ord != lastOrd)
                 {
                     throw new InvalidOperationException("only supports forward iteration: ord=" + ord + ", lastOrd=" + lastOrd);
                 }
 
-                return current.values.VectorValue(current.Index());
+                return current.values.GetVectorValue(current.Index);
             }
 
-            public override DocIndexIterator GetEnumerator()
+            public override DocIndexIterator GetIterator()
             {
                 return new AnonymousDocIndexIterator2(this);
             }
@@ -657,15 +618,9 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
             private sealed class AnonymousDocIndexIterator2 : DocIndexIterator
             {
                 private int index = -1;
-                public override int DocID()
-                {
-                    return this.pclass.docId;
-                }
+                public override int DocID => this.pclass.docId;
 
-                public override int Index()
-                {
-                    return index;
-                }
+                public override int Index => index;
 
                 public override int NextDoc()
                 {
@@ -677,7 +632,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     }
                     else
                     {
-                        this.pclass.docId = this.pclass.current.mappedDocID;
+                        this.pclass.docId = this.pclass.current.MappedDocID;
                         ++this.pclass.lastOrd;
                         ++index;
                     }
@@ -690,10 +645,7 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                     throw new NotSupportedException();
                 }
 
-                public override long Cost()
-                {
-                    return this.pclass.size;
-                }
+                public override long Cost => this.pclass.size;
 
                 private readonly MergedByteVectorValues pclass;
                 public AnonymousDocIndexIterator2(MergedByteVectorValues pclass)
@@ -702,22 +654,16 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
                 }
             }
 
-            public override int Size()
-            {
-                return size;
-            }
+            public override int Count => size;
 
-            public override int Dimension()
-            {
-                return subs[0].values.Dimension();
-            }
+            public override int Dimension => subs[0].values.Dimension;
 
             public override int OrdToDoc(int ord)
             {
                 throw new NotSupportedException();
             }
 
-            public override IVectorScorer Scorer(byte[] target)
+            public override IVectorScorer GetScorer(byte[] target)
             {
                 throw new NotSupportedException();
             }
@@ -730,5 +676,5 @@ public abstract class KnnVectorsWriter : IAccountable, IDisposable
     }
 
     public abstract void Dispose();
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
 }

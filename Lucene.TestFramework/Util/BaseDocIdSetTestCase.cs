@@ -138,7 +138,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     {
         DocIdSet copy = CopyOf(set, length);
         long actualBytes = RamBytesUsed(copy, length);
-        long expectedBytes = copy.RamBytesUsed();
+        long expectedBytes = copy.RamBytesUsed;
         AssertEquals(expectedBytes, actualBytes);
     }
 
@@ -150,26 +150,26 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
     {
         Random random = Random();
         // nextDoc
-        DocIdSetIterator it2 = ds2.GetEnumerator();
+        DocIdSetIterator it2 = ds2.GetIterator();
         if (it2 == null)
         {
             AssertEquals(-1, ds1.NextSetBit(0));
         }
         else
         {
-            AssertEquals(-1, it2.DocID());
+            AssertEquals(-1, it2.DocID);
             for (int doc = ds1.NextSetBit(0); doc != -1; doc = ds1.NextSetBit(doc + 1))
             {
                 AssertEquals(doc, it2.NextDoc());
-                AssertEquals(doc, it2.DocID());
+                AssertEquals(doc, it2.DocID);
             }
 
             AssertEquals(DocIdSetIterator.NoMoreDocs, it2.NextDoc());
-            AssertEquals(DocIdSetIterator.NoMoreDocs, it2.DocID());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, it2.DocID);
         }
 
         // nextDoc / advance
-        it2 = ds2.GetEnumerator();
+        it2 = ds2.GetIterator();
         if (it2 == null)
         {
             AssertEquals(-1, ds1.NextSetBit(0));
@@ -187,7 +187,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
                     }
 
                     AssertEquals(doc, it2.NextDoc());
-                    AssertEquals(doc, it2.DocID());
+                    AssertEquals(doc, it2.DocID);
                 }
                 else
                 {
@@ -199,7 +199,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
                     }
 
                     AssertEquals(doc, it2.Advance(target));
-                    AssertEquals(doc, it2.DocID());
+                    AssertEquals(doc, it2.DocID);
                 }
             }
         }
@@ -247,7 +247,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int from = TestUtil.NextInt(Random(), 0, numBits - 1);
             int to = TestUtil.NextInt(Random(), from, numBits + 5);
             FixedBitSet actual = new FixedBitSet(to - from);
-            DocIdSetIterator it1 = copy.GetEnumerator();
+            DocIdSetIterator it1 = copy.GetIterator();
             if (it1 == null)
             {
                 continue;
@@ -257,11 +257,11 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             // No docs to set
             it1.IntoBitSet(from, actual, from);
             AssertTrue(actual.ScanIsEmpty());
-            AssertEquals(fromDoc, it1.DocID());
+            AssertEquals(fromDoc, it1.DocID);
             // Now actually set some bits
             it1.IntoBitSet(to, actual, from);
             FixedBitSet expected = new FixedBitSet(to - from);
-            DocIdSetIterator it2 = copy.GetEnumerator();
+            DocIdSetIterator it2 = copy.GetIterator();
             for (int doc = it2.Advance(from); doc < to; doc = it2.NextDoc())
             {
                 expected.Set(doc - from);
@@ -269,8 +269,8 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
             AssertEquals(expected, actual);
             // Check if docID() / nextDoc() return the same value after #intoBitSet has been called.
-            AssertEquals(it2.DocID(), it1.DocID());
-            if (it2.DocID() != DocIdSetIterator.NoMoreDocs)
+            AssertEquals(it2.DocID, it1.DocID);
+            if (it2.DocID != DocIdSetIterator.NoMoreDocs)
             {
                 AssertEquals(it2.NextDoc(), it1.NextDoc());
             }
@@ -287,17 +287,17 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
         int to = TestUtil.NextInt(Random(), 43, 256);
         int offset = TestUtil.NextInt(Random(), 0, from);
         FixedBitSet dest1 = new FixedBitSet(42 - offset + 1);
-        DocIdSetIterator it1 = copy.GetEnumerator();
+        DocIdSetIterator it1 = copy.GetIterator();
         it1.Advance(from);
         // This call is legal, since all "set" bits are in the range
         it1.IntoBitSet(to, dest1, offset);
-        for (int i = 0; i < dest1.Length(); ++i)
+        for (int i = 0; i < dest1.Length; ++i)
         {
             AssertEquals(offset + i == 20 || offset + i == 42, dest1[i]);
         }
 
         FixedBitSet dest2 = new FixedBitSet(42 - offset);
-        DocIdSetIterator it2 = copy.GetEnumerator();
+        DocIdSetIterator it2 = copy.GetIterator();
         it2.Advance(from);
         // This call is not legal, since there is one bit that is set beyond the end of the target bit
         // set
@@ -307,7 +307,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
         }
 
         FixedBitSet dest3 = new FixedBitSet(42 - offset + 1);
-        DocIdSetIterator it3 = copy.GetEnumerator();
+        DocIdSetIterator it3 = copy.GetIterator();
         it3.Advance(from);
         // This call is not legal, since offset is greater than the current doc
         if (TestAssertsEnabled)

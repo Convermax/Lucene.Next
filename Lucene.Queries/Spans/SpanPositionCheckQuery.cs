@@ -23,10 +23,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
         return match;
     }
 
-    public override string GetField()
-    {
-        return match.GetField();
-    }
+    public override string Field => match.Field;
 
     /// <summary>
     /// <para>
@@ -116,7 +113,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()))
+        if (visitor.AcceptField(Field))
         {
             match.Visit(visitor.GetSubVisitor(Occur.Must, this));
         }
@@ -132,7 +129,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ match.GetHashCode();
+        return ClassHash ^ match.GetHashCode();
     }
 
     public object Clone()

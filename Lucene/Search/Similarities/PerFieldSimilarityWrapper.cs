@@ -23,12 +23,12 @@ public abstract class PerFieldSimilarityWrapper : Similarity
 
     public override long ComputeNorm(FieldInvertState state)
     {
-        return Get(state.GetName()).ComputeNorm(state);
+        return Get(state.Name).ComputeNorm(state);
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        return Get(fieldStats.field).Scorer(boost, fieldStats, termStats);
+        return Get(fieldStats.Field).GetScorer(boost, fieldStats, termStats);
     }
 
     /// <summary>

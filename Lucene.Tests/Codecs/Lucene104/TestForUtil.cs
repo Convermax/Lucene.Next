@@ -17,7 +17,7 @@ public class TestForUtil : LuceneTestCase
             int bpv = TestUtil.NextInt(Random(), 1, 31);
             for (int j = 0; j < ForUtil.BlockSize; ++j)
             {
-                values[i * ForUtil.BlockSize + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
+                values[i * ForUtil.BlockSize + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.GetMaxValue(bpv));
             }
         }
 
@@ -42,7 +42,7 @@ public class TestForUtil : LuceneTestCase
                 forUtil.Encode(source, bpv, @out);
             }
 
-            endPointer = @out.GetFilePointer();
+            endPointer = @out.FilePointer;
             @out.Dispose();
         }
 
@@ -54,7 +54,7 @@ public class TestForUtil : LuceneTestCase
             for (int i = 0; i < iterations; ++i)
             {
                 int bitsPerValue = @in.ReadByte();
-                long currentFilePointer = @in.GetFilePointer();
+                long currentFilePointer = @in.FilePointer;
                 int[] restored = new int[ForUtil.BlockSize];
                 forUtil.Decode(bitsPerValue, pdu, restored);
                 int[] ints = new int[ForUtil.BlockSize];
@@ -64,10 +64,10 @@ public class TestForUtil : LuceneTestCase
                 }
 
                 AssertArrayEquals(Arrays.ToString(ints), ArrayUtil.CopyOfSubArray(values, i * ForUtil.BlockSize, (i + 1) * ForUtil.BlockSize), ints);
-                AssertEquals(ForUtil.NumBytes(bitsPerValue), @in.GetFilePointer() - currentFilePointer);
+                AssertEquals(ForUtil.NumBytes(bitsPerValue), @in.FilePointer - currentFilePointer);
             }
 
-            AssertEquals(endPointer, @in.GetFilePointer());
+            AssertEquals(endPointer, @in.FilePointer);
             @in.Dispose();
         }
 

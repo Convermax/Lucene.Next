@@ -97,7 +97,7 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <param name = "inorder">- true, if the tokens should be matched in the order of the clauses</param>
     public ProximityQueryNode(IList<IQueryNode> clauses, ICharSequence field, Type type, int distance, bool inorder) : base(clauses)
     {
-        SetLeaf(false);
+        IsLeaf = false;
         this.proximityType = type;
         this.inorder = inorder;
         this.field = field;
@@ -140,10 +140,7 @@ public class ProximityQueryNode : BooleanQueryNode
         }
     }
 
-    public virtual Type GetProximityType()
-    {
-        return this.proximityType;
-    }
+    public virtual Type ProximityType => this.proximityType;
 
     public override string ToString()
     {
@@ -201,45 +198,35 @@ public class ProximityQueryNode : BooleanQueryNode
     /// <summary>
     /// </summary>
     /// <returns>the distance</returns>
-    public virtual int GetDistance()
-    {
-        return this.distance;
-    }
+    public virtual int Distance => this.distance;
 
     /// <summary>
     /// returns null if the field was not specified in the query string
-    /// </summary>
-    /// <returns>the field</returns>
-    public virtual ICharSequence GetField()
-    {
-        return this.field;
-    }
-
-    /// <summary>
-    /// returns null if the field was not specified in the query string
-    /// </summary>
-    /// <returns>the field</returns>
-    public virtual string GetFieldAsString()
-    {
-        if (this.field == null)
-            return null;
-        else
-            return this.field.ToString();
-    }
-
-    /// <summary>
     /// </summary>
     /// <param name = "field">the field to set</param>
-    public virtual void SetField(ICharSequence field)
+    public virtual ICharSequence Field
     {
-        this.field = field;
+        get => this.field;
+        set => this.field = value;
+    }
+
+    /// <summary>
+    /// returns null if the field was not specified in the query string
+    /// </summary>
+    /// <returns>the field</returns>
+    public virtual string FieldAsString
+    {
+        get
+        {
+            if (this.field == null)
+                return null;
+            else
+                return this.field.ToString();
+        }
     }
 
     /// <summary>
     /// </summary>
     /// <returns>terms must be matched in the specified order</returns>
-    public virtual bool IsInOrder()
-    {
-        return this.inorder;
-    }
+    public virtual bool IsInOrder => this.inorder;
 }

@@ -27,12 +27,12 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         acceptOrds.Set(1);
         IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.Default);
 
-        FilteredHnswGraphSearcher.Create(collector.K(), graph, 2, acceptOrds).Search(collector, scorer, graph, acceptOrds);
+        FilteredHnswGraphSearcher.Create(collector.K, graph, 2, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
-        TopDocs results = collector.TopDocs();
-        AssertEquals(1, results.scoreDocs.Length);
-        AssertEquals(1, results.scoreDocs[0].doc);
-        AssertEquals(betterScore, results.scoreDocs[0].score, 0F);
+        TopDocs results = collector.GetTopDocs();
+        AssertEquals(1, results.ScoreDocs.Length);
+        AssertEquals(1, results.ScoreDocs[0].Doc);
+        AssertEquals(betterScore, results.ScoreDocs[0].Score, 0F);
     }
 
     private sealed class AnonymousRandomVectorScorer(float[] scores) : IRandomVectorScorer
@@ -42,10 +42,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             return scores[node];
         }
 
-        public int MaxOrd()
-        {
-            return scores.Length;
-        }
+        public int MaxOrd => scores.Length;
     }
 
     public virtual void TestAllTiedScoresBoundedVisitation()
@@ -72,15 +69,15 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
 
         IKnnCollector collector = new TopKnnCollector(1, int.MaxValue, KnnSearchStrategy.Hnsw.Default);
 
-        FilteredHnswGraphSearcher.Create(collector.K(), graph, 4, acceptOrds).Search(collector, scorer, graph, acceptOrds);
+        FilteredHnswGraphSearcher.Create(collector.K, graph, 4, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
         // One candidate tied with the current minimum may be explored, then the search must stop
         // instead of walking the rest of the equal-scored chain.
-        AssertEquals(2, collector.VisitedCount());
-        TopDocs results = collector.TopDocs();
-        AssertEquals(1, results.scoreDocs.Length);
-        AssertEquals(0, results.scoreDocs[0].doc);
-        AssertEquals(0.5F, results.scoreDocs[0].score, 0F);
+        AssertEquals(2, collector.VisitedCount);
+        TopDocs results = collector.GetTopDocs();
+        AssertEquals(1, results.ScoreDocs.Length);
+        AssertEquals(0, results.ScoreDocs[0].Doc);
+        AssertEquals(0.5F, results.ScoreDocs[0].Score, 0F);
     }
 
     private sealed class AnonymousRandomVectorScorer1() : IRandomVectorScorer
@@ -90,10 +87,7 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             return 0.5F;
         }
 
-        public int MaxOrd()
-        {
-            return 6;
-        }
+        public int MaxOrd => 6;
     }
 
     public virtual void TestRespectsVisitLimitWithinBatch()
@@ -120,11 +114,11 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
         int visitLimit = 4;
         IKnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.Default);
 
-        FilteredHnswGraphSearcher.Create(collector.K(), graph, 9, acceptOrds).Search(collector, scorer, graph, acceptOrds);
+        FilteredHnswGraphSearcher.Create(collector.K, graph, 9, acceptOrds).Search(collector, scorer, graph, acceptOrds);
 
-        AssertEquals(visitLimit, collector.VisitedCount());
+        AssertEquals(visitLimit, collector.VisitedCount);
         AssertEquals(visitLimit, scored[0]);
-        AssertTrue(collector.EarlyTerminated());
+        AssertTrue(collector.EarlyTerminated);
     }
 
     private sealed class AnonymousRandomVectorScorer2(int[] scored, int numNodes) : IRandomVectorScorer
@@ -135,9 +129,6 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             return node / (float)numNodes;
         }
 
-        public int MaxOrd()
-        {
-            return numNodes;
-        }
+        public int MaxOrd => numNodes;
     }
 }

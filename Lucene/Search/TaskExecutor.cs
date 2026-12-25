@@ -133,7 +133,7 @@ public sealed class TaskExecutor
     {
         foreach (T future in futures)
         {
-            if (future.IsDone() == false)
+            if (future.IsDone == false)
             {
                 return false;
             }

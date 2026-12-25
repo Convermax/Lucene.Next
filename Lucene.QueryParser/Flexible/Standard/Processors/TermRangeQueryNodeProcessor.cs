@@ -26,7 +26,7 @@ namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 /// from the <see cref="TermRangeQueryNode"/> object and try to parse their values using a <c>DateFormat</c>. If the values cannot be parsed to a date value, it will only create the <see cref="TermRangeQueryNode"/> using the non-parsed values. <br/>
 /// <br/>
 /// If a <c>ConfigurationKeys.LOCALE</c> is defined in the <see cref="QueryConfigHandler"/> it will be
-/// used to parse the date, otherwise <c>Locale.GetDefault()</c> will be used. <br/>
+/// used to parse the date, otherwise <c>Locale.Default</c> will be used. <br/>
 /// <br/>
 /// If a <c>ConfigurationKeys.DateResolution</c> is defined and the <see cref="Resolution"/> is not
 /// <c>null</c> it will also be used to parse the date value.
@@ -46,42 +46,42 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is TermRangeQueryNode termRangeNode)
         {
-            FieldQueryNode upper = termRangeNode.GetUpperBound();
-            FieldQueryNode lower = termRangeNode.GetLowerBound();
+            FieldQueryNode upper = termRangeNode.UpperBound;
+            FieldQueryNode lower = termRangeNode.LowerBound;
             DateTools.Resolution dateRes = null;
             bool inclusive = false;
-            Locale locale = GetQueryConfigHandler()[ConfigurationKeys.Locale];
+            Locale locale = QueryConfigHandler[ConfigurationKeys.Locale];
             if (locale == null)
             {
-                locale = Locale.GetDefault();
+                locale = Locale.Default;
             }
 
-            TimeZone timeZone = GetQueryConfigHandler()[ConfigurationKeys.Timezone];
+            TimeZone timeZone = QueryConfigHandler[ConfigurationKeys.Timezone];
             if (timeZone == null)
             {
                 timeZone = TimeZone.GetDefault();
             }
 
-            ICharSequence field = termRangeNode.GetField();
+            ICharSequence field = termRangeNode.Field;
             string fieldStr = null;
             if (field != null)
             {
                 fieldStr = field.ToString();
             }
 
-            FieldConfig fieldConfig = GetQueryConfigHandler().GetFieldConfig(fieldStr);
+            FieldConfig fieldConfig = QueryConfigHandler.GetFieldConfig(fieldStr);
             if (fieldConfig != null)
             {
                 dateRes = fieldConfig[ConfigurationKeys.DateResolution];
             }
 
-            if (termRangeNode.IsUpperInclusive())
+            if (termRangeNode.IsUpperInclusive)
             {
                 inclusive = true;
             }
 
-            string part1 = lower.GetTextAsString();
-            string part2 = upper.GetTextAsString();
+            string part1 = lower.TextAsString;
+            string part2 = upper.TextAsString;
             try
             {
                 DateFormat df = DateFormat.GetDateInstance(DateFormat.SHORT, locale);
@@ -90,7 +90,7 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                 {
                     Date d1 = df.Parse(part1);
                     part1 = DateTools.DateToString(d1, dateRes);
-                    lower.SetText(part1);
+                    lower.Text = part1;
                 }
 
                 if (part2.Length() > 0)
@@ -103,30 +103,30 @@ public class TermRangeQueryNodeProcessor : QueryNodeProcessorImpl
                         // really
                         // include all documents:
                         Calendar cal = Calendar.GetInstance(timeZone, locale);
-                        cal.SetTime(d2);
+                        cal.Time = d2;
                         cal[Calendar.HourOfDay] = 23;
                         cal[Calendar.Minute] = 59;
                         cal[Calendar.Second] = 59;
                         cal[Calendar.Millisecond] = 999;
-                        d2 = cal.GetTime();
+                        d2 = cal.Time;
                     }
 
                     part2 = DateTools.DateToString(d2, dateRes);
-                    upper.SetText(part2);
+                    upper.Text = part2;
                 }
             }
             catch (Exception e)
             {
                 // not a date
-                Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+                Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
                 if (analyzer != null)
                 {
                     // because we call utf8ToString, this will only work with the default
                     // TermToBytesRefAttribute
-                    part1 = analyzer.Normalize(lower.GetFieldAsString(), part1).Utf8ToString();
-                    part2 = analyzer.Normalize(lower.GetFieldAsString(), part2).Utf8ToString();
-                    lower.SetText(part1);
-                    upper.SetText(part2);
+                    part1 = analyzer.Normalize(lower.FieldAsString, part1).Utf8ToString();
+                    part2 = analyzer.Normalize(lower.FieldAsString, part2).Utf8ToString();
+                    lower.Text = part1;
+                    upper.Text = part2;
                 }
             }
         }

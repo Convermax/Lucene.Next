@@ -79,25 +79,25 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
             {
                 LeafReader r = GetOnlyLeafReader(reader);
                 TopKnnCollector collector = new TopKnnCollector(3, int.MaxValue);
-                r.SearchNearestVectors("v1", vectors[0], collector, AcceptDocs.FromLiveDocs(null, r.MaxDoc()));
-                TopDocs topDocs = collector.TopDocs();
-                AssertEquals(3, topDocs.scoreDocs.Length);
-                StoredFields fields = r.StoredFields();
-                AssertEquals("0", fields.Document(topDocs.scoreDocs[0].doc)["id"]);
-                AssertEquals(1.0, topDocs.scoreDocs[0].score, 1E-12);
-                AssertEquals("2", fields.Document(topDocs.scoreDocs[1].doc)["id"]);
-                AssertEquals(0.625, topDocs.scoreDocs[1].score, 1E-12);
-                AssertEquals("1", fields.Document(topDocs.scoreDocs[2].doc)["id"]);
-                AssertEquals(0.5625, topDocs.scoreDocs[2].score, 1E-12);
+                r.SearchNearestVectors("v1", vectors[0], collector, AcceptDocs.FromLiveDocs(null, r.MaxDoc));
+                TopDocs topDocs = collector.GetTopDocs();
+                AssertEquals(3, topDocs.ScoreDocs.Length);
+                StoredFields fields = r.GetStoredFields();
+                AssertEquals("0", fields.GetDocument(topDocs.ScoreDocs[0].Doc)["id"]);
+                AssertEquals(1.0, topDocs.ScoreDocs[0].Score, 1E-12);
+                AssertEquals("2", fields.GetDocument(topDocs.ScoreDocs[1].Doc)["id"]);
+                AssertEquals(0.625, topDocs.ScoreDocs[1].Score, 1E-12);
+                AssertEquals("1", fields.GetDocument(topDocs.ScoreDocs[2].Doc)["id"]);
+                AssertEquals(0.5625, topDocs.ScoreDocs[2].Score, 1E-12);
             }
         }
     }
 
     public virtual void TestToString()
     {
-        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
+        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.Default);
         string expectedString = "HnswBitVectorsFormat(name=HnswBitVectorsFormat, maxConn=10, beamWidth=20, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=FlatBitVectorsScorer()))";
-        AssertEquals(expectedString, customCodec.KnnVectorsFormat().ToString());
+        AssertEquals(expectedString, customCodec.KnnVectorsFormat.ToString());
     }
 
     private sealed class AnonymousFilterCodec : FilterCodec
@@ -106,10 +106,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         {
         }
 
-        public override KnnVectorsFormat KnnVectorsFormat()
-        {
-            return new HnswBitVectorsFormat(10, 20);
-        }
+        public override KnnVectorsFormat KnnVectorsFormat => new HnswBitVectorsFormat(10, 20);
     }
 
     public virtual void TestLimits()

@@ -153,7 +153,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         scorer.Score(new AnonymousLeafCollector3(result), null, 0, DocIdSetIterator.NoMoreDocs);
         FixedBitSet expected = new FixedBitSet(maxDoc);
         expected.Set(20000, 80000);
-        AssertArrayEquals(expected.GetBits(), result.GetBits());
+        AssertArrayEquals(expected.Bits, result.Bits);
         AssertEquals(expected, result);
         // Now exercise DocIdStream.count()
         scorer = new DenseConjunctionBulkScorer(Arrays.AsList<DocIdSetIterator>(new BitSetIterator(clause1, clause1.ApproximateCardinality()), new BitSetIterator(clause2, clause2.ApproximateCardinality()), new BitSetIterator(clause3, clause3.ApproximateCardinality())), Collections.EmptyList<TwoPhaseIterator>(), maxDoc, 0F);
@@ -492,15 +492,9 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             return true;
         }
 
-        public override float MatchCost()
-        {
-            return 1F;
-        }
+        public override float MatchCost => 1F;
 
-        public override int DocIDRunEnd()
-        {
-            return Approximation().DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => Approximation.DocIDRunEnd;
     }
 
     private sealed class AnonymousLeafCollector10 : ILeafCollector
@@ -576,7 +570,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     }
 
     /// <summary>
-    /// A single dense two-phase clause using the default (unoverridden) {@code docIDRunEnd()}.
+    /// A single dense two-phase clause using the default (unoverridden) {@code DocIDRunEnd}.
     /// </summary>
     private static BulkScorer NewTwoPhaseScorer(int maxDoc, IntPredicate matching)
     {
@@ -588,13 +582,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     {
         public override bool Matches()
         {
-            return matching.Test(Approximation().DocID());
+            return matching.Test(Approximation.DocID);
         }
 
-        public override float MatchCost()
-        {
-            return 1F;
-        }
+        public override float MatchCost => 1F;
     }
 
     /// <summary>
@@ -780,10 +771,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         {
         }
 
-        public override int DocIDRunEnd()
-        {
-            return @in.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => @in.DocIDRunEnd;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -1136,13 +1124,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         public override bool Matches()
         {
             cheapCalls[0]++;
-            return Approximation().DocID() % 8 == 0;
+            return Approximation.DocID % 8 == 0;
         }
 
-        public override float MatchCost()
-        {
-            return 1F;
-        }
+        public override float MatchCost => 1F;
     }
 
     private sealed class AnonymousTwoPhaseIterator2(int[] expensiveCalls, int maxDoc) : TwoPhaseIterator(DocIdSetIterator.All(maxDoc))
@@ -1153,10 +1138,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             return true;
         }
 
-        public override float MatchCost()
-        {
-            return 1000F;
-        }
+        public override float MatchCost => 1000F;
     }
 
     private sealed class AnonymousLeafCollector22(FixedBitSet result) : ILeafCollector
@@ -1413,14 +1395,8 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
             return @in.Get(index);
         }
 
-        public override int Length()
-        {
-            return @in.Length();
-        }
+        public override int Length => @in.Length;
 
-        public override long RamBytesUsed()
-        {
-            return @in.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @in.RamBytesUsed;
     }
 }

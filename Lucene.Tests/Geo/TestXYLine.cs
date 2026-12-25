@@ -95,11 +95,11 @@ public class TestXYLine : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         XYLine line = ShapeTestUtil.NextLine();
-        XYLine copy = new XYLine(line.GetX(), line.GetY());
+        XYLine copy = new XYLine(line.X, line.Y);
         AssertEquals(line, copy);
         AssertEquals(line.GetHashCode(), copy.GetHashCode());
         XYLine otherLine = ShapeTestUtil.NextLine();
-        if (Arrays.Equals(line.GetX(), otherLine.GetX()) == false || Arrays.Equals(line.GetY(), otherLine.GetY()) == false)
+        if (Arrays.Equals(line.X, otherLine.X) == false || Arrays.Equals(line.Y, otherLine.Y) == false)
         {
             AssertNotEquals(line, otherLine);
             AssertNotEquals(line.GetHashCode(), otherLine.GetHashCode());

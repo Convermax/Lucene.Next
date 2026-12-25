@@ -42,7 +42,7 @@ public class TestCatalanAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("llengües"), false);
-        Analyzer a = new CatalanAnalyzer(CatalanAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new CatalanAnalyzer(CatalanAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "llengües", "llengües");
         CheckOneTerm(a, "llengua", "llengu");
         a.Dispose();

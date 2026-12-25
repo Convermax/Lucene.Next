@@ -38,15 +38,15 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             writer.ForceMerge(1);
             using (IndexReader reader = writer.GetReader())
             {
-                AssertEquals(1, reader.Leaves().Count);
-                DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
+                AssertEquals(1, reader.Leaves.Count);
+                DocValuesSkipper skipper = reader.Leaves[0].Reader.GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
                 skipper.Advance(0);
-                AssertEquals(0L, skipper.MinValue(0));
-                AssertEquals(0L, skipper.MaxValue(0));
-                AssertEquals(numDocs, skipper.DocCount(0));
-                skipper.Advance(skipper.MaxDocID(0) + 1);
-                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
+                AssertEquals(0L, skipper.GetMinValue(0));
+                AssertEquals(0L, skipper.GetMaxValue(0));
+                AssertEquals(numDocs, skipper.GetDocCount(0));
+                skipper.Advance(skipper.GetMaxDocID(0) + 1);
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.GetMinDocID(0));
             }
         }
     }
@@ -76,33 +76,33 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             writer.ForceMerge(1);
             using (IndexReader reader = writer.GetReader())
             {
-                AssertEquals(1, reader.Leaves().Count);
-                DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
+                AssertEquals(1, reader.Leaves.Count);
+                DocValuesSkipper skipper = reader.Leaves[0].Reader.GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount);
                 skipper.Advance(0);
                 if (reverse)
                 {
                     for (int i = intervals - 1; i >= 0; i--)
                     {
-                        AssertEquals(i, skipper.MinValue(0));
-                        AssertEquals(i, skipper.MaxValue(0));
-                        AssertEquals(numDocs[i], skipper.DocCount(0));
-                        skipper.Advance(skipper.MaxDocID(0) + 1);
+                        AssertEquals(i, skipper.GetMinValue(0));
+                        AssertEquals(i, skipper.GetMaxValue(0));
+                        AssertEquals(numDocs[i], skipper.GetDocCount(0));
+                        skipper.Advance(skipper.GetMaxDocID(0) + 1);
                     }
                 }
                 else
                 {
                     for (int i = 0; i < intervals; i++)
                     {
-                        AssertEquals(i, skipper.MinValue(0));
-                        AssertEquals(i, skipper.MaxValue(0));
-                        AssertEquals(numDocs[i], skipper.DocCount(0));
-                        skipper.Advance(skipper.MaxDocID(0) + 1);
+                        AssertEquals(i, skipper.GetMinValue(0));
+                        AssertEquals(i, skipper.GetMaxValue(0));
+                        AssertEquals(numDocs[i], skipper.GetDocCount(0));
+                        skipper.Advance(skipper.GetMaxDocID(0) + 1);
                     }
                 }
 
-                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.GetMinDocID(0));
             }
         }
     }
@@ -149,20 +149,14 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
 
     private sealed class AnonymousNumericDocValues(SortedDocValues sorted) : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return sorted.OrdValue();
-        }
+        public override long LongValue => sorted.OrdValue;
 
         public override bool AdvanceExact(int target)
         {
             return sorted.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return sorted.DocID();
-        }
+        public override int DocID => sorted.DocID;
 
         public override int NextDoc()
         {
@@ -174,10 +168,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             return sorted.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return sorted.Cost();
-        }
+        public override long Cost => sorted.Cost;
 
         public override void RangeIntoBitSet(int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
         {
@@ -233,7 +224,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 for (int doc = 0; doc < maxDoc; doc++)
                 {
                     AssertEquals(doc, values.NextDoc());
-                    AssertEquals(1, values.DocValueCount());
+                    AssertEquals(1, values.DocValueCount);
                     AssertEquals(docValues[doc], values.NextValue());
                 }
 
@@ -307,7 +298,7 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
                 for (int i = 0; i < numDocs; i++)
                 {
                     AssertEquals(i, values.NextDoc());
-                    AssertEquals(i, values.LongValue());
+                    AssertEquals(i, values.LongValue);
                 }
             }
         }
@@ -344,20 +335,20 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             writer.ForceMerge(1);
             using (IndexReader reader = writer.GetReader())
             {
-                AssertEquals(1, reader.Leaves().Count);
-                DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
+                AssertEquals(1, reader.Leaves.Count);
+                DocValuesSkipper skipper = reader.Leaves[0].Reader.GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount);
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {
-                    AssertEquals(0L, skipper.MinValue(0));
-                    AssertEquals(0L, skipper.MaxValue(0));
-                    AssertEquals(numDocs[i], skipper.DocCount(0));
-                    skipper.Advance(skipper.MaxDocID(0) + 1);
+                    AssertEquals(0L, skipper.GetMinValue(0));
+                    AssertEquals(0L, skipper.GetMaxValue(0));
+                    AssertEquals(numDocs[i], skipper.GetDocCount(0));
+                    skipper.Advance(skipper.GetMaxDocID(0) + 1);
                 }
 
-                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.GetMinDocID(0));
             }
         }
     }
@@ -400,20 +391,20 @@ public class TestLucene90DocValuesFormatVariableSkipInterval : BaseDocValuesForm
             writer.ForceMerge(1);
             using (IndexReader reader = writer.GetReader())
             {
-                AssertEquals(1, reader.Leaves().Count);
-                DocValuesSkipper skipper = reader.Leaves()[0].Reader().GetDocValuesSkipper("dv");
+                AssertEquals(1, reader.Leaves.Count);
+                DocValuesSkipper skipper = reader.Leaves[0].Reader.GetDocValuesSkipper("dv");
                 AssertNotNull(skipper);
-                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount());
+                AssertEquals(Arrays.Stream(numDocs).Sum(), skipper.DocCount);
                 skipper.Advance(0);
                 for (int i = 0; i < gaps; i++)
                 {
-                    AssertEquals(0L, skipper.MinValue(0));
-                    AssertEquals(0L, skipper.MaxValue(0));
-                    AssertEquals(numDocs[i], skipper.DocCount(0));
-                    skipper.Advance(skipper.MaxDocID(0) + 1);
+                    AssertEquals(0L, skipper.GetMinValue(0));
+                    AssertEquals(0L, skipper.GetMaxValue(0));
+                    AssertEquals(numDocs[i], skipper.GetDocCount(0));
+                    skipper.Advance(skipper.GetMaxDocID(0) + 1);
                 }
 
-                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.MinDocID(0));
+                AssertEquals(DocIdSetIterator.NoMoreDocs, skipper.GetMinDocID(0));
             }
         }
     }

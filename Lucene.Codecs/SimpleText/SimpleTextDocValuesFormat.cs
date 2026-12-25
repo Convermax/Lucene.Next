@@ -122,12 +122,12 @@ internal class SimpleTextDocValuesFormat : DocValuesFormat
     {
     }
 
-    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         return new SimpleTextDocValuesWriter(state, "dat");
     }
 
-    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
     {
         return new SimpleTextDocValuesReader(state, "dat");
     }

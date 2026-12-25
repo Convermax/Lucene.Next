@@ -29,10 +29,7 @@ public sealed class TamilAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultStopSet;
 
     /// <summary>
     /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the

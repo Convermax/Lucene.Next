@@ -14,15 +14,15 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// <summary>
     /// The contents of the CharsRef. Should never be <c>null</c>.
     /// </summary>
-    public char[] chars;
+    public char[] Chars;
     /// <summary>
     /// Offset of first valid character.
     /// </summary>
-    public int offset;
+    public int Offset;
     /// <summary>
     /// Length of used characters.
     /// </summary>
-    public int length;
+    public int Length;
     /// <summary>
     /// Creates a new <see cref="Lucene.Util.CharsRef"/> initialized an empty array zero-length
     /// </summary>
@@ -35,7 +35,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public CharsRef(int capacity)
     {
-        chars = new char[capacity];
+        Chars = new char[capacity];
     }
 
     /// <summary>
@@ -43,9 +43,9 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public CharsRef(char[] chars, int offset, int length)
     {
-        this.chars = chars;
-        this.offset = offset;
-        this.length = length;
+        this.Chars = chars;
+        this.Offset = offset;
+        this.Length = length;
         if (Asserts.Enabled && !IsValid())
             throw new InvalidOperationException("IsValid()");
     }
@@ -55,9 +55,9 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public CharsRef(string @string)
     {
-        this.chars = @string.ToCharArray();
-        this.offset = 0;
-        this.length = chars.Length;
+        this.Chars = @string.ToCharArray();
+        this.Offset = 0;
+        this.Length = Chars.Length;
     }
 
     /// <summary>
@@ -67,12 +67,12 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// <seealso cref="DeepCopyOf"/>
     public CharsRef Clone()
     {
-        return new CharsRef(chars, offset, length);
+        return new CharsRef(Chars, Offset, Length);
     }
 
     public override int GetHashCode()
     {
-        return StringHashCode(chars, offset, length);
+        return StringHashCode(Chars, Offset, Length);
     }
 
     /// <returns>the hash code of the given char sub-array, calculated by <c>string.GetHashCode()</c>
@@ -106,7 +106,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
 
     public bool CharsEquals(CharsRef other)
     {
-        return Arrays.Equals(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.Chars, this.Offset, this.Offset + this.Length, other.Chars, other.Offset, other.Offset + other.Length);
     }
 
     /// <summary>
@@ -114,34 +114,29 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public int CompareTo(CharsRef other)
     {
-        return Arrays.Compare(this.chars, this.offset, this.offset + this.length, other.chars, other.offset, other.offset + other.length);
+        return Arrays.Compare(this.Chars, this.Offset, this.Offset + this.Length, other.Chars, other.Offset, other.Offset + other.Length);
     }
 
     public override string ToString()
     {
-        return new string(chars, offset, length);
-    }
-
-    public int Length()
-    {
-        return length;
+        return new string(Chars, Offset, Length);
     }
 
     public char CharAt(int index)
     {
         // NOTE: must do a real check here to meet the specs of CharSequence
-        Objects.CheckIndex(index, length);
-        return chars[offset + index];
+        Objects.CheckIndex(index, Length);
+        return Chars[Offset + index];
     }
 
     public ICharSequence SubSequence(int start, int end)
     {
         // NOTE: must do a real check here to meet the specs of CharSequence
-        Objects.CheckFromToIndex(start, end, length);
-        return new CharsRef(chars, offset + start, end - start);
+        Objects.CheckFromToIndex(start, end, Length);
+        return new CharsRef(Chars, Offset + start, end - start);
     }
 
-    int ICharSequence.Length => Length();
+    int ICharSequence.Length => Length;
 
     public char this[int index] => CharAt(index);
 
@@ -155,7 +150,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public static CharsRef DeepCopyOf(CharsRef other)
     {
-        return new CharsRef(ArrayUtil.CopyOfSubArray(other.chars, other.offset, other.offset + other.length), 0, other.length);
+        return new CharsRef(ArrayUtil.CopyOfSubArray(other.Chars, other.Offset, other.Offset + other.Length), 0, other.Length);
     }
 
     /// <summary>
@@ -163,39 +158,39 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
     /// </summary>
     public bool IsValid()
     {
-        if (chars == null)
+        if (Chars == null)
         {
             throw new InvalidOperationException("chars is null");
         }
 
-        if (length < 0)
+        if (Length < 0)
         {
-            throw new InvalidOperationException("length is negative: " + length);
+            throw new InvalidOperationException("length is negative: " + Length);
         }
 
-        if (length > chars.Length)
+        if (Length > Chars.Length)
         {
-            throw new InvalidOperationException("length is out of bounds: " + length + ",chars.length=" + chars.Length);
+            throw new InvalidOperationException("length is out of bounds: " + Length + ",chars.length=" + Chars.Length);
         }
 
-        if (offset < 0)
+        if (Offset < 0)
         {
-            throw new InvalidOperationException("offset is negative: " + offset);
+            throw new InvalidOperationException("offset is negative: " + Offset);
         }
 
-        if (offset > chars.Length)
+        if (Offset > Chars.Length)
         {
-            throw new InvalidOperationException("offset out of bounds: " + offset + ",chars.length=" + chars.Length);
+            throw new InvalidOperationException("offset out of bounds: " + Offset + ",chars.length=" + Chars.Length);
         }
 
-        if (offset + length < 0)
+        if (Offset + Length < 0)
         {
-            throw new InvalidOperationException("offset+length is negative: offset=" + offset + ",length=" + length);
+            throw new InvalidOperationException("offset+length is negative: offset=" + Offset + ",length=" + Length);
         }
 
-        if (offset + length > chars.Length)
+        if (Offset + Length > Chars.Length)
         {
-            throw new InvalidOperationException("offset+length out of bounds: offset=" + offset + ",length=" + length + ",chars.length=" + chars.Length);
+            throw new InvalidOperationException("offset+length out of bounds: offset=" + Offset + ",length=" + Length + ",chars.length=" + Chars.Length);
         }
 
         return true;

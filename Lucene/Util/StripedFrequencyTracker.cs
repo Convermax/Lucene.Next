@@ -124,15 +124,18 @@ public sealed class StripedFrequencyTracker : IAccountable
         return stripes[StripeIndex(key)];
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        long bytes = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(stripes);
-        foreach (Stripe stripe in stripes)
+        get
         {
-            bytes += stripe.RamBytesUsed();
-        }
+            long bytes = BaseRamBytesUsed + RamUsageEstimator.ShallowSizeOf(stripes);
+            foreach (Stripe stripe in stripes)
+            {
+                bytes += stripe.RamBytesUsed;
+            }
 
-        return bytes;
+            return bytes;
+        }
     }
 
     /// <summary>
@@ -187,9 +190,6 @@ public sealed class StripedFrequencyTracker : IAccountable
             return frequency;
         }
 
-        public long RamBytesUsed()
-        {
-            return BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
-        }
+        public long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
     }
 }

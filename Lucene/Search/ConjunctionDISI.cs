@@ -16,7 +16,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     /// </summary>
     internal static void AddScorer(Scorer scorer, IList<DocIdSetIterator> allIterators, IList<TwoPhaseIterator> twoPhaseIterators)
     {
-        TwoPhaseIterator twoPhaseIter = scorer.TwoPhaseIterator();
+        TwoPhaseIterator twoPhaseIter = scorer.GetTwoPhaseIterator();
         if (twoPhaseIter != null)
         {
             AddTwoPhaseIterator(twoPhaseIter, allIterators, twoPhaseIterators);
@@ -24,7 +24,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         else
         {
             // no approximation support, use the iterator as-is
-            AddIterator(scorer.GetEnumerator(), allIterators, twoPhaseIterators);
+            AddIterator(scorer.GetIterator(), allIterators, twoPhaseIterators);
         }
     }
 
@@ -75,21 +75,21 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     internal static DocIdSetIterator CreateConjunction(IList<DocIdSetIterator> allIterators, IList<TwoPhaseIterator> twoPhaseIterators)
     {
         // check that all sub-iterators are on the same doc ID
-        int curDoc = allIterators.Count > 0 ? allIterators[0].DocID() : twoPhaseIterators[0].approximation.DocID();
+        int curDoc = allIterators.Count > 0 ? allIterators[0].DocID : twoPhaseIterators[0].approximation.DocID;
         long minCost = long.MaxValue;
         foreach (DocIdSetIterator allIterator in allIterators)
         {
-            if (allIterator.DocID() != curDoc)
+            if (allIterator.DocID != curDoc)
             {
                 ThrowSubIteratorsNotOnSameDocument();
             }
 
-            minCost = Math.Min(allIterator.Cost(), minCost);
+            minCost = Math.Min(allIterator.Cost, minCost);
         }
 
         foreach (TwoPhaseIterator it in twoPhaseIterators)
         {
-            if (it.approximation.DocID() != curDoc)
+            if (it.approximation.DocID != curDoc)
             {
                 ThrowSubIteratorsNotOnSameDocument();
             }
@@ -99,7 +99,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
         foreach (DocIdSetIterator iterator in allIterators)
         {
-            if (iterator is BitSetIterator bitSetIterator && bitSetIterator.Cost() > minCost)
+            if (iterator is BitSetIterator bitSetIterator && bitSetIterator.Cost > minCost)
             {
                 // we put all bitset iterators into bitSetIterators
                 // except if they have the minimum cost, since we need
@@ -120,7 +120,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         else
         {
             // Sort the list first to allow the sparser iterator to lead the matching.
-            CollectionUtil.TimSort(iterators, WrapperUtils.Create<DocIdSetIterator>((o1, o2) => o1.Cost().CompareTo(o2.Cost())));
+            CollectionUtil.TimSort(iterators, WrapperUtils.Create<DocIdSetIterator>((o1, o2) => o1.Cost.CompareTo(o2.Cost)));
             disi = new ConjunctionDISI(iterators);
         }
 
@@ -158,7 +158,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     advanceHead:
         for (; ; )
         {
-            if (Asserts.Enabled && !(doc == lead1.DocID()))
+            if (Asserts.Enabled && !(doc == lead1.DocID))
                 throw new InvalidOperationException("doc==lead1.DocID()");
             // find agreement between the two iterators with the lower costs
             // we special case them because they do not need the
@@ -178,7 +178,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             {
                 // other.doc may already be equal to doc if we "continued advanceHead"
                 // on the previous iteration and the advance on the lead scorer exactly matched.
-                if (other.DocID() < doc)
+                if (other.DocID < doc)
                 {
                     int next = other.Advance(doc);
                     if (next > doc)
@@ -212,11 +212,11 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise
     private bool AssertItersOnSameDoc()
     {
-        int curDoc = lead1.DocID();
-        bool iteratorsOnTheSameDoc = (lead2.DocID() == curDoc);
+        int curDoc = lead1.DocID;
+        bool iteratorsOnTheSameDoc = (lead2.DocID == curDoc);
         for (int i = 0; i < others.Length && iteratorsOnTheSameDoc; i++)
         {
-            iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (others[i].DocID() == curDoc);
+            iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (others[i].DocID == curDoc);
         }
 
         return iteratorsOnTheSameDoc;
@@ -239,14 +239,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                 throw new InvalidOperationException("bitSetIterators.Count>0");
             this.bitSetIterators = bitSetIterators.ToArray();
             // Put the least costly iterators first so that we exit as soon as possible
-            ArrayUtil.TimSort(this.bitSetIterators, WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost().CompareTo(b.Cost())));
+            ArrayUtil.TimSort(this.bitSetIterators, WrapperUtils.Create<BitSetIterator>((a, b) => a.Cost.CompareTo(b.Cost)));
             this.bitSets = new BitSet[this.bitSetIterators.Length];
             int minLen = int.MaxValue;
             for (int i = 0; i < this.bitSetIterators.Length; ++i)
             {
-                BitSet bitSet = this.bitSetIterators[i].GetBitSet();
+                BitSet bitSet = this.bitSetIterators[i].BitSet;
                 this.bitSets[i] = bitSet;
-                minLen = Math.Min(minLen, bitSet.Length());
+                minLen = Math.Min(minLen, bitSet.Length);
             }
 
             this.minLength = minLen;
@@ -268,23 +268,23 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (Asserts.Enabled && !(offset <= DocID()))
-                throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
-            int doc = DocID();
+            if (Asserts.Enabled && !(offset <= DocID))
+                throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID + " upTo=" + upTo);
+            int doc = DocID;
             if (doc >= upTo)
             {
                 return;
             }
 
             // Bulk masking has fixed per-window cost; sparse leads are cheaper to advance per doc.
-            if (lead.Cost() < bitSet.Length())
+            if (lead.Cost < bitSet.Length)
             {
                 base.IntoBitSet(upTo, bitSet, offset);
                 return;
             }
 
             int bulkUpTo = Math.Min(upTo, minLength);
-            long destinationEnd = (long)offset + bitSet.Length();
+            long destinationEnd = (long)offset + bitSet.Length;
             if (destinationEnd < bulkUpTo)
             {
                 bulkUpTo = (int)destinationEnd;
@@ -292,9 +292,9 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
             if (doc < bulkUpTo)
             {
-                if (scratch == null || scratch.Length() != bitSet.Length())
+                if (scratch == null || scratch.Length != bitSet.Length)
                 {
-                    scratch = new FixedBitSet(bitSet.Length());
+                    scratch = new FixedBitSet(bitSet.Length);
                 }
                 else
                 {
@@ -308,10 +308,10 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
                 }
 
                 bitSet.Or(scratch);
-                DoNext(lead.DocID());
+                DoNext(lead.DocID);
             }
 
-            if (DocID() < upTo)
+            if (DocID < upTo)
             {
                 base.IntoBitSet(upTo, bitSet, offset);
             }
@@ -357,11 +357,11 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         // Returns {@code true} if all sub-iterators are on the same doc ID, {@code false} otherwise
         private bool AssertItersOnSameDoc()
         {
-            int curDoc = lead.DocID();
+            int curDoc = lead.DocID;
             bool iteratorsOnTheSameDoc = true;
             for (int i = 0; i < bitSetIterators.Length && iteratorsOnTheSameDoc; i++)
             {
-                iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (bitSetIterators[i].DocID() == curDoc);
+                iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (bitSetIterators[i].DocID == curDoc);
             }
 
             return iteratorsOnTheSameDoc;
@@ -379,7 +379,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         {
             if (Asserts.Enabled && !(twoPhaseIterators.Count > 0))
                 throw new InvalidOperationException("twoPhaseIterators.Count>0");
-            CollectionUtil.TimSort(twoPhaseIterators, WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost(), o2.MatchCost())));
+            CollectionUtil.TimSort(twoPhaseIterators, WrapperUtils.Create<TwoPhaseIterator>((o1, o2) => FloatUtils.Compare(o1.MatchCost, o2.MatchCost)));
             this.twoPhaseIterators = twoPhaseIterators.ToArray();
             // Compute the matchCost as the total matchCost of the sub iterators.
             // TODO: This could be too high because the matching is done cheapest first: give the lower
@@ -387,7 +387,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             float totalMatchCost = 0;
             foreach (TwoPhaseIterator tpi in twoPhaseIterators)
             {
-                totalMatchCost += tpi.MatchCost();
+                totalMatchCost += tpi.MatchCost;
             }
 
             matchCost = totalMatchCost;
@@ -407,9 +407,6 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             return true;
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
     }
 }

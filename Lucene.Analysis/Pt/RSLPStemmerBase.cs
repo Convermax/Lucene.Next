@@ -268,10 +268,10 @@ public abstract class RSLPStemmerBase
         Matcher matcher = headerPattern.Matcher(header);
         if (!matcher.Find())
         {
-            throw new Exception("Illegal Step header specified at line " + r.GetLineNumber());
+            throw new Exception("Illegal Step header specified at line " + r.LineNumber);
         }
 
-        if (Asserts.Enabled && !(matcher.GroupCount() == 4))
+        if (Asserts.Enabled && !(matcher.GroupCount == 4))
             throw new InvalidOperationException("matcher.GroupCount()==4");
         string name = matcher.Group(1);
         int min = int.Parse(matcher.Group(2), CultureInfo.InvariantCulture);
@@ -315,7 +315,7 @@ public abstract class RSLPStemmerBase
                     }
                     else
                     {
-                        throw new Exception("Illegal Step rule specified at line " + r.GetLineNumber());
+                        throw new Exception("Illegal Step rule specified at line " + r.LineNumber);
                     }
                 }
             }

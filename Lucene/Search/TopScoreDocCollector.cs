@@ -35,14 +35,11 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         return results == null ? new TopDocs(new TotalHits(totalHits, totalHitsRelation), new ScoreDoc[0]) : new TopDocs(new TotalHits(totalHits, totalHitsRelation), results);
     }
 
-    public override ScoreMode ScoreMode()
-    {
-        return totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.Complete : Search.ScoreMode.TopScores;
-    }
+    public override ScoreMode ScoreMode => totalHitsThreshold == int.MaxValue ? Lucene.Search.ScoreMode.Complete : Search.ScoreMode.TopScores;
 
     public override ILeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        int docBase = context.docBase;
+        int docBase = context.DocBase;
         ScoreDoc after = this.after;
         float afterScore;
         int afterDoc;
@@ -53,8 +50,8 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         }
         else
         {
-            afterScore = after.score;
-            afterDoc = after.doc - context.docBase;
+            afterScore = after.Score;
+            afterDoc = after.Doc - context.DocBase;
         }
 
         return new AnonymousLeafCollector(this, afterScore, afterDoc, docBase);
@@ -132,7 +129,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         {
             if (Asserts.Enabled && !(this.pclass.minScoreAcc != null))
                 throw new InvalidOperationException("minScoreAcc!=null");
-            long maxMinScore = this.pclass.minScoreAcc.GetRaw();
+            long maxMinScore = this.pclass.minScoreAcc.Raw;
             if (maxMinScore != long.MinValue)
             {
                 // since we tie-break on doc id and collect in doc id order we can require
@@ -180,7 +177,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         public AnonymousLeafCollector(TopScoreDocCollector pclass, float afterScore, int afterDoc, int docBase)
         {
             this.pclass = pclass;
-            topCode = this.pclass.heap.Top();
+            topCode = this.pclass.heap.Top;
             topScore = DocScoreEncoder.ToScore(topCode);
             this.afterScore = afterScore;
             this.afterDoc = afterDoc;
@@ -188,18 +185,21 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
         }
     }
 
-    protected override int TopDocsSize()
+    protected override int TopDocsSize
     {
-        int cnt = 0;
-        for (int i = 1; i <= heap.Size(); i++)
+        get
         {
-            if (heap[i] != DocScoreEncoder.LeastCompetitiveCode)
+            int cnt = 0;
+            for (int i = 1; i <= heap.Count; i++)
             {
-                cnt++;
+                if (heap[i] != DocScoreEncoder.LeastCompetitiveCode)
+                {
+                    cnt++;
+                }
             }
-        }
 
-        return cnt;
+            return cnt;
+        }
     }
 
     protected override void PopulateResults(ScoreDoc[] results, int howMany)
@@ -213,7 +213,7 @@ public class TopScoreDocCollector : TopDocsCollector<ScoreDoc>, IDocCollectorBas
 
     protected override void PruneLeastCompetitiveHitsTo(int keep)
     {
-        for (int i = heap.Size() - keep; i > 0; i--)
+        for (int i = heap.Count - keep; i > 0; i--)
         {
             heap.Pop();
         }

@@ -110,7 +110,7 @@ public class TestMultiCollector : LuceneTestCase
             }
 
             searcher.Search(MatchAllDocsQuery.Instance, new AnonymousCollectorManager(collectors));
-            foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.EntrySet())
+            foreach (KeyValuePair<DummyTotalHitCountCollector, int> expectedCount in expectedCounts.GetEntrySet())
             {
                 AssertEquals(expectedCount.GetValue(), expectedCount.GetKey().GetTotalHits());
             }
@@ -186,7 +186,7 @@ public class TestMultiCollector : LuceneTestCase
         Scorable scorer = new AnonymousScorable();
         ICollector collector = new AnonymousSimpleCollector();
         ICollector multiCollector = MultiCollector.Wrap(collector, new DummyTotalHitCountCollector());
-        ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
+        ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves[0]);
         leafCollector.SetScorer(scorer);
         // no exception
         leafCollector.Collect(0);
@@ -211,10 +211,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         private Scorable scorer;
         internal float minScore = 0;
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.TopScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.TopScores;
 
         public override void SetScorer(Scorable scorer)
         {
@@ -248,7 +245,7 @@ public class TestMultiCollector : LuceneTestCase
 
             Collections.Shuffle(cols, Random());
             ICollector multiCollector = MultiCollector.Wrap(cols);
-            ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves()[0]);
+            ILeafCollector leafCollector = multiCollector.GetLeafCollector(reader.Leaves[0]);
             leafCollector.SetScorer(scorer);
             // no exception
             leafCollector.Collect(0);
@@ -275,10 +272,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         private Scorable scorer;
         internal float minScore = 0;
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.TopScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.TopScores;
 
         public override void SetScorer(Scorable scorer)
         {
@@ -312,10 +306,7 @@ public class TestMultiCollector : LuceneTestCase
             setScorerCalled = true;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     public virtual void TestNullCollectors()
@@ -411,10 +402,7 @@ public class TestMultiCollector : LuceneTestCase
             return new AnonymousLeafCollector(expectedScorer);
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return scoreMode;
-        }
+        public ScoreMode ScoreMode => scoreMode;
     }
 
     public virtual void TestCacheScoresIfNecessary()
@@ -425,7 +413,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.Commit();
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         if (TestAssertsEnabled)
         {
             ExpectThrows(typeof(XunitException), () =>
@@ -457,7 +445,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         ICollector c1 = Collector(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         ICollector c2 = Collector(ScoreMode.TopScores, typeof(MultiCollector.MinCompetitiveScoreAwareScorable));
         MultiCollector.Wrap(c1, c2).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
@@ -519,7 +507,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, ScoreMode.Complete);
         DummyCollector c2 = new TerminatingDummyCollector(2, ScoreMode.Complete);
         ICollector mc = MultiCollector.Wrap(c1, c2);
@@ -563,7 +551,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         DummyCollector c1 = new TerminatingDummyCollector(1, allowSkipNonCompetitive ? ScoreMode.TopScores : ScoreMode.Complete);
         DummyCollector c2 = new TerminatingDummyCollector(2, allowSkipNonCompetitive ? ScoreMode.TopScores : ScoreMode.Complete);
         ICollector mc = MultiCollector.Wrap(c1, c2);
@@ -610,15 +598,15 @@ public class TestMultiCollector : LuceneTestCase
                 ICollector c = MultiCollector.Wrap(c1, c2);
                 if (sm1 == sm2)
                 {
-                    AssertEquals(sm1, c.ScoreMode());
+                    AssertEquals(sm1, c.ScoreMode);
                 }
                 else if (sm1.NeedsScores() || sm2.NeedsScores())
                 {
-                    AssertEquals(ScoreMode.Complete, c.ScoreMode());
+                    AssertEquals(ScoreMode.Complete, c.ScoreMode);
                 }
                 else
                 {
-                    AssertEquals(ScoreMode.CompleteNoScores, c.ScoreMode());
+                    AssertEquals(ScoreMode.CompleteNoScores, c.ScoreMode);
                 }
             }
         }
@@ -631,7 +619,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
 
         IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
         for (int i = TestUtil.NextInt(Random(), 2, 5); i > 0; --i)
@@ -643,7 +631,7 @@ public class TestMultiCollector : LuceneTestCase
 
         FixedBitSet window1 = RandomWindow();
         FixedBitSet window2 = RandomWindow();
-        int base2 = window1.Length();
+        int base2 = window1.Length;
         lc.Collect(new BitSetDocIdStream(window1, 0));
         lc.Collect(new BitSetDocIdStream(window2, base2));
         lc.Finish();
@@ -670,7 +658,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
 
         IList<DocIdStreamRecordingCollector> collectors = new List<DocIdStreamRecordingCollector>();
         IList<string> events = new List<string>();
@@ -721,11 +709,11 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
 
         FixedBitSet window1 = RandomWindow();
         FixedBitSet window2 = RandomWindow();
-        int base2 = window1.Length();
+        int base2 = window1.Length;
         IList<int> docs1 = Docs(window1, 0);
         IList<int> docs2 = Docs(window2, base2);
 
@@ -760,7 +748,7 @@ public class TestMultiCollector : LuceneTestCase
         iw.AddDocument(new Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
 
         FixedBitSet window = RandomWindow();
         IList<int> docs = Docs(window, 0);
@@ -916,7 +904,7 @@ public class TestMultiCollector : LuceneTestCase
     private static FixedBitSet RandomWindow()
     {
         FixedBitSet window = new FixedBitSet(TestUtil.NextInt(Random(), 1, 300));
-        for (int i = 0; i < window.Length(); ++i)
+        for (int i = 0; i < window.Length; ++i)
         {
             if (Random().NextBoolean())
             {
@@ -924,14 +912,14 @@ public class TestMultiCollector : LuceneTestCase
             }
         }
 
-        window.Set(Random().NextInt(window.Length()));
+        window.Set(Random().NextInt(window.Length));
         return window;
     }
 
     private static IList<int> Docs(FixedBitSet window, int @base)
     {
         IList<int> docs = new List<int>();
-        for (int i = 0; i < window.Length(); ++i)
+        for (int i = 0; i < window.Length; ++i)
         {
             if (window.Get(i))
             {
@@ -967,7 +955,7 @@ public class TestMultiCollector : LuceneTestCase
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            docBase = context.docBase;
+            docBase = context.DocBase;
         }
 
         public override void Collect(int doc)
@@ -1015,10 +1003,7 @@ public class TestMultiCollector : LuceneTestCase
             finishCalled = true;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     private class TerminatingDummyCollector : DummyCollector
@@ -1041,9 +1026,6 @@ public class TestMultiCollector : LuceneTestCase
             base.Collect(doc);
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return scoreMode;
-        }
+        public override ScoreMode ScoreMode => scoreMode;
     }
 }

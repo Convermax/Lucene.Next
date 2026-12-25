@@ -30,7 +30,7 @@ public sealed class CannedTokenStream : TokenStream
     public override void End()
     {
         base.End();
-        posIncrAtt.SetPositionIncrement(finalPosInc);
+        posIncrAtt.PositionIncrement = finalPosInc;
         offsetAtt.SetOffset(finalOffset, finalOffset);
     }
 

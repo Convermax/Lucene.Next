@@ -21,17 +21,17 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
             if (termAtt.ToString().Equals("dogs"))
             {
                 seenDogs = true;
-                AssertTrue(typeAtt.Type() + " is not equal to " + "D", typeAtt.Type().Equals("D") == true);
+                AssertTrue(typeAtt.Type + " is not equal to " + "D", typeAtt.Type.Equals("D") == true);
                 AssertTrue("payloadAtt.getPayload() is null and it shouldn't be", payloadAtt.GetPayload() != null);
-                byte[] bytes = payloadAtt.GetPayload().bytes; // safe here to just use the bytes, otherwise we should use offset, length
-                AssertTrue(bytes.Length + " does not equal: " + payloadAtt.GetPayload().length, bytes.Length == payloadAtt.GetPayload().length);
-                AssertTrue(payloadAtt.GetPayload().offset + " does not equal: " + 0, payloadAtt.GetPayload().offset == 0);
+                byte[] bytes = payloadAtt.GetPayload().Bytes; // safe here to just use the bytes, otherwise we should use offset, length
+                AssertTrue(bytes.Length + " does not equal: " + payloadAtt.GetPayload().Length, bytes.Length == payloadAtt.GetPayload().Length);
+                AssertTrue(payloadAtt.GetPayload().Offset + " does not equal: " + 0, payloadAtt.GetPayload().Offset == 0);
                 float pay = PayloadHelper.DecodeFloat(bytes);
                 AssertTrue(pay + " does not equal: " + 3, pay == 3);
             }
             else
             {
-                AssertTrue(typeAtt.Type() + " is not null and it should be", typeAtt.Type().Equals("word"));
+                AssertTrue(typeAtt.Type + " is not null and it should be", typeAtt.Type.Equals("word"));
             }
         }
 
@@ -53,7 +53,7 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
             if (input.IncrementToken())
             {
                 if (termAtt.ToString().Equals("dogs"))
-                    typeAtt.SetType("D");
+                    typeAtt.Type = "D";
                 return true;
             }
             else

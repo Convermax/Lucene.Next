@@ -12,7 +12,7 @@ public class TestMSBRadixSorter : LuceneTestCase
         for (int i = 0; i < len; ++i)
         {
             BytesRef @ref = refs[i];
-            maxLength = Math.Max(maxLength, @ref.length);
+            maxLength = Math.Max(maxLength, @ref.Length);
         }
 
         switch (Random().NextInt(3))
@@ -40,12 +40,12 @@ public class TestMSBRadixSorter : LuceneTestCase
         {
             AssertTrue(k < finalMaxLength);
             BytesRef @ref = refs[i];
-            if (@ref.length <= k)
+            if (@ref.Length <= k)
             {
                 return -1;
             }
 
-            return @ref.bytes[@ref.offset + k] & 0xff;
+            return @ref.Bytes[@ref.Offset + k] & 0xff;
         }
 
         protected override void Swap(int i, int j)

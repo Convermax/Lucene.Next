@@ -44,16 +44,16 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Size();
+                int count = hash.Count;
                 int key = hash.Add(@ref.Get());
                 if (key < 0)
-                    AssertEquals(hash.Size(), count);
+                    AssertEquals(hash.Count, count);
                 else
-                    AssertEquals(hash.Size(), count + 1);
+                    AssertEquals(hash.Count, count + 1);
                 if (i % mod == 0)
                 {
                     hash.Clear();
-                    AssertEquals(0, hash.Size());
+                    AssertEquals(0, hash.Count);
                     hash.Reinit();
                 }
             }
@@ -81,30 +81,30 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Size();
+                int count = hash.Count;
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
                 {
                     AssertNull(strings.Put(str, key));
                     AssertEquals(uniqueCount, key);
                     uniqueCount++;
-                    AssertEquals(hash.Size(), count + 1);
+                    AssertEquals(hash.Count, count + 1);
                 }
                 else
                 {
                     AssertTrue((-key) - 1 < count);
-                    AssertEquals(hash.Size(), count);
+                    AssertEquals(hash.Count, count);
                 }
             }
 
-            foreach (KeyValuePair<string, int> entry in strings.EntrySet())
+            foreach (KeyValuePair<string, int> entry in strings.GetEntrySet())
             {
                 @ref.CopyChars(CharBuffer.Wrap(entry.GetKey()));
                 AssertEquals(@ref.Get(), hash.Get(entry.GetValue(), scratch));
             }
 
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -143,9 +143,9 @@ public class TestBytesRefHash : LuceneTestCase
                 }
             }
 
-            AssertEquals(hash.Size(), bits.Cardinality());
+            AssertEquals(hash.Count, bits.Cardinality());
             AssertEquals(numEntries, bits.Cardinality());
-            AssertEquals(numEntries, hash.Size());
+            AssertEquals(numEntries, hash.Count);
             int[] compact = hash.Compact();
             AssertTrue(numEntries < compact.Length);
             for (int i = 0; i < numEntries; i++)
@@ -155,7 +155,7 @@ public class TestBytesRefHash : LuceneTestCase
 
             AssertEquals(0, bits.Cardinality());
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -200,7 +200,7 @@ public class TestBytesRefHash : LuceneTestCase
             }
 
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -227,13 +227,13 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Size();
+                int count = hash.Count;
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
                 {
                     AssertTrue(strings.Add(str));
                     AssertEquals(uniqueCount, key);
-                    AssertEquals(hash.Size(), count + 1);
+                    AssertEquals(hash.Count, count + 1);
                     uniqueCount++;
                 }
                 else
@@ -241,13 +241,13 @@ public class TestBytesRefHash : LuceneTestCase
                     AssertFalse(strings.Add(str));
                     AssertTrue((-key) - 1 < count);
                     AssertEquals(str, hash.Get((-key) - 1, scratch).Utf8ToString());
-                    AssertEquals(count, hash.Size());
+                    AssertEquals(count, hash.Count);
                 }
             }
 
             AssertAllIn(strings, hash);
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -270,7 +270,7 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Size();
+                int count = hash.Count;
                 // hash.add(ref);
                 int key = hash.Find(@ref.Get());
                 if (key >= 0)
@@ -279,21 +279,21 @@ public class TestBytesRefHash : LuceneTestCase
                     AssertFalse(strings.Add(str));
                     AssertTrue(key < count);
                     AssertEquals(str, hash.Get(key, scratch).Utf8ToString());
-                    AssertEquals(count, hash.Size());
+                    AssertEquals(count, hash.Count);
                 }
                 else
                 {
                     key = hash.Add(@ref.Get());
                     AssertTrue(strings.Add(str));
                     AssertEquals(uniqueCount, key);
-                    AssertEquals(hash.Size(), count + 1);
+                    AssertEquals(hash.Count, count + 1);
                     uniqueCount++;
                 }
             }
 
             AssertAllIn(strings, hash);
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -313,7 +313,7 @@ public class TestBytesRefHash : LuceneTestCase
                 strings.Add(str);
             }
 
-            int hashSize = hash.Size();
+            int hashSize = hash.Count;
             AtomicInt32 notFound = new AtomicInt32();
             AtomicInt32 notEquals = new AtomicInt32();
             AtomicInt32 wrongSize = new AtomicInt32();
@@ -354,7 +354,7 @@ public class TestBytesRefHash : LuceneTestCase
                             }
                         }
 
-                        if (hash.Size() != hashSize)
+                        if (hash.Count != hashSize)
                         {
                             wrongSize.IncrementAndGet();
                         }
@@ -370,7 +370,7 @@ public class TestBytesRefHash : LuceneTestCase
             AssertEquals(0, notEquals.Get());
             AssertEquals(0, wrongSize.Get());
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             hash.Reinit();
         }
     }
@@ -385,15 +385,15 @@ public class TestBytesRefHash : LuceneTestCase
         BytesRef @ref = new BytesRef();
         for (int i = 0; i < sizes.Length; i++)
         {
-            @ref.bytes = new byte[sizes[i]];
-            @ref.offset = 0;
-            @ref.length = sizes[i];
+            @ref.Bytes = new byte[sizes[i]];
+            @ref.Offset = 0;
+            @ref.Length = sizes[i];
             AssertEquals(i, hash.Add(@ref));
         }
 
-        @ref.bytes = new byte[ByteBlockPool.ByteBlockSize - 1 + Random().NextInt(37)];
-        @ref.offset = 0;
-        @ref.length = @ref.bytes.Length;
+        @ref.Bytes = new byte[ByteBlockPool.ByteBlockSize - 1 + Random().NextInt(37)];
+        @ref.Offset = 0;
+        @ref.Length = @ref.Bytes.Length;
         ExpectThrows(typeof(MaxBytesLengthExceededException), () => hash.Add(@ref));
     }
 
@@ -419,16 +419,16 @@ public class TestBytesRefHash : LuceneTestCase
                 }
                 while (str.Length == 0);
                 @ref.CopyChars(CharBuffer.Wrap(str));
-                int count = hash.Size();
+                int count = hash.Count;
                 int key = hash.Add(@ref.Get());
                 if (key >= 0)
                 {
                     AssertTrue(strings.Add(str));
                     AssertEquals(uniqueCount, key);
-                    AssertEquals(hash.Size(), count + 1);
+                    AssertEquals(hash.Count, count + 1);
                     int offsetKey = offsetHash.AddByPoolOffset(hash.ByteStart(key));
                     AssertEquals(uniqueCount, offsetKey);
-                    AssertEquals(offsetHash.Size(), count + 1);
+                    AssertEquals(offsetHash.Count, count + 1);
                     uniqueCount++;
                 }
                 else
@@ -436,11 +436,11 @@ public class TestBytesRefHash : LuceneTestCase
                     AssertFalse(strings.Add(str));
                     AssertTrue((-key) - 1 < count);
                     AssertEquals(str, hash.Get((-key) - 1, scratch).Utf8ToString());
-                    AssertEquals(count, hash.Size());
+                    AssertEquals(count, hash.Count);
                     int offsetKey = offsetHash.AddByPoolOffset(hash.ByteStart((-key) - 1));
                     AssertTrue((-offsetKey) - 1 < count);
                     AssertEquals(str, hash.Get((-offsetKey) - 1, scratch).Utf8ToString());
-                    AssertEquals(count, hash.Size());
+                    AssertEquals(count, hash.Count);
                 }
             }
 
@@ -454,9 +454,9 @@ public class TestBytesRefHash : LuceneTestCase
             }
 
             hash.Clear();
-            AssertEquals(0, hash.Size());
+            AssertEquals(0, hash.Count);
             offsetHash.Clear();
-            AssertEquals(0, offsetHash.Size());
+            AssertEquals(0, offsetHash.Count);
             // init for the next round
             hash.Reinit();
             offsetHash.Reinit();
@@ -467,14 +467,14 @@ public class TestBytesRefHash : LuceneTestCase
     {
         BytesRefBuilder @ref = new BytesRefBuilder();
         BytesRef scratch = new BytesRef();
-        int count = hash.Size();
+        int count = hash.Count;
         foreach (string @string in strings)
         {
             @ref.CopyChars(CharBuffer.Wrap(@string));
             // add again to check duplicates
             int key = hash.Add(@ref.Get());
             AssertEquals(@string, hash.Get((-key) - 1, scratch).Utf8ToString());
-            AssertEquals(count, hash.Size());
+            AssertEquals(count, hash.Count);
             AssertTrue("key: " + key + " count: " + count + " string: " + @string, key < count);
         }
     }

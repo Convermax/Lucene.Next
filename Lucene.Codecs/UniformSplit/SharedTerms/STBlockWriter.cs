@@ -67,7 +67,7 @@ public class STBlockWriter : BlockWriter
 
     protected override void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
-        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
+        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Count), isIncrementalEncodingSeed);
         ((STBlockLine.Serializer)blockLineWriter).WriteLineTermStates(termStatesWriteBuffer, (STBlockLine)line, termStateSerializer);
         ((STBlockLine)line).CollectFields(fieldsInBlock);
     }
@@ -78,12 +78,12 @@ public class STBlockWriter : BlockWriter
             throw new InvalidOperationException("!fieldsInBlock.IsEmpty()");
         foreach (FieldMetadata fieldMetadata in fieldsInBlock)
         {
-            if (fieldMetadata.GetFirstBlockStartFP() == -1)
+            if (fieldMetadata.FirstBlockStartFP == -1)
             {
-                fieldMetadata.SetFirstBlockStartFP(blockStartFP);
+                fieldMetadata.FirstBlockStartFP = blockStartFP;
             }
 
-            fieldMetadata.SetLastBlockStartFP(blockStartFP);
+            fieldMetadata.LastBlockStartFP = blockStartFP;
         }
 
         fieldsInBlock.Clear();

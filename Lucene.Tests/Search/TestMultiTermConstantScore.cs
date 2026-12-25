@@ -113,29 +113,29 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     {
         IndexSearcher search = NewSearcher(reader);
         ScoreDoc[] result;
-        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreBlendedRewrite), 1000).scoreDocs;
+        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreBlendedRewrite), 1000).ScoreDocs;
         int numHits = result.Length;
         AssertEquals("wrong number of results", 6, numHits);
-        float score = result[0].score;
+        float score = result[0].Score;
         for (int i = 1; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
 
-        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreBooleanRewrite), 1000).scoreDocs;
+        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreBooleanRewrite), 1000).ScoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 6, numHits);
         for (int i = 0; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
 
-        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreRewrite), 1000).scoreDocs;
+        result = search.Search(Csrq("data", "1", "6", T, T, MultiTermQuery.ConstantScoreRewrite), 1000).ScoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 6, numHits);
         for (int i = 0; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
     }
 
@@ -149,37 +149,37 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         // hits one doc
         bq.Add(dummyTerm, Occur.Should);
         bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.ConstantScoreBlendedRewrite), Occur.Should); // hits no docs
-        result = search.Search(bq.Build(), 1000).scoreDocs;
+        result = search.Search(bq.Build(), 1000).ScoreDocs;
         int numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
-        float score = result[0].score;
+        float score = result[0].Score;
         for (int i = 1; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
 
         bq = new BooleanQuery.Builder();
         // hits one doc
         bq.Add(dummyTerm, Occur.Should);
         bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.ConstantScoreBooleanRewrite), Occur.Should); // hits no docs
-        result = search.Search(bq.Build(), 1000).scoreDocs;
+        result = search.Search(bq.Build(), 1000).ScoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
         for (int i = 0; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
 
         bq = new BooleanQuery.Builder();
         // hits one doc
         bq.Add(dummyTerm, Occur.Should);
         bq.Add(Csrq("data", "#", "#", T, T, MultiTermQuery.ConstantScoreRewrite), Occur.Should); // hits no docs
-        result = search.Search(bq.Build(), 1000).scoreDocs;
+        result = search.Search(bq.Build(), 1000).ScoreDocs;
         numHits = result.Length;
         AssertEquals("wrong number of results", 1, numHits);
         for (int i = 0; i < numHits; i++)
         {
-            AssertEquals("score for " + i + " was not the same", score, result[i].score, ScoreCompThresh);
+            AssertEquals("score for " + i + " was not the same", score, result[i].Score, ScoreCompThresh);
         }
     }
 
@@ -189,18 +189,18 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         foreach (RewriteMethod rw in ConstantScoreRewrites)
         {
             Query rq = TermRangeQuery.NewStringRange("data", "1", "4", T, T, rw);
-            ScoreDoc[] expected = search.Search(rq, 1000).scoreDocs;
+            ScoreDoc[] expected = search.Search(rq, 1000).ScoreDocs;
             int numHits = expected.Length;
             BooleanQuery.Builder q = new BooleanQuery.Builder();
             // T, F);
             q.Add(rq, Occur.Must);
             // T, F);
             q.Add(Csrq("data", "1", "6", T, T, rw), Occur.Must);
-            ScoreDoc[] actual = search.Search(q.Build(), 1000).scoreDocs;
+            ScoreDoc[] actual = search.Search(q.Build(), 1000).ScoreDocs;
             AssertEquals("wrong number of hits", numHits, actual.Length);
             for (int i = 0; i < numHits; i++)
             {
-                AssertEquals("mismatch in docid for hit#" + i, expected[i].doc, actual[i].doc);
+                AssertEquals("mismatch in docid for hit#" + i, expected[i].Doc, actual[i].Doc);
             }
         }
     }
@@ -218,50 +218,50 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         string minIP = Pad(minId);
         string maxIP = Pad(maxId);
         string medIP = Pad(medId);
-        int numDocs = reader.NumDocs();
+        int numDocs = reader.NumDocs;
         AssertEquals("num of docs", numDocs, 1 + maxId - minId);
         ScoreDoc[] result;
         foreach (RewriteMethod rw in ConstantScoreRewrites)
         {
-            result = search.Search(Csrq("id", minIP, maxIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, maxIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("find all", numDocs, result.Length);
-            result = search.Search(Csrq("id", minIP, maxIP, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, maxIP, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("all but last", numDocs - 1, result.Length);
-            result = search.Search(Csrq("id", minIP, maxIP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, maxIP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("all but first", numDocs - 1, result.Length);
-            result = search.Search(Csrq("id", minIP, maxIP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, maxIP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("all but ends", numDocs - 2, result.Length);
-            result = search.Search(Csrq("id", medIP, maxIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", medIP, maxIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("med and up", 1 + maxId - medId, result.Length);
-            result = search.Search(Csrq("id", minIP, medIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, medIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("up to med", 1 + medId - minId, result.Length);
-            result = search.Search(Csrq("id", minIP, null, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, null, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("min and up", numDocs, result.Length);
-            result = search.Search(Csrq("id", null, maxIP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", null, maxIP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("max and down", numDocs, result.Length);
-            result = search.Search(Csrq("id", minIP, null, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, null, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("not min, but up", numDocs - 1, result.Length);
-            result = search.Search(Csrq("id", null, maxIP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", null, maxIP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("not max, but down", numDocs - 1, result.Length);
-            result = search.Search(Csrq("id", medIP, maxIP, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", medIP, maxIP, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("med and up, not max", maxId - medId, result.Length);
-            result = search.Search(Csrq("id", minIP, medIP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, medIP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("not min, up to med", medId - minId, result.Length);
-            result = search.Search(Csrq("id", minIP, minIP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, minIP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("min,min,F,F", 0, result.Length);
-            result = search.Search(Csrq("id", medIP, medIP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", medIP, medIP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("med,med,F,F", 0, result.Length);
-            result = search.Search(Csrq("id", maxIP, maxIP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", maxIP, maxIP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("max,max,F,F", 0, result.Length);
-            result = search.Search(Csrq("id", minIP, minIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", minIP, minIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("min,min,T,T", 1, result.Length);
-            result = search.Search(Csrq("id", null, minIP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", null, minIP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("nul,min,F,T", 1, result.Length);
-            result = search.Search(Csrq("id", maxIP, maxIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", maxIP, maxIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("max,max,T,T", 1, result.Length);
-            result = search.Search(Csrq("id", maxIP, null, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", maxIP, null, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("max,nul,T,T", 1, result.Length);
-            result = search.Search(Csrq("id", medIP, medIP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("id", medIP, medIP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("med,med,T,T", 1, result.Length);
         }
     }
@@ -272,38 +272,38 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         IndexSearcher search = NewSearcher(reader);
         string minRP = Pad(signedIndexDir.minR);
         string maxRP = Pad(signedIndexDir.maxR);
-        int numDocs = reader.NumDocs();
+        int numDocs = reader.NumDocs;
         AssertEquals("num of docs", numDocs, 1 + maxId - minId);
         ScoreDoc[] result;
         foreach (RewriteMethod rw in ConstantScoreRewrites)
         {
-            result = search.Search(Csrq("rand", minRP, maxRP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, maxRP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("find all", numDocs, result.Length);
-            result = search.Search(Csrq("rand", minRP, maxRP, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, maxRP, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("all but biggest", numDocs - 1, result.Length);
-            result = search.Search(Csrq("rand", minRP, maxRP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, maxRP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("all but smallest", numDocs - 1, result.Length);
-            result = search.Search(Csrq("rand", minRP, maxRP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, maxRP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("all but extremes", numDocs - 2, result.Length);
-            result = search.Search(Csrq("rand", minRP, null, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, null, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("smallest and up", numDocs, result.Length);
-            result = search.Search(Csrq("rand", null, maxRP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", null, maxRP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("biggest and down", numDocs, result.Length);
-            result = search.Search(Csrq("rand", minRP, null, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, null, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("not smallest, but up", numDocs - 1, result.Length);
-            result = search.Search(Csrq("rand", null, maxRP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", null, maxRP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("not biggest, but down", numDocs - 1, result.Length);
-            result = search.Search(Csrq("rand", minRP, minRP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, minRP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("min,min,F,F", 0, result.Length);
-            result = search.Search(Csrq("rand", maxRP, maxRP, F, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", maxRP, maxRP, F, F, rw), numDocs).ScoreDocs;
             AssertEquals("max,max,F,F", 0, result.Length);
-            result = search.Search(Csrq("rand", minRP, minRP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", minRP, minRP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("min,min,T,T", 1, result.Length);
-            result = search.Search(Csrq("rand", null, minRP, F, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", null, minRP, F, T, rw), numDocs).ScoreDocs;
             AssertEquals("nul,min,F,T", 1, result.Length);
-            result = search.Search(Csrq("rand", maxRP, maxRP, T, T, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", maxRP, maxRP, T, T, rw), numDocs).ScoreDocs;
             AssertEquals("max,max,T,T", 1, result.Length);
-            result = search.Search(Csrq("rand", maxRP, null, T, F, rw), numDocs).scoreDocs;
+            result = search.Search(Csrq("rand", maxRP, null, T, F, rw), numDocs).ScoreDocs;
             AssertEquals("max,nul,T,T", 1, result.Length);
         }
     }

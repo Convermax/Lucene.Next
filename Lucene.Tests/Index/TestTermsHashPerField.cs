@@ -75,7 +75,7 @@ public class TestTermsHashPerField : LuceneTestCase
     {
         int docId = prevDoc;
         int freq;
-        bool eof = reader.Eof();
+        bool eof = reader.Eof;
         if (eof)
         {
             docId = postingsArray.lastDocIDs[termId];
@@ -198,7 +198,7 @@ public class TestTermsHashPerField : LuceneTestCase
             hash.InitReader(reader, p.termId, 0);
             bool eof = false;
             int prefDoc = 0;
-            foreach (KeyValuePair<int, int> entry in p.docAndFreq.EntrySet())
+            foreach (KeyValuePair<int, int> entry in p.docAndFreq.GetEntrySet())
             {
                 AssertFalse("the reader must not be EOF here", eof);
                 eof = AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, prefDoc, p.termId, entry.GetKey(), entry.GetValue());
@@ -237,7 +237,7 @@ public class TestTermsHashPerField : LuceneTestCase
             }
 
             ByteSliceReader reader = new ByteSliceReader();
-            reader.Init(hash.bytePool, 0, hash.bytePool.byteOffset + hash.bytePool.byteUpto);
+            reader.Init(hash.bytePool, 0, hash.bytePool.ByteOffset + hash.bytePool.ByteUpto);
             foreach (byte expected in randomData)
             {
                 AssertEquals(expected, reader.ReadByte());

@@ -30,16 +30,16 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         this.vectorScorer = vectorsScorer;
         this.rawVectorsReader = rawVectorsReader;
         int versionMeta = -1;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.MetaExtension);
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104ScalarQuantizedVectorsFormat.MetaExtension);
         try
         {
-            using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput meta = state.Directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
                 {
-                    versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene104ScalarQuantizedVectorsFormat.MetaCodecName, Lucene104ScalarQuantizedVectorsFormat.VersionStart, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-                    ReadFields(meta, state.fieldInfos);
+                    versionMeta = CodecUtil.CheckIndexHeader(meta, Lucene104ScalarQuantizedVectorsFormat.MetaCodecName, Lucene104ScalarQuantizedVectorsFormat.VersionStart, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+                    ReadFields(meta, state.FieldInfos);
                 }
                 catch (Exception exception)
                 {
@@ -50,7 +50,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
                     CodecUtil.CheckFooter(meta, priorE);
                 }
 
-                quantizedVectorData = OpenDataInput(state, versionMeta, VectorDataExtension, Lucene104ScalarQuantizedVectorsFormat.VectorDataCodecName, /* how these are read is up to whoever wraps this format */ state.context.Union(FileTypeHint.Data, FileDataHint.KnnVectors));
+                quantizedVectorData = OpenDataInput(state, versionMeta, VectorDataExtension, Lucene104ScalarQuantizedVectorsFormat.VectorDataCodecName, /* how these are read is up to whoever wraps this format */ state.Context.Union(FileTypeHint.Data, FileDataHint.KnnVectors));
             }
         }
         catch (Exception t)
@@ -91,7 +91,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
-            FieldInfo info = infos.FieldInfo(fieldNumber);
+            FieldInfo info = infos.GetFieldInfo(fieldNumber);
             if (info == null)
             {
                 throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
@@ -99,22 +99,22 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
             FieldEntry fieldEntry = ReadField(meta, info);
             ValidateFieldEntry(info, fieldEntry);
-            fields.Put(info.name, fieldEntry);
+            fields.Put(info.Name, fieldEntry);
         }
     }
 
     internal static void ValidateFieldEntry(FieldInfo info, FieldEntry fieldEntry)
     {
-        int dimension = info.GetVectorDimension();
-        if (dimension != fieldEntry.dimension)
+        int dimension = info.VectorDimension;
+        if (dimension != fieldEntry.Dimension)
         {
-            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + info.name + "\"; " + dimension + " != " + fieldEntry.dimension);
+            throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + info.Name + "\"; " + dimension + " != " + fieldEntry.Dimension);
         }
 
-        long numQuantizedVectorBytes = checked((fieldEntry.scalarEncoding.GetDocPackedLength(dimension) + (sizeof(float) * 3) + sizeof(int)) * (long)fieldEntry.size);
-        if (numQuantizedVectorBytes != fieldEntry.vectorDataLength)
+        long numQuantizedVectorBytes = checked((fieldEntry.ScalarEncoding.GetDocPackedLength(dimension) + (sizeof(float) * 3) + sizeof(int)) * (long)fieldEntry.Size);
+        if (numQuantizedVectorBytes != fieldEntry.VectorDataLength)
         {
-            throw new InvalidOperationException("vector data length " + fieldEntry.vectorDataLength + " not matching size = " + fieldEntry.size + " * (dims=" + dimension + " + 16" + ") = " + numQuantizedVectorBytes);
+            throw new InvalidOperationException("vector data length " + fieldEntry.VectorDataLength + " not matching size = " + fieldEntry.Size + " * (dims=" + dimension + " + 16" + ") = " + numQuantizedVectorBytes);
         }
     }
 
@@ -131,7 +131,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, LoadQuantizedVectorValues(fi), target);
+        return vectorScorer.GetRandomVectorScorer(fi.SimilarityFunction, LoadQuantizedVectorValues(fi), target);
     }
 
     public override IRandomVectorScorer GetRandomVectorScorer(string field, byte[] target)
@@ -147,7 +147,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        return vectorScorer.GetRandomVectorScorer(fi.similarityFunction, LoadQuantizedVectorValues(fi), target);
+        return vectorScorer.GetRandomVectorScorer(fi.SimilarityFunction, LoadQuantizedVectorValues(fi), target);
     }
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -177,23 +177,23 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        if (fi.vectorEncoding != VectorEncoding.Float32)
+        if (fi.VectorEncoding != VectorEncoding.Float32)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding.Name() + " expected: " + VectorEncoding.Float32.Name());
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.VectorEncoding.Name() + " expected: " + VectorEncoding.Float32.Name());
         }
 
         FloatVectorValues rawFloatVectorValues = rawValues();
 
         OffHeapScalarQuantizedVectorValues sqvv = LoadQuantizedVectorValues(fi);
 
-        if (rawFloatVectorValues.Size() == 0)
+        if (rawFloatVectorValues.Count == 0)
         {
-            // Full-precision vectors were dropped. Wrap the dequantizing read view with sqvv so scorer()
+            // Full-precision vectors were dropped. Wrap the dequantizing read view with sqvv so GetScorer()
             // stays quantized (as in the full-precision branch) while vectorValue()/rescorer()
             // dequantize.
             // Passing the dequantized view straight to a scorer would misroute to the non-quantized flat
             // scorer over the quantized slice.
-            FloatVectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloatVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+            FloatVectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloatVectorValues.Load(fi.OrdToDocDISIReaderConfiguration, fi.Dimension, fi.Size, fi.ScalarEncoding, fi.SimilarityFunction, vectorScorer, fi.Centroid, fi.VectorDataOffset, fi.VectorDataLength, quantizedVectorData);
             return new ScalarQuantizedVectorValues(dequantizedRawVectorValues, sqvv);
         }
 
@@ -213,21 +213,21 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        if (fi.vectorEncoding != VectorEncoding.Float16)
+        if (fi.VectorEncoding != VectorEncoding.Float16)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding.Name() + " expected: " + VectorEncoding.Float16.Name());
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.VectorEncoding.Name() + " expected: " + VectorEncoding.Float16.Name());
         }
 
         Float16VectorValues rawFloat16VectorValues = rawVectorsReader.GetFloat16VectorValues(field);
 
         OffHeapScalarQuantizedVectorValues sqvv = LoadQuantizedVectorValues(fi);
 
-        if (rawFloat16VectorValues.Size() == 0)
+        if (rawFloat16VectorValues.Count == 0)
         {
             // The raw float16 vectors were dropped, so reads reconstruct values by dequantizing. Pair
-            // that view with sqvv so scorer() scores in quantized space while vectorValue() and
+            // that view with sqvv so GetScorer() scores in quantized space while vectorValue() and
             // rescorer() dequantize.
-            Float16VectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloat16VectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+            Float16VectorValues dequantizedRawVectorValues = OffHeapScalarQuantizedFloat16VectorValues.Load(fi.OrdToDocDISIReaderConfiguration, fi.Dimension, fi.Size, fi.ScalarEncoding, fi.SimilarityFunction, vectorScorer, fi.Centroid, fi.VectorDataOffset, fi.VectorDataLength, quantizedVectorData);
             return new ScalarQuantizedFloat16VectorValues(dequantizedRawVectorValues, sqvv);
         }
 
@@ -241,14 +241,14 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
     public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
-        if (knnCollector.K() == 0)
+        if (knnCollector.K == 0)
             return;
         ExhaustiveBulkScore(GetRandomVectorScorer(field, target), knnCollector, acceptDocs);
     }
 
     public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
     {
-        if (knnCollector.K() == 0)
+        if (knnCollector.K == 0)
             return;
         ExhaustiveBulkScore(GetRandomVectorScorer(field, target), knnCollector, acceptDocs);
     }
@@ -261,16 +261,16 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
     {
         if (scorer == null)
             return;
-        IBits acceptedOrds = scorer.GetAcceptOrds(acceptDocs.Bits());
+        IBits acceptedOrds = scorer.GetAcceptOrds(acceptDocs.GetBits());
         int[] ords = new int[ExhaustiveBulkScoreOrds];
         float[] scores = new float[ExhaustiveBulkScoreOrds];
         int numOrds = 0;
-        int numVectors = scorer.MaxOrd();
+        int numVectors = scorer.MaxOrd;
         for (int i = 0; i < numVectors; i++)
         {
             if (acceptedOrds == null || acceptedOrds[i])
             {
-                if (knnCollector.EarlyTerminated())
+                if (knnCollector.EarlyTerminated)
                 {
                     break;
                 }
@@ -279,7 +279,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
                 if (numOrds == ords.Length)
                 {
                     knnCollector.IncVisitedCount(numOrds);
-                    if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity())
+                    if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity)
                     {
                         for (int j = 0; j < numOrds; j++)
                         {
@@ -295,7 +295,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         if (numOrds > 0)
         {
             knnCollector.IncVisitedCount(numOrds);
-            if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity())
+            if (scorer.BulkScore(ords, scores, numOrds) > knnCollector.MinCompetitiveSimilarity)
             {
                 for (int j = 0; j < numOrds; j++)
                 {
@@ -310,42 +310,45 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         IOUtils.Dispose(quantizedVectorData, rawVectorsReader);
     }
 
-    public override long RamBytesUsed()
+    public override long RamBytesUsed
     {
-        long size = ShallowSize;
-        size += RamUsageEstimator.SizeOfMap(fields, RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldEntry)));
-        size += rawVectorsReader.RamBytesUsed();
-        return size;
+        get
+        {
+            long size = ShallowSize;
+            size += RamUsageEstimator.SizeOfMap(fields, RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldEntry)));
+            size += rawVectorsReader.RamBytesUsed;
+            return size;
+        }
     }
 
     public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
     {
         Objects.RequireNonNull(fieldInfo);
         var raw = rawVectorsReader.GetOffHeapByteSize(fieldInfo);
-        var fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
+        var fieldEntry = fields.GetValueOrDefault(fieldInfo.Name);
         if (fieldEntry == null)
         {
-            if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding() == VectorEncoding.Byte))
+            if (Asserts.Enabled && !(fieldInfo.VectorEncoding == VectorEncoding.Byte))
                 throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return raw;
         }
 
-        var quant = Map.Of(VectorDataExtension, fieldEntry.vectorDataLength);
+        var quant = Map.Of(VectorDataExtension, fieldEntry.VectorDataLength);
         return KnnVectorsReader.MergeOffHeapByteSizeMaps(raw, quant);
     }
 
     public override int GetVectorCount(FieldInfo fieldInfo)
     {
         Objects.RequireNonNull(fieldInfo);
-        FieldEntry fieldEntry = fields.GetValueOrDefault(fieldInfo.name);
+        FieldEntry fieldEntry = fields.GetValueOrDefault(fieldInfo.Name);
         if (fieldEntry == null)
         {
-            if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding() == VectorEncoding.Byte))
+            if (Asserts.Enabled && !(fieldInfo.VectorEncoding == VectorEncoding.Byte))
                 throw new InvalidOperationException("fieldInfo.GetVectorEncoding()==VectorEncoding.BYTE");
             return rawVectorsReader.GetVectorCount(fieldInfo);
         }
 
-        return fieldEntry.size;
+        return fieldEntry.Size;
     }
 
     public virtual float[] GetCentroid(string field)
@@ -353,7 +356,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         FieldEntry fieldEntry = fields.GetValueOrDefault(field);
         if (fieldEntry != null)
         {
-            return fieldEntry.centroid;
+            return fieldEntry.Centroid;
         }
 
         return null;
@@ -361,11 +364,11 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
     private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, IOContext context)
     {
-        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
-        IndexInput @in = state.directory.OpenInput(fileName, context);
+        string fileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, fileExtension);
+        IndexInput @in = state.Directory.OpenInput(fileName, context);
         try
         {
-            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene104ScalarQuantizedVectorsFormat.VersionStart, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene104ScalarQuantizedVectorsFormat.VersionStart, Lucene104ScalarQuantizedVectorsFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             if (versionMeta != versionVectorData)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
@@ -385,12 +388,12 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
     {
         VectorEncoding vectorEncoding = ReadVectorEncoding(input);
         VectorSimilarityFunction similarityFunction = ReadSimilarityFunction(input);
-        if (similarityFunction != info.GetVectorSimilarityFunction())
+        if (similarityFunction != info.VectorSimilarityFunction)
         {
-            throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.name + "\"; " + similarityFunction.Name() + " != " + info.GetVectorSimilarityFunction().Name());
+            throw new InvalidOperationException("Inconsistent vector similarity function for field=\"" + info.Name + "\"; " + similarityFunction.Name() + " != " + info.VectorSimilarityFunction.Name());
         }
 
-        return FieldEntry.Create(input, vectorEncoding, info.GetVectorSimilarityFunction());
+        return FieldEntry.Create(input, vectorEncoding, info.VectorSimilarityFunction);
     }
 
     public virtual QuantizedByteVectorValues GetQuantizedVectorValues(string field)
@@ -401,9 +404,9 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return null;
         }
 
-        if (fi.vectorEncoding.IsFloatingPoint() == false)
+        if (fi.VectorEncoding.IsFloatingPoint() == false)
         {
-            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.vectorEncoding.Name() + " expected: " + VectorEncoding.Float32.Name() + " or " + VectorEncoding.Float16.Name());
+            throw new ArgumentException("field=\"" + field + "\" is encoded as: " + fi.VectorEncoding.Name() + " expected: " + VectorEncoding.Float32.Name() + " or " + VectorEncoding.Float16.Name());
         }
 
         return LoadQuantizedVectorValues(fi);
@@ -411,7 +414,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
     private OffHeapScalarQuantizedVectorValues LoadQuantizedVectorValues(FieldEntry fi)
     {
-        return OffHeapScalarQuantizedVectorValues.Load(fi.ordToDocDISIReaderConfiguration, fi.dimension, fi.size, new OptimizedScalarQuantizer(fi.similarityFunction), fi.scalarEncoding, fi.similarityFunction, vectorScorer, fi.centroid, fi.centroidDP, fi.vectorDataOffset, fi.vectorDataLength, quantizedVectorData);
+        return OffHeapScalarQuantizedVectorValues.Load(fi.OrdToDocDISIReaderConfiguration, fi.Dimension, fi.Size, new OptimizedScalarQuantizer(fi.SimilarityFunction), fi.ScalarEncoding, fi.SimilarityFunction, vectorScorer, fi.Centroid, fi.CentroidDP, fi.VectorDataOffset, fi.VectorDataLength, quantizedVectorData);
     }
 
     public virtual ScalarQuantizer GetQuantizationState(string fieldName)
@@ -421,38 +424,38 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
 
     public virtual ICloseableRandomVectorScorerSupplier GetRandomVectorScorerSupplierForMerge(FieldInfo fieldInfo, SegmentWriteState segmentWriteState)
     {
-        FieldEntry fi = fields.GetValueOrDefault(fieldInfo.name);
+        FieldEntry fi = fields.GetValueOrDefault(fieldInfo.Name);
         if (fi == null)
         {
             return null;
         }
 
-        QuantizedByteVectorValues vectorValues = GetQuantizedVectorValues(fieldInfo.name);
-        if (fi.scalarEncoding.IsAsymmetric() == false)
+        QuantizedByteVectorValues vectorValues = GetQuantizedVectorValues(fieldInfo.Name);
+        if (fi.ScalarEncoding.IsAsymmetric() == false)
         {
-            IRandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), vectorValues);
-            return ICloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Size(), WrapperUtils.Create(() =>
+            IRandomVectorScorerSupplier supplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.VectorSimilarityFunction, vectorValues);
+            return ICloseableRandomVectorScorerSupplier.Create(supplier, vectorValues.Count, WrapperUtils.Create(() =>
             {
             }));
         }
 
-        FloatVectorValues floatVectorValues = fieldInfo.GetVectorEncoding() == VectorEncoding.Float16 ? new Lucene104ScalarQuantizedVectorsWriter.Float16AsFloatVectorValues(GetFloat16VectorValues(fieldInfo.name)) : GetFloatVectorValues(fieldInfo.name);
-        if (fieldInfo.GetVectorSimilarityFunction() == VectorSimilarityFunction.Cosine)
+        FloatVectorValues floatVectorValues = fieldInfo.VectorEncoding == VectorEncoding.Float16 ? new Lucene104ScalarQuantizedVectorsWriter.Float16AsFloatVectorValues(GetFloat16VectorValues(fieldInfo.Name)) : GetFloatVectorValues(fieldInfo.Name);
+        if (fieldInfo.VectorSimilarityFunction == VectorSimilarityFunction.Cosine)
         {
             // the index side of this segment was quantized from normalized vectors, the query side must
             // be too
             floatVectorValues = new NormalizedFloatVectorValues(floatVectorValues);
         }
 
-        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction());
+        OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(fieldInfo.VectorSimilarityFunction);
         string tempScoreQuantizedVectorName = null;
         DocsWithFieldSet docsWithField;
         try
         {
-            using (IndexOutput tempScoreQuantizedVector = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", segmentWriteState.context))
+            using (IndexOutput tempScoreQuantizedVector = segmentWriteState.Directory.CreateTempOutput(segmentWriteState.SegmentInfo.Name, "queries", segmentWriteState.Context))
             {
-                tempScoreQuantizedVectorName = tempScoreQuantizedVector.GetName();
-                docsWithField = WriteBinarizedQueryData(vectorValues, fi.scalarEncoding, tempScoreQuantizedVector, floatVectorValues, quantizer);
+                tempScoreQuantizedVectorName = tempScoreQuantizedVector.Name;
+                docsWithField = WriteBinarizedQueryData(vectorValues, fi.ScalarEncoding, tempScoreQuantizedVector, floatVectorValues, quantizer);
                 CodecUtil.WriteFooter(tempScoreQuantizedVector);
             }
         }
@@ -460,15 +463,15 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         {
             if (tempScoreQuantizedVectorName != null)
             {
-                IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.directory, tempScoreQuantizedVectorName);
+                IOUtils.DeleteFilesSuppressingExceptions(t, segmentWriteState.Directory, tempScoreQuantizedVectorName);
             }
 
             throw;
         }
 
-        if (Asserts.Enabled && !(docsWithField.Cardinality() == vectorValues.Size()))
+        if (Asserts.Enabled && !(docsWithField.Cardinality() == vectorValues.Count))
             throw new InvalidOperationException("docsWithField.Cardinality()==vectorValues.Size()");
-        return MergeScorerSupplier(fieldInfo, vectorValues, vectorScorer, segmentWriteState.directory, segmentWriteState.context, tempScoreQuantizedVectorName);
+        return MergeScorerSupplier(fieldInfo, vectorValues, vectorScorer, segmentWriteState.Directory, segmentWriteState.Context, tempScoreQuantizedVectorName);
     }
 
     /// <summary>
@@ -488,10 +491,10 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         {
             queryData = directory.OpenInput(queryDataName, context);
             // Query-side and index-side data contain one record per field vector.
-            OffHeapScalarQuantizedVectorValues queryVectors = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(true, fieldInfo.GetVectorDimension(), indexVectors.Size(), indexVectors.GetCentroid(), indexVectors.GetCentroidDP(), new OptimizedScalarQuantizer(fieldInfo.GetVectorSimilarityFunction()), indexVectors.GetScalarEncoding(), fieldInfo.GetVectorSimilarityFunction(), vectorScorer, queryData);
-            IRandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.GetVectorSimilarityFunction(), queryVectors, indexVectors);
+            OffHeapScalarQuantizedVectorValues queryVectors = new OffHeapScalarQuantizedVectorValues.DenseOffHeapVectorValues(true, fieldInfo.VectorDimension, indexVectors.Count, indexVectors.Centroid, indexVectors.CentroidDP, new OptimizedScalarQuantizer(fieldInfo.VectorSimilarityFunction), indexVectors.ScalarEncoding, fieldInfo.VectorSimilarityFunction, vectorScorer, queryData);
+            IRandomVectorScorerSupplier scorerSupplier = vectorScorer.GetRandomVectorScorerSupplier(fieldInfo.VectorSimilarityFunction, queryVectors, indexVectors);
             IndexInput queryDataInput = queryData;
-            return ICloseableRandomVectorScorerSupplier.Create(scorerSupplier, indexVectors.Size(), WrapperUtils.Create(() =>
+            return ICloseableRandomVectorScorerSupplier.Create(scorerSupplier, indexVectors.Count, WrapperUtils.Create(() =>
             {
                 try
                 {
@@ -526,14 +529,14 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         }
 
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
-        int discretizedDims = encoding.GetDiscreteDimensions(floatVectorValues.Dimension());
+        int discretizedDims = encoding.GetDiscreteDimensions(floatVectorValues.Dimension);
         byte[] quantizationScratch = new byte[discretizedDims];
         byte[] toQuery = new byte[encoding.GetQueryPackedLength(discretizedDims)];
-        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetIterator();
         for (int docV = iterator.NextDoc(); docV != NoMoreDocs; docV = iterator.NextDoc())
         {
             // write index vector
-            OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.VectorValue(iterator.Index()), quantizationScratch, encoding.GetQueryBits(), quantizedByteVectorValues.GetCentroid());
+            OptimizedScalarQuantizer.QuantizationResult r = binaryQuantizer.ScalarQuantize(floatVectorValues.GetVectorValue(iterator.Index), quantizationScratch, encoding.GetQueryBits(), quantizedByteVectorValues.Centroid);
             docsWithField.Add(docV);
             WriteQueryRecord(binarizedQueryData, quantizationScratch, toQuery, r);
         }
@@ -541,7 +544,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
         return docsWithField;
     }
 
-    internal record FieldEntry(VectorSimilarityFunction similarityFunction, VectorEncoding vectorEncoding, int dimension, long vectorDataOffset, long vectorDataLength, int size, ScalarEncoding scalarEncoding, float[] centroid, float centroidDP, OrdToDocDISIReaderConfiguration ordToDocDISIReaderConfiguration)
+    internal record FieldEntry(VectorSimilarityFunction SimilarityFunction, VectorEncoding VectorEncoding, int Dimension, long VectorDataOffset, long VectorDataLength, int Size, ScalarEncoding ScalarEncoding, float[] Centroid, float CentroidDP, OrdToDocDISIReaderConfiguration OrdToDocDISIReaderConfiguration)
     {
         internal static FieldEntry Create(IndexInput input, VectorEncoding vectorEncoding, VectorSimilarityFunction similarityFunction)
         {
@@ -583,19 +586,13 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             this.quantizedVectorValues = quantizedVectorValues;
         }
 
-        public override int Dimension()
-        {
-            return rawVectorValues.Dimension();
-        }
+        public override int Dimension => rawVectorValues.Dimension;
 
-        public override int Size()
-        {
-            return rawVectorValues.Size();
-        }
+        public override int Count => rawVectorValues.Count;
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
-            return rawVectorValues.VectorValue(ord);
+            return rawVectorValues.GetVectorValue(ord);
         }
 
         public override bool Prefetch(int ord, int count)
@@ -619,19 +616,19 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return rawVectorValues.OrdToDoc(ord);
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return rawVectorValues.GetEnumerator();
+            return rawVectorValues.GetIterator();
         }
 
-        public override IVectorScorer Scorer(float[] query)
+        public override IVectorScorer GetScorer(float[] query)
         {
-            return quantizedVectorValues.Scorer(query);
+            return quantizedVectorValues.GetScorer(query);
         }
 
-        public override IVectorScorer Rescorer(float[] target)
+        public override IVectorScorer GetRescorer(float[] target)
         {
-            return rawVectorValues.Rescorer(target);
+            return rawVectorValues.GetRescorer(target);
         }
 
         internal QuantizedByteVectorValues GetQuantizedVectorValues()
@@ -654,19 +651,13 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             this.quantizedVectorValues = quantizedVectorValues;
         }
 
-        public override int Dimension()
-        {
-            return rawVectorValues.Dimension();
-        }
+        public override int Dimension => rawVectorValues.Dimension;
 
-        public override int Size()
-        {
-            return rawVectorValues.Size();
-        }
+        public override int Count => rawVectorValues.Count;
 
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
-            return rawVectorValues.VectorValue(ord);
+            return rawVectorValues.GetVectorValue(ord);
         }
 
         public override bool Prefetch(int ord, int count)
@@ -689,19 +680,19 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, IQuantiz
             return rawVectorValues.OrdToDoc(ord);
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
-            return rawVectorValues.GetEnumerator();
+            return rawVectorValues.GetIterator();
         }
 
-        public override IVectorScorer Scorer(short[] query)
+        public override IVectorScorer GetScorer(short[] query)
         {
-            return quantizedVectorValues.Scorer(query);
+            return quantizedVectorValues.GetScorer(query);
         }
 
-        public override IVectorScorer Rescorer(short[] target)
+        public override IVectorScorer GetRescorer(short[] target)
         {
-            return rawVectorValues.Rescorer(target);
+            return rawVectorValues.GetRescorer(target);
         }
 
         internal QuantizedByteVectorValues GetQuantizedVectorValues()

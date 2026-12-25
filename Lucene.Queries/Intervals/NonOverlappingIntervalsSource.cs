@@ -57,18 +57,18 @@ internal class NonOverlappingIntervalsSource : DifferenceIntervalsSource
 
             while (a.NextInterval() != NoMoreIntervals)
             {
-                while (b.End() < a.Start())
+                while (b.End < a.Start)
                 {
                     if (b.NextInterval() == NoMoreIntervals)
                     {
                         bpos = false;
-                        return a.Start();
+                        return a.Start;
                     }
                 }
 
-                if (b.Start() > a.End())
+                if (b.Start > a.End)
                 {
-                    return a.Start();
+                    return a.Start;
                 }
             }
 

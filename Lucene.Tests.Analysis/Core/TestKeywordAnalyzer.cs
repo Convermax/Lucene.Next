@@ -58,13 +58,13 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestOffsets()
     {
         using (Analyzer analyzer = new KeywordAnalyzer())
-        using (TokenStream stream = analyzer.TokenStream("field", new StringReader("abcd")))
+        using (TokenStream stream = analyzer.GetTokenStream("field", new StringReader("abcd")))
         {
             IOffsetAttribute offsetAtt = stream.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
             stream.Reset();
             AssertTrue(stream.IncrementToken());
-            AssertEquals(0, offsetAtt.StartOffset());
-            AssertEquals(4, offsetAtt.EndOffset());
+            AssertEquals(0, offsetAtt.StartOffset);
+            AssertEquals(4, offsetAtt.EndOffset);
             AssertFalse(stream.IncrementToken());
             stream.End();
         }

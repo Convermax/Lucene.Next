@@ -2,8 +2,11 @@ namespace Lucene.Support;
 
 public class StackTraceElement
 {
-    public string GetClassName()
+    public string ClassName
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 }

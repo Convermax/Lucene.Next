@@ -378,10 +378,7 @@ public class TernaryTree : ICloneable
         sc = na;
     }
 
-    public virtual int Size()
-    {
-        return length;
-    }
+    public virtual int Count => length;
 
     public virtual TernaryTree Clone()
     {
@@ -427,7 +424,7 @@ public class TernaryTree : ICloneable
         Iterator iter = new Iterator(this);
         while (iter.HasMoreElements())
         {
-            v[i] = iter.GetValue();
+            v[i] = iter.Value;
             k[i++] = iter.NextElement();
         }
 
@@ -492,10 +489,7 @@ public class TernaryTree : ICloneable
         }
     }
 
-    public virtual Enumeration<string> Keys()
-    {
-        return new Iterator(this);
-    }
+    public virtual Enumeration<string> Keys => new Iterator(this);
 
     /// <summary>
     /// Enumeration over TST keys
@@ -571,14 +565,17 @@ public class TernaryTree : ICloneable
             return res;
         }
 
-        public virtual char GetValue()
+        public virtual char Value
         {
-            if (cur >= 0)
+            get
             {
-                return this.pclass.eq[cur];
-            }
+                if (cur >= 0)
+                {
+                    return this.pclass.eq[cur];
+                }
 
-            return (char)0;
+                return (char)0;
+            }
         }
 
         public virtual bool HasMoreElements()
@@ -593,7 +590,7 @@ public class TernaryTree : ICloneable
         {
             Item i = new Item();
             int res = 0;
-            if (ns.IsEmpty())
+            if (ns.IsEmpty)
             {
                 return -1;
             }
@@ -638,7 +635,7 @@ public class TernaryTree : ICloneable
                         climb = false;
                         break;
                     default:
-                        if (ns.IsEmpty())
+                        if (ns.IsEmpty)
                         {
                             return -1;
                         }
@@ -720,10 +717,10 @@ public class TernaryTree : ICloneable
         @out.Println("Number of keys = " + Convert.ToString(length, CultureInfo.InvariantCulture));
         @out.Println("Node count = " + Convert.ToString(freenode, CultureInfo.InvariantCulture));
         // System.out.println("Array length = " + Integer.toString(eq.length));
-        @out.Println("Key Array length = " + Convert.ToString(kv.Length(), CultureInfo.InvariantCulture)); /*
+        @out.Println("Key Array length = " + Convert.ToString(kv.Length, CultureInfo.InvariantCulture)); /*
      * for(int i=0; i<kv.length(); i++) if ( kv.get(i) != 0 )
      * System.out.print(kv.get(i)); else System.out.println("");
-     * System.out.println("Keys:"); for(Enumeration enum = keys();
+     * System.out.println("Keys:"); for(Enumeration enum = Keys;
      * enum.hasMoreElements(); ) System.out.println(enum.nextElement());
      */
     } /*

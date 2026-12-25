@@ -27,12 +27,12 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     }
 
     protected abstract IntervalIterator Combine(IReadOnlyList<IntervalIterator> iterators, MatchCallback onMatch);
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
         List<IntervalIterator> subIntervals = new List<IntervalIterator>();
         foreach (IntervalsSource source in subSources)
         {
-            IntervalIterator it = source.Intervals(field, ctx);
+            IntervalIterator it = source.GetIntervals(field, ctx);
             if (it == null)
             {
                 return null;

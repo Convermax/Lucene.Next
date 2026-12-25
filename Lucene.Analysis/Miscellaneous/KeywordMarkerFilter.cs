@@ -24,7 +24,7 @@ public abstract class KeywordMarkerFilter : TokenFilter
         {
             if (IsKeyword())
             {
-                keywordAttr.SetKeyword(true);
+                keywordAttr.IsKeyword = true;
             }
 
             return true;

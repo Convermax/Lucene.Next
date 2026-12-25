@@ -74,17 +74,17 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override double RectMinX(object rect)
     {
-        return ((Rectangle)rect).minLon;
+        return ((Rectangle)rect).MinLon;
     }
 
     protected override double RectMaxX(object rect)
     {
-        return ((Rectangle)rect).maxLon;
+        return ((Rectangle)rect).MaxLon;
     }
 
     protected override double RectMinY(object rect)
     {
-        return ((Rectangle)rect).minLat;
+        return ((Rectangle)rect).MinLat;
     }
 
     /// <summary>
@@ -97,12 +97,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override double RectMaxY(object rect)
     {
-        return ((Rectangle)rect).maxLat;
+        return ((Rectangle)rect).MaxLat;
     }
 
     protected override bool RectCrossesDateline(object rect)
     {
-        return ((Rectangle)rect).CrossesDateline();
+        return ((Rectangle)rect).CrossesDateline;
     }
 
     protected override Line NextLine()

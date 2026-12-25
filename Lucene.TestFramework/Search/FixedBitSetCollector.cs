@@ -15,7 +15,7 @@ public class FixedBitSetCollector : SimpleCollector
 
     protected override void DoSetNextReader(LeafReaderContext context)
     {
-        docBase = context.docBase;
+        docBase = context.DocBase;
     }
 
     public override void Collect(int doc)
@@ -23,10 +23,7 @@ public class FixedBitSetCollector : SimpleCollector
         bitSet.Set(docBase + doc);
     }
 
-    public override ScoreMode ScoreMode()
-    {
-        return Lucene.Search.ScoreMode.CompleteNoScores;
-    }
+    public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
 
     /// <summary>
     /// Creates a {@link CollectorManager} that can concurrently collect matching docs in a {@link

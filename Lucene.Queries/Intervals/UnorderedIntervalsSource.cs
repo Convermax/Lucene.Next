@@ -56,21 +56,21 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return new UnorderedIntervalIterator(iterators, onMatch);
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int minExtent = 0;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            minExtent += subSource.MinExtent();
+            int minExtent = 0;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                minExtent += subSource.MinExtent;
+            }
+
+            return minExtent;
         }
-
-        return minExtent;
     }
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
@@ -106,7 +106,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         internal int start = -1, end = -1, slop, queueEnd;
         internal UnorderedIntervalIterator(IReadOnlyList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
         {
-            this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.Start()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End()).Reversed()));
+            this.queue = PriorityQueue.UsingComparator(subIterators.Count, Comparator.ComparingInt<IntervalIterator>(it => it.Start).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End).Reversed()));
             this.subIterators = new IntervalIterator[subIterators.Count];
             this.onMatch = onMatch;
             for (int i = 0; i < subIterators.Count; i++)
@@ -115,19 +115,13 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             }
         }
 
-        public override int Start()
-        {
-            return start;
-        }
+        public override int Start => start;
 
-        public override int End()
-        {
-            return end;
-        }
+        public override int End => end;
 
         internal virtual void UpdateRightExtreme(IntervalIterator it)
         {
-            int itEnd = it.End();
+            int itEnd = it.End;
             if (itEnd > queueEnd)
             {
                 queueEnd = itEnd;
@@ -142,7 +136,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             while (true)
             {
                 // first, find a matching interval
-                while (this.queue.Count() == subIterators.Length && queue.Top().Start() == start)
+                while (this.queue.Count() == subIterators.Length && queue.Top.Start == start)
                 {
                     IntervalIterator it = queue.Pop();
                     if (it != null && it.NextInterval() != IntervalIterator.NoMoreIntervals)
@@ -159,12 +153,12 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 int candidateStart, candidateEnd;
                 do
                 {
-                    candidateStart = queue.Top().Start();
+                    candidateStart = queue.Top.Start;
                     candidateEnd = queueEnd;
                     int candidateSlop = candidateEnd - candidateStart + 1;
                     foreach (IntervalIterator subit in subIterators)
                     {
-                        candidateSlop -= subit.Width();
+                        candidateSlop -= subit.Width;
                     }
 
                     if (onMatch(candidateSlop))
@@ -175,7 +169,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                         slop = candidateSlop;
                     }
 
-                    if (queue.Top().End() == candidateEnd)
+                    if (queue.Top.End == candidateEnd)
                     {
                         break;
                     }
@@ -198,10 +192,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
             }
         }
 
-        public override int Gaps()
-        {
-            return slop;
-        }
+        public override int Gaps => slop;
 
         protected override void Reset()
         {

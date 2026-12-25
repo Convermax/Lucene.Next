@@ -10,7 +10,7 @@ public interface IRandomVectorScorerSupplier
     /// an ordinal.
     /// </summary>
     /// <returns>a new <see cref="IUpdateableRandomVectorScorer"/></returns>
-    IUpdateableRandomVectorScorer Scorer();
+    IUpdateableRandomVectorScorer GetScorer();
     /// <summary>
     /// Make a copy of the supplier, which will copy the underlying vectorValues so the copy is safe to
     /// be used in other threads.

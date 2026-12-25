@@ -114,7 +114,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                             currentReader = newReader;
                         }
 
-                        if (currentReader.NumDocs() == 0)
+                        if (currentReader.NumDocs == 0)
                         {
                             writer.AddDocument(doc);
                         }

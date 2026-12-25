@@ -18,10 +18,7 @@ public abstract class FilterNumericDocValues : NumericDocValues
         this.@in = @in;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -38,13 +35,7 @@ public abstract class FilterNumericDocValues : NumericDocValues
         return @in.AdvanceExact(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
-    public override long LongValue()
-    {
-        return @in.LongValue();
-    }
+    public override long LongValue => @in.LongValue;
 }

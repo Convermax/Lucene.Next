@@ -99,8 +99,8 @@ public class TestPolygon2D : LuceneTestCase
                 // if the point is within poly, then it should be in our bounding box
                 if (polygon.Contains(longitude, latitude))
                 {
-                    AssertTrue(latitude >= polygon.GetMinY() && latitude <= polygon.GetMaxY());
-                    AssertTrue(longitude >= polygon.GetMinX() && longitude <= polygon.GetMaxX());
+                    AssertTrue(latitude >= polygon.MinY && latitude <= polygon.MaxY);
+                    AssertTrue(longitude >= polygon.MinX && longitude <= polygon.MaxX);
                 }
             }
         }
@@ -121,8 +121,8 @@ public class TestPolygon2D : LuceneTestCase
                 // if the point is within poly, then it should be in our bounding box
                 if (impl.Contains(longitude, latitude))
                 {
-                    AssertTrue(latitude >= polygon.minLat && latitude <= polygon.maxLat);
-                    AssertTrue(longitude >= polygon.minLon && longitude <= polygon.maxLon);
+                    AssertTrue(latitude >= polygon.MinLat && latitude <= polygon.MaxLat);
+                    AssertTrue(longitude >= polygon.MinLon && longitude <= polygon.MaxLon);
                 }
             }
         }
@@ -142,7 +142,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false
-                if (impl.Relate(rectangle.minLat, rectangle.maxLat, rectangle.minLon, rectangle.maxLon) == Relation.CellInsideQuery)
+                if (impl.Relate(rectangle.MinLat, rectangle.MaxLat, rectangle.MinLon, rectangle.MaxLon) == Relation.CellInsideQuery)
                 {
                     for (int k = 0; k < 500; k++)
                     {
@@ -152,7 +152,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertTrue(impl.Contains(latitude, longitude));
                         }
@@ -166,7 +166,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertTrue(impl.Contains(latitude, longitude));
                         }
@@ -192,7 +192,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellInsideQuery)
+                if (impl.Relate(rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat) == Relation.CellInsideQuery)
                 {
                     for (int k = 0; k < 100; k++)
                     {
@@ -202,7 +202,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertTrue(impl.Contains(longitude, latitude));
                         }
@@ -216,7 +216,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertTrue(impl.Contains(longitude, latitude));
                         }
@@ -242,7 +242,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return true.
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellOutsideQuery)
+                if (impl.Relate(rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat) == Relation.CellOutsideQuery)
                 {
                     for (int k = 0; k < 1000; k++)
                     {
@@ -252,7 +252,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertFalse(impl.Contains(longitude, latitude));
                         }
@@ -266,7 +266,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertFalse(impl.Contains(longitude, latitude));
                         }
@@ -293,7 +293,7 @@ public class TestPolygon2D : LuceneTestCase
             {
                 Rectangle rectangle = GeoTestUtil.NextBoxNear(polygon);
                 // allowed to conservatively return false.
-                if (impl.Relate(rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat) == Relation.CellOutsideQuery)
+                if (impl.Relate(rectangle.MinLon, rectangle.MaxLon, rectangle.MinLat, rectangle.MaxLat) == Relation.CellOutsideQuery)
                 {
                     for (int k = 0; k < 100; k++)
                     {
@@ -303,7 +303,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertFalse(impl.Contains(longitude, latitude));
                         }
@@ -317,7 +317,7 @@ public class TestPolygon2D : LuceneTestCase
                         double latitude = point[0];
                         double longitude = point[1];
                         // check for sure its in our box
-                        if (latitude >= rectangle.minLat && latitude <= rectangle.maxLat && longitude >= rectangle.minLon && longitude <= rectangle.maxLon)
+                        if (latitude >= rectangle.MinLat && latitude <= rectangle.MaxLat && longitude >= rectangle.MinLon && longitude <= rectangle.MaxLon)
                         {
                             AssertFalse(impl.Contains(longitude, latitude));
                         }
@@ -405,7 +405,7 @@ public class TestPolygon2D : LuceneTestCase
         {
             Polygon polygon = NextPolygon();
             // currently we don't generate these, but this test does not want holes.
-            while (polygon.GetHoles().Length > 0)
+            while (polygon.Holes.Length > 0)
             {
                 polygon = NextPolygon();
             }

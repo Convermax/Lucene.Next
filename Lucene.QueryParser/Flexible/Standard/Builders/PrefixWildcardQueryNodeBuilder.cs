@@ -36,8 +36,8 @@ public class PrefixWildcardQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        string text = wildcardNode.GetText().SubSequence(0, wildcardNode.GetText().length() - 1).ToString();
-        return new PrefixQuery(new Term(wildcardNode.GetFieldAsString(), text), method);
+        string text = wildcardNode.Text.SubSequence(0, wildcardNode.Text.length() - 1).ToString();
+        return new PrefixQuery(new Term(wildcardNode.FieldAsString, text), method);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

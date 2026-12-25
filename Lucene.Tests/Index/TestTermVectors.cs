@@ -26,7 +26,7 @@ public class TestTermVectors : LuceneTestCase
         Document doc = new Document();
         FieldType ft = new FieldType(TextField.TypeStored);
         ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         ft.SetStoreTermVectorPositions(true);
         doc.Add(NewField("c", "aaa", ft));
         return doc;
@@ -35,11 +35,11 @@ public class TestTermVectors : LuceneTestCase
     private void VerifyIndex(Directory dir)
     {
         IndexReader r = DirectoryReader.Open(dir);
-        TermVectors termVectors = r.TermVectors();
-        int numDocs = r.NumDocs();
+        TermVectors termVectors = r.GetTermVectors();
+        int numDocs = r.NumDocs;
         for (int i = 0; i < numDocs; i++)
         {
-            AssertNotNull("term vectors should not have been null for document " + i, termVectors[i].Terms("c"));
+            AssertNotNull("term vectors should not have been null for document " + i, termVectors[i].GetTerms("c"));
         }
 
         r.Dispose();
@@ -118,9 +118,9 @@ public class TestTermVectors : LuceneTestCase
     {
         FieldType ft1 = new FieldType(TextField.TypeNotStored);
         ft1.SetStoreTermVectors(true);
-        ft1.SetStoreTermVectorOffsets(true);
+        ft1.StoreTermVectorOffsets = true;
         ft1.SetStoreTermVectorPositions(true);
-        ft1.SetStoreTermVectorPayloads(true);
+        ft1.StoreTermVectorPayloads = true;
         ft1.Freeze();
         int numDocsInSegment = 10;
         foreach (bool hasPayloads in new bool[]
@@ -152,14 +152,14 @@ public class TestTermVectors : LuceneTestCase
             }
 
             IndexReader reader1 = DirectoryReader.Open(writer);
-            AssertEquals(2, reader1.Leaves().Count);
-            AssertEquals(hasPayloads, reader1.Leaves()[0].Reader().GetFieldInfos().FieldInfo("c").HasPayloads());
-            AssertNotEquals(hasPayloads, reader1.Leaves()[1].Reader().GetFieldInfos().FieldInfo("c").HasPayloads());
+            AssertEquals(2, reader1.Leaves.Count);
+            AssertEquals(hasPayloads, reader1.Leaves[0].Reader.FieldInfos.GetFieldInfo("c").HasPayloads);
+            AssertNotEquals(hasPayloads, reader1.Leaves[1].Reader.FieldInfos.GetFieldInfo("c").HasPayloads);
             writer.ForceMerge(1);
             IndexReader reader2 = DirectoryReader.Open(writer);
-            AssertEquals(1, reader2.Leaves().Count);
+            AssertEquals(1, reader2.Leaves.Count);
             // assert that in the merged segments payloads set up for the field
-            AssertTrue(reader2.Leaves()[0].Reader().GetFieldInfos().FieldInfo("c").HasPayloads());
+            AssertTrue(reader2.Leaves[0].Reader.FieldInfos.GetFieldInfo("c").HasPayloads);
             IOUtils.Dispose(writer, reader1, reader2, dir);
         }
     }
@@ -201,8 +201,8 @@ public class TestTermVectors : LuceneTestCase
 
                 int len = RandomIntBetween(1, 5);
                 BytesRef payload = new BytesRef(len);
-                Random().NextBytes(payload.bytes);
-                payload.length = len;
+                Random().NextBytes(payload.Bytes);
+                payload.Length = len;
                 return payload;
             }
         }

@@ -19,10 +19,7 @@ public class TimeLimitingKnnCollectorManager : IKnnCollectorManager
     /// <summary>
     /// Get the configured <see cref="QueryTimeout"/> for terminating graph and exact searches.
     /// </summary>
-    public virtual QueryTimeout GetQueryTimeout()
-    {
-        return queryTimeout;
-    }
+    public virtual QueryTimeout QueryTimeout => queryTimeout;
 
     public virtual IKnnCollector NewCollector(int visitedLimit, KnnSearchStrategy searchStrategy, LeafReaderContext context)
     {
@@ -42,17 +39,14 @@ public class TimeLimitingKnnCollectorManager : IKnnCollectorManager
             this.pclass = pclass;
         }
 
-        public override bool EarlyTerminated()
-        {
-            return this.pclass.queryTimeout() || base.EarlyTerminated();
-        }
+        public override bool EarlyTerminated => this.pclass.queryTimeout() || base.EarlyTerminated;
 
-        public override TopDocs TopDocs()
+        public override TopDocs GetTopDocs()
         {
-            TopDocs docs = base.TopDocs();
+            TopDocs docs = base.GetTopDocs();
             // Mark results as partial if timeout is met
-            TotalHitsRelation relation = this.pclass.queryTimeout() ? TotalHitsRelation.GreaterThanOrEqualTo : docs.totalHits.relation;
-            return new TopDocs(new TotalHits(docs.totalHits.value, relation), docs.scoreDocs);
+            TotalHitsRelation relation = this.pclass.queryTimeout() ? TotalHitsRelation.GreaterThanOrEqualTo : docs.TotalHits.Relation;
+            return new TopDocs(new TotalHits(docs.TotalHits.Value, relation), docs.ScoreDocs);
         }
 
         private readonly TimeLimitingKnnCollectorManager pclass;

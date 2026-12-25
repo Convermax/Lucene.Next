@@ -64,7 +64,7 @@ public abstract class Analyzer : IDisposable
     // methods:
     internal CloseableThreadLocal<object> storedValue = new CloseableThreadLocal<object>();
     /// <summary>
-    /// Create a new Analyzer, reusing the same set of components per-thread across calls to <see cref="TokenStream(string, TextReader)"/>.
+    /// Create a new Analyzer, reusing the same set of components per-thread across calls to <see cref="GetTokenStream(string, TextReader)"/>.
     /// </summary>
     protected Analyzer() : this(GlobalReuseStrategy)
     {
@@ -114,15 +114,15 @@ public abstract class Analyzer : IDisposable
     /// <see cref="Lucene.Analysis.TokenStream"/> to properly consume its contents. See the Analysis package documentation for some examples demonstrating this.
     /// </para>
     /// <para>
-    /// <b>NOTE:</b> If your data is available as a <c>String</c>, use <see cref="TokenStream(string, string)"/> which reuses a <c>StringReader</c>-like instance internally.
+    /// <b>NOTE:</b> If your data is available as a <c>String</c>, use <see cref="GetTokenStream(string, string)"/> which reuses a <c>StringReader</c>-like instance internally.
     /// </para>
     /// </summary>
     /// <param name="fieldName">the name of the field the created TokenStream is used for</param>
     /// <param name="reader">the reader the streams source reads from</param>
     /// <returns>TokenStream for iterating the analyzed content of <c>reader</c></returns>
     /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
-    /// <seealso cref="TokenStream(string, string)"/>
-    public TokenStream TokenStream(string fieldName, TextReader reader)
+    /// <seealso cref="GetTokenStream(string, string)"/>
+    public TokenStream GetTokenStream(string fieldName, TextReader reader)
     {
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
         TextReader r = InitReader(fieldName, reader);
@@ -154,8 +154,8 @@ public abstract class Analyzer : IDisposable
     /// <param name="text">the String the streams source reads from</param>
     /// <returns>TokenStream for iterating the analyzed content of <c>reader</c></returns>
     /// <exception cref="ObjectDisposedException">if the Analyzer is closed.</exception>
-    /// <seealso cref="TokenStream(string, TextReader)"/>
-    public TokenStream TokenStream(string fieldName, string text)
+    /// <seealso cref="GetTokenStream(string, TextReader)"/>
+    public TokenStream GetTokenStream(string fieldName, string text)
     {
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
         ReusableStringReader strReader = (components == null || components.reusableStringReader == null) ? new ReusableStringReader() : components.reusableStringReader;
@@ -219,7 +219,7 @@ public abstract class Analyzer : IDisposable
                 throw new InvalidOperationException("Normalization threw an unexpected exception", e);
             }
 
-            AttributeFactory attributeFactory = AttributeFactory(fieldName);
+            AttributeFactory attributeFactory = GetAttributeFactory(fieldName);
             TokenStream ts = Normalize(fieldName, new StringTokenStream(attributeFactory, filteredText, text.Length));
             BytesRef term;
             try
@@ -231,7 +231,7 @@ public abstract class Analyzer : IDisposable
                     throw new InvalidOperationException("The normalization token stream is " + "expected to produce exactly 1 token, but got 0 for analyzer " + this + " and input \"" + text + "\"");
                 }
 
-                term = BytesRef.DeepCopyOf(termAtt.GetBytesRef());
+                term = BytesRef.DeepCopyOf(termAtt.BytesRef);
                 if (ts.IncrementToken())
                 {
                     throw new InvalidOperationException("The normalization token stream is " + "expected to produce exactly 1 token, but got 2+ for analyzer " + this + " and input \"" + text + "\"");
@@ -280,10 +280,10 @@ public abstract class Analyzer : IDisposable
     }
 
     /// <summary>
-    /// Return the <see cref="Lucene.Util.AttributeFactory"/> to be used for <see cref="TokenStream(string, string)">analysis</see> and <see cref="Normalize(string, string)">normalization</see> on the given <c>FieldName</c>. The default
+    /// Return the <see cref="Lucene.Util.AttributeFactory"/> to be used for <see cref="GetTokenStream(string, string)">analysis</see> and <see cref="Normalize(string, string)">normalization</see> on the given <c>FieldName</c>. The default
     /// implementation returns <see cref="Lucene.Analysis.TokenStream.DefaultTokenAttributeFactory"/>.
     /// </summary>
-    protected internal virtual AttributeFactory AttributeFactory(string fieldName)
+    protected internal virtual AttributeFactory GetAttributeFactory(string fieldName)
     {
         return Lucene.Analysis.TokenStream.DefaultTokenAttributeFactory;
     }
@@ -297,7 +297,7 @@ public abstract class Analyzer : IDisposable
     /// allowing exact PhraseQuery matches, for instance, across IndexableField instance boundaries.
     /// </summary>
     /// <param name="fieldName">IndexableField name being indexed.</param>
-    /// <returns>position increment gap, added to the next token emitted from <see cref="TokenStream(string, TextReader)"/>. This value must be <c>&gt;= 0</c>.</returns>
+    /// <returns>position increment gap, added to the next token emitted from <see cref="GetTokenStream(string, TextReader)"/>. This value must be <c>&gt;= 0</c>.</returns>
     public virtual int GetPositionIncrementGap(string fieldName)
     {
         return 0;
@@ -308,7 +308,7 @@ public abstract class Analyzer : IDisposable
     /// returns 1. This method is only called if the field produced at least one token for indexing.
     /// </summary>
     /// <param name="fieldName">the field just indexed</param>
-    /// <returns>offset gap, added to the next token emitted from <see cref="TokenStream(string, TextReader)"/>.
+    /// <returns>offset gap, added to the next token emitted from <see cref="GetTokenStream(string, TextReader)"/>.
     ///     This value must be <c>&gt;= 0</c>.</returns>
     public virtual int GetOffsetGap(string fieldName)
     {
@@ -318,10 +318,7 @@ public abstract class Analyzer : IDisposable
     /// <summary>
     /// Returns the used <see cref="ReuseStrategy"/>.
     /// </summary>
-    public ReuseStrategy GetReuseStrategy()
-    {
-        return reuseStrategy;
-    }
+    public ReuseStrategy ReuseStrategy => reuseStrategy;
 
     /// <summary>
     /// Frees persistent resources used by this Analyzer
@@ -337,7 +334,7 @@ public abstract class Analyzer : IDisposable
 
     /// <summary>
     /// This class encapsulates the outer components of a token stream. It provides access to the
-    /// source (a <see cref="TextReader"/> <see cref="Action{T}"/> and the outer end (sink), an instance of <see cref="TokenFilter"/> which also serves as the <see cref="Lucene.Analysis.TokenStream"/> returned by <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
+    /// source (a <see cref="TextReader"/> <see cref="Action{T}"/> and the outer end (sink), an instance of <see cref="TokenFilter"/> which also serves as the <see cref="Lucene.Analysis.TokenStream"/> returned by <see cref="Lucene.Analysis.Analyzer.GetTokenStream(string, TextReader)"/>.
     /// </summary>
     public sealed class TokenStreamComponents
     {
@@ -351,7 +348,7 @@ public abstract class Analyzer : IDisposable
         /// </summary>
         internal readonly TokenStream sink;
         /// <summary>
-        /// Internal cache only used by <see cref="Analyzer.TokenStream(string, string)"/>.
+        /// Internal cache only used by <see cref="Analyzer.GetTokenStream(string, string)"/>.
         /// </summary>
         internal ReusableStringReader reusableStringReader;
         /// <summary>
@@ -403,10 +400,7 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Returns the component's source
         /// </summary>
-        public Action<TextReader> GetSource()
-        {
-            return source;
-        }
+        public Action<TextReader> Source => source;
     }
 
     /// <summary>
@@ -495,7 +489,7 @@ public abstract class Analyzer : IDisposable
 }
 
 /// <summary>
-/// Strategy defining how TokenStreamComponents are reused per call to <see cref="Lucene.Analysis.Analyzer.TokenStream(string, TextReader)"/>.
+/// Strategy defining how TokenStreamComponents are reused per call to <see cref="Lucene.Analysis.Analyzer.GetTokenStream(string, TextReader)"/>.
 /// </summary>
 public abstract class ReuseStrategy
 {

@@ -33,10 +33,7 @@ internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
         this.predicate = predicate;
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
     public override int NextDoc()
     {
@@ -66,8 +63,5 @@ internal sealed class FilteredDocIdSetIterator : DocIdSetIterator
         return doc;
     }
 
-    public override long Cost()
-    {
-        return cost;
-    }
+    public override long Cost => cost;
 }

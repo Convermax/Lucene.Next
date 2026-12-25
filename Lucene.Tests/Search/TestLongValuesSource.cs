@@ -48,12 +48,12 @@ public class TestLongValuesSource : LuceneTestCase
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing
         TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(true)));
-        FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastLongValue, first.fields.GetValue(0));
+        FieldDoc first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastLongValue, first.Fields.GetValue(0));
         // sort increasing
         results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(false)));
-        first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(0L, first.fields.GetValue(0));
+        first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(0L, first.Fields.GetValue(0));
     }
 
     public virtual void TestSortMissingExplicit()
@@ -62,13 +62,13 @@ public class TestLongValuesSource : LuceneTestCase
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true, long.MinValue);
         TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
-        FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastLongValue, first.fields.GetValue(0));
+        FieldDoc first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastLongValue, first.Fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, long.MaxValue);
         results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
-        first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastLongValue, first.fields.GetValue(0));
+        first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastLongValue, first.Fields.GetValue(0));
     }
 
     public virtual void TestSimpleFieldEquivalences()
@@ -127,14 +127,14 @@ public class TestLongValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortFieldType.Score || s.GetReverse();
+                bool reverse = s.GetType() == SortFieldType.Score || s.Reverse;
                 switch (s.GetType())
                 {
                     case SortFieldType.Int:
-                        mutated[i] = LongValuesSource.FromIntField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = LongValuesSource.FromIntField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Long:
-                        mutated[i] = LongValuesSource.FromLongField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = LongValuesSource.FromLongField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Custom:
                     case SortFieldType.Double:
@@ -160,16 +160,16 @@ public class TestLongValuesSource : LuceneTestCase
 
     internal virtual void CheckSorts(Query query, Sort sort)
     {
-        int size = TestUtil.NextInt(Random(), 1, searcher.GetIndexReader().MaxDoc() / 5);
+        int size = TestUtil.NextInt(Random(), 1, searcher.IndexReader.MaxDoc / 5);
         Sort mutatedSort = ConvertSortToSortable(sort);
         TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
         TopDocs expected = searcher.Search(query, size, sort, Random().NextBoolean());
-        CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
-        if (size < actual.totalHits.value)
+        CheckHits.CheckEqual(query, expected.ScoreDocs, actual.ScoreDocs);
+        if (size < actual.TotalHits.Value)
         {
-            expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
-            actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);
-            CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
+            expected = searcher.SearchAfter(expected.ScoreDocs[size - 1], query, size, sort);
+            actual = searcher.SearchAfter(actual.ScoreDocs[size - 1], query, size, mutatedSort);
+            CheckHits.CheckEqual(query, expected.ScoreDocs, actual.ScoreDocs);
         }
     }
 }

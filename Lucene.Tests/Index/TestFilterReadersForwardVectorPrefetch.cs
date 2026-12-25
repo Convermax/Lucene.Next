@@ -62,7 +62,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
                 target[0] = 1F;
                 Query knn = new KnnFloatVectorQuery(FieldName, target, 8);
                 TopDocs topDocs = searcher.Search(RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knn, target, FieldName, 4), 4);
-                AssertEquals(4, topDocs.scoreDocs.Length);
+                AssertEquals(4, topDocs.ScoreDocs.Length);
             }
         }
     }

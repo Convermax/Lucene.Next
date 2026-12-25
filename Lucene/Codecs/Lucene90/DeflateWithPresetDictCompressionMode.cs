@@ -69,16 +69,16 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             decompressor.SetInput(compressed, 0, paddedLength);
             try
             {
-                bytes.length += decompressor.Inflate(bytes.bytes, bytes.length, bytes.bytes.Length - bytes.length);
+                bytes.Length += decompressor.Inflate(bytes.Bytes, bytes.Length, bytes.Bytes.Length - bytes.Length);
             }
             catch (DataFormatException e)
             {
                 throw new IOException(nameof(DataFormatException), e);
             }
 
-            if (decompressor.Finished() == false)
+            if (decompressor.Finished == false)
             {
-                throw new CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
+                throw new CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput + ", needsDict=" + decompressor.NeedsDictionary, @in);
             }
         }
 
@@ -88,7 +88,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 throw new InvalidOperationException("offset+length<=originalLength");
             if (length == 0)
             {
-                bytes.length = 0;
+                bytes.Length = 0;
                 return;
             }
 
@@ -105,14 +105,14 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 throw new CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
             }
 
-            bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, dictLength);
-            bytes.offset = bytes.length = 0;
+            bytes.Bytes = ArrayUtil.GrowNoCopy(bytes.Bytes, dictLength);
+            bytes.Offset = bytes.Length = 0;
             Inflater decompressor = new Inflater(true);
             try
             {
                 // Read the dictionary
                 DoDecompress(@in, decompressor, bytes);
-                if (dictLength != bytes.length)
+                if (dictLength != bytes.Length)
                 {
                     throw new CorruptIndexException("Unexpected dict length", @in);
                 }
@@ -131,15 +131,15 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 // Read blocks that intersect with the interval we need
                 while (offsetInBlock < offset + length)
                 {
-                    bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length + blockLength);
+                    bytes.Bytes = ArrayUtil.Grow(bytes.Bytes, bytes.Length + blockLength);
                     decompressor.Reset();
-                    decompressor.SetDictionary(bytes.bytes, 0, dictLength);
+                    decompressor.SetDictionary(bytes.Bytes, 0, dictLength);
                     DoDecompress(@in, decompressor, bytes);
                     offsetInBlock += blockLength;
                 }
 
-                bytes.offset = offsetInBytesRef;
-                bytes.length = length;
+                bytes.Offset = offsetInBytesRef;
+                bytes.Length = length;
                 if (Asserts.Enabled && !bytes.IsValid())
                     throw new InvalidOperationException("bytes.IsValid()");
             }
@@ -178,7 +178,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
             compressor.SetInput(bytes, off, len);
             compressor.Finish();
-            if (compressor.NeedsInput())
+            if (compressor.NeedsInput)
             {
                 throw new InvalidOperationException();
             }
@@ -190,7 +190,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 totalCount += count;
                 if (Asserts.Enabled && !(totalCount <= compressed.Length))
                     throw new InvalidOperationException("totalCount<=compressed.length");
-                if (compressor.Finished())
+                if (compressor.Finished)
                 {
                     break;
                 }
@@ -206,7 +206,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)(buffersInput.Length() - buffersInput.Position());
+            int len = (int)(buffersInput.Length - buffersInput.Position);
             int dictLength = len / (NumSubBlocks * DictSizeFactor);
             int blockLength = (len - dictLength + NumSubBlocks - 1) / NumSubBlocks;
             @out.WriteVInt(dictLength);

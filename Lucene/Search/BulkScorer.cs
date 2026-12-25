@@ -3,8 +3,8 @@ using Lucene.Util;
 namespace Lucene.Search;
 
 /// <summary>
-/// This class is used to score a range of documents at once, and is returned by <see cref="Weight.BulkScorer"/>. Only queries that have a more optimized means of scoring across a range of
-/// documents need to override this. Otherwise, a default implementation is wrapped around the <see cref="Scorer"/> returned by <see cref="Weight.Scorer"/>.
+/// This class is used to score a range of documents at once, and is returned by <see cref="Weight.GetBulkScorer"/>. Only queries that have a more optimized means of scoring across a range of
+/// documents need to override this. Otherwise, a default implementation is wrapped around the <see cref="Scorer"/> returned by <see cref="Weight.GetScorer"/>.
 /// </summary>
 public abstract class BulkScorer
 {
@@ -65,7 +65,7 @@ public abstract class BulkScorer
     /// <returns>an under-estimation of the next matching doc after max</returns>
     public abstract int Score(ILeafCollector collector, IBits acceptDocs, int min, int max);
     /// <summary>
-    /// Same as <see cref="DocIdSetIterator.Cost()"/> for bulk scorers.
+    /// Same as <see cref="DocIdSetIterator.Cost"/> for bulk scorers.
     /// </summary>
-    public abstract long Cost();
+    public abstract long Cost { get; }
 }

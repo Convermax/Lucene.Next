@@ -31,7 +31,7 @@ internal static class Group3BuffersFiles
         for (int i = 0; i < 4000; i++)
             crc.Update(data64k, 0, data64k.Length);
         long crcBulkMs = sw.ElapsedMilliseconds;
-        long crcSink = crc.GetValue();
+        long crcSink = crc.Value;
 
         for (int i = 0; i < 200_000; i++)
             crc.Update(i);
@@ -40,7 +40,7 @@ internal static class Group3BuffersFiles
         for (int i = 0; i < 4_000_000; i++)
             crc.Update(i);
         long crcByteMs = sw.ElapsedMilliseconds;
-        crcSink ^= crc.GetValue();
+        crcSink ^= crc.Value;
 
         var bbCrc = ByteBuffer.Wrap(data64k);
         for (int i = 0; i < 200; i++)
@@ -56,7 +56,7 @@ internal static class Group3BuffersFiles
             crc.Update(bbCrc);
         }
         long crcBbMs = sw.ElapsedMilliseconds;
-        crcSink ^= crc.GetValue();
+        crcSink ^= crc.Value;
 
         byte[] raw = new byte[4096];
         for (int i = 0; i < raw.Length; i++) raw[i] = (byte)rng.NextInt();
@@ -567,13 +567,13 @@ internal static class Group3BuffersFiles
         @out.Section("CRC32");
         var rng = new Rng(0x3131_0003L);
         var crc = new CRC32();
-        @out.Line("init", crc.GetValue());
+        @out.Line("init", crc.Value);
         crc.Update(-1);
-        @out.Line("upd.neg1", crc.GetValue());
+        @out.Line("upd.neg1", crc.Value);
         crc.Update(0x12345678);
-        @out.Line("upd.bigInt", crc.GetValue());
+        @out.Line("upd.bigInt", crc.Value);
         crc.Reset();
-        @out.Line("afterReset", crc.GetValue());
+        @out.Line("afterReset", crc.Value);
         @out.Count(4);
 
         @out.Line("upd.null", @out.Catch(() => crc.Update(null!, 0, 0)));
@@ -586,7 +586,7 @@ internal static class Group3BuffersFiles
         ByteBuffer bb = ByteBuffer.Wrap(buf, 7, 123);
         crc.Reset();
         crc.Update(bb);
-        @out.Line("updBB.val", crc.GetValue());
+        @out.Line("updBB.val", crc.Value);
         @out.Line("updBB.pos", bb.Position);
         @out.Line("updBB.lim", bb.Limit);
         @out.Count(3);
@@ -611,11 +611,11 @@ internal static class Group3BuffersFiles
                     @out.Mix(sub.Position);
                     break;
                 case 3: crc.Reset(); break;
-                default: @out.Mix(crc.GetValue()); break;
+                default: @out.Mix(crc.Value); break;
             }
             @out.Count();
         }
-        @out.Mix(crc.GetValue());
+        @out.Mix(crc.Value);
         @out.DigestLine("crc.rand");
 
         var cosCrc = new CRC32();
@@ -625,14 +625,14 @@ internal static class Group3BuffersFiles
             cos.Write(new byte[] { 10, 20, 30, 40 }, 1, 2);
             cos.Flush();
         }
-        @out.Line("cos.val", cosCrc.GetValue());
+        @out.Line("cos.val", cosCrc.Value);
         @out.Line("cos.len", baos.ToArray().Length);
 
         var errCrc = new CRC32();
         var failing = new FailingStream();
         var errCos = new CheckedOutputStream(failing, errCrc);
         @out.Line("cos.err", @out.Catch(() => errCos.Write(new byte[] { 1, 2, 3 }, 0, 3)));
-        @out.Line("cos.errCrc", errCrc.GetValue());
+        @out.Line("cos.errCrc", errCrc.Value);
         @out.Count(3);
 
         @out.EndSection("CRC32");
@@ -660,7 +660,7 @@ internal static class Group3BuffersFiles
         d.Finish();
         var bos = new MemoryStream();
         byte[] buf = new byte[chunkSize];
-        while (!d.Finished())
+        while (!d.Finished)
             bos.Write(buf, 0, d.Deflate(buf, 0, buf.Length));
         d.End();
         d.End();
@@ -676,12 +676,12 @@ internal static class Group3BuffersFiles
             inf.SetInput(compressed, 0, compressed.Length);
             var bos = new MemoryStream();
             byte[] buf = new byte[chunkSize];
-            while (!inf.Finished())
+            while (!inf.Finished)
             {
                 int n = inf.Inflate(buf, 0, buf.Length);
                 bos.Write(buf, 0, n);
-                if (n == 0 && !inf.Finished())
-                    return $"stuck, needsInput={(inf.NeedsInput() ? "true" : "false")} needsDictionary={(inf.NeedsDictionary() ? "true" : "false")}";
+                if (n == 0 && !inf.Finished)
+                    return $"stuck, needsInput={(inf.NeedsInput ? "true" : "false")} needsDictionary={(inf.NeedsDictionary ? "true" : "false")}";
             }
             return bos.ToArray().AsSpan().SequenceEqual(expected) ? "same" : "different";
         }
@@ -746,12 +746,12 @@ internal static class Group3BuffersFiles
             rd.Reset();
             rd.SetDictionary(dict, 0, iter);
             rd.SetInput(rep, iter * 10, 120);
-            @out.Mix(rd.NeedsInput());
+            @out.Mix(rd.NeedsInput);
             rd.Finish();
             byte[] cbuf = new byte[512];
             int clen = rd.Deflate(cbuf, 0, cbuf.Length);
-            @out.Mix(rd.Finished());
-            @out.Mix(rd.NeedsInput());
+            @out.Mix(rd.Finished);
+            @out.Mix(rd.NeedsInput);
             ri.Reset();
             ri.SetDictionary(dict, 0, iter);
             // a byte more than there is, as Lucene does it
@@ -759,7 +759,7 @@ internal static class Group3BuffersFiles
             byte[] obuf = new byte[iter % 2 == 0 ? 256 : 120];
             int olen = ri.Inflate(obuf, 0, obuf.Length);
             @out.Mix(olen);
-            @out.Mix(ri.Finished());
+            @out.Mix(ri.Finished);
             @out.Mix(rep.AsSpan(iter * 10, 120).SequenceEqual(obuf.AsSpan(0, olen)));
             @out.Count();
         }
@@ -818,7 +818,7 @@ internal static class Group3BuffersFiles
                     for (int i = 0; i < n; i++) @out.Mix(buffer[i]);
                 }
 
-                @out.Line($"zip.{name}.{entries}", $"{entry.GetName()} {(entry.IsDirectory() ? "directory" : "file")} {length}");
+                @out.Line($"zip.{name}.{entries}", $"{entry.Name} {(entry.IsDirectory ? "directory" : "file")} {length}");
                 if (entries % 2 == 0) zip.CloseEntry();
             }
 
@@ -901,7 +901,7 @@ internal static class Group3BuffersFiles
             {
                 FileSystemInfo p = root.Resolve(nm);
                 Uri u = p.ToUri();
-                FileSystemInfo rt = FileSystems.GetDefault().Provider().GetPath(u);
+                FileSystemInfo rt = FileSystems.Default.Provider.GetPath(u);
                 @out.Line("uri." + nm, string.Equals(rt.FullName, p.FullName, StringComparison.Ordinal));
                 @out.Count();
             }
@@ -930,7 +930,7 @@ internal static class Group3BuffersFiles
             @out.Line("writer.noBom", utf8Sample.AsSpan().SequenceEqual(diskBytes));
             @out.Line("readString", Files.ReadString(new DirectoryInfo(fileA.FullName)).Replace("\n", "|"));
             @out.Line("readAllLines", string.Join("|", Files.ReadAllLines(fileA)));
-            @out.Line("size", Files.Size(fileA));
+            @out.Line("size", Files.GetSize(fileA));
             @out.Line("isRegular", Files.IsRegularFile(fileA));
             @out.Line("isDirOnFile", Files.IsDirectory(fileA));
             @out.Line("isReadable", Files.IsReadable(fileA));
@@ -984,8 +984,8 @@ internal static class Group3BuffersFiles
 
             FileSystemInfo link = root.Resolve("a-link.txt");
             Files.CreateLink(link, fileA);
-            @out.Line("link.sameFile", FileSystems.GetDefault().Provider().IsSameFile(fileA, link));
-            // Documented in docs/java-to-csharp.md: BasicFileAttributes.FileKey() uses GetFileInformationByHandle on Windows (JDK 21 returns null)
+            @out.Line("link.sameFile", FileSystems.Default.Provider.IsSameFile(fileA, link));
+            // Documented in docs/java-to-csharp.md: BasicFileAttributes.FileKey uses GetFileInformationByHandle on Windows (JDK 21 returns null)
             Files.Delete(link);
             @out.Line("link.deleted", !Files.Exists(link));
             @out.Count(2);
@@ -1004,7 +1004,7 @@ internal static class Group3BuffersFiles
             }
             @out.Count();
 
-            @out.Line("checkAccess.missing", @out.Catch(() => FileSystems.GetDefault().Provider().CheckAccess(missing, [])));
+            @out.Line("checkAccess.missing", @out.Catch(() => FileSystems.Default.Provider.CheckAccess(missing, [])));
             @out.Line("readAttrs.missing", @out.Catch(() => Files.ReadAttributes(missing, typeof(BasicFileAttributes))));
             @out.Line("delete.missing", @out.Catch(() => Files.Delete(missing)));
             try
@@ -1038,16 +1038,16 @@ internal static class Group3BuffersFiles
             using (FileChannel fc = FileChannel.Open(f, OpenOption.CreateNew, OpenOption.Read, OpenOption.Write))
             {
                 @out.Line("fc.write", fc.Write(ByteBuffer.Wrap(payload)));
-                @out.Line("fc.posAfterW", fc.Position());
-                @out.Line("fc.size", fc.Count());
+                @out.Line("fc.posAfterW", fc.Position);
+                @out.Line("fc.size", fc.Count);
                 ByteBuffer patch = ByteBuffer.Wrap([(byte)'x', (byte)'y']);
                 @out.Line("fc.writePos", fc.Write(patch, 4));
-                @out.Line("fc.posUnchangedW", fc.Position());
+                @out.Line("fc.posUnchangedW", fc.Position);
                 @out.Line("fc.writePosNeg", @out.Catch(() => fc.Write(ByteBuffer.Wrap([1]), -1)));
 
                 ByteBuffer dst = ByteBuffer.Allocate(4);
                 @out.Line("fc.readPos", fc.Read(dst, 2));
-                @out.Line("fc.posUnchangedR", fc.Position());
+                @out.Line("fc.posUnchangedR", fc.Position);
                 @out.Line("fc.readPosBytes", Encoding.ASCII.GetString(dst.Array, 0, 4));
                 ByteBuffer zero = ByteBuffer.Allocate(0);
                 @out.Line("fc.readZeroAtEof", fc.Read(zero, 100));
@@ -1058,22 +1058,22 @@ internal static class Group3BuffersFiles
 
                 @out.Line("fc.truncNeg", @out.Catch(() => fc.Truncate(-1)));
                 fc.Truncate(8);
-                @out.Line("fc.sizeAfterTrunc", fc.Count());
-                @out.Line("fc.posAfterTrunc", fc.Position());
+                @out.Line("fc.sizeAfterTrunc", fc.Count);
+                @out.Line("fc.posAfterTrunc", fc.Position);
                 fc.Force(true);
                 FileLock fl = fc.TryLock();
-                @out.Line("fl.validBefore", fl.IsValid());
+                @out.Line("fl.validBefore", fl.IsValid);
                 string flStr = fl.ToString();
                 @out.Line("fl.strValid", flStr[flStr.IndexOf('[')..]);
                 fl.Release();
-                @out.Line("fl.validAfterRel", fl.IsValid());
+                @out.Line("fl.validAfterRel", fl.IsValid);
                 string flRelStr = fl.ToString();
                 @out.Line("fl.strInvalid", flRelStr[flRelStr.IndexOf('[')..]);
                 @out.Count(2);
                 FileLock fl2 = fc.TryLock();
-                @out.Line("fl2.validOpen", fl2.IsValid());
+                @out.Line("fl2.validOpen", fl2.IsValid);
                 fc.Dispose();
-                @out.Line("fl2.validAfterClose", fl2.IsValid());
+                @out.Line("fl2.validAfterClose", fl2.IsValid);
                 @out.Count(16);
             }
 
@@ -1085,9 +1085,9 @@ internal static class Group3BuffersFiles
 
             using (SeekableByteChannel sbc = Files.NewByteChannel(f, OpenOption.Read, OpenOption.Write))
             {
-                @out.Line("sbc.isOpen", sbc.IsOpen());
-                @out.Line("sbc.size", sbc.Size());
-                sbc.Position(2);
+                @out.Line("sbc.isOpen", sbc.IsOpen);
+                @out.Line("sbc.size", sbc.Count);
+                sbc.SetPosition(2);
                 @out.Line("sbc.readRo", @out.Catch(() => sbc.Read(ByteBuffer.Allocate(2).AsReadOnlyBuffer())));
                 @out.Line("sbc.truncNeg", @out.Catch(() => sbc.Truncate(-1)));
                 try
@@ -1097,7 +1097,7 @@ internal static class Group3BuffersFiles
                     int n = cis!.Read(got, 0, got.Length);
                     @out.Line("cis.read", n + ":" + Encoding.ASCII.GetString(got, 0, n));
                     cis.Dispose();
-                    @out.Line("sbc.closedByCis", !sbc.IsOpen());
+                    @out.Line("sbc.closedByCis", !sbc.IsOpen);
                 }
                 catch (Exception e)
                 {
@@ -1121,12 +1121,12 @@ internal static class Group3BuffersFiles
 
             using (AsynchronousFileChannel afc = AsynchronousFileChannel.Open(f, new HashSet<OpenOption> { OpenOption.Read, OpenOption.Write }, null))
             {
-                @out.Line("afc.isOpen", afc.IsOpen());
-                @out.Line("afc.size", afc.Count());
+                @out.Line("afc.isOpen", afc.IsOpen);
+                @out.Line("afc.size", afc.Count);
                 @out.Line("afc.truncNeg", @out.Catch(() => afc.Truncate(-1)));
                 afc.Force(true);
                 afc.Dispose();
-                @out.Line("afc.afterClose", afc.IsOpen());
+                @out.Line("afc.afterClose", afc.IsOpen);
                 @out.Count(3);
             }
 

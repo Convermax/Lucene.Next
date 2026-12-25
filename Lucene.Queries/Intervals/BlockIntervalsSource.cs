@@ -40,26 +40,32 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         return new BlockIntervalIterator(iterators);
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int minExtent = 0;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            minExtent += subSource.MinExtent();
-        }
+            int minExtent = 0;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                minExtent += subSource.MinExtent;
+            }
 
-        return minExtent;
+            return minExtent;
+        }
     }
 
-    public override int MaxExtent()
+    public override int MaxExtent
     {
-        long maxExtent = 0;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            maxExtent += subSource.MaxExtent();
-        }
+            long maxExtent = 0;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                maxExtent += subSource.MaxExtent;
+            }
 
-        return (int)Math.Min(maxExtent, int.MaxValue);
+            return (int)Math.Min(maxExtent, int.MaxValue);
+        }
     }
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
@@ -95,20 +101,11 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
         {
         }
 
-        public override int Start()
-        {
-            return start;
-        }
+        public override int Start => start;
 
-        public override int End()
-        {
-            return end;
-        }
+        public override int End => end;
 
-        public override int Gaps()
-        {
-            return 0;
-        }
+        public override int Gaps => 0;
 
         public override int NextInterval()
         {
@@ -117,13 +114,13 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
             int i = 1;
             while (i < subIterators.Count)
             {
-                while (subIterators[i].Start() <= subIterators[i - 1].End())
+                while (subIterators[i].Start <= subIterators[i - 1].End)
                 {
                     if (subIterators[i].NextInterval() == IntervalIterator.NoMoreIntervals)
                         return start = end = IntervalIterator.NoMoreIntervals;
                 }
 
-                if (subIterators[i].Start() == subIterators[i - 1].End() + 1)
+                if (subIterators[i].Start == subIterators[i - 1].End + 1)
                 {
                     i = i + 1;
                 }
@@ -135,8 +132,8 @@ internal class BlockIntervalsSource : ConjunctionIntervalsSource
                 }
             }
 
-            start = subIterators[0].Start();
-            end = subIterators[subIterators.Count - 1].End();
+            start = subIterators[0].Start;
+            end = subIterators[subIterators.Count - 1].End;
             return start;
         }
 

@@ -14,18 +14,18 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         IndexWriter w2 = new IndexWriter(dir, iwc);
         r.Dispose();
-        AssertEquals(1, w2.GetDocStats().maxDoc);
+        AssertEquals(1, w2.GetDocStats().MaxDoc);
         w2.AddDocument(new Document());
-        AssertEquals(2, w2.GetDocStats().maxDoc);
+        AssertEquals(2, w2.GetDocStats().MaxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
-        AssertEquals(2, r2.MaxDoc());
+        AssertEquals(2, r2.MaxDoc);
         r2.Dispose();
         dir.Dispose();
     }
@@ -38,18 +38,18 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         IndexWriter w2 = new IndexWriter(dir, iwc);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         r.Dispose();
-        AssertEquals(1, w2.GetDocStats().maxDoc);
+        AssertEquals(1, w2.GetDocStats().MaxDoc);
         w2.AddDocument(new Document());
-        AssertEquals(2, w2.GetDocStats().maxDoc);
+        AssertEquals(2, w2.GetDocStats().MaxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
-        AssertEquals(2, r2.MaxDoc());
+        AssertEquals(2, r2.MaxDoc);
         r2.Dispose();
         dir.Dispose();
     }
@@ -63,7 +63,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         w.Rollback();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
@@ -82,10 +82,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Commit();
         w.AddDocument(new Document());
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(2, r.MaxDoc());
+        AssertEquals(2, r.MaxDoc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
@@ -103,13 +103,13 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         // Add another doc
         w.AddDocument(new Document());
-        AssertEquals(2, w.GetDocStats().maxDoc);
+        AssertEquals(2, w.GetDocStats().MaxDoc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
@@ -137,10 +137,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         {
             if (Verbose)
             {
-                JavaSystem.Out.Println("\nITER op=" + op + " nrtReaderNumDocs=" + nrtReaderNumDocs + " writerNumDocs=" + writerNumDocs + " r=" + r + " r.numDocs()=" + r.NumDocs());
+                JavaSystem.Out.Println("\nITER op=" + op + " nrtReaderNumDocs=" + nrtReaderNumDocs + " writerNumDocs=" + writerNumDocs + " r=" + r + " r.numDocs()=" + r.NumDocs);
             }
 
-            AssertEquals(nrtReaderNumDocs, r.NumDocs());
+            AssertEquals(nrtReaderNumDocs, r.NumDocs);
             int x = Random().NextInt(5);
             switch (x)
             {
@@ -219,7 +219,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                             JavaSystem.Out.Println("    reader is unchanged");
                         }
 
-                        AssertEquals(nrtReaderNumDocs, r.NumDocs());
+                        AssertEquals(nrtReaderNumDocs, r.NumDocs);
                     }
 
                     commitAfterNRT = false;
@@ -232,13 +232,13 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         {
                             if (Verbose)
                             {
-                                JavaSystem.Out.Println("  close writer and open new writer from non-NRT reader numDocs=" + w.GetDocStats().numDocs);
+                                JavaSystem.Out.Println("  close writer and open new writer from non-NRT reader numDocs=" + w.GetDocStats().NumDocs);
                             }
 
                             w.Dispose();
                             r.Dispose();
                             r = DirectoryReader.Open(dir);
-                            AssertEquals(writerNumDocs, r.NumDocs());
+                            AssertEquals(writerNumDocs, r.NumDocs);
                             nrtReaderNumDocs = writerNumDocs;
                             nrtLiveIDs = new HashSet<int>(liveIDs);
                         }
@@ -246,14 +246,14 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         {
                             if (Verbose)
                             {
-                                JavaSystem.Out.Println("  rollback writer and open new writer from NRT reader numDocs=" + w.GetDocStats().numDocs);
+                                JavaSystem.Out.Println("  rollback writer and open new writer from NRT reader numDocs=" + w.GetDocStats().NumDocs);
                             }
 
                             w.Rollback();
                         }
 
                         IndexWriterConfig iwc = NewIndexWriterConfig();
-                        iwc.SetIndexCommit(r.GetIndexCommit());
+                        iwc.SetIndexCommit(r.IndexCommit);
                         w = new IndexWriter(dir, iwc);
                         writerNumDocs = nrtReaderNumDocs;
                         liveIDs = new HashSet<int>(nrtLiveIDs);
@@ -287,17 +287,17 @@ public class TestIndexWriterFromReader : LuceneTestCase
         doc.Add(NewStringField("f0", "foo", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         doc = new Document();
         doc.Add(NewStringField("f1", "foo", Field.Store.No));
         w.AddDocument(doc);
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         r.Dispose();
-        AssertEquals(2, r2.MaxDoc());
+        AssertEquals(2, r2.MaxDoc);
         w.Rollback();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r2.GetIndexCommit());
+        iwc.SetIndexCommit(r2.IndexCommit);
         IndexWriter w2 = new IndexWriter(dir, iwc);
         r2.Dispose();
         doc = new Document();
@@ -315,11 +315,11 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetOpenMode(OpenMode.Create);
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
@@ -335,8 +335,8 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
-        IndexCommit commit = r.GetIndexCommit();
+        AssertEquals(1, r.MaxDoc);
+        IndexCommit commit = r.IndexCommit;
         r.Dispose();
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -355,23 +355,23 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.AddDocument(new Document());
         w.Commit();
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         w.AddDocument(new Document());
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         r2.Dispose();
         w.Rollback();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         w = new IndexWriter(dir, iwc);
-        AssertEquals(1, w.GetDocStats().numDocs);
+        AssertEquals(1, w.GetDocStats().NumDocs);
         r.Dispose();
         DirectoryReader r3 = DirectoryReader.Open(w);
-        AssertEquals(1, r3.NumDocs());
+        AssertEquals(1, r3.NumDocs);
         w.AddDocument(new Document());
         DirectoryReader r4 = DirectoryReader.OpenIfChanged(r3);
         r3.Dispose();
-        AssertEquals(2, r4.NumDocs());
+        AssertEquals(2, r4.NumDocs);
         r4.Dispose();
         w.Dispose();
         IOUtils.Dispose(r, dir);
@@ -385,16 +385,16 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Commit();
         w.AddDocument(new Document());
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(2, r.MaxDoc());
+        AssertEquals(2, r.MaxDoc);
         w.Rollback();
         IndexWriterConfig iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         w = new IndexWriter(dir, iwc);
-        AssertEquals(2, w.GetDocStats().numDocs);
+        AssertEquals(2, w.GetDocStats().NumDocs);
         r.Dispose();
         w.Dispose();
         DirectoryReader r2 = DirectoryReader.Open(dir);
-        AssertEquals(2, r2.NumDocs());
+        AssertEquals(2, r2.NumDocs);
         IOUtils.Dispose(r2, dir);
     }
 
@@ -410,17 +410,17 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Commit();
         w.AddDocument(new Document());
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertEquals(2, r.MaxDoc());
+        AssertEquals(2, r.MaxDoc);
         w.AddDocument(new Document());
         DirectoryReader r2 = DirectoryReader.Open(w);
-        AssertEquals(3, r2.MaxDoc());
+        AssertEquals(3, r2.MaxDoc);
         IOUtils.Dispose(r2, w);
         // r is not stale because, even though we've committed the original writer since it was open, we
         // are keeping all commit points:
         iwc = NewIndexWriterConfig();
-        iwc.SetIndexCommit(r.GetIndexCommit());
+        iwc.SetIndexCommit(r.IndexCommit);
         IndexWriter w2 = new IndexWriter(dir, iwc);
-        AssertEquals(2, w2.GetDocStats().maxDoc);
+        AssertEquals(2, w2.GetDocStats().MaxDoc);
         IOUtils.Dispose(r, w2, dir);
     }
 

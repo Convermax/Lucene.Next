@@ -26,13 +26,13 @@ public class NormalizeCharMap
                 map.GetFirstArc(scratchArc);
                 if (FST.TargetHasArcs(scratchArc))
                 {
-                    map.ReadFirstRealTargetArc(scratchArc.Target(), scratchArc, fstReader);
+                    map.ReadFirstRealTargetArc(scratchArc.Target, scratchArc, fstReader);
                     while (true)
                     {
-                        if (Asserts.Enabled && !(scratchArc.Label() != FST.EndLabel))
+                        if (Asserts.Enabled && !(scratchArc.Label != FST.EndLabel))
                             throw new InvalidOperationException("scratchArc.Label()!=FST.END_LABEL");
-                        cachedRootArcs.Put((char)scratchArc.Label(), new FST.Arc<CharsRef>().CopyFrom(scratchArc));
-                        if (scratchArc.IsLast())
+                        cachedRootArcs.Put((char)scratchArc.Label, new FST.Arc<CharsRef>().CopyFrom(scratchArc));
+                        if (scratchArc.IsLast)
                         {
                             break;
                         }
@@ -91,15 +91,15 @@ public class NormalizeCharMap
             FST<CharsRef> map;
             try
             {
-                Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
+                Outputs<CharsRef> outputs = CharSequenceOutputs.Singleton;
                 FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.Byte2, outputs).Build();
                 IntsRefBuilder scratch = new IntsRefBuilder();
-                foreach (KeyValuePair<string, string> ent in pendingPairs.EntrySet())
+                foreach (KeyValuePair<string, string> ent in pendingPairs.GetEntrySet())
                 {
                     fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF16(ent.GetKey(), scratch), new CharsRef(ent.GetValue()));
                 }
 
-                map = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+                map = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
                 pendingPairs.Clear();
             }
             catch (IOException ioe)

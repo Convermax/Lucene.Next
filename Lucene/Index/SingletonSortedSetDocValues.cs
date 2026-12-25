@@ -20,9 +20,9 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     /// </summary>
     public SingletonSortedSetDocValues(SortedDocValues @in)
     {
-        if (@in.DocID() != -1)
+        if (@in.DocID != -1)
         {
-            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID());
+            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID);
         }
 
         this.@in = @in;
@@ -31,37 +31,34 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     /// <summary>
     /// Return the wrapped <see cref="SortedDocValues"/>
     /// </summary>
-    public SortedDocValues GetSortedDocValues()
+    public SortedDocValues SortedDocValues
     {
-        if (@in.DocID() != -1)
+        get
         {
-            throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID());
+            if (@in.DocID != -1)
+            {
+                throw new InvalidOperationException("iterator has already been used: docID=" + @in.DocID);
+            }
+
+            return @in;
         }
-
-        return @in;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override long NextOrd()
     {
         return ord;
     }
 
-    public override int DocValueCount()
-    {
-        return 1;
-    }
+    public override int DocValueCount => 1;
 
     public override int NextDoc()
     {
         int docID = @in.NextDoc();
         if (docID != NoMoreDocs)
         {
-            ord = @in.OrdValue();
+            ord = @in.OrdValue;
         }
 
         return docID;
@@ -72,7 +69,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         int docID = @in.Advance(target);
         if (docID != NoMoreDocs)
         {
-            ord = @in.OrdValue();
+            ord = @in.OrdValue;
         }
 
         return docID;
@@ -82,7 +79,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     {
         if (@in.AdvanceExact(target))
         {
-            ord = @in.OrdValue();
+            ord = @in.OrdValue;
             return true;
         }
 
@@ -94,10 +91,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         @in.IntoBitSet(upTo, bitSet, offset);
     }
 
-    public override int DocIDRunEnd()
-    {
-        return @in.DocIDRunEnd();
-    }
+    public override int DocIDRunEnd => @in.DocIDRunEnd;
 
     public override BytesRef LookupOrd(long ord)
     {
@@ -105,23 +99,17 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         return @in.LookupOrd((int)ord);
     }
 
-    public override long GetValueCount()
-    {
-        return @in.GetValueCount();
-    }
+    public override long ValueCount => @in.ValueCount;
 
     public override long LookupTerm(BytesRef key)
     {
         return @in.LookupTerm(key);
     }
 
-    public override TermsEnum TermsEnum()
+    public override TermsEnum GetTermsEnum()
     {
-        return @in.TermsEnum();
+        return @in.GetTermsEnum();
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

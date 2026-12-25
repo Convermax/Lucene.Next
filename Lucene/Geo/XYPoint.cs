@@ -38,18 +38,12 @@ public sealed class XYPoint : XYGeometry
     /// <summary>
     /// Returns latitude value at given index
     /// </summary>
-    public float GetX()
-    {
-        return x;
-    }
+    public float X => x;
 
     /// <summary>
     /// Returns longitude value at given index
     /// </summary>
-    public float GetY()
-    {
-        return y;
-    }
+    public float Y => y;
 
     protected internal override IComponent2D ToComponent2D()
     {

@@ -25,10 +25,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     /// <summary>
     /// Get the <see cref="MaxScoreCache"/>.
     /// </summary>
-    public MaxScoreCache GetMaxScoreCache()
-    {
-        return maxScoreCache;
-    }
+    public MaxScoreCache MaxScoreCache => maxScoreCache;
 
     /// <summary>
     /// Set the minimum competitive score.
@@ -98,7 +95,7 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     /// </summary>
     internal void EnsureCompetitive()
     {
-        int doc = DocID();
+        int doc = DocID;
         int advanceTarget = AdvanceTarget(doc);
         if (advanceTarget != doc)
         {
@@ -114,11 +111,11 @@ public sealed class ImpactsDISI : FilterDocIdSetIterator
     public override int NextDoc()
     {
         DocIdSetIterator @in = this.@in;
-        if (@in.DocID() < upTo)
+        if (@in.DocID < upTo)
         {
             return @in.NextDoc();
         }
 
-        return Advance(@in.DocID() + 1);
+        return Advance(@in.DocID + 1);
     }
 }

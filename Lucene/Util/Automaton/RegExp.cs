@@ -402,27 +402,27 @@ public class RegExp
     /// <summary>
     /// The type of expression
     /// </summary>
-    public readonly RegExpKind kind;
+    public readonly RegExpKind Kind;
     /// <summary>
     /// Child expressions held by a container type expression
     /// </summary>
-    public readonly RegExp exp1, exp2;
+    public readonly RegExp Exp1, Exp2;
     /// <summary>
     /// String expression
     /// </summary>
-    public readonly string s;
+    public readonly string S;
     /// <summary>
     /// Character expression
     /// </summary>
-    public readonly int c;
+    public readonly int C;
     /// <summary>
     /// Limits for repeatable type expressions
     /// </summary>
-    public readonly int min, max, digits;
+    public readonly int Min, Max, Digits;
     /// <summary>
     /// Extents for range type expressions
     /// </summary>
-    public readonly int[] from, to;
+    public readonly int[] From, To;
     // Parser variables
     private readonly string originalString;
     internal readonly int flags;
@@ -482,32 +482,32 @@ public class RegExp
                 throw new ArgumentException("end-of-string expected at position " + pos);
         }
 
-        kind = e.kind;
-        exp1 = e.exp1;
-        exp2 = e.exp2;
-        this.s = e.s;
-        c = e.c;
-        min = e.min;
-        max = e.max;
-        digits = e.digits;
-        from = e.from;
-        to = e.to;
+        Kind = e.Kind;
+        Exp1 = e.Exp1;
+        Exp2 = e.Exp2;
+        this.S = e.S;
+        C = e.C;
+        Min = e.Min;
+        Max = e.Max;
+        Digits = e.Digits;
+        From = e.From;
+        To = e.To;
     }
 
     internal RegExp(int flags, RegExpKind kind, RegExp exp1, RegExp exp2, string s, int c, int min, int max, int digits, int[] from, int[] to)
     {
         this.originalString = null;
-        this.kind = kind;
+        this.Kind = kind;
         this.flags = flags;
-        this.exp1 = exp1;
-        this.exp2 = exp2;
-        this.s = s;
-        this.c = c;
-        this.min = min;
-        this.max = max;
-        this.digits = digits;
-        this.from = from;
-        this.to = to;
+        this.Exp1 = exp1;
+        this.Exp2 = exp2;
+        this.S = s;
+        this.C = c;
+        this.Min = min;
+        this.Max = max;
+        this.Digits = digits;
+        this.From = from;
+        this.To = to;
     }
 
     // Simplified construction of container nodes
@@ -562,59 +562,59 @@ public class RegExp
     {
         IList<Automaton> list;
         Automaton a = null;
-        switch (kind)
+        switch (Kind)
         {
             case RegExpKind.RegexpUnion:
                 list = new List<Automaton>();
-                FindLeaves(exp1, RegExpKind.RegexpUnion, list, automata, automaton_provider);
-                FindLeaves(exp2, RegExpKind.RegexpUnion, list, automata, automaton_provider);
+                FindLeaves(Exp1, RegExpKind.RegexpUnion, list, automata, automaton_provider);
+                FindLeaves(Exp2, RegExpKind.RegexpUnion, list, automata, automaton_provider);
                 a = Operations.Union(list);
                 break;
             case RegExpKind.RegexpConcatenation:
                 list = new List<Automaton>();
-                FindLeaves(exp1, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
-                FindLeaves(exp2, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
+                FindLeaves(Exp1, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
+                FindLeaves(Exp2, RegExpKind.RegexpConcatenation, list, automata, automaton_provider);
                 a = Operations.Concatenate(list);
                 break;
             case RegExpKind.RegexpIntersection:
-                a = Operations.Intersection(exp1.ToAutomaton(automata, automaton_provider), exp2.ToAutomaton(automata, automaton_provider));
+                a = Operations.Intersection(Exp1.ToAutomaton(automata, automaton_provider), Exp2.ToAutomaton(automata, automaton_provider));
                 break;
             case RegExpKind.RegexpOptional:
-                a = Operations.Optional(exp1.ToAutomaton(automata, automaton_provider));
+                a = Operations.Optional(Exp1.ToAutomaton(automata, automaton_provider));
                 break;
             case RegExpKind.RegexpRepeat:
-                a = Operations.Repeat(exp1.ToAutomaton(automata, automaton_provider));
+                a = Operations.Repeat(Exp1.ToAutomaton(automata, automaton_provider));
                 break;
             case RegExpKind.RegexpRepeatMin:
-                a = exp1.ToAutomaton(automata, automaton_provider);
-                a = Operations.Repeat(a, min);
+                a = Exp1.ToAutomaton(automata, automaton_provider);
+                a = Operations.Repeat(a, Min);
                 break;
             case RegExpKind.RegexpRepeatMinmax:
-                a = exp1.ToAutomaton(automata, automaton_provider);
-                a = Operations.Repeat(a, min, max);
+                a = Exp1.ToAutomaton(automata, automaton_provider);
+                a = Operations.Repeat(a, Min, Max);
                 break;
             case RegExpKind.RegexpComplement:
                 // we don't support arbitrary complement, just "negated character class"
                 // this is just a list of characters (e.g. "a") or ranges (e.g. "b-d")
-                a = exp1.ToAutomaton(automata, automaton_provider);
+                a = Exp1.ToAutomaton(automata, automaton_provider);
                 a = Operations.Complement(a, int.MaxValue);
                 break;
             case RegExpKind.RegexpChar:
                 if (Check(CaseInsensitive))
                 {
-                    a = Automata.MakeCaseInsensitiveChar(c);
+                    a = Automata.MakeCaseInsensitiveChar(C);
                 }
                 else
                 {
-                    a = Automata.MakeChar(c);
+                    a = Automata.MakeChar(C);
                 }
 
                 break;
             case RegExpKind.RegexpCharRange:
-                a = Automata.MakeCharRange(from[0], to[0]);
+                a = Automata.MakeCharRange(From[0], To[0]);
                 break;
             case RegExpKind.RegexpCharClass:
-                a = Automata.MakeCharClass(from, to);
+                a = Automata.MakeCharClass(From, To);
                 break;
             case RegExpKind.RegexpAnychar:
                 a = Automata.MakeAnyChar();
@@ -625,11 +625,11 @@ public class RegExp
             case RegExpKind.RegexpString:
                 if (Check(CaseInsensitive))
                 {
-                    a = Automata.MakeCaseInsensitiveString(s);
+                    a = Automata.MakeCaseInsensitiveString(S);
                 }
                 else
                 {
-                    a = Automata.MakeString(s);
+                    a = Automata.MakeString(S);
                 }
 
                 break;
@@ -640,14 +640,14 @@ public class RegExp
                 Automaton? aa = null;
                 if (automata != null)
                 {
-                    aa = automata.GetValueOrDefault(s);
+                    aa = automata.GetValueOrDefault(S);
                 }
 
                 if (aa == null && automaton_provider != null)
                 {
                     try
                     {
-                        aa = automaton_provider(s);
+                        aa = automaton_provider(S);
                     }
                     catch (IOException e)
                     {
@@ -657,13 +657,13 @@ public class RegExp
 
                 if (aa == null)
                 {
-                    throw new ArgumentException("'" + s + "' not found");
+                    throw new ArgumentException("'" + S + "' not found");
                 }
 
                 a = aa;
                 break;
             case RegExpKind.RegexpInterval:
-                a = Automata.MakeDecimalInterval(min, max, digits);
+                a = Automata.MakeDecimalInterval(Min, Max, Digits);
                 break;
         }
 
@@ -725,17 +725,17 @@ public class RegExp
         for (int i = 0; i < numTransitions; i++)
         {
             scratch.GetNextTransition(transition);
-            rangeStarts.Add(transition.min);
-            rangeEnds.Add(transition.max);
+            rangeStarts.Add(transition.Min);
+            rangeEnds.Add(transition.Max);
         }
     }
 
     private void FindLeaves(RegExp exp, RegExpKind kind, IList<Automaton> list, Dictionary<string, Automaton> automata, AutomatonProvider automaton_provider)
     {
-        if (exp.kind == kind)
+        if (exp.Kind == kind)
         {
-            FindLeaves(exp.exp1, kind, list, automata, automaton_provider);
-            FindLeaves(exp.exp2, kind, list, automata, automaton_provider);
+            FindLeaves(exp.Exp1, kind, list, automata, automaton_provider);
+            FindLeaves(exp.Exp2, kind, list, automata, automaton_provider);
         }
         else
         {
@@ -746,10 +746,7 @@ public class RegExp
     /// <summary>
     /// The string that was used to construct the regex. Compare to toString.
     /// </summary>
-    public virtual string GetOriginalString()
-    {
-        return originalString;
-    }
+    public virtual string OriginalString => originalString;
 
     /// <summary>
     /// Constructs string from parsed regular expression.
@@ -779,73 +776,73 @@ public class RegExp
 
     internal virtual void ToStringBuilder(StringBuilder b)
     {
-        switch (kind)
+        switch (Kind)
         {
             case RegExpKind.RegexpUnion:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
                 b.Append("|");
-                exp2.ToStringBuilder(b);
+                Exp2.ToStringBuilder(b);
                 b.Append(")");
                 break;
             case RegExpKind.RegexpConcatenation:
-                exp1.ToStringBuilder(b);
-                exp2.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
+                Exp2.ToStringBuilder(b);
                 break;
             case RegExpKind.RegexpIntersection:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
                 b.Append("&");
-                exp2.ToStringBuilder(b);
+                Exp2.ToStringBuilder(b);
                 b.Append(")");
                 break;
             case RegExpKind.RegexpOptional:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
                 b.Append(")?");
                 break;
             case RegExpKind.RegexpRepeat:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
                 b.Append(")*");
                 break;
             case RegExpKind.RegexpRepeatMin:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
-                b.Append("){").Append(min).Append(",}");
+                Exp1.ToStringBuilder(b);
+                b.Append("){").Append(Min).Append(",}");
                 break;
             case RegExpKind.RegexpRepeatMinmax:
                 b.Append("(");
-                exp1.ToStringBuilder(b);
-                b.Append("){").Append(min).Append(",").Append(max).Append("}");
+                Exp1.ToStringBuilder(b);
+                b.Append("){").Append(Min).Append(",").Append(Max).Append("}");
                 break;
             case RegExpKind.RegexpComplement:
                 b.Append("~(");
-                exp1.ToStringBuilder(b);
+                Exp1.ToStringBuilder(b);
                 b.Append(")");
                 break;
             case RegExpKind.RegexpChar:
-                EscapeCharIfNeeded(b, c);
+                EscapeCharIfNeeded(b, C);
                 break;
             case RegExpKind.RegexpCharRange:
                 b.Append("[");
-                EscapeCharIfNeeded(b, from[0]);
+                EscapeCharIfNeeded(b, From[0]);
                 b.Append("-");
-                EscapeCharIfNeeded(b, to[0]);
+                EscapeCharIfNeeded(b, To[0]);
                 b.Append("]");
                 break;
             case RegExpKind.RegexpCharClass:
                 b.Append("[");
-                for (int i = 0; i < from.Length; i++)
+                for (int i = 0; i < From.Length; i++)
                 {
-                    if (from[i] == to[i])
+                    if (From[i] == To[i])
                     {
-                        b.Append("\\").AppendCodePoint(from[i]);
+                        b.Append("\\").AppendCodePoint(From[i]);
                     }
                     else
                     {
-                        b.Append("\\").AppendCodePoint(from[i]);
-                        b.Append("-\\").AppendCodePoint(to[i]);
+                        b.Append("\\").AppendCodePoint(From[i]);
+                        b.Append("-\\").AppendCodePoint(To[i]);
                     }
                 }
 
@@ -858,24 +855,24 @@ public class RegExp
                 b.Append("#");
                 break;
             case RegExpKind.RegexpString:
-                b.Append("\"").Append(s).Append("\"");
+                b.Append("\"").Append(S).Append("\"");
                 break;
             case RegExpKind.RegexpAnystring:
                 b.Append("@");
                 break;
             case RegExpKind.RegexpAutomaton:
-                b.Append("<").Append(s).Append(">");
+                b.Append("<").Append(S).Append(">");
                 break;
             case RegExpKind.RegexpInterval:
-                string s1 = Convert.ToString(min, CultureInfo.InvariantCulture);
-                string s2 = Convert.ToString(max, CultureInfo.InvariantCulture);
+                string s1 = Convert.ToString(Min, CultureInfo.InvariantCulture);
+                string s2 = Convert.ToString(Max, CultureInfo.InvariantCulture);
                 b.Append("<");
-                if (digits > 0)
-                    for (int i = s1.Length; i < digits; i++)
+                if (Digits > 0)
+                    for (int i = s1.Length; i < Digits; i++)
                         b.Append('0');
                 b.Append(s1).Append("-");
-                if (digits > 0)
-                    for (int i = s2.Length; i < digits; i++)
+                if (Digits > 0)
+                    for (int i = s2.Length; i < Digits; i++)
                         b.Append('0');
                 b.Append(s2).Append(">");
                 break;
@@ -894,103 +891,103 @@ public class RegExp
 
     internal virtual void ToStringTree(StringBuilder b, string indent)
     {
-        switch (kind)
+        switch (Kind)
         {
             case RegExpKind.RegexpUnion:
             case RegExpKind.RegexpConcatenation:
             case RegExpKind.RegexpIntersection:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append('\n');
-                exp1.ToStringTree(b, indent + "  ");
-                exp2.ToStringTree(b, indent + "  ");
+                Exp1.ToStringTree(b, indent + "  ");
+                Exp2.ToStringTree(b, indent + "  ");
                 break;
             case RegExpKind.RegexpOptional:
             case RegExpKind.RegexpRepeat:
             case RegExpKind.RegexpComplement:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append('\n');
-                exp1.ToStringTree(b, indent + "  ");
+                Exp1.ToStringTree(b, indent + "  ");
                 break;
             case RegExpKind.RegexpRepeatMin:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" min=");
-                b.Append(min);
+                b.Append(Min);
                 b.Append('\n');
-                exp1.ToStringTree(b, indent + "  ");
+                Exp1.ToStringTree(b, indent + "  ");
                 break;
             case RegExpKind.RegexpRepeatMinmax:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" min=");
-                b.Append(min);
+                b.Append(Min);
                 b.Append(" max=");
-                b.Append(max);
+                b.Append(Max);
                 b.Append('\n');
-                exp1.ToStringTree(b, indent + "  ");
+                Exp1.ToStringTree(b, indent + "  ");
                 break;
             case RegExpKind.RegexpChar:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" char=");
-                b.AppendCodePoint(c);
+                b.AppendCodePoint(C);
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpCharRange:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" from=");
-                b.AppendCodePoint(from[0]);
+                b.AppendCodePoint(From[0]);
                 b.Append(" to=");
-                b.AppendCodePoint(to[0]);
+                b.AppendCodePoint(To[0]);
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpCharClass:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" starts=");
-                b.Append(ToHexString(from));
+                b.Append(ToHexString(From));
                 b.Append(" ends=");
-                b.Append(ToHexString(to));
+                b.Append(ToHexString(To));
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpAnychar:
             case RegExpKind.RegexpEmpty:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpString:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append(" string=");
-                b.Append(s);
+                b.Append(S);
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpAnystring:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpAutomaton:
                 b.Append(indent);
-                b.Append(kind.Name());
+                b.Append(Kind.Name());
                 b.Append('\n');
                 break;
             case RegExpKind.RegexpInterval:
                 b.Append(indent);
-                b.Append(kind.Name());
-                string s1 = Convert.ToString(min, CultureInfo.InvariantCulture);
-                string s2 = Convert.ToString(max, CultureInfo.InvariantCulture);
+                b.Append(Kind.Name());
+                string s1 = Convert.ToString(Min, CultureInfo.InvariantCulture);
+                string s2 = Convert.ToString(Max, CultureInfo.InvariantCulture);
                 b.Append("<");
-                if (digits > 0)
-                    for (int i = s1.Length; i < digits; i++)
+                if (Digits > 0)
+                    for (int i = s1.Length; i < Digits; i++)
                         b.Append('0');
                 b.Append(s1).Append("-");
-                if (digits > 0)
-                    for (int i = s2.Length; i < digits; i++)
+                if (Digits > 0)
+                    for (int i = s2.Length; i < Digits; i++)
                         b.Append('0');
                 b.Append(s2).Append(">");
                 b.Append('\n');
@@ -1031,23 +1028,23 @@ public class RegExp
 
     internal virtual void GetIdentifiers(HashSet<string> set)
     {
-        switch (kind)
+        switch (Kind)
         {
             case RegExpKind.RegexpUnion:
             case RegExpKind.RegexpConcatenation:
             case RegExpKind.RegexpIntersection:
-                exp1.GetIdentifiers(set);
-                exp2.GetIdentifiers(set);
+                Exp1.GetIdentifiers(set);
+                Exp2.GetIdentifiers(set);
                 break;
             case RegExpKind.RegexpOptional:
             case RegExpKind.RegexpRepeat:
             case RegExpKind.RegexpRepeatMin:
             case RegExpKind.RegexpRepeatMinmax:
             case RegExpKind.RegexpComplement:
-                exp1.GetIdentifiers(set);
+                Exp1.GetIdentifiers(set);
                 break;
             case RegExpKind.RegexpAutomaton:
-                set.Add(s);
+                set.Add(S);
                 break;
             case RegExpKind.RegexpAnychar:
             case RegExpKind.RegexpAnystring:
@@ -1069,18 +1066,18 @@ public class RegExp
 
     internal static RegExp MakeConcatenation(int flags, RegExp exp1, RegExp exp2)
     {
-        if ((exp1.kind == RegExpKind.RegexpChar || exp1.kind == RegExpKind.RegexpString) && (exp2.kind == RegExpKind.RegexpChar || exp2.kind == RegExpKind.RegexpString))
+        if ((exp1.Kind == RegExpKind.RegexpChar || exp1.Kind == RegExpKind.RegexpString) && (exp2.Kind == RegExpKind.RegexpChar || exp2.Kind == RegExpKind.RegexpString))
             return MakeString(flags, exp1, exp2);
         RegExp rexp1, rexp2;
-        if (exp1.kind == RegExpKind.RegexpConcatenation && (exp1.exp2.kind == RegExpKind.RegexpChar || exp1.exp2.kind == RegExpKind.RegexpString) && (exp2.kind == RegExpKind.RegexpChar || exp2.kind == RegExpKind.RegexpString))
+        if (exp1.Kind == RegExpKind.RegexpConcatenation && (exp1.Exp2.Kind == RegExpKind.RegexpChar || exp1.Exp2.Kind == RegExpKind.RegexpString) && (exp2.Kind == RegExpKind.RegexpChar || exp2.Kind == RegExpKind.RegexpString))
         {
-            rexp1 = exp1.exp1;
-            rexp2 = MakeString(flags, exp1.exp2, exp2);
+            rexp1 = exp1.Exp1;
+            rexp2 = MakeString(flags, exp1.Exp2, exp2);
         }
-        else if ((exp1.kind == RegExpKind.RegexpChar || exp1.kind == RegExpKind.RegexpString) && exp2.kind == RegExpKind.RegexpConcatenation && (exp2.exp1.kind == RegExpKind.RegexpChar || exp2.exp1.kind == RegExpKind.RegexpString))
+        else if ((exp1.Kind == RegExpKind.RegexpChar || exp1.Kind == RegExpKind.RegexpString) && exp2.Kind == RegExpKind.RegexpConcatenation && (exp2.Exp1.Kind == RegExpKind.RegexpChar || exp2.Exp1.Kind == RegExpKind.RegexpString))
         {
-            rexp1 = MakeString(flags, exp1, exp2.exp1);
-            rexp2 = exp2.exp2;
+            rexp1 = MakeString(flags, exp1, exp2.Exp1);
+            rexp2 = exp2.Exp2;
         }
         else
         {
@@ -1094,14 +1091,14 @@ public class RegExp
     private static RegExp MakeString(int flags, RegExp exp1, RegExp exp2)
     {
         StringBuilder b = new StringBuilder();
-        if (exp1.kind == RegExpKind.RegexpString)
-            b.Append(exp1.s);
+        if (exp1.Kind == RegExpKind.RegexpString)
+            b.Append(exp1.S);
         else
-            b.AppendCodePoint(exp1.c);
-        if (exp2.kind == RegExpKind.RegexpString)
-            b.Append(exp2.s);
+            b.AppendCodePoint(exp1.C);
+        if (exp2.Kind == RegExpKind.RegexpString)
+            b.Append(exp2.S);
         else
-            b.AppendCodePoint(exp2.c);
+            b.AppendCodePoint(exp2.C);
         return MakeString(flags, b.ToString());
     }
 

@@ -49,7 +49,7 @@ public abstract class CharacterDefinition
     /// <summary>
     /// Functional interface to lookup character class
     /// </summary>
-    public interface LookupCharacterClass
+    public interface ILookupCharacterClass
     {
         /// <summary>
         /// looks up character class for given class name

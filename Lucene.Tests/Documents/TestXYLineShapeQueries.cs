@@ -31,7 +31,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
                 XYLine l = (XYLine)shapes[i];
                 if (random.NextBoolean() && l != null)
                 {
-                    int v = random.NextInt(l.NumPoints() - 1);
+                    int v = random.NextInt(l.NumPoints - 1);
                     x[j] = l.GetX(v);
                     y[j] = l.GetY(v);
                 }

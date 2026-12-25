@@ -8,7 +8,7 @@ public class TopFieldDocs : TopDocs
     /// <summary>
     /// The fields which were used to sort results by.
     /// </summary>
-    public SortField[] fields;
+    public SortField[] Fields;
     /// <summary>
     /// Creates one of these objects.
     /// </summary>
@@ -17,6 +17,6 @@ public class TopFieldDocs : TopDocs
     /// <param name = "fields">The sort criteria used to find the top hits.</param>
     public TopFieldDocs(TotalHits totalHits, ScoreDoc[] scoreDocs, SortField[] fields) : base(totalHits, scoreDocs)
     {
-        this.fields = fields;
+        this.Fields = fields;
     }
 }

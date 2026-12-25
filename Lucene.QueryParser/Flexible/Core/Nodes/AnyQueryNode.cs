@@ -40,28 +40,25 @@ public class AnyQueryNode : AndQueryNode
         }
     }
 
-    public virtual int GetMinimumMatchingElements()
-    {
-        return this.minimumMatchingElements;
-    }
+    public virtual int MinimumMatchingElements => this.minimumMatchingElements;
 
     /// <summary>
     /// </summary>
     /// <returns>the field or null if the field is unspecified</returns>
-    public virtual CharSequence GetField()
-    {
-        return this.field;
-    }
+    public virtual CharSequence Field => this.field;
 
     /// <summary>
     /// </summary>
     /// <returns>the field as a String or null if the field is unspecified</returns>
-    public virtual string GetFieldAsString()
+    public virtual string FieldAsString
     {
-        if (this.field == null)
-            return null;
-        else
-            return this.field.ToString();
+        get
+        {
+            if (this.field == null)
+                return null;
+            else
+                return this.field.ToString();
+        }
     }
 
     /// <summary>

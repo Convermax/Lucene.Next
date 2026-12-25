@@ -115,7 +115,7 @@ public class DateTools
     public static long Round(long time, Resolution? resolution)
     {
         Calendar calInstance = TlCal.Value;
-        calInstance.SetTimeInMillis(time);
+        calInstance.TimeInMillis = time;
         switch (resolution)
         {
             case Resolution.Year:
@@ -158,7 +158,7 @@ public class DateTools
                 throw new ArgumentException("unknown resolution " + resolution?.Name());
         }
 
-        return calInstance.GetTimeInMillis();
+        return calInstance.TimeInMillis;
     }
 
     /// <summary>

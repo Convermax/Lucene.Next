@@ -50,7 +50,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
-            customType.SetStoreTermVectorOffsets(true);
+            customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
             doc.Add(new NumericDocValuesField("dv", 5));
             int idUpto = 0;
@@ -129,7 +129,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
-            ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
             dir.SetMaxSizeInBytes(4 * 1024 + 20 * iter);
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
@@ -158,7 +158,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             catch (ObjectDisposedException)
             {
                 // OK: abort closes the writer
-                AssertTrue(writer.IsDeleterClosed());
+                AssertTrue(writer.IsDeleterClosed);
             }
             finally
             {
@@ -189,7 +189,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 IndexerThread[] threads = new IndexerThread[NUM_THREADS];
                 using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
                 {
-                    ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+                    ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
                     CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
                     for (int i = 0; i < NUM_THREADS; i++)
                     {
@@ -208,7 +208,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         for (int i = 0; i < NUM_THREADS; i++)
                         {
                             docsAdded += threads[i].addCount;
-                            if (!threads[i].IsAlive())
+                            if (!threads[i].IsAlive)
                             {
                                 Fail("thread failed before indexing a single document: " + threads[i]);
                             }
@@ -265,7 +265,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
-            ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
             for (int i = 0; i < NUM_THREADS; i++)
@@ -293,7 +293,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             catch (ObjectDisposedException)
             {
                 // OK: abort closes the writer
-                AssertTrue(writer.IsDeleterClosed());
+                AssertTrue(writer.IsDeleterClosed);
             }
             catch (IOException)
             {
@@ -314,13 +314,13 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             {
                 IndexReader reader = DirectoryReader.Open(dir);
                 IBits delDocs = MultiBits.GetLiveDocs(reader);
-                StoredFields storedFields = reader.StoredFields();
-                TermVectors termVectors = reader.TermVectors();
-                for (int j = 0; j < reader.MaxDoc(); j++)
+                StoredFields storedFields = reader.GetStoredFields();
+                TermVectors termVectors = reader.GetTermVectors();
+                for (int j = 0; j < reader.MaxDoc; j++)
                 {
                     if (delDocs == null || !delDocs[j])
                     {
-                        storedFields.Document(j);
+                        storedFields.GetDocument(j);
                         Fields? dummy = termVectors[j];
                     }
                 }
@@ -338,7 +338,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false);
-        if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
+        if (iwc.MergeScheduler is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
         }
@@ -348,7 +348,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
         for (int i = 0; i < 6; i++)
             writer.AddDocument(doc);
@@ -367,7 +367,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             writer.Commit();
             writer.Dispose();
         });
-        AssertTrue(writer.IsDeleterClosed());
+        AssertTrue(writer.IsDeleterClosed);
         dir.Dispose();
     }
 
@@ -514,7 +514,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             AssertFalse("Failed due to: " + thread2.failure, thread2.failed);
             // now verify that we have two documents in the index
             IndexReader reader = DirectoryReader.Open(dir);
-            AssertEquals("IndexReader should have one document per thread running", 2, reader.NumDocs());
+            AssertEquals("IndexReader should have one document per thread running", 2, reader.NumDocs);
             reader.Dispose();
         }
     }
@@ -747,7 +747,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             DirectoryReader open = DirectoryReader.Open(writer.w);
-            AssertEquals(open.NumDocs(), 1);
+            AssertEquals(open.NumDocs, 1);
             barrier.Await();
             try
             {
@@ -765,7 +765,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         open = newReader;
                     }
 
-                    AssertEquals(open.NumDocs(), 1);
+                    AssertEquals(open.NumDocs, 1);
                 }
                 while (done.Get() < threads.Length);
             }

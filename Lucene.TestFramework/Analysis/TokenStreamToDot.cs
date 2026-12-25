@@ -43,7 +43,7 @@ public class TokenStreamToDot
         while (@in.IncrementToken())
         {
             bool isFirst = pos == -1;
-            int posInc = posIncAtt.GetPositionIncrement();
+            int posInc = posIncAtt.PositionIncrement;
             if (isFirst && posInc == 0)
             {
                 // TODO: hmm are TS's still allowed to do this...?
@@ -73,8 +73,8 @@ public class TokenStreamToDot
             string arcLabel = termAtt.ToString();
             if (offsetAtt != null)
             {
-                int startOffset = offsetAtt.StartOffset();
-                int endOffset = offsetAtt.EndOffset();
+                int startOffset = offsetAtt.StartOffset;
+                int endOffset = offsetAtt.EndOffset;
                 // System.out.println("start=" + startOffset + " end=" + endOffset + " len=" +
                 // inputText.length());
                 if (inputText != null)
@@ -91,8 +91,8 @@ public class TokenStreamToDot
                 }
             }
 
-            WriteArc(pos, pos + posLengthAtt.GetPositionLength(), arcLabel, null);
-            lastEndPos = pos + posLengthAtt.GetPositionLength();
+            WriteArc(pos, pos + posLengthAtt.PositionLength, arcLabel, null);
+            lastEndPos = pos + posLengthAtt.PositionLength;
         }
 
         @in.End();

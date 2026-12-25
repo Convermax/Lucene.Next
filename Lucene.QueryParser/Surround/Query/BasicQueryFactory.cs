@@ -21,15 +21,9 @@ public class BasicQueryFactory
 
     private int maxBasicQueries;
     private int queriesMade;
-    public virtual int GetNrQueriesMade()
-    {
-        return queriesMade;
-    }
+    public virtual int NrQueriesMade => queriesMade;
 
-    public virtual int GetMaxBasicQueries()
-    {
-        return maxBasicQueries;
-    }
+    public virtual int MaxBasicQueries => maxBasicQueries;
 
     public override string ToString()
     {
@@ -46,7 +40,7 @@ public class BasicQueryFactory
         lock (this)
         {
             if (AtMax())
-                throw new TooManyBasicQueries(GetMaxBasicQueries());
+                throw new TooManyBasicQueries(MaxBasicQueries);
             queriesMade++;
         }
     }

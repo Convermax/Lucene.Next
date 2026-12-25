@@ -90,11 +90,11 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                 // Accumulate into pendingPosInc, the position increment of the new token read from input
                 // stream. pendingPosInc could be non-zero when we reach here without emitting a new token
                 // (from `continue outer` path).
-                pendingPosInc += incAtt.GetPositionIncrement();
+                pendingPosInc += incAtt.PositionIncrement;
             }
 
-            startOffset = offsetAtt.StartOffset();
-            endOffset = offsetAtt.EndOffset();
+            startOffset = offsetAtt.StartOffset;
+            endOffset = offsetAtt.EndOffset;
             this.buffer.SetEmpty();
             this.buffer.Append(termAtt);
             // build the shingle by iterating over the current graph, adding
@@ -105,7 +105,7 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                 {
                     // we've reached the end of the token stream, check for trailing
                     // positions and add fillers if necessary
-                    int trailingPositions = GetTrailingPositions();
+                    int trailingPositions = TrailingPositions;
                     if (i + trailingPositions < shingleSize)
                     {
                         // not enough trailing positions to make a full shingle
@@ -122,7 +122,7 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                     break;
                 }
 
-                int posInc = incAtt.GetPositionIncrement();
+                int posInc = incAtt.PositionIncrement;
                 if (posInc > 1)
                 {
                     // if we have a posInc > 1, we need to fill in the gaps
@@ -149,7 +149,7 @@ public sealed class FixedShingleFilter : GraphTokenFilter
                 }
 
                 this.buffer.Append(tokenSeparator).Append(termAtt);
-                endOffset = offsetAtt.EndOffset();
+                endOffset = offsetAtt.EndOffset;
             }
 
             break;
@@ -158,16 +158,16 @@ public sealed class FixedShingleFilter : GraphTokenFilter
 
         ClearAttributes();
         this.offsetAtt.SetOffset(startOffset, endOffset);
-        this.incAtt.SetPositionIncrement(pendingPosInc);
+        this.incAtt.PositionIncrement = pendingPosInc;
         this.termAtt.SetEmpty().Append(buffer);
-        this.typeAtt.SetType("shingle");
+        this.typeAtt.Type = "shingle";
         return true;
     }
 
     public override void End()
     {
         base.End();
-        this.incAtt.SetPositionIncrement(this.incAtt.GetPositionIncrement() + pendingPosInc);
+        this.incAtt.PositionIncrement = this.incAtt.PositionIncrement + pendingPosInc;
     }
 
     public override void Reset()

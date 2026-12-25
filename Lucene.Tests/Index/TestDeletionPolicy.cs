@@ -16,14 +16,14 @@ public class TestDeletionPolicy : LuceneTestCase
         }
 
         IndexCommit firstCommit = commits[0];
-        long last = SegmentInfos.GenerationFromSegmentsFileName(firstCommit.GetSegmentsFileName());
-        AssertEquals(last, firstCommit.GetGeneration());
+        long last = SegmentInfos.GenerationFromSegmentsFileName(firstCommit.SegmentsFileName);
+        AssertEquals(last, firstCommit.Generation);
         for (int i = 1; i < commits.Count; i++)
         {
             IndexCommit commit = commits[i];
-            long now = SegmentInfos.GenerationFromSegmentsFileName(commit.GetSegmentsFileName());
+            long now = SegmentInfos.GenerationFromSegmentsFileName(commit.SegmentsFileName);
             AssertTrue("SegmentInfos commits are out-of-order", now > last);
-            AssertEquals(now, commit.GetGeneration());
+            AssertEquals(now, commit.Generation);
             last = now;
         }
     }
@@ -49,7 +49,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             IndexCommit lastCommit = commits[commits.Count - 1];
             DirectoryReader r = DirectoryReader.Open(dir);
-            AssertEquals("lastCommit.segmentCount()=" + lastCommit.GetSegmentCount() + " vs IndexReader.segmentCount=" + r.Leaves().Count, r.Leaves().Count, lastCommit.GetSegmentCount());
+            AssertEquals("lastCommit.segmentCount()=" + lastCommit.SegmentCount + " vs IndexReader.segmentCount=" + r.Leaves.Count, r.Leaves.Count, lastCommit.SegmentCount);
             r.Dispose();
             this.pclass.VerifyCommitOrder(commits);
             numOnCommit++;
@@ -79,7 +79,7 @@ public class TestDeletionPolicy : LuceneTestCase
             foreach (IndexCommit commit in commits)
             {
                 commit.Delete();
-                AssertTrue(commit.IsDeleted());
+                AssertTrue(commit.IsDeleted);
             }
         }
 
@@ -142,7 +142,7 @@ public class TestDeletionPolicy : LuceneTestCase
             // commit:
             if (isCommit)
             {
-                string fileName = ((IndexCommit)commits[commits.Count - 1]).GetSegmentsFileName();
+                string fileName = ((IndexCommit)commits[commits.Count - 1]).SegmentsFileName;
                 if (seen.Contains(fileName))
                 {
                     throw new Exception("onCommit was called twice on the same commit point: " + fileName);
@@ -165,7 +165,7 @@ public class TestDeletionPolicy : LuceneTestCase
 
     internal static long GetCommitTime(IndexCommit commit)
     {
-        return long.Parse(commit.GetUserData()["commitTime"]);
+        return long.Parse(commit.UserData["commitTime"]);
     }
 
     /*
@@ -226,12 +226,12 @@ public class TestDeletionPolicy : LuceneTestCase
         double SECONDS = 2.0;
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new ExpirationTimeDeletionPolicy(this, dir, SECONDS));
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         IndexWriter writer = new IndexWriter(dir, conf);
-        ExpirationTimeDeletionPolicy policy = (ExpirationTimeDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        ExpirationTimeDeletionPolicy policy = (ExpirationTimeDeletionPolicy)writer.Config.IndexDeletionPolicy;
         Dictionary<string, string> commitData = new Dictionary<string, string>();
         commitData.Put("commitTime", JavaSystem.NanoTime().ToString());
-        writer.SetLiveCommitData(commitData.EntrySet());
+        writer.SetLiveCommitData(commitData.GetEntrySet());
         writer.Commit();
         writer.Dispose();
         long lastDeleteTime = 0;
@@ -242,9 +242,9 @@ public class TestDeletionPolicy : LuceneTestCase
             // past commits
             lastDeleteTime = JavaSystem.NanoTime();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetIndexDeletionPolicy(policy);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = true;
             writer = new IndexWriter(dir, conf);
-            policy = (ExpirationTimeDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+            policy = (ExpirationTimeDeletionPolicy)writer.Config.IndexDeletionPolicy;
             for (int j = 0; j < 17; j++)
             {
                 AddDoc(writer);
@@ -252,7 +252,7 @@ public class TestDeletionPolicy : LuceneTestCase
 
             commitData = new Dictionary<string, string>();
             commitData.Put("commitTime", JavaSystem.NanoTime().ToString());
-            writer.SetLiveCommitData(commitData.EntrySet());
+            writer.SetLiveCommitData(commitData.GetEntrySet());
             writer.Commit();
             writer.Dispose();
             Thread.Sleep((int)(1000.0 * (SECONDS / 5.0)));
@@ -276,9 +276,9 @@ public class TestDeletionPolicy : LuceneTestCase
                 // 1 second resolution, allow +1 second in commit
                 // age tolerance:
                 SegmentInfos sis = SegmentInfos.ReadCommit(dir, fileName);
-                AssertEquals(Version.Latest, sis.GetCommitLuceneVersion());
-                AssertEquals(Version.Latest, sis.GetMinSegmentLuceneVersion());
-                long modTime = long.Parse(sis.GetUserData()["commitTime"]);
+                AssertEquals(Version.Latest, sis.CommitLuceneVersion);
+                AssertEquals(Version.Latest, sis.MinSegmentLuceneVersion);
+                long modTime = long.Parse(sis.UserData["commitTime"]);
                 oneSecondResolution &= (modTime % 1000) == 0;
                 long leeway = (long)((SECONDS + (oneSecondResolution ? 1.0 : 0.0)) * 1000);
                 AssertTrue("commit point was older than " + SECONDS + " seconds (" + (lastDeleteTime - modTime) + " ms) but did not get deleted ", lastDeleteTime - modTime <= leeway);
@@ -311,9 +311,9 @@ public class TestDeletionPolicy : LuceneTestCase
             bool useCompoundFile = (pass % 2) != 0;
             Directory dir = NewDirectory();
             IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllDeletionPolicy(this, dir)).SetMaxBufferedDocs(10).SetMergeScheduler(new SerialMergeScheduler());
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
             IndexWriter writer = new IndexWriter(dir, conf);
-            KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+            KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)writer.Config.IndexDeletionPolicy;
             for (int i = 0; i < 107; i++)
             {
                 AddDoc(writer);
@@ -323,21 +323,21 @@ public class TestDeletionPolicy : LuceneTestCase
             bool needsMerging;
             {
                 DirectoryReader r = DirectoryReader.Open(dir);
-                needsMerging = r.Leaves().Count != 1;
+                needsMerging = r.Leaves.Count != 1;
                 r.Dispose();
             }
 
             if (needsMerging)
             {
                 conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetIndexDeletionPolicy(policy);
-                conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+                conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
                 if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: open writer for forceMerge");
                 }
 
                 writer = new IndexWriter(dir, conf);
-                policy = (KeepAllDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+                policy = (KeepAllDeletionPolicy)writer.Config.IndexDeletionPolicy;
                 writer.ForceMerge(1);
                 writer.Dispose();
             }
@@ -391,7 +391,7 @@ public class TestDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new KeepAllDeletionPolicy(this, dir)).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
-        KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        KeepAllDeletionPolicy policy = (KeepAllDeletionPolicy)writer.Config.IndexDeletionPolicy;
         for (int i = 0; i < 10; i++)
         {
             AddDoc(writer);
@@ -405,7 +405,7 @@ public class TestDeletionPolicy : LuceneTestCase
         IndexCommit lastCommit = null;
         foreach (IndexCommit commit in commits)
         {
-            if (lastCommit == null || commit.GetGeneration() > lastCommit.GetGeneration())
+            if (lastCommit == null || commit.Generation > lastCommit.Generation)
                 lastCommit = commit;
         }
 
@@ -413,22 +413,22 @@ public class TestDeletionPolicy : LuceneTestCase
         // Now add 1 doc and merge
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(policy));
         AddDoc(writer);
-        AssertEquals(11, writer.GetDocStats().numDocs);
+        AssertEquals(11, writer.GetDocStats().NumDocs);
         writer.ForceMerge(1);
         writer.Dispose();
         AssertEquals(6, DirectoryReader.ListCommits(dir).Count);
         // Now open writer on the commit just before merge:
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(policy).SetIndexCommit(lastCommit).SetMergePolicy(NewLogMergePolicy(10)));
-        AssertEquals(10, writer.GetDocStats().numDocs);
+        AssertEquals(10, writer.GetDocStats().NumDocs);
         // Should undo our rollback:
         writer.Rollback();
         DirectoryReader r = DirectoryReader.Open(dir);
         // Still merged, still 11 docs
-        AssertEquals(1, r.Leaves().Count);
-        AssertEquals(11, r.NumDocs());
+        AssertEquals(1, r.Leaves.Count);
+        AssertEquals(11, r.NumDocs);
         r.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(policy).SetIndexCommit(lastCommit).SetMergePolicy(NewLogMergePolicy(10)));
-        AssertEquals(10, writer.GetDocStats().numDocs);
+        AssertEquals(10, writer.GetDocStats().NumDocs);
         // Commits the rollback:
         writer.Dispose();
         // Now 7 because we made another commit
@@ -436,32 +436,32 @@ public class TestDeletionPolicy : LuceneTestCase
         r = DirectoryReader.Open(dir);
         // Not fully merged because we rolled it back, and now only
         // 10 docs
-        AssertTrue(r.Leaves().Count > 1);
-        AssertEquals(10, r.NumDocs());
+        AssertTrue(r.Leaves.Count > 1);
+        AssertEquals(10, r.NumDocs);
         r.Dispose();
         // Re-merge
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(policy));
         writer.ForceMerge(1);
         writer.Dispose();
         r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
-        AssertEquals(10, r.NumDocs());
+        AssertEquals(1, r.Leaves.Count);
+        AssertEquals(10, r.NumDocs);
         r.Dispose();
         // Now open writer on the commit just before merging,
         // but this time keeping only the last commit:
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexCommit(lastCommit).SetMergePolicy(NewLogMergePolicy(10)));
-        AssertEquals(10, writer.GetDocStats().numDocs);
+        AssertEquals(10, writer.GetDocStats().NumDocs);
         // Reader still sees fully merged index, because writer
         // opened on the prior commit has not yet committed:
         r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
-        AssertEquals(10, r.NumDocs());
+        AssertEquals(1, r.Leaves.Count);
+        AssertEquals(10, r.NumDocs);
         r.Dispose();
         writer.Dispose();
         // Now reader sees not-fully-merged index:
         r = DirectoryReader.Open(dir);
-        AssertTrue(r.Leaves().Count > 1);
-        AssertEquals(10, r.NumDocs());
+        AssertTrue(r.Leaves.Count > 1);
+        AssertEquals(10, r.NumDocs);
         r.Dispose();
         dir.Dispose();
     }
@@ -477,9 +477,9 @@ public class TestDeletionPolicy : LuceneTestCase
             bool useCompoundFile = (pass % 2) != 0;
             Directory dir = NewDirectory();
             IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetIndexDeletionPolicy(new KeepNoneOnInitDeletionPolicy(this)).SetMaxBufferedDocs(10);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
             IndexWriter writer = new IndexWriter(dir, conf);
-            KeepNoneOnInitDeletionPolicy policy = (KeepNoneOnInitDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+            KeepNoneOnInitDeletionPolicy policy = (KeepNoneOnInitDeletionPolicy)writer.Config.IndexDeletionPolicy;
             for (int i = 0; i < 107; i++)
             {
                 AddDoc(writer);
@@ -487,9 +487,9 @@ public class TestDeletionPolicy : LuceneTestCase
 
             writer.Dispose();
             conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetIndexDeletionPolicy(policy);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = true;
             writer = new IndexWriter(dir, conf);
-            policy = (KeepNoneOnInitDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+            policy = (KeepNoneOnInitDeletionPolicy)writer.Config.IndexDeletionPolicy;
             writer.ForceMerge(1);
             writer.Dispose();
             AssertEquals(2, policy.numOnInit);
@@ -518,9 +518,9 @@ public class TestDeletionPolicy : LuceneTestCase
             for (int j = 0; j < N + 1; j++)
             {
                 IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetIndexDeletionPolicy(policy).SetMaxBufferedDocs(10);
-                conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+                conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
                 IndexWriter writer = new IndexWriter(dir, conf);
-                policy = (KeepLastNDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+                policy = (KeepLastNDeletionPolicy)writer.Config.IndexDeletionPolicy;
                 for (int i = 0; i < 17; i++)
                 {
                     AddDoc(writer);
@@ -579,18 +579,18 @@ public class TestDeletionPolicy : LuceneTestCase
             bool useCompoundFile = (pass % 2) != 0;
             Directory dir = NewDirectory();
             IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetIndexDeletionPolicy(new KeepLastNDeletionPolicy(this, N)).SetMaxBufferedDocs(10);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
             IndexWriter writer = new IndexWriter(dir, conf);
-            KeepLastNDeletionPolicy policy = (KeepLastNDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+            KeepLastNDeletionPolicy policy = (KeepLastNDeletionPolicy)writer.Config.IndexDeletionPolicy;
             writer.Dispose();
             Term searchTerm = new Term("content", "aaa");
             Query query = new TermQuery(searchTerm);
             for (int i = 0; i < N + 1; i++)
             {
                 conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetIndexDeletionPolicy(policy).SetMaxBufferedDocs(10);
-                conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
+                conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFile;
                 writer = new IndexWriter(dir, conf);
-                policy = (KeepLastNDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+                policy = (KeepLastNDeletionPolicy)writer.Config.IndexDeletionPolicy;
                 for (int j = 0; j < 17; j++)
                 {
                     AddDocWithID(writer, i * (N + 1) + j);
@@ -600,17 +600,17 @@ public class TestDeletionPolicy : LuceneTestCase
                 writer.Dispose();
                 conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(policy).SetMergePolicy(NoMergePolicy.Instance);
                 writer = new IndexWriter(dir, conf);
-                policy = (KeepLastNDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+                policy = (KeepLastNDeletionPolicy)writer.Config.IndexDeletionPolicy;
                 writer.DeleteDocuments(new Term("id", "" + (i * (N + 1) + 3)));
                 // this is a commit
                 writer.Dispose();
                 IndexReader reader = DirectoryReader.Open(dir);
                 IndexSearcher subsearcher = NewSearcher(reader);
-                ScoreDoc[] subhits = subsearcher.Search(query, 1000).scoreDocs;
+                ScoreDoc[] subhits = subsearcher.Search(query, 1000).ScoreDocs;
                 AssertEquals(16, subhits.Length);
                 reader.Dispose();
                 writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetIndexDeletionPolicy(policy));
-                policy = (KeepLastNDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+                policy = (KeepLastNDeletionPolicy)writer.Config.IndexDeletionPolicy;
                 // This will not commit: there are no changes
                 // pending because we opened for "create":
                 writer.Dispose();
@@ -620,7 +620,7 @@ public class TestDeletionPolicy : LuceneTestCase
             AssertEquals(3 * (N + 1) + 1, policy.numOnCommit);
             IndexReader rwReader = DirectoryReader.Open(dir);
             IndexSearcher searcher = NewSearcher(rwReader);
-            ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+            ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
             AssertEquals(0, hits.Length);
             // Simplistic check: just verify only the past N segments_N's still
             // exist, and, I can open a reader on each:
@@ -635,7 +635,7 @@ public class TestDeletionPolicy : LuceneTestCase
                     // Work backwards in commits on what the expected
                     // count should be.
                     searcher = NewSearcher(reader);
-                    hits = searcher.Search(query, 1000).scoreDocs;
+                    hits = searcher.Search(query, 1000).ScoreDocs;
                     AssertEquals(expectedCount, hits.Length);
                     if (expectedCount == 0)
                     {
@@ -681,7 +681,7 @@ public class TestDeletionPolicy : LuceneTestCase
         int numCommitsToKeep = 3;
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetIndexDeletionPolicy(new KeepLastNCommitsDeletionPolicy(numCommitsToKeep));
-        AssertEquals(typeof(KeepLastNCommitsDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
+        AssertEquals(typeof(KeepLastNCommitsDeletionPolicy), conf.IndexDeletionPolicy.GetType());
         // Create an index and make several commits
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, conf);
@@ -700,15 +700,15 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             using (DirectoryReader reader = DirectoryReader.Open(commit))
             {
-                AssertTrue(reader.NumDocs() > 0);
+                AssertTrue(reader.NumDocs > 0);
             }
         }
 
         // Check that the retained commits are the most recent ones
-        long latestGen = commits.GetLast().GetGeneration();
+        long latestGen = commits.GetLast().Generation;
         for (int i = 0; i < numCommitsToKeep; i++)
         {
-            AssertEquals(latestGen - i, commits[commits.Count - 1 - i].GetGeneration());
+            AssertEquals(latestGen - i, commits[commits.Count - 1 - i].Generation);
         }
 
         dir.Dispose();

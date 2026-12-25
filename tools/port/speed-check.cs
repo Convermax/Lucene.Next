@@ -72,16 +72,16 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Build("index", documents);
 
     using var reader = DirectoryReader.Open(directory);
-    var searcher = new IndexSearcher(reader); searcher.SetQueryCache(null!);
-    LeafReader leaf = reader.Leaves()[0].Reader();
-    var all = (Query)(typeof(MatchAllDocsQuery).GetField("INSTANCE")?.GetValue(null) ?? Activator.CreateInstance(typeof(MatchAllDocsQuery))!);
+    var searcher = new IndexSearcher(reader); searcher.QueryCache = null!;
+    LeafReader leaf = reader.Leaves[0].Reader;
+    var all = (Query)MatchAllDocsQuery.Instance;
     var byPrice = new Sort(new SortField("price", SortFieldType.Int)); var byBrand = new Sort(new SortField("brand", SortFieldType.String));
     string often = words[12], often2 = words[25], medium = words[300], medium2 = words[420], rare = words[6000];
     float[][] points = [.. Enumerable.Range(0, 64).Select(_ => Point())]; int next = 0;
     string page = Text(150, 151); var analyzer = new StandardAnalyzer();
     Query Term(string word) => new TermQuery(new Term("text", word));
     Query Bool(Occur occur, params string[] parts) { var b = new BooleanQuery.Builder(); foreach (string part in parts) b.Add(Term(part), occur); return b.Build(); }
-    void Search(string name, Query query, Sort? sort = null) => Measure(name, () => (sort == null ? searcher.Search(query, 20) : searcher.Search(query, 20, sort)).scoreDocs.Length);
+    void Search(string name, Query query, Sort? sort = null) => Measure(name, () => (sort == null ? searcher.Search(query, 20) : searcher.Search(query, 20, sort)).ScoreDocs.Length);
 
     Search("term, often", Term(often));
     Search("term, rare", Term(rare));
@@ -100,7 +100,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Search("sort by number", Term(often), byPrice);
     Search("sort by string", Term(often), byBrand);
     // the way some programs do it: document by document, each match with its score
-    var one = new IndexSearcher(reader); one.SetQueryCache(null!); one.SetSimilarity(new ClassicSimilarity());
+    var one = new IndexSearcher(reader); one.QueryCache = null!; one.Similarity = new ClassicSimilarity();
     foreach (var (name, query) in new (string, Query)[]
     {
         ("term", Term(often)), ("and", Bool(Occur.Must, often, often2)), ("or", Bool(Occur.Should, often, often2, medium, medium2, rare)), ("phrase", new PhraseQuery("text", often, often2)),
@@ -109,7 +109,7 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     })
         Measure($"one by one, {name}", () =>
         {
-            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.Complete, 1).Scorer(reader.Leaves()[0]); DocIdSetIterator docs = scorer.GetEnumerator(); float sum = 0;
+            Scorer scorer = one.CreateWeight(one.Rewrite(query), ScoreMode.Complete, 1).GetScorer(reader.Leaves[0]); DocIdSetIterator docs = scorer.GetIterator(); float sum = 0;
             for (int doc = docs.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = docs.NextDoc()) sum += scorer.Score();
             return (int)sum;
         });
@@ -117,13 +117,13 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
     Measure("doc values, numbers", () =>
     {
         NumericDocValues values = leaf.GetNumericDocValues("price"); long sum = 0;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.LongValue();
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.LongValue;
         return (int)sum;
     });
     Measure("doc values, ordinals", () =>
     {
         SortedDocValues values = leaf.GetSortedDocValues("brand"); int sum = 0;
-        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.OrdValue();
+        for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc()) sum += values.OrdValue;
         return sum;
     });
     foreach (string word in new[] { often, medium })
@@ -132,8 +132,8 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
         {
             Measure($"skip in {name}, {(word == often ? "often" : "medium")}", () =>
             {
-                TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(word)); int sum = 0;
-                PostingsEnum postings = terms.Postings(null!, flags);
+                TermsEnum terms = leaf.GetTerms("text").GetIterator(); terms.SeekExact(new Lucene.Util.BytesRef(word)); int sum = 0;
+                PostingsEnum postings = terms.GetPostings(null!, flags);
                 for (int doc = postings.Advance(0); doc != DocIdSetIterator.NoMoreDocs; doc = postings.Advance(doc + 5)) sum++;
                 return sum;
             });
@@ -142,18 +142,18 @@ using (LDir directory = args.Contains("--mmap") ? new MMapDirectory(new Director
 
     Measure("postings, positions", () =>
     {
-        TermsEnum terms = leaf.Terms("text").GetEnumerator(); terms.SeekExact(new Lucene.Util.BytesRef(often)); int sum = 0;
-        PostingsEnum postings = terms.Postings(null!, PostingsEnum.Positions);
-        while (postings.NextDoc() != DocIdSetIterator.NoMoreDocs) for (int i = postings.Freq(); i > 0; i--) sum += postings.NextPosition();
+        TermsEnum terms = leaf.GetTerms("text").GetIterator(); terms.SeekExact(new Lucene.Util.BytesRef(often)); int sum = 0;
+        PostingsEnum postings = terms.GetPostings(null!, PostingsEnum.Positions);
+        while (postings.NextDoc() != DocIdSetIterator.NoMoreDocs) for (int i = postings.Freq; i > 0; i--) sum += postings.NextPosition();
         return sum;
     });
-    Measure("stored fields, 20", () => { int sum = 0; for (int i = 0; i < 20; i++) sum += searcher.StoredFields().Document((next = (next + 7919) % reader.MaxDoc())).Get("text").Length; return sum; });
-    Measure("term vector", () => { int sum = 0; TermsEnum terms = reader.TermVectors().Get((next = (next + 7919) % reader.MaxDoc())).Terms("text").GetEnumerator(); while (terms.Next() != null) sum++; return sum; });
-    if (!args.Contains("--no-vectors")) Measure("nearest vectors", () => searcher.Search(new KnnFloatVectorQuery("vector", points[next = (next + 1) % points.Length], 20), 20).scoreDocs.Length);
-    Measure("match all", () => (int)searcher.Search(all, 20).totalHits.value);
+    Measure("stored fields, 20", () => { int sum = 0; for (int i = 0; i < 20; i++) sum += searcher.GetStoredFields().GetDocument((next = (next + 7919) % reader.MaxDoc)).Get("text").Length; return sum; });
+    Measure("term vector", () => { int sum = 0; TermsEnum terms = reader.GetTermVectors().Get((next = (next + 7919) % reader.MaxDoc)).GetTerms("text").GetIterator(); while (terms.Next() != null) sum++; return sum; });
+    if (!args.Contains("--no-vectors")) Measure("nearest vectors", () => searcher.Search(new KnnFloatVectorQuery("vector", points[next = (next + 1) % points.Length], 20), 20).ScoreDocs.Length);
+    Measure("match all", () => (int)searcher.Search(all, 20).TotalHits.Value);
     Measure("analysis", () =>
     {
-        int sum = 0; using var stream = analyzer.TokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
+        int sum = 0; using var stream = analyzer.GetTokenStream("text", page); stream.Reset(); while (stream.IncrementToken()) sum++; stream.End(); return sum;
     });
 
     void Build(string name, int count)

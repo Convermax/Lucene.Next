@@ -172,11 +172,11 @@ public sealed class IndexUpgrader
             }
         }
 
-        iwc.SetMergePolicy(new UpgradeIndexMergePolicy(iwc.GetMergePolicy()));
+        iwc.SetMergePolicy(new UpgradeIndexMergePolicy(iwc.MergePolicy));
         iwc.SetIndexDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
-            InfoStream infoStream = iwc.GetInfoStream();
+            InfoStream infoStream = iwc.InfoStream;
             if (infoStream.IsEnabled(LogPrefix))
             {
                 infoStream.Message(LogPrefix, "Upgrading all pre-" + Version.Latest + " segments of index directory '" + dir + "' to version " + Version.Latest + "...");
@@ -189,8 +189,8 @@ public sealed class IndexUpgrader
                 infoStream.Message(LogPrefix, "Enforcing commit to rewrite all index metadata...");
             }
 
-            w.SetLiveCommitData(w.GetLiveCommitData()); // fake change to enforce a commit (e.g. if index has no segments)
-            if (Asserts.Enabled && !w.HasUncommittedChanges())
+            w.SetLiveCommitData(w.LiveCommitData); // fake change to enforce a commit (e.g. if index has no segments)
+            if (Asserts.Enabled && !w.HasUncommittedChanges)
                 throw new InvalidOperationException("w.HasUncommittedChanges()");
             w.Commit();
             if (infoStream.IsEnabled(LogPrefix))

@@ -23,18 +23,12 @@ internal sealed class XYPointSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new XYPointDistanceComparator(GetField(), x, y, numHits);
+        return new XYPointDistanceComparator(Field, x, y, numHits);
     }
 
-    public override object GetMissingValue()
-    {
-        return base.GetMissingValue();
-    }
+    public override object MissingValue => base.MissingValue;
 
-    public double GetMissingValueD()
-    {
-        return (double)base.GetMissingValue();
-    }
+    public double MissingValueD => (double)base.MissingValue;
 
     public override int GetHashCode()
     {
@@ -67,15 +61,15 @@ internal sealed class XYPointSortField : SortField
         StringBuilder builder = new StringBuilder();
         builder.Append("<distance:");
         builder.Append('"');
-        builder.Append(GetField());
+        builder.Append(Field);
         builder.Append('"');
         builder.Append(" x=");
         builder.Append(JavaText.Format(x));
         builder.Append(" y=");
         builder.Append(JavaText.Format(y));
-        if (double.PositiveInfinity != (double)GetMissingValue())
+        if (double.PositiveInfinity != (double)MissingValue)
         {
-            builder.Append(" missingValue=").Append(JavaText.Format(GetMissingValueD()));
+            builder.Append(" missingValue=").Append(JavaText.Format(MissingValueD));
         }
 
         builder.Append('>');

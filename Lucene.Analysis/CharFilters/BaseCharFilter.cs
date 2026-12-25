@@ -36,10 +36,7 @@ public abstract class BaseCharFilter : CharFilter
         return currentOff + diff;
     }
 
-    protected virtual int GetLastCumulativeDiff()
-    {
-        return offsets == null ? 0 : diffs[size - 1];
-    }
+    protected virtual int LastCumulativeDiff => offsets == null ? 0 : diffs[size - 1];
 
     /// <summary>
     /// <para>

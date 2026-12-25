@@ -11,15 +11,15 @@ public sealed class FreqAndNormBuffer
     /// <summary>
     /// Term frequencies
     /// </summary>
-    public int[] freqs = IntsRef.EmptyInts;
+    public int[] Freqs = IntsRef.EmptyInts;
     /// <summary>
     /// Length normalization factors
     /// </summary>
-    public long[] norms = LongsRef.EmptyLongs;
+    public long[] Norms = LongsRef.EmptyLongs;
     /// <summary>
     /// Number of valid entries in the doc ID and float-valued feature arrays.
     /// </summary>
-    public int size;
+    public int Size;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -32,10 +32,10 @@ public sealed class FreqAndNormBuffer
     /// </summary>
     public void GrowNoCopy(int minSize)
     {
-        if (freqs.Length < minSize)
+        if (Freqs.Length < minSize)
         {
-            freqs = new int[ArrayUtil.Oversize(minSize, sizeof(int))];
-            norms = new long[freqs.Length];
+            Freqs = new int[ArrayUtil.Oversize(minSize, sizeof(int))];
+            Norms = new long[Freqs.Length];
         }
     }
 
@@ -45,14 +45,14 @@ public sealed class FreqAndNormBuffer
     /// </summary>
     public void Add(int freq, long norm)
     {
-        if (freqs.Length == size)
+        if (Freqs.Length == Size)
         {
-            freqs = ArrayUtil.Grow(freqs, size + 1);
-            norms = ArrayUtil.GrowExact(norms, freqs.Length);
+            Freqs = ArrayUtil.Grow(Freqs, Size + 1);
+            Norms = ArrayUtil.GrowExact(Norms, Freqs.Length);
         }
 
-        freqs[size] = freq;
-        norms[size] = norm;
-        size++;
+        Freqs[Size] = freq;
+        Norms[Size] = norm;
+        Size++;
     }
 }

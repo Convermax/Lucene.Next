@@ -7,9 +7,12 @@ namespace Lucene.Util.Quantization;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class LegacyQuantizedByteVectorValues : BaseQuantizedByteVectorValues
 {
-    public virtual ScalarQuantizer GetScalarQuantizer()
+    public virtual ScalarQuantizer ScalarQuantizer
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public abstract float GetScoreCorrectionConstant(int ord);

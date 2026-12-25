@@ -33,11 +33,14 @@ public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
         this.source = Objects.RequireNonNull(source);
     }
 
-    public virtual Query GetQuery()
+    public virtual Query Query
     {
-        Objects.RequireNonNull(field, "Field must not be null for interval queries.");
-        Objects.RequireNonNull(analyzer, "Analyzer must not be null for interval queries.");
-        return new IntervalQuery(field, source.ToIntervalSource(field, analyzer));
+        get
+        {
+            Objects.RequireNonNull(this.field, "Field must not be null for interval queries.");
+            Objects.RequireNonNull(analyzer, "Analyzer must not be null for interval queries.");
+            return new IntervalQuery(this.field, source.ToIntervalSource(this.field, analyzer));
+        }
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
@@ -50,10 +53,7 @@ public class IntervalQueryNode : QueryNodeImpl, IFieldableNode
         return ToQueryString(new EscapeQuerySyntaxImpl());
     }
 
-    public virtual ICharSequence GetField()
-    {
-        return field;
-    }
+    public virtual ICharSequence Field => this.field;
 
     public virtual void SetField(ICharSequence fieldName)
     {

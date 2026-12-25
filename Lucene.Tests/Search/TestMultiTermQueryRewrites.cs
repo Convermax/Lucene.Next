@@ -61,7 +61,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         if (q is ConstantScoreQuery)
         {
             // wrapped as ConstantScoreQuery
-            q = ((ConstantScoreQuery)q).GetQuery();
+            q = ((ConstantScoreQuery)q).Query;
         }
 
         return q;
@@ -70,7 +70,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     private Term ExtractTerm(Query q)
     {
         q = ExtractInnerQuery(q);
-        return ((TermQuery)q).GetTerm();
+        return ((TermQuery)q).Term;
     }
 
     private void CheckBooleanQueryOrder(Query q)
@@ -78,9 +78,9 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         q = ExtractInnerQuery(q);
         BooleanQuery bq = (BooleanQuery)q;
         Term last = null, act;
-        foreach (BooleanClause clause in bq.Clauses())
+        foreach (BooleanClause clause in bq.Clauses)
         {
-            act = ExtractTerm(clause.query);
+            act = ExtractTerm(clause.Query);
             if (last != null)
             {
                 AssertTrue("sort order of terms in BQ violated", last.CompareTo(act) < 0);
@@ -122,11 +122,11 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private void CheckBooleanQueryBoosts(BooleanQuery bq)
     {
-        foreach (BooleanClause clause in bq.Clauses())
+        foreach (BooleanClause clause in bq.Clauses)
         {
-            BoostQuery boostQ = (BoostQuery)clause.query;
-            TermQuery mtq = (TermQuery)boostQ.GetQuery();
-            AssertEquals("Parallel sorting of boosts in rewrite mode broken", float.Parse(mtq.GetTerm().Text()), boostQ.GetBoost(), 0);
+            BoostQuery boostQ = (BoostQuery)clause.Query;
+            TermQuery mtq = (TermQuery)boostQ.Query;
+            AssertEquals("Parallel sorting of boosts in rewrite mode broken", float.Parse(mtq.Term.Text), boostQ.Boost, 0);
         }
     }
 
@@ -167,18 +167,18 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         public AnonymousFilteredTermsEnum(TermsEnum tenum) : base(tenum)
         {
-            boostAtt = Attributes().AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            boostAtt = Attributes.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         protected override AcceptStatus Accept(BytesRef term)
         {
-            boostAtt.SetBoost(float.Parse(term.Utf8ToString()));
-            if (term.length == 0)
+            boostAtt.Boost = float.Parse(term.Utf8ToString());
+            if (term.Length == 0)
             {
                 return AcceptStatus.No;
             }
 
-            char c = (char)(term.bytes[term.offset] & 0xff);
+            char c = (char)(term.Bytes[term.Offset] & 0xff);
             if (c >= '2')
             {
                 if (c <= '7')
@@ -205,7 +205,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
-            return new AnonymousFilteredTermsEnum(terms.GetEnumerator());
+            return new AnonymousFilteredTermsEnum(terms.GetIterator());
         }
 
         public override string ToString(string field)
@@ -227,8 +227,8 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     private void CheckMaxClauseLimitation(RewriteMethod method)
     {
-        int savedMaxClauseCount = IndexSearcher.GetMaxClauseCount();
-        IndexSearcher.SetMaxClauseCount(3);
+        int savedMaxClauseCount = IndexSearcher.MaxClauseCount;
+        IndexSearcher.MaxClauseCount = 3;
         MultiTermQuery mtq = TermRangeQuery.NewStringRange("data", "2", "7", true, true, method);
         try
         {
@@ -241,14 +241,14 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(savedMaxClauseCount);
+            IndexSearcher.MaxClauseCount = savedMaxClauseCount;
         }
     }
 
     private void CheckNoMaxClauseLimitation(RewriteMethod method)
     {
-        int savedMaxClauseCount = IndexSearcher.GetMaxClauseCount();
-        IndexSearcher.SetMaxClauseCount(3);
+        int savedMaxClauseCount = IndexSearcher.MaxClauseCount;
+        IndexSearcher.MaxClauseCount = 3;
         MultiTermQuery mtq = TermRangeQuery.NewStringRange("data", "2", "7", true, true, method);
         try
         {
@@ -256,7 +256,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(savedMaxClauseCount);
+            IndexSearcher.MaxClauseCount = savedMaxClauseCount;
         }
     }
 
@@ -295,7 +295,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List<TermQuery>());
         // check if "aaaa" term query was kept and not merged with blended term query
         // with wrong docFreq produced from fuzzy query
-        bool found = termQueries.Stream().AnyMatch((q) => q.GetTerm().Text().Equals("aaaa") && q.GetTermStates() == null);
+        bool found = termQueries.Stream().AnyMatch((q) => q.Term.Text.Equals("aaaa") && q.TermStates == null);
         AssertTrue(found);
         IOUtils.Dispose(reader, w, dir);
     }
@@ -304,11 +304,11 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     {
         if (query is BooleanQuery)
         {
-            ((BooleanQuery)query).Clauses().ForEach((c) => ExtractTermQueries(c.query, result));
+            ((BooleanQuery)query).Clauses.ForEach((c) => ExtractTermQueries(c.Query, result));
         }
         else if (query is BoostQuery)
         {
-            ExtractTermQueries(((BoostQuery)query).GetQuery(), result);
+            ExtractTermQueries(((BoostQuery)query).Query, result);
         }
         else if (query is TermQuery)
         {

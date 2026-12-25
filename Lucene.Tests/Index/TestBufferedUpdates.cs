@@ -9,7 +9,7 @@ public class TestBufferedUpdates : LuceneTestCase
     public virtual void TestRamBytesUsed()
     {
         BufferedUpdates bu = new BufferedUpdates("seg1");
-        AssertEquals(bu.RamBytesUsed(), 0L);
+        AssertEquals(bu.RamBytesUsed, 0L);
         AssertFalse(bu.Any());
         int queries = AtLeast(1);
         for (int i = 0; i < queries; i++)
@@ -28,14 +28,14 @@ public class TestBufferedUpdates : LuceneTestCase
         }
 
         AssertTrue("we have added tons of docIds, terms and queries", bu.Any());
-        long totalUsed = bu.RamBytesUsed();
+        long totalUsed = bu.RamBytesUsed;
         AssertTrue(totalUsed > 0);
         bu.ClearDeleteTerms();
         AssertTrue("only terms and docIds are cleaned, the queries are still in memory", bu.Any());
-        AssertTrue("terms are cleaned, ram in used should decrease", totalUsed > bu.RamBytesUsed());
+        AssertTrue("terms are cleaned, ram in used should decrease", totalUsed > bu.RamBytesUsed);
         bu.Clear();
         AssertFalse(bu.Any());
-        AssertEquals(bu.RamBytesUsed(), 0L);
+        AssertEquals(bu.RamBytesUsed, 0L);
     }
 
     public virtual void TestDeletedTerms()
@@ -51,7 +51,7 @@ public class TestBufferedUpdates : LuceneTestCase
         for (int iter = 0; iter < iters; iter++)
         {
             Dictionary<Term, int> expected = new Dictionary<Term, int>();
-            AssertTrue(actual.IsEmpty());
+            AssertTrue(actual.IsEmpty);
             int termCount = AtLeast(5000);
             int maxBytesNum = Random().NextInt(3) + 1;
             for (int i = 0; i < termCount; i++)
@@ -65,13 +65,13 @@ public class TestBufferedUpdates : LuceneTestCase
                 actual.Put(term, value);
             }
 
-            AssertEquals(expected.Count, actual.Size());
-            foreach (KeyValuePair<Term, int> entry in expected.EntrySet())
+            AssertEquals(expected.Count, actual.Count);
+            foreach (KeyValuePair<Term, int> entry in expected.GetEntrySet())
             {
                 AssertEquals(entry.GetValue(), actual[entry.GetKey()]);
             }
 
-            IList<KeyValuePair<Term, int>> expectedSorted = expected.EntrySet().Stream().Sorted(Map.Entry.ComparingByKey<Term, int>()).ToList();
+            IList<KeyValuePair<Term, int>> expectedSorted = expected.GetEntrySet().Stream().Sorted(Map.Entry.ComparingByKey<Term, int>()).ToList();
             IList<KeyValuePair<Term, int>> actualSorted = new List<KeyValuePair<Term, int>>();
             actual.ForEachOrdered<Exception>((term, docId) =>
             {
@@ -80,9 +80,9 @@ public class TestBufferedUpdates : LuceneTestCase
             });
             AssertEquals(expectedSorted, actualSorted);
             actual.Clear();
-            AssertEquals(0, actual.Size());
-            AssertEquals(0, actual.RamBytesUsed());
-            AssertNull(actual.GetPool().buffer);
+            AssertEquals(0, actual.Count);
+            AssertEquals(0, actual.RamBytesUsed);
+            AssertNull(actual.Pool.Buffer);
         }
     }
 }

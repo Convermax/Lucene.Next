@@ -28,7 +28,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Term searchTerm = new Term("content", "aaa");
         DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("first number of hits", 14, hits.Length);
         reader.Dispose();
         reader = DirectoryReader.Open(dir);
@@ -42,7 +42,7 @@ public class TestIndexWriterCommit : LuceneTestCase
 
             IndexReader subr = DirectoryReader.Open(dir);
             searcher = NewSearcher(subr);
-            hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+            hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
             AssertEquals("reader incorrectly sees changes from writer", 14, hits.Length);
             subr.Dispose();
             AssertTrue("reader should have still been current", reader.IsCurrent());
@@ -53,7 +53,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         AssertFalse("reader should not be current now", reader.IsCurrent());
         IndexReader r = DirectoryReader.Open(dir);
         searcher = NewSearcher(r);
-        hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("reader did not see changes after writer was closed", 47, hits.Length);
         r.Dispose();
         reader.Dispose();
@@ -81,7 +81,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Term searchTerm = new Term("content", "aaa");
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("first number of hits", 14, hits.Length);
         reader.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMaxBufferedDocs(10));
@@ -94,7 +94,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.DeleteDocuments(searchTerm);
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("reader incorrectly sees changes from writer", 14, hits.Length);
         reader.Dispose();
         // Now, close the writer:
@@ -102,7 +102,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "unreferenced files remain after rollback()");
         reader = DirectoryReader.Open(dir);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("saw changes after writer.abort", 14, hits.Length);
         reader.Dispose();
         // Now make sure we can re-open the index, add docs,
@@ -117,7 +117,7 @@ public class TestIndexWriterCommit : LuceneTestCase
 
             IndexReader subr = DirectoryReader.Open(dir);
             searcher = NewSearcher(subr);
-            hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+            hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
             AssertEquals("reader incorrectly sees changes from writer", 14, hits.Length);
             subr.Dispose();
         }
@@ -125,7 +125,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
         searcher = NewSearcher(r);
-        hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("didn't see changes after close", 218, hits.Length);
         r.Dispose();
         dir.Dispose();
@@ -236,7 +236,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(dir);
         // Reader should see index as multi-seg at this
         // point:
-        AssertTrue("Reader incorrectly sees one segment", reader.Leaves().Count > 1);
+        AssertTrue("Reader incorrectly sees one segment", reader.Leaves.Count > 1);
         reader.Dispose();
         // Abort the writer:
         writer.Rollback();
@@ -244,7 +244,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         // Open a reader after aborting writer:
         reader = DirectoryReader.Open(dir);
         // Reader should still see index as multi-segment
-        AssertTrue("Reader incorrectly sees one segment", reader.Leaves().Count > 1);
+        AssertTrue("Reader incorrectly sees one segment", reader.Leaves.Count > 1);
         reader.Dispose();
         if (Verbose)
         {
@@ -263,7 +263,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         // Open a reader after aborting writer:
         reader = DirectoryReader.Open(dir);
         // Reader should see index as one segment
-        AssertEquals("Reader incorrectly sees more than one segment", 1, reader.Leaves().Count);
+        AssertEquals("Reader incorrectly sees more than one segment", 1, reader.Leaves.Count);
         reader.Dispose();
         dir.Dispose();
     }
@@ -327,7 +327,7 @@ public class TestIndexWriterCommit : LuceneTestCase
                         AssertTrue(r2 != r);
                         r.Dispose();
                         r = r2;
-                        AssertEquals("term=f:" + s + "; r=" + r, 1, r.DocFreq(new Term("f", s)));
+                        AssertEquals("term=f:" + s + "; r=" + r, 1, r.GetDocFreq(new Term("f", s)));
                     }
                 }
                 while (++iterations < maxIterations);
@@ -364,23 +364,23 @@ public class TestIndexWriterCommit : LuceneTestCase
         for (int i = 0; i < 23; i++)
             TestIndexWriter.AddDoc(writer);
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         writer.Commit();
         DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader);
         AssertNotNull(reader2);
-        AssertEquals(0, reader.NumDocs());
-        AssertEquals(23, reader2.NumDocs());
+        AssertEquals(0, reader.NumDocs);
+        AssertEquals(23, reader2.NumDocs);
         reader.Dispose();
         for (int i = 0; i < 17; i++)
             TestIndexWriter.AddDoc(writer);
-        AssertEquals(23, reader2.NumDocs());
+        AssertEquals(23, reader2.NumDocs);
         reader2.Dispose();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(23, reader.NumDocs());
+        AssertEquals(23, reader.NumDocs);
         reader.Dispose();
         writer.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(40, reader.NumDocs());
+        AssertEquals(40, reader.NumDocs);
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -395,18 +395,18 @@ public class TestIndexWriterCommit : LuceneTestCase
         // commit to "first"
         Dictionary<string, string> commitData = new Dictionary<string, string>();
         commitData.Put("tag", "first");
-        w.SetLiveCommitData(commitData.EntrySet());
+        w.SetLiveCommitData(commitData.GetEntrySet());
         w.Commit();
         // commit to "second"
         w.AddDocument(doc);
         commitData.Put("tag", "second");
-        w.SetLiveCommitData(commitData.EntrySet());
+        w.SetLiveCommitData(commitData.GetEntrySet());
         w.Dispose();
         // open "first" with IndexWriter
         IndexCommit commit = null;
         foreach (IndexCommit c in DirectoryReader.ListCommits(dir))
         {
-            if (c.GetUserData()["tag"].Equals("first"))
+            if (c.UserData["tag"].Equals("first"))
             {
                 commit = c;
                 break;
@@ -415,17 +415,17 @@ public class TestIndexWriterCommit : LuceneTestCase
 
         AssertNotNull(commit);
         w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.Instance).SetIndexCommit(commit));
-        AssertEquals(1, w.GetDocStats().numDocs);
+        AssertEquals(1, w.GetDocStats().NumDocs);
         // commit IndexWriter to "third"
         w.AddDocument(doc);
         commitData.Put("tag", "third");
-        w.SetLiveCommitData(commitData.EntrySet());
+        w.SetLiveCommitData(commitData.GetEntrySet());
         w.Dispose();
         // make sure "second" commit is still there
         commit = null;
         foreach (IndexCommit c in DirectoryReader.ListCommits(dir))
         {
-            if (c.GetUserData()["tag"].Equals("second"))
+            if (c.UserData["tag"].Equals("second"))
             {
                 commit = c;
                 break;
@@ -462,32 +462,32 @@ public class TestIndexWriterCommit : LuceneTestCase
         for (int i = 0; i < 23; i++)
             TestIndexWriter.AddDoc(writer);
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         writer.PrepareCommit();
         IndexReader reader2 = DirectoryReader.Open(dir);
-        AssertEquals(0, reader2.NumDocs());
+        AssertEquals(0, reader2.NumDocs);
         writer.Commit();
         IndexReader reader3 = DirectoryReader.OpenIfChanged(reader);
         AssertNotNull(reader3);
-        AssertEquals(0, reader.NumDocs());
-        AssertEquals(0, reader2.NumDocs());
-        AssertEquals(23, reader3.NumDocs());
+        AssertEquals(0, reader.NumDocs);
+        AssertEquals(0, reader2.NumDocs);
+        AssertEquals(23, reader3.NumDocs);
         reader.Dispose();
         reader2.Dispose();
         for (int i = 0; i < 17; i++)
             TestIndexWriter.AddDoc(writer);
-        AssertEquals(23, reader3.NumDocs());
+        AssertEquals(23, reader3.NumDocs);
         reader3.Dispose();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(23, reader.NumDocs());
+        AssertEquals(23, reader.NumDocs);
         reader.Dispose();
         writer.PrepareCommit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(23, reader.NumDocs());
+        AssertEquals(23, reader.NumDocs);
         reader.Dispose();
         writer.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(40, reader.NumDocs());
+        AssertEquals(40, reader.NumDocs);
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -505,15 +505,15 @@ public class TestIndexWriterCommit : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         writer.PrepareCommit();
         IndexReader reader2 = DirectoryReader.Open(dir);
-        AssertEquals(0, reader2.NumDocs());
+        AssertEquals(0, reader2.NumDocs);
         writer.Rollback();
         IndexReader reader3 = DirectoryReader.OpenIfChanged(reader);
         AssertNull(reader3);
-        AssertEquals(0, reader.NumDocs());
-        AssertEquals(0, reader2.NumDocs());
+        AssertEquals(0, reader.NumDocs);
+        AssertEquals(0, reader2.NumDocs);
         reader.Dispose();
         reader2.Dispose();
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -523,15 +523,15 @@ public class TestIndexWriterCommit : LuceneTestCase
         }
 
         reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         writer.PrepareCommit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         writer.Commit();
         reader = DirectoryReader.Open(dir);
-        AssertEquals(17, reader.NumDocs());
+        AssertEquals(17, reader.NumDocs);
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -546,7 +546,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(0, reader.NumDocs());
+        AssertEquals(0, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -561,17 +561,17 @@ public class TestIndexWriterCommit : LuceneTestCase
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
         // commit(Map) never called for this index
-        AssertEquals(0, r.GetIndexCommit().GetUserData().Count);
+        AssertEquals(0, r.IndexCommit.UserData.Count);
         r.Dispose();
         w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int j = 0; j < 17; j++)
             TestIndexWriter.AddDoc(w);
         Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("label", "test1");
-        w.SetLiveCommitData(data.EntrySet());
+        w.SetLiveCommitData(data.GetEntrySet());
         w.Dispose();
         r = DirectoryReader.Open(dir);
-        AssertEquals("test1", r.GetIndexCommit().GetUserData()["label"]);
+        AssertEquals("test1", r.IndexCommit.UserData["label"]);
         r.Dispose();
         w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         w.ForceMerge(1);
@@ -592,7 +592,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         w.Commit();
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.MaxDoc());
+        AssertEquals(1, r.MaxDoc);
         r.Dispose();
         dir.Dispose();
     }
@@ -606,7 +606,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         Dictionary<string, string> commitData = new Dictionary<string, string>();
         commitData.Put("foo", "bar");
         // make sure "foo" / "bar" doesn't take
-        w.SetLiveCommitData(commitData.EntrySet());
+        w.SetLiveCommitData(commitData.GetEntrySet());
         commitData.Clear();
         commitData.Put("boo", "baz");
         // this finally does the commit, and should burn "boo" / "baz"
@@ -614,7 +614,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         IList<IndexCommit> commits = DirectoryReader.ListCommits(dir);
         AssertEquals(1, commits.Count);
         IndexCommit commit = commits[0];
-        IDictionary<string, string> data = commit.GetUserData();
+        IDictionary<string, string> data = commit.UserData;
         AssertEquals(1, data.Count);
         AssertEquals("baz", data["boo"]);
         dir.Dispose();

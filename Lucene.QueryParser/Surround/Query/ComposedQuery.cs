@@ -22,10 +22,7 @@ public abstract class ComposedQuery : SrndQuery
     }
 
     protected string opName;
-    public virtual string GetOperatorName()
-    {
-        return opName;
-    }
+    public virtual string OperatorName => opName;
 
     protected IList<SrndQuery> queries;
     public virtual IEnumerator<SrndQuery> GetSubQueriesIterator()
@@ -33,10 +30,7 @@ public abstract class ComposedQuery : SrndQuery
         return queries.GetEnumerator();
     }
 
-    public virtual int GetNrSubQueries()
-    {
-        return queries.Count;
-    }
+    public virtual int NrSubQueries => queries.Count;
 
     public virtual SrndQuery GetSubQuery(int qn)
     {
@@ -44,10 +38,7 @@ public abstract class ComposedQuery : SrndQuery
     }
 
     private bool operatorInfix;
-    public virtual bool IsOperatorInfix()
-    {
-        return operatorInfix;
-    }
+    public virtual bool IsOperatorInfix => operatorInfix;
 
     public virtual IList<Lucene.Search.Query> MakeLuceneSubQueriesField(string fn, BasicQueryFactory qf)
     {
@@ -64,7 +55,7 @@ public abstract class ComposedQuery : SrndQuery
     public override string ToString()
     {
         StringBuilder r = new StringBuilder();
-        if (IsOperatorInfix())
+        if (IsOperatorInfix)
         {
             InfixToString(r);
         }
@@ -78,73 +69,67 @@ public abstract class ComposedQuery : SrndQuery
     }
 
     /* Override for different spacing */
-    protected virtual string GetPrefixSeparator()
-    {
-        return ", ";
-    }
+    protected virtual string PrefixSeparator => ", ";
 
-    protected virtual string GetBracketOpen()
-    {
-        return "(";
-    }
+    protected virtual string BracketOpen => "(";
 
-    protected virtual string GetBracketClose()
-    {
-        return ")";
-    }
+    protected virtual string BracketClose => ")";
 
     protected virtual void InfixToString(StringBuilder r)
     {
         /* Brackets are possibly redundant in the result. */
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        r.Append(GetBracketOpen());
+        r.Append(BracketOpen);
         if (sqi.MoveNext())
         {
             r.Append(sqi.Current.ToString());
             while (sqi.MoveNext())
             {
                 r.Append(" ");
-                r.Append(GetOperatorName());
+                r.Append(OperatorName);
                 /* infix operator */
                 r.Append(" ");
                 r.Append(sqi.Current.ToString());
             }
         }
 
-        r.Append(GetBracketClose());
+        r.Append(BracketClose);
     }
 
     protected virtual void PrefixToString(StringBuilder r)
     {
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        r.Append(GetOperatorName());
+        r.Append(OperatorName);
         /* prefix operator */
-        r.Append(GetBracketOpen());
+        r.Append(BracketOpen);
         if (sqi.MoveNext())
         {
             r.Append(sqi.Current.ToString());
             while (sqi.MoveNext())
             {
-                r.Append(GetPrefixSeparator());
+                r.Append(PrefixSeparator);
                 r.Append(sqi.Current.ToString());
             }
         }
 
-        r.Append(GetBracketClose());
+        r.Append(BracketClose);
     }
 
-    public override bool IsFieldsSubQueryAcceptable()
+    public override bool IsFieldsSubQueryAcceptable
     {
-        /* at least one subquery should be acceptable */
-        IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
-        while (sqi.MoveNext())
+        get
         {
-            if (sqi.Current.IsFieldsSubQueryAcceptable())
+            /* at least one subquery should be acceptable */
+            IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
+            while (sqi.MoveNext())
             {
-                return true;
+                if (sqi.Current.IsFieldsSubQueryAcceptable)
+                {
+                    return true;
+                }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 }

@@ -25,12 +25,12 @@ public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
             Analyzer a = new LimitTokenCountAnalyzer(mock, 2, consumeAll);
             // dont use assertAnalyzesTo here, as the end offset is not the end of the string (unless
             // consumeAll is true, in which case it's correct)!
-            AssertTokenStreamContents(a.TokenStream("dummy", "1  2     3  4  5"), new string[] { "1", "2" }, new int[] { 0, 3 }, new int[] { 1, 4 }, consumeAll ? 16 : null);
-            AssertTokenStreamContents(a.TokenStream("dummy", "1 2 3 4 5"), new string[] { "1", "2" }, new int[] { 0, 2 }, new int[] { 1, 3 }, consumeAll ? 9 : null);
+            AssertTokenStreamContents(a.GetTokenStream("dummy", "1  2     3  4  5"), new string[] { "1", "2" }, new int[] { 0, 3 }, new int[] { 1, 4 }, consumeAll ? 16 : null);
+            AssertTokenStreamContents(a.GetTokenStream("dummy", "1 2 3 4 5"), new string[] { "1", "2" }, new int[] { 0, 2 }, new int[] { 1, 3 }, consumeAll ? 9 : null);
             // less than the limit, ensure we behave correctly
-            AssertTokenStreamContents(a.TokenStream("dummy", "1  "), new string[] { "1" }, new int[] { 0 }, new int[] { 1 }, consumeAll ? 3 : null);
+            AssertTokenStreamContents(a.GetTokenStream("dummy", "1  "), new string[] { "1" }, new int[] { 0 }, new int[] { 1 }, consumeAll ? 3 : null);
             // equal to limit
-            AssertTokenStreamContents(a.TokenStream("dummy", "1  2  "), new string[] { "1", "2" }, new int[] { 0, 3 }, new int[] { 1, 4 }, consumeAll ? 6 : null);
+            AssertTokenStreamContents(a.GetTokenStream("dummy", "1  2  "), new string[] { "1", "2" }, new int[] { 0, 3 }, new int[] { 1, 4 }, consumeAll ? 6 : null);
             a.Dispose();
         }
     }
@@ -64,9 +64,9 @@ public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
             writer.Dispose();
             IndexReader reader = DirectoryReader.Open(dir);
             Term t = new Term("field", "x");
-            AssertEquals(1, reader.DocFreq(t));
+            AssertEquals(1, reader.GetDocFreq(t));
             t = new Term("field", "z");
-            AssertEquals(0, reader.DocFreq(t));
+            AssertEquals(0, reader.GetDocFreq(t));
             reader.Dispose();
             dir.Dispose();
             a.Dispose();

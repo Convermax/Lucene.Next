@@ -137,7 +137,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public virtual DocIdSetIterator CompetitiveIterator()
     {
-        DocIdSetIterator @in = this.@in.CompetitiveIterator();
+        DocIdSetIterator @in = this.@in.GetCompetitiveIterator();
         if (@in == null)
         {
             return null;
@@ -150,8 +150,8 @@ internal class AssertingLeafCollector : FilterLeafCollector
     {
         public override int NextDoc()
         {
-            if (Asserts.Enabled && !(@in.DocID() < this.pclass.max))
-                throw new InvalidOperationException("advancing beyond the end of the scored window: docID=" + @in.DocID() + ", max=" + this.pclass.max);
+            if (Asserts.Enabled && !(@in.DocID < this.pclass.max))
+                throw new InvalidOperationException("advancing beyond the end of the scored window: docID=" + @in.DocID + ", max=" + this.pclass.max);
             return @in.NextDoc();
         }
 
@@ -167,20 +167,23 @@ internal class AssertingLeafCollector : FilterLeafCollector
             if (Asserts.Enabled && !(upTo <= this.pclass.max))
                 throw new InvalidOperationException("advancing beyond the end of the scored window: upTo=" + upTo + ", max=" + this.pclass.max);
             @in.IntoBitSet(upTo, bitSet, offset);
-            if (Asserts.Enabled && !(@in.DocID() >= upTo))
+            if (Asserts.Enabled && !(@in.DocID >= upTo))
                 throw new InvalidOperationException("@in.DocID()>=upTo");
         }
 
-        public override int DocIDRunEnd()
+        public override int DocIDRunEnd
         {
-            if (Asserts.Enabled && !(DocID() != -1))
-                throw new InvalidOperationException("DocID()!=-1");
-            if (Asserts.Enabled && !(DocID() != NoMoreDocs))
-                throw new InvalidOperationException("DocID()!=NO_MORE_DOCS");
-            int nextNonMatchingDocID = @in.DocIDRunEnd();
-            if (Asserts.Enabled && !(nextNonMatchingDocID > DocID()))
-                throw new InvalidOperationException("docIDRunEnd=" + nextNonMatchingDocID + ", docID=" + DocID());
-            return nextNonMatchingDocID;
+            get
+            {
+                if (Asserts.Enabled && !(DocID != -1))
+                    throw new InvalidOperationException("DocID()!=-1");
+                if (Asserts.Enabled && !(DocID != NoMoreDocs))
+                    throw new InvalidOperationException("DocID()!=NO_MORE_DOCS");
+                int nextNonMatchingDocID = @in.DocIDRunEnd;
+                if (Asserts.Enabled && !(nextNonMatchingDocID > DocID))
+                    throw new InvalidOperationException("docIDRunEnd=" + nextNonMatchingDocID + ", docID=" + DocID);
+                return nextNonMatchingDocID;
+            }
         }
 
         private new readonly DocIdSetIterator @in;

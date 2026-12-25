@@ -31,7 +31,7 @@ public class ByteRunAutomaton : RunAutomaton, IByteRunnable
 
     internal static Automaton Convert(Automaton a)
     {
-        if (!a.IsDeterministic())
+        if (!a.IsDeterministic)
         {
             throw new ArgumentException("Automaton must be deterministic");
         }

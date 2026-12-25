@@ -11,7 +11,7 @@ public class SegmentCommitInfo
     /// <summary>
     /// The <see cref="SegmentInfo"/> that we wrap.
     /// </summary>
-    public readonly SegmentInfo info;
+    public readonly SegmentInfo Info;
     /// <summary>
     /// Id that uniquely identifies this segment commit.
     /// </summary>
@@ -44,7 +44,7 @@ public class SegmentCommitInfo
     // single-generation column.
     private readonly Dictionary<int, long[]> dvOverlays = new Dictionary<int, long[]>();
 
-    // TODO should we add .files() to FieldInfosFormat, like we have on
+    // TODO should we add .GetFiles() to FieldInfosFormat, like we have on
     // LiveDocsFormat?
     // track the fieldInfos update files
     private readonly HashSet<string> fieldInfosFiles = new HashSet<string>();
@@ -64,7 +64,7 @@ public class SegmentCommitInfo
     ///     <c>StringHelper.RandomId()</c></param>
     public SegmentCommitInfo(SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
     {
-        this.info = info;
+        this.Info = info;
         this.delCount = delCount;
         this.softDelCount = softDelCount;
         this.delGen = delGen;
@@ -81,29 +81,25 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Returns the per-field DocValues updates files.
+    /// Gets or sets the DocValues updates file names, per field number. Does not deep clone the map.
     /// </summary>
-    public virtual IDictionary<int, ISet<string>> GetDocValuesUpdatesFiles()
+    public virtual IDictionary<int, ISet<string>> DocValuesUpdatesFiles
     {
-        return Collections.UnmodifiableMap(dvUpdatesFiles);
-    }
-
-    /// <summary>
-    /// Sets the DocValues updates file names, per field number. Does not deep clone the map.
-    /// </summary>
-    public virtual void SetDocValuesUpdatesFiles(IDictionary<int, ISet<string>> dvUpdatesFiles)
-    {
-        this.dvUpdatesFiles.Clear();
-        foreach (KeyValuePair<int, ISet<string>> kv in dvUpdatesFiles.EntrySet())
+        get => Collections.UnmodifiableMap(dvUpdatesFiles);
+        set
         {
-            // rename the set
-            HashSet<string> set = new HashSet<string>();
-            foreach (string file in kv.GetValue())
+            this.dvUpdatesFiles.Clear();
+            foreach (KeyValuePair<int, ISet<string>> kv in value.GetEntrySet())
             {
-                set.Add(info.NamedForThisSegment(file));
-            }
+                // rename the set
+                HashSet<string> set = new HashSet<string>();
+                foreach (string file in kv.GetValue())
+                {
+                    set.Add(Info.NamedForThisSegment(file));
+                }
 
-            this.dvUpdatesFiles.Put(kv.GetKey(), set);
+                this.dvUpdatesFiles.Put(kv.GetKey(), set);
+            }
         }
     }
 
@@ -112,10 +108,7 @@ public class SegmentCommitInfo
     /// single-generation column.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public virtual IDictionary<int, long[]> GetDocValuesOverlays()
-    {
-        return Collections.UnmodifiableMap(dvOverlays);
-    }
+    public virtual IDictionary<int, long[]> DocValuesOverlays => Collections.UnmodifiableMap(dvOverlays);
 
     /// <summary>
     /// The <c>{baseGen, deltaGenNewestFirst...}</c> overlay for a field, or <c>null</c> if it has
@@ -146,28 +139,21 @@ public class SegmentCommitInfo
     /// <summary>
     /// True if any field in this commit carries a sparse doc-values overlay.
     /// </summary>
-    public virtual bool HasDocValuesOverlays()
-    {
-        return dvOverlays.IsEmpty() == false;
-    }
+    public virtual bool HasDocValuesOverlays => dvOverlays.IsEmpty() == false;
 
     /// <summary>
-    /// Returns the FieldInfos file names.
+    /// Gets or sets the FieldInfos file names.
     /// </summary>
-    public virtual ISet<string> GetFieldInfosFiles()
+    public virtual ISet<string> FieldInfosFiles
     {
-        return Collections.UnmodifiableSet(fieldInfosFiles);
-    }
-
-    /// <summary>
-    /// Sets the FieldInfos file names.
-    /// </summary>
-    public virtual void SetFieldInfosFiles(ISet<string> fieldInfosFiles)
-    {
-        this.fieldInfosFiles.Clear();
-        foreach (string file in fieldInfosFiles)
+        get => Collections.UnmodifiableSet(fieldInfosFiles);
+        set
         {
-            this.fieldInfosFiles.Add(info.NamedForThisSegment(file));
+            this.fieldInfosFiles.Clear();
+            foreach (string file in value)
+            {
+                this.fieldInfosFiles.Add(Info.NamedForThisSegment(file));
+            }
         }
     }
 
@@ -191,19 +177,12 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Gets the nextWriteDelGen.
+    /// Gets or sets the nextWriteDelGen.
     /// </summary>
-    internal virtual long GetNextWriteDelGen()
+    internal virtual long NextWriteDelGen
     {
-        return nextWriteDelGen;
-    }
-
-    /// <summary>
-    /// Sets the nextWriteDelGen.
-    /// </summary>
-    internal virtual void SetNextWriteDelGen(long v)
-    {
-        nextWriteDelGen = v;
+        get => nextWriteDelGen;
+        set => nextWriteDelGen = value;
     }
 
     /// <summary>
@@ -226,19 +205,12 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Gets the nextWriteFieldInfosGen.
+    /// Gets or sets the nextWriteFieldInfosGen.
     /// </summary>
-    internal virtual long GetNextWriteFieldInfosGen()
+    internal virtual long NextWriteFieldInfosGen
     {
-        return nextWriteFieldInfosGen;
-    }
-
-    /// <summary>
-    /// Sets the nextWriteFieldInfosGen.
-    /// </summary>
-    internal virtual void SetNextWriteFieldInfosGen(long v)
-    {
-        nextWriteFieldInfosGen = v;
+        get => nextWriteFieldInfosGen;
+        set => nextWriteFieldInfosGen = value;
     }
 
     /// <summary>
@@ -261,56 +233,52 @@ public class SegmentCommitInfo
     }
 
     /// <summary>
-    /// Gets the nextWriteDocValuesGen.
+    /// Gets or sets the nextWriteDocValuesGen.
     /// </summary>
-    internal virtual long GetNextWriteDocValuesGen()
+    internal virtual long NextWriteDocValuesGen
     {
-        return nextWriteDocValuesGen;
-    }
-
-    /// <summary>
-    /// Sets the nextWriteDocValuesGen.
-    /// </summary>
-    internal virtual void SetNextWriteDocValuesGen(long v)
-    {
-        nextWriteDocValuesGen = v;
+        get => nextWriteDocValuesGen;
+        set => nextWriteDocValuesGen = value;
     }
 
     /// <summary>
     /// Returns total size in bytes of all files for this segment.
     /// </summary>
-    public virtual long SizeInBytes()
+    public virtual long SizeInBytes
     {
-        // Ahead of Java: #17180, one read of the cached size, which others may set to -1 at any time
-        long size = Volatile.Read(ref sizeInBytes);
-        if (size == -1)
+        get
         {
-            long sum = 0;
-            foreach (string fileName in Files())
+            // Ahead of Java: #17180, one read of the cached size, which others may set to -1 at any time
+            long size = Volatile.Read(ref sizeInBytes);
+            if (size == -1)
             {
-                sum += info.dir.FileLength(fileName);
+                long sum = 0;
+                foreach (string fileName in GetFiles())
+                {
+                    sum += Info.Dir.GetFileLength(fileName);
+                }
+
+                size = sum;
+                Volatile.Write(ref sizeInBytes, size);
             }
 
-            size = sum;
-            Volatile.Write(ref sizeInBytes, size);
+            return size;
         }
-
-        return size;
     }
 
     /// <summary>
     /// Returns all files in use by this segment.
     /// </summary>
-    public virtual ICollection<string> Files()
+    public virtual ICollection<string> GetFiles()
     {
         // Start from the wrapped info's files:
-        ICollection<string> files = new HashSet<string>(info.Files());
+        ICollection<string> files = new HashSet<string>(Info.GetFiles());
         // TODO we could rely on TrackingDir.getCreatedFiles() (like we do for
-        // updates) and then maybe even be able to remove LiveDocsFormat.files().
+        // updates) and then maybe even be able to remove LiveDocsFormat.GetFiles().
         // Must separately add any live docs files:
-        if (HasDeletions())
+        if (HasDeletions)
         {
-            info.GetCodec().LiveDocsFormat().Files(this, files);
+            Info.Codec.LiveDocsFormat.Files(this, files);
         }
 
         // must separately add any field updates files
@@ -324,127 +292,100 @@ public class SegmentCommitInfo
         return files;
     }
 
-    internal virtual long GetBufferedDeletesGen()
+    internal virtual long BufferedDeletesGen
     {
-        return bufferedDeletesGen;
-    }
-
-    internal virtual void SetBufferedDeletesGen(long v)
-    {
-        if (bufferedDeletesGen == -1)
+        get => bufferedDeletesGen;
+        set
         {
-            bufferedDeletesGen = v;
-            GenerationAdvanced();
-        }
-        else
-        {
-            throw new InvalidOperationException("buffered deletes gen should only be set once");
+            if (bufferedDeletesGen == -1)
+            {
+                bufferedDeletesGen = value;
+                GenerationAdvanced();
+            }
+            else
+            {
+                throw new InvalidOperationException("buffered deletes gen should only be set once");
+            }
         }
     }
 
     /// <summary>
     /// Returns true if there are any deletions for the segment at this commit.
     /// </summary>
-    public virtual bool HasDeletions()
-    {
-        return delGen != -1;
-    }
+    public virtual bool HasDeletions => delGen != -1;
 
     /// <summary>
     /// Returns true if there are any field updates for the segment in this commit.
     /// </summary>
-    public virtual bool HasFieldUpdates()
-    {
-        return fieldInfosGen != -1;
-    }
+    public virtual bool HasFieldUpdates => fieldInfosGen != -1;
 
     /// <summary>
     /// Returns the next available generation number of the FieldInfos files.
     /// </summary>
-    public virtual long GetNextFieldInfosGen()
-    {
-        return nextWriteFieldInfosGen;
-    }
+    public virtual long NextFieldInfosGen => nextWriteFieldInfosGen;
 
     /// <summary>
     /// Returns the generation number of the field infos file or -1 if there are no field updates yet.
     /// </summary>
-    public virtual long GetFieldInfosGen()
-    {
-        return fieldInfosGen;
-    }
+    public virtual long FieldInfosGen => fieldInfosGen;
 
     /// <summary>
     /// Returns the next available generation number of the DocValues files.
     /// </summary>
-    public virtual long GetNextDocValuesGen()
-    {
-        return nextWriteDocValuesGen;
-    }
+    public virtual long NextDocValuesGen => nextWriteDocValuesGen;
 
     /// <summary>
     /// Returns the generation number of the DocValues file or -1 if there are no doc-values updates
     /// yet.
     /// </summary>
-    public virtual long GetDocValuesGen()
-    {
-        return docValuesGen;
-    }
+    public virtual long DocValuesGen => docValuesGen;
 
     /// <summary>
     /// Returns the next available generation number of the live docs file.
     /// </summary>
-    public virtual long GetNextDelGen()
-    {
-        return nextWriteDelGen;
-    }
+    public virtual long NextDelGen => nextWriteDelGen;
 
     /// <summary>
     /// Returns generation number of the live docs file or -1 if there are no deletes yet.
     /// </summary>
-    public virtual long GetDelGen()
-    {
-        return delGen;
-    }
+    public virtual long DelGen => delGen;
 
     /// <summary>
     /// Returns the number of deleted docs in the segment.
     /// </summary>
-    public virtual int GetDelCount()
+    public virtual int DelCount
     {
-        return delCount;
+        get => delCount;
+        internal set
+        {
+            if (value < 0 || value > Info.MaxDoc)
+            {
+                throw new ArgumentException("invalid delCount=" + value + " (maxDoc=" + Info.MaxDoc + ")");
+            }
+
+            if (Asserts.Enabled && !(softDelCount + value <= Info.MaxDoc))
+                throw new InvalidOperationException("maxDoc=" + Info.MaxDoc + ",delCount=" + value + ",softDelCount=" + softDelCount);
+            this.delCount = value;
+        }
     }
 
     /// <summary>
     /// Returns the number of only soft-deleted docs.
     /// </summary>
-    public virtual int GetSoftDelCount()
+    public virtual int SoftDelCount
     {
-        return softDelCount;
-    }
-
-    internal virtual void SetDelCount(int delCount)
-    {
-        if (delCount < 0 || delCount > info.MaxDoc())
+        get => softDelCount;
+        internal set
         {
-            throw new ArgumentException("invalid delCount=" + delCount + " (maxDoc=" + info.MaxDoc() + ")");
+            if (value < 0 || value > Info.MaxDoc)
+            {
+                throw new ArgumentException("invalid softDelCount=" + value + " (maxDoc=" + Info.MaxDoc + ")");
+            }
+
+            if (Asserts.Enabled && !(value + delCount <= Info.MaxDoc))
+                throw new InvalidOperationException("maxDoc=" + Info.MaxDoc + ",delCount=" + delCount + ",softDelCount=" + value);
+            this.softDelCount = value;
         }
-
-        if (Asserts.Enabled && !(softDelCount + delCount <= info.MaxDoc()))
-            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
-        this.delCount = delCount;
-    }
-
-    internal virtual void SetSoftDelCount(int softDelCount)
-    {
-        if (softDelCount < 0 || softDelCount > info.MaxDoc())
-        {
-            throw new ArgumentException("invalid softDelCount=" + softDelCount + " (maxDoc=" + info.MaxDoc() + ")");
-        }
-
-        if (Asserts.Enabled && !(softDelCount + delCount <= info.MaxDoc()))
-            throw new InvalidOperationException("maxDoc=" + info.MaxDoc() + ",delCount=" + delCount + ",softDelCount=" + softDelCount);
-        this.softDelCount = softDelCount;
     }
 
     /// <summary>
@@ -452,7 +393,7 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual string ToString(int pendingDelCount)
     {
-        return info.ToString(delCount + pendingDelCount);
+        return Info.ToString(delCount + pendingDelCount);
     }
 
     /// <summary>
@@ -460,7 +401,7 @@ public class SegmentCommitInfo
     /// </summary>
     public override string ToString()
     {
-        return info.ToString();
+        return Info.ToString();
     }
 
     /// <summary>
@@ -468,7 +409,7 @@ public class SegmentCommitInfo
     /// </summary>
     internal virtual string ToStringVerbose()
     {
-        string s = info.ToStringVerbose();
+        string s = Info.ToStringVerbose();
         if (this.id != null)
         {
             s += " :id=" + StringHelper.IdToString(id);
@@ -499,7 +440,7 @@ public class SegmentCommitInfo
 
     public virtual SegmentCommitInfo Clone()
     {
-        SegmentCommitInfo other = new SegmentCommitInfo(info, delCount, softDelCount, delGen, fieldInfosGen, docValuesGen, GetId());
+        SegmentCommitInfo other = new SegmentCommitInfo(Info, delCount, softDelCount, delGen, fieldInfosGen, docValuesGen, Id);
         // Not clear that we need to carry over nextWriteDelGen
         // (i.e. do we ever clone after a failed write and
         // before the next successful write?), but just do it to
@@ -508,12 +449,12 @@ public class SegmentCommitInfo
         other.nextWriteFieldInfosGen = nextWriteFieldInfosGen;
         other.nextWriteDocValuesGen = nextWriteDocValuesGen;
         // deep clone
-        foreach (var e in dvUpdatesFiles.EntrySet())
+        foreach (var e in dvUpdatesFiles.GetEntrySet())
         {
             other.dvUpdatesFiles.Put(e.GetKey(), new HashSet<string>(e.GetValue()));
         }
 
-        foreach (KeyValuePair<int, long[]> e in dvOverlays.EntrySet())
+        foreach (KeyValuePair<int, long[]> e in dvOverlays.GetEntrySet())
         {
             other.dvOverlays.Put(e.Key, (long[])e.Value.Clone());
         }
@@ -524,7 +465,7 @@ public class SegmentCommitInfo
 
     internal int GetDelCount(bool includeSoftDeletes)
     {
-        return includeSoftDeletes ? GetDelCount() + GetSoftDelCount() : GetDelCount();
+        return includeSoftDeletes ? DelCount + SoftDelCount : DelCount;
     }
 
     private void GenerationAdvanced()
@@ -538,8 +479,5 @@ public class SegmentCommitInfo
     /// ID assigned. This ID changes each time the segment changes due to a delete, doc-value or field
     /// update.
     /// </summary>
-    public virtual byte[] GetId()
-    {
-        return id == null ? null : (byte[])id.Clone();
-    }
+    public virtual byte[] Id => id == null ? null : (byte[])id.Clone();
 }

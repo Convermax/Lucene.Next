@@ -29,7 +29,7 @@ internal class StoredFieldsConsumer
         {
             // TODO can we allocate this in the ctor? we call start document for every doc
             // anyway
-            this.writer = codec.StoredFieldsFormat().FieldsWriter(directory, info, IOContext.Default);
+            this.writer = codec.StoredFieldsFormat.GetFieldsWriter(directory, info, IOContext.Default);
             accountable = writer;
         }
     }
@@ -53,25 +53,25 @@ internal class StoredFieldsConsumer
         switch (value.GetType())
         {
             case StoredValueType.Integer:
-                writer.WriteField(info, value.GetIntValue());
+                writer.WriteField(info, value.IntValue);
                 break;
             case StoredValueType.Long:
-                writer.WriteField(info, value.GetLongValue());
+                writer.WriteField(info, value.LongValue);
                 break;
             case StoredValueType.Float:
-                writer.WriteField(info, value.GetFloatValue());
+                writer.WriteField(info, value.FloatValue);
                 break;
             case StoredValueType.Double:
-                writer.WriteField(info, value.GetDoubleValue());
+                writer.WriteField(info, value.DoubleValue);
                 break;
             case StoredValueType.Binary:
-                writer.WriteField(info, value.GetBinaryValue());
+                writer.WriteField(info, value.BinaryValue);
                 break;
             case StoredValueType.DataInput:
-                writer.WriteField(info, value.GetDataInputValue());
+                writer.WriteField(info, value.DataInputValue);
                 break;
             case StoredValueType.String:
-                writer.WriteField(info, value.GetStringValue());
+                writer.WriteField(info, value.StringValue);
                 break;
             default:
                 throw new InvalidOperationException();
@@ -96,7 +96,7 @@ internal class StoredFieldsConsumer
     {
         try
         {
-            writer.Finish(state.segmentInfo.MaxDoc());
+            writer.Finish(state.SegmentInfo.MaxDoc);
         }
         finally
         {

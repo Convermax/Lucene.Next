@@ -27,7 +27,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6D, field.NumericValue().DoubleValue(), 0.0D);
+        AssertEquals(6D, field.NumericValue.DoubleValue, 0.0D);
         AssertEquals("DoublePoint <foo:6.0>", field.ToString());
     }
 
@@ -49,7 +49,7 @@ public class TestField : LuceneTestCase
         TrySetTokenStreamValue(field);
         InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            field.NumericValue();
+            _ = field.NumericValue;
         });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("DoublePoint <foo:6.0,7.0>", field.ToString());
@@ -70,7 +70,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6D, BitConverter.Int64BitsToDouble(field.NumericValue().LongValue()), 0.0D);
+        AssertEquals(6D, BitConverter.Int64BitsToDouble(field.NumericValue.LongValue), 0.0D);
     }
 
     public virtual void TestFloatDocValuesField()
@@ -88,7 +88,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6F, FloatUtils.IntBitsToFloat(field.NumericValue().IntValue()), 0.0F);
+        AssertEquals(6F, FloatUtils.IntBitsToFloat(field.NumericValue.IntValue), 0.0F);
     }
 
     public virtual void TestFloatPoint()
@@ -106,7 +106,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6F, field.NumericValue().FloatValue(), 0.0F);
+        AssertEquals(6F, field.NumericValue.FloatValue, 0.0F);
         AssertEquals("FloatPoint <foo:6.0>", field.ToString());
     }
 
@@ -128,7 +128,7 @@ public class TestField : LuceneTestCase
         TrySetTokenStreamValue(field);
         InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            field.NumericValue();
+            _ = field.NumericValue;
         });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("FloatPoint <foo:6.0,7.0>", field.ToString());
@@ -149,7 +149,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, field.NumericValue().IntValue());
+        AssertEquals(6, field.NumericValue.IntValue);
         AssertEquals("IntPoint <foo:6>", field.ToString());
     }
 
@@ -171,7 +171,7 @@ public class TestField : LuceneTestCase
         TrySetTokenStreamValue(field);
         InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            field.NumericValue();
+            _ = field.NumericValue;
         });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("IntPoint <foo:6,7>", field.ToString());
@@ -198,16 +198,16 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(6, field.NumericValue().IntValue());
-            AssertEquals(6, NumericUtils.SortableBytesToInt(field.BinaryValue().bytes, 0));
+            AssertEquals(6, field.NumericValue.IntValue);
+            AssertEquals(6, NumericUtils.SortableBytesToInt(field.BinaryValue.Bytes, 0));
             AssertEquals("IntField <foo:6>", field.ToString());
-            if (field.FieldType().IsStored)
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(6, field.StoredValue().GetIntValue());
+                AssertEquals(6, field.StoredValue.IntValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -232,16 +232,16 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(6L, field.NumericValue().LongValue());
-            AssertEquals(6L, NumericUtils.SortableBytesToLong(field.BinaryValue().bytes, 0));
+            AssertEquals(6L, field.NumericValue.LongValue);
+            AssertEquals(6L, NumericUtils.SortableBytesToLong(field.BinaryValue.Bytes, 0));
             AssertEquals("LongField <foo:6>", field.ToString());
-            if (field.FieldType().IsStored)
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(6, field.StoredValue().GetLongValue());
+                AssertEquals(6, field.StoredValue.LongValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -255,8 +255,8 @@ public class TestField : LuceneTestCase
         };
         foreach (Field field in fields)
         {
-            AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
-            AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
+            AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue.IntValue), 0.0F);
+            AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue.Bytes, 0), 0.0F);
             AssertEquals("FloatField <foo:12.6>", field.ToString());
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -269,16 +269,16 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
-            AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
+            AssertEquals(-28.8F, NumericUtils.SortableIntToFloat(field.NumericValue.IntValue), 0.0F);
+            AssertEquals(-28.8F, FloatPoint.DecodeDimension(field.BinaryValue.Bytes, 0), 0.0F);
             AssertEquals("FloatField <foo:-28.8>", field.ToString());
-            if (field.FieldType().IsStored)
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(-28.8F, field.StoredValue().GetFloatValue(), 0F);
+                AssertEquals(-28.8F, field.StoredValue.FloatValue, 0F);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -292,8 +292,8 @@ public class TestField : LuceneTestCase
         };
         foreach (Field field in fields)
         {
-            AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
-            AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
+            AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue.LongValue), 0.0F);
+            AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue.Bytes, 0), 0.0F);
             AssertEquals("DoubleField <foo:12.7>", field.ToString());
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -306,16 +306,16 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
-            AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
+            AssertEquals(-28.8, NumericUtils.SortableLongToDouble(field.NumericValue.LongValue), 0.0F);
+            AssertEquals(-28.8, DoublePoint.DecodeDimension(field.BinaryValue.Bytes, 0), 0.0F);
             AssertEquals("DoubleField <foo:-28.8>", field.ToString());
-            if (field.FieldType().IsStored)
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(-28.8, field.StoredValue().GetDoubleValue(), 0D);
+                AssertEquals(-28.8, field.StoredValue.DoubleValue, 0D);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -335,7 +335,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6L, field.NumericValue().LongValue());
+        AssertEquals(6L, field.NumericValue.LongValue);
     }
 
     public virtual void TestLongPoint()
@@ -353,7 +353,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(6, field.NumericValue().IntValue());
+        AssertEquals(6, field.NumericValue.IntValue);
         AssertEquals("LongPoint <foo:6>", field.ToString());
     }
 
@@ -375,7 +375,7 @@ public class TestField : LuceneTestCase
         TrySetTokenStreamValue(field);
         InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            field.NumericValue();
+            _ = field.NumericValue;
         });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("LongPoint <foo:6,7>", field.ToString());
@@ -395,7 +395,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+        AssertEquals(NewBytesRef("baz"), field.BinaryValue);
     }
 
     public virtual void TestBinaryDocValuesField()
@@ -412,7 +412,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+        AssertEquals(NewBytesRef("baz"), field.BinaryValue);
     }
 
     public virtual void TestStringField()
@@ -435,14 +435,14 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             field.SetStringValue("baz");
             TrySetTokenStreamValue(field);
-            AssertEquals("baz", field.StringValue());
-            if (field.FieldType().IsStored)
+            AssertEquals("baz", field.StringValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals("baz", field.StoredValue().GetStringValue());
+                AssertEquals("baz", field.StoredValue.StringValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -458,7 +458,7 @@ public class TestField : LuceneTestCase
         {
             TrySetByteValue(field);
             field.SetBytesValue("baz".GetBytes(Encoding.UTF8));
-            AssertEquals(new BytesRef("baz"), field.BinaryValue());
+            AssertEquals(new BytesRef("baz"), field.BinaryValue);
             field.SetBytesValue(new BytesRef("baz"));
             TrySetDoubleValue(field);
             TrySetIntValue(field);
@@ -468,14 +468,14 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(new BytesRef("baz"), field.BinaryValue());
-            if (field.FieldType().IsStored)
+            AssertEquals(new BytesRef("baz"), field.BinaryValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(new BytesRef("baz"), field.StoredValue().GetBinaryValue());
+                AssertEquals(new BytesRef("baz"), field.StoredValue.BinaryValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -500,14 +500,14 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             field.SetStringValue("baz");
             TrySetTokenStreamValue(field);
-            AssertEquals("baz", field.StringValue());
-            if (field.FieldType().IsStored)
+            AssertEquals("baz", field.StringValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals("baz", field.StoredValue().GetStringValue());
+                AssertEquals("baz", field.StoredValue.StringValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -526,8 +526,8 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertNotNull(field.ReaderValue());
-        AssertNull(field.StoredValue());
+        AssertNotNull(field.ReaderValue);
+        AssertNull(field.StoredValue);
     }
 
     public virtual void TestStoredFieldBytes()
@@ -551,7 +551,7 @@ public class TestField : LuceneTestCase
             TrySetShortValue(field);
             TrySetStringValue(field);
             TrySetTokenStreamValue(field);
-            AssertEquals(NewBytesRef("baz"), field.BinaryValue());
+            AssertEquals(NewBytesRef("baz"), field.BinaryValue);
         }
     }
 
@@ -569,7 +569,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         field.SetStringValue("baz");
         TrySetTokenStreamValue(field);
-        AssertEquals("baz", field.StringValue());
+        AssertEquals("baz", field.StringValue);
     }
 
     public virtual void TestStoredFieldInt()
@@ -586,7 +586,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5, field.NumericValue().IntValue());
+        AssertEquals(5, field.NumericValue.IntValue);
     }
 
     public virtual void TestStoredFieldDouble()
@@ -603,7 +603,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5D, field.NumericValue().DoubleValue(), 0.0D);
+        AssertEquals(5D, field.NumericValue.DoubleValue, 0.0D);
     }
 
     public virtual void TestStoredFieldFloat()
@@ -620,7 +620,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5F, field.NumericValue().FloatValue(), 0.0F);
+        AssertEquals(5F, field.NumericValue.FloatValue, 0.0F);
     }
 
     public virtual void TestStoredFieldLong()
@@ -637,7 +637,7 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        AssertEquals(5L, field.NumericValue().LongValue());
+        AssertEquals(5L, field.NumericValue.LongValue);
     }
 
     public virtual void TestIndexedBinaryField()
@@ -647,15 +647,15 @@ public class TestField : LuceneTestCase
         Document doc = new Document();
         BytesRef br = NewBytesRef(new byte[5]);
         Field field = new StringField("binary", br, Field.Store.Yes);
-        AssertEquals(br, field.BinaryValue());
+        AssertEquals(br, field.BinaryValue);
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r);
         TopDocs hits = s.Search(new TermQuery(new Term("binary", br)), 1);
-        AssertEquals(1, hits.totalHits.value);
-        Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
-        AssertEquals(br, storedDoc.GetField("binary").BinaryValue());
+        AssertEquals(1, hits.TotalHits.Value);
+        Document storedDoc = s.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc);
+        AssertEquals(br, storedDoc.GetField("binary").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -663,7 +663,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestKnnVectorField()
     {
-        if (Codec.GetDefault().GetName().Equals("SimpleText"))
+        if (Codec.Default.Name.Equals("SimpleText"))
         {
             return;
         }
@@ -674,37 +674,37 @@ public class TestField : LuceneTestCase
             Document doc = new Document();
             byte[] b = new byte[5];
             KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.Euclidean);
-            AssertNull(field.BinaryValue());
-            AssertArrayEquals(b, field.VectorValue());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)field.FieldType()));
+            AssertNull(field.BinaryValue);
+            AssertArrayEquals(b, field.VectorValue);
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)field.FieldType));
             float[] vector = new float[]
             {
                 1,
                 2
             };
             Field field2 = new KnnFloatVectorField("float", vector);
-            AssertNull(field2.BinaryValue());
+            AssertNull(field2.BinaryValue);
             doc.Add(field);
             doc.Add(field2);
             w.AddDocument(doc);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                ByteVectorValues binary = r.Leaves()[0].Reader().GetByteVectorValues("binary");
-                AssertEquals(1, binary.Size());
-                KnnVectorValues.DocIndexIterator iterator = binary.GetEnumerator();
+                ByteVectorValues binary = r.Leaves[0].Reader.GetByteVectorValues("binary");
+                AssertEquals(1, binary.Count);
+                KnnVectorValues.DocIndexIterator iterator = binary.GetIterator();
                 AssertNotEquals(NoMoreDocs, iterator.NextDoc());
-                AssertNotNull(binary.VectorValue(0));
-                AssertArrayEquals(b, binary.VectorValue(0));
+                AssertNotNull(binary.GetVectorValue(0));
+                AssertArrayEquals(b, binary.GetVectorValue(0));
                 AssertEquals(NoMoreDocs, iterator.NextDoc());
-                ExpectThrows<IOException>(typeof(IOException), () => binary.VectorValue(1));
-                FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
-                AssertEquals(1, floatValues.Size());
-                KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
+                ExpectThrows<IOException>(typeof(IOException), () => binary.GetVectorValue(1));
+                FloatVectorValues floatValues = r.Leaves[0].Reader.GetFloatVectorValues("float");
+                AssertEquals(1, floatValues.Count);
+                KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetIterator();
                 AssertNotEquals(NoMoreDocs, iterator1.NextDoc());
-                AssertEquals(vector.Length, floatValues.VectorValue(0).Length);
-                AssertEquals(vector[0], floatValues.VectorValue(0)[0], 0);
+                AssertEquals(vector.Length, floatValues.GetVectorValue(0).Length);
+                AssertEquals(vector[0], floatValues.GetVectorValue(0)[0], 0);
                 AssertEquals(NoMoreDocs, iterator1.NextDoc());
-                ExpectThrows<IOException>(typeof(IOException), () => floatValues.VectorValue(1));
+                ExpectThrows<IOException>(typeof(IOException), () => floatValues.GetVectorValue(1));
             }
         }
     }
@@ -920,7 +920,7 @@ public class TestField : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetTokenized(false);
         ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 }

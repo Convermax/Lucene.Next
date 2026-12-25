@@ -91,7 +91,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         r = DirectoryReader.Open(dir);
         reader = GetOnlyLeafReader(r);
         searcher = new IndexSearcher(reader);
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
     }
 
     public override void Dispose()
@@ -132,13 +132,13 @@ public class TestMinShouldMatch2 : LuceneTestCase
             case Mode.DocValues:
                 return new SlowMinShouldMatchScorer(weight, reader, searcher);
             case Mode.Scorer:
-                return weight.Scorer(reader.GetContext());
+                return weight.GetScorer(reader.Context);
             case Mode.BulkScorer:
-                ScorerSupplier ss = weight.ScorerSupplier(reader.GetContext());
-                BulkScorer bulkScorer = ss.BulkScorer();
+                ScorerSupplier ss = weight.GetScorerSupplier(reader.Context);
+                BulkScorer bulkScorer = ss.GetBulkScorer();
                 if (bulkScorer == null)
                 {
-                    if (weight.Scorer(reader.GetContext()) != null)
+                    if (weight.GetScorer(reader.Context) != null)
                     {
                         throw new InvalidOperationException("BooleanScorer should be applicable for this query");
                     }
@@ -156,13 +156,13 @@ public class TestMinShouldMatch2 : LuceneTestCase
     {
         if (actual == null)
         {
-            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetIterator().NextDoc());
             return;
         }
 
         int doc;
-        DocIdSetIterator expectedIt = expected.GetEnumerator();
-        DocIdSetIterator actualIt = actual.GetEnumerator();
+        DocIdSetIterator expectedIt = expected.GetIterator();
+        DocIdSetIterator actualIt = actual.GetIterator();
         while ((doc = expectedIt.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(doc, actualIt.NextDoc());
@@ -178,12 +178,12 @@ public class TestMinShouldMatch2 : LuceneTestCase
     {
         if (actual == null)
         {
-            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, expected.GetIterator().NextDoc());
             return;
         }
 
-        DocIdSetIterator expectedIt = expected.GetEnumerator();
-        DocIdSetIterator actualIt = actual.GetEnumerator();
+        DocIdSetIterator expectedIt = expected.GetIterator();
+        DocIdSetIterator actualIt = actual.GetIterator();
         int prevDoc = 0;
         int doc;
         while ((doc = expectedIt.Advance(prevDoc + amount)) != DocIdSetIterator.NoMoreDocs)
@@ -364,18 +364,18 @@ public class TestMinShouldMatch2 : LuceneTestCase
         internal SlowMinShouldMatchScorer(BooleanWeight weight, LeafReader reader, IndexSearcher searcher)
         {
             this.dv = reader.GetSortedSetDocValues("dv");
-            this.maxDoc = reader.MaxDoc();
-            BooleanQuery bq = (BooleanQuery)weight.GetQuery();
-            this.minNrShouldMatch = bq.GetMinimumNumberShouldMatch();
-            this.sims = new Similarity.SimScorer[(int)dv.GetValueCount()];
-            foreach (BooleanClause clause in bq.Clauses())
+            this.maxDoc = reader.MaxDoc;
+            BooleanQuery bq = (BooleanQuery)weight.Query;
+            this.minNrShouldMatch = bq.MinimumNumberShouldMatch;
+            this.sims = new Similarity.SimScorer[(int)dv.ValueCount];
+            foreach (BooleanClause clause in bq.Clauses)
             {
-                if (Asserts.Enabled && !(!clause.IsProhibited()))
+                if (Asserts.Enabled && !(!clause.IsProhibited))
                     throw new InvalidOperationException("!clause.IsProhibited()");
-                if (Asserts.Enabled && !(!clause.IsRequired()))
+                if (Asserts.Enabled && !(!clause.IsRequired))
                     throw new InvalidOperationException("!clause.IsRequired()");
-                Term term = ((TermQuery)clause.query).GetTerm();
-                long ord = dv.LookupTerm(term.Bytes());
+                Term term = ((TermQuery)clause.Query).Term;
+                long ord = dv.LookupTerm(term.Bytes);
                 if (ord >= 0)
                 {
                     bool success = ords.Add(ord);
@@ -383,7 +383,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     if (Asserts.Enabled && !success)
                         throw new InvalidOperationException("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
-                    sims[(int)ord] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
+                    sims[(int)ord] = weight.similarity.GetScorer(1F, searcher.GetFieldStats("field"), searcher.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq));
                 }
             }
 
@@ -402,12 +402,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
             return float.PositiveInfinity;
         }
 
-        public override int DocID()
-        {
-            return currentDoc;
-        }
+        public override int DocID => currentDoc;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator(this);
         }
@@ -422,12 +419,12 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 {
                     this.pclass.currentMatched = 0;
                     this.pclass.score = 0;
-                    if (this.pclass.currentDoc > this.pclass.dv.DocID())
+                    if (this.pclass.currentDoc > this.pclass.dv.DocID)
                     {
                         this.pclass.dv.Advance(this.pclass.currentDoc);
                     }
 
-                    if (this.pclass.currentDoc != this.pclass.dv.DocID())
+                    if (this.pclass.currentDoc != this.pclass.dv.DocID)
                     {
                         continue;
                     }
@@ -436,10 +433,10 @@ public class TestMinShouldMatch2 : LuceneTestCase
                     long norm = 1L;
                     if (this.pclass.norms != null && this.pclass.norms.AdvanceExact(this.pclass.currentDoc))
                     {
-                        norm = this.pclass.norms.LongValue();
+                        norm = this.pclass.norms.LongValue;
                     }
 
-                    for (int i = 0; i < this.pclass.dv.DocValueCount(); i++)
+                    for (int i = 0; i < this.pclass.dv.DocValueCount; i++)
                     {
                         ord = this.pclass.dv.NextOrd();
                         if (this.pclass.ords.Contains(ord))
@@ -468,15 +465,9 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 return doc;
             }
 
-            public override long Cost()
-            {
-                return this.pclass.maxDoc;
-            }
+            public override long Cost => this.pclass.maxDoc;
 
-            public override int DocID()
-            {
-                return this.pclass.currentDoc;
-            }
+            public override int DocID => this.pclass.currentDoc;
 
             private readonly SlowMinShouldMatchScorer pclass;
             public AnonymousDocIdSetIterator(SlowMinShouldMatchScorer pclass)

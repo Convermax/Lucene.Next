@@ -41,7 +41,7 @@ public class TestTryDelete : LuceneTestCase
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(1, topDocs.totalHits.value);
+        AssertEquals(1, topDocs.TotalHits.Value);
         long result;
         if (Random().NextBoolean())
         {
@@ -51,22 +51,22 @@ public class TestTryDelete : LuceneTestCase
         }
         else
         {
-            result = writer.TryDeleteDocument(searcher.GetIndexReader(), 0);
+            result = writer.TryDeleteDocument(searcher.IndexReader, 0);
         }
 
         // The tryDeleteDocument should have succeeded:
         AssertTrue(result != -1);
-        AssertTrue(writer.HasDeletions());
+        AssertTrue(writer.HasDeletions);
         if (Random().NextBoolean())
         {
             writer.Commit();
         }
 
-        AssertTrue(writer.HasDeletions());
+        AssertTrue(writer.HasDeletions);
         mgr.MaybeRefresh();
         searcher = mgr.Acquire();
         topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.TotalHits.Value);
     }
 
     public virtual void TestTryDeleteDocumentCloseAndReopen()
@@ -76,19 +76,19 @@ public class TestTryDelete : LuceneTestCase
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(1, topDocs.totalHits.value);
+        AssertEquals(1, topDocs.TotalHits.Value);
         long result = writer.TryDeleteDocument(DirectoryReader.Open(writer), 0);
         AssertTrue(result != -1);
         writer.Commit();
-        AssertTrue(writer.HasDeletions());
+        AssertTrue(writer.HasDeletions);
         mgr.MaybeRefresh();
         searcher = mgr.Acquire();
         topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.TotalHits.Value);
         writer.Dispose();
         searcher = new IndexSearcher(DirectoryReader.Open(directory));
         topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.TotalHits.Value);
     }
 
     public virtual void TestDeleteDocuments()
@@ -98,13 +98,13 @@ public class TestTryDelete : LuceneTestCase
         ReferenceManager<IndexSearcher> mgr = new SearcherManager(writer, new SearcherFactory());
         IndexSearcher searcher = mgr.Acquire();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(1, topDocs.totalHits.value);
+        AssertEquals(1, topDocs.TotalHits.Value);
         long result = writer.DeleteDocuments(new TermQuery(new Term("foo", "0")));
         AssertTrue(result != -1);
-        AssertTrue(writer.HasDeletions());
+        AssertTrue(writer.HasDeletions);
         mgr.MaybeRefresh();
         searcher = mgr.Acquire();
         topDocs = searcher.Search(new TermQuery(new Term("foo", "0")), 100);
-        AssertEquals(0, topDocs.totalHits.value);
+        AssertEquals(0, topDocs.TotalHits.Value);
     }
 }

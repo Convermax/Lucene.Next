@@ -45,9 +45,9 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
     /// <summary>
     /// Group of fields written by one PostingsFormat
     /// </summary>
-    /// <param name = "state">Custom SegmentWriteState for this group of fields, with the segmentSuffix
+    /// <param name = "State">Custom SegmentWriteState for this group of fields, with the segmentSuffix
     ///     uniqueified for this PostingsFormat</param>
-    record FieldsGroup(IList<string> fields, int suffix, SegmentWriteState state)
+    record FieldsGroup(IList<string> Fields, int Suffix, SegmentWriteState State)
     {
         internal class Builder
         {
@@ -112,13 +112,13 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             // Write postings
             try
             {
-                foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.EntrySet())
+                foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.GetEntrySet())
                 {
                     PostingsFormat format = ent.GetKey();
                     FieldsGroup group = ent.GetValue();
                     // Exposes only the fields from this group:
                     Fields maskedFields = new AnonymousFilterFields(fields, group);
-                    FieldsConsumer consumer = format.FieldsConsumer(group.state);
+                    FieldsConsumer consumer = format.GetFieldsConsumer(group.State);
                     toClose.Add(consumer);
                     consumer.Write(maskedFields, norms);
                 }
@@ -134,7 +134,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         {
             public override IEnumerator<string> GetEnumerator()
             {
-                return group.fields.GetEnumerator();
+                return group.Fields.GetEnumerator();
             }
 
             private readonly FieldsGroup group;
@@ -146,18 +146,18 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
 
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
-            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, Arrays.Stream(mergeState.fieldsProducers).Filter(Objects.NonNull).Map(v => v.GetEnumerator().AsPeekable()).ToArray()));
+            IEnumerable<string> indexedFieldNames = WrapperUtils.Create(() => new MergedIterator<string>(true, Arrays.Stream(mergeState.FieldsProducers).Filter(Objects.NonNull).Map(v => v.GetEnumerator().AsPeekable()).ToArray()));
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = BuildFieldsGroupMapping(indexedFieldNames);
             // Merge postings
             try
             {
-                foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.EntrySet())
+                foreach (KeyValuePair<PostingsFormat, FieldsGroup> ent in formatToGroups.GetEntrySet())
                 {
                     PostingsFormat format = ent.GetKey();
                     FieldsGroup group = ent.GetValue();
-                    FieldsConsumer consumer = format.FieldsConsumer(group.state);
+                    FieldsConsumer consumer = format.GetFieldsConsumer(group.State);
                     toClose.Add(consumer);
-                    consumer.Merge(PerFieldMergeState.RestrictFields(mergeState, group.fields), norms);
+                    consumer.Merge(PerFieldMergeState.RestrictFields(mergeState, group.Fields), norms);
                 }
             }
             catch (Exception t)
@@ -176,7 +176,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             // Assign field -> PostingsFormat
             foreach (string field in indexedFieldNames)
             {
-                FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
+                FieldInfo fieldInfo = writeState.FieldInfos.GetFieldInfo(field);
                 // TODO: This should check current format from the field attribute?
                 PostingsFormat format = this.pclass.GetPostingsFormatForField(field);
                 if (format == null)
@@ -184,7 +184,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     throw new InvalidOperationException("invalid null PostingsFormat for field=\"" + field + "\"");
                 }
 
-                string formatName = format.GetName();
+                string formatName = format.Name;
                 FieldsGroup.Builder? groupBuilder = formatToGroupBuilders.GetValueOrDefault(format);
                 if (groupBuilder == null)
                 {
@@ -201,7 +201,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     }
 
                     suffixes.Put(formatName, suffix.Value);
-                    string segmentSuffix = GetFullSegmentSuffix(field, writeState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
+                    string segmentSuffix = GetFullSegmentSuffix(field, writeState.SegmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
                     groupBuilder = new FieldsGroup.Builder(suffix.Value, new SegmentWriteState(writeState, segmentSuffix));
                     formatToGroupBuilders.Put(format, groupBuilder);
                 }
@@ -241,7 +241,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         {
             Dictionary<FieldsProducer, FieldsProducer> oldToNew = new IdentityHashMap<FieldsProducer, FieldsProducer>();
             // First clone all formats
-            foreach (KeyValuePair<string, FieldsProducer> ent in other.formats.EntrySet())
+            foreach (KeyValuePair<string, FieldsProducer> ent in other.formats.GetEntrySet())
             {
                 FieldsProducer values = ent.GetValue().GetMergeInstance();
                 formats.Put(ent.GetKey(), values);
@@ -249,7 +249,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
 
             // Then rebuild fields:
-            foreach (KeyValuePair<string, FieldsProducer> ent in other.fields.EntrySet())
+            foreach (KeyValuePair<string, FieldsProducer> ent in other.fields.GetEntrySet())
             {
                 FieldsProducer producer = oldToNew[ent.GetValue()];
                 if (Asserts.Enabled && !(producer != null))
@@ -266,11 +266,11 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             try
             {
                 // Read field name -> format name
-                foreach (FieldInfo fi in readState.fieldInfos)
+                foreach (FieldInfo fi in readState.FieldInfos)
                 {
-                    if (fi.GetIndexOptions() != IndexOptions.None)
+                    if (fi.IndexOptions != IndexOptions.None)
                     {
-                        string fieldName = fi.name;
+                        string fieldName = fi.Name;
                         string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
@@ -285,7 +285,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                             string segmentSuffix = GetSuffix(formatName, suffix);
                             if (!formats.ContainsKey(segmentSuffix))
                             {
-                                formats.Put(segmentSuffix, format.FieldsProducer(new SegmentReadState(readState, segmentSuffix)));
+                                formats.Put(segmentSuffix, format.GetFieldsProducer(new SegmentReadState(readState, segmentSuffix)));
                             }
 
                             fields.Put(fieldName, formats[segmentSuffix]);
@@ -299,7 +299,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                 throw;
             }
 
-            this.segment = readState.segmentInfo.name;
+            this.segment = readState.SegmentInfo.Name;
         }
 
         public override IEnumerator<string> GetEnumerator()
@@ -307,16 +307,13 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             FieldsProducer? fieldsProducer = fields.GetOrDefault(field, null);
-            return fieldsProducer == null ? null : fieldsProducer.Terms(field);
+            return fieldsProducer == null ? null : fieldsProducer.GetTerms(field);
         }
 
-        public override int Size()
-        {
-            return fields.Count;
-        }
+        public override int Count => fields.Count;
 
         public override void Dispose()
         {
@@ -342,12 +339,12 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         return new FieldsWriter(state, this);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         return new FieldsReader(state);
     }

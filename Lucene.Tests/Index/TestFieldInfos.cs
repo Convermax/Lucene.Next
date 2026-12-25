@@ -29,40 +29,40 @@ public class TestFieldInfos : LuceneTestCase
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(3, sis.Count());
-        FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-        FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
-        FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(2));
+        FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.GetInfo(0));
+        FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.GetInfo(1));
+        FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.GetInfo(2));
         // testing dense FieldInfos
         IEnumerator<FieldInfo> it = fis1.GetEnumerator();
         int i = 0;
         while (it.MoveNext())
         {
             FieldInfo fi = it.Current;
-            AssertEquals(i, fi.number);
-            AssertEquals("f" + i, fi.name);
+            AssertEquals(i, fi.Number);
+            AssertEquals("f" + i, fi.Name);
             // lookup by number
-            AssertEquals("f" + i, fis1.FieldInfo(i).name);
+            AssertEquals("f" + i, fis1.GetFieldInfo(i).Name);
             // lookup by name
-            AssertEquals("f" + i, fis1.FieldInfo("f" + i).name);
+            AssertEquals("f" + i, fis1.GetFieldInfo("f" + i).Name);
             i++;
         }
 
         // testing sparse FieldInfos
         // lookup by number
-        AssertEquals("f0", fis2.FieldInfo(0).name);
+        AssertEquals("f0", fis2.GetFieldInfo(0).Name);
         // lookup by name
-        AssertEquals("f0", fis2.FieldInfo("f0").name);
-        AssertNull(fis2.FieldInfo(1));
-        AssertNull(fis2.FieldInfo("f1"));
-        AssertEquals("f15", fis2.FieldInfo(15).name);
-        AssertEquals("f15", fis2.FieldInfo("f15").name);
-        AssertEquals("f16", fis2.FieldInfo(16).name);
-        AssertEquals("f16", fis2.FieldInfo("f16").name);
+        AssertEquals("f0", fis2.GetFieldInfo("f0").Name);
+        AssertNull(fis2.GetFieldInfo(1));
+        AssertNull(fis2.GetFieldInfo("f1"));
+        AssertEquals("f15", fis2.GetFieldInfo(15).Name);
+        AssertEquals("f15", fis2.GetFieldInfo("f15").Name);
+        AssertEquals("f16", fis2.GetFieldInfo(16).Name);
+        AssertEquals("f16", fis2.GetFieldInfo("f16").Name);
         // testing empty FieldInfos
         // lookup by number
-        AssertNull(fis3.FieldInfo(0));
+        AssertNull(fis3.GetFieldInfo(0));
         // lookup by name
-        AssertNull(fis3.FieldInfo("f0"));
+        AssertNull(fis3.GetFieldInfo("f0"));
         AssertEquals(0, fis3.Count());
         IEnumerator<FieldInfo> it3 = fis3.GetEnumerator();
         AssertFalse(it3.MoveNext());
@@ -98,7 +98,7 @@ public class TestFieldInfos : LuceneTestCase
         while (it.MoveNext())
         {
             FieldInfo fi = it.Current;
-            switch (fi.name)
+            switch (fi.Name)
             {
                 case "f1":
                     // testKey1 can point to either testValue1 or testValueX based on the order
@@ -148,12 +148,12 @@ public class TestFieldInfos : LuceneTestCase
         FieldInfos fis = FieldInfos.GetMergedFieldInfos(reader);
         // test that attributes for f1 are introduced by d1,
         // and not modified by d2
-        FieldInfo fi1 = fis.FieldInfo("f1");
+        FieldInfo fi1 = fis.GetFieldInfo("f1");
         AssertEquals("attdoc1", fi1.GetAttribute("att1"));
         AssertEquals("attdoc1", fi1.GetAttribute("att2"));
         AssertNull(fi1.GetAttribute("att3"));
         // test that attributes for f2 are introduced by d2
-        FieldInfo fi2 = fis.FieldInfo("f2");
+        FieldInfo fi2 = fis.GetFieldInfo("f2");
         AssertEquals("attdoc2", fi2.GetAttribute("att4"));
         reader.Dispose();
         writer.Dispose();
@@ -187,8 +187,8 @@ public class TestFieldInfos : LuceneTestCase
         writer.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(writer);
         FieldInfos actual = FieldInfos.GetMergedFieldInfos(reader);
-        FieldInfos expected = reader.Leaves()[0].Reader().GetFieldInfos();
-        AssertEquals(1, reader.Leaves().Count);
+        FieldInfos expected = reader.Leaves[0].Reader.FieldInfos;
+        AssertEquals(1, reader.Leaves.Count);
         AssertSame(expected, actual);
         reader.Dispose();
         writer.Dispose();

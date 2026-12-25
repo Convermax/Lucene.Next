@@ -152,7 +152,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
 
     public virtual void TestMaskingFieldNotIndexed()
     {
-        AssertNull(searcher.FieldStats("missing"));
+        AssertNull(searcher.GetFieldStats("missing"));
         SpanQuery q1 = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("first", "james")), "missing");
         SpanQuery q2 = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("last", "jones")), "missing");
         // SpanNearQuery only matches in segments that index its field
@@ -161,31 +161,31 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery or = new SpanOrQuery(q1, q3);
         Check(or, new int[] { 0, 1, 2, 3 });
         TopDocs topDocs = searcher.Search(or, 10);
-        AssertEquals(4, topDocs.totalHits.value);
-        foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+        AssertEquals(4, topDocs.TotalHits.Value);
+        foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
         {
-            AssertTrue(scoreDoc.score > 0F);
+            AssertTrue(scoreDoc.Score > 0F);
         }
     }
 
     public virtual void TestMaskingFieldNotIndexedUsesTermFieldStats()
     {
         RecordingSimilarity similarity = new RecordingSimilarity();
-        IndexSearcher s = new IndexSearcher(searcher.GetIndexReader());
-        s.SetSimilarity(similarity);
+        IndexSearcher s = new IndexSearcher(searcher.IndexReader);
+        s.Similarity = similarity;
         s.CreateWeight(s.Rewrite(MaskedJamesOrBob()), ScoreMode.Complete, 1F);
-        FieldStats first = s.FieldStats("first");
-        AssertEquals(new FieldStats("missing", first.maxDoc, first.docCount, first.sumTotalTermFreq, first.sumDocFreq), similarity.fieldStats);
+        FieldStats first = s.GetFieldStats("first");
+        AssertEquals(new FieldStats("missing", first.MaxDoc, first.DocCount, first.SumTotalTermFreq, first.SumDocFreq), similarity.fieldStats);
     }
 
     public virtual void TestMaskingFieldNotIndexedNoFieldStats()
     {
         RecordingSimilarity similarity = new RecordingSimilarity();
-        IndexSearcher s = new AnonymousIndexSearcher(searcher.GetIndexReader());
-        s.SetSimilarity(similarity);
+        IndexSearcher s = new AnonymousIndexSearcher(searcher.IndexReader);
+        s.Similarity = similarity;
         s.CreateWeight(s.Rewrite(MaskedJamesOrBob()), ScoreMode.Complete, 1F);
         // james: docFreq=3, totalTermFreq=3; bob: docFreq=1, totalTermFreq=1
-        AssertEquals(new FieldStats("missing", s.GetIndexReader().MaxDoc(), 3, 4, 4), similarity.fieldStats);
+        AssertEquals(new FieldStats("missing", s.IndexReader.MaxDoc, 3, 4, 4), similarity.fieldStats);
     }
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
@@ -194,7 +194,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         {
         }
 
-        public override FieldStats FieldStats(string field)
+        public override FieldStats GetFieldStats(string field)
         {
             return null;
         }
@@ -209,16 +209,16 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
     {
         private readonly Similarity @delegate = new BM25Similarity();
         internal FieldStats fieldStats;
-        public override SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             this.fieldStats = fieldStats;
-            return @delegate.Scorer(boost, fieldStats, termStats);
+            return @delegate.GetScorer(boost, fieldStats, termStats);
         }
     }
 
     public virtual void TestSimple2()
     {
-        AssumeTrue("Broken scoring: LUCENE-3723", searcher.GetSimilarity() is TFIDFSimilarity);
+        AssumeTrue("Broken scoring: LUCENE-3723", searcher.Similarity is TFIDFSimilarity);
         SpanQuery q1 = new SpanTermQuery(new Term("gender", "female"));
         SpanQuery q2 = new SpanTermQuery(new Term("last", "smith"));
         SpanQuery q = new SpanNearQuery(new SpanQuery[] { q1, new FieldMaskingSpanQuery(q2, "gender") }, -1, false);
@@ -233,7 +233,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery q2 = new SpanTermQuery(new Term("first", "james"));
         SpanQuery q = new SpanOrQuery(q1, new FieldMaskingSpanQuery(q2, "gender"));
         Check(q, new int[] { 0, 1, 2, 3, 4 });
-        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertNext(span, 0, 0, 1);
         AssertNext(span, 1, 0, 1);
         AssertNext(span, 1, 1, 2);
@@ -254,15 +254,15 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         SpanQuery qB = new FieldMaskingSpanQuery(qA, "id");
         Check(qA, new int[] { 0, 1, 2, 4 });
         Check(qB, new int[] { 0, 1, 2, 4 });
-        Spans spanA = qA.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
-        Spans spanB = qB.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans spanA = qA.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
+        Spans spanB = qB.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         while (spanA.NextDoc() != Spans.NoMoreDocs)
         {
             AssertNotSame("spanB not still going", Spans.NoMoreDocs, spanB.NextDoc());
             while (spanA.NextStartPosition() != Spans.NoMorePositions)
             {
-                AssertEquals("spanB start position", spanA.StartPosition(), spanB.NextStartPosition());
-                AssertEquals("spanB end position", spanA.EndPosition(), spanB.EndPosition());
+                AssertEquals("spanB start position", spanA.StartPosition, spanB.NextStartPosition());
+                AssertEquals("spanB end position", spanA.EndPosition, spanB.EndPosition);
             }
 
             AssertEquals("spanB start position", Spans.NoMorePositions, spanB.NextStartPosition());
@@ -273,14 +273,14 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
 
     public virtual void TestSpans2()
     {
-        AssumeTrue("Broken scoring: LUCENE-3723", searcher.GetSimilarity() is TFIDFSimilarity);
+        AssumeTrue("Broken scoring: LUCENE-3723", searcher.Similarity is TFIDFSimilarity);
         SpanQuery qA1 = new SpanTermQuery(new Term("gender", "female"));
         SpanQuery qA2 = new SpanTermQuery(new Term("first", "james"));
         SpanQuery qA = new SpanOrQuery(qA1, new FieldMaskingSpanQuery(qA2, "gender"));
         SpanQuery qB = new SpanTermQuery(new Term("last", "jones"));
         SpanQuery q = new SpanNearQuery(new SpanQuery[] { new FieldMaskingSpanQuery(qA, "id"), new FieldMaskingSpanQuery(qB, "id") }, -1, false);
         Check(q, new int[] { 0, 1, 2, 3 });
-        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Positions);
+        Spans span = q.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Positions);
         AssertNext(span, 0, 0, 1);
         AssertNext(span, 1, 1, 2);
         AssertNext(span, 2, 0, 1);

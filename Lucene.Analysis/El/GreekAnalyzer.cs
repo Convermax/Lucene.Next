@@ -27,10 +27,7 @@ public sealed class GreekAnalyzer : StopwordAnalyzerBase
     /// Returns a set of default Greek-stopwords
     /// </summary>
     /// <returns>a set of default Greek-stopwords</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultSet;
 
     private class DefaultSetHolder
     {

@@ -31,7 +31,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
         protected override bool Accept(IntervalIterator it)
         {
-            return it.Gaps() <= maxGaps;
+            return it.Gaps <= maxGaps;
         }
     }
 
@@ -50,13 +50,10 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
         protected override bool Accept(IntervalIterator it)
         {
-            return (it.End() - it.Start()) + 1 <= maxWidth;
+            return (it.End - it.Start) + 1 <= maxWidth;
         }
 
-        public override int MaxExtent()
-        {
-            return Math.Min(@in.MaxExtent(), maxWidth);
-        }
+        public override int MaxExtent => Math.Min(@in.MaxExtent, maxWidth);
 
         public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
         {
@@ -79,9 +76,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
     /// <returns><c>false</c> if the current interval should be filtered out</returns>
     protected abstract bool Accept(IntervalIterator it);
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        IntervalIterator i = @in.Intervals(field, ctx);
+        IntervalIterator i = @in.GetIntervals(field, ctx);
         if (i == null)
         {
             return null;
@@ -132,15 +129,9 @@ public abstract class FilteredIntervalsSource : IntervalsSource
         }
     }
 
-    public override int MinExtent()
-    {
-        return @in.MinExtent();
-    }
+    public override int MinExtent => @in.MinExtent;
 
-    public override int MaxExtent()
-    {
-        return @in.MaxExtent();
-    }
+    public override int MaxExtent => @in.MaxExtent;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

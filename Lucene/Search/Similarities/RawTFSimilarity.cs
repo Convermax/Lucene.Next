@@ -19,7 +19,7 @@ public class RawTFSimilarity : Similarity
     {
     }
 
-    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         return new AnonymousSimScorer(boost);
     }

@@ -89,8 +89,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         for (int i = 0; i < 100; ++i)
         {
             RandomLongValues.Bounds bounds = values.NextBound();
-            long min = bounds.Min();
-            long max = bounds.Max();
+            long min = bounds.Min;
+            long max = bounds.Max;
             Query q1 = LongPoint.NewRangeQuery("idx", min, max);
             Query q2 = NumericDocValuesField.NewSlowRangeQuery("dv", min, max);
             HashSet<int> expected = MatchesFromArray(reader, inputValues, valueCounts, min, max, true, true);
@@ -174,8 +174,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             for (int i = 0; i < 100; ++i)
             {
                 RandomLongValues.Bounds bounds = values.NextBound();
-                long min = bounds.Min();
-                long max = bounds.Max();
+                long min = bounds.Min;
+                long max = bounds.Max;
                 Query q1 = LongPoint.NewRangeQuery("idx", min, max);
                 Query q2;
                 if (sortedNumeric)
@@ -271,8 +271,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             for (int i = 0; i < 100; ++i)
             {
                 RandomLongValues.Bounds bounds = values.NextBound();
-                long min = bounds.Min();
-                long max = bounds.Max();
+                long min = bounds.Min;
+                long max = bounds.Max;
                 byte[] encodedMin = new byte[sizeof(long)];
                 byte[] encodedMax = new byte[sizeof(long)];
                 LongPoint.EncodeDimension(min, encodedMin, 0);
@@ -371,13 +371,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     LongPoint.EncodeDimension(20, encodedMin, 0);
                     LongPoint.EncodeDimension(40, encodedMax, 0);
                     Query query = SortedSetDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(encodedMin), NewBytesRef(encodedMax), true, true);
-                    LeafReaderContext leaf = reader.Leaves()[0];
+                    LeafReaderContext leaf = reader.Leaves[0];
                     AssertSame(query, searcher.Rewrite(query));
-                    AssertNull(leaf.Reader().GetMetaData().sort);
-                    AssertNotNull(leaf.Reader().GetDocValuesSkipper("dv"));
-                    AssertEquals(multiValued == false, DocValues.UnwrapSingleton(DocValues.GetSortedSet(leaf.Reader(), "dv")) != null);
+                    AssertNull(leaf.Reader.MetaData.Sort);
+                    AssertNotNull(leaf.Reader.GetDocValuesSkipper("dv"));
+                    AssertEquals(multiValued == false, DocValues.UnwrapSingleton(DocValues.GetSortedSet(leaf.Reader, "dv")) != null);
                     Weight weight = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F);
-                    ScorerSupplier scorerSupplier = weight.ScorerSupplier(leaf);
+                    ScorerSupplier scorerSupplier = weight.GetScorerSupplier(leaf);
                     AssertNotNull(scorerSupplier);
                     AssertTrue(scorerSupplier.GetType().GetName(), scorerSupplier is ConstantScoreScorerSupplier);
                     DocIdSetIterator iterator = ((ConstantScoreScorerSupplier)scorerSupplier).GetEnumerator(long.MaxValue);
@@ -440,8 +440,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         for (int i = 0; i < 100; ++i)
         {
             RandomLongValues.Bounds bounds = values.NextBound();
-            long min = bounds.Min();
-            long max = bounds.Max();
+            long min = bounds.Min;
+            long max = bounds.Max;
             byte[] encodedMin = new byte[sizeof(long)];
             byte[] encodedMax = new byte[sizeof(long)];
             LongPoint.EncodeDimension(min, encodedMin, 0);
@@ -478,26 +478,26 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores, HashSet<int> expected)
     {
         AssertSameMatchesWithoutScores(searcher, q1, q2, expected);
-        int maxDoc = Math.Max(1, searcher.GetIndexReader().MaxDoc());
+        int maxDoc = Math.Max(1, searcher.IndexReader.MaxDoc);
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
         if (expected != null)
         {
-            AssertEquals(q1.ToString(), expected.Count, td1.scoreDocs.Length);
+            AssertEquals(q1.ToString(), expected.Count, td1.ScoreDocs.Length);
         }
 
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        for (int i = 0; i < td1.ScoreDocs.Length; ++i)
         {
             if (expected != null)
             {
-                AssertTrue(q1.ToString(), expected.Contains(td1.scoreDocs[i].doc));
+                AssertTrue(q1.ToString(), expected.Contains(td1.ScoreDocs[i].Doc));
             }
 
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
+                AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-7);
             }
         }
 
@@ -525,24 +525,24 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     {
         HashSet<int> matches = new HashSet<int>();
         int maxValuesPerDoc = values.Length / valueCounts.Length;
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
             // The id field only maps sorted/merged doc IDs back to the original input array.
-            NumericDocValues ids = DocValues.GetNumeric(context.Reader(), "id");
+            NumericDocValues ids = DocValues.GetNumeric(context.Reader, "id");
             for (int doc = ids.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = ids.NextDoc())
             {
-                if (context.Reader().GetLiveDocs() != null && context.Reader().GetLiveDocs().Get(doc) == false)
+                if (context.Reader.LiveDocs != null && context.Reader.LiveDocs.Get(doc) == false)
                 {
                     continue;
                 }
 
-                int id = MathUtils.ToIntExact(ids.LongValue());
+                int id = MathUtils.ToIntExact(ids.LongValue);
                 for (int i = 0; i < valueCounts[id]; i++)
                 {
                     long value = values[id * maxValuesPerDoc + i];
                     if ((value > min || (includeMin && value == min)) && (value < max || (includeMax && value == max)))
                     {
-                        matches.Add(context.docBase + doc);
+                        matches.Add(context.DocBase + doc);
                         break;
                     }
                 }
@@ -579,7 +579,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            docBase = context.docBase;
+            docBase = context.DocBase;
         }
 
         public override void Collect(int doc)
@@ -587,10 +587,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             docs.Add(docBase + doc);
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Search.ScoreMode.CompleteNoScores;
     }
 
     [Test]
@@ -641,7 +638,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         foreach (Query query in Arrays.AsList(NumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedNumericDocValuesField.NewSlowRangeQuery("foo", 2, 4), SortedDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean()), SortedSetDocValuesField.NewSlowRangeQuery("foo", NewBytesRef("abc"), NewBytesRef("bcd"), random.NextBoolean(), random.NextBoolean())))
         {
             Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.Complete, 1);
-            AssertNull(w.Scorer(searcher.GetIndexReader().Leaves()[0]));
+            AssertNull(w.GetScorer(searcher.IndexReader.Leaves[0]));
         }
 
         reader.Dispose();
@@ -693,11 +690,11 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         long hi = NumericUtils.DoubleToSortableLong(2.0801416404385346E-41);
         Query query = SortedNumericDocValuesField.NewSlowRangeQuery("dv", lo, hi);
         // TODO: assert expected matches
-        searcher.Search(query, searcher.reader.MaxDoc(), Sort.Indexorder);
+        searcher.Search(query, searcher.reader.MaxDoc, Sort.Indexorder);
         // swap order, should still work
         query = SortedNumericDocValuesField.NewSlowRangeQuery("dv", hi, lo);
         // TODO: assert expected matches
-        searcher.Search(query, searcher.reader.MaxDoc(), Sort.Indexorder);
+        searcher.Search(query, searcher.reader.MaxDoc, Sort.Indexorder);
         reader.Dispose();
         dir.Dispose();
     }
@@ -747,7 +744,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             IndexReader reader = iw.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             iw.Dispose();
-            if (reader.NumDocs() == 0)
+            if (reader.NumDocs == 0)
             {
                 // may occasionally happen if all documents got the same term
                 IOUtils.Dispose(reader, dir);
@@ -843,7 +840,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     private void AssertCount(IndexSearcher searcher, Query query, int expectedCount)
     {
         Weight w = searcher.CreateWeight(query, ScoreMode.Complete, 1.0F);
-        AssertEquals(expectedCount, w.Count(searcher.reader.Leaves().GetFirst()));
+        AssertEquals(expectedCount, w.Count(searcher.reader.Leaves.GetFirst()));
     }
 
     [Test]
@@ -1004,7 +1001,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             iw.ForceMerge(1);
             using (IndexReader reader = iw.GetReader())
             {
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.Leaves.Count);
                 IndexSearcher searcher = NewSearcher(reader, false);
                 IList<string> errors = new List<string>();
                 foreach (double val in values)
@@ -1013,8 +1010,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     long luceneBits = DoubleUtils.DoubleToRawInt64Bits(val);
                     foreach (Query q in ListUtils.Of(SortedNumericDocValuesField.NewSlowRangeQuery(luceneField, luceneBits, luceneBits), SortedNumericDocValuesField.NewSlowRangeQuery(solrField, solrBits, solrBits), /* wrapping in IndexOrDocValuesQuery must not change the result */ new IndexOrDocValuesQuery(DoublePoint.NewRangeQuery(luceneField, val, val), SortedNumericDocValuesField.NewSlowRangeQuery(luceneField, luceneBits, luceneBits)), new IndexOrDocValuesQuery(DoublePoint.NewRangeQuery(solrField, val, val), SortedNumericDocValuesField.NewSlowRangeQuery(solrField, solrBits, solrBits))))
                     {
-                        TotalHits h = searcher.Search(q, 99999).totalHits;
-                        if (1 != h.value)
+                        TotalHits h = searcher.Search(q, 99999).TotalHits;
+                        if (1 != h.Value)
                         {
                             errors.Add(q + " => " + h);
                         }
@@ -1088,15 +1085,15 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         {
             Query q = queries(i);
             AssertEquals(sizes[i], searcher.Count(q));
-            AssertEquals(sizes[i], searcher.Search(q, 1000).totalHits.value);
+            AssertEquals(sizes[i], searcher.Search(q, 1000).TotalHits.Value);
             // check cost
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReaderContext ctx = reader.Leaves()[0];
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReaderContext ctx = reader.Leaves[0];
             Query rewritten = searcher.Rewrite(q);
             Weight weight = rewritten.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
-            ScorerSupplier supplier = weight.ScorerSupplier(ctx);
-            AssertThat(supplier.Cost(), GreaterThanOrEqualTo((long)sizes[i]));
-            AssertThat(supplier.Cost(), LessThanOrEqualTo(totalSizes[i] + 2L * skipIntervalSize));
+            ScorerSupplier supplier = weight.GetScorerSupplier(ctx);
+            AssertThat(supplier.Cost, GreaterThanOrEqualTo((long)sizes[i]));
+            AssertThat(supplier.Cost, LessThanOrEqualTo(totalSizes[i] + 2L * skipIntervalSize));
         }
 
         reader.Dispose();
@@ -1131,9 +1128,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // which yields a plain range iterator with no two-phase iterator.
         Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1167,9 +1164,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // which yields a plain range iterator with no two-phase iterator.
         Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1202,9 +1199,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // The query on "secondary" must fall back to the TwoPhaseIterator path.
         Query query = SortedNumericDocValuesField.NewSlowRangeQuery("secondary", 3, 7);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.TwoPhaseIterator());
+        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1238,9 +1235,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // which yields a plain range iterator with no two-phase iterator.
         Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1274,9 +1271,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // which yields a plain range iterator with no two-phase iterator.
         Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.TwoPhaseIterator());
+        AssertNull("SortedSkipperScorerSupplier should be used when primary sort is a no-op", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1310,9 +1307,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         // The query on "secondary" must fall back to the TwoPhaseIterator path.
         Query query = SortedSetDocValuesField.NewSlowRangeQuery("secondary", NewBytesRef("003"), NewBytesRef("007"), true, true);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
         AssertNotNull(scorer);
-        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.TwoPhaseIterator());
+        AssertNotNull("TwoPhaseIterator fallback should be used when secondary is not the effective primary", scorer.GetTwoPhaseIterator());
 
         reader.Dispose();
         dir.Dispose();
@@ -1405,9 +1402,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
                 Query query = queryFactory(lo, hi);
                 HashSet<int> actual = new HashSet<int>();
-                foreach (ScoreDoc sd in searcher.Search(query, 10).scoreDocs)
+                foreach (ScoreDoc sd in searcher.Search(query, 10).ScoreDocs)
                 {
-                    actual.Add(searcher.StoredFields().Document(sd.doc).GetField("id").NumericValue().IntValue());
+                    actual.Add(searcher.GetStoredFields().GetDocument(sd.Doc).GetField("id").NumericValue.IntValue);
                 }
 
                 string message = "[" + lo + "," + hi + "]";

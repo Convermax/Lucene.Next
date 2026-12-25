@@ -91,7 +91,7 @@ public class STBlockReader : BlockReader
 
     protected override bool IsBeyondLastTerm(BytesRef searchedTerm, long blockStartFP)
     {
-        return blockStartFP > fieldMetadata.GetLastBlockStartFP() || base.IsBeyondLastTerm(searchedTerm, blockStartFP);
+        return blockStartFP > fieldMetadata.LastBlockStartFP || base.IsBeyondLastTerm(searchedTerm, blockStartFP);
     }
 
     protected override STBlockLine.Serializer CreateBlockLineSerializer()
@@ -105,7 +105,7 @@ public class STBlockReader : BlockReader
     /// <returns>The <see cref="Lucene.Codecs.BlockTermState"/>; or null if the term does not occur for the field.</returns>
     protected override BlockTermState ReadTermState()
     {
-        termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());
-        return termState = ((STBlockLine.Serializer)blockLineReader).ReadTermStateForField(fieldMetadata.GetFieldInfo().number, termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, scratchTermState);
+        termStatesReadBuffer.Position = blockFirstLineStart + blockHeader.TermStatesBaseOffset + blockLine.TermStateRelativeOffset;
+        return termState = ((STBlockLine.Serializer)blockLineReader).ReadTermStateForField(fieldMetadata.FieldInfo.Number, termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, scratchTermState);
     }
 }

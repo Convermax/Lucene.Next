@@ -36,13 +36,13 @@ public class SpanOrTermsBuilder : SpanBuilderBase
         IList<SpanQuery> clausesList = new List();
         try
         {
-            using (TokenStream ts = analyzer.TokenStream(fieldName, value))
+            using (TokenStream ts = analyzer.GetTokenStream(fieldName, value))
             {
                 ITermToBytesRefAttribute termAtt = ts.AddAttribute(typeof(ITermToBytesRefAttribute));
                 ts.Reset();
                 while (ts.IncrementToken())
                 {
-                    SpanTermQuery stq = new SpanTermQuery(new Term(fieldName, termAtt.GetBytesRef()));
+                    SpanTermQuery stq = new SpanTermQuery(new Term(fieldName, termAtt.BytesRef));
                     clausesList.Add(stq);
                 }
 

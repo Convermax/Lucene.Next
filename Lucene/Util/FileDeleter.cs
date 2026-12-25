@@ -148,10 +148,7 @@ public sealed class FileDeleter
     /// <summary>
     /// get all files, some of them may have ref count 0
     /// </summary>
-    public ISet<string> GetAllFiles()
-    {
-        return refCounts.KeySet();
-    }
+    public ISet<string> AllFiles => refCounts.KeySet();
 
     /// <summary>
     /// return true only if file is touched and also has larger than 0 ref count
@@ -167,7 +164,7 @@ public sealed class FileDeleter
     public HashSet<string> GetUnrefedFiles()
     {
         HashSet<string> unrefed = new HashSet<string>();
-        foreach (var entry in refCounts.EntrySet())
+        foreach (var entry in refCounts.GetEntrySet())
         {
             RefCount rc = entry.GetValue();
             string fileName = entry.GetKey();

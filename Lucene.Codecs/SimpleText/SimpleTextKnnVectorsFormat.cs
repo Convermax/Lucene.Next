@@ -18,12 +18,12 @@ public sealed class SimpleTextKnnVectorsFormat : KnnVectorsFormat
     {
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
         return new SimpleTextKnnVectorsWriter(state);
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
         return new SimpleTextKnnVectorsReader(state);
     }

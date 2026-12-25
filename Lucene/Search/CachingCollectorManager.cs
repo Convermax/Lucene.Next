@@ -19,7 +19,7 @@ namespace Lucene.Search;
 ///     firstPassManager, cacheScores, maxRAMMB, null);
 /// R1 firstResult = searcher.search(query, caching);
 ///
-/// if (caching.isCached()) {
+/// if (caching.IsCached) {
 ///   R2 secondResult = caching.replay(secondPassManager);
 /// } else {
 ///   // cache overflowed — re-run the query
@@ -80,18 +80,15 @@ public class CachingCollectorManager<C, R> : ICollectorManager<CachingCollector,
     /// overflowed their RAM/doc budget). Returns <c>false</c> if the search has not yet been run or
     /// any cache overflowed.
     /// </summary>
-    public virtual bool IsCached()
-    {
-        return !cachingCollectors.IsEmpty() && cachingCollectors.Stream().AllMatch((c) => c.IsCached());
-    }
+    public virtual bool IsCached => !cachingCollectors.IsEmpty() && cachingCollectors.Stream().AllMatch((c) => c.IsCached);
 
     /// <summary>
     /// Replays each per-slice cache into a fresh second-pass collector, then reduces all results.
     /// </summary>
-    /// <exception cref="InvalidOperationException">if <see cref="IsCached()"/> returns <c>false</c></exception>
+    /// <exception cref="InvalidOperationException">if <see cref="IsCached"/> returns <c>false</c></exception>
     public virtual R2 Replay<C2, R2>(ICollectorManager<C2, R2> secondPassManager) where C2 : ICollector
     {
-        if (!IsCached())
+        if (!IsCached)
         {
             throw new InvalidOperationException("cache is not available; re-run the query instead");
         }

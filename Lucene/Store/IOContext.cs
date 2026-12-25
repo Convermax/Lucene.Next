@@ -57,7 +57,7 @@ public interface IOContext
 
     /// <summary>
     /// Returns an <see cref="IOContext"/> for merging when the caller does not know how large the merge is.
-    /// Unlike <see cref="Merge(MergeInfo)"/>, <c>MergeInfo()</c> on the returned context is <c>null</c>.
+    /// Unlike <see cref="Merge(MergeInfo)"/>, <c>MergeInfo</c> on the returned context is <c>null</c>.
     /// </summary>
     static IOContext Merge()
     {
@@ -81,25 +81,13 @@ public interface IOContext
             this.copy = copy;
         }
 
-        public UsageContext DoContext()
-        {
-            return UsageContext.Merge;
-        }
+        public UsageContext Context => UsageContext.Merge;
 
-        public MergeInfo MergeInfo()
-        {
-            return mergeInfo;
-        }
+        public MergeInfo MergeInfo => mergeInfo;
 
-        public FlushInfo FlushInfo()
-        {
-            return null;
-        }
+        public FlushInfo FlushInfo => null;
 
-        public ISet<object> Hints()
-        {
-            return copy;
-        }
+        public ISet<object> Hints => copy;
 
         public IOContext WithHints(params object[] hints)
         {
@@ -133,25 +121,13 @@ public interface IOContext
             this.copy = copy;
         }
 
-        public UsageContext DoContext()
-        {
-            return UsageContext.Flush;
-        }
+        public UsageContext Context => UsageContext.Flush;
 
-        public MergeInfo MergeInfo()
-        {
-            return null;
-        }
+        public MergeInfo MergeInfo => null;
 
-        public FlushInfo FlushInfo()
-        {
-            return flushInfo;
-        }
+        public FlushInfo FlushInfo => flushInfo;
 
-        public ISet<object> Hints()
-        {
-            return copy;
-        }
+        public ISet<object> Hints => copy;
 
         public IOContext WithHints(params object[] hints)
         {
@@ -162,26 +138,26 @@ public interface IOContext
     /// <summary>
     /// The <see cref="UsageContext"/> this context is for
     /// </summary>
-    UsageContext DoContext();
+    UsageContext Context { get; }
     /// <summary>
     /// Merge info, or <c>null</c> if <see cref="UsageContext"/> is not <see cref="UsageContext.Merge"/>, or if it is but
     /// the caller does not know how large the merge is (see <see cref="Merge()"/>).
     /// </summary>
-    MergeInfo MergeInfo();
+    MergeInfo MergeInfo { get; }
     /// <summary>
     /// Flush info, if <see cref="UsageContext"/> is <see cref="UsageContext.Flush"/>
     /// </summary>
-    FlushInfo FlushInfo();
+    FlushInfo FlushInfo { get; }
     /// <summary>
     /// Any hints on how the file will be opened
     /// </summary>
-    ISet<object> Hints();
+    ISet<object> Hints { get; }
     /// <summary>
     /// Finds all hints of type <c>cls</c>
     /// </summary>
-    Stream<T> Hints<T>(Type cls)
+    Stream<T> GetHints<T>(Type cls)
     {
-        return Hints().Stream().Filter(cls.IsInstance).Map(cls.Cast<T>);
+        return Hints.Stream().Filter(cls.IsInstance).Map(cls.Cast<T>);
     }
 
     /// <summary>
@@ -189,7 +165,7 @@ public interface IOContext
     /// </summary>
     Stream<object> RemoveHints(Type cls)
     {
-        return Hints().Stream().Filter(h => !cls.IsInstance(h));
+        return Hints.Stream().Filter(h => !cls.IsInstance(h));
     }
 
     /// <summary>
@@ -197,7 +173,7 @@ public interface IOContext
     /// Returns an IOContext with the given hints.
     /// </para>
     /// <para>
-    /// The returned context has the same <see cref="UsageContext"/>, <c>MergeInfo()</c>, and <c>FlushInfo()</c> as this context.
+    /// The returned context has the same <see cref="UsageContext"/>, <c>MergeInfo</c>, and <c>FlushInfo</c> as this context.
     /// </para>
     /// <para>
     /// This instance is immutable and unaffected by this method call.
@@ -212,7 +188,7 @@ public interface IOContext
     /// <exception cref="ArgumentException">if that would give it two different hints of the same type</exception>
     IOContext Union(params object[] hints)
     {
-        HashSet<object> merged = new HashSet<object>(Hints());
+        HashSet<object> merged = new HashSet<object>(Hints);
         merged.UnionWith(hints);
         return WithHints(merged.ToArray());
     }
@@ -230,7 +206,7 @@ public interface IOContext
     /// <exception cref="ArgumentException">if two of the given hints are of the same type</exception>
     IOContext OverrideHints(params object[] hints)
     {
-        IList<object> merged = new List<object>(Hints());
+        IList<object> merged = new List<object>(Hints);
         foreach (object hint in hints)
         {
             merged.RemoveIf(existing => existing.GetType() == hint.GetType());

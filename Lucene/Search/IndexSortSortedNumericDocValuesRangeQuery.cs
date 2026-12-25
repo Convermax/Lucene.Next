@@ -56,10 +56,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         this.fallbackQuery = fallbackQuery;
     }
 
-    public virtual Query GetFallbackQuery()
-    {
-        return fallbackQuery;
-    }
+    public virtual Query FallbackQuery => fallbackQuery;
 
     public override bool Equals(Query o)
     {
@@ -130,16 +127,16 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             IteratorAndCount itAndCount = this.pclass.GetDocIdSetIteratorOrNull(context);
             if (itAndCount != null)
             {
-                DocIdSetIterator disi = itAndCount.it;
-                return ConstantScoreScorerSupplier.FromIterator(disi, Score(), scoreMode, context.Reader().MaxDoc());
+                DocIdSetIterator disi = itAndCount.It;
+                return ConstantScoreScorerSupplier.FromIterator(disi, Score(), scoreMode, context.Reader.MaxDoc);
             }
 
-            return fallbackWeight.ScorerSupplier(context);
+            return fallbackWeight.GetScorerSupplier(context);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -153,7 +150,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         {
             // With blocks only the parent documents are sorted, so neither the doc values nor the
             // points follow the doc-ID order and the shortcuts below don't apply.
-            if (context.Reader().HasDeletions() == false && context.Reader().GetMetaData().hasBlocks == false)
+            if (context.Reader.HasDeletions == false && context.Reader.MetaData.HasBlocks == false)
             {
                 if (this.pclass.lowerValue > this.pclass.upperValue)
                 {
@@ -161,42 +158,42 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 }
 
                 IteratorAndCount itAndCount = null;
-                LeafReader reader = context.Reader();
+                LeafReader reader = context.Reader;
                 // first use bkd optimization if possible
                 SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(reader, this.pclass.field);
                 NumericDocValues numericValues = DocValues.UnwrapSingleton(sortedNumericValues);
                 PointValues pointValues = reader.GetPointValues(this.pclass.field);
-                if (pointValues != null && pointValues.GetDocCount() == reader.MaxDoc())
+                if (pointValues != null && pointValues.DocCount == reader.MaxDoc)
                 {
                     itAndCount = this.pclass.GetDocIdSetIteratorOrNullFromBkd(context, numericValues);
                 }
 
-                if (itAndCount != null && itAndCount.count != -1)
+                if (itAndCount != null && itAndCount.Count != -1)
                 {
-                    return itAndCount.count;
+                    return itAndCount.Count;
                 }
 
                 // use index sort optimization if possible
                 SortField primarySortField = Sort.GetPrimarySortField(reader);
                 // The index sort only reflects one value per document, so it can't be used for count
                 // when a document has several values.
-                if (numericValues != null && primarySortField != null && primarySortField.GetField().Equals(this.pclass.field))
+                if (numericValues != null && primarySortField != null && primarySortField.Field.Equals(this.pclass.field))
                 {
                     SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                     // The index sort optimization is only supported for Type.INT and Type.LONG
                     if (sortFieldType == SortFieldType.Int || sortFieldType == SortFieldType.Long)
                     {
-                        object missingValue = primarySortField.GetMissingValue();
+                        object missingValue = primarySortField.MissingValue;
                         long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue, CultureInfo.InvariantCulture);
                         // all documents have docValues or missing value falls outside the range
-                        if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < this.pclass.lowerValue || missingLongValue > this.pclass.upperValue))
+                        if ((pointValues != null && pointValues.DocCount == reader.MaxDoc) || (missingLongValue < this.pclass.lowerValue || missingLongValue > this.pclass.upperValue))
                         {
                             itAndCount = this.pclass.GetDocIdSetIterator(primarySortField, sortFieldType, context, numericValues);
                         }
 
-                        if (itAndCount != null && itAndCount.count != -1)
+                        if (itAndCount != null && itAndCount.Count != -1)
                         {
-                            return itAndCount.count;
+                            return itAndCount.Count;
                         }
                     }
                 }
@@ -231,7 +228,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// </summary>
     private static ValueAndDoc FindNextValue(PointValues.IPointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
-        int cmp = comparator(pointTree.GetMaxPackedValue(), 0, value, 0);
+        int cmp = comparator(pointTree.MaxPackedValue, 0, value, 0);
         if (cmp < 0 || (cmp == 0 && allowEqual == false))
         {
             return null;
@@ -377,7 +374,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 }
             }
 
-            int cmp = comparator(pointTree.GetMinPackedValue(), 0, value, 0);
+            int cmp = comparator(pointTree.MinPackedValue, 0, value, 0);
             if (cmp > 0)
             {
                 // This node doesn't have `value`, so next nodes can't either
@@ -388,7 +385,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
     outerEnd:
 
-        while (stack.IsEmpty() == false)
+        while (stack.IsEmpty == false)
         {
             PointValues.IPointTree next = stack.Pop();
             if (next.MoveToChild() == false)
@@ -407,7 +404,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             {
                 do
                 {
-                    int cmp = comparator(next.GetMinPackedValue(), 0, value, 0);
+                    int cmp = comparator(next.MinPackedValue, 0, value, 0);
                     if (cmp > 0)
                     {
                         // This node doesn't have `value`, so next nodes can't either
@@ -458,46 +455,46 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private bool MatchNone(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
     {
-        if (Asserts.Enabled && !(points.GetNumDimensions() == 1))
+        if (Asserts.Enabled && !(points.NumDimensions == 1))
             throw new InvalidOperationException("points.GetNumDimensions()==1");
-        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
-        return comparator(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.BytesPerDimension);
+        return comparator(points.MinPackedValue, 0, queryUpperPoint, 0) > 0 || comparator(points.MaxPackedValue, 0, queryLowerPoint, 0) < 0;
     }
 
     private bool MatchAll(PointValues points, byte[] queryLowerPoint, byte[] queryUpperPoint)
     {
-        if (Asserts.Enabled && !(points.GetNumDimensions() == 1))
+        if (Asserts.Enabled && !(points.NumDimensions == 1))
             throw new InvalidOperationException("points.GetNumDimensions()==1");
-        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
-        return comparator(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.BytesPerDimension);
+        return comparator(points.MinPackedValue, 0, queryLowerPoint, 0) >= 0 && comparator(points.MaxPackedValue, 0, queryUpperPoint, 0) <= 0;
     }
 
     private IteratorAndCount GetDocIdSetIteratorOrNullFromBkd(LeafReaderContext context, DocIdSetIterator @delegate)
     {
-        SortField primarySortField = Sort.GetPrimarySortField(context.Reader());
-        if (primarySortField == null || primarySortField.GetField().Equals(field) == false)
+        SortField primarySortField = Sort.GetPrimarySortField(context.Reader);
+        if (primarySortField == null || primarySortField.Field.Equals(field) == false)
         {
             return null;
         }
 
-        bool reverse = primarySortField.GetReverse();
-        PointValues points = context.Reader().GetPointValues(field);
+        bool reverse = primarySortField.Reverse;
+        PointValues points = context.Reader.GetPointValues(field);
         if (points == null)
         {
             return null;
         }
 
-        if (points.GetNumDimensions() != 1)
+        if (points.NumDimensions != 1)
         {
             return null;
         }
 
-        if (points.GetBytesPerDimension() != sizeof(long) && points.GetBytesPerDimension() != sizeof(int))
+        if (points.BytesPerDimension != sizeof(long) && points.BytesPerDimension != sizeof(int))
         {
             return null;
         }
 
-        if (points.Size() != points.GetDocCount())
+        if (points.Count != points.DocCount)
         {
             return null;
         }
@@ -506,15 +503,15 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             throw new InvalidOperationException("lowerValue<=upperValue");
         byte[] queryLowerPoint;
         byte[] queryUpperPoint;
-        if (points.GetBytesPerDimension() == sizeof(int))
+        if (points.BytesPerDimension == sizeof(int))
         {
-            queryLowerPoint = IntPoint.Pack((int)lowerValue).bytes;
-            queryUpperPoint = IntPoint.Pack((int)upperValue).bytes;
+            queryLowerPoint = IntPoint.Pack((int)lowerValue).Bytes;
+            queryUpperPoint = IntPoint.Pack((int)upperValue).Bytes;
         }
         else
         {
-            queryLowerPoint = LongPoint.Pack(lowerValue).bytes;
-            queryUpperPoint = LongPoint.Pack(upperValue).bytes;
+            queryLowerPoint = LongPoint.Pack(lowerValue).Bytes;
+            queryUpperPoint = LongPoint.Pack(upperValue).Bytes;
         }
 
         if (MatchNone(points, queryLowerPoint, queryUpperPoint))
@@ -524,8 +521,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         if (MatchAll(points, queryLowerPoint, queryUpperPoint))
         {
-            int maxDoc = context.Reader().MaxDoc();
-            if (points.GetDocCount() == maxDoc)
+            int maxDoc = context.Reader.MaxDoc;
+            if (points.DocCount == maxDoc)
             {
                 return IteratorAndCount.All(maxDoc);
             }
@@ -536,7 +533,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
 
         int minDocId, maxDocId;
-        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.BytesPerDimension);
         if (reverse)
         {
             minDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, true) + 1;
@@ -565,7 +562,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             maxDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, false);
             if (maxDocId == -1)
             {
-                maxDocId = context.Reader().MaxDoc();
+                maxDocId = context.Reader.MaxDoc;
             }
         }
 
@@ -574,7 +571,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return IteratorAndCount.Empty();
         }
 
-        if (points.GetDocCount() == context.Reader().MaxDoc())
+        if (points.DocCount == context.Reader.MaxDoc)
         {
             return IteratorAndCount.DenseRange(minDocId, maxDocId);
         }
@@ -591,14 +588,14 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return IteratorAndCount.Empty();
         }
 
-        if (context.Reader().GetMetaData().hasBlocks)
+        if (context.Reader.MetaData.HasBlocks)
         {
             // With blocks only the parent documents are sorted, so neither the doc values nor the
             // points follow the doc-ID order and the shortcuts below don't apply.
             return null;
         }
 
-        SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(context.Reader(), field);
+        SortedNumericDocValues sortedNumericValues = DocValues.GetSortedNumeric(context.Reader, field);
         NumericDocValues numericValues = DocValues.UnwrapSingleton(sortedNumericValues);
         if (numericValues != null)
         {
@@ -608,8 +605,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 return itAndCount;
             }
 
-            SortField primarySortField = Sort.GetPrimarySortField(context.Reader());
-            if (primarySortField != null && primarySortField.GetField().Equals(field))
+            SortField primarySortField = Sort.GetPrimarySortField(context.Reader);
+            if (primarySortField != null && primarySortField.Field.Equals(field))
             {
                 SortFieldType sortFieldType = GetSortFieldType(primarySortField);
                 // The index sort optimization is only supported for Type.INT and Type.LONG
@@ -641,9 +638,9 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// </summary>
     private IteratorAndCount GetDocIdSetIterator(SortField sortField, SortFieldType sortFieldType, LeafReaderContext context, DocIdSetIterator @delegate)
     {
-        long lower = sortField.GetReverse() ? upperValue : lowerValue;
-        long upper = sortField.GetReverse() ? lowerValue : upperValue;
-        int maxDoc = context.Reader().MaxDoc();
+        long lower = sortField.Reverse ? upperValue : lowerValue;
+        long upper = sortField.Reverse ? lowerValue : upperValue;
+        int maxDoc = context.Reader.MaxDoc;
         // Perform a binary search to find the first document with value >= lower.
         ValueComparator comparator = LoadComparator(sortField, sortFieldType, lower, context);
         int low = 0;
@@ -689,12 +686,12 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return IteratorAndCount.Empty();
         }
 
-        object missingValue = sortField.GetMissingValue();
-        LeafReader reader = context.Reader();
+        object missingValue = sortField.MissingValue;
+        LeafReader reader = context.Reader;
         PointValues pointValues = reader.GetPointValues(field);
         long missingLongValue = missingValue == null ? 0L : Convert.ToInt64(missingValue, CultureInfo.InvariantCulture);
         // all documents have docValues or missing value falls outside the range
-        if ((pointValues != null && pointValues.GetDocCount() == reader.MaxDoc()) || (missingLongValue < lowerValue || missingLongValue > upperValue))
+        if ((pointValues != null && pointValues.DocCount == reader.MaxDoc) || (missingLongValue < lowerValue || missingLongValue > upperValue))
         {
             return IteratorAndCount.DenseRange(firstDocIdInclusive, lastDocIdExclusive);
         }
@@ -723,7 +720,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
 
         ILeafFieldComparator leafFieldComparator = fieldComparator.GetLeafComparator(context);
-        int direction = sortField.GetReverse() ? -1 : 1;
+        int direction = sortField.Reverse ? -1 : 1;
         return (doc) =>
         {
             int value = leafFieldComparator.CompareTop(doc);
@@ -736,7 +733,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // We expect the sortField to be SortedNumericSortField
         if (sortField is SortedNumericSortField snsf)
         {
-            return snsf.GetNumericType();
+            return snsf.NumericType;
         }
         else
         {
@@ -748,7 +745,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// Provides a <c>DocIdSetIterator</c> along with an accurate count of documents provided by the
     /// iterator (or <c>-1</c> if an accurate count is unknown).
     /// </summary>
-    private record IteratorAndCount(DocIdSetIterator it, int count)
+    private record IteratorAndCount(DocIdSetIterator It, int Count)
     {
         internal static IteratorAndCount Empty()
         {
@@ -814,9 +811,6 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return doc;
         }
 
-        public override long Cost()
-        {
-            return Math.Min(@delegate.Cost(), lastDoc - firstDoc);
-        }
+        public override long Cost => Math.Min(@delegate.Cost, lastDoc - firstDoc);
     }
 }

@@ -21,7 +21,7 @@ public sealed class TeluguStemFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            if (!keywordAttribute.IsKeyword())
+            if (!keywordAttribute.IsKeyword)
             {
                 termAttribute.SetLength(teluguStemmer.Stem(termAttribute.Buffer, termAttribute.Length));
             }

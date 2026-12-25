@@ -36,14 +36,14 @@ public class TestIsCurrent : LuceneTestCase
         // get reader
         DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
-        AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
+        AssertEquals("One document should be in the index", 1, writer.GetDocStats().NumDocs);
         AssertTrue("One document added, reader should be current", reader.IsCurrent());
         // remove document
         Term idTerm = new Term("UUID", "1");
         writer.DeleteDocuments(idTerm);
         writer.Commit();
         // assert document has been deleted (index changed), reader is stale
-        AssertEquals("Document should be removed", 0, writer.GetDocStats().numDocs);
+        AssertEquals("Document should be removed", 0, writer.GetDocStats().NumDocs);
         AssertFalse("Reader should be stale", reader.IsCurrent());
         reader.Dispose();
     }
@@ -56,13 +56,13 @@ public class TestIsCurrent : LuceneTestCase
         // get reader
         DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
-        AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
+        AssertEquals("One document should be in the index", 1, writer.GetDocStats().NumDocs);
         AssertTrue("Document added, reader should be stale ", reader.IsCurrent());
         // remove all documents
         writer.DeleteAll();
         writer.Commit();
         // assert document has been deleted (index changed), reader is stale
-        AssertEquals("Document should be removed", 0, writer.GetDocStats().numDocs);
+        AssertEquals("Document should be removed", 0, writer.GetDocStats().NumDocs);
         AssertFalse("Reader should be stale", reader.IsCurrent());
         reader.Dispose();
     }

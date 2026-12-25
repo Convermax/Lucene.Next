@@ -64,55 +64,52 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
     /// <summary>
     /// Returns this codec's name
     /// </summary>
-    public string GetName()
-    {
-        return name;
-    }
+    public string Name => name;
 
     /// <summary>
     /// Encodes/decodes postings
     /// </summary>
-    public abstract PostingsFormat PostingsFormat();
+    public abstract PostingsFormat PostingsFormat { get; }
     /// <summary>
     /// Encodes/decodes docvalues
     /// </summary>
-    public abstract DocValuesFormat DocValuesFormat();
+    public abstract DocValuesFormat DocValuesFormat { get; }
     /// <summary>
     /// Encodes/decodes stored fields
     /// </summary>
-    public abstract StoredFieldsFormat StoredFieldsFormat();
+    public abstract StoredFieldsFormat StoredFieldsFormat { get; }
     /// <summary>
     /// Encodes/decodes term vectors
     /// </summary>
-    public abstract TermVectorsFormat TermVectorsFormat();
+    public abstract TermVectorsFormat TermVectorsFormat { get; }
     /// <summary>
     /// Encodes/decodes field infos file
     /// </summary>
-    public abstract FieldInfosFormat FieldInfosFormat();
+    public abstract FieldInfosFormat FieldInfosFormat { get; }
     /// <summary>
     /// Encodes/decodes segment info file
     /// </summary>
-    public abstract SegmentInfoFormat SegmentInfoFormat();
+    public abstract SegmentInfoFormat SegmentInfoFormat { get; }
     /// <summary>
     /// Encodes/decodes document normalization values
     /// </summary>
-    public abstract NormsFormat NormsFormat();
+    public abstract NormsFormat NormsFormat { get; }
     /// <summary>
     /// Encodes/decodes live docs
     /// </summary>
-    public abstract LiveDocsFormat LiveDocsFormat();
+    public abstract LiveDocsFormat LiveDocsFormat { get; }
     /// <summary>
     /// Encodes/decodes compound files
     /// </summary>
-    public abstract CompoundFormat CompoundFormat();
+    public abstract CompoundFormat CompoundFormat { get; }
     /// <summary>
     /// Encodes/decodes points index
     /// </summary>
-    public abstract PointsFormat PointsFormat();
+    public abstract PointsFormat PointsFormat { get; }
     /// <summary>
     /// Encodes/decodes numeric vector fields
     /// </summary>
-    public abstract KnnVectorsFormat KnnVectorsFormat();
+    public abstract KnnVectorsFormat KnnVectorsFormat { get; }
     /// <summary>
     /// looks up a codec by name
     /// </summary>
@@ -124,15 +121,12 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
     /// <summary>
     /// returns a list of all available codec names
     /// </summary>
-    public static ISet<string> AvailableCodecs()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableCodecs => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// <para>
     /// Reloads the codec list from the given <see cref="ClassLoader"/>. Changes to the codecs are visible
-    /// after the method ends, all iterators (<see cref="AvailableCodecs()"/>,...) stay consistent.
+    /// after the method ends, all iterators (<see cref="AvailableCodecs"/>,...) stay consistent.
     /// </para>
     /// <para>
     /// <b>NOTE:</b> Only new codecs are added, existing ones are never removed or replaced.
@@ -148,24 +142,20 @@ public abstract class Codec : NamedSPILoader<Codec>.INamedSPI
     }
 
     /// <summary>
-    /// expert: returns the default codec used for newly created <see cref="Lucene.Index.IndexWriterConfig"/>s.
+    /// expert: Gets or sets the default codec used for newly created <see cref="Lucene.Index.IndexWriterConfig"/>s.
     /// </summary>
-    public static Codec GetDefault()
+    public static Codec Default
     {
-        if (Holder.defaultCodec == null)
+        get
         {
-            throw new InvalidOperationException("You tried to lookup the default Codec before all Codecs could be initialized. " + "This likely happens if you try to get it from a Codec's ctor.");
+            if (Holder.defaultCodec == null)
+            {
+                throw new InvalidOperationException("You tried to lookup the default Codec before all Codecs could be initialized. " + "This likely happens if you try to get it from a Codec's ctor.");
+            }
+
+            return Holder.defaultCodec;
         }
-
-        return Holder.defaultCodec;
-    }
-
-    /// <summary>
-    /// expert: sets the default codec used for newly created <see cref="Lucene.Index.IndexWriterConfig"/>s.
-    /// </summary>
-    public static void SetDefault(Codec codec)
-    {
-        Holder.defaultCodec = Objects.RequireNonNull(codec);
+        set => Holder.defaultCodec = Objects.RequireNonNull(value);
     }
 
     /// <summary>

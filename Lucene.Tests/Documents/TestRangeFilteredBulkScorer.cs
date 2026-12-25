@@ -44,7 +44,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
 
     public virtual void TestCost()
     {
-        AssertEquals(30L, NewBulkScorer(10, 40).Cost());
+        AssertEquals(30L, NewBulkScorer(10, 40).Cost);
     }
 
     public virtual void TestCompetitiveIteratorRaisesMin()
@@ -123,7 +123,7 @@ public class TestRangeFilteredBulkScorer : LuceneTestCase
             ranges.Add(new int[] { min, max });
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveIterator;
         }

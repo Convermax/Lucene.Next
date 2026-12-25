@@ -32,13 +32,13 @@ public class TestTopKnnResults : LuceneTestCase
             results.Collect(nodes[i], scores[i]);
         }
 
-        TopDocs topDocs = results.TopDocs();
-        int[] sortedNodes = new int[topDocs.scoreDocs.Length];
-        float[] sortedScores = new float[topDocs.scoreDocs.Length];
-        for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+        TopDocs topDocs = results.GetTopDocs();
+        int[] sortedNodes = new int[topDocs.ScoreDocs.Length];
+        float[] sortedScores = new float[topDocs.ScoreDocs.Length];
+        for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
         {
-            sortedNodes[i] = topDocs.scoreDocs[i].doc;
-            sortedScores[i] = topDocs.scoreDocs[i].score;
+            sortedNodes[i] = topDocs.ScoreDocs[i].Doc;
+            sortedScores[i] = topDocs.ScoreDocs[i].Score;
         }
 
         AssertArrayEquals(new int[] { 2, 7, 8, 10, 4 }, sortedNodes);

@@ -344,12 +344,12 @@ public sealed class UTF32ToUTF8
     /// </summary>
     public Automaton Convert(Automaton utf32)
     {
-        if (utf32.GetNumStates() == 0)
+        if (utf32.NumStates == 0)
         {
             return utf32;
         }
 
-        int[] map = new int[utf32.GetNumStates()];
+        int[] map = new int[utf32.NumStates];
         Arrays.Fill(map, -1);
         IntArrayList pending = new IntArrayList();
         int utf32State = 0;
@@ -370,7 +370,7 @@ public sealed class UTF32ToUTF8
             for (int i = 0; i < numTransitions; i++)
             {
                 utf32.GetNextTransition(scratch);
-                int destUTF32 = scratch.dest;
+                int destUTF32 = scratch.Dest;
                 int destUTF8 = map[destUTF32];
                 if (destUTF8 == -1)
                 {
@@ -381,7 +381,7 @@ public sealed class UTF32ToUTF8
                 }
 
                 // Writes new transitions into pendingTransitions:
-                ConvertOneEdge(utf8State, destUTF8, scratch.min, scratch.max);
+                ConvertOneEdge(utf8State, destUTF8, scratch.Min, scratch.Max);
             }
         }
 

@@ -41,7 +41,7 @@ public class TestSegmentCacheables : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         DirectoryReader reader = DirectoryReader.Open(w);
-        LeafReaderContext ctx = reader.Leaves()[0];
+        LeafReaderContext ctx = reader.Leaves[0];
         AssertTrue(seg_dv1(ctx));
         AssertTrue(dv2_dv34(ctx));
         AssertTrue(seg_dv1_dv2_dv34(ctx));
@@ -50,7 +50,7 @@ public class TestSegmentCacheables : LuceneTestCase
         w.Commit();
         reader.Dispose();
         reader = DirectoryReader.Open(dir);
-        ctx = reader.Leaves()[0];
+        ctx = reader.Leaves[0];
         AssertTrue(seg_dv1(ctx));
         AssertFalse(dv34(ctx));
         AssertFalse(dv2_dv34(ctx));

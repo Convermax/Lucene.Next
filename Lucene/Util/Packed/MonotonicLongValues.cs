@@ -40,10 +40,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
             ramBytesUsed += RamUsageEstimator.SizeOf(averages);
         }
 
-        internal override long BaseRamBytesUsed()
-        {
-            return baseRamBytesUsed;
-        }
+        internal override long BaseRamBytesUsed => baseRamBytesUsed;
 
         public override MonotonicLongValues Build()
         {

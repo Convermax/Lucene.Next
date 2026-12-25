@@ -25,29 +25,23 @@ public class DocBaseBitSetIterator : AbstractDocIdSetIterator
         }
 
         this.bits = bits;
-        this.length = bits.Length() + docBase;
+        this.length = bits.Length + docBase;
         this.cost = cost;
         this.docBase = docBase;
     }
 
     /// <summary>
     /// Get the <see cref="FixedBitSet"/>. A docId will exist in this <see cref="DocIdSetIterator"/> if the bitset
-    /// contains the (docId - <see cref="GetDocBase"/>)
+    /// contains the (docId - <see cref="DocBase"/>)
     /// </summary>
     /// <returns>the offset docId bitset</returns>
-    public virtual FixedBitSet GetBitSet()
-    {
-        return bits;
-    }
+    public virtual FixedBitSet BitSet => bits;
 
     /// <summary>
     /// Get the docBase. It is guaranteed that docBase is a multiple of 64.
     /// </summary>
     /// <returns>the docBase</returns>
-    public virtual int GetDocBase()
-    {
-        return docBase;
-    }
+    public virtual int DocBase => docBase;
 
     public override int NextDoc()
     {
@@ -72,10 +66,7 @@ public class DocBaseBitSetIterator : AbstractDocIdSetIterator
         }
     }
 
-    public override long Cost()
-    {
-        return cost;
-    }
+    public override long Cost => cost;
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
@@ -83,7 +74,7 @@ public class DocBaseBitSetIterator : AbstractDocIdSetIterator
         // The destination bit set may be shorter than this bit set. This is only legal if all bits
         // beyond offset + bitSet.length() are clear. If not, the below call to `super.intoBitSet` will
         // throw an exception.
-        actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length());
+        actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length);
         if (actualUpto > doc)
         {
             FixedBitSet.OrRange(bits, doc - docBase, bitSet, doc - offset, actualUpto - doc);

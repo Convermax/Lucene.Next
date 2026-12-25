@@ -32,66 +32,63 @@ internal class ExtendedIntervalIterator : IntervalIterator
         this.after = after;
     }
 
-    public override int Start()
+    public override int Start
     {
-        if (positioned == false)
+        get
         {
-            return -1;
-        }
+            if (positioned == false)
+            {
+                return -1;
+            }
 
-        int start = @in.Start();
-        if (start == NoMoreIntervals)
-        {
-            return NoMoreIntervals;
-        }
+            int start = @in.Start;
+            if (start == NoMoreIntervals)
+            {
+                return NoMoreIntervals;
+            }
 
-        return Math.Max(0, start - before);
+            return Math.Max(0, start - before);
+        }
     }
 
-    public override int End()
+    public override int End
     {
-        if (positioned == false)
+        get
         {
-            return -1;
-        }
+            if (positioned == false)
+            {
+                return -1;
+            }
 
-        int end = @in.End();
-        if (end == NoMoreIntervals)
-        {
-            return NoMoreIntervals;
-        }
+            int end = @in.End;
+            if (end == NoMoreIntervals)
+            {
+                return NoMoreIntervals;
+            }
 
-        end += after;
-        if (end < 0 || end == NoMoreIntervals)
-        {
-            // overflow
-            end = NoMoreIntervals - 1;
-        }
+            end += after;
+            if (end < 0 || end == NoMoreIntervals)
+            {
+                // overflow
+                end = NoMoreIntervals - 1;
+            }
 
-        return end;
+            return end;
+        }
     }
 
-    public override int Gaps()
-    {
-        return @in.Gaps();
-    }
+    public override int Gaps => @in.Gaps;
 
     public override int NextInterval()
     {
         positioned = true;
         @in.NextInterval();
-        return Start();
+        return Start;
     }
 
-    public override float MatchCost()
-    {
-        return @in.MatchCost();
-    }
+    public override float MatchCost => @in.MatchCost;
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -105,8 +102,5 @@ internal class ExtendedIntervalIterator : IntervalIterator
         return @in.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

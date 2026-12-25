@@ -42,14 +42,14 @@ public class TestAutomaton : LuceneTestCase
         Transition scratch = new Transition();
         a.InitTransition(start, scratch);
         a.GetNextTransition(scratch);
-        AssertEquals('a', scratch.min);
-        AssertEquals('b', scratch.max);
+        AssertEquals('a', scratch.Min);
+        AssertEquals('b', scratch.Max);
         a.GetNextTransition(scratch);
-        AssertEquals('m', scratch.min);
-        AssertEquals('m', scratch.max);
+        AssertEquals('m', scratch.Min);
+        AssertEquals('m', scratch.Max);
         a.GetNextTransition(scratch);
-        AssertEquals('x', scratch.min);
-        AssertEquals('y', scratch.max);
+        AssertEquals('x', scratch.Min);
+        AssertEquals('y', scratch.Max);
     }
 
     public virtual void TestSameLanguage()
@@ -325,7 +325,7 @@ public class TestAutomaton : LuceneTestCase
         a.AddTransition(init, fini, 'm');
         a.AddTransition(fini, fini, 'm');
         a.FinishState();
-        AssertEquals(0, Operations.GetCommonSuffixBytesRef(a).length);
+        AssertEquals(0, Operations.GetCommonSuffixBytesRef(a).Length);
     }
 
     public virtual void TestCommonSuffixEmpty()
@@ -462,7 +462,7 @@ public class TestAutomaton : LuceneTestCase
             Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             // Just get all transitions, shuffle, and build a new automaton with the same transitions:
             IList<Transition> allTrans = new List<Transition>();
-            int numStates = a.GetNumStates();
+            int numStates = a.NumStates;
             for (int s = 0; s < numStates; s++)
             {
                 int count = a.GetNumTransitions(s);
@@ -484,7 +484,7 @@ public class TestAutomaton : LuceneTestCase
             Collections.Shuffle(allTrans, Random());
             foreach (Transition t in allTrans)
             {
-                builder.AddTransition(t.source, t.dest, t.min, t.max);
+                builder.AddTransition(t.Source, t.Dest, t.Min, t.Max);
             }
 
             AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue), Operations.Determinize(Operations.RemoveDeadStates(builder.Finish()), int.MaxValue)));
@@ -516,7 +516,7 @@ public class TestAutomaton : LuceneTestCase
         a.AddTransition(init, fini, 'a');
         a.FinishState();
         a = MinimizationOperations.Minimize(a, DefaultDeterminizeWorkLimit);
-        AssertEquals(0, a.GetNumStates());
+        AssertEquals(0, a.NumStates);
     }
 
     public virtual void TestMinus()
@@ -665,9 +665,9 @@ public class TestAutomaton : LuceneTestCase
         a.CreateState();
         a.SetAccept(s1, true);
         a.FinishState();
-        AssertEquals(2, a.GetNumStates());
+        AssertEquals(2, a.NumStates);
         a = Operations.RemoveDeadStates(a);
-        AssertEquals(1, a.GetNumStates());
+        AssertEquals(1, a.NumStates);
     }
 
     public virtual void TestRemoveDeadStatesEmpty1()
@@ -693,7 +693,7 @@ public class TestAutomaton : LuceneTestCase
         int fini = a.CreateState();
         a.AddTransition(init, fini, 'a');
         Automaton a2 = Operations.RemoveDeadStates(a);
-        AssertEquals(0, a2.GetNumStates());
+        AssertEquals(0, a2.NumStates);
     }
 
     public virtual void TestConcatEmpty()
@@ -753,7 +753,7 @@ public class TestAutomaton : LuceneTestCase
 
                 return Operations.Determinize(a, int.MaxValue);
             case 1:
-                if (a.GetNumStates() < 100)
+                if (a.NumStates < 100)
                 {
                     if (Verbose)
                     {
@@ -766,7 +766,7 @@ public class TestAutomaton : LuceneTestCase
                 {
                     if (Verbose)
                     {
-                        JavaSystem.Out.Println("  randomNoOp: skip op=minimize: too many states (" + a.GetNumStates() + ")");
+                        JavaSystem.Out.Println("  randomNoOp: skip op=minimize: too many states (" + a.NumStates + ")");
                     }
 
                     return a;
@@ -820,7 +820,7 @@ public class TestAutomaton : LuceneTestCase
     {
         foreach (BytesRef term in terms)
         {
-            if (term.length > Automata.MaxStringUnionTermLength)
+            if (term.Length > Automata.MaxStringUnionTermLength)
             {
                 return true;
             }
@@ -889,7 +889,7 @@ public class TestAutomaton : LuceneTestCase
         {
             if (Verbose)
             {
-                JavaSystem.Out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.GetNumStates());
+                JavaSystem.Out.Println("TEST: iter=" + iter + " numTerms=" + terms.Count + " a.numStates=" + a.NumStates);
             }
 
             switch (Random().NextInt(15))
@@ -913,11 +913,11 @@ public class TestAutomaton : LuceneTestCase
                         }
 
                         terms = newTerms;
-                        bool wasDeterministic = a.IsDeterministic();
+                        bool wasDeterministic = a.IsDeterministic;
                         a = Operations.Concatenate(ListUtils.Of(Automata.MakeString(prefix.Utf8ToString()), a));
                         if (wasDeterministic)
                         {
-                            AssertEquals(wasDeterministic, a.IsDeterministic());
+                            AssertEquals(wasDeterministic, a.IsDeterministic);
                         }
                     }
 
@@ -953,10 +953,10 @@ public class TestAutomaton : LuceneTestCase
                     }
 
                     a = Operations.Determinize(a, int.MaxValue);
-                    AssertTrue(a.IsDeterministic());
+                    AssertTrue(a.IsDeterministic);
                     break;
                 case 3:
-                    if (a.GetNumStates() < 100)
+                    if (a.NumStates < 100)
                     {
                         if (Verbose)
                         {
@@ -968,7 +968,7 @@ public class TestAutomaton : LuceneTestCase
                     }
                     else if (Verbose)
                     {
-                        JavaSystem.Out.Println("  skip op=minimize: too many states (" + a.GetNumStates() + ")");
+                        JavaSystem.Out.Println("  skip op=minimize: too many states (" + a.NumStates + ")");
                     }
 
                     break;
@@ -1076,7 +1076,7 @@ public class TestAutomaton : LuceneTestCase
                             while (it.MoveNext())
                             {
                                 BytesRef term = it.Current;
-                                if (term.length > 0 && (term.bytes[term.offset] & 0xFF) == prefix)
+                                if (term.Length > 0 && (term.Bytes[term.Offset] & 0xFF) == prefix)
                                 {
                                     //it.Remove();
                                     toRemove.Add(term);
@@ -1145,7 +1145,7 @@ public class TestAutomaton : LuceneTestCase
                         while (it.MoveNext())
                         {
                             BytesRef term = it.Current;
-                            if (term.length == 0 || prefixes.Contains(term.bytes[term.offset] & 0xff) == false)
+                            if (term.Length == 0 || prefixes.Contains(term.Bytes[term.Offset] & 0xff) == false)
                             {
                                 if (Verbose)
                                 {
@@ -1323,7 +1323,7 @@ public class TestAutomaton : LuceneTestCase
             }
 
             AssertSame(terms, a);
-            AssertEquals(AutomatonTestUtil.IsDeterministicSlow(a), a.IsDeterministic());
+            AssertEquals(AutomatonTestUtil.IsDeterministicSlow(a), a.IsDeterministic);
             if (Random().NextInt(10) == 7)
             {
                 a = VerifyTopoSort(a);
@@ -1341,9 +1341,9 @@ public class TestAutomaton : LuceneTestCase
     {
         int[] sorted = Operations.TopoSortStates(a);
         // This can be < if we removed dead states:
-        AssertTrue(sorted.Length <= a.GetNumStates());
+        AssertTrue(sorted.Length <= a.NumStates);
         Automaton a2 = new Automaton();
-        int[] stateMap = new int[a.GetNumStates()];
+        int[] stateMap = new int[a.NumStates];
         Arrays.Fill(stateMap, -1);
         Transition transition = new Transition();
         foreach (int state in sorted)
@@ -1362,9 +1362,9 @@ public class TestAutomaton : LuceneTestCase
             for (int i = 0; i < count; i++)
             {
                 a.GetNextTransition(transition);
-                if (Asserts.Enabled && !(stateMap[transition.dest] > stateMap[state]))
+                if (Asserts.Enabled && !(stateMap[transition.Dest] > stateMap[state]))
                     throw new InvalidOperationException("stateMap[transition.dest]>stateMap[state]");
-                a2.AddTransition(stateMap[state], stateMap[transition.dest], transition.min, transition.max);
+                a2.AddTransition(stateMap[state], stateMap[transition.Dest], transition.Min, transition.Max);
             }
         }
 
@@ -1466,9 +1466,9 @@ public class TestAutomaton : LuceneTestCase
 
         Automaton a = Automata.MakeBinaryInterval(minTerm, minInclusive, maxTerm, maxInclusive);
         Automaton minA = MinimizationOperations.Minimize(a, int.MaxValue);
-        if (minA.GetNumStates() != a.GetNumStates())
+        if (minA.NumStates != a.NumStates)
         {
-            AssertTrue(minA.GetNumStates() < a.GetNumStates());
+            AssertTrue(minA.NumStates < a.NumStates);
             JavaSystem.Out.Println("Original was not minimal:");
             JavaSystem.Out.Println("Original:\n" + a.ToDot());
             JavaSystem.Out.Println("Minimized:\n" + minA.ToDot());
@@ -1558,7 +1558,7 @@ public class TestAutomaton : LuceneTestCase
             bool maxInclusive = Random().NextBoolean();
             Automaton a = MakeBinaryInterval(minTerm, minInclusive, maxTerm, maxInclusive);
             AssertTrue(AutomatonTestUtil.IsFinite(a));
-            int expectedCount = maxTerm.length - minTerm.length + 1;
+            int expectedCount = maxTerm.Length - minTerm.Length + 1;
             if (minInclusive == false)
             {
                 expectedCount--;
@@ -1588,11 +1588,11 @@ public class TestAutomaton : LuceneTestCase
                 b.Append((byte)0);
             }
 
-            while (b.Length() < maxTerm.length)
+            while (b.Length < maxTerm.Length)
             {
                 b.Append((byte)0);
                 bool expected;
-                if (b.Length() == maxTerm.length)
+                if (b.Length == maxTerm.Length)
                 {
                     expected = maxInclusive;
                 }

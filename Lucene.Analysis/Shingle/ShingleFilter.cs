@@ -106,7 +106,7 @@ public sealed class ShingleFilter : TokenFilter
     /// </summary>
     internal bool noShingleOutput = true;
     /// <summary>
-    /// Holds the State after input.end() was called, so we can restore it in our end() impl.
+    /// Holds the State after input.End was called, so we can restore it in our End impl.
     /// </summary>
     private State endState;
     private readonly ICharTermAttribute termAtt;
@@ -264,22 +264,22 @@ public sealed class ShingleFilter : TokenFilter
     {
         bool tokenAvailable = false;
         int builtGramSize = 0;
-        if (gramSize.AtMinValue() || inputWindow.Count < gramSize.GetValue())
+        if (gramSize.AtMinValue || inputWindow.Count < gramSize.Value)
         {
             ShiftInputWindow();
             gramBuilder.SetLength(0);
         }
         else
         {
-            builtGramSize = gramSize.GetPreviousValue();
+            builtGramSize = gramSize.PreviousValue;
         }
 
-        if (inputWindow.Count >= gramSize.GetValue())
+        if (inputWindow.Count >= gramSize.Value)
         {
             bool isAllFiller = true;
             InputWindowToken nextToken = null;
             ArrayDeque<InputWindowToken>.Enumerator iter = inputWindow.GetEnumerator();
-            for (int gramNum = 1; iter.MoveNext() && builtGramSize < gramSize.GetValue(); ++gramNum)
+            for (int gramNum = 1; iter.MoveNext() && builtGramSize < gramSize.Value; ++gramNum)
             {
                 nextToken = iter.Current;
                 if (builtGramSize < gramNum)
@@ -295,7 +295,7 @@ public sealed class ShingleFilter : TokenFilter
 
                 if (isAllFiller && nextToken.isFiller)
                 {
-                    if (gramNum == gramSize.GetValue())
+                    if (gramNum == gramSize.Value)
                     {
                         gramSize.Advance();
                     }
@@ -306,27 +306,27 @@ public sealed class ShingleFilter : TokenFilter
                 }
             }
 
-            if (!isAllFiller && builtGramSize == gramSize.GetValue())
+            if (!isAllFiller && builtGramSize == gramSize.Value)
             {
-                inputWindow.GetFirst().attSource.CopyTo(this);
-                posIncrAtt.SetPositionIncrement(isOutputHere ? 0 : 1);
+                inputWindow.First.attSource.CopyTo(this);
+                posIncrAtt.PositionIncrement = isOutputHere ? 0 : 1;
                 termAtt.SetEmpty().Append(gramBuilder);
-                if (gramSize.GetValue() > 1)
+                if (gramSize.Value > 1)
                 {
-                    typeAtt.SetType(tokenType);
+                    typeAtt.Type = tokenType;
                     noShingleOutput = false;
                 }
 
-                offsetAtt.SetOffset(offsetAtt.StartOffset(), nextToken.offsetAtt.EndOffset());
+                offsetAtt.SetOffset(offsetAtt.StartOffset, nextToken.offsetAtt.EndOffset);
                 if (outputUnigrams)
                 {
-                    posLenAtt.SetPositionLength(builtGramSize);
+                    posLenAtt.PositionLength = builtGramSize;
                 }
                 else
                 {
                     // position length for this token is the number of position created by shingles of smaller
                     // size.
-                    posLenAtt.SetPositionLength(Math.Max(1, (builtGramSize - minShingleSize) + 1));
+                    posLenAtt.PositionLength = Math.Max(1, (builtGramSize - minShingleSize) + 1);
                 }
 
                 isOutputHere = true;
@@ -365,7 +365,7 @@ public sealed class ShingleFilter : TokenFilter
             }
 
             // A filler token occupies no space
-            newTarget.offsetAtt.SetOffset(newTarget.offsetAtt.StartOffset(), newTarget.offsetAtt.StartOffset());
+            newTarget.offsetAtt.SetOffset(newTarget.offsetAtt.StartOffset, newTarget.offsetAtt.StartOffset);
             newTarget.termAtt.CopyBuffer(fillerToken, 0, fillerToken.Length);
             newTarget.isFiller = true;
             --numFillerTokensToInsert;
@@ -397,11 +397,11 @@ public sealed class ShingleFilter : TokenFilter
                     this.CopyTo(target.attSource);
                 }
 
-                if (posIncrAtt.GetPositionIncrement() > 1)
+                if (posIncrAtt.PositionIncrement > 1)
                 {
                     // Each output shingle must contain at least one input token,
                     // so no more than (maxShingleSize - 1) filler tokens will be inserted.
-                    numFillerTokensToInsert = Math.Min(posIncrAtt.GetPositionIncrement() - 1, maxShingleSize - 1);
+                    numFillerTokensToInsert = Math.Min(posIncrAtt.PositionIncrement - 1, maxShingleSize - 1);
                     // Save the current token as the next input stream token
                     if (null == nextInputStreamToken)
                     {
@@ -414,7 +414,7 @@ public sealed class ShingleFilter : TokenFilter
 
                     isNextInputStreamToken = true;
                     // A filler token occupies no space
-                    newTarget.offsetAtt.SetOffset(offsetAtt.StartOffset(), offsetAtt.StartOffset());
+                    newTarget.offsetAtt.SetOffset(offsetAtt.StartOffset, offsetAtt.StartOffset);
                     newTarget.termAtt.CopyBuffer(fillerToken, 0, fillerToken.Length);
                     newTarget.isFiller = true;
                     --numFillerTokensToInsert;
@@ -429,13 +429,13 @@ public sealed class ShingleFilter : TokenFilter
                 exhausted = true;
                 input.End();
                 endState = CaptureState();
-                numFillerTokensToInsert = Math.Min(posIncrAtt.GetPositionIncrement(), maxShingleSize - 1);
+                numFillerTokensToInsert = Math.Min(posIncrAtt.PositionIncrement, maxShingleSize - 1);
                 if (numFillerTokensToInsert > 0)
                 {
-                    nextInputStreamToken = new AttributeSource(GetAttributeFactory());
+                    nextInputStreamToken = new AttributeSource(AttributeFactory);
                     nextInputStreamToken.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
                     IOffsetAttribute newOffsetAtt = nextInputStreamToken.AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-                    newOffsetAtt.SetOffset(offsetAtt.EndOffset(), offsetAtt.EndOffset());
+                    newOffsetAtt.SetOffset(offsetAtt.EndOffset, offsetAtt.EndOffset);
                     // Recurse/loop just once:
                     return GetNextToken(target);
                 }
@@ -569,10 +569,7 @@ public sealed class ShingleFilter : TokenFilter
 
         /// <returns>the current value.</returns>
         /// <seealso cref="Advance()"/>
-        public virtual int GetValue()
-        {
-            return value;
-        }
+        public virtual int Value => value;
 
         /// <summary>
         /// <para>
@@ -626,18 +623,12 @@ public sealed class ShingleFilter : TokenFilter
         /// </summary>
         /// <returns>true if the current value is the first member of the circular sequence; false
         ///     otherwise</returns>
-        public virtual bool AtMinValue()
-        {
-            return value == minValue;
-        }
+        public virtual bool AtMinValue => value == minValue;
 
         /// <summary>
         /// </summary>
         /// <returns>the value this instance had before the last advance() call</returns>
-        public virtual int GetPreviousValue()
-        {
-            return previousValue;
-        }
+        public virtual int PreviousValue => previousValue;
 
         private readonly ShingleFilter pclass;
     }

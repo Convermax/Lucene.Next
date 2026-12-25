@@ -41,19 +41,22 @@ public sealed class OnHeapFSTStore : IFSTReader
         }
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        long size = BaseRamBytesUsed;
-        if (bytesArray != null)
+        get
         {
-            size += bytesArray.Length;
-        }
-        else
-        {
-            size += dataOutput.RamBytesUsed();
-        }
+            long size = BaseRamBytesUsed;
+            if (bytesArray != null)
+            {
+                size += bytesArray.Length;
+            }
+            else
+            {
+                size += dataOutput.RamBytesUsed;
+            }
 
-        return size;
+            return size;
+        }
     }
 
     public FST.BytesReader GetReverseBytesReader()

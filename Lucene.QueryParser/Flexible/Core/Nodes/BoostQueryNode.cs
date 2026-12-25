@@ -41,7 +41,7 @@ public class BoostQueryNode : QueryNodeImpl
         }
 
         this.value = value;
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
         Add(query);
     }
@@ -49,25 +49,25 @@ public class BoostQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the single child which this node boosts</returns>
-    public virtual IQueryNode GetChild()
+    public virtual IQueryNode Child
     {
-        IList<IQueryNode> children = GetChildren();
-        if (children == null || children.IsEmpty())
+        get
         {
-            return null;
-        }
+            IList<IQueryNode> children = GetChildren();
+            if (children == null || children.IsEmpty())
+            {
+                return null;
+            }
 
-        return children[0];
+            return children[0];
+        }
     }
 
     /// <summary>
     /// Returns the boost value. It may vary from 0.0 to 1.0.
     /// </summary>
     /// <returns>the boost value</returns>
-    public virtual float GetValue()
-    {
-        return this.value;
-    }
+    public virtual float Value => this.value;
 
     /// <summary>
     /// Returns the boost value parsed to a string.
@@ -84,14 +84,14 @@ public class BoostQueryNode : QueryNodeImpl
 
     public override string ToString()
     {
-        return "<boost value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</boost>";
+        return "<boost value='" + GetValueString() + "'>" + "\n" + Child.ToString() + "\n</boost>";
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        if (GetChild() == null)
+        if (Child == null)
             return "";
-        return GetChild().ToQueryString(escapeSyntaxParser) + "^" + GetValueString();
+        return Child.ToQueryString(escapeSyntaxParser) + "^" + GetValueString();
     }
 
     public override IQueryNode CloneTree()

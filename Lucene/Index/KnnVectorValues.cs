@@ -13,12 +13,12 @@ public abstract class KnnVectorValues
     /// <summary>
     /// Return the dimension of the vectors
     /// </summary>
-    public abstract int Dimension();
+    public abstract int Dimension { get; }
     /// <summary>
     /// Return the number of vectors for this field.
     /// </summary>
     /// <returns>the number of vectors returned by this iterator</returns>
-    public abstract int Size();
+    public abstract int Count { get; }
     /// <summary>
     /// Return the docid of the document indexed with the given vector ordinal. This default
     /// implementation returns the argument and is appropriate for dense values implementations where
@@ -87,15 +87,12 @@ public abstract class KnnVectorValues
     /// <summary>
     /// Returns the vector byte length, defaults to dimension multiplied by float byte size
     /// </summary>
-    public virtual int GetVectorByteLength()
-    {
-        return Dimension() * GetEncoding().ByteSize();
-    }
+    public virtual int VectorByteLength => Dimension * Encoding.ByteSize();
 
     /// <summary>
     /// The vector encoding of these values.
     /// </summary>
-    public abstract VectorEncoding GetEncoding();
+    public abstract VectorEncoding Encoding { get; }
     /// <summary>
     /// Returns a Bits accepting docs accepted by the argument and having a vector value
     /// </summary>
@@ -118,10 +115,7 @@ public abstract class KnnVectorValues
             return acceptDocs[this.pclass.OrdToDoc(index)];
         }
 
-        public int Length()
-        {
-            return this.pclass.Size();
-        }
+        public int Length => this.pclass.Count;
 
         private readonly KnnVectorValues pclass;
         private readonly IBits acceptDocs;
@@ -139,13 +133,13 @@ public abstract class KnnVectorValues
     /// or merging a segment may support only a single iteration. To read several vectors at once, or
     /// from another thread, use <see cref="Copy()"/>.
     /// </summary>
-    public virtual DocIndexIterator GetEnumerator()
+    public virtual DocIndexIterator GetIterator()
     {
         throw new NotSupportedException();
     }
 
     /// <summary>
-    /// A DocIdSetIterator that also provides an index() method tracking a distinct ordinal for a
+    /// A DocIdSetIterator that also provides an Index method tracking a distinct ordinal for a
     /// vector associated with each doc.
     /// </summary>
     public abstract class DocIndexIterator : DocIdSetIterator
@@ -153,7 +147,7 @@ public abstract class KnnVectorValues
         /// <summary>
         /// return the value index (aka "ordinal" or "ord") corresponding to the current doc
         /// </summary>
-        public abstract int Index();
+        public abstract int Index { get; }
     }
 
     /// <summary>
@@ -168,19 +162,13 @@ public abstract class KnnVectorValues
     private sealed class AnonymousDocIndexIterator : DocIndexIterator
     {
         internal int doc = -1;
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override int Index()
-        {
-            return doc;
-        }
+        public override int Index => doc;
 
         public override int NextDoc()
         {
-            if (doc >= this.pclass.Size() - 1)
+            if (doc >= this.pclass.Count - 1)
             {
                 return doc = NoMoreDocs;
             }
@@ -192,7 +180,7 @@ public abstract class KnnVectorValues
 
         public override int Advance(int target)
         {
-            if (target >= this.pclass.Size())
+            if (target >= this.pclass.Count)
             {
                 return doc = NoMoreDocs;
             }
@@ -200,10 +188,7 @@ public abstract class KnnVectorValues
             return doc = target;
         }
 
-        public override long Cost()
-        {
-            return this.pclass.Size();
-        }
+        public override long Cost => this.pclass.Count;
 
         private readonly KnnVectorValues pclass;
         public AnonymousDocIndexIterator(KnnVectorValues pclass)
@@ -224,19 +209,13 @@ public abstract class KnnVectorValues
     private sealed class AnonymousDocIndexIterator1 : DocIndexIterator
     {
         internal int ord = -1;
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
-        public override int Index()
-        {
-            return ord;
-        }
+        public override int Index => ord;
 
         public override int NextDoc()
         {
-            if (DocID() == NoMoreDocs)
+            if (DocID == NoMoreDocs)
             {
                 return NoMoreDocs;
             }
@@ -250,10 +229,7 @@ public abstract class KnnVectorValues
             return docsWithField.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         private readonly DocIdSetIterator docsWithField;
         public AnonymousDocIndexIterator1(DocIdSetIterator docsWithField)
@@ -274,29 +250,29 @@ public abstract class KnnVectorValues
     private sealed class AnonymousDocIndexIterator2 : DocIndexIterator
     {
         private int ord = -1;
-        public override int DocID()
+        public override int DocID
         {
-            if (ord == -1)
+            get
             {
-                return -1;
-            }
+                if (ord == -1)
+                {
+                    return -1;
+                }
 
-            if (ord == NoMoreDocs)
-            {
-                return NoMoreDocs;
-            }
+                if (ord == NoMoreDocs)
+                {
+                    return NoMoreDocs;
+                }
 
-            return this.pclass.OrdToDoc(ord);
+                return this.pclass.OrdToDoc(ord);
+            }
         }
 
-        public override int Index()
-        {
-            return ord;
-        }
+        public override int Index => ord;
 
         public override int NextDoc()
         {
-            if (ord >= this.pclass.Size() - 1)
+            if (ord >= this.pclass.Count - 1)
             {
                 ord = NoMoreDocs;
             }
@@ -305,7 +281,7 @@ public abstract class KnnVectorValues
                 ++ord;
             }
 
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
@@ -313,10 +289,7 @@ public abstract class KnnVectorValues
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return this.pclass.Size();
-        }
+        public override long Cost => this.pclass.Count;
 
         private readonly KnnVectorValues pclass;
         public AnonymousDocIndexIterator2(KnnVectorValues pclass)

@@ -17,10 +17,7 @@ public sealed class ConstantScoreScorer : Scorer
             this.@delegate = @delegate;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -32,14 +29,11 @@ public sealed class ConstantScoreScorer : Scorer
             return doc = @delegate.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return @delegate.Cost();
-        }
+        public override long Cost => @delegate.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            if (doc != @delegate.DocID())
+            if (doc != @delegate.DocID)
             {
                 // The delegate was swapped for an empty iterator (see setMinCompetitiveScore); the
                 // default implementation terminates via nextDoc() without touching the stale delegate
@@ -49,19 +43,19 @@ public sealed class ConstantScoreScorer : Scorer
             }
 
             @delegate.IntoBitSet(upTo, bitSet, offset);
-            doc = @delegate.DocID();
+            doc = @delegate.DocID;
         }
 
         public override int IntoArray(int upTo, int[] docs)
         {
-            if (doc != @delegate.DocID())
+            if (doc != @delegate.DocID)
             {
                 // See #intoBitSet.
                 return base.IntoArray(upTo, docs);
             }
 
             int size = @delegate.IntoArray(upTo, docs);
-            doc = @delegate.DocID();
+            doc = @delegate.DocID;
             return size;
         }
     }
@@ -123,10 +117,7 @@ public sealed class ConstantScoreScorer : Scorer
             return this.twoPhaseIterator.Matches();
         }
 
-        public override float MatchCost()
-        {
-            return this.twoPhaseIterator.MatchCost();
-        }
+        public override float MatchCost => this.twoPhaseIterator.MatchCost;
 
         private readonly TwoPhaseIterator twoPhaseIterator;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, TwoPhaseIterator twoPhaseIterator) : base(approximation)
@@ -148,20 +139,17 @@ public sealed class ConstantScoreScorer : Scorer
         }
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return disi;
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return twoPhaseIterator;
     }
 
-    public override int DocID()
-    {
-        return disi.DocID();
-    }
+    public override int DocID => disi.DocID;
 
     public override float Score()
     {
@@ -175,13 +163,13 @@ public sealed class ConstantScoreScorer : Scorer
 
     public override void NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer)
     {
-        DocIdSetIterator iterator = GetEnumerator();
+        DocIdSetIterator iterator = GetIterator();
         buffer.GrowNoCopy(BatchSize);
         for (; ; )
         {
-            buffer.size = iterator.IntoArray(upTo, buffer.docs);
-            Arrays.Fill(buffer.features, 0, buffer.size, score);
-            if (liveDocs == null || buffer.size == 0)
+            buffer.Size = iterator.IntoArray(upTo, buffer.Docs);
+            Arrays.Fill(buffer.Features, 0, buffer.Size, score);
+            if (liveDocs == null || buffer.Size == 0)
             {
                 break;
             }
@@ -190,7 +178,7 @@ public sealed class ConstantScoreScorer : Scorer
             // An empty buffer indicates that there are no docs left before upTo. We may be unlucky, and
             // there are docs left, but all docs from the current batch happen to be marked as deleted.
             // So we need to iterate until we find a batch that has at least one non-deleted doc.
-            if (buffer.size != 0)
+            if (buffer.Size != 0)
             {
                 break;
             }

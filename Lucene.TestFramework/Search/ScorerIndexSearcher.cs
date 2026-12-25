@@ -35,16 +35,13 @@ public class ScorerIndexSearcher : IndexSearcher
             return @in[leadCost];
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             // Don't delegate to `in` to make sure we get a DefaultBulkScorer
-            return base.BulkScorer();
+            return base.GetBulkScorer();
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
         private readonly ScorerSupplier @in;
         public AnonymousScorerSupplier(ScorerSupplier @in)
@@ -59,9 +56,9 @@ public class ScorerIndexSearcher : IndexSearcher
         {
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            ScorerSupplier @in = base.ScorerSupplier(context);
+            ScorerSupplier @in = base.GetScorerSupplier(context);
             if (@in == null)
             {
                 return null;

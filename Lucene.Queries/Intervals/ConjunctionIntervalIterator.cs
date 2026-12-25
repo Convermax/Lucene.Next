@@ -14,16 +14,13 @@ internal abstract class ConjunctionIntervalIterator : IntervalIterator
         float costsum = 0;
         foreach (IntervalIterator it in subIterators)
         {
-            costsum += it.MatchCost();
+            costsum += it.MatchCost;
         }
 
         this.cost = costsum;
     }
 
-    public override int DocID()
-    {
-        return approximation.DocID();
-    }
+    public override int DocID => approximation.DocID;
 
     public override int NextDoc()
     {
@@ -48,13 +45,7 @@ internal abstract class ConjunctionIntervalIterator : IntervalIterator
     }
 
     protected abstract void Reset();
-    public override long Cost()
-    {
-        return approximation.Cost();
-    }
+    public override long Cost => approximation.Cost;
 
-    public override float MatchCost()
-    {
-        return cost;
-    }
+    public override float MatchCost => cost;
 }

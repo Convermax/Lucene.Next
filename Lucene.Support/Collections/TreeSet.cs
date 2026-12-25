@@ -110,10 +110,7 @@ public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
         public bool SetEquals(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).SetEquals(other);
     }
 
-    public bool IsEmpty()
-    {
-        return this.Count == 0;
-    }
+    public bool IsEmpty => this.Count == 0;
 
     public T1 PollFirst()
     {

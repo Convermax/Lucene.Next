@@ -56,7 +56,7 @@ public class SortedSetSelector
     /// </summary>
     public static SortedDocValues Wrap(SortedSetDocValues sortedSet, Type selector)
     {
-        if (sortedSet.GetValueCount() >= int.MaxValue)
+        if (sortedSet.ValueCount >= int.MaxValue)
         {
             throw new NotSupportedException("fields containing more than " + (int.MaxValue - 1) + " unique terms are unsupported");
         }
@@ -99,23 +99,20 @@ public class SortedSetSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
             @in.NextDoc();
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
         {
             @in.Advance(target);
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override bool AdvanceExact(int target)
@@ -129,30 +126,18 @@ public class SortedSetSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return @in.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => @in.DocIDRunEnd;
 
-        public override int OrdValue()
-        {
-            return ord;
-        }
+        public override int OrdValue => ord;
 
         public override BytesRef LookupOrd(int ord)
         {
             return @in.LookupOrd(ord);
         }
 
-        public override int GetValueCount()
-        {
-            return (int)@in.GetValueCount();
-        }
+        public override int ValueCount => (int)@in.ValueCount;
 
         public override int LookupTerm(BytesRef key)
         {
@@ -161,7 +146,7 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NoMoreDocs)
+            if (DocID != NoMoreDocs)
             {
                 ord = (int)@in.NextOrd();
             }
@@ -180,23 +165,20 @@ public class SortedSetSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
             @in.NextDoc();
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
         {
             @in.Advance(target);
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override bool AdvanceExact(int target)
@@ -210,30 +192,18 @@ public class SortedSetSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return @in.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => @in.DocIDRunEnd;
 
-        public override int OrdValue()
-        {
-            return ord;
-        }
+        public override int OrdValue => ord;
 
         public override BytesRef LookupOrd(int ord)
         {
             return @in.LookupOrd(ord);
         }
 
-        public override int GetValueCount()
-        {
-            return (int)@in.GetValueCount();
-        }
+        public override int ValueCount => (int)@in.ValueCount;
 
         public override int LookupTerm(BytesRef key)
         {
@@ -242,9 +212,9 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NoMoreDocs)
+            if (DocID != NoMoreDocs)
             {
-                int docValueCount = @in.DocValueCount();
+                int docValueCount = @in.DocValueCount;
                 for (int i = 0; i < docValueCount - 1; i++)
                 {
                     @in.NextOrd();
@@ -267,23 +237,20 @@ public class SortedSetSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
             @in.NextDoc();
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
         {
             @in.Advance(target);
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override bool AdvanceExact(int target)
@@ -297,30 +264,18 @@ public class SortedSetSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return @in.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => @in.DocIDRunEnd;
 
-        public override int OrdValue()
-        {
-            return ord;
-        }
+        public override int OrdValue => ord;
 
         public override BytesRef LookupOrd(int ord)
         {
             return @in.LookupOrd(ord);
         }
 
-        public override int GetValueCount()
-        {
-            return (int)@in.GetValueCount();
-        }
+        public override int ValueCount => (int)@in.ValueCount;
 
         public override int LookupTerm(BytesRef key)
         {
@@ -329,9 +284,9 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NoMoreDocs)
+            if (DocID != NoMoreDocs)
             {
-                int docValueCount = @in.DocValueCount();
+                int docValueCount = @in.DocValueCount;
                 int targetIdx = (docValueCount - 1) >>> 1;
                 for (int i = 0; i < targetIdx; i++)
                 {
@@ -355,23 +310,20 @@ public class SortedSetSelector
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
         public override int NextDoc()
         {
             @in.NextDoc();
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override int Advance(int target)
         {
             @in.Advance(target);
             SetOrd();
-            return DocID();
+            return DocID;
         }
 
         public override bool AdvanceExact(int target)
@@ -385,30 +337,18 @@ public class SortedSetSelector
             return false;
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
-        public override int DocIDRunEnd()
-        {
-            return @in.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => @in.DocIDRunEnd;
 
-        public override int OrdValue()
-        {
-            return ord;
-        }
+        public override int OrdValue => ord;
 
         public override BytesRef LookupOrd(int ord)
         {
             return @in.LookupOrd(ord);
         }
 
-        public override int GetValueCount()
-        {
-            return (int)@in.GetValueCount();
-        }
+        public override int ValueCount => (int)@in.ValueCount;
 
         public override int LookupTerm(BytesRef key)
         {
@@ -417,9 +357,9 @@ public class SortedSetSelector
 
         private void SetOrd()
         {
-            if (DocID() != NoMoreDocs)
+            if (DocID != NoMoreDocs)
             {
-                int docValueCount = @in.DocValueCount();
+                int docValueCount = @in.DocValueCount;
                 int targetIdx = docValueCount >>> 1;
                 for (int i = 0; i < targetIdx; i++)
                 {

@@ -49,10 +49,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available tokenizer names from context classpath
     /// </summary>
-    public static ISet<string> AvailableTokenizers()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableTokenizers => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// looks up a SPI name for the specified tokenizer factory
@@ -76,7 +73,7 @@ public abstract class TokenizerFactory : AbstractAnalysisFactory
     /// <summary>
     /// <para>
     /// Reloads the factory list from the given <see cref="ClassLoader"/>. Changes to the factories are
-    /// visible after the method ends, all iterators (<see cref="AvailableTokenizers()"/>,...) stay
+    /// visible after the method ends, all iterators (<see cref="AvailableTokenizers"/>,...) stay
     /// consistent.
     /// </para>
     /// <para>

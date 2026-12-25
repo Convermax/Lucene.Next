@@ -102,7 +102,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             {
                 DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
                 IndexSearcher s = NewSearcher(r);
-                StoredFields storedFields = r.StoredFields();
+                StoredFields storedFields = r.GetStoredFields();
                 if (Verbose)
                 {
                     JavaSystem.Out.Println("TEST: cycle x=" + x + " r=" + r);
@@ -118,8 +118,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
-                    AssertEquals(1, hits.totalHits.value);
-                    Document doc = storedFields.Document(hits.scoreDocs[0].doc);
+                    AssertEquals(1, hits.TotalHits.Value);
+                    Document doc = storedFields.GetDocument(hits.ScoreDocs[0].Doc);
                     Document docExp = docs[testID];
                     for (int i = 0; i < fieldCount; i++)
                     {
@@ -149,21 +149,21 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         doc.Add(NewField("zzz", "1 2 3", customType));
         w.AddDocument(doc);
         IndexReader r = MaybeWrapWithMergingReader(DirectoryReader.Open(w));
-        StoredFields storedFields = r.StoredFields();
-        Document doc2 = storedFields.Document(0);
-        IEnumerator<IIndexableField> it = doc2.GetFields().GetEnumerator();
+        StoredFields storedFields = r.GetStoredFields();
+        Document doc2 = storedFields.GetDocument(0);
+        IEnumerator<IIndexableField> it = doc2.Fields.GetEnumerator();
         AssertTrue(it.MoveNext());
         Field f = (Field)it.Current;
-        AssertEquals(f.Name(), "zzz");
-        AssertEquals(f.StringValue(), "a b c");
+        AssertEquals(f.Name, "zzz");
+        AssertEquals(f.StringValue, "a b c");
         AssertTrue(it.MoveNext());
         f = (Field)it.Current;
-        AssertEquals(f.Name(), "aaa");
-        AssertEquals(f.StringValue(), "a b c");
+        AssertEquals(f.Name, "aaa");
+        AssertEquals(f.StringValue, "a b c");
         AssertTrue(it.MoveNext());
         f = (Field)it.Current;
-        AssertEquals(f.Name(), "zzz");
-        AssertEquals(f.StringValue(), "1 2 3");
+        AssertEquals(f.Name, "zzz");
+        AssertEquals(f.StringValue, "1 2 3");
         AssertFalse(it.MoveNext());
         r.Dispose();
         w.Dispose();
@@ -180,19 +180,19 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             b[i] = (byte)(i + 77);
         Document doc = new Document();
         Field f = new StoredField("binary", b, 10, 17);
-        byte[] bx = f.BinaryValue().bytes;
+        byte[] bx = f.BinaryValue.Bytes;
         AssertTrue(bx != null);
         AssertEquals(50, bx.Length);
-        AssertEquals(10, f.BinaryValue().offset);
-        AssertEquals(17, f.BinaryValue().length);
+        AssertEquals(10, f.BinaryValue.Offset);
+        AssertEquals(17, f.BinaryValue.Length);
         doc.Add(f);
         w.AddDocument(doc);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        StoredFields storedFields = ir.StoredFields();
-        Document doc2 = storedFields.Document(0);
+        StoredFields storedFields = ir.GetStoredFields();
+        Document doc2 = storedFields.GetDocument(0);
         IIndexableField f2 = doc2.GetField("binary");
-        b = f2.BinaryValue().bytes;
+        b = f2.BinaryValue.Bytes;
         AssertTrue(b != null);
         AssertEquals(17, b.Length, 17);
         AssertEquals(87, b[0]);
@@ -261,20 +261,20 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
         w.Dispose();
-        AssertEquals(numDocs, r.NumDocs());
-        foreach (LeafReaderContext ctx in r.Leaves())
+        AssertEquals(numDocs, r.NumDocs);
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            LeafReader sub = ctx.Reader();
+            LeafReader sub = ctx.Reader;
             NumericDocValues ids = DocValues.GetNumeric(sub, "id");
-            StoredFields storedFields = sub.StoredFields();
-            for (int docID = 0; docID < sub.NumDocs(); docID++)
+            StoredFields storedFields = sub.GetStoredFields();
+            for (int docID = 0; docID < sub.NumDocs; docID++)
             {
-                Document doc = storedFields.Document(docID);
+                Document doc = storedFields.GetDocument(docID);
                 Field f = (Field)doc.GetField("nf");
                 AssertTrue("got f=" + f, f is StoredField);
                 AssertEquals(docID, ids.NextDoc());
-                AssertEquals(answers[(int)ids.LongValue()], f.NumericValue());
-                AssertEquals(typeAnswers[(int)ids.LongValue()], f.NumericValue().GetUnderlyingType());
+                AssertEquals(answers[(int)ids.LongValue], f.NumericValue);
+                AssertEquals(typeAnswers[(int)ids.LongValue], f.NumericValue.UnderlyingType);
             }
         }
 
@@ -293,10 +293,10 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         doc.Add(new StringField("field2", "value", Field.Store.Yes));
         w.AddDocument(doc);
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
-        StoredFields storedFields = r.StoredFields();
+        StoredFields storedFields = r.GetStoredFields();
         w.Dispose();
-        AssertEquals(IndexOptions.None, storedFields.Document(0).GetField("field").FieldType().IndexOptions);
-        AssertNotNull(storedFields.Document(0).GetField("field2").FieldType().IndexOptions);
+        AssertEquals(IndexOptions.None, storedFields.GetDocument(0).GetField("field").FieldType.IndexOptions);
+        AssertNotNull(storedFields.GetDocument(0).GetField("field2").FieldType.IndexOptions);
         r.Dispose();
         dir.Dispose();
     }
@@ -330,21 +330,21 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         iw.Commit();
         DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         int docID = Random().NextInt(100);
         foreach (Field fld in fields)
         {
-            string fldName = fld.Name();
-            Document sDoc = storedFields.Document(docID, Collections.Singleton(fldName));
+            string fldName = fld.Name;
+            Document sDoc = storedFields.GetDocument(docID, Collections.Singleton(fldName));
             IIndexableField sField = sDoc.GetField(fldName);
             if (typeof(Field).Equals(fld.GetType()))
             {
-                AssertEquals(fld.BinaryValue(), sField.BinaryValue());
-                AssertEquals(fld.StringValue(), sField.StringValue());
+                AssertEquals(fld.BinaryValue, sField.BinaryValue);
+                AssertEquals(fld.StringValue, sField.StringValue);
             }
             else
             {
-                AssertEquals(fld.NumericValue(), sField.NumericValue());
+                AssertEquals(fld.NumericValue, sField.NumericValue);
             }
         }
 
@@ -369,12 +369,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         iw.Commit();
         DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
-        StoredFields storedFields = rd.StoredFields();
+        StoredFields storedFields = rd.GetStoredFields();
         for (int i = 0; i < numDocs; ++i)
         {
-            Document doc = storedFields.Document(i);
+            Document doc = storedFields.GetDocument(i);
             AssertNotNull(doc);
-            AssertTrue(doc.GetFields().IsEmpty());
+            AssertTrue(doc.Fields.IsEmpty());
         }
 
         rd.Dispose();
@@ -457,14 +457,14 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 Query query = new TermQuery(new Term("fld", "" + q));
                 try
                 {
-                    StoredFields storedFields = rd.StoredFields();
+                    StoredFields storedFields = rd.GetStoredFields();
                     TopDocs topDocs = searcher.Search(query, 1);
-                    if (topDocs.totalHits.value != 1)
+                    if (topDocs.TotalHits.Value != 1)
                     {
-                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.value);
+                        throw new InvalidOperationException("Expected 1 hit, got " + topDocs.TotalHits.Value);
                     }
 
-                    Document sdoc = storedFields.Document(topDocs.scoreDocs[0].doc);
+                    Document sdoc = storedFields.GetDocument(topDocs.ScoreDocs[0].Doc);
                     if (sdoc == null || sdoc["fld"] == null)
                     {
                         throw new InvalidOperationException("Could not find document " + q);
@@ -498,7 +498,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     {
         // get another codec, other than the default: so we are merging segments across different codecs
         Codec otherCodec;
-        if ("SimpleText".Equals(Codec.GetDefault().GetName()))
+        if ("SimpleText".Equals(Codec.Default.Name))
         {
             otherCodec = TestUtil.GetDefaultCodec();
         }
@@ -549,9 +549,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 iw.w.Dispose();
                 IndexWriterConfig iwConfNew = NewIndexWriterConfig(new MockAnalyzer(Random()));
                 // test merging against a non-compressing codec
-                if (iwConf.GetCodec() == otherCodec)
+                if (iwConf.Codec == otherCodec)
                 {
-                    iwConfNew.SetCodec(Codec.GetDefault());
+                    iwConfNew.SetCodec(Codec.Default);
                 }
                 else
                 {
@@ -574,30 +574,30 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iw.ForceMerge(2);
         iw.Commit();
         DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
-        StoredFields storedFields = ir.StoredFields();
-        AssertTrue(ir.NumDocs() > 0);
+        StoredFields storedFields = ir.GetStoredFields();
+        AssertTrue(ir.NumDocs > 0);
         int numDocs = 0;
-        for (int i = 0; i < ir.MaxDoc(); ++i)
+        for (int i = 0; i < ir.MaxDoc; ++i)
         {
-            Document doc = storedFields.Document(i);
+            Document doc = storedFields.GetDocument(i);
             if (doc == null)
             {
                 continue;
             }
 
             ++numDocs;
-            int docId = doc.GetField("id").NumericValue().IntValue();
-            AssertEquals(data[docId].Length + 1, doc.GetFields().Count);
+            int docId = doc.GetField("id").NumericValue.IntValue;
+            AssertEquals(data[docId].Length + 1, doc.Fields.Count);
             for (int j = 0; j < data[docId].Length; ++j)
             {
                 byte[] arr = data[docId][j];
                 BytesRef arr2Ref = doc.GetBinaryValue("bytes" + j);
-                byte[] arr2 = BytesRef.DeepCopyOf(arr2Ref).bytes;
+                byte[] arr2 = BytesRef.DeepCopyOf(arr2Ref).Bytes;
                 AssertArrayEquals(arr, arr2);
             }
         }
 
-        AssertTrue(ir.NumDocs() <= numDocs);
+        AssertTrue(ir.NumDocs <= numDocs);
         ir.Dispose();
         iw.DeleteAll();
         iw.Commit();
@@ -615,17 +615,17 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
         }
 
-        public override StoredFields StoredFields()
+        public override StoredFields GetStoredFields()
         {
-            StoredFields orig = @in.StoredFields();
+            StoredFields orig = @in.GetStoredFields();
             return new AnonymousStoredFields(this, orig);
         }
 
         private sealed class AnonymousStoredFields : StoredFields
         {
-            public override void Document(int docID, StoredFieldVisitor visitor)
+            public override void VisitDocument(int docID, StoredFieldVisitor visitor)
             {
-                orig.Document(this.pclass.MaxDoc() - 1 - docID, visitor);
+                orig.VisitDocument(this.pclass.MaxDoc - 1 - docID, visitor);
             }
 
             private readonly DummyFilterLeafReader pclass;
@@ -637,15 +637,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     private class DummyFilterDirectoryReader : FilterDirectoryReader
@@ -667,10 +661,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             return new DummyFilterDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     public virtual void TestMergeFilterReader()
@@ -697,7 +688,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             doc.Add(new StoredField("s", RandomPicks.RandomFrom(Random(), stringValues)));
             BytesRef value = new BytesRef(RandomPicks.RandomFrom(Random(), stringValues));
             doc.Add(new StoredField("b", value));
-            doc.Add(new StoredField("b2", new StoredFieldDataInput(new ByteArrayDataInput(value.bytes, value.offset, value.length))));
+            doc.Add(new StoredField("b2", new StoredFieldDataInput(new ByteArrayDataInput(value.Bytes, value.Offset, value.Length))));
             docs[i] = doc;
             w.AddDocument(doc);
         }
@@ -716,21 +707,21 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         reader.Dispose();
         dir.Dispose();
         reader = MaybeWrapWithMergingReader(w.GetReader());
-        StoredFields storedFields = reader.StoredFields();
-        for (int i = 0; i < reader.MaxDoc(); ++i)
+        StoredFields storedFields = reader.GetStoredFields();
+        for (int i = 0; i < reader.MaxDoc; ++i)
         {
-            Document doc = storedFields.Document(i);
-            int id = doc.GetField("id").NumericValue().IntValue();
+            Document doc = storedFields.GetDocument(i);
+            int id = doc.GetField("id").NumericValue.IntValue;
             Document expected = docs[id];
             AssertEquals(expected["s"], doc["s"]);
-            AssertEquals(expected.GetField("i").NumericValue(), doc.GetField("i").NumericValue());
-            AssertEquals(expected.GetField("l").NumericValue(), doc.GetField("l").NumericValue());
-            AssertEquals(expected.GetField("d").NumericValue(), doc.GetField("d").NumericValue());
-            AssertEquals(expected.GetField("f").NumericValue(), doc.GetField("f").NumericValue());
-            AssertEquals(expected.GetField("b").BinaryValue(), doc.GetField("b").BinaryValue());
+            AssertEquals(expected.GetField("i").NumericValue, doc.GetField("i").NumericValue);
+            AssertEquals(expected.GetField("l").NumericValue, doc.GetField("l").NumericValue);
+            AssertEquals(expected.GetField("d").NumericValue, doc.GetField("d").NumericValue);
+            AssertEquals(expected.GetField("f").NumericValue, doc.GetField("f").NumericValue);
+            AssertEquals(expected.GetField("b").BinaryValue, doc.GetField("b").BinaryValue);
             // The value is the same for fields "b" and "b2". Read the expected value from "b" as "b2" was
             // consumed during indexing
-            AssertEquals(expected.GetField("b").BinaryValue(), doc.GetField("b2").BinaryValue());
+            AssertEquals(expected.GetField("b").BinaryValue, doc.GetField("b2").BinaryValue);
         }
 
         reader.Dispose();
@@ -798,19 +789,19 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iw.ForceMerge(1);
         DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         IndexSearcher searcher = new IndexSearcher(rd);
-        StoredFields storedFields = rd.StoredFields();
+        StoredFields storedFields = rd.GetStoredFields();
         for (int i = 0; i < numDocs; ++i)
         {
             Query query = new TermQuery(new Term("id", "" + i));
             TopDocs topDocs = searcher.Search(query, 1);
-            AssertEquals("" + i, 1, topDocs.totalHits.value);
-            Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
+            AssertEquals("" + i, 1, topDocs.TotalHits.Value);
+            Document doc = storedFields.GetDocument(topDocs.ScoreDocs[0].Doc);
             AssertNotNull(doc);
             IIndexableField[] fieldValues = doc.GetFields("fld");
             AssertEquals(docs[i].GetFields("fld").Length, fieldValues.Length);
             if (fieldValues.Length > 0)
             {
-                AssertEquals(docs[i].GetFields("fld")[0].BinaryValue(), fieldValues[0].BinaryValue());
+                AssertEquals(docs[i].GetFields("fld")[0].BinaryValue, fieldValues[0].BinaryValue);
             }
         }
 
@@ -892,11 +883,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iw.AddIndexes(dirs);
         iw.ForceMerge(1);
         LeafReader ir = GetOnlyLeafReader(DirectoryReader.Open(iw));
-        StoredFields storedFields = ir.StoredFields();
-        for (int i = 0; i < ir.MaxDoc(); i++)
+        StoredFields storedFields = ir.GetStoredFields();
+        for (int i = 0; i < ir.MaxDoc; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(10, doc.GetFields().Count);
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(10, doc.Fields.Count);
             for (int j = 0; j < 10; j++)
             {
                 AssertEquals(Convert.ToString(j), doc[Convert.ToString(j)]);
@@ -955,7 +946,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             foreach (SortField sortField in sortFields)
             {
-                doc.Add(new NumericDocValuesField(sortField.GetField(), TestUtil.NextInt(Random(), 0, 10000)));
+                doc.Add(new NumericDocValuesField(sortField.Field, TestUtil.NextInt(Random(), 0, 10000)));
             }
 
             return doc;
@@ -985,7 +976,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             {
                 using (DirectoryReader reader = MaybeWrapWithMergingReader(iw.GetReader()))
                 {
-                    StoredFields actualStoredFields = reader.StoredFields();
+                    StoredFields actualStoredFields = reader.GetStoredFields();
                     IndexSearcher searcher = new IndexSearcher(reader);
                     int iters = TestUtil.NextInt(Random(), 1, 10);
                     for (int i = 0; i < iters; i++)
@@ -997,15 +988,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         }
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
-                        AssertEquals(1, hits.totalHits.value);
-                        IList<IIndexableField> expectedFields = docs[testID].GetFields().Stream().Filter((f) => f.FieldType().IsStored).ToList();
-                        Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
-                        AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
+                        AssertEquals(1, hits.TotalHits.Value);
+                        IList<IIndexableField> expectedFields = docs[testID].Fields.Stream().Filter((f) => f.FieldType.IsStored).ToList();
+                        Document actualDoc = actualStoredFields.GetDocument(hits.ScoreDocs[0].Doc);
+                        AssertEquals(expectedFields.Count, actualDoc.Fields.Count);
                         foreach (IIndexableField expectedField in expectedFields)
                         {
-                            IIndexableField[] actualFields = actualDoc.GetFields(expectedField.Name());
+                            IIndexableField[] actualFields = actualDoc.GetFields(expectedField.Name);
                             AssertEquals(1, actualFields.Length);
-                            AssertEquals(expectedField.StringValue(), actualFields[0].StringValue());
+                            AssertEquals(expectedField.StringValue, actualFields[0].StringValue);
                         }
                     }
                 }
@@ -1094,15 +1085,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     // Only keep stored fields
                     Document doc = docs.NextDoc();
                     Document storedDoc = new Document();
-                    foreach (IIndexableField field in doc.GetFields())
+                    foreach (IIndexableField field in doc.Fields)
                     {
-                        if (field.FieldType().IsStored)
+                        if (field.FieldType.IsStored)
                         {
                             IIndexableField storedField = field;
-                            if (field.StringValue() != null)
+                            if (field.StringValue != null)
                             {
                                 // Disable indexing
-                                storedField = new StoredField(field.Name(), field.StringValue());
+                                storedField = new StoredField(field.Name, field.StringValue);
                             }
 
                             storedDoc.Add(storedField);

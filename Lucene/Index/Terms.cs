@@ -24,7 +24,7 @@ public abstract class Terms
     /// <exception cref="IOException">if an I/O error occurs.</exception>
     public static Terms GetTerms(LeafReader reader, string field)
     {
-        Terms terms = reader.Terms(field);
+        Terms terms = reader.GetTerms(field);
         if (terms == null)
         {
             return Empty;
@@ -36,7 +36,7 @@ public abstract class Terms
     /// <summary>
     /// Returns an iterator that will step through all terms. This method will not return null.
     /// </summary>
-    public abstract TermsEnum GetEnumerator();
+    public abstract TermsEnum GetIterator();
     /// <summary>
     /// <para>
     /// Returns a TermsEnum that iterates over all terms and documents that are accepted by the
@@ -56,8 +56,8 @@ public abstract class Terms
     /// </summary>
     public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        TermsEnum termsEnum = GetEnumerator();
-        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+        TermsEnum termsEnum = GetIterator();
+        if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
@@ -107,124 +107,124 @@ public abstract class Terms
     /// Note that, just like other term measures, this measure does not take deleted documents into
     /// account.
     /// </summary>
-    public abstract long Size();
+    public abstract long Count { get; }
     /// <summary>
     /// Returns the sum of <see cref="TermsEnum.TotalTermFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    public abstract long GetSumTotalTermFreq();
+    public abstract long SumTotalTermFreq { get; }
     /// <summary>
-    /// Returns the sum of <see cref="TermsEnum.DocFreq()"/> for all terms in this field. Note that, just
+    /// Returns the sum of <see cref="TermsEnum.DocFreq"/> for all terms in this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    public abstract long GetSumDocFreq();
+    public abstract long SumDocFreq { get; }
     /// <summary>
     /// Returns the number of documents that have at least one term for this field. Note that, just
     /// like other term measures, this measure does not take deleted documents into account.
     /// </summary>
-    public abstract int GetDocCount();
+    public abstract int DocCount { get; }
     /// <summary>
     /// Returns true if documents in this field store per-document term frequency (<see cref="PostingsEnum.Freq"/>).
     /// </summary>
-    public abstract bool HasFreqs();
+    public abstract bool HasFreqs { get; }
     /// <summary>
     /// Returns true if documents in this field store offsets.
     /// </summary>
-    public abstract bool HasOffsets();
+    public abstract bool HasOffsets { get; }
     /// <summary>
     /// Returns true if documents in this field store positions.
     /// </summary>
-    public abstract bool HasPositions();
+    public abstract bool HasPositions { get; }
     /// <summary>
     /// Returns true if documents in this field store payloads.
     /// </summary>
-    public abstract bool HasPayloads();
+    public abstract bool HasPayloads { get; }
     /// <summary>
     /// Returns the smallest term (in lexicographic order) in the field. Note that, just like other
     /// term measures, this measure does not take deleted documents into account. This returns null
     /// when there are no terms.
     /// </summary>
-    public virtual BytesRef GetMin()
-    {
-        return GetEnumerator().Next();
-    }
+    public virtual BytesRef Min => GetIterator().Next();
 
     /// <summary>
     /// Returns the largest term (in lexicographic order) in the field. Note that, just like other term
     /// measures, this measure does not take deleted documents into account. This returns null when
     /// there are no terms.
     /// </summary>
-    public virtual BytesRef GetMax()
+    public virtual BytesRef Max
     {
-        long size = Size();
-        if (size == 0)
+        get
         {
-            // empty: only possible from a FilteredTermsEnum...
-            return null;
-        }
-        else if (size >= 0)
-        {
-            // try to seek-by-ord
-            try
+            long size = Count;
+            if (size == 0)
             {
-                TermsEnum firstiterator = GetEnumerator();
-                firstiterator.SeekExact(size - 1);
-                return firstiterator.Term();
+                // empty: only possible from a FilteredTermsEnum...
+                return null;
             }
-            catch (NotSupportedException)
+            else if (size >= 0)
             {
-            }
-        }
-
-        // otherwise: binary search
-        TermsEnum iterator = GetEnumerator();
-        BytesRef v = iterator.Next();
-        if (v == null)
-        {
-            // empty: only possible from a FilteredTermsEnum...
-            return v;
-        }
-
-        BytesRefBuilder scratch = new BytesRefBuilder();
-        scratch.Append((byte)0);
-        // Iterates over digits:
-        while (true)
-        {
-            int low = 0;
-            int high = 256;
-            // Binary search current digit to find the highest
-            // digit before END:
-            while (low != high)
-            {
-                int mid = (low + high) >>> 1;
-                scratch.SetByteAt(scratch.Length() - 1, (byte)mid);
-                if (iterator.SeekCeil(scratch.Get()) == TermsEnum.SeekStatus.End)
+                // try to seek-by-ord
+                try
                 {
-                    // Scratch was too high
-                    if (mid == 0)
-                    {
-                        scratch.SetLength(scratch.Length() - 1);
-                        return scratch.Get();
-                    }
-
-                    high = mid;
+                    TermsEnum firstiterator = GetIterator();
+                    firstiterator.SeekExact(size - 1);
+                    return firstiterator.Term;
                 }
-                else
+                catch (NotSupportedException)
                 {
-                    // Scratch was too low; there is at least one term
-                    // still after it:
-                    if (low == mid)
-                    {
-                        break;
-                    }
-
-                    low = mid;
                 }
             }
 
-            // Recurse to next digit:
-            scratch.SetLength(scratch.Length() + 1);
-            scratch.Grow(scratch.Length());
+            // otherwise: binary search
+            TermsEnum iterator = GetIterator();
+            BytesRef v = iterator.Next();
+            if (v == null)
+            {
+                // empty: only possible from a FilteredTermsEnum...
+                return v;
+            }
+
+            BytesRefBuilder scratch = new BytesRefBuilder();
+            scratch.Append((byte)0);
+            // Iterates over digits:
+            while (true)
+            {
+                int low = 0;
+                int high = 256;
+                // Binary search current digit to find the highest
+                // digit before END:
+                while (low != high)
+                {
+                    int mid = (low + high) >>> 1;
+                    scratch.SetByteAt(scratch.Length - 1, (byte)mid);
+                    if (iterator.SeekCeil(scratch.Get()) == TermsEnum.SeekStatus.End)
+                    {
+                        // Scratch was too high
+                        if (mid == 0)
+                        {
+                            scratch.Length = scratch.Length - 1;
+                            return scratch.Get();
+                        }
+
+                        high = mid;
+                    }
+                    else
+                    {
+                        // Scratch was too low; there is at least one term
+                        // still after it:
+                        if (low == mid)
+                        {
+                            break;
+                        }
+
+                        low = mid;
+                    }
+                }
+
+                // Recurse to next digit:
+                scratch.Length = scratch.Length + 1;
+                scratch.Grow(scratch.Length);
+            }
         }
     }
 
@@ -235,10 +235,10 @@ public abstract class Terms
     {
         StringBuilder sb = new StringBuilder();
         sb.Append("impl=").Append(GetType().GetSimpleName());
-        sb.Append(",size=").Append(Size());
-        sb.Append(",docCount=").Append(GetDocCount());
-        sb.Append(",sumTotalTermFreq=").Append(GetSumTotalTermFreq());
-        sb.Append(",sumDocFreq=").Append(GetSumDocFreq());
+        sb.Append(",size=").Append(Count);
+        sb.Append(",docCount=").Append(DocCount);
+        sb.Append(",sumTotalTermFreq=").Append(SumTotalTermFreq);
+        sb.Append(",sumDocFreq=").Append(SumDocFreq);
         return sb.ToString();
     }
 
@@ -248,49 +248,25 @@ public abstract class Terms
     private static readonly Terms Empty = new AnonymousTerms();
     private sealed class AnonymousTerms : Terms
     {
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return TermsEnum.Empty;
         }
 
-        public override long Size()
-        {
-            return 0;
-        }
+        public override long Count => 0;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return 0;
-        }
+        public override long SumTotalTermFreq => 0;
 
-        public override long GetSumDocFreq()
-        {
-            return 0;
-        }
+        public override long SumDocFreq => 0;
 
-        public override int GetDocCount()
-        {
-            return 0;
-        }
+        public override int DocCount => 0;
 
-        public override bool HasFreqs()
-        {
-            return false;
-        }
+        public override bool HasFreqs => false;
 
-        public override bool HasOffsets()
-        {
-            return false;
-        }
+        public override bool HasOffsets => false;
 
-        public override bool HasPositions()
-        {
-            return false;
-        }
+        public override bool HasPositions => false;
 
-        public override bool HasPayloads()
-        {
-            return false;
-        }
+        public override bool HasPayloads => false;
     }
 }

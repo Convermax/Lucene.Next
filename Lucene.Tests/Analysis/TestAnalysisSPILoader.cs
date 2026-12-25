@@ -58,7 +58,7 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestAvailableTokenizers()
     {
-        AssertTrue(TokenizerFactory.AvailableTokenizers().Contains("standard"));
+        AssertTrue(TokenizerFactory.AvailableTokenizers.Contains("standard"));
     }
 
     public virtual void TestLookupTokenFilter()
@@ -101,7 +101,7 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestAvailableTokenFilters()
     {
-        AssertTrue(TokenFilterFactory.AvailableTokenFilters().Contains("fake"));
+        AssertTrue(TokenFilterFactory.AvailableTokenFilters.Contains("fake"));
     }
 
     public virtual void TestLookupCharFilter()
@@ -144,6 +144,6 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestAvailableCharFilters()
     {
-        AssertTrue(CharFilterFactory.AvailableCharFilters().Contains("fake"));
+        AssertTrue(CharFilterFactory.AvailableCharFilters.Contains("fake"));
     }
 }

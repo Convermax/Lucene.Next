@@ -17,9 +17,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
     private readonly int maxDoc;
     public SimpleTextFieldsReader(SegmentReadState state)
     {
-        this.maxDoc = state.segmentInfo.MaxDoc();
-        fieldInfos = state.fieldInfos;
-        @in = state.directory.OpenInput(SimpleTextPostingsFormat.GetPostingsFileName(state.segmentInfo.name, state.segmentSuffix), state.context);
+        this.maxDoc = state.SegmentInfo.MaxDoc;
+        fieldInfos = state.FieldInfos;
+        @in = state.Directory.OpenInput(SimpleTextPostingsFormat.GetPostingsFileName(state.SegmentInfo.Name, state.SegmentSuffix), state.Context);
         try
         {
             fields = ReadFields(@in.Clone());
@@ -46,8 +46,8 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
             else if (StringHelper.StartsWith(scratch.Get(), field))
             {
-                string fieldName = Encoding.UTF8.GetString(scratch.Bytes(), field.length, scratch.Length() - field.length);
-                fields.Put(fieldName, input.GetFilePointer());
+                string fieldName = Encoding.UTF8.GetString(scratch.Bytes, field.Length, scratch.Length - field.Length);
+                fields.Put(fieldName, input.FilePointer);
             }
         }
     }
@@ -73,13 +73,13 @@ internal class SimpleTextFieldsReader : FieldsProducer
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.SeekExact(text);
             if (result != null)
             {
-                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
-                LongPair pair1 = pair.output1;
-                LongPair pair2 = pair.output2;
-                docsStart = pair1.output1;
-                skipPointer = pair1.output2;
-                docFreq = pair2.output1.IntValue();
-                totalTermFreq = pair2.output2;
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.Output;
+                LongPair pair1 = pair.Output1;
+                LongPair pair2 = pair.Output2;
+                docsStart = pair1.Output1;
+                skipPointer = pair1.Output2;
+                docFreq = pair2.Output1.IntValue;
+                totalTermFreq = pair2.Output2;
                 return true;
             }
             else
@@ -100,14 +100,14 @@ internal class SimpleTextFieldsReader : FieldsProducer
             else
             {
                 // System.out.println("  got text=" + term.utf8ToString());
-                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
-                LongPair pair1 = pair.output1;
-                LongPair pair2 = pair.output2;
-                docsStart = pair1.output1;
-                skipPointer = pair1.output2;
-                docFreq = pair2.output1.IntValue();
-                totalTermFreq = pair2.output2;
-                if (result.input.Equals(text))
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.Output;
+                LongPair pair1 = pair.Output1;
+                LongPair pair2 = pair.Output2;
+                docsStart = pair1.Output1;
+                skipPointer = pair1.Output2;
+                docFreq = pair2.Output1.IntValue;
+                totalTermFreq = pair2.Output2;
+                if (result.Input.Equals(text))
                 {
                     // System.out.println("  match docsStart=" + docsStart);
                     return SeekStatus.Found;
@@ -127,14 +127,14 @@ internal class SimpleTextFieldsReader : FieldsProducer
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.Next();
             if (result != null)
             {
-                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.output;
-                LongPair pair1 = pair.output1;
-                LongPair pair2 = pair.output2;
-                docsStart = pair1.output1;
-                skipPointer = pair1.output2;
-                docFreq = pair2.output1.IntValue();
-                totalTermFreq = pair2.output2;
-                return result.input;
+                PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair> pair = result.Output;
+                LongPair pair1 = pair.Output1;
+                LongPair pair2 = pair.Output2;
+                docsStart = pair1.Output1;
+                skipPointer = pair1.Output2;
+                docFreq = pair2.Output1.IntValue;
+                totalTermFreq = pair2.Output2;
+                return result.Input;
             }
             else
             {
@@ -142,14 +142,14 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
         }
 
-        public override BytesRef Term()
-        {
-            return fstEnum.Current().input;
-        }
+        public override BytesRef Term => fstEnum.Current.Input;
 
-        public override long Ord()
+        public override long Ord
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override void SeekExact(long ord)
@@ -157,17 +157,11 @@ internal class SimpleTextFieldsReader : FieldsProducer
             throw new NotSupportedException();
         }
 
-        public override int DocFreq()
-        {
-            return docFreq;
-        }
+        public override int DocFreq => docFreq;
 
-        public override long TotalTermFreq()
-        {
-            return indexOptions == IndexOptions.Docs ? docFreq : totalTermFreq;
-        }
+        public override long TotalTermFreq => indexOptions == IndexOptions.Docs ? docFreq : totalTermFreq;
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             bool hasPositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
             if (hasPositions && PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
@@ -198,15 +192,15 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return docsEnum.Reset(docsStart, indexOptions == IndexOptions.Docs, docFreq, skipPointer);
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             if (docFreq <= SimpleTextSkipWriter.BlockSize)
             {
                 // no skip data
-                return new SlowImpactsEnum(Postings(null, flags));
+                return new SlowImpactsEnum(GetPostings(null, flags));
             }
 
-            return (ImpactsEnum)Postings(null, flags);
+            return (ImpactsEnum)GetPostings(null, flags);
         }
 
         private readonly SimpleTextFieldsReader pclass;
@@ -252,30 +246,18 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return this;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
-        {
-            return tf;
-        }
+        public override int Freq => tf;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
@@ -298,7 +280,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             int termFreq = 0;
             while (true)
             {
-                long lineStart = @in.GetFilePointer();
+                long lineStart = @in.FilePointer;
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (StringHelper.StartsWith(scratch.Get(), Doc))
                 {
@@ -313,15 +295,15 @@ internal class SimpleTextFieldsReader : FieldsProducer
                         return docID;
                     }
 
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Doc.length, scratch.Length() - Doc.length);
-                    docID = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Doc.Length, scratch.Length - Doc.Length);
+                    docID = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
                     termFreq = 0;
                     first = false;
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), SimpleTextFieldsWriter.Freq))
                 {
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), SimpleTextFieldsWriter.Freq.length, scratch.Length() - SimpleTextFieldsWriter.Freq.length);
-                    termFreq = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, SimpleTextFieldsWriter.Freq.Length, scratch.Length - SimpleTextFieldsWriter.Freq.Length);
+                    termFreq = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), Pos))
                 {
@@ -363,7 +345,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 seekTo = -1;
             }
 
-            if (Asserts.Enabled && !(DocID() < target))
+            if (Asserts.Enabled && !(DocID < target))
                 throw new InvalidOperationException("DocID()<target");
             int doc;
             do
@@ -380,22 +362,19 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return AdvanceTarget(target);
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
 
         public override void AdvanceShallow(int target)
         {
             if (target > nextSkipDoc)
             {
                 skipReader.SkipTo(target);
-                if (skipReader.GetNextSkipDoc() != DocIdSetIterator.NoMoreDocs)
+                if (skipReader.NextSkipDoc != DocIdSetIterator.NoMoreDocs)
                 {
-                    seekTo = skipReader.GetNextSkipDocFP();
+                    seekTo = skipReader.NextSkipDocFP;
                 }
 
-                nextSkipDoc = skipReader.GetNextSkipDoc();
+                nextSkipDoc = skipReader.NextSkipDoc;
             }
 
             if (Asserts.Enabled && !(nextSkipDoc >= target))
@@ -465,15 +444,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return this;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
-        {
-            return tf;
-        }
+        public override int Freq => tf;
 
         public override int NextDoc()
         {
@@ -487,7 +460,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             long posStart = 0;
             while (true)
             {
-                long lineStart = @in.GetFilePointer();
+                long lineStart = @in.FilePointer;
                 SimpleTextUtil.ReadLine(@in, scratch);
                 // System.out.println("NEXT DOC: " + scratch.utf8ToString());
                 if (StringHelper.StartsWith(scratch.Get(), Doc))
@@ -499,16 +472,16 @@ internal class SimpleTextFieldsReader : FieldsProducer
                         return docID;
                     }
 
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Doc.length, scratch.Length() - Doc.length);
-                    docID = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Doc.Length, scratch.Length - Doc.Length);
+                    docID = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
                     tf = 0;
                     first = false;
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), SimpleTextFieldsWriter.Freq))
                 {
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), SimpleTextFieldsWriter.Freq.length, scratch.Length() - SimpleTextFieldsWriter.Freq.length);
-                    tf = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
-                    posStart = @in.GetFilePointer();
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, SimpleTextFieldsWriter.Freq.Length, scratch.Length - SimpleTextFieldsWriter.Freq.Length);
+                    tf = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
+                    posStart = @in.FilePointer;
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), Pos))
                 {
@@ -546,7 +519,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 seekTo = -1;
             }
 
-            if (Asserts.Enabled && !(DocID() < target))
+            if (Asserts.Enabled && !(DocID < target))
                 throw new InvalidOperationException("DocID()<target");
             int doc;
             do
@@ -570,8 +543,8 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Pos))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
-                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), Pos.length, scratch.Length() - Pos.length);
-                pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
+                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes, Pos.Length, scratch.Length - Pos.Length);
+                pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars, 0, scratchUTF16_2.Length);
             }
             else
             {
@@ -583,24 +556,24 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SimpleTextFieldsWriter.StartOffset))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
-                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), SimpleTextFieldsWriter.StartOffset.length, scratch.Length() - SimpleTextFieldsWriter.StartOffset.length);
-                startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
+                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes, SimpleTextFieldsWriter.StartOffset.Length, scratch.Length - SimpleTextFieldsWriter.StartOffset.Length);
+                startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars, 0, scratchUTF16_2.Length);
                 SimpleTextUtil.ReadLine(@in, scratch);
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), SimpleTextFieldsWriter.EndOffset))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
-                scratchUTF16_2.Grow(scratch.Length() - SimpleTextFieldsWriter.EndOffset.length);
-                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), SimpleTextFieldsWriter.EndOffset.length, scratch.Length() - SimpleTextFieldsWriter.EndOffset.length);
-                endOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
+                scratchUTF16_2.Grow(scratch.Length - SimpleTextFieldsWriter.EndOffset.Length);
+                scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes, SimpleTextFieldsWriter.EndOffset.Length, scratch.Length - SimpleTextFieldsWriter.EndOffset.Length);
+                endOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars, 0, scratchUTF16_2.Length);
             }
 
-            long fp = @in.GetFilePointer();
+            long fp = @in.FilePointer;
             SimpleTextUtil.ReadLine(@in, scratch);
             if (StringHelper.StartsWith(scratch.Get(), Payload))
             {
-                int len = scratch.Length() - Payload.length;
+                int len = scratch.Length - Payload.Length;
                 scratch2.GrowNoCopy(len);
-                Array.Copy(scratch.Bytes(), Payload.length, scratch2.Bytes(), 0, len);
-                scratch2.SetLength(len);
+                Array.Copy(scratch.Bytes, Payload.Length, scratch2.Bytes, 0, len);
+                scratch2.Length = len;
                 payload = scratch2.Get();
             }
             else
@@ -612,38 +585,29 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return pos;
         }
 
-        public override int StartOffset()
-        {
-            return startOffset;
-        }
+        public override int StartOffset => startOffset;
 
-        public override int EndOffset()
-        {
-            return endOffset;
-        }
+        public override int EndOffset => endOffset;
 
         public override BytesRef GetPayload()
         {
             return payload;
         }
 
-        public override long Cost()
-        {
-            return cost;
-        }
+        public override long Cost => cost;
 
         public override void AdvanceShallow(int target)
         {
             if (target > nextSkipDoc)
             {
                 skipReader.SkipTo(target);
-                if (skipReader.GetNextSkipDoc() != DocIdSetIterator.NoMoreDocs)
+                if (skipReader.NextSkipDoc != DocIdSetIterator.NoMoreDocs)
                 {
-                    seekTo = skipReader.GetNextSkipDocFP();
+                    seekTo = skipReader.NextSkipDocFP;
                 }
             }
 
-            nextSkipDoc = skipReader.GetNextSkipDoc();
+            nextSkipDoc = skipReader.NextSkipDoc;
             if (Asserts.Enabled && !(nextSkipDoc >= target))
                 throw new InvalidOperationException("nextSkipDoc>=target");
         }
@@ -674,13 +638,13 @@ internal class SimpleTextFieldsReader : FieldsProducer
             this.pclass = pclass;
             this.maxDoc = maxDoc;
             this.termsStart = termsStart;
-            fieldInfo = this.pclass.fieldInfos.FieldInfo(field);
+            fieldInfo = this.pclass.fieldInfos.GetFieldInfo(field);
             LoadTerms();
         }
 
         private void LoadTerms()
         {
-            PositiveIntOutputs posIntOutputs = PositiveIntOutputs.GetSingleton();
+            PositiveIntOutputs posIntOutputs = PositiveIntOutputs.Singleton;
             FSTCompiler<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstCompiler;
             PairOutputs<Long, Long> outputsOuter = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
             PairOutputs<Long, Long> outputsInner = new PairOutputs<Long, Long>(posIntOutputs, posIntOutputs);
@@ -716,18 +680,18 @@ internal class SimpleTextFieldsReader : FieldsProducer
                     docFreq++;
                     sumDocFreq++;
                     totalTermFreq++;
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Doc.length, scratch.Length() - Doc.length);
-                    int docID = ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length());
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Doc.Length, scratch.Length - Doc.Length);
+                    int docID = ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length);
                     visitedDocs.Set(docID);
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), Freq))
                 {
-                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), Freq.length, scratch.Length() - Freq.length);
-                    totalTermFreq += ArrayUtil.ParseInt(scratchUTF16.Chars(), 0, scratchUTF16.Length()) - 1;
+                    scratchUTF16.CopyUTF8Bytes(scratch.Bytes, Freq.Length, scratch.Length - Freq.Length);
+                    totalTermFreq += ArrayUtil.ParseInt(scratchUTF16.Chars, 0, scratchUTF16.Length) - 1;
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), SimpleTextSkipWriter.SkipList))
                 {
-                    skipPointer = @in.GetFilePointer();
+                    skipPointer = @in.FilePointer;
                 }
                 else if (StringHelper.StartsWith(scratch.Get(), term))
                 {
@@ -736,11 +700,11 @@ internal class SimpleTextFieldsReader : FieldsProducer
                         fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)docFreq, totalTermFreq)));
                     }
 
-                    lastDocsStart = @in.GetFilePointer();
-                    int len = scratch.Length() - term.length;
+                    lastDocsStart = @in.FilePointer;
+                    int len = scratch.Length - term.Length;
                     lastTerm.GrowNoCopy(len);
-                    Array.Copy(scratch.Bytes(), term.length, lastTerm.Bytes(), 0, len);
-                    lastTerm.SetLength(len);
+                    Array.Copy(scratch.Bytes, term.Length, lastTerm.Bytes, 0, len);
+                    lastTerm.Length = len;
                     docFreq = 0;
                     sumTotalTermFreq += totalTermFreq;
                     totalTermFreq = 0;
@@ -750,7 +714,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
 
             docCount = visitedDocs.Cardinality();
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
         }
 
         public override string ToString()
@@ -758,11 +722,11 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return GetType().GetSimpleName() + "(terms=" + termCount + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             if (fst != null)
             {
-                return new SimpleTextTermsEnum(pclass, fst, fieldInfo.GetIndexOptions());
+                return new SimpleTextTermsEnum(pclass, fst, fieldInfo.IndexOptions);
             }
             else
             {
@@ -770,45 +734,21 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
         }
 
-        public override long Size()
-        {
-            return (long)termCount;
-        }
+        public override long Count => (long)termCount;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return sumTotalTermFreq;
-        }
+        public override long SumTotalTermFreq => sumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return sumDocFreq;
-        }
+        public override long SumDocFreq => sumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
-        public override bool HasFreqs()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasOffsets()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasPositions()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
+        public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPayloads()
-        {
-            return fieldInfo.HasPayloads();
-        }
+        public override bool HasPayloads => fieldInfo.HasPayloads;
 
         private readonly SimpleTextFieldsReader pclass;
     }
@@ -819,7 +759,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
     }
 
     private readonly Dictionary<string, SimpleTextTerms> termsCache = new Dictionary<string, SimpleTextTerms>();
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         lock (this)
         {
@@ -851,10 +791,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         }
     }
 
-    public override int Size()
-    {
-        return -1;
-    }
+    public override int Count => -1;
 
     public override void Dispose()
     {

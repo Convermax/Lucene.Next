@@ -40,8 +40,8 @@ internal sealed class FieldsIndexReader : FieldsIndex
             throw;
         }
 
-        IRandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
-        IRandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
+        IRandomAccessInput docsSlice = indexInput.GetRandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
+        IRandomAccessInput startPointersSlice = indexInput.GetRandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
         docs = DirectMonotonicReader.GetInstance(docsMeta, docsSlice);
         startPointers = DirectMonotonicReader.GetInstance(startPointersMeta, startPointersSlice);
     }
@@ -59,8 +59,8 @@ internal sealed class FieldsIndexReader : FieldsIndex
         startPointersStartPointer = other.startPointersStartPointer;
         startPointersEndPointer = other.startPointersEndPointer;
         maxPointer = other.maxPointer;
-        IRandomAccessInput docsSlice = indexInput.RandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
-        IRandomAccessInput startPointersSlice = indexInput.RandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
+        IRandomAccessInput docsSlice = indexInput.GetRandomAccessSlice(docsStartPointer, docsEndPointer - docsStartPointer);
+        IRandomAccessInput startPointersSlice = indexInput.GetRandomAccessSlice(startPointersStartPointer, startPointersEndPointer - startPointersStartPointer);
         docs = DirectMonotonicReader.GetInstance(docsMeta, docsSlice);
         startPointers = DirectMonotonicReader.GetInstance(startPointersMeta, startPointersSlice);
     }
@@ -114,10 +114,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
         }
     }
 
-    public long GetMaxPointer()
-    {
-        return maxPointer;
-    }
+    public long MaxPointer => maxPointer;
 
     internal override void CheckIntegrity(MergePolicy.OneMerge merge)
     {

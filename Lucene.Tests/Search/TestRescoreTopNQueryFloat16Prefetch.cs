@@ -76,16 +76,16 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
 
                 // Rescoring reads one raw vector per candidate, so prefetches should scale with the
                 // shortlist rather than being a token few.
-                AssertTrue("expected prefetches to scale with the rescored candidate count, got " + prefetched, prefetched >= topDocs.scoreDocs.Length);
+                AssertTrue("expected prefetches to scale with the rescored candidate count, got " + prefetched, prefetched >= topDocs.ScoreDocs.Length);
 
                 // Deferring the scoring behind the prefetch window must not change the scores.
-                foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+                foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
                 {
-                    Document doc = searcher.StoredFields().Document(scoreDoc.doc);
-                    int id = doc.GetField("id").NumericValue().IntValue();
+                    Document doc = searcher.GetStoredFields().GetDocument(scoreDoc.Doc);
+                    int id = doc.GetField("id").NumericValue.IntValue;
                     short[] docVector = vectors.GetValueOrDefault(id);
                     AssertNotNull("vector for id " + id + " not found", docVector);
-                    AssertEquals("score does not match full-precision similarity for id " + id, similarity.Compare(target, docVector), scoreDoc.score, 1e-5);
+                    AssertEquals("score does not match full-precision similarity for id " + id, similarity.Compare(target, docVector), scoreDoc.Score, 1e-5);
                 }
             }
         }

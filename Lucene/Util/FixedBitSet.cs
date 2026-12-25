@@ -58,7 +58,7 @@ public sealed class FixedBitSet : BitSet, IBits
             // Depends on the ghost bits being clear!
             // (Otherwise, they may become visible in the new instance)
             int numWords = Bits2words(desiredBit);
-            long[] arr = bits.GetBits();
+            long[] arr = bits.Bits;
             if (numWords >= arr.Length)
             {
                 if (preserveData)
@@ -207,23 +207,14 @@ public sealed class FixedBitSet : BitSet, IBits
         return (bits[numWords - 1] & mask) == 0L;
     }
 
-    public override int Length()
-    {
-        return numBits;
-    }
+    public override int Length => numBits;
 
-    public override long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(bits);
-    }
+    public override long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(bits);
 
     /// <summary>
     /// Expert.
     /// </summary>
-    public long[] GetBits()
-    {
-        return bits;
-    }
+    public long[] Bits => bits;
 
     /// <summary>
     /// Returns number of set bits. NOTE: this visits every long in the backing bits array, and the
@@ -246,7 +237,7 @@ public sealed class FixedBitSet : BitSet, IBits
     /// </summary>
     public int Cardinality(int from, int to)
     {
-        Objects.CheckFromToIndex(from, to, Length());
+        Objects.CheckFromToIndex(from, to, Length);
         int cardinality = 0;
         // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
         if ((from & 0x3F) != 0)
@@ -538,15 +529,15 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException("length>=0");
-        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
-        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length);
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length);
         if (length == 0)
         {
             return;
         }
 
-        long[] sourceBits = source.GetBits();
-        long[] destBits = dest.GetBits();
+        long[] sourceBits = source.Bits;
+        long[] destBits = dest.Bits;
         // First, align `destFrom` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
         if ((destFrom & 0x3F) != 0)
         {
@@ -605,15 +596,15 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException(length.ToString(CultureInfo.InvariantCulture));
-        Objects.CheckFromIndexSize(sourceFrom, length, source.Length());
-        Objects.CheckFromIndexSize(destFrom, length, dest.Length());
+        Objects.CheckFromIndexSize(sourceFrom, length, source.Length);
+        Objects.CheckFromIndexSize(destFrom, length, dest.Length);
         if (length == 0)
         {
             return;
         }
 
-        long[] sourceBits = source.GetBits();
-        long[] destBits = dest.GetBits();
+        long[] sourceBits = source.Bits;
+        long[] destBits = dest.Bits;
         // First, align `destFrom` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
         if ((destFrom & 0x3F) != 0)
         {
@@ -670,7 +661,7 @@ public sealed class FixedBitSet : BitSet, IBits
     /// </summary>
     public void Or(FixedBitSet other)
     {
-        OrRange(other, 0, this, 0, other.Length());
+        OrRange(other, 0, this, 0, other.Length);
     }
 
     /// <summary>
@@ -766,7 +757,7 @@ public sealed class FixedBitSet : BitSet, IBits
         else if (iter is DocBaseBitSetIterator baseIter)
         {
             CheckUnpositioned(iter);
-            AndNot(baseIter.GetDocBase() >> 6, baseIter.GetBitSet());
+            AndNot(baseIter.DocBase >> 6, baseIter.BitSet);
         }
         else
         {
@@ -995,7 +986,7 @@ public sealed class FixedBitSet : BitSet, IBits
         }
         else
         {
-            int length = bits.Length();
+            int length = bits.Length;
             FixedBitSet bitSet = new FixedBitSet(length);
             bitSet.Set(0, length);
             if (bits is ILiveDocs)
@@ -1032,13 +1023,13 @@ public sealed class FixedBitSet : BitSet, IBits
     {
         // Note: Some scorers don't track maxDoc and may thus call this method with an offset that is
         // beyond bitSet.length()
-        int length = Math.Min(bitSet.Length(), Length() - offset);
+        int length = Math.Min(bitSet.Length, Length - offset);
         if (length >= 0)
         {
             AndRange(this, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
+        if (length < bitSet.Length && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }
@@ -1051,7 +1042,7 @@ public sealed class FixedBitSet : BitSet, IBits
     /// </summary>
     public void ForEach(int from, int to, int @base, IOIntConsumer consumer)
     {
-        Objects.CheckFromToIndex(from, to, Length());
+        Objects.CheckFromToIndex(from, to, Length);
         // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
         if ((from & 0x3F) != 0)
         {
@@ -1107,7 +1098,7 @@ public sealed class FixedBitSet : BitSet, IBits
     /// </summary>
     public int IntoArray(int from, int to, int @base, int[] array)
     {
-        Objects.CheckFromToIndex(from, to, Length());
+        Objects.CheckFromToIndex(from, to, Length);
         int offset = 0;
         // First, align `from` with a word start, ie. a multiple of (sizeof(long) * 8) (64)
         if ((from & 0x3F) != 0)

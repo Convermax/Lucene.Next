@@ -95,10 +95,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
     /// <summary>
     /// Returns the id of the doc to which the last call of <see cref="SkipTo(int)"/> has skipped.
     /// </summary>
-    public virtual int GetDoc()
-    {
-        return lastDoc;
-    }
+    public virtual int Doc => lastDoc;
 
     /// <summary>
     /// Skips entries to the first beyond the current whose document number is greater than or equal to
@@ -126,7 +123,7 @@ public abstract class MultiLevelSkipListReader : IDisposable
             else
             {
                 // no more skips on this level, go down one level
-                if (level > 0 && lastChildPointer > skipStream[level - 1].GetFilePointer())
+                if (level > 0 && lastChildPointer > skipStream[level - 1].FilePointer)
                 {
                     SeekChild(level - 1);
                 }
@@ -197,8 +194,8 @@ public abstract class MultiLevelSkipListReader : IDisposable
     {
         this.skipPointer[0] = skipPointer;
         this.docCount = df;
-        if (Asserts.Enabled && !(skipPointer >= 0 && skipPointer <= skipStream[0].Length()))
-            throw new InvalidOperationException("invalid skip pointer: " + skipPointer + ", length=" + skipStream[0].Length());
+        if (Asserts.Enabled && !(skipPointer >= 0 && skipPointer <= skipStream[0].Length))
+            throw new InvalidOperationException("invalid skip pointer: " + skipPointer + ", length=" + skipStream[0].Length);
         Arrays.Fill(skipDoc, 0);
         Arrays.Fill(numSkipped, 0);
         Arrays.Fill(childPointer, 0);
@@ -235,15 +232,15 @@ public abstract class MultiLevelSkipListReader : IDisposable
             // the length of the current level
             long length = ReadLevelLength(skipStream[0]);
             // the start pointer of the current level
-            skipPointer[i] = skipStream[0].GetFilePointer();
+            skipPointer[i] = skipStream[0].FilePointer;
             // clone this stream, it is already at the start of the current level
             skipStream[i] = skipStream[0].Clone();
             // move base stream beyond the current level
-            skipStream[0].Seek(skipStream[0].GetFilePointer() + length);
+            skipStream[0].Seek(skipStream[0].FilePointer + length);
         }
 
         // use base stream for the lowest level
-        skipPointer[0] = skipStream[0].GetFilePointer();
+        skipPointer[0] = skipStream[0].FilePointer;
     }
 
     /// <summary>

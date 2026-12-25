@@ -20,7 +20,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     private readonly BytesRefBlockPool termBytePool;
     // if enabled, and we actually saw any for this field
     private bool hasPayloads;
-    internal TermVectorsConsumerPerField(FieldInvertState invertState, TermVectorsConsumer termsHash, FieldInfo fieldInfo) : base(2, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, null, fieldInfo.name, fieldInfo.GetIndexOptions())
+    internal TermVectorsConsumerPerField(FieldInvertState invertState, TermVectorsConsumer termsHash, FieldInfo fieldInfo) : base(2, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, null, fieldInfo.Name, fieldInfo.IndexOptions)
     {
         this.termsWriter = termsHash;
         this.fieldInfo = fieldInfo;
@@ -34,7 +34,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     /// </summary>
     internal override void Finish()
     {
-        if (!doVectors || GetNumTerms() == 0)
+        if (!doVectors || NumTerms == 0)
         {
             return;
         }
@@ -50,14 +50,14 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         }
 
         doVectors = false;
-        int numPostings = GetNumTerms();
+        int numPostings = NumTerms;
         BytesRef flushTerm = termsWriter.flushTerm;
         if (Asserts.Enabled && !(numPostings >= 0))
             throw new InvalidOperationException("numPostings>=0");
         TermVectorsPostingsArray postings = termVectorsPostingsArray;
         TermVectorsWriter tv = termsWriter.writer;
         SortTerms();
-        int[] termIDs = GetSortedTermIDs();
+        int[] termIDs = SortedTermIDs;
         tv.StartField(fieldInfo, numPostings, doVectorPositions, doVectorOffsets, hasPayloads);
         ByteSliceReader posReader = doVectorPositions ? termsWriter.vectorSliceReaderPos : null;
         ByteSliceReader offReader = doVectorOffsets ? termsWriter.vectorSliceReaderOff : null;
@@ -95,11 +95,11 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     {
         base.Start(field, first);
         termFreqAtt = fieldState.termFreqAttribute;
-        if (Asserts.Enabled && !(field.FieldType().IndexOptions != IndexOptions.None))
+        if (Asserts.Enabled && !(field.FieldType.IndexOptions != IndexOptions.None))
             throw new InvalidOperationException("field.FieldType().IndexOptions()!=IndexOptions.NONE");
         if (first)
         {
-            if (GetNumTerms() != 0)
+            if (NumTerms != 0)
             {
                 // Only necessary if previous doc hit a
                 // non-aborting exception while writing vectors in
@@ -109,65 +109,65 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
 
             ReinitHash();
             hasPayloads = false;
-            doVectors = field.FieldType().StoreTermVectors;
+            doVectors = field.FieldType.StoreTermVectors;
             if (doVectors)
             {
-                doVectorPositions = field.FieldType().StoreTermVectorPositions;
+                doVectorPositions = field.FieldType.StoreTermVectorPositions;
                 // Somewhat confusingly, unlike postings, you are
                 // allowed to index TV offsets without TV positions:
-                doVectorOffsets = field.FieldType().StoreTermVectorOffsets();
+                doVectorOffsets = field.FieldType.StoreTermVectorOffsets;
                 if (doVectorPositions)
                 {
-                    doVectorPayloads = field.FieldType().StoreTermVectorPayloads();
+                    doVectorPayloads = field.FieldType.StoreTermVectorPayloads;
                 }
                 else
                 {
                     doVectorPayloads = false;
-                    if (field.FieldType().StoreTermVectorPayloads())
+                    if (field.FieldType.StoreTermVectorPayloads)
                     {
                         // TODO: move this check somewhere else, and impl the other missing ones
-                        throw new ArgumentException("cannot index term vector payloads without term vector positions (field=\"" + field.Name() + "\")");
+                        throw new ArgumentException("cannot index term vector payloads without term vector positions (field=\"" + field.Name + "\")");
                     }
                 }
             }
             else
             {
-                if (field.FieldType().StoreTermVectorOffsets())
+                if (field.FieldType.StoreTermVectorOffsets)
                 {
-                    throw new ArgumentException("cannot index term vector offsets when term vectors are not indexed (field=\"" + field.Name() + "\")");
+                    throw new ArgumentException("cannot index term vector offsets when term vectors are not indexed (field=\"" + field.Name + "\")");
                 }
 
-                if (field.FieldType().StoreTermVectorPositions)
+                if (field.FieldType.StoreTermVectorPositions)
                 {
-                    throw new ArgumentException("cannot index term vector positions when term vectors are not indexed (field=\"" + field.Name() + "\")");
+                    throw new ArgumentException("cannot index term vector positions when term vectors are not indexed (field=\"" + field.Name + "\")");
                 }
 
-                if (field.FieldType().StoreTermVectorPayloads())
+                if (field.FieldType.StoreTermVectorPayloads)
                 {
-                    throw new ArgumentException("cannot index term vector payloads when term vectors are not indexed (field=\"" + field.Name() + "\")");
+                    throw new ArgumentException("cannot index term vector payloads when term vectors are not indexed (field=\"" + field.Name + "\")");
                 }
             }
         }
         else
         {
-            if (doVectors != field.FieldType().StoreTermVectors)
+            if (doVectors != field.FieldType.StoreTermVectors)
             {
-                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectors changed for field=\"" + field.Name() + "\")");
+                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectors changed for field=\"" + field.Name + "\")");
             }
 
-            if (doVectorPositions != field.FieldType().StoreTermVectorPositions)
+            if (doVectorPositions != field.FieldType.StoreTermVectorPositions)
             {
-                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorPositions changed for field=\"" + field.Name() + "\")");
+                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorPositions changed for field=\"" + field.Name + "\")");
             }
 
-            if (doVectorOffsets != field.FieldType().StoreTermVectorOffsets())
+            if (doVectorOffsets != field.FieldType.StoreTermVectorOffsets)
             {
-                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorOffsets changed for field=\"" + field.Name() + "\")");
+                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorOffsets changed for field=\"" + field.Name + "\")");
             }
 
-            if (doVectorPayloads != field.FieldType().StoreTermVectorPayloads())
+            if (doVectorPayloads != field.FieldType.StoreTermVectorPayloads)
             {
-                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorPayloads changed for field=\"" + field.Name() + "\")");
+                throw new ArgumentException("all instances of a given field name must have the same term vectors settings (storeTermVectorPayloads changed for field=\"" + field.Name + "\")");
             }
         }
 
@@ -198,8 +198,8 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     {
         if (doVectorOffsets)
         {
-            int startOffset = fieldState.offset + offsetAttribute.StartOffset();
-            int endOffset = fieldState.offset + offsetAttribute.EndOffset();
+            int startOffset = fieldState.offset + offsetAttribute.StartOffset;
+            int endOffset = fieldState.offset + offsetAttribute.EndOffset;
             WriteVInt(1, startOffset - postings.lastOffsets[termID]);
             WriteVInt(1, endOffset - startOffset);
             postings.lastOffsets[termID] = endOffset;
@@ -218,11 +218,11 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
             }
 
             int pos = fieldState.position - postings.lastPositions[termID];
-            if (payload != null && payload.length > 0)
+            if (payload != null && payload.Length > 0)
             {
                 WriteVInt(0, (pos << 1) | 1);
-                WriteVInt(0, payload.length);
-                WriteBytes(0, payload.bytes, payload.offset, payload.length);
+                WriteVInt(0, payload.Length);
+                WriteBytes(0, payload.Bytes, payload.Offset, payload.Length);
                 hasPayloads = true;
             }
             else
@@ -237,7 +237,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     internal override void NewTerm(int termID, int docID)
     {
         TermVectorsPostingsArray postings = termVectorsPostingsArray;
-        postings.freqs[termID] = GetTermFreq();
+        postings.freqs[termID] = TermFreq;
         postings.lastOffsets[termID] = 0;
         postings.lastPositions[termID] = 0;
         WriteProx(postings, termID);
@@ -246,32 +246,35 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
     internal override void AddTerm(int termID, int docID)
     {
         TermVectorsPostingsArray postings = termVectorsPostingsArray;
-        postings.freqs[termID] += GetTermFreq();
+        postings.freqs[termID] += TermFreq;
         WriteProx(postings, termID);
     }
 
-    private int GetTermFreq()
+    private int TermFreq
     {
-        if (termFreqAtt == null)
+        get
         {
-            return 1;
-        }
-
-        int freq = termFreqAtt.GetTermFrequency();
-        if (freq != 1)
-        {
-            if (doVectorPositions)
+            if (termFreqAtt == null)
             {
-                throw new ArgumentException("field \"" + GetFieldName() + "\": cannot index term vector positions while using custom TermFrequencyAttribute");
+                return 1;
             }
 
-            if (doVectorOffsets)
+            int freq = termFreqAtt.TermFrequency;
+            if (freq != 1)
             {
-                throw new ArgumentException("field \"" + GetFieldName() + "\": cannot index term vector offsets while using custom TermFrequencyAttribute");
-            }
-        }
+                if (doVectorPositions)
+                {
+                    throw new ArgumentException("field \"" + FieldName + "\": cannot index term vector positions while using custom TermFrequencyAttribute");
+                }
 
-        return freq;
+                if (doVectorOffsets)
+                {
+                    throw new ArgumentException("field \"" + FieldName + "\": cannot index term vector offsets while using custom TermFrequencyAttribute");
+                }
+            }
+
+            return freq;
+        }
     }
 
     internal override void NewPostingsArray()

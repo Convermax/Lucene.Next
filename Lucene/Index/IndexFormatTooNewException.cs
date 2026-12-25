@@ -42,32 +42,20 @@ public class IndexFormatTooNewException : IOException
     /// <summary>
     /// Returns a description of the file that was too new
     /// </summary>
-    public virtual string GetResourceDescription()
-    {
-        return resourceDescription;
-    }
+    public virtual string ResourceDescription => resourceDescription;
 
     /// <summary>
     /// Returns the version of the file that was too new
     /// </summary>
-    public virtual int GetVersion()
-    {
-        return version;
-    }
+    public virtual int Version => version;
 
     /// <summary>
     /// Returns the maximum version accepted
     /// </summary>
-    public virtual int GetMaxVersion()
-    {
-        return maxVersion;
-    }
+    public virtual int MaxVersion => maxVersion;
 
     /// <summary>
     /// Returns the minimum version accepted
     /// </summary>
-    public virtual int GetMinVersion()
-    {
-        return minVersion;
-    }
+    public virtual int MinVersion => minVersion;
 }

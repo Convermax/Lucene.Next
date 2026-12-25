@@ -46,7 +46,7 @@ public class TestParallelTermEnum : LuceneTestCase
     private void CheckTerms(Terms terms, params string[] termsList)
     {
         AssertNotNull(terms);
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         foreach (string t in termsList)
         {
             BytesRef b = te.Next();
@@ -54,7 +54,7 @@ public class TestParallelTermEnum : LuceneTestCase
             AssertEquals(t, b.Utf8ToString());
             PostingsEnum td = TestUtil.Docs(Random(), te, null, PostingsEnum.None);
             AssertTrue(td.NextDoc() != DocIdSetIterator.NoMoreDocs);
-            AssertEquals(0, td.DocID());
+            AssertEquals(0, td.DocID);
             AssertEquals(td.NextDoc(), DocIdSetIterator.NoMoreDocs);
         }
 
@@ -64,9 +64,9 @@ public class TestParallelTermEnum : LuceneTestCase
     public virtual void Test1()
     {
         ParallelLeafReader pr = new ParallelLeafReader(ir1, ir2);
-        AssertEquals(3, pr.GetFieldInfos().Count());
-        CheckTerms(pr.Terms("field1"), "brown", "fox", "jumps", "quick", "the");
-        CheckTerms(pr.Terms("field2"), "brown", "fox", "jumps", "quick", "the");
-        CheckTerms(pr.Terms("field3"), "dog", "fox", "jumps", "lazy", "over", "the");
+        AssertEquals(3, pr.FieldInfos.Count());
+        CheckTerms(pr.GetTerms("field1"), "brown", "fox", "jumps", "quick", "the");
+        CheckTerms(pr.GetTerms("field2"), "brown", "fox", "jumps", "quick", "the");
+        CheckTerms(pr.GetTerms("field3"), "dog", "fox", "jumps", "lazy", "over", "the");
     }
 }

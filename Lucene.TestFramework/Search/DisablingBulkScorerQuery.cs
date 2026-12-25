@@ -38,12 +38,9 @@ public class DisablingBulkScorerQuery : Query
             return scorerSupplier[leadCost];
         }
 
-        public override long Cost()
-        {
-            return scorerSupplier.Cost();
-        }
+        public override long Cost => scorerSupplier.Cost;
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             return new Weight.DefaultBulkScorer(Get(long.MaxValue));
         }
@@ -61,9 +58,9 @@ public class DisablingBulkScorerQuery : Query
         {
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            ScorerSupplier scorerSupplier = base.ScorerSupplier(context);
+            ScorerSupplier scorerSupplier = base.GetScorerSupplier(context);
             return new AnonymousScorerSupplier(scorerSupplier);
         }
     }
@@ -85,6 +82,6 @@ public class DisablingBulkScorerQuery : Query
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + query.GetHashCode();
+        return 31 * ClassHash + query.GetHashCode();
     }
 }

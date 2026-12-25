@@ -23,7 +23,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
     {
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
-        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
+        bytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed;
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
         iwBytesUsed.AddAndGet(bytesUsed);
@@ -33,7 +33,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
     {
         if (docID <= lastDocID)
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
         }
 
         pending.Add(value);
@@ -59,7 +59,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
 
     internal virtual void AddDenseValues(int firstDocID, LongValuesCursor cursor)
     {
-        int numValues = cursor.Size();
+        int numValues = cursor.Count;
         if (numValues == 0)
         {
             return;
@@ -75,7 +75,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
 
     private void UpdateBytesUsed()
     {
-        long newBytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
+        long newBytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed;
         iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
         bytesUsed = newBytesUsed;
     }
@@ -87,7 +87,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             finalValues = pending.Build();
         }
 
-        return new BufferedNumericDocValues(finalValues, docsWithField.GetEnumerator());
+        return new BufferedNumericDocValues(finalValues, docsWithField.GetIterator());
     }
 
     internal static NumericDVs SortDocValues(int maxDoc, Sorter.DocMap sortMap, NumericDocValues oldDocValues, bool dense)
@@ -113,7 +113,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
                 docsWithField.Set(newDocID);
             }
 
-            values[newDocID] = oldDocValues.LongValue();
+            values[newDocID] = oldDocValues.LongValue;
         }
 
         return new NumericDVs(values, docsWithField);
@@ -134,8 +134,8 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
         NumericDVs sorted;
         if (sortMap != null)
         {
-            NumericDocValues oldValues = new BufferedNumericDocValues(values, docsWithField.GetEnumerator());
-            sorted = SortDocValues(sortMap.Size(), sortMap, oldValues, sortMap.Size() == docsWithField.Cardinality());
+            NumericDocValues oldValues = new BufferedNumericDocValues(values, docsWithField.GetIterator());
+            sorted = SortDocValues(sortMap.Count, sortMap, oldValues, sortMap.Count == docsWithField.Cardinality());
         }
         else
         {
@@ -156,7 +156,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
 
             if (sorted == null)
             {
-                return new BufferedNumericDocValues(values, this.docsWithField.GetEnumerator());
+                return new BufferedNumericDocValues(values, this.docsWithField.GetIterator());
             }
             else
             {
@@ -186,14 +186,11 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
         private long value;
         internal BufferedNumericDocValues(PackedLongValues values, DocIdSetIterator docsWithFields)
         {
-            this.iter = values.GetEnumerator();
+            this.iter = values.GetIterator();
             this.docsWithField = docsWithFields;
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
         public override int NextDoc()
         {
@@ -216,25 +213,16 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             docsWithField.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return docsWithField.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => docsWithField.DocIDRunEnd;
 
-        public override long LongValue()
-        {
-            return value;
-        }
+        public override long LongValue => value;
     }
 
     internal class SortingNumericDocValues : NumericDocValues
@@ -247,14 +235,11 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             this.dvs = dvs;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
-            if (docID + 1 == dvs.MaxDoc())
+            if (docID + 1 == dvs.MaxDoc)
             {
                 docID = NoMoreDocs;
             }
@@ -278,19 +263,19 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             return dvs.AdvanceExact(target);
         }
 
-        public override long LongValue()
-        {
-            return dvs.values[docID];
-        }
+        public override long LongValue => dvs.values[docID];
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                cost = dvs.Cost();
-            }
+                if (cost == -1)
+                {
+                    cost = dvs.Cost;
+                }
 
-            return cost;
+                return cost;
+            }
         }
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
@@ -325,10 +310,7 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             this.maxDoc = values.Length;
         }
 
-        internal virtual int MaxDoc()
-        {
-            return maxDoc;
-        }
+        internal virtual int MaxDoc => maxDoc;
 
         internal bool AdvanceExact(int target)
         {
@@ -351,14 +333,17 @@ internal class NumericDocValuesWriter : IDocValuesWriter<NumericDocValues>
             return target;
         }
 
-        internal long Cost()
+        internal long Cost
         {
-            if (docsWithField != null)
+            get
             {
-                return docsWithField.Cardinality();
-            }
+                if (docsWithField != null)
+                {
+                    return docsWithField.Cardinality();
+                }
 
-            return maxDoc;
+                return maxDoc;
+            }
         }
     }
 }

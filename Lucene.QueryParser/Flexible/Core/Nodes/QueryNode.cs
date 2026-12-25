@@ -33,7 +33,7 @@ public interface IQueryNode
     /// <summary>
     /// verify if a node is a Leaf node
     /// </summary>
-    bool IsLeaf();
+    bool IsLeaf { get; }
     /// <summary>
     /// verify if a node contains a tag
     /// </summary>
@@ -42,7 +42,7 @@ public interface IQueryNode
     /// Returns object stored under that tag name
     /// </summary>
     object GetTag(string tagName);
-    IQueryNode GetParent();
+    IQueryNode Parent { get; }
     /// <summary>
     /// Recursive clone the QueryNode tree. The tags are not copied to the new tree when you call the
     /// cloneTree() method.
@@ -73,7 +73,7 @@ public interface IQueryNode
     /// <summary>
     /// </summary>
     /// <returns>a map containing all tags attached to this query node</returns>
-    Dictionary<string, object> GetTagMap();
+    Dictionary<string, object> TagMap { get; }
     /// <summary>
     /// Removes this query node from its parent.
     /// </summary>

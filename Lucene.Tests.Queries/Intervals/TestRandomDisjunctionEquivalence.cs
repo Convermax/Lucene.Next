@@ -57,7 +57,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                     Func<IntervalsSource, IntervalsSource> wrapper = RandomWrapper();
                     IntervalsSource actual = wrapper(Combine(ordered, maxGaps, ToDisjunctions(alternatives)));
                     IntervalsSource expected = Expand(ordered, maxGaps, alternatives, wrapper);
-                    foreach (LeafReaderContext ctx in reader.Leaves())
+                    foreach (LeafReaderContext ctx in reader.Leaves)
                     {
                         AssertEquals(actual + " maxGaps=" + maxGaps + " clauses=" + JavaText.Format(alternatives), MinimalMatches(expected, ctx), MinimalMatches(actual, ctx));
                     }
@@ -134,7 +134,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                return MinimalMatches(source, reader.Leaves()[0]);
+                return MinimalMatches(source, reader.Leaves[0]);
             }
         }
     }
@@ -157,7 +157,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                LeafReaderContext ctx = reader.Leaves()[0];
+                LeafReaderContext ctx = reader.Leaves[0];
                 ISet<string> expectedMatches = MinimalMatches(expected, ctx);
                 AssertFalse("expected a match for " + expected, expectedMatches.Count == 0);
                 AssertEquals(actual.ToString(), expectedMatches, MinimalMatches(actual, ctx));
@@ -189,7 +189,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                 {
                     IntervalsSource actual = Combine(ordered, 2, new List<IntervalsSource> { Intervals.Or(first, second), variable, last });
                     IntervalsSource expected = Intervals.Or(false, Combine(ordered, 2, new List<IntervalsSource> { first, variable, last }), Combine(ordered, 2, new List<IntervalsSource> { second, variable, last }));
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
                     ISet<string> expectedMatches = MinimalMatches(expected, ctx);
                     AssertTrue(JavaText.Format(expectedMatches), expectedMatches.Contains(ordered ? "0:4-13" : "0:5-13"));
                     AssertEquals(expectedMatches, MinimalMatches(actual, ctx));
@@ -227,7 +227,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                         Func<IntervalsSource, IntervalsSource> wrapper = (s) => Intervals.Containing(s, small);
                         IntervalsSource actual = wrapper(Combine(ordered, maxGaps, new List<IntervalsSource> { Intervals.Or(first, second), variable, last }));
                         IntervalsSource expected = Intervals.Or(false, wrapper(Combine(ordered, maxGaps, new List<IntervalsSource> { first, variable, last })), wrapper(Combine(ordered, maxGaps, new List<IntervalsSource> { second, variable, last })));
-                        LeafReaderContext ctx = reader.Leaves()[0];
+                        LeafReaderContext ctx = reader.Leaves[0];
                         ISet<string> expectedMatches = MinimalMatches(expected, ctx);
                         AssertTrue(JavaText.Format(expectedMatches), expectedMatches.Contains("0:0-6"));
                         AssertEquals(expectedMatches, MinimalMatches(actual, ctx));
@@ -262,7 +262,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                 {
                     IntervalsSource actual = Intervals.Maxgaps(2, wrapper(Combine(true, -1, new List<IntervalsSource> { Intervals.Or(first, second), variable, last })));
                     IntervalsSource expected = Intervals.Or(false, Intervals.Maxgaps(2, wrapper(Combine(true, -1, new List<IntervalsSource> { first, variable, last }))), Intervals.Maxgaps(2, wrapper(Combine(true, -1, new List<IntervalsSource> { second, variable, last }))));
-                    LeafReaderContext ctx = reader.Leaves()[0];
+                    LeafReaderContext ctx = reader.Leaves[0];
                     ISet<string> expectedMatches = MinimalMatches(expected, ctx);
                     AssertFalse(expected.ToString(), expectedMatches.Count == 0);
                     AssertEquals(actual.ToString(), expectedMatches, MinimalMatches(actual, ctx));
@@ -409,7 +409,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     private static ISet<string> MinimalMatches(IntervalsSource source, LeafReaderContext ctx)
     {
         ISet<string> result = new SortedSet<string>(StringComparer.Ordinal);
-        IntervalIterator it = source.Intervals(FieldName, ctx);
+        IntervalIterator it = source.GetIntervals(FieldName, ctx);
         if (it == null)
         {
             return result;
@@ -420,7 +420,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
             IList<int[]> intervals = new List<int[]>();
             while (it.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
-                intervals.Add(new int[] { it.Start(), it.End() });
+                intervals.Add(new int[] { it.Start, it.End });
             }
 
             foreach (int[] interval in intervals)
@@ -439,7 +439,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
                 if (minimal)
                 {
-                    result.Add(it.DocID() + ":" + interval[0] + "-" + interval[1]);
+                    result.Add(it.DocID + ":" + interval[0] + "-" + interval[1]);
                 }
             }
         }

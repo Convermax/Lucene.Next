@@ -30,13 +30,13 @@ public class TestPrefixQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         PrefixQuery query = new PrefixQuery(new Term("category", "/Computers"));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("All documents in /Computers category and below", 3, hits.Length);
         query = new PrefixQuery(new Term("category", "/Computers/Mac"));
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("One in /Computers/Mac", 1, hits.Length);
         query = new PrefixQuery(new Term("category", ""));
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals("everything", 3, hits.Length);
         writer.Dispose();
         reader.Dispose();
@@ -62,12 +62,12 @@ public class TestPrefixQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         PrefixQuery query = new PrefixQuery(new Term("category", "re"));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
 
         query = new PrefixQuery(new Term("category", "te"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -94,12 +94,12 @@ public class TestPrefixQuery : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         PrefixQuery query = new PrefixQuery(new Term("category", "re"));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(6, hits.Length);
 
         query = new PrefixQuery(new Term("category", "te"));
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -117,7 +117,7 @@ public class TestPrefixQuery : LuceneTestCase
         IndexReader reader = writer.GetReader();
         PrefixQuery query = new PrefixQuery(new Term("field", ""));
         IndexSearcher searcher = NewSearcher(reader);
-        AssertEquals(1, searcher.Search(query, 1000).totalHits.value);
+        AssertEquals(1, searcher.Search(query, 1000).TotalHits.Value);
         writer.Dispose();
         reader.Dispose();
         directory.Dispose();

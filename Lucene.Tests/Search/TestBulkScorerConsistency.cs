@@ -11,7 +11,7 @@ namespace Lucene.Search;
 /// Differential oracle: the optimised bulk-scoring path must produce the same document set as the
 /// doc-by-doc {@link Scorer} path ({@link ScorerIndexSearcher}) for random queries over random
 /// indexes. Compares match sets only, not scores. Written after the {@code
-/// DocValuesRangeIterator.docIDRunEnd()} bug (GH#16450), which this harness catches.
+/// DocValuesRangeIterator.DocIDRunEnd} bug (GH#16450), which this harness catches.
 /// </summary>
 public class TestBulkScorerConsistency : LuceneTestCase
 {
@@ -28,8 +28,8 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 IndexSearcher fastSearcher = new IndexSearcher(reader);
                 ScorerIndexSearcher slowSearcher = new ScorerIndexSearcher(reader);
-                fastSearcher.SetQueryCache(null);
-                slowSearcher.SetQueryCache(null);
+                fastSearcher.QueryCache = null;
+                slowSearcher.QueryCache = null;
 
                 RandomLuceneQueryGenerator gen = new RandomLuceneQueryGenerator(Random(), fields);
                 int numQueries = TestUtil.NextInt(Random(), 20, 100);
@@ -62,10 +62,10 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 ScorerIndexSearcher correct = new ScorerIndexSearcher(reader);
                 LyingIndexSearcher lying = new LyingIndexSearcher(reader);
-                correct.SetQueryCache(null);
-                lying.SetQueryCache(null);
+                correct.QueryCache = null;
+                lying.QueryCache = null;
 
-                int maxDoc = reader.MaxDoc();
+                int maxDoc = reader.MaxDoc;
                 Query query = new TermQuery(new Term("f", "even"));
 
                 FixedBitSet correctResult = correct.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
@@ -79,7 +79,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
     }
 
     /// <summary>
-    /// Regression test for GH#16450: {@code docIDRunEnd()} over-reported for a non-contiguous ordinal
+    /// Regression test for GH#16450: {@code DocIDRunEnd} over-reported for a non-contiguous ordinal
     /// set, so on a {@code WindowSize + 1}-doc index the trailing single-doc window looked fully
     /// matching and {@code DenseConjunctionBulkScorer} collected it via {@code collectRange} without
     /// confirming {@code matches()}.
@@ -108,11 +108,11 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 IndexSearcher fast = new IndexSearcher(reader);
                 ScorerIndexSearcher slow = new ScorerIndexSearcher(reader);
-                fast.SetQueryCache(null);
-                slow.SetQueryCache(null);
+                fast.QueryCache = null;
+                slow.QueryCache = null;
 
                 // Ordinal set {aaa=0, ccc=2} with gap at bbb=1: non-contiguous, so the block iterator
-                // cannot prove whole-block matches and docIDRunEnd() must stay conservative.
+                // cannot prove whole-block matches and DocIDRunEnd must stay conservative.
                 Query setQuery = SortedDocValuesField.NewSlowSetQuery("dv", ListUtils.Of(new BytesRef("aaa"), new BytesRef("ccc")));
                 Query rangeQuery = SortedDocValuesField.NewSlowRangeQuery("dv", new BytesRef("aaa"), new BytesRef("ccc"), true, true);
                 Query q = new BooleanQuery.Builder().Add(setQuery, Occur.Filter).Add(rangeQuery, Occur.Filter).Build();
@@ -127,7 +127,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
 
     internal static void AssertBulkEqualsScorer(IndexSearcher fastSearcher, ScorerIndexSearcher slowSearcher, Query query)
     {
-        int maxDoc = fastSearcher.GetIndexReader().MaxDoc();
+        int maxDoc = fastSearcher.IndexReader.MaxDoc;
         FixedBitSet fast = fastSearcher.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
         FixedBitSet slow = slowSearcher.Search(query, FixedBitSetCollector.CreateManager(maxDoc));
         if (slow.Equals(fast) == false)
@@ -167,14 +167,14 @@ public class TestBulkScorerConsistency : LuceneTestCase
                 return;
             }
 
-            ScorerSupplier ss = weight.ScorerSupplier(ctx);
+            ScorerSupplier ss = weight.GetScorerSupplier(ctx);
             if (ss == null)
             {
                 leafCollector.Finish();
                 return;
             }
 
-            BulkScorer real = ss.BulkScorer();
+            BulkScorer real = ss.GetBulkScorer();
             if (real == null)
             {
                 leafCollector.Finish();
@@ -183,8 +183,8 @@ public class TestBulkScorerConsistency : LuceneTestCase
 
             try
             {
-                int maxDoc = Math.Min(maxDocId, ctx.Reader().MaxDoc());
-                new LyingBulkScorer(real).Score(leafCollector, ctx.Reader().GetLiveDocs(), minDocId, maxDoc);
+                int maxDoc = Math.Min(maxDocId, ctx.Reader.MaxDoc);
+                new LyingBulkScorer(real).Score(leafCollector, ctx.Reader.LiveDocs, minDocId, maxDoc);
             }
             catch (CollectionTerminatedException)
             {
@@ -226,9 +226,6 @@ public class TestBulkScorerConsistency : LuceneTestCase
             }
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
     }
 }

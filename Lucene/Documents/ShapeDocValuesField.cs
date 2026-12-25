@@ -30,7 +30,7 @@ public abstract class ShapeDocValuesField : Field
     protected static readonly FieldType fieldType = new FieldType();
     static ShapeDocValuesField()
     {
-        fieldType.SetDocValuesType(DocValuesType.Binary);
+        fieldType.DocValuesType = DocValuesType.Binary;
         fieldType.SetOmitNorms(true);
         fieldType.Freeze();
     }
@@ -38,37 +38,28 @@ public abstract class ShapeDocValuesField : Field
     internal ShapeDocValuesField(string name, ShapeDocValues shapeDocValues) : base(name, fieldType)
     {
         this.shapeDocValues = shapeDocValues;
-        this.fieldsData = shapeDocValues.BinaryValue();
+        this.fieldsData = shapeDocValues.BinaryValue;
     }
 
     /// <summary>
     /// The name of the field
     /// </summary>
-    public override string Name()
-    {
-        return name;
-    }
+    public override string Name => name;
 
     /// <summary>
     /// Gets the <c>IndexableFieldType</c> for this ShapeDocValue field
     /// </summary>
-    public override IIndexableFieldType FieldType()
-    {
-        return fieldType;
-    }
+    public override IIndexableFieldType FieldType => fieldType;
 
     /// <summary>
     /// Currently there is no string representation for the ShapeDocValueField
     /// </summary>
-    public override string StringValue()
-    {
-        return null;
-    }
+    public override string StringValue => null;
 
     /// <summary>
     /// TokenStreams are not yet supported
     /// </summary>
-    public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+    public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
     {
         return null;
     }
@@ -76,10 +67,7 @@ public abstract class ShapeDocValuesField : Field
     /// <summary>
     /// Returns the number of terms (tessellated triangles) for this shape
     /// </summary>
-    public virtual int NumberOfTerms()
-    {
-        return shapeDocValues.NumberOfTerms();
-    }
+    public virtual int NumberOfTerms => shapeDocValues.NumberOfTerms;
 
     /// <summary>
     /// Creates a geometry query for shape docvalues
@@ -93,19 +81,16 @@ public abstract class ShapeDocValuesField : Field
     /// <summary>
     /// retrieves the centroid location for the geometry
     /// </summary>
-    public abstract Geometry GetCentroid();
+    public abstract Geometry Centroid { get; }
     /// <summary>
     /// retrieves the bounding box for the geometry
     /// </summary>
-    public abstract Geometry GetBoundingBox();
+    public abstract Geometry BoundingBox { get; }
     /// <summary>
     /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
     /// centroid
     /// </summary>
-    public virtual ShapeField.DecodedTriangle.TYPE GetHighestDimensionType()
-    {
-        return shapeDocValues.GetHighestDimension();
-    }
+    public virtual ShapeField.DecodedTriangle.TYPE HighestDimensionType => shapeDocValues.HighestDimension;
 
     /// <summary>
     /// decodes x coordinates from encoded space

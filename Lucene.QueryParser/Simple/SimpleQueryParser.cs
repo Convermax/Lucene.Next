@@ -494,7 +494,7 @@ public class SimpleQueryParser : QueryBuilder
     private static BooleanQuery AddClause(BooleanQuery bq, Query query, Occur occur)
     {
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
-        newBq.SetMinimumNumberShouldMatch(bq.GetMinimumNumberShouldMatch());
+        newBq.SetMinimumNumberShouldMatch(bq.MinimumNumberShouldMatch);
         foreach (BooleanClause clause in bq)
         {
             newBq.Add(clause);
@@ -634,7 +634,7 @@ public class SimpleQueryParser : QueryBuilder
     protected virtual Query NewDefaultQuery(string text)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        foreach (KeyValuePair<string, float> entry in weights.EntrySet())
+        foreach (KeyValuePair<string, float> entry in weights.GetEntrySet())
         {
             Query q = CreateBooleanQuery(entry.GetKey(), text, defaultOperator);
             if (q != null)
@@ -658,10 +658,10 @@ public class SimpleQueryParser : QueryBuilder
     protected virtual Query NewFuzzyQuery(string text, int fuzziness)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        foreach (KeyValuePair<string, float> entry in weights.EntrySet())
+        foreach (KeyValuePair<string, float> entry in weights.GetEntrySet())
         {
             string fieldName = entry.GetKey();
-            BytesRef term = GetAnalyzer().Normalize(fieldName, text);
+            BytesRef term = Analyzer.Normalize(fieldName, text);
             Query q = new FuzzyQuery(new Term(fieldName, term), fuzziness);
             float boost = entry.GetValue();
             if (boost != 1F)
@@ -681,7 +681,7 @@ public class SimpleQueryParser : QueryBuilder
     protected virtual Query NewPhraseQuery(string text, int slop)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        foreach (KeyValuePair<string, float> entry in weights.EntrySet())
+        foreach (KeyValuePair<string, float> entry in weights.GetEntrySet())
         {
             Query q = CreatePhraseQuery(entry.GetKey(), text, slop);
             if (q != null)
@@ -705,10 +705,10 @@ public class SimpleQueryParser : QueryBuilder
     protected virtual Query NewPrefixQuery(string text)
     {
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
-        foreach (KeyValuePair<string, float> entry in weights.EntrySet())
+        foreach (KeyValuePair<string, float> entry in weights.GetEntrySet())
         {
             string fieldName = entry.GetKey();
-            BytesRef term = GetAnalyzer().Normalize(fieldName, text);
+            BytesRef term = Analyzer.Normalize(fieldName, text);
             Query q = new PrefixQuery(new Term(fieldName, term));
             float boost = entry.GetValue();
             if (boost != 1F)
@@ -727,13 +727,13 @@ public class SimpleQueryParser : QueryBuilder
     /// </summary>
     protected virtual Query Simplify(BooleanQuery bq)
     {
-        if (bq.Clauses().IsEmpty())
+        if (bq.Clauses.IsEmpty())
         {
             return null;
         }
-        else if (bq.Clauses().Count == 1)
+        else if (bq.Clauses.Count == 1)
         {
-            return bq.Clauses().GetEnumerator().Next().query;
+            return bq.Clauses.GetEnumerator().Next().Query;
         }
         else
         {
@@ -742,24 +742,20 @@ public class SimpleQueryParser : QueryBuilder
     }
 
     /// <summary>
-    /// Returns the implicit operator setting, which will be either <c>SHOULD</c> or <c>MUST</c>.
+    /// Gets or sets the implicit operator setting, which must be either <c>SHOULD</c> or <c>MUST</c>.
     /// </summary>
-    public virtual Occur GetDefaultOperator()
+    public virtual Occur DefaultOperator
     {
-        return defaultOperator;
-    }
-
-    /// <summary>
-    /// Sets the implicit operator setting, which must be either <c>SHOULD</c> or <c>MUST</c>.
-    /// </summary>
-    public virtual void SetDefaultOperator(Occur @operator)
-    {
-        if (@operator != Occur.Should && @operator != Occur.Must)
+        get => defaultOperator;
+        set
         {
-            throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
-        }
+            if (value != Occur.Should && value != Occur.Must)
+            {
+                throw new ArgumentException("invalid operator: only SHOULD or MUST are allowed");
+            }
 
-        this.defaultOperator = @operator;
+            this.defaultOperator = value;
+        }
     }
 
     internal class State

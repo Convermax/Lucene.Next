@@ -14,13 +14,13 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFla
     /// <summary>
     /// </summary>
     /// <returns>a list of vectors to be written</returns>
-    public abstract IList<T> GetVectors();
+    public abstract IList<T> Vectors { get; }
     /// <summary>
     /// <para>
     /// Returns a <see cref="KnnVectorValues"/> view over the vectors to be written.
     /// </para>
     /// <para>
-    /// This default implementation uses <see cref="GetVectors()"/> and wraps them via <c>FloatVectorValues.FromFloats</c> / <c>ByteVectorValues.FromBytes</c>. Subclasses backed by
+    /// This default implementation uses <see cref="Vectors"/> and wraps them via <c>FloatVectorValues.FromFloats</c> / <c>ByteVectorValues.FromBytes</c>. Subclasses backed by
     /// alternative storage may override to return a richer view (e.g. one that exposes capability
     /// information to scorers, or avoids heap materialization).
     /// </para>
@@ -31,16 +31,16 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFla
     {
         return encoding switch
         {
-            VectorEncoding.Byte => ByteVectorValues.FromBytes((IList<byte[]>)GetVectors(), dim),
-            VectorEncoding.Float16 => Float16VectorValues.FromFloats16((IList<short[]>)GetVectors(), dim),
-            VectorEncoding.Float32 => FloatVectorValues.FromFloats((IList<float[]>)GetVectors(), dim)
+            VectorEncoding.Byte => ByteVectorValues.FromBytes((IList<byte[]>)Vectors, dim),
+            VectorEncoding.Float16 => Float16VectorValues.FromFloats16((IList<short[]>)Vectors, dim),
+            VectorEncoding.Float32 => FloatVectorValues.FromFloats((IList<float[]>)Vectors, dim)
         };
     }
 
     /// <summary>
     /// </summary>
     /// <returns>the docsWithFieldSet for the field writer</returns>
-    public abstract DocsWithFieldSet GetDocsWithFieldSet();
+    public abstract DocsWithFieldSet DocsWithFieldSet { get; }
     /// <summary>
     /// indicates that this writer is done and no new vectors are allowed to be added
     /// </summary>
@@ -49,13 +49,10 @@ public abstract class FlatFieldVectorsWriter<T> : KnnFieldVectorsWriter<T>, IFla
     /// <summary>
     /// </summary>
     /// <returns>true if the writer is done and no new vectors are allowed to be added</returns>
-    public abstract bool IsFinished();
+    public abstract bool IsFinished { get; }
 
     /// <returns>a list of vectors to be written</returns>
-    IReadOnlyList<object> IFlatFieldVectorsWriter.GetVectors()
-    {
-        return GetVectors() is IReadOnlyList<object> ro ? ro : new List<object>(GetVectors());
-    }
+    IReadOnlyList<object> IFlatFieldVectorsWriter.Vectors => Vectors is IReadOnlyList<object> ro ? ro : new List<object>(Vectors);
 }
 
 /// <summary>
@@ -70,9 +67,9 @@ public interface IFlatFieldVectorsWriter : IKnnFieldVectorsWriter, IAccountable
     /// <exception cref="IOException">if an I/O error occurs</exception>
     void Finish();
     /// <returns>the docsWithFieldSet for the field writer</returns>
-    DocsWithFieldSet GetDocsWithFieldSet();
+    DocsWithFieldSet DocsWithFieldSet { get; }
     /// <returns>true if the writer is done and no new vectors are allowed to be added</returns>
-    bool IsFinished();
+    bool IsFinished { get; }
     /// <returns>a list of vectors to be written</returns>
-    IReadOnlyList<object> GetVectors();
+    IReadOnlyList<object> Vectors { get; }
 }

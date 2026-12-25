@@ -3,31 +3,22 @@ namespace Lucene.Search;
 /// <summary>
 /// A clause in a BooleanQuery.
 /// </summary>
-public record BooleanClause(Query query, Occur occur) : ValidatedRecord
+public record BooleanClause(Query Query, Occur Occur) : ValidatedRecord
 {
     /// <summary>
     /// Constructs a BooleanClause.
     /// </summary>
     protected override void Validate()
     {
-        Objects.RequireNonNull(query, "Query must not be null");
-        Objects.RequireNonNull(occur, "Occur must not be null");
+        Objects.RequireNonNull(Query, "Query must not be null");
+        Objects.RequireNonNull(Occur, "Occur must not be null");
     }
 
-    public virtual bool IsProhibited()
-    {
-        return Occur.MustNot == occur;
-    }
+    public virtual bool IsProhibited => Occur.MustNot == Occur;
 
-    public virtual bool IsRequired()
-    {
-        return occur == Occur.Must || occur == Occur.Filter;
-    }
+    public virtual bool IsRequired => Occur == Occur.Must || Occur == Occur.Filter;
 
-    public virtual bool IsScoring()
-    {
-        return occur == Occur.Must || occur == Occur.Should;
-    }
+    public virtual bool IsScoring => Occur == Occur.Must || Occur == Occur.Should;
 }
 
 public static class OccurHelper

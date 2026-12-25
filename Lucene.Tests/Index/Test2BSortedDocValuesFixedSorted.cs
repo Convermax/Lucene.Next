@@ -22,7 +22,7 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         byte[] bytes = new byte[2];
         BytesRef data = new BytesRef(bytes);
@@ -46,16 +46,16 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
         JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         int expectedValue = 0;
-        foreach (LeafReaderContext context in r.Leaves())
+        foreach (LeafReaderContext context in r.Leaves)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             SortedDocValues dv = DocValues.GetSorted(reader, "dv");
-            for (int i = 0; i < reader.MaxDoc(); i++)
+            for (int i = 0; i < reader.MaxDoc; i++)
             {
                 AssertEquals(i, dv.NextDoc());
                 bytes[0] = (byte)(expectedValue >> 8);
                 bytes[1] = (byte)expectedValue;
-                BytesRef term = dv.LookupOrd(dv.OrdValue());
+                BytesRef term = dv.LookupOrd(dv.OrdValue);
                 AssertEquals(data, term);
                 expectedValue++;
             }

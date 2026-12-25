@@ -41,7 +41,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
             a = MinimizationOperations.Minimize(a, 1000000);
             if (Verbose)
             {
-                JavaSystem.Out.Println("TEST: a.minimize numStates=" + a.GetNumStates());
+                JavaSystem.Out.Println("TEST: a.minimize numStates=" + a.NumStates);
             }
         }
         else if (Random().NextBoolean())
@@ -201,13 +201,13 @@ public class TestFiniteStringsIterator : LuceneTestCase
     // ascii only!
     private static string ToString(IntsRef ints)
     {
-        BytesRef br = new BytesRef(ints.length);
-        for (int i = 0; i < ints.length; i++)
+        BytesRef br = new BytesRef(ints.Length);
+        for (int i = 0; i < ints.Length; i++)
         {
-            br.bytes[i] = (byte)ints.ints[i];
+            br.Bytes[i] = (byte)ints.Ints[i];
         }
 
-        br.length = ints.length;
+        br.Length = ints.Length;
         return br.Utf8ToString();
     }
 }

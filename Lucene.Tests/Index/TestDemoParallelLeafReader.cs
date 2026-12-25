@@ -34,9 +34,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         internal virtual void PrintRefCounts()
         {
             JavaSystem.Out.Println("All refCounts:");
-            foreach (KeyValuePair<SegmentIDAndGen, LeafReader> ent in parallelReaders.EntrySet())
+            foreach (KeyValuePair<SegmentIDAndGen, LeafReader> ent in parallelReaders.GetEntrySet())
             {
-                JavaSystem.Out.Println("  " + ent.GetKey() + " " + ent.GetValue() + " refCount=" + ent.GetValue().GetRefCount());
+                JavaSystem.Out.Println("  " + ent.GetKey() + " " + ent.GetValue() + " refCount=" + ent.GetValue().RefCount);
             }
         }
 
@@ -48,14 +48,14 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             segsPath = root.Resolve("segs");
             Files.CreateDirectories(segsPath);
             IndexWriterConfig iwc = GetIndexWriterConfig();
-            iwc.SetMergePolicy(new ReindexingMergePolicy(this, iwc.GetMergePolicy()));
+            iwc.SetMergePolicy(new ReindexingMergePolicy(this, iwc.MergePolicy));
             if (Debug)
             {
                 JavaSystem.Out.Println("TEST: use IWC:\n" + iwc);
             }
 
             w = new IndexWriter(indexDir, iwc);
-            w.GetConfig().SetMergedSegmentWarmer((reader) =>
+            w.Config.SetMergedSegmentWarmer((reader) =>
             {
                 // This will build the parallel index for the merged segment before the merge
                 // becomes visible, so reopen delay is only due to
@@ -124,15 +124,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             {
             }
 
-            public override IBits GetLiveDocs()
-            {
-                return GetParallelReaders()[1].GetLiveDocs();
-            }
+            public override IBits LiveDocs => ParallelReaders[1].LiveDocs;
 
-            public override int NumDocs()
-            {
-                return GetParallelReaders()[1].NumDocs();
-            }
+            public override int NumDocs => ParallelReaders[1].NumDocs;
         }
 
         private class ParallelLeafDirectoryReader : FilterDirectoryReader
@@ -176,7 +170,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             protected internal override void DoClose()
             {
                 Exception firstExc = null;
-                foreach (LeafReader r in GetSequentialSubReaders())
+                foreach (LeafReader r in SequentialSubReaders)
                 {
                     if (r is ParallelLeafReader)
                     {
@@ -215,10 +209,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 }
             }
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper ReaderCacheHelper => null;
 
             private readonly ReindexingReader pclass;
         }
@@ -248,7 +239,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             HashSet<string> liveIDs = new HashSet<string>();
             foreach (SegmentCommitInfo info in SegmentInfos.ReadLatestCommit(indexDir))
             {
-                string idString = StringHelper.IdToString(info.info.GetId());
+                string idString = StringHelper.IdToString(info.Info.Id);
                 liveIDs.Add(idString);
             }
 
@@ -360,7 +351,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             if (Asserts.Enabled && !(leaf is SegmentReader))
                 throw new InvalidOperationException("leafisSegmentReader");
-            SegmentInfo info = ((SegmentReader)leaf).GetSegmentInfo().info;
+            SegmentInfo info = ((SegmentReader)leaf).SegmentInfo.Info;
             long infoSchemaGen = GetSchemaGen(info);
             if (Debug)
                 JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: getParallelLeafReader: " + leaf + " infoSchemaGen=" + infoSchemaGen + " vs schemaGen=" + schemaGen + " doCache=" + doCache);
@@ -376,7 +367,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 throw new InvalidOperationException("segment infoSchemaGen (" + infoSchemaGen + ") cannot be greater than requested schemaGen (" + schemaGen + ")");
             }
 
-            SegmentIDAndGen segIDGen = new SegmentIDAndGen(StringHelper.IdToString(info.GetId()), schemaGen);
+            SegmentIDAndGen segIDGen = new SegmentIDAndGen(StringHelper.IdToString(info.Id), schemaGen);
             // While loop because the parallel reader may be closed out from under us, so we must retry:
             while (true)
             {
@@ -393,7 +384,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         if (SlowFileExists(dir, "done") == false)
                         {
                             if (Debug)
-                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: build segment index for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: build segment index for " + leaf + " " + segIDGen + " (source: " + info.Diagnostics["source"] + ") dir=" + leafIndex);
                             if (dir.ListAll().Length != 0)
                             {
                                 // It crashed before finishing last time:
@@ -411,7 +402,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         else
                         {
                             if (Debug)
-                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: segment index already exists for " + leaf + " " + segIDGen + " (source: " + info.GetDiagnostics()["source"] + ") dir=" + leafIndex);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: segment index already exists for " + leaf + " " + segIDGen + " (source: " + info.Diagnostics["source"] + ") dir=" + leafIndex);
                         }
 
                         if (Debug)
@@ -419,7 +410,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                         if (Asserts.Enabled && !(infos.Count() == 1))
                             throw new InvalidOperationException("infos.Count==1");
-                        LeafReader parLeafReader = new SegmentReader(infos.Info(0), Version.Latest.major, IOContext.Default);
+                        LeafReader parLeafReader = new SegmentReader(infos.GetInfo(0), Version.Latest.Major, IOContext.Default);
                         if (Debug)
                             JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: opened parallel reader: " + parLeafReader);
                         if (doCache)
@@ -429,14 +420,14 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                             // was warmed, so we must clear this else
                             // the pruning may remove our directory:
                             closedSegments.TryRemove(segIDGen);
-                            parLeafReader.GetReaderCacheHelper().AddClosedListener(new ParallelReaderClosed(this, segIDGen, dir).OnClose);
+                            parLeafReader.ReaderCacheHelper.AddClosedListener(new ParallelReaderClosed(this, segIDGen, dir).OnClose);
                         }
                         else
                         {
                             // Used only for merged segment warming:
                             // Messy: we close this reader now, instead of leaving open for reuse:
                             if (Debug)
-                                JavaSystem.Out.Println("TEST: now decRef non cached refCount=" + parLeafReader.GetRefCount());
+                                JavaSystem.Out.Println("TEST: now decRef non cached refCount=" + parLeafReader.RefCount);
                             parLeafReader.DecRef();
                             dir.Dispose();
                             // Must do this after dir is closed, else another thread could "rm -rf" while we are
@@ -461,7 +452,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                         }
 
                         if (Debug)
-                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.GetRefCount()); // checkParallelReader(leaf, parReader, schemaGen);
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": TEST: use existing already opened parReader=" + parReader + " refCount=" + parReader.RefCount); // checkParallelReader(leaf, parReader, schemaGen);
                     }
 
                     // We return the new reference to caller
@@ -497,7 +488,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             HashSet<string> liveIDs = new HashSet<string>();
             foreach (SegmentCommitInfo info in lastCommit)
             {
-                string idString = StringHelper.IdToString(info.info.GetId());
+                string idString = StringHelper.IdToString(info.Info.Id);
                 liveIDs.Add(idString);
             }
 
@@ -596,7 +587,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 public override void SetMergeInfo(SegmentCommitInfo info)
                 {
                     // Record that this merged segment is current as of this schemaGen:
-                    info.info.AddDiagnostics(Map.Of(SchemaGenKey, Convert.ToString(schemaGen)));
+                    info.Info.AddDiagnostics(Map.Of(SchemaGenKey, Convert.ToString(schemaGen)));
                     base.SetMergeInfo(info);
                 }
 
@@ -612,7 +603,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
                 public override void Add(MergePolicy.OneMerge merge)
                 {
-                    base.Add(new ReindexingOneMerge(pclass, merge.segments));
+                    base.Add(new ReindexingOneMerge(pclass, merge.Segments));
                 }
 
                 private readonly ReindexingReader pclass;
@@ -624,7 +615,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (spec != null)
                 {
                     wrapped = new ReindexingMergeSpecification(pclass);
-                    foreach (MergePolicy.OneMerge merge in spec.merges)
+                    foreach (MergePolicy.OneMerge merge in spec.Merges)
                     {
                         wrapped.Add(merge);
                     }
@@ -671,7 +662,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
         internal static long GetSchemaGen(SegmentInfo info)
         {
-            string? s = info.GetDiagnostics().GetValueOrDefaultNullable(SchemaGenKey);
+            string? s = info.Diagnostics.GetValueOrDefaultNullable(SchemaGenKey);
             if (s == null)
             {
                 return -1;
@@ -718,13 +709,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
             IndexWriter w = new IndexWriter(parallelDir, iwc);
-            int maxDoc = reader.MaxDoc();
-            StoredFields storedFields = reader.StoredFields();
+            int maxDoc = reader.MaxDoc;
+            StoredFields storedFields = reader.GetStoredFields();
             // Slowly parse the stored field into a new doc values field:
             for (int i = 0; i < maxDoc; i++)
             {
                 // TODO: is this still O(blockSize^2)?
-                Document oldDoc = storedFields.Document(i);
+                Document oldDoc = storedFields.GetDocument(i);
                 Document newDoc = new Document();
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 newDoc.Add(new NumericDocValuesField("number", value));
@@ -776,15 +767,15 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
             IndexWriter w = new IndexWriter(parallelDir, iwc);
-            int maxDoc = reader.MaxDoc();
-            StoredFields storedFields = reader.StoredFields();
+            int maxDoc = reader.MaxDoc;
+            StoredFields storedFields = reader.GetStoredFields();
             if (oldSchemaGen <= 0)
             {
                 // Must slowly parse the stored field into a new doc values field:
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Document oldDoc = storedFields.Document(i);
+                    Document oldDoc = storedFields.GetDocument(i);
                     Document newDoc = new Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, value));
@@ -801,9 +792,9 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     // TODO: is this still O(blockSize^2)?
                     AssertEquals(i, oldValues.NextDoc());
-                    storedFields.Document(i);
+                    storedFields.GetDocument(i);
                     Document newDoc = new Document();
-                    newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, oldValues.LongValue()));
+                    newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, oldValues.LongValue));
                     w.AddDocument(newDoc);
                 }
             }
@@ -828,24 +819,24 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 return;
             }
 
-            int maxDoc = r.MaxDoc();
-            StoredFields storedFields = r.StoredFields();
+            int maxDoc = r.MaxDoc;
+            StoredFields storedFields = r.GetStoredFields();
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Document oldDoc = storedFields.Document(i);
+                Document oldDoc = storedFields.GetDocument(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 AssertEquals(i, numbers.NextDoc());
-                if (value != numbers.LongValue())
+                if (value != numbers.LongValue)
                 {
                     if (Debug)
-                        JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                        JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue + " numbers=" + numbers);
                     failed = true;
                 }
                 else if (failed)
                 {
                     if (Debug)
-                        JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                        JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue);
                 }
             }
 
@@ -899,15 +890,15 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             // The order of our docIDs must precisely match incoming reader:
             iwc.SetMergePolicy(new LogByteSizeMergePolicy());
             IndexWriter w = new IndexWriter(parallelDir, iwc);
-            int maxDoc = reader.MaxDoc();
-            StoredFields storedFields = reader.StoredFields();
+            int maxDoc = reader.MaxDoc;
+            StoredFields storedFields = reader.GetStoredFields();
             if (oldSchemaGen <= 0)
             {
                 // Must slowly parse the stored field into a new doc values field:
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Document oldDoc = storedFields.Document(i);
+                    Document oldDoc = storedFields.GetDocument(i);
                     Document newDoc = new Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number", newSchemaGen * value));
@@ -922,10 +913,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    storedFields.Document(i);
+                    storedFields.GetDocument(i);
                     Document newDoc = new Document();
                     AssertEquals(i, oldValues.NextDoc());
-                    long value = newSchemaGen * (oldValues.LongValue() / oldSchemaGen);
+                    long value = newSchemaGen * (oldValues.LongValue / oldSchemaGen);
                     newDoc.Add(new NumericDocValuesField("number", value));
                     newDoc.Add(new LongPoint("number", value));
                     w.AddDocument(newDoc);
@@ -956,23 +947,23 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 return;
             }
 
-            int maxDoc = r.MaxDoc();
-            StoredFields storedFields = r.StoredFields();
+            int maxDoc = r.MaxDoc;
+            StoredFields storedFields = r.GetStoredFields();
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Document oldDoc = storedFields.Document(i);
+                Document oldDoc = storedFields.GetDocument(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 value *= schemaGen;
                 AssertEquals(i, numbers.NextDoc());
-                if (value != numbers.LongValue())
+                if (value != numbers.LongValue)
                 {
-                    JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                    JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue + " numbers=" + numbers);
                     failed = true;
                 }
                 else if (failed)
                 {
-                    JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                    JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue);
                 }
             }
 
@@ -1289,20 +1280,20 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         using (Directory dir = NewFSDirectory(root.Resolve("index")))
         using (IndexReader r = DirectoryReader.Open(dir))
         {
-            foreach (LeafReaderContext ctx in r.Leaves())
+            foreach (LeafReaderContext ctx in r.Leaves)
             {
-                LeafReader leaf = ctx.Reader();
+                LeafReader leaf = ctx.Reader;
                 NumericDocValues numbers = leaf.GetNumericDocValues("number");
                 if (numbers != null)
                 {
-                    int maxDoc = leaf.MaxDoc();
-                    StoredFields storedFields = leaf.StoredFields();
+                    int maxDoc = leaf.MaxDoc;
+                    StoredFields storedFields = leaf.GetStoredFields();
                     for (int i = 0; i < maxDoc; i++)
                     {
-                        Document doc = storedFields.Document(i);
+                        Document doc = storedFields.GetDocument(i);
                         long value = long.Parse(doc["text"].Split(" ")[1]);
                         AssertEquals(i, numbers.NextDoc());
-                        long dvValue = numbers.LongValue();
+                        long dvValue = numbers.LongValue;
                         if (value == 0)
                         {
                             AssertEquals(0, dvValue);
@@ -1503,22 +1494,22 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     private static void CheckAllNumberDVs(IndexReader r, string fieldName, bool doThrow, int multiplier)
     {
         NumericDocValues numbers = MultiDocValues.GetNumericValues(r, fieldName);
-        int maxDoc = r.MaxDoc();
-        StoredFields storedFields = r.StoredFields();
+        int maxDoc = r.MaxDoc;
+        StoredFields storedFields = r.GetStoredFields();
         bool failed = false;
         for (int i = 0; i < maxDoc; i++)
         {
-            Document oldDoc = storedFields.Document(i);
+            Document oldDoc = storedFields.GetDocument(i);
             long value = multiplier * long.Parse(oldDoc["text"].Split(" ")[1]);
             AssertEquals(i, numbers.NextDoc());
-            if (value != numbers.LongValue())
+            if (value != numbers.LongValue)
             {
-                JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue() + " numbers=" + numbers);
+                JavaSystem.Out.Println("FAIL: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue + " numbers=" + numbers);
                 failed = true;
             }
             else if (failed)
             {
-                JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue());
+                JavaSystem.Out.Println("OK: docID=" + i + " " + oldDoc + " value=" + value + " number=" + numbers.LongValue);
             }
         }
 
@@ -1527,10 +1518,10 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             if (r is LeafReader == false)
             {
                 JavaSystem.Out.Println("TEST FAILED; check leaves");
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    JavaSystem.Out.Println("CHECK LEAF=" + ctx.Reader());
-                    CheckAllNumberDVs(ctx.Reader(), fieldName, false, 1);
+                    JavaSystem.Out.Println("CHECK LEAF=" + ctx.Reader);
+                    CheckAllNumberDVs(ctx.Reader, fieldName, false, 1);
                 }
             }
 
@@ -1549,13 +1540,13 @@ public class TestDemoParallelLeafReader : LuceneTestCase
     {
         // Confirm we can sort by the new DV field:
         TopDocs hits = s.Search(MatchAllDocsQuery.Instance, 100, new Sort(new SortField("number", SortFieldType.Long)));
-        StoredFields storedFields = s.StoredFields();
+        StoredFields storedFields = s.GetStoredFields();
         long last = long.MinValue;
-        foreach (ScoreDoc scoreDoc in hits.scoreDocs)
+        foreach (ScoreDoc scoreDoc in hits.ScoreDocs)
         {
-            long value = long.Parse(storedFields.Document(scoreDoc.doc)["text"].Split(" ")[1]);
+            long value = long.Parse(storedFields.GetDocument(scoreDoc.Doc)["text"].Split(" ")[1]);
             AssertTrue(value >= last);
-            AssertEquals(value, (long)((FieldDoc)scoreDoc).fields.GetValue(0));
+            AssertEquals(value, (long)((FieldDoc)scoreDoc).Fields.GetValue(0));
             last = value;
         }
     }
@@ -1575,26 +1566,26 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
 
             TopDocs hits = s.Search(LongPoint.NewRangeQuery("number", min, max), 100);
-            StoredFields storedFields = s.StoredFields();
-            foreach (ScoreDoc scoreDoc in hits.scoreDocs)
+            StoredFields storedFields = s.GetStoredFields();
+            foreach (ScoreDoc scoreDoc in hits.ScoreDocs)
             {
-                long value = long.Parse(storedFields.Document(scoreDoc.doc)["text"].Split(" ")[1]);
+                long value = long.Parse(storedFields.GetDocument(scoreDoc.Doc)["text"].Split(" ")[1]);
                 AssertTrue(value >= min);
                 AssertTrue(value <= max);
             }
 
-            Arrays.Sort(hits.scoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.doc));
-            NumericDocValues numbers = MultiDocValues.GetNumericValues(s.GetIndexReader(), "number");
-            foreach (ScoreDoc hit in hits.scoreDocs)
+            Arrays.Sort(hits.ScoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.Doc));
+            NumericDocValues numbers = MultiDocValues.GetNumericValues(s.IndexReader, "number");
+            foreach (ScoreDoc hit in hits.ScoreDocs)
             {
-                if (numbers.DocID() < hit.doc)
+                if (numbers.DocID < hit.Doc)
                 {
-                    numbers.Advance(hit.doc);
+                    numbers.Advance(hit.Doc);
                 }
 
-                AssertEquals(hit.doc, numbers.DocID());
-                long value = long.Parse(storedFields.Document(hit.doc)["text"].Split(" ")[1]);
-                AssertEquals(value, numbers.LongValue());
+                AssertEquals(hit.Doc, numbers.DocID);
+                long value = long.Parse(storedFields.GetDocument(hit.Doc)["text"].Split(" ")[1]);
+                AssertEquals(value, numbers.LongValue);
             }
         }
     }

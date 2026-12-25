@@ -42,7 +42,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
         hash = new BytesRefHash(pool, BytesRefHash.DefaultCapacity, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DefaultCapacity, iwBytesUsed));
         pending = PackedLongValues.PackedBuilder(PackedInts.Compact);
         docsWithField = new DocsWithFieldSet();
-        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        bytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed + RamUsageEstimator.SizeOf(currentValues);
         iwBytesUsed.AddAndGet(bytesUsed);
     }
 
@@ -52,12 +52,12 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             throw new InvalidOperationException("docID>=currentDoc");
         if (value == null)
         {
-            throw new ArgumentException("field \"" + fieldInfo.name + "\": null value not allowed");
+            throw new ArgumentException("field \"" + fieldInfo.Name + "\": null value not allowed");
         }
 
-        if (value.length > (ByteBlockSize - 2))
+        if (value.Length > (ByteBlockSize - 2))
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + (ByteBlockSize - 2));
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.Name + "\" is too large, must be <= " + (ByteBlockSize - 2));
         }
 
         if (docID != currentDoc)
@@ -98,10 +98,10 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
                 currentDoc = docID;
             }
 
-            int ord = cursor.OrdValue();
+            int ord = cursor.OrdValue;
             if (ord < 0 || ord >= dictionary.Count)
             {
-                throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\": ordinal " + ord + " is out of range [0, " + dictionary.Count + ")");
+                throw new ArgumentException("DocValuesField \"" + fieldInfo.Name + "\": ordinal " + ord + " is out of range [0, " + dictionary.Count + ")");
             }
 
             int hashID = ordToHash[ord];
@@ -211,7 +211,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
 
     private void UpdateBytesUsed()
     {
-        long newBytesUsed = pending.RamBytesUsed() + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed()) + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
+        long newBytesUsed = pending.RamBytesUsed + (pendingCounts == null ? 0 : pendingCounts.RamBytesUsed) + docsWithField.RamBytesUsed + RamUsageEstimator.SizeOf(currentValues);
         iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
         bytesUsed = newBytesUsed;
     }
@@ -223,7 +223,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             if (Asserts.Enabled && !(finalOrdCounts == null && finalSortedValues == null && finalOrdMap == null))
                 throw new InvalidOperationException("finalOrdCounts==null&&finalSortedValues==null&&finalOrdMap==null");
             FinishCurrentDoc();
-            int valueCount = hash.Size();
+            int valueCount = hash.Count;
             finalOrds = pending.Build();
             finalOrdCounts = pendingCounts == null ? null : pendingCounts.Build();
             finalSortedValues = hash.Sort();
@@ -245,11 +245,11 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
     {
         if (ordCounts == null)
         {
-            return DocValues.Singleton(new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetEnumerator()));
+            return DocValues.Singleton(new BufferedSortedDocValues(hash, ords, sortedValues, ordMap, docsWithField.GetIterator()));
         }
         else
         {
-            return new BufferedSortedSetDocValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField.GetEnumerator());
+            return new BufferedSortedSetDocValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField.GetIterator());
         }
     }
 
@@ -270,7 +270,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
         DocOrds docOrds;
         if (sortMap != null)
         {
-            docOrds = new DocOrds(state.segmentInfo.MaxDoc(), sortMap, GetValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField), PackedInts.Fastest, PackedInts.BitsRequired(maxCount));
+            docOrds = new DocOrds(state.SegmentInfo.MaxDoc, sortMap, GetValues(sortedValues, ordMap, hash, ords, ordCounts, maxCount, docsWithField), PackedInts.Fastest, PackedInts.BitsRequired(maxCount));
         }
         else
         {
@@ -351,15 +351,12 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             this.sortedValues = sortedValues;
             this.ordMap = ordMap;
             this.hash = hash;
-            this.ordsIter = ords.GetEnumerator();
-            this.ordCountsIter = ordCounts.GetEnumerator();
+            this.ordsIter = ords.GetIterator();
+            this.ordCountsIter = ordCounts.GetIterator();
             this.docsWithField = docsWithField;
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
         public override int NextDoc()
         {
@@ -386,25 +383,16 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             return currentDoc[ordUpto++];
         }
 
-        public override int DocValueCount()
-        {
-            return ordCount;
-        }
+        public override int DocValueCount => ordCount;
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             docsWithField.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return docsWithField.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => docsWithField.DocIDRunEnd;
 
         public override int Advance(int target)
         {
@@ -416,10 +404,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             throw new NotSupportedException();
         }
 
-        public override long GetValueCount()
-        {
-            return ordMap.Length;
-        }
+        public override long ValueCount => ordMap.Length;
 
         public override BytesRef LookupOrd(long ord)
         {
@@ -443,10 +428,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             this.ords = ords;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int NextDoc()
         {
@@ -481,27 +463,24 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             return ords.ords[ordUpto++];
         }
 
-        public override int DocValueCount()
+        public override int DocValueCount
         {
-            if (Asserts.Enabled && !(docID >= 0))
-                throw new InvalidOperationException("docID>=0");
-            return count;
+            get
+            {
+                if (Asserts.Enabled && !(docID >= 0))
+                    throw new InvalidOperationException("docID>=0");
+                return count;
+            }
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
         public override BytesRef LookupOrd(long ord)
         {
             return @in.LookupOrd(ord);
         }
 
-        public override long GetValueCount()
-        {
-            return @in.GetValueCount();
-        }
+        public override long ValueCount => @in.ValueCount;
 
         private void InitCount()
         {
@@ -529,7 +508,7 @@ internal class SortedSetDocValuesWriter : IDocValuesWriter<SortedSetDocValues>
             {
                 int newDocID = sortMap.OldToNew(docID);
                 long startOffset = ordOffset;
-                int docValueCount = oldValues.DocValueCount();
+                int docValueCount = oldValues.DocValueCount;
                 ordOffset += docValueCount;
                 for (int i = 0; i < docValueCount; i++)
                 {

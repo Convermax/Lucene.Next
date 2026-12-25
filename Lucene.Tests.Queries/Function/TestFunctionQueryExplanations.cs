@@ -23,11 +23,11 @@ public class TestFunctionQueryExplanations : BaseExplanationTestCase
         ValueSource rff = new RangeMapFloatFunction(new ConstValueSource(3), 0, 1, 2, 4F);
         Query q = new FunctionQuery(rff);
         Qtest(q, new int[] { 0, 1, 2, 3 });
-        AssertEquals("map(const(3.0),0.0,1.0,const(2.0),const(4.0))", rff.Description());
+        AssertEquals("map(const(3.0),0.0,1.0,const(2.0),const(4.0))", rff.Description);
         AssertEquals("map(const(3.0),min=0.0,max=1.0,target=const(2.0),defaultVal=const(4.0))", rff.GetValues(null, null).ToString(123));
         // DefaultValue is null -> defaults to source value
         rff = new RangeMapFloatFunction(new ConstValueSource(3), 0, 1, 2, null);
-        AssertEquals("map(const(3.0),0.0,1.0,const(2.0),null)", rff.Description());
+        AssertEquals("map(const(3.0),0.0,1.0,const(2.0),null)", rff.Description);
         AssertEquals("map(const(3.0),min=0.0,max=1.0,target=const(2.0),defaultVal=null)", rff.GetValues(null, null).ToString(123));
     }
 }

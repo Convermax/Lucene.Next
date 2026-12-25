@@ -29,19 +29,13 @@ public class QueryTimeoutImpl /*: QueryTimeout*/
     /// Returns time at which to time out, in nanoseconds relative to the (JVM-specific) epoch for
     /// <c>System.NanoTime()</c>, to compare with the value returned by <c>nanoTime()</c>.
     /// </summary>
-    public virtual long GetTimeoutAt()
-    {
-        return timeoutAt.Value;
-    }
+    public virtual long TimeoutAt => timeoutAt.Value;
 
     /// <summary>
     /// Return true if <see cref="Reset()"/> has not been called and the elapsed time has exceeded the time
     /// allowed.
     /// </summary>
-    public virtual bool ShouldExit()
-    {
-        return timeoutAt != null && JavaSystem.NanoTime() - timeoutAt > 0;
-    }
+    public virtual bool ShouldExit => timeoutAt != null && JavaSystem.NanoTime() - timeoutAt > 0;
 
     /// <summary>
     /// Reset the timeout value.

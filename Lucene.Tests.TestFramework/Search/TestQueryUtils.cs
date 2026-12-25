@@ -161,9 +161,9 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                Scorer inner = @in.Scorer(context);
+                Scorer inner = @in.GetScorer(context);
                 if (inner == null)
                     return null;
                 return new DefaultScorerSupplier(this.pclass.WrapScorer(inner));
@@ -193,7 +193,7 @@ public class TestQueryUtils : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return ClassHash() ^ @delegate.GetHashCode();
+            return ClassHash ^ @delegate.GetHashCode();
         }
     }
 
@@ -211,7 +211,7 @@ public class TestQueryUtils : LuceneTestCase
 
         internal override Scorer WrapScorer(Scorer inner)
         {
-            DocIdSetIterator innerIter = inner.GetEnumerator();
+            DocIdSetIterator innerIter = inner.GetIterator();
             int[] docId = new[]
             {
                 -1
@@ -222,10 +222,7 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return docId[0];
-            }
+            public override int DocID => docId[0];
 
             public override int NextDoc()
             {
@@ -237,10 +234,7 @@ public class TestQueryUtils : LuceneTestCase
                 return docId[0] = NoMoreDocs;
             }
 
-            public override long Cost()
-            {
-                return innerIter.Cost();
-            }
+            public override long Cost => innerIter.Cost;
 
             private readonly int[] docId;
             private readonly DocIdSetIterator innerIter;
@@ -264,7 +258,7 @@ public class TestQueryUtils : LuceneTestCase
 
         internal override Scorer WrapScorer(Scorer inner)
         {
-            DocIdSetIterator innerIter = inner.GetEnumerator();
+            DocIdSetIterator innerIter = inner.GetIterator();
             int[] docId = new[]
             {
                 -1
@@ -275,10 +269,7 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator1 : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return docId[0];
-            }
+            public override int DocID => docId[0];
 
             public override int NextDoc()
             {
@@ -297,10 +288,7 @@ public class TestQueryUtils : LuceneTestCase
                 return docId[0] = doc;
             }
 
-            public override long Cost()
-            {
-                return innerIter.Cost();
-            }
+            public override long Cost => innerIter.Cost;
 
             private readonly int[] docId;
             private readonly DocIdSetIterator innerIter;
@@ -326,7 +314,7 @@ public class TestQueryUtils : LuceneTestCase
 
         internal override Scorer WrapScorer(Scorer inner)
         {
-            DocIdSetIterator innerIter = inner.GetEnumerator();
+            DocIdSetIterator innerIter = inner.GetIterator();
             int[] docId = new[]
             {
                 -1
@@ -337,10 +325,7 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator2 : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return docId[0];
-            }
+            public override int DocID => docId[0];
 
             public override int NextDoc()
             {
@@ -352,10 +337,7 @@ public class TestQueryUtils : LuceneTestCase
                 return docId[0] = innerIter.Advance(target);
             }
 
-            public override long Cost()
-            {
-                return innerIter.Cost();
-            }
+            public override long Cost => innerIter.Cost;
 
             private readonly int[] docId;
             private readonly DocIdSetIterator innerIter;
@@ -372,7 +354,7 @@ public class TestQueryUtils : LuceneTestCase
             private int scoreCallCount = 0;
             public override float Score()
             {
-                int doc = DocID();
+                int doc = DocID;
                 if (doc != lastScoredDoc)
                 {
                     lastScoredDoc = doc;
@@ -387,12 +369,9 @@ public class TestQueryUtils : LuceneTestCase
                 return inner.GetMaxScore(upTo) + 1F;
             }
 
-            public override int DocID()
-            {
-                return iter.DocID();
-            }
+            public override int DocID => iter.DocID;
 
-            public override DocIdSetIterator GetEnumerator()
+            public override DocIdSetIterator GetIterator()
             {
                 return iter;
             }
@@ -420,7 +399,7 @@ public class TestQueryUtils : LuceneTestCase
 
         internal override Scorer WrapScorer(Scorer inner)
         {
-            DocIdSetIterator innerIter = inner.GetEnumerator();
+            DocIdSetIterator innerIter = inner.GetIterator();
             int[] docId = new[]
             {
                 -1
@@ -435,10 +414,7 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator3 : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return docId[0];
-            }
+            public override int DocID => docId[0];
 
             public override int NextDoc()
             {
@@ -452,10 +428,7 @@ public class TestQueryUtils : LuceneTestCase
                 return docId[0] = innerIter.Advance(target);
             }
 
-            public override long Cost()
-            {
-                return innerIter.Cost();
-            }
+            public override long Cost => innerIter.Cost;
 
             private readonly int[] docId;
             private readonly bool[] lastWasAdvance;
@@ -480,12 +453,9 @@ public class TestQueryUtils : LuceneTestCase
                 return inner.GetMaxScore(upTo) + 100F;
             }
 
-            public override int DocID()
-            {
-                return iter.DocID();
-            }
+            public override int DocID => iter.DocID;
 
-            public override DocIdSetIterator GetEnumerator()
+            public override DocIdSetIterator GetIterator()
             {
                 return iter;
             }
@@ -515,7 +485,7 @@ public class TestQueryUtils : LuceneTestCase
 
         internal override Scorer WrapScorer(Scorer inner)
         {
-            DocIdSetIterator innerIter = inner.GetEnumerator();
+            DocIdSetIterator innerIter = inner.GetIterator();
             int[] docId = new[]
             {
                 -1
@@ -530,10 +500,7 @@ public class TestQueryUtils : LuceneTestCase
 
         private sealed class AnonymousDocIdSetIterator4 : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return docId[0];
-            }
+            public override int DocID => docId[0];
 
             public override int NextDoc()
             {
@@ -549,10 +516,7 @@ public class TestQueryUtils : LuceneTestCase
                 return docId[0] = innerIter.Advance(target);
             }
 
-            public override long Cost()
-            {
-                return innerIter.Cost();
-            }
+            public override long Cost => innerIter.Cost;
 
             private readonly int[] docId;
             private readonly bool[] exhausted;
@@ -589,12 +553,9 @@ public class TestQueryUtils : LuceneTestCase
             return inner.GetMaxScore(upTo);
         }
 
-        public override int DocID()
-        {
-            return iter.DocID();
-        }
+        public override int DocID => iter.DocID;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return iter;
         }

@@ -145,17 +145,17 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestIDF()
     {
-        Similarity saved = searcher.GetSimilarity();
+        Similarity saved = searcher.Similarity;
         try
         {
-            searcher.SetSimilarity(new ClassicSimilarity());
+            searcher.Similarity = new ClassicSimilarity();
             ValueSource vs = new IDFValueSource("bogus", "bogus", "text", new BytesRef("test"));
             AssertHits(new FunctionQuery(vs), new float[] { 1.0F, 1.0F });
             AssertAllExist(vs);
         }
         finally
         {
-            searcher.SetSimilarity(saved);
+            searcher.Similarity = saved;
         }
     }
 
@@ -280,11 +280,11 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestNorm()
     {
-        Similarity saved = searcher.GetSimilarity();
+        Similarity saved = searcher.Similarity;
         try
         {
             // no norm field (so agnostic to indexed similarity)
-            searcher.SetSimilarity(new ClassicSimilarity());
+            searcher.Similarity = new ClassicSimilarity();
             ValueSource vs = new NormValueSource("byte");
             AssertHits(new FunctionQuery(vs), new float[] { 1F, 1F });
             // regardless of whether norms exist, value source exists == 0
@@ -294,7 +294,7 @@ public class TestValueSources : LuceneTestCase
         }
         finally
         {
-            searcher.SetSimilarity(saved);
+            searcher.Similarity = saved;
         }
     }
 
@@ -337,10 +337,10 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        Similarity saved = searcher.GetSimilarity();
+        Similarity saved = searcher.Similarity;
         try
         {
-            searcher.SetSimilarity(new ClassicSimilarity());
+            searcher.Similarity = new ClassicSimilarity();
             ValueSource vs = new QueryValueSource(new TermQuery(new Term("string", "bar")), 42F);
             AssertHits(new FunctionQuery(vs), new float[] { 42F, 1.4054651F });
             // valuesource should exist only for things matching the term query
@@ -355,7 +355,7 @@ public class TestValueSources : LuceneTestCase
             AssertNoneExist(vs);
             // doc doesn't match the query, so default value should be returned
             vs = new QueryValueSource(MatchNoDocsQuery.Instance, 5.0F);
-            LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
+            LeafReaderContext leaf = searcher.IndexReader.Leaves[0];
             FunctionValues fv = vs.GetValues(ValueSource.NewContext(searcher), leaf);
             AssertEquals(5.0F, fv.ObjectVal(1));
             // test with def value but doc matches the query, so def value shouldn't be returned
@@ -365,7 +365,7 @@ public class TestValueSources : LuceneTestCase
         }
         finally
         {
-            searcher.SetSimilarity(saved);
+            searcher.Similarity = saved;
         }
     }
 
@@ -375,10 +375,7 @@ public class TestValueSources : LuceneTestCase
         {
         }
 
-        protected override string Name()
-        {
-            return "tf_based_exists";
-        }
+        protected override string Name => "tf_based_exists";
 
         protected override float Func(int doc, FunctionValues[] valsArr)
         {
@@ -453,8 +450,8 @@ public class TestValueSources : LuceneTestCase
         // verify toString and description
         IList<ValueSource> valueSources = new List<ValueSource>(Arrays.AsList<ValueSource>(new ConstValueSource(4.1F), new ConstValueSource(1.2F), new DoubleFieldSource("some_double")));
         ValueSource vs = new AnonymousMultiBoolFunction(valueSources);
-        AssertEquals("test(const(4.1),const(1.2),double(some_double))", vs.Description());
-        LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
+        AssertEquals("test(const(4.1),const(1.2),double(some_double))", vs.Description);
+        LeafReaderContext leaf = searcher.IndexReader.Leaves[0];
         FunctionValues fv = vs.GetValues(ValueSource.NewContext(searcher), leaf);
         // doesn't matter what is the docId, verify toString
         AssertEquals("test(const(4.1),const(1.2),double(some_double)=0.0)", fv.ToString(1));
@@ -466,10 +463,7 @@ public class TestValueSources : LuceneTestCase
         {
         }
 
-        protected override string Name()
-        {
-            return "test";
-        }
+        protected override string Name => "test";
 
         protected override bool Func(int doc, FunctionValues[] vals)
         {
@@ -479,11 +473,11 @@ public class TestValueSources : LuceneTestCase
 
     public virtual void TestTF()
     {
-        Similarity saved = searcher.GetSimilarity();
+        Similarity saved = searcher.Similarity;
         try
         {
             // no norm field (so agnostic to indexed similarity)
-            searcher.SetSimilarity(new ClassicSimilarity());
+            searcher.Similarity = new ClassicSimilarity();
             ValueSource vs = new TFValueSource("bogus", "bogus", "text", new BytesRef("test"));
             AssertHits(new FunctionQuery(vs), new float[] { (float)Math.Sqrt(3D), (float)Math.Sqrt(1D) });
             AssertAllExist(vs);
@@ -497,7 +491,7 @@ public class TestValueSources : LuceneTestCase
         }
         finally
         {
-            searcher.SetSimilarity(saved);
+            searcher.Similarity = saved;
         }
     }
 
@@ -513,7 +507,7 @@ public class TestValueSources : LuceneTestCase
         // the 2 arg versions of these methods should return the exact same results as
         // the multi arg versions with a 2 element array
         // actual doc / index is not relevant for this test
-        LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
+        LeafReaderContext leaf = searcher.IndexReader.Leaves[0];
         Dictionary<object, object> context = ValueSource.NewContext(searcher);
         AllExistVs.CreateWeight(context, searcher);
         NoneExistVs.CreateWeight(context, searcher);
@@ -572,9 +566,9 @@ public class TestValueSources : LuceneTestCase
     {
         FunctionScoreQuery q = FunctionScoreQuery.BoostByValue(new AssertScoreComputedOnceQuery(new TermQuery(new Term("text", "test"))), new DoubleFieldSource("double").AsDoubleValuesSource());
         var topFieldDocs = searcher.Search(q, 1);
-        AssertTrue(topFieldDocs.scoreDocs.Length > 0);
+        AssertTrue(topFieldDocs.ScoreDocs.Length > 0);
         // assert that the query has not cached a reference to the IndexSearcher
-        FunctionScoreQuery.MultiplicativeBoostValuesSource source1 = (FunctionScoreQuery.MultiplicativeBoostValuesSource)q.GetSource();
+        FunctionScoreQuery.MultiplicativeBoostValuesSource source1 = (FunctionScoreQuery.MultiplicativeBoostValuesSource)q.Source;
         ValueSource.WrappedDoubleValuesSource source2 = (ValueSource.WrappedDoubleValuesSource)source1.boost;
         AssertNull(source2.searcher);
     }
@@ -607,8 +601,8 @@ public class TestValueSources : LuceneTestCase
 
             public override float Score()
             {
-                AssertTrue("shouldn't re-compute score", lastDocId != DocID());
-                this.lastDocId = DocID();
+                AssertTrue("shouldn't re-compute score", lastDocId != DocID);
+                this.lastDocId = DocID;
                 return @in.Score();
             }
 
@@ -624,9 +618,9 @@ public class TestValueSources : LuceneTestCase
             {
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
-                var subScorer = @in.Scorer(context);
+                var subScorer = @in.GetScorer(context);
                 if (subScorer == null)
                 {
                     return null;
@@ -665,12 +659,12 @@ public class TestValueSources : LuceneTestCase
     public virtual void TestScorerContext()
     {
         var plainQ = new TermQuery(new Term("text", "test"));
-        float origScore = searcher.Search(plainQ, 1).scoreDocs[0].score;
+        float origScore = searcher.Search(plainQ, 1).ScoreDocs[0].Score;
         // boosts the score by the value source (which is the score), thus score^2
         var scoreSquaredQ = FunctionScoreQuery.BoostByValue(plainQ, new ScoreValueSource().AsDoubleValuesSource());
         var topFieldDocs = searcher.Search(scoreSquaredQ, 1);
-        AssertTrue(topFieldDocs.scoreDocs.Length > 0);
-        AssertEquals(origScore * origScore, topFieldDocs.scoreDocs[0].score, 0.00001);
+        AssertTrue(topFieldDocs.ScoreDocs.Length > 0);
+        AssertEquals(origScore * origScore, topFieldDocs.ScoreDocs[0].Score, 0.00001);
     }
 
     internal class ScoreValueSource : ValueSource
@@ -708,10 +702,7 @@ public class TestValueSources : LuceneTestCase
             return 0;
         }
 
-        public override string Description()
-        {
-            return "score";
-        }
+        public override string Description => "score";
     }
 
     public virtual void TestBuildingFromDoubleValues()
@@ -726,7 +717,7 @@ public class TestValueSources : LuceneTestCase
         var query = new TermQuery(new Term("text", "test"));
         // Get the original scores
         TopDocs originalDocs = searcher.Search(query, documents.Count);
-        ScoreDoc[] originalScoreDocs = originalDocs.scoreDocs;
+        ScoreDoc[] originalScoreDocs = originalDocs.ScoreDocs;
         // Use a DoubleValuesSource that references the score and convert it to a ValueSource
         ValueSource scoreSource = ValueSource.FromDoubleValuesSource(DoubleValuesSource.Scores);
         // true for reverse (descending)
@@ -735,12 +726,12 @@ public class TestValueSources : LuceneTestCase
         // Search with the sort.
         //   note: used to fail with an assertion before fromDoubleValuesSource's impl was improved
         TopDocs sortedDocs = searcher.Search(query, documents.Count, sort);
-        ScoreDoc[] sortedScoreDocs = sortedDocs.scoreDocs;
+        ScoreDoc[] sortedScoreDocs = sortedDocs.ScoreDocs;
         // Verify we got the same docs in-order but don't check the scores
         AssertEquals(originalScoreDocs.Length, sortedScoreDocs.Length);
         for (int i = 0; i < originalScoreDocs.Length; i++)
         {
-            AssertEquals(originalScoreDocs[i].doc, sortedScoreDocs[i].doc);
+            AssertEquals(originalScoreDocs[i].Doc, sortedScoreDocs[i].Doc);
         }
     }
 
@@ -774,12 +765,12 @@ public class TestValueSources : LuceneTestCase
         {
             expected.CreateWeight(context, searcher);
             actual.CreateWeight(context, searcher);
-            foreach (LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext leaf in searcher.IndexReader.Leaves)
             {
                 FunctionValues expectedVals = expected.GetValues(context, leaf);
                 FunctionValues actualVals = actual.GetValues(context, leaf);
                 string msg = expected.ToString() + " ?= " + actual.ToString() + " -> ";
-                for (int i = 0; i < leaf.Reader().MaxDoc(); ++i)
+                for (int i = 0; i < leaf.Reader.MaxDoc; ++i)
                 {
                     AssertEquals(msg + i, expectedVals.Exists(i), actualVals.Exists(i));
                 }
@@ -803,7 +794,7 @@ public class TestValueSources : LuceneTestCase
 
         TopDocs docs = searcher.Search(q, documents.Count, new Sort(new SortField("id", SortFieldType.String)), true);
         CheckHits.DoCheckHits(Random(), q, "", searcher, expectedDocs);
-        CheckHits.CheckHitsQuery(q, expected, docs.scoreDocs, expectedDocs);
+        CheckHits.CheckHitsQuery(q, expected, docs.ScoreDocs, expectedDocs);
         CheckHits.CheckExplanations(q, "", searcher);
     }
 
@@ -834,10 +825,7 @@ public class TestValueSources : LuceneTestCase
             return value;
         }
 
-        public override string Description()
-        {
-            return expected ? "ALL_EXIST" : "NONE_EXIST";
-        }
+        public override string Description => expected ? "ALL_EXIST" : "NONE_EXIST";
 
         public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
         {

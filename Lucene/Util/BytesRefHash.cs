@@ -19,7 +19,7 @@ namespace Lucene.Util;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public sealed class BytesRefHash : IAccountable
 {
-    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.primitiveSizes[typeof(long)];
+    private static readonly long BaseRamBytes = RamUsageEstimator.ShallowSizeOfInstance(typeof(BytesRefHash)) + RamUsageEstimator.PrimitiveSizes[typeof(long)];
     public static readonly int DefaultCapacity = 16;
     // the following fields are needed by comparator,
     // so package private to prevent access$-methods:
@@ -122,7 +122,7 @@ public sealed class BytesRefHash : IAccountable
         Arrays.Fill(ids, -1);
         this.bytesStartArray = bytesStartArray;
         bytesStart = bytesStartArray.Init();
-        Counter bytesUsed = bytesStartArray.BytesUsed();
+        Counter bytesUsed = bytesStartArray.BytesUsed;
         this.bytesUsed = bytesUsed == null ? Counter.NewCounter() : bytesUsed;
         this.bytesUsed.AddAndGet(hashSize * (long)sizeof(int));
     }
@@ -131,17 +131,14 @@ public sealed class BytesRefHash : IAccountable
     /// Returns the number of <see cref="BytesRef"/> values in this <see cref="Lucene.Util.BytesRefHash"/>.
     /// </summary>
     /// <returns>the number of <see cref="BytesRef"/> values in this <see cref="Lucene.Util.BytesRefHash"/>.</returns>
-    public int Size()
-    {
-        return count;
-    }
+    public int Count => count;
 
     /// <summary>
     /// <para>
     /// Populates and returns a <see cref="BytesRef"/> with the bytes for the given bytesID.
     /// </para>
     /// <para>
-    /// Note: the given bytesID must be a non-negative integer less than the current size (<see cref="Size()"/>)
+    /// Note: the given bytesID must be a non-negative integer less than the current size (<see cref="Count"/>)
     /// </para>
     /// </summary>
     /// <param name="bytesID">the id</param>
@@ -160,7 +157,7 @@ public sealed class BytesRefHash : IAccountable
     /// <summary>
     /// <para>
     /// Returns the ids array in arbitrary order. Valid ids start at offset of 0 and end at a limit of
-    /// <see cref="Size()"/> - 1
+    /// <see cref="Count"/> - 1
     /// </para>
     /// <para>
     /// Note: This is a destructive operation. <see cref="Clear()"/> must be called in order to reuse
@@ -353,7 +350,7 @@ public sealed class BytesRefHash : IAccountable
     {
         if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
-        int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
+        int hashcode = DoHash(bytes.Bytes, bytes.Offset, bytes.Length);
         // final position
         int hashPos = FindHash(bytes, hashcode);
         int e = ids[hashPos];
@@ -391,7 +388,7 @@ public sealed class BytesRefHash : IAccountable
     /// <returns>the id of the given bytes, or <c>-1</c> if there is no mapping for the given bytes.</returns>
     public int Find(BytesRef bytes)
     {
-        int hashcode = DoHash(bytes.bytes, bytes.offset, bytes.length);
+        int hashcode = DoHash(bytes.Bytes, bytes.Offset, bytes.Length);
         int id = ids[FindHash(bytes, hashcode)];
         return id == -1 ? -1 : id & hashMask;
     }
@@ -400,7 +397,7 @@ public sealed class BytesRefHash : IAccountable
     {
         if (Asserts.Enabled && !(bytesStart != null))
             throw new InvalidOperationException("bytesStart is null - not initialized");
-        if (Asserts.Enabled && !(hashcode == DoHash(bytes.bytes, bytes.offset, bytes.length)))
+        if (Asserts.Enabled && !(hashcode == DoHash(bytes.Bytes, bytes.Offset, bytes.Length)))
             throw new InvalidOperationException("hashcode==DoHash(bytes.bytes,bytes.offset,bytes.length)");
         int code = hashcode;
         // final position
@@ -551,10 +548,13 @@ public sealed class BytesRefHash : IAccountable
         return bytesStart[bytesID];
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        long size = BaseRamBytes + RamUsageEstimator.SizeOfObject(bytesStart) + RamUsageEstimator.SizeOfObject(ids) + RamUsageEstimator.SizeOfObject(pool);
-        return size;
+        get
+        {
+            long size = BaseRamBytes + RamUsageEstimator.SizeOfObject(bytesStart) + RamUsageEstimator.SizeOfObject(ids) + RamUsageEstimator.SizeOfObject(pool);
+            return size;
+        }
     }
 
     /// <summary>
@@ -592,7 +592,7 @@ public sealed class BytesRefHash : IAccountable
         /// The <see cref="BytesRefHash"/> uses this reference to track it memory usage
         /// </summary>
         /// <returns>a <see cref="AtomicInt64"/> reference holding the number of bytes used by this <see cref="Lucene.Util.BytesRefHash.BytesStartArray"/>.</returns>
-        public abstract Counter BytesUsed();
+        public abstract Counter BytesUsed { get; }
     }
 
     /// <summary>
@@ -631,9 +631,6 @@ public sealed class BytesRefHash : IAccountable
             return bytesStart = new int[ArrayUtil.Oversize(initSize, sizeof(int))];
         }
 
-        public override Counter BytesUsed()
-        {
-            return bytesUsed;
-        }
+        public override Counter BytesUsed => bytesUsed;
     }
 }

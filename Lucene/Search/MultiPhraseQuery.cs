@@ -59,7 +59,7 @@ public class MultiPhraseQuery : Query
         /// <summary>
         /// Sets the phrase slop for this query.
         /// </summary>
-        /// <seealso cref="PhraseQuery.GetSlop()"/>
+        /// <seealso cref="PhraseQuery.Slop"/>
         public virtual Builder SetSlop(int s)
         {
             if (s < 0)
@@ -100,10 +100,10 @@ public class MultiPhraseQuery : Query
         {
             Objects.RequireNonNull(terms, "Term array must not be null");
             if (termArrays.Count == 0)
-                field = terms[0].Field();
+                field = terms[0].Field;
             foreach (Term term in terms)
             {
-                if (!term.Field().Equals(field))
+                if (!term.Field.Equals(field))
                 {
                     throw new ArgumentException("All phrase terms must be in the same field (" + field + "): " + term);
                 }
@@ -140,27 +140,18 @@ public class MultiPhraseQuery : Query
     /// <summary>
     /// Sets the phrase slop for this query.
     /// </summary>
-    /// <seealso cref="PhraseQuery.GetSlop()"/>
-    public virtual int GetSlop()
-    {
-        return slop;
-    }
+    /// <seealso cref="PhraseQuery.Slop"/>
+    public virtual int Slop => slop;
 
     /// <summary>
     /// Returns the arrays of arrays of terms in the multi-phrase. Do not modify!
     /// </summary>
-    public virtual Term[][] GetTermArrays()
-    {
-        return termArrays;
-    }
+    public virtual Term[][] TermArrays => termArrays;
 
     /// <summary>
     /// Returns the relative positions of terms in this phrase. Do not modify!
     /// </summary>
-    public virtual int[] GetPositions()
-    {
-        return positions;
-    }
+    public virtual int[] Positions => positions;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -224,9 +215,9 @@ public class MultiPhraseQuery : Query
                         termStates.Put(term, ts);
                     }
 
-                    if (scoreMode.NeedsScores() && ts.DocFreq() > 0)
+                    if (scoreMode.NeedsScores() && ts.DocFreq > 0)
                     {
-                        allTermStats.Add(searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
+                        allTermStats.Add(searcher.GetTermStats(term, ts.DocFreq, ts.TotalTermFreq));
                     }
                 }
             }
@@ -238,7 +229,7 @@ public class MultiPhraseQuery : Query
             }
             else
             {
-                return similarity.Scorer(boost, searcher.FieldStats(field), allTermStats.ToArray());
+                return similarity.GetScorer(boost, searcher.GetFieldStats(field), allTermStats.ToArray());
             }
         }
 
@@ -246,22 +237,22 @@ public class MultiPhraseQuery : Query
         {
             if (Asserts.Enabled && !(this.pclass.termArrays.Length != 0))
                 throw new InvalidOperationException("termArrays.length!=0");
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PhraseQuery.PostingsAndFreq[] postingsFreqs = new PhraseQuery.PostingsAndFreq[this.pclass.termArrays.Length];
-            Terms fieldTerms = reader.Terms(field);
+            Terms fieldTerms = reader.GetTerms(field);
             if (fieldTerms == null)
             {
                 return null;
             }
 
             // TODO: move this check to createWeight to happen earlier to the user?
-            if (fieldTerms.HasPositions() == false)
+            if (fieldTerms.HasPositions == false)
             {
-                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data;" + " cannot run MultiPhraseQuery (phrase=" + GetQuery() + ")");
+                throw new InvalidOperationException("field \"" + field + "\" was indexed without position data;" + " cannot run MultiPhraseQuery (phrase=" + Query + ")");
             }
 
             // Reuse single TermsEnum below:
-            TermsEnum termsEnum = fieldTerms.GetEnumerator();
+            TermsEnum termsEnum = fieldTerms.GetIterator();
             float totalMatchCost = 0;
             for (int pos = 0; pos < postingsFreqs.Length; pos++)
             {
@@ -273,9 +264,9 @@ public class MultiPhraseQuery : Query
                     TermState? termState = supplier == null ? null : supplier();
                     if (termState != null)
                     {
-                        termsEnum.SeekExact(term.Bytes(), termState);
-                        postings.Add(termsEnum.Postings(null, exposeOffsets ? PostingsEnum.All : PostingsEnum.Positions));
-                        totalMatchCost += PhraseQuery.TermPositionsCost(termsEnum);
+                        termsEnum.SeekExact(term.Bytes, termState);
+                        postings.Add(termsEnum.GetPostings(null, exposeOffsets ? PostingsEnum.All : PostingsEnum.Positions));
+                        totalMatchCost += PhraseQuery.GetTermPositionsCost(termsEnum);
                     }
                 }
 
@@ -357,7 +348,7 @@ public class MultiPhraseQuery : Query
                 buffer.Append("(");
                 for (int j = 0; j < terms.Length; j++)
                 {
-                    buffer.Append(terms[j].Text());
+                    buffer.Append(terms[j].Text);
                     if (j < terms.Length - 1)
                         buffer.Append(" ");
                 }
@@ -366,7 +357,7 @@ public class MultiPhraseQuery : Query
             }
             else
             {
-                buffer.Append(terms[0].Text());
+                buffer.Append(terms[0].Text);
             }
 
             lastPos = position;
@@ -400,7 +391,7 @@ public class MultiPhraseQuery : Query
     /// </summary>
     public override int GetHashCode()
     {
-        return ClassHash() ^ slop ^ TermArraysHashCode() ^ Arrays.GetHashCode(positions);
+        return ClassHash ^ slop ^ TermArraysHashCode() ^ Arrays.GetHashCode(positions);
     }
 
     // Breakout calculation of the termArrays hashcode
@@ -441,7 +432,7 @@ public class MultiPhraseQuery : Query
     /// Takes the logical union of multiple PostingsEnum iterators.
     /// </para>
     /// <para>
-    /// Note: positions are merged during freq()
+    /// Note: positions are merged during Freq
     /// </para>
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
@@ -469,41 +460,44 @@ public class MultiPhraseQuery : Query
         internal readonly PostingsEnum[] subs;
         public UnionPostingsEnum(ICollection<PostingsEnum> subs)
         {
-            docsQueue = PriorityQueue<PostingsEnum>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsEnum>(v => v.DocID()));
+            docsQueue = PriorityQueue<PostingsEnum>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsEnum>(v => v.DocID));
             long cost = 0;
             foreach (PostingsEnum sub in subs)
             {
                 docsQueue.Add(sub);
-                cost += sub.Cost();
+                cost += sub.Cost;
             }
 
             this.cost = cost;
             this.subs = subs.ToArray();
         }
 
-        public override int Freq()
+        public override int Freq
         {
-            int doc = DocID();
-            if (doc != posQueueDoc)
+            get
             {
-                posQueue.Clear();
-                foreach (PostingsEnum sub in subs)
+                int doc = DocID;
+                if (doc != posQueueDoc)
                 {
-                    if (sub.DocID() == doc)
+                    posQueue.Clear();
+                    foreach (PostingsEnum sub in subs)
                     {
-                        int freq = sub.Freq();
-                        for (int i = 0; i < freq; i++)
+                        if (sub.DocID == doc)
                         {
-                            posQueue.Add(sub.NextPosition());
+                            int freq = sub.Freq;
+                            for (int i = 0; i < freq; i++)
+                            {
+                                posQueue.Add(sub.NextPosition());
+                            }
                         }
                     }
+
+                    posQueue.Sort();
+                    posQueueDoc = doc;
                 }
 
-                posQueue.Sort();
-                posQueueDoc = doc;
+                return posQueue.Count;
             }
-
-            return posQueue.Size();
         }
 
         public override int NextPosition()
@@ -511,51 +505,51 @@ public class MultiPhraseQuery : Query
             return posQueue.Next();
         }
 
-        public override int DocID()
-        {
-            return docsQueue.Top().DocID();
-        }
+        public override int DocID => docsQueue.Top.DocID;
 
         public override int NextDoc()
         {
-            PostingsEnum top = docsQueue.Top();
-            int doc = top.DocID();
+            PostingsEnum top = docsQueue.Top;
+            int doc = top.DocID;
             do
             {
                 top.NextDoc();
                 top = docsQueue.UpdateTop();
             }
-            while (top.DocID() == doc);
-            return top.DocID();
+            while (top.DocID == doc);
+            return top.DocID;
         }
 
         public override int Advance(int target)
         {
-            PostingsEnum top = docsQueue.Top();
+            PostingsEnum top = docsQueue.Top;
             do
             {
                 top.Advance(target);
                 top = docsQueue.UpdateTop();
             }
-            while (top.DocID() < target);
-            return top.DocID();
+            while (top.DocID < target);
+            return top.DocID;
         }
 
-        public override long Cost()
+        public override long Cost => cost;
+
+        public override int StartOffset
         {
-            return cost;
+            get
+            {
+                // offsets are unsupported
+                return -1;
+            }
         }
 
-        public override int StartOffset()
+        public override int EndOffset
         {
-            // offsets are unsupported
-            return -1;
-        }
-
-        public override int EndOffset()
-        {
-            // offsets are unsupported
-            return -1;
+            get
+            {
+                // offsets are unsupported
+                return -1;
+            }
         }
 
         public override BytesRef GetPayload()
@@ -602,10 +596,7 @@ public class MultiPhraseQuery : Query
                 size = 0;
             }
 
-            internal virtual int Size()
-            {
-                return size;
-            }
+            internal virtual int Count => size;
 
             private void GrowArray()
             {
@@ -649,29 +640,32 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        public override int Freq()
+        public override int Freq
         {
-            int doc = DocID();
-            if (doc == posQueueDoc)
+            get
             {
+                int doc = DocID;
+                if (doc == posQueueDoc)
+                {
+                    return freq;
+                }
+
+                freq = 0;
+                started = false;
+                posQueue.Clear();
+                foreach (PostingsAndPosition pp in subs)
+                {
+                    if (pp.pe.DocID == doc)
+                    {
+                        pp.pos = pp.pe.NextPosition();
+                        pp.upto = pp.pe.Freq;
+                        posQueue.Add(pp);
+                        freq += pp.upto;
+                    }
+                }
+
                 return freq;
             }
-
-            freq = 0;
-            started = false;
-            posQueue.Clear();
-            foreach (PostingsAndPosition pp in subs)
-            {
-                if (pp.pe.DocID() == doc)
-                {
-                    pp.pos = pp.pe.NextPosition();
-                    pp.upto = pp.pe.Freq();
-                    posQueue.Add(pp);
-                    freq += pp.upto;
-                }
-            }
-
-            return freq;
         }
 
         public override int NextPosition()
@@ -679,34 +673,28 @@ public class MultiPhraseQuery : Query
             if (started == false)
             {
                 started = true;
-                return posQueue.Top().pos;
+                return posQueue.Top.pos;
             }
 
-            if (posQueue.Top().upto == 1)
+            if (posQueue.Top.upto == 1)
             {
                 posQueue.Pop();
-                return posQueue.Top().pos;
+                return posQueue.Top.pos;
             }
 
-            posQueue.Top().pos = posQueue.Top().pe.NextPosition();
-            posQueue.Top().upto--;
+            posQueue.Top.pos = posQueue.Top.pe.NextPosition();
+            posQueue.Top.upto--;
             posQueue.UpdateTop();
-            return posQueue.Top().pos;
+            return posQueue.Top.pos;
         }
 
-        public override int StartOffset()
-        {
-            return posQueue.Top().pe.StartOffset();
-        }
+        public override int StartOffset => posQueue.Top.pe.StartOffset;
 
-        public override int EndOffset()
-        {
-            return posQueue.Top().pe.EndOffset();
-        }
+        public override int EndOffset => posQueue.Top.pe.EndOffset;
 
         public override BytesRef GetPayload()
         {
-            return posQueue.Top().pe.GetPayload();
+            return posQueue.Top.pe.GetPayload();
         }
     }
 }

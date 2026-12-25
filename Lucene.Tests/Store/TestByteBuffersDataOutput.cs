@@ -99,15 +99,15 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     public void TestSanity()
     {
         ByteBuffersDataOutput o = NewInstance();
-        AssertEquals(0, o.Size());
+        AssertEquals(0, o.Count);
         AssertEquals(0, o.ToArrayCopy().Length);
-        AssertEquals(0, o.RamBytesUsed());
+        AssertEquals(0, o.RamBytesUsed);
         o.WriteByte((byte)1);
-        AssertEquals(1, o.Size());
-        AssertTrue(o.RamBytesUsed() > 0);
+        AssertEquals(1, o.Count);
+        AssertTrue(o.RamBytesUsed > 0);
         AssertArrayEquals(new byte[] { 1 }, o.ToArrayCopy());
         o.WriteBytes(new byte[] { 2, 3, 4 }, 3);
-        AssertEquals(4, o.Size());
+        AssertEquals(4, o.Count);
         AssertArrayEquals(new byte[] { 1, 2, 3, 4 }, o.ToArrayCopy());
     }
 
@@ -122,7 +122,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         src.Position = offset;
         src.Limit = offset + len;
         o.WriteBytes(src);
-        AssertEquals(len, o.Size());
+        AssertEquals(len, o.Count);
         JUnitAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
@@ -144,7 +144,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         int offset = TestUtil.NextInt(Random(), 0, 100);
         int len = bytes.Length - offset;
         o.WriteBytes(bytes, offset, len);
-        AssertEquals(len, o.Size());
+        AssertEquals(len, o.Count);
         JUnitAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
@@ -174,8 +174,8 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         @out.WriteString(s);
 
         ByteBuffersDataInput @in = @out.ToDataInput();
-        AssertEquals(expected.length, @in.ReadVInt());
-        byte[] actual = new byte[expected.length];
+        AssertEquals(expected.Length, @in.ReadVInt());
+        byte[] actual = new byte[expected.Length];
         @in.ReadBytes(actual, 0, actual.Length);
         AssertEquals(expected, new BytesRef(actual));
     }
@@ -242,7 +242,7 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         long len = int.MaxValue + (long)TestUtil.NextInt(Random(), 1, 3 * blockSize);
         o.CopyBytes(@in, len);
         AssertEquals(len, bytesRead[0]);
-        AssertEquals(prefix + len, o.Size());
+        AssertEquals(prefix + len, o.Count);
     }
 
     private sealed class AnonymousDataInput(long[] bytesRead) : DataInput
@@ -297,17 +297,17 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         // Empty output requires no RAM
-        AssertEquals(0, @out.RamBytesUsed());
+        AssertEquals(0, @out.RamBytesUsed);
         // Non-empty buffer requires RAM
         @out.WriteInt(4);
-        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        AssertEquals(@out.RamBytesUsed, ComputeRamBytesUsed(@out));
         // Make sure this keeps working with multiple backing buffers
         while (@out.ToBufferList().Count < 2)
         {
             @out.WriteLong(42);
         }
 
-        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        AssertEquals(@out.RamBytesUsed, ComputeRamBytesUsed(@out));
         // Make sure this keeps working when increasing the block size
         int currentBlockCapacity = @out.ToBufferList()[0].Capacity;
         do
@@ -315,18 +315,18 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
             @out.WriteLong(42);
         }
         while (@out.ToBufferList()[0].Capacity == currentBlockCapacity);
-        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        AssertEquals(@out.RamBytesUsed, ComputeRamBytesUsed(@out));
         // Back to zero after a clear
         @out.Reset();
-        AssertEquals(0, @out.RamBytesUsed());
+        AssertEquals(0, @out.RamBytesUsed);
         // And back to non-empty
         @out.WriteInt(4);
-        AssertEquals(@out.RamBytesUsed(), ComputeRamBytesUsed(@out));
+        AssertEquals(@out.RamBytesUsed, ComputeRamBytesUsed(@out));
     }
 
     private static long ComputeRamBytesUsed(ByteBuffersDataOutput @out)
     {
-        if (@out.Size() == 0)
+        if (@out.Count == 0)
         {
             return 0;
         }

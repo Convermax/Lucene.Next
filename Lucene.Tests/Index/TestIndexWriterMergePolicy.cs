@@ -41,12 +41,12 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             MergePolicy.MergeSpecification spec = null;
             for (int start = 0; start <= segments.Count - mergeFactor;)
             {
-                int startDocCount = segments[start].info.MaxDoc();
+                int startDocCount = segments[start].Info.MaxDoc;
                 // Now search for the right-most segment that could be merged with the start segment
                 int end = start + 1;
                 for (int i = segments.Count - 1; i > start; --i)
                 {
-                    int docCount = segments[i].info.MaxDoc();
+                    int docCount = segments[i].Info.MaxDoc;
                     if ((long)docCount * mergeFactor > startDocCount && docCount < (long)mergeFactor * startDocCount)
                     {
                         end = i + 1;
@@ -110,7 +110,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
             AddDoc(writer);
             CheckInvariants(writer);
-            if (writer.GetNumBufferedDocuments() + writer.GetSegmentCount() >= 18)
+            if (writer.NumBufferedDocuments + writer.SegmentCount >= 18)
             {
                 noOverMerge = true;
             }
@@ -149,7 +149,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             CheckInvariants(writer);
         }
 
-        ((MockMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(5);
+        ((MockMergePolicy)writer.Config.MergePolicy).SetMergeFactor(5);
         // merge policy only fixes segments on levels where merges
         // have been triggered, so check invariants after all adds
         for (int i = 0; i < 10; i++)
@@ -238,7 +238,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         writer.WaitForMerges();
         writer.Commit();
         CheckInvariants(writer);
-        AssertEquals(10, writer.GetDocStats().maxDoc);
+        AssertEquals(10, writer.GetDocStats().MaxDoc);
         writer.Dispose();
         dir.Dispose();
     }
@@ -253,11 +253,11 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     private void CheckInvariants(IndexWriter writer)
     {
         writer.WaitForMerges();
-        int maxBufferedDocs = writer.GetConfig().GetMaxBufferedDocs();
-        int mergeFactor = ((MockMergePolicy)writer.GetConfig().GetMergePolicy()).GetMergeFactor();
-        int ramSegmentCount = writer.GetNumBufferedDocuments();
+        int maxBufferedDocs = writer.Config.MaxBufferedDocs;
+        int mergeFactor = ((MockMergePolicy)writer.Config.MergePolicy).GetMergeFactor();
+        int ramSegmentCount = writer.NumBufferedDocuments;
         AssertTrue(ramSegmentCount < maxBufferedDocs);
-        int segmentCount = writer.GetSegmentCount();
+        int segmentCount = writer.SegmentCount;
         int lowerBound = int.MaxValue;
         for (int i = 0; i < segmentCount; ++i)
         {
@@ -295,7 +295,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
-        AssertEquals(5, firstReader.Leaves().Count);
+        AssertEquals(5, firstReader.Leaves.Count);
         firstReader.Dispose();
         // When this writer closes, it does not merge on commit.
         firstWriter.Dispose();
@@ -303,19 +303,19 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         IndexWriter writerWithMergePolicy = new IndexWriter(dir, iwc);
         // No changes. Refresh doesn't trigger a merge.
         DirectoryReader unmergedReader = DirectoryReader.Open(writerWithMergePolicy);
-        AssertEquals(5, unmergedReader.Leaves().Count);
+        AssertEquals(5, unmergedReader.Leaves.Count);
         unmergedReader.Dispose();
         // Do merge on commit.
         writerWithMergePolicy.Commit();
         //
-        AssertEquals(1, writerWithMergePolicy.GetSegmentCount());
+        AssertEquals(1, writerWithMergePolicy.SegmentCount);
         DirectoryReader mergedReader = DirectoryReader.Open(writerWithMergePolicy);
-        AssertEquals(1, mergedReader.Leaves().Count);
+        AssertEquals(1, mergedReader.Leaves.Count);
         mergedReader.Dispose();
         using (IndexReader reader = DirectoryReader.Open(writerWithMergePolicy))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            AssertEquals(5, reader.NumDocs());
+            AssertEquals(5, reader.NumDocs);
             AssertEquals(5, searcher.Count(MatchAllDocsQuery.Instance));
         }
 
@@ -335,7 +335,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
-        AssertEquals(5, firstReader.Leaves().Count);
+        AssertEquals(5, firstReader.Leaves.Count);
         firstReader.Dispose();
         // When this writer closes, it does not merge on commit.
         firstWriter.Dispose();
@@ -344,13 +344,13 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         IndexWriter writerWithMergePolicy = new IndexWriter(dir, iwc);
         // No changes. Refresh doesn't trigger a merge.
         DirectoryReader unmergedReader = DirectoryReader.Open(writerWithMergePolicy);
-        AssertEquals(5, unmergedReader.Leaves().Count);
+        AssertEquals(5, unmergedReader.Leaves.Count);
         unmergedReader.Dispose();
         AssertFalse(eventListener.IsEventsRecorded());
         // Do merge on commit.
         writerWithMergePolicy.Commit();
         //
-        AssertEquals(1, writerWithMergePolicy.GetSegmentCount());
+        AssertEquals(1, writerWithMergePolicy.SegmentCount);
         AssertTrue(eventListener.IsEventsRecorded());
         writerWithMergePolicy.Dispose();
         dir.Dispose();
@@ -414,14 +414,14 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 t.Join();
                 using (DirectoryReader open = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(directory), "soft_delete"))
                 {
-                    AssertEquals(expectedNumDocs, open.NumDocs());
-                    AssertEquals("we should not have any deletes", expectedNumDocs, open.MaxDoc());
+                    AssertEquals(expectedNumDocs, open.NumDocs);
+                    AssertEquals("we should not have any deletes", expectedNumDocs, open.MaxDoc);
                 }
 
                 using (DirectoryReader open = DirectoryReader.Open(writer))
                 {
-                    AssertEquals(expectedNumDocs, open.NumDocs());
-                    AssertEquals("we should not have one delete", expectedNumDocs + 1, open.MaxDoc());
+                    AssertEquals(expectedNumDocs, open.NumDocs);
+                    AssertEquals("we should not have one delete", expectedNumDocs + 1, open.MaxDoc);
                 }
             }
         }
@@ -572,7 +572,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                     {
                         using (DirectoryReader reader = DirectoryReader.Open(writer))
                         {
-                            AssertEquals(2, reader.MaxDoc());
+                            AssertEquals(2, reader.MaxDoc);
                         }
                     }
                     catch (IOException e)
@@ -652,7 +652,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         protected override void DoAfterFlush()
         {
-            if (mergeAndFail.Get() && HasPendingMerges())
+            if (mergeAndFail.Get() && HasPendingMerges)
             {
                 ExecuteMerge(MergeTrigger.GetReader);
                 throw new Exception("boom");
@@ -730,7 +730,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                         {
                             using (DirectoryReader reader = writer.GetReader())
                             {
-                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
+                                AssertEquals(1, new IndexSearcher(reader).Search(new TermQuery(new Term("id", "1")), 10).TotalHits.Value);
                             }
                         }
                         else
@@ -743,7 +743,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                             using (DirectoryReader @delegate = DirectoryReader.Open(directory))
                             using (DirectoryReader open = new SoftDeletesDirectoryReaderWrapper(@delegate, "___soft_deletes"))
                             {
-                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).totalHits.value);
+                                AssertEquals(1, new IndexSearcher(open).Search(new TermQuery(new Term("id", "1")), 10).TotalHits.Value);
                             }
                         }
 
@@ -774,7 +774,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
-        AssertEquals(5, firstReader.Leaves().Count);
+        AssertEquals(5, firstReader.Leaves.Count);
         firstReader.Dispose();
         // When this writer closes, it does not merge on commit.
         firstWriter.Dispose();
@@ -783,14 +783,14 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         using (DirectoryReader unmergedReader = DirectoryReader.Open(dir))
         {
             // No changes. GetReader doesn't trigger a merge.
-            AssertEquals(5, unmergedReader.Leaves().Count);
+            AssertEquals(5, unmergedReader.Leaves.Count);
         }
 
         TestIndexWriter.AddDoc(writerWithMergePolicy);
         using (DirectoryReader mergedReader = DirectoryReader.Open(writerWithMergePolicy))
         {
             // Doc added, do merge on getReader.
-            AssertEquals(1, mergedReader.Leaves().Count);
+            AssertEquals(1, mergedReader.Leaves.Count);
         }
 
         writerWithMergePolicy.Dispose();
@@ -813,7 +813,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 IList<SegmentCommitInfo> nonMergingSegments = new List<SegmentCommitInfo>();
                 foreach (SegmentCommitInfo sci in segmentInfos)
                 {
-                    if (mergeContext.GetMergingSegments().Contains(sci) == false)
+                    if (mergeContext.MergingSegments.Contains(sci) == false)
                     {
                         nonMergingSegments.Add(sci);
                     }
@@ -834,7 +834,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     public virtual void TestSetDiagnostics()
     {
         LogMergePolicy logMp = NewLogMergePolicy(4);
-        logMp.SetTargetSearchConcurrency(1);
+        logMp.TargetSearchConcurrency = 1;
         MergePolicy myMergePolicy = new AnonymousFilterMergePolicy(logMp);
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(myMergePolicy).SetMaxBufferedDocs(2));
@@ -849,9 +849,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         bool hasOneMergedSegment = false;
         foreach (SegmentCommitInfo sci in si)
         {
-            if (IndexWriter.SourceMerge.Equals(sci.info.GetDiagnostics()[IndexWriter.Source]))
+            if (IndexWriter.SourceMerge.Equals(sci.Info.Diagnostics[IndexWriter.Source]))
             {
-                AssertEquals("my_merge_policy", sci.info.GetDiagnostics()["merge_policy"]);
+                AssertEquals("my_merge_policy", sci.Info.Diagnostics["merge_policy"]);
                 hasOneMergedSegment = true;
             }
         }
@@ -870,7 +870,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         public override void SetMergeInfo(SegmentCommitInfo info)
         {
             base.SetMergeInfo(info);
-            info.info.AddDiagnostics(Collections.SingletonMap("merge_policy", "my_merge_policy"));
+            info.Info.AddDiagnostics(Collections.SingletonMap("merge_policy", "my_merge_policy"));
         }
     }
 
@@ -898,7 +898,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             }
 
             MergePolicy.MergeSpecification newSpec = new MergePolicy.MergeSpecification();
-            foreach (MergePolicy.OneMerge merge in spec.merges)
+            foreach (MergePolicy.OneMerge merge in spec.Merges)
             {
                 newSpec.Add(new AnonymousOneMerge(merge));
             }
@@ -944,10 +944,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return new MockAssertFileExistIndexInput(sliceDescription, slice, filePath);
         }
 
-        public override long GetFilePointer()
-        {
-            return @delegate.GetFilePointer();
-        }
+        public override long FilePointer => @delegate.FilePointer;
 
         public override void Seek(long pos)
         {
@@ -955,10 +952,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             @delegate.Seek(pos);
         }
 
-        public override long Length()
-        {
-            return @delegate.Length();
-        }
+        public override long Length => @delegate.Length;
 
         public override byte ReadByte()
         {
@@ -980,7 +974,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForMergeFinished = new CountDownLatch(1);
         FileSystemInfo path = CreateTempDir("testForceMergeDVUpdateFileWithConcurrentFlush");
         Directory mockDirectory = new AnonymousFilterDirectory(NewFSDirectory(path), path);
-        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, new AnonymousLogDocMergePolicy()), (merge) => new AnonymousOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate));
+        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, new AnonymousLogDocMergePolicy()), (merge) => new AnonymousOneMerge1(merge.Segments, waitForInitMergeReader, waitForDVUpdate));
         IndexWriter writer = new IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy).SetSoftDeletesField("soft_delete"));
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
@@ -1104,7 +1098,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         firstWriter.SoftUpdateDocument(new Term("id", "2"), doc, field);
         firstWriter.Flush();
         DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
-        AssertEquals(2, firstReader.Leaves().Count);
+        AssertEquals(2, firstReader.Leaves.Count);
         firstReader.Dispose();
         firstWriter.Dispose();
         ConcurrentMergeScheduler mockConcurrentMergeScheduler = new AnonymousConcurrentMergeScheduler(waitForInitMergeReader, waitForDVUpdate);
@@ -1132,7 +1126,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         t.Start();
         using (DirectoryReader mergedReader = DirectoryReader.Open(writerWithMergePolicy))
         {
-            AssertEquals(1, mergedReader.Leaves().Count);
+            AssertEquals(1, mergedReader.Leaves.Count);
         }
 
         writerWithMergePolicy.Dispose();
@@ -1203,7 +1197,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         firstWriter.SoftUpdateDocument(new Term("id", "2"), doc, field);
         firstWriter.Flush();
         DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
-        AssertEquals(2, firstReader.Leaves().Count);
+        AssertEquals(2, firstReader.Leaves.Count);
         firstReader.Dispose();
         firstWriter.Dispose();
         ConcurrentMergeScheduler mockConcurrentMergeScheduler = new AnonymousConcurrentMergeScheduler1(waitForInitMergeReader, waitForDVUpdate);
@@ -1230,7 +1224,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         });
         t.Start();
         writerWithMergePolicy.Commit();
-        AssertEquals(2, writerWithMergePolicy.GetSegmentCount());
+        AssertEquals(2, writerWithMergePolicy.SegmentCount);
         writerWithMergePolicy.Dispose();
         mockDirectory.Dispose();
     }
@@ -1280,7 +1274,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
     {
         FileSystemInfo path = CreateTempDir("testForceMergeWithPendingHardAndSoftDeleteFile");
         Directory mockDirectory = new AnonymousFilterDirectory3(NewFSDirectory(path), path);
-        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new AnonymousTieredMergePolicy(), (merge) => new MergePolicy.OneMerge(merge.segments));
+        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new AnonymousTieredMergePolicy(), (merge) => new MergePolicy.OneMerge(merge.Segments));
         IndexWriter writer = new IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy));
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));

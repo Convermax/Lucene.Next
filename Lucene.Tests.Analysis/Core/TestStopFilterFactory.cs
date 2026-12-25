@@ -14,12 +14,12 @@ public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
         CharArraySet words = factory.GetStopWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
-        AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
+        AssertTrue(factory.IsIgnoreCase + " does not equal: " + true, factory.IsIgnoreCase == true);
         factory = (StopFilterFactory)TokenFilterFactory("Stop", "words", "stop-1.txt, stop-2.txt", "ignoreCase", "true");
         words = factory.GetStopWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
-        AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
+        AssertTrue(factory.IsIgnoreCase + " does not equal: " + true, factory.IsIgnoreCase == true);
         factory = (StopFilterFactory)TokenFilterFactory("Stop", "words", "stop-snowball.txt", "format", "snowball", "ignoreCase", "true");
         words = factory.GetStopWords();
         AssertEquals(8, words.Count);
@@ -34,7 +34,7 @@ public class TestStopFilterFactory : BaseTokenStreamFactoryTestCase
         // defaults
         factory = (StopFilterFactory)TokenFilterFactory("Stop");
         AssertEquals(EnglishAnalyzer.EnglishStopWordsSet, factory.GetStopWords());
-        AssertEquals(false, factory.IsIgnoreCase());
+        AssertEquals(false, factory.IsIgnoreCase);
     }
 
     /// <summary>

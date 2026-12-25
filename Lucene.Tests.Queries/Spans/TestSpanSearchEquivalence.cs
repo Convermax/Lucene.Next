@@ -141,7 +141,7 @@ public class TestSpanSearchEquivalence : SearchEquivalenceTestBase
             SpanQuery(new SpanTermQuery(t2))
         };
         SpanQuery q1 = SpanQuery(new SpanNearQuery(subquery, 0, true));
-        PhraseQuery q2 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q2 = new PhraseQuery(t1.Field, t1.Bytes, t2.Bytes);
         if (t1.Equals(t2))
         {
             AssertSameSet(q1, q2);

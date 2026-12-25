@@ -57,14 +57,14 @@ public sealed class Inflater
         end = offset + length;
     }
 
-    public bool NeedsInput() => position == end;
+    public bool NeedsInput => position == end;
 
     /// <summary>
     /// A raw stream does not say that it needs one
     /// </summary>
-    public bool NeedsDictionary() => false;
+    public bool NeedsDictionary => false;
 
-    public bool Finished() => finished;
+    public bool Finished => finished;
 
     /// <exception cref="DataFormatException">when the input is damaged</exception>
     public int Inflate(byte[] output, int offset, int length)

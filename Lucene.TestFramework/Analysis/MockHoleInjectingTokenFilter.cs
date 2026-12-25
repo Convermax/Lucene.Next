@@ -31,19 +31,19 @@ public sealed class MockHoleInjectingTokenFilter : TokenFilter
     {
         if (input.IncrementToken())
         {
-            int posInc = posIncAtt.GetPositionIncrement();
+            int posInc = posIncAtt.PositionIncrement;
             int nextPos = pos + posInc;
             // Carefully inject a hole only where it won't mess up
             // the graph:
             if (posInc > 0 && maxPos <= nextPos && random.NextInt(5) == 3)
             {
                 int holeSize = TestUtil.NextInt(random, 1, 5);
-                posIncAtt.SetPositionIncrement(posInc + holeSize);
+                posIncAtt.PositionIncrement = posInc + holeSize;
                 nextPos += holeSize;
             }
 
             pos = nextPos;
-            maxPos = Math.Max(maxPos, pos + posLenAtt.GetPositionLength());
+            maxPos = Math.Max(maxPos, pos + posLenAtt.PositionLength);
             return true;
         }
         else

@@ -21,7 +21,7 @@ public sealed class CommandLineUtil
     /// <returns>the new FSDirectory instance</returns>
     public static FSDirectory NewFSDirectory(string clazzName, FileSystemInfo path)
     {
-        return NewFSDirectory(clazzName, path, FSLockFactory.GetDefault());
+        return NewFSDirectory(clazzName, path, FSLockFactory.Default);
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public sealed class CommandLineUtil
     /// <exception cref="Exception">If the constructor throws an exception</exception>
     public static FSDirectory NewFSDirectory(Type clazz, FileSystemInfo path)
     {
-        return NewFSDirectory(clazz, path, FSLockFactory.GetDefault());
+        return NewFSDirectory(clazz, path, FSLockFactory.Default);
     }
 
     /// <summary>

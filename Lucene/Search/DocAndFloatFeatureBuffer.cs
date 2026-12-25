@@ -13,15 +13,15 @@ public sealed class DocAndFloatFeatureBuffer
     /// <summary>
     /// Doc IDs
     /// </summary>
-    public int[] docs = IntsRef.EmptyInts;
+    public int[] Docs = IntsRef.EmptyInts;
     /// <summary>
     /// Float-valued features
     /// </summary>
-    public float[] features = EmptyFloats;
+    public float[] Features = EmptyFloats;
     /// <summary>
     /// Number of valid entries in the doc ID and float-valued feature arrays.
     /// </summary>
-    public int size;
+    public int Size;
     /// <summary>
     /// Sole constructor.
     /// </summary>
@@ -34,10 +34,10 @@ public sealed class DocAndFloatFeatureBuffer
     /// </summary>
     public void GrowNoCopy(int minSize)
     {
-        if (docs.Length < minSize)
+        if (Docs.Length < minSize)
         {
-            docs = ArrayUtil.GrowNoCopy(docs, minSize);
-            features = new float[docs.Length];
+            Docs = ArrayUtil.GrowNoCopy(Docs, minSize);
+            Features = new float[Docs.Length];
         }
     }
 
@@ -47,16 +47,16 @@ public sealed class DocAndFloatFeatureBuffer
     public void Apply(IBits liveDocs)
     {
         int newSize = 0;
-        for (int i = 0; i < size; ++i)
+        for (int i = 0; i < Size; ++i)
         {
-            if (liveDocs[docs[i]])
+            if (liveDocs[Docs[i]])
             {
-                docs[newSize] = docs[i];
-                features[newSize] = features[i];
+                Docs[newSize] = Docs[i];
+                Features[newSize] = Features[i];
                 newSize++;
             }
         }
 
-        this.size = newSize;
+        this.Size = newSize;
     }
 }

@@ -16,7 +16,7 @@ public class TestRegExp : LuceneTestCase
     {
         RegExp r = new RegExp("a(b+|c+)d");
         Automaton a = r.ToAutomaton();
-        AssertTrue(a.IsDeterministic());
+        AssertTrue(a.IsDeterministic);
         CharacterRunAutomaton run = new CharacterRunAutomaton(a);
         AssertTrue(run.Run("abbbbbd"));
         AssertTrue(run.Run("acd"));
@@ -284,14 +284,14 @@ public class TestRegExp : LuceneTestCase
         Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DefaultDeterminizeWorkLimit);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
         BytesRef br = NewBytesRef(docValue);
-        AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length, ((IByteRunnable)bytesMatcher).Run(br.bytes, br.offset, br.length));
+        AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length, ((IByteRunnable)bytesMatcher).Run(br.Bytes, br.Offset, br.Length));
         if (caseSensitiveQuery == false)
         {
             RegExp caseSensitiveRegex = new RegExp(regexPattern);
             Automaton csAutomaton = caseSensitiveRegex.ToAutomaton();
             csAutomaton = Operations.Determinize(csAutomaton, Operations.DefaultDeterminizeWorkLimit);
             ByteRunAutomaton csBytesMatcher = new ByteRunAutomaton(csAutomaton);
-            AssertFalse("[" + regexPattern + "] with case sensitive setting should not match [" + docValue + "]", ((IByteRunnable)csBytesMatcher).Run(br.bytes, br.offset, br.length));
+            AssertFalse("[" + regexPattern + "] with case sensitive setting should not match [" + docValue + "]", ((IByteRunnable)csBytesMatcher).Run(br.Bytes, br.Offset, br.Length));
         }
 
         return regexPattern;

@@ -64,7 +64,7 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
             if ((uncaughtExceptionHandler ?? defaultUncaughtExceptionHandler) is { } handler)
                 handler(this, ex);
             else
-                Console.Error.WriteLine($"Exception in thread \"{GetName()}\" {ex}");
+                Console.Error.WriteLine($"Exception in thread \"{Name}\" {ex}");
         }
     }
 
@@ -84,14 +84,10 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         defaultUncaughtExceptionHandler = handler;
     }
 
-    public string GetName()
+    public string Name
     {
-        return ThreadingUtils.GetName(thread);
-    }
-
-    public void SetName(string name)
-    {
-        this.thread.Name = name;
+        get => ThreadingUtils.GetName(thread);
+        set => this.thread.Name = value;
     }
 
     public void SetDaemon(bool set)
@@ -99,10 +95,7 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         thread.IsBackground = set;
     }
 
-    public bool IsAlive()
-    {
-        return thread.IsAlive;
-    }
+    public bool IsAlive => thread.IsAlive;
 
     public void Start()
     {
@@ -134,15 +127,15 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         throw new NotImplementedException();
     }
 
-    public StackTraceElement[] GetStackTrace()
+    public StackTraceElement[] StackTrace
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 
-    public ThreadState GetState()
-    {
-        return thread.ThreadState;
-    }
+    public ThreadState State => thread.ThreadState;
 
     public void Sleep(int v)
     {

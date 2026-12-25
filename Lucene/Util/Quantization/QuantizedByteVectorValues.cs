@@ -33,25 +33,25 @@ public abstract class QuantizedByteVectorValues : BaseQuantizedByteVectorValues
     /// <summary>
     /// </summary>
     /// <returns>the quantizer used to quantize the vectors</returns>
-    public abstract OptimizedScalarQuantizer GetQuantizer();
+    public abstract OptimizedScalarQuantizer Quantizer { get; }
     /// <summary>
     /// </summary>
     /// <returns>the scalar encoding used to pack the stored vectors.</returns>
-    public abstract ScalarEncoding GetScalarEncoding();
+    public abstract ScalarEncoding ScalarEncoding { get; }
     /// <summary>
     /// </summary>
     /// <returns>the centroid used to center the vectors prior to quantization</returns>
-    public abstract float[] GetCentroid();
+    public abstract float[] Centroid { get; }
     /// <summary>
     /// </summary>
     /// <returns>the dot product of the centroid.</returns>
-    public abstract float GetCentroidDP();
+    public abstract float CentroidDP { get; }
     public abstract override QuantizedByteVectorValues Copy();
 }
 
 public static class ScalarEncodingUtils
 {
-    record ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim, byte queryBits, int queryBitsPerDim)
+    record ScalarEncodingInfo(int WireNumber, byte Bits, int BitsPerDim, byte QueryBits, int QueryBitsPerDim)
     {
         public ScalarEncodingInfo(int wireNumber, byte bits, int bitsPerDim) : this(wireNumber, bits, bitsPerDim, bits, bitsPerDim)
         {
@@ -68,22 +68,22 @@ public static class ScalarEncodingUtils
 
     public static byte GetBits(this ScalarEncoding enc)
     {
-        return Map[enc].bits;
+        return Map[enc].Bits;
     }
 
     public static byte GetQueryBits(this ScalarEncoding enc)
     {
-        return Map[enc].queryBits;
+        return Map[enc].QueryBits;
     }
 
     public static bool IsAsymmetric(this ScalarEncoding enc)
     {
-        return Map[enc].bits != Map[enc].queryBits;
+        return Map[enc].Bits != Map[enc].QueryBits;
     }
 
     public static int GetWireNumber(this ScalarEncoding enc)
     {
-        return Map[enc].wireNumber;
+        return Map[enc].WireNumber;
     }
 
     public static int GetDiscreteDimensions(this ScalarEncoding enc, int dimensions)
@@ -103,17 +103,17 @@ public static class ScalarEncodingUtils
         }
         else
         {
-            if (Map[enc].queryBits == Map[enc].bits)
+            if (Map[enc].QueryBits == Map[enc].Bits)
             {
-                int totalBits = dimensions * Map[enc].bitsPerDim;
-                return (totalBits + 7) / 8 * 8 / Map[enc].bitsPerDim;
+                int totalBits = dimensions * Map[enc].BitsPerDim;
+                return (totalBits + 7) / 8 * 8 / Map[enc].BitsPerDim;
             }
-            int queryDiscretized = (dimensions * Map[enc].queryBitsPerDim + 7) / 8 * 8 / Map[enc].queryBitsPerDim;
-            int docDiscretized = (dimensions * Map[enc].bitsPerDim + 7) / 8 * 8 / Map[enc].bitsPerDim;
+            int queryDiscretized = (dimensions * Map[enc].QueryBitsPerDim + 7) / 8 * 8 / Map[enc].QueryBitsPerDim;
+            int docDiscretized = (dimensions * Map[enc].BitsPerDim + 7) / 8 * 8 / Map[enc].BitsPerDim;
             int maxDiscretized = Math.Max(queryDiscretized, docDiscretized);
-            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].queryBitsPerDim) == 0))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].QueryBitsPerDim) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
-            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].bitsPerDim) == 0))
+            if (Asserts.Enabled && !(maxDiscretized % (8.0 / Map[enc].BitsPerDim) == 0))
                 throw new InvalidOperationException("bad discretized=" + maxDiscretized + " for dim=" + dimensions);
             return maxDiscretized;
         }
@@ -123,7 +123,7 @@ public static class ScalarEncodingUtils
     {
         int discretized = enc.GetDiscreteDimensions(dimensions);
         // how many bytes do we need to store the quantized vector?
-        int totalBits = discretized * Map[enc].queryBitsPerDim;
+        int totalBits = discretized * Map[enc].QueryBitsPerDim;
         return (totalBits + 7) / 8;
     }
 
@@ -139,7 +139,7 @@ public static class ScalarEncodingUtils
         {
             int discretized = enc.GetDiscreteDimensions(dimensions);
             // how many bytes do we need to store the quantized vector?
-            int totalBits = discretized * Map[enc].bitsPerDim;
+            int totalBits = discretized * Map[enc].BitsPerDim;
             return (totalBits + 7) / 8;
         }
     }
@@ -148,7 +148,7 @@ public static class ScalarEncodingUtils
     {
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
-            if (Map[encoding].bits == bits)
+            if (Map[encoding].Bits == bits)
             {
                 return encoding;
             }
@@ -160,7 +160,7 @@ public static class ScalarEncodingUtils
     {
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
-            if (Map[encoding].wireNumber == wireNumber)
+            if (Map[encoding].WireNumber == wireNumber)
             {
                 return Optional<ScalarEncoding>.Of(encoding);
             }
@@ -252,7 +252,7 @@ public enum ScalarEncoding
     // --------------------
     // TODO enum body members
     // public static ScalarEncoding fromNumBits(int bits) {
-    //     for (ScalarEncoding encoding : values()) {
+    //     for (ScalarEncoding encoding : Values) {
     //         if (encoding.bits == bits) {
     //             return encoding;
     //         }
@@ -276,7 +276,7 @@ public enum ScalarEncoding
     //  * Returns the encoding for the given wire number, or empty if unknown.
     //  */
     // public static Optional<ScalarEncoding> fromWireNumber(int wireNumber) {
-    //     for (ScalarEncoding encoding : values()) {
+    //     for (ScalarEncoding encoding : Values) {
     //         if (encoding.wireNumber == wireNumber) {
     //             return Optional.of(encoding);
     //         }

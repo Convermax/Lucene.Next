@@ -69,7 +69,7 @@ public class MMapDirectory : FSDirectory
     /// Argument for <see cref="SetPreload(BiPredicate{string, IOContext})"/> that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> FilesWithPreloadHint = (_, c) => c.Hints().Contains(PreloadHint.Instance);
+    public static readonly BiPredicate<string, IOContext> FilesWithPreloadHint = (_, c) => c.Hints.Contains(PreloadHint.Instance);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared foreign Arena. For example, to set the max
@@ -125,17 +125,17 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     public static readonly Func<string, IOContext, Optional<ReadAdvice>> AdviseByContext = (string _, IOContext context) =>
     {
-        if (context.DoContext() == UsageContext.Merge || context.DoContext() == UsageContext.Flush)
+        if (context.Context == UsageContext.Merge || context.Context == UsageContext.Flush)
         {
             return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
         }
 
-        if (context.Hints().Contains(DataAccessHint.Random))
+        if (context.Hints.Contains(DataAccessHint.Random))
         {
             return Optional<ReadAdvice>.Of(ReadAdvice.Random);
         }
 
-        if (context.Hints().Contains(DataAccessHint.Sequential))
+        if (context.Hints.Contains(DataAccessHint.Sequential))
         {
             return Optional<ReadAdvice>.Of(ReadAdvice.Sequential);
         }
@@ -153,7 +153,7 @@ public class MMapDirectory : FSDirectory
     /// </list>
     /// </summary>
     public static readonly long DefaultMaxChunkSize = Constants.JreIs64bit ? (1L << 34) : (1L << 28);
-    private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.GetImplementation();
+    private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.Implementation;
     private static readonly int SharedArenaPermits = CheckMaxPermits(GetSharedArenaMaxPermitsSysprop());
     private Func<string, Optional<string>> groupingFunction = GroupBySegment;
     internal readonly int chunkSizePower;
@@ -170,24 +170,24 @@ public class MMapDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
+    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.Default"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
     /// <param name="path">the path of the directory</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
+    public MMapDirectory(FileSystemInfo path) : this(path, FSLockFactory.Default)
     {
     }
 
     /// <summary>
-    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
+    /// Create a new MMapDirectory for the named location and <see cref="FSLockFactory.Default"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
     /// <param name="path">the path of the directory</param>
     /// <param name="maxChunkSize">maximum chunk size (for default see <see cref="DefaultMaxChunkSize"/>) used
     ///     for memory mapping.</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
+    public MMapDirectory(FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.Default, maxChunkSize)
     {
     }
 
@@ -275,10 +275,7 @@ public class MMapDirectory : FSDirectory
     /// Returns the current mmap chunk size.
     /// </summary>
     /// <seealso cref="MMapDirectory(FileSystemInfo, LockFactory, long)"/>
-    public long GetMaxChunkSize()
-    {
-        return 1L << chunkSizePower;
-    }
+    public long MaxChunkSize => 1L << chunkSizePower;
 
     /// <summary>
     /// Creates an IndexInput for the file with the given name.
@@ -289,7 +286,7 @@ public class MMapDirectory : FSDirectory
         EnsureCanRead(name);
         FileSystemInfo path = directory.Resolve(name);
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
-        bool confined = context.Hints().Contains(ReadOnceHint.Instance);
+        bool confined = context.Hints.Contains(ReadOnceHint.Instance);
         // the function this input is opened with, even if setReadAdvice is called later
         var readAdviceFunction = readAdvice;
         Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c).OrElse(Constants.DefaultReadadvice);
@@ -298,11 +295,11 @@ public class MMapDirectory : FSDirectory
         {
             using (var fc = FileChannel.Open(path, OpenOption.Read))
             {
-                long fileSize = fc.Count();
+                long fileSize = fc.Count;
                 ReadAdvice advice = toReadAdvice(context);
                 bool preloaded = preload(name, context);
                 // preloaded or within a page, any advice reads the same
-                bool withinAPage = nativeAccess.Filter(na => fileSize < na.GetPageSize()).IsPresent();
+                bool withinAPage = nativeAccess.Filter(na => fileSize < na.PageSize).IsPresent();
                 return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, advice, chunkSizePower, preloaded, fileSize), fileSize, chunkSizePower, confined, toReadAdvice, preloaded || withinAPage ? null : advice);
             }
         }
@@ -342,7 +339,7 @@ public class MMapDirectory : FSDirectory
             {
                 segment.Load();
             }
-            else if (readAdvice != ReadAdvice.Normal && nativeAccess.Filter((na) => segment.Address() % na.GetPageSize() == 0).IsPresent())
+            else if (readAdvice != ReadAdvice.Normal && nativeAccess.Filter((na) => segment.Address % na.PageSize == 0).IsPresent())
             {
                 // No need to madvise with ReadAdvice.NORMAL since it is the OS' default read advice.
                 nativeAccess.Get().Madvise(segment, readAdvice);
@@ -428,7 +425,7 @@ public class MMapDirectory : FSDirectory
         }
 
         IOException newIoe = new IOException(String.Format(Locale.English, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
-        //newIoe.SetStackTrace(ioe.GetStackTrace());
+        //newIoe.SetStackTrace(ioe.StackTrace);
         return newIoe;
     }
 
@@ -470,8 +467,5 @@ public class MMapDirectory : FSDirectory
     /// Returns true, if MMapDirectory uses the platform's <c>madvise()</c> syscall to advise how OS
     /// kernel should handle paging after opening a file.
     /// </summary>
-    public static bool SupportsMadvise()
-    {
-        return nativeAccess.IsPresent();
-    }
+    public static bool SupportsMadvise => nativeAccess.IsPresent();
 }

@@ -114,9 +114,12 @@ public abstract class FunctionValues
     /// <summary>
     /// </summary>
     /// <returns>the number of unique sort ordinals this instance has</returns>
-    public virtual int NumOrd()
+    public virtual int NumOrd
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     /// <summary>
@@ -125,10 +128,7 @@ public abstract class FunctionValues
     /// operations like addition, multiplication, comparing two numbers and indexing an array. The
     /// returned value must be positive.
     /// </summary>
-    public virtual float Cost()
-    {
-        return 100;
-    }
+    public virtual float Cost => 100;
 
     public abstract string ToString(int doc);
     /// <summary>
@@ -141,7 +141,7 @@ public abstract class FunctionValues
         /// <summary>
         /// MutableValue will be reused across calls
         /// </summary>
-        public abstract MutableValue GetValue();
+        public abstract MutableValue Value { get; }
         /// <summary>
         /// MutableValue will be reused across calls. Returns true if the value exists.
         /// </summary>
@@ -159,14 +159,11 @@ public abstract class FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueFloat mval = new MutableValueFloat();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.value = this.pclass.FloatVal(doc);
+            mval.Value = this.pclass.FloatVal(doc);
         }
 
         private readonly FunctionValues pclass;
@@ -239,10 +236,7 @@ public abstract class FunctionValues
             return true;
         }
 
-        protected override float MatchCost()
-        {
-            return 0F;
-        }
+        protected override float MatchCost => 0F;
     }
 
     // A RangeValueSource can't easily be a ValueSource that takes another ValueSource

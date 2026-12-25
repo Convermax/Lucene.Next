@@ -64,7 +64,7 @@ internal sealed class HotspotVMOptions
         //    isHotspot = false;
         //    Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
         //    System.Module module = typeof(HotspotVMOptions).GetModule();
-        //    ModuleLayer layer = module.GetLayer();
+        //    ModuleLayer layer = module.Layer;
         //    // classpath / unnamed module has no layer, so we need to check:
         //    if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
         //    {
@@ -80,7 +80,7 @@ internal sealed class HotspotVMOptions
         //    isHotspot = false;
         //    Logger log = Logger.GetLogger(typeof(HotspotVMOptions).GetName());
         //    System.Module module = typeof(HotspotVMOptions).GetModule();
-        //    ModuleLayer layer = module.GetLayer();
+        //    ModuleLayer layer = module.Layer;
         //    // classpath / unnamed module has no layer, so we need to check:
         //    if (layer != null && layer.FindModule("jdk.management").Map(module.CanRead).OrElse(false) == false)
         //    {

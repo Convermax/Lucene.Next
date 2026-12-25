@@ -36,7 +36,7 @@ public interface IMatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    int StartPosition();
+    int StartPosition { get; }
     /// <summary>
     /// <para>
     /// The end position of the current match, or <c>-1</c> if positions are not available
@@ -45,7 +45,7 @@ public interface IMatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    int EndPosition();
+    int EndPosition { get; }
     /// <summary>
     /// <para>
     /// The starting offset of the current match, or <c>-1</c> if offsets are not available
@@ -54,7 +54,7 @@ public interface IMatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    int StartOffset();
+    int StartOffset { get; }
     /// <summary>
     /// <para>
     /// The ending offset of the current match, or <c>-1</c> if offsets are not available
@@ -63,7 +63,7 @@ public interface IMatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    int EndOffset();
+    int EndOffset { get; }
     /// <summary>
     /// <para>
     /// Returns a MatchesIterator that iterates over the positions and offsets of individual terms
@@ -90,5 +90,5 @@ public interface IMatchesIterator
     /// Should only be called after <c>Next()</c> has returned <c>true</c>
     /// </para>
     /// </summary>
-    Query GetQuery();
+    Query Query { get; }
 }

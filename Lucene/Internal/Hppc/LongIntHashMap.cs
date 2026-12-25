@@ -30,9 +30,9 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     public int[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
-    /// <see cref="Size()"/> instead).
+    /// <see cref="Count"/> instead).
     /// </summary>
-    /// <seealso cref="Size()"/>
+    /// <seealso cref="Count"/>
     internal int assigned;
     /// <summary>
     /// Mask for slot scans in <see cref="Keys"/>.
@@ -87,7 +87,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public LongIntHashMap(LongIntHashMap map) : this(map.Size())
+    public LongIntHashMap(LongIntHashMap map) : this(map.Count)
     {
         PutAll(map);
     }
@@ -138,13 +138,13 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
 
     public virtual int PutAll(IEnumerable<LongIntCursor> iterable)
     {
-        int count = Size();
+        int count = Count;
         foreach (LongIntCursor c in iterable)
         {
             Put(c.key, c.value);
         }
 
-        return Size() - count;
+        return Count - count;
     }
 
     /// <summary>
@@ -446,15 +446,9 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
         EnsureCapacity(HashContainers.DefaultExpectedElements);
     }
 
-    public virtual int Size()
-    {
-        return assigned + (hasEmptyKey ? 1 : 0);
-    }
+    public virtual int Count => assigned + (hasEmptyKey ? 1 : 0);
 
-    public virtual bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public virtual bool IsEmpty => Count == 0;
 
     public override int GetHashCode()
     {
@@ -477,7 +471,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// </summary>
     protected virtual bool EqualElements(LongIntHashMap other)
     {
-        if (other.Count() != Size())
+        if (other.Count() != Count)
         {
             return false;
         }
@@ -506,7 +500,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
             long[] prevKeys = this.keys;
             int[] prevValues = this.values;
             AllocateBuffers(HashContainers.MinBufferSize(expectedElements, loadFactor));
-            if (prevKeys != null && !IsEmpty())
+            if (prevKeys != null && !IsEmpty)
             {
                 Rehash(prevKeys, prevValues);
             }
@@ -523,10 +517,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
         return iterationSeed = BitMixer.MixPhi(iterationSeed);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + RamUsageEstimator.SizeOf(values);
 
     /// <summary>
     /// An iterator implementation for <see cref="GetEnumerator"/>.
@@ -585,10 +576,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// <summary>
     /// Returns a specialized view of the keys of this associated container.
     /// </summary>
-    public virtual KeysContainer Keys()
-    {
-        return new KeysContainer(this);
-    }
+    public virtual KeysContainer Keys => new KeysContainer(this);
 
     /// <summary>
     /// A view of the keys inside this hash map.
@@ -607,14 +595,11 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
             return new KeysIterator(pclass);
         }
 
-        public int Size()
-        {
-            return this.pclass.Size();
-        }
+        public int Count => this.pclass.Count;
 
         public long[] ToArray()
         {
-            long[] array = new long[Size()];
+            long[] array = new long[Count];
             int i = 0;
             foreach (LongCursor cursor in this)
             {
@@ -680,10 +665,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
     /// <summary>
     /// </summary>
     /// <returns>Returns a container with all values stored in this map.</returns>
-    public virtual ValuesContainer Values()
-    {
-        return new ValuesContainer(this);
-    }
+    public virtual ValuesContainer Values => new ValuesContainer(this);
 
     /// <summary>
     /// A view over the set of values of this map.
@@ -702,14 +684,11 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
             return new ValuesIterator(pclass);
         }
 
-        public int Size()
-        {
-            return this.pclass.Size();
-        }
+        public int Count => this.pclass.Count;
 
         public int[] ToArray()
         {
-            int[] array = new int[Size()];
+            int[] array = new int[Count];
             int i = 0;
             foreach (IntCursor cursor in this)
             {
@@ -937,7 +916,7 @@ public class LongIntHashMap : IEnumerable<LongIntHashMap.LongIntCursor>, IAccoun
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         long[] prevKeys = this.keys;
         int[] prevValues = this.values;
-        AllocateBuffers(HashContainers.NextBufferSize(mask + 1, Size(), loadFactor));
+        AllocateBuffers(HashContainers.NextBufferSize(mask + 1, Count, loadFactor));
         if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at

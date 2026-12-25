@@ -11,16 +11,16 @@ public class TestDictionary : LuceneTestCase
     public virtual void TestSimpleDictionary()
     {
         Dictionary dictionary = LoadDictionary("simple.aff", "simple.dic");
-        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).length);
-        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).length);
+        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).Length);
+        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).Length);
         IntsRef ordList = dictionary.LookupWord(new char[] { 'o', 'l', 'r' }, 0, 3);
         AssertNotNull(ordList);
-        AssertEquals(1, ordList.length);
+        AssertEquals(1, ordList.Length);
         AssertEquals('B', AssertSingleFlag(dictionary, ordList));
         int offset = Random().NextInt(10);
         ordList = dictionary.LookupWord((" ".Repeat(offset) + "lucen").ToCharArray(), offset, 5);
         AssertNotNull(ordList);
-        AssertEquals(1, ordList.length);
+        AssertEquals(1, ordList.Length);
         AssertEquals('A', AssertSingleFlag(dictionary, ordList));
         AssertNotNull(dictionary.LookupWord(new char[] { 'a', 'b' }, 0, 2));
         AssertNotNull(dictionary.LookupWord(new char[] { 'd', 'b' }, 0, 2));
@@ -29,7 +29,7 @@ public class TestDictionary : LuceneTestCase
 
     private static char AssertSingleFlag(Dictionary dictionary, IntsRef ordList)
     {
-        int entryId = ordList.ints[0];
+        int entryId = ordList.Ints[0];
         char[] flags = dictionary.flagLookup.GetFlags(entryId);
         AssertEquals(1, flags.Length);
         return flags[0];
@@ -70,9 +70,9 @@ public class TestDictionary : LuceneTestCase
     private static HashSet<string> ProcessSuggestibleWords(Dictionary dictionary, int minLength, int maxLength)
     {
         HashSet<string> processed = new HashSet<string>();
-        dictionary.words.ProcessSuggestibleWords(minLength, maxLength, (e) => processed.Add(e.Root().ToString()));
+        dictionary.words.ProcessSuggestibleWords(minLength, maxLength, (e) => processed.Add(e.Root.ToString()));
         HashSet<string> cached = new HashSet<string>();
-        SuggestibleEntryCache.BuildCache(dictionary.words, () => { }).ProcessSuggestibleWords(minLength, maxLength, (e) => cached.Add(e.Root().ToString()));
+        SuggestibleEntryCache.BuildCache(dictionary.words, () => { }).ProcessSuggestibleWords(minLength, maxLength, (e) => cached.Add(e.Root.ToString()));
         AssertEquals(processed, cached);
         return processed;
     }
@@ -80,8 +80,8 @@ public class TestDictionary : LuceneTestCase
     public virtual void TestCompressedDictionary()
     {
         Dictionary dictionary = LoadDictionary("compressed.aff", "compressed.dic");
-        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).length);
-        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).length);
+        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).Length);
+        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).Length);
         IntsRef ordList = dictionary.LookupWord(new char[] { 'o', 'l', 'r' }, 0, 3);
         AssertSingleFlag(dictionary, ordList);
     }
@@ -89,8 +89,8 @@ public class TestDictionary : LuceneTestCase
     public virtual void TestCompressedBeforeSetDictionary()
     {
         Dictionary dictionary = LoadDictionary("compressed-before-set.aff", "compressed.dic");
-        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).length);
-        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).length);
+        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).Length);
+        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).Length);
         IntsRef ordList = dictionary.LookupWord(new char[] { 'o', 'l', 'r' }, 0, 3);
         AssertSingleFlag(dictionary, ordList);
     }
@@ -98,8 +98,8 @@ public class TestDictionary : LuceneTestCase
     public virtual void TestCompressedEmptyAliasDictionary()
     {
         Dictionary dictionary = LoadDictionary("compressed-empty-alias.aff", "compressed.dic");
-        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).length);
-        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).length);
+        AssertEquals(3, dictionary.LookupSuffix(new char[] { 'e' }).Length);
+        AssertEquals(1, dictionary.LookupPrefix(new char[] { 's' }).Length);
         IntsRef ordList = dictionary.LookupWord(new char[] { 'o', 'l', 'r' }, 0, 3);
         AssertSingleFlag(dictionary, ordList);
     }
@@ -180,20 +180,11 @@ public class TestDictionary : LuceneTestCase
         {
         }
 
-        protected override bool TolerateAffixRuleCountMismatches()
-        {
-            return true;
-        }
+        protected override bool TolerateAffixRuleCountMismatches => true;
 
-        protected override bool TolerateRepRuleCountMismatches()
-        {
-            return true;
-        }
+        protected override bool TolerateRepRuleCountMismatches => true;
 
-        protected override bool TolerateDuplicateConversionMappings()
-        {
-            return true;
-        }
+        protected override bool TolerateDuplicateConversionMappings => true;
     }
 
     private class CloseCheckInputStream : Stream
@@ -335,7 +326,7 @@ public class TestDictionary : LuceneTestCase
         AssertEquals(Collections.EmptyList<string>(), simpleNoun.GetMorphologicalValues(0, "aa:"));
         AssertEquals(new List<string> { "42" }, simpleNoun.GetMorphologicalValues(0, "fr:"));
         AssertEquals(new List<string> { "42" }, simpleNoun[0].GetMorphologicalValues("fr:"));
-        AssertEquals("A", simpleNoun[0].GetFlags());
+        AssertEquals("A", simpleNoun[0].Flags);
         IDictEntries lay = dic.LookupEntries("lay");
         string actual = IntStream.Range(0, 3).MapToObj(lay.GetMorphologicalData).Sorted().Collect(Collectors.Joining("; "));
         AssertEquals("is:past_2 po:verb st:lie; is:present po:verb; po:noun", actual);

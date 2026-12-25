@@ -26,7 +26,7 @@ public class WindowsFS : HandleTrackingFS
     {
         // the key may be null, e.g. on real Windows!
         // in that case we fallback to the file path as key.
-        return Optional<object>.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
+        return Optional<object>.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey).OrElse(existing);
     }
 
     protected override void OnOpen(FileSystemInfo path, object stream)
@@ -127,7 +127,7 @@ public class WindowsFS : HandleTrackingFS
                 if (newKey.Equals(key) == false)
                 {
                     // we need to transfer ownership here if we have open files on this file since the
-                    // getKey() method will
+                    // Key method will
                     // return a different i-node next time we call it with the target path and our onClose
                     // method will
                     // trip an assert

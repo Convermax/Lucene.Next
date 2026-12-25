@@ -16,7 +16,7 @@ public class TestCodecUtil : LuceneTestCase
         output.WriteString("this is the data");
         output.Dispose();
         IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
-        input.Seek(CodecUtil.HeaderLength("FooBar"));
+        input.Seek(CodecUtil.GetHeaderLength("FooBar"));
         AssertEquals("this is the data", input.ReadString());
         input.Dispose();
     }
@@ -176,7 +176,7 @@ public class TestCodecUtil : LuceneTestCase
         output.WriteString("this is the data");
         output.Dispose();
         IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
-        input.Seek(CodecUtil.IndexHeaderLength("FooBar", "xyz"));
+        input.Seek(CodecUtil.GetIndexHeaderLength("FooBar", "xyz"));
         AssertEquals("this is the data", input.ReadString());
         input.Dispose();
     }
@@ -212,8 +212,8 @@ public class TestCodecUtil : LuceneTestCase
         output.Dispose();
         IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
         CodecUtil.CheckIndexHeader(input, "foobar", 5, 5, id, justLongEnough.ToString());
-        AssertEquals(input.GetFilePointer(), input.Length());
-        AssertEquals(input.GetFilePointer(), CodecUtil.IndexHeaderLength("foobar", justLongEnough.ToString()));
+        AssertEquals(input.FilePointer, input.Length);
+        AssertEquals(input.FilePointer, CodecUtil.GetIndexHeaderLength("foobar", justLongEnough.ToString()));
         input.Dispose();
     }
 
@@ -291,15 +291,9 @@ public class TestCodecUtil : LuceneTestCase
             output.Dispose();
         }
 
-        public override long GetFilePointer()
-        {
-            return output.GetFilePointer();
-        }
+        public override long FilePointer => output.FilePointer;
 
-        public override long GetChecksum()
-        {
-            return fakeChecksum.Get();
-        }
+        public override long Checksum => fakeChecksum.Get();
 
         public override void WriteByte(byte b)
         {
@@ -344,18 +338,18 @@ public class TestCodecUtil : LuceneTestCase
         using (IndexInput @in = dir.OpenInput("foo", IOContext.Default))
         {
             // no exception
-            CodecUtil.RetrieveChecksum(@in, @in.Length());
-            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1));
+            CodecUtil.RetrieveChecksum(@in, @in.Length);
+            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length - 1));
             AssertTrue(exception.GetMessage().Contains("too long"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length + 1));
             AssertTrue(exception.GetMessage().Contains("truncated"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
         }
 
         using (IndexOutput @out = dir.CreateOutput("bar", IOContext.Default))
         {
-            for (int i = 0; i <= CodecUtil.FooterLength(); ++i)
+            for (int i = 0; i <= CodecUtil.FooterLength; ++i)
             {
                 @out.WriteByte((byte)i);
             }
@@ -363,12 +357,12 @@ public class TestCodecUtil : LuceneTestCase
 
         using (IndexInput @in = dir.OpenInput("bar", IOContext.Default))
         {
-            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length()));
+            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length));
             AssertTrue(exception.GetMessage().Contains("codec footer mismatch"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length - 1));
             AssertTrue(exception.GetMessage().Contains("too long"));
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length + 1));
             AssertTrue(exception.GetMessage().Contains("truncated"));
         }
 

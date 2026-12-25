@@ -114,10 +114,7 @@ internal sealed class ApproximatePriorityQueue<T>
         return slots.Contains((T)o);
     }
 
-    internal bool IsEmpty()
-    {
-        return usedSlots == 0 && slots.Count == (sizeof(long) * 8);
-    }
+    internal bool IsEmpty => usedSlots == 0 && slots.Count == (sizeof(long) * 8);
 
     internal bool Remove(T o)
     {

@@ -54,6 +54,6 @@ public class TestDelimitedTermFrequencyTokenFilter : BaseTokenStreamTestCase
     {
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
-        AssertEquals(expectedTf, tfAtt.GetTermFrequency());
+        AssertEquals(expectedTf, tfAtt.TermFrequency);
     }
 }

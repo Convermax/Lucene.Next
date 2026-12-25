@@ -21,14 +21,14 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
         AssertNotNull(sdv);
         AssertEquals(0, sdv.NextDoc());
-        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(1, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(2, sdv.NextDoc());
-        AssertEquals(new BytesRef("green"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("green"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         // 3 distinct terms used
-        AssertEquals(3, sdv.GetValueCount());
+        AssertEquals(3, sdv.ValueCount);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -59,12 +59,12 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
         AssertNotNull(sdv);
         // Only two distinct terms ("blue", "green") were used.
-        AssertEquals(2, sdv.GetValueCount());
+        AssertEquals(2, sdv.ValueCount);
         for (int i = 0; i < n; i++)
         {
             AssertEquals(i, sdv.NextDoc());
             BytesRef expected = i % 2 == 0 ? new BytesRef("blue") : new BytesRef("green");
-            AssertEquals(expected, sdv.LookupOrd(sdv.OrdValue()));
+            AssertEquals(expected, sdv.LookupOrd(sdv.OrdValue));
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
@@ -84,14 +84,14 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
         AssertNotNull(sdv);
         AssertEquals(0, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(1, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(2, sdv.NextDoc());
-        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(DocIdSetIterator.NoMoreDocs, sdv.NextDoc());
         // green was in the dictionary but never used; getValueCount must reflect only used terms
-        AssertEquals(2, sdv.GetValueCount());
+        AssertEquals(2, sdv.ValueCount);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -109,16 +109,16 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         AssertNotNull(ssdv);
         // doc 0: blue=0, green=1 (sorted ords)
         AssertEquals(0, ssdv.NextDoc());
-        AssertEquals(2, ssdv.DocValueCount());
+        AssertEquals(2, ssdv.DocValueCount);
         AssertEquals(new BytesRef("blue"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(new BytesRef("green"), ssdv.LookupOrd(ssdv.NextOrd()));
         // doc 1: red
         AssertEquals(1, ssdv.NextDoc());
-        AssertEquals(1, ssdv.DocValueCount());
+        AssertEquals(1, ssdv.DocValueCount);
         AssertEquals(new BytesRef("red"), ssdv.LookupOrd(ssdv.NextOrd()));
         // doc 2: blue, red
         AssertEquals(2, ssdv.NextDoc());
-        AssertEquals(2, ssdv.DocValueCount());
+        AssertEquals(2, ssdv.DocValueCount);
         AssertEquals(new BytesRef("blue"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(new BytesRef("red"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(DocIdSetIterator.NoMoreDocs, ssdv.NextDoc());
@@ -138,7 +138,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         SortedSetDocValues ssdv = leaf.GetSortedSetDocValues("color");
         AssertEquals(0, ssdv.NextDoc());
         // blue + red, not blue + blue + red
-        AssertEquals(2, ssdv.DocValueCount());
+        AssertEquals(2, ssdv.DocValueCount);
         AssertEquals(new BytesRef("blue"), ssdv.LookupOrd(ssdv.NextOrd()));
         AssertEquals(new BytesRef("red"), ssdv.LookupOrd(ssdv.NextOrd()));
         r.Dispose();
@@ -156,9 +156,9 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(2, new ArrayDictionaryColumn("color", storedSorted, Colors, new int[] { 0, 1 }, new int[] { 2, 0 })));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields sf = leaf.StoredFields();
-        Document doc0 = sf.Document(0);
-        Document doc1 = sf.Document(1);
+        StoredFields sf = leaf.GetStoredFields();
+        Document doc0 = sf.GetDocument(0);
+        Document doc1 = sf.GetDocument(1);
         AssertEquals("red", doc0.GetBinaryValue("color").Utf8ToString());
         AssertEquals("blue", doc1.GetBinaryValue("color").Utf8ToString());
         r.Dispose();
@@ -179,10 +179,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
         // Both docs have "blue"; getValueCount should be 1 (not 2)
         AssertEquals(0, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(1, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
-        AssertEquals(1, sdv.GetValueCount());
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
+        AssertEquals(1, sdv.ValueCount);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -209,7 +209,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         }
 
         // Verify total distinct values = 4
-        AssertEquals(4, sdv.GetValueCount());
+        AssertEquals(4, sdv.ValueCount);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -236,14 +236,14 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues sdv = leaf.GetSortedDocValues("color");
         // blue, green, red
-        AssertEquals(3, sdv.GetValueCount());
+        AssertEquals(3, sdv.ValueCount);
         // Verify each doc
         AssertEquals(0, sdv.NextDoc());
-        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(1, sdv.NextDoc());
-        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("red"), sdv.LookupOrd(sdv.OrdValue));
         AssertEquals(2, sdv.NextDoc());
-        AssertEquals(new BytesRef("green"), sdv.LookupOrd(sdv.OrdValue()));
+        AssertEquals(new BytesRef("green"), sdv.LookupOrd(sdv.OrdValue));
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -284,7 +284,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         // NUMERIC is not allowed for DictionaryColumn
         FieldType numericType = new FieldType();
-        numericType.SetDocValuesType(DocValuesType.Numeric);
+        numericType.DocValuesType = DocValuesType.Numeric;
         numericType.Freeze();
         Directory dir = NewDirectory();
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
@@ -301,7 +301,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         // BINARY DV writer doesn't dedup terms, so DictionaryColumn buys nothing there;
         // validation should redirect to BinaryColumn.
         FieldType binaryType = new FieldType();
-        binaryType.SetDocValuesType(DocValuesType.Binary);
+        binaryType.DocValuesType = DocValuesType.Binary;
         binaryType.Freeze();
         Directory dir = NewDirectory();
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
@@ -331,13 +331,13 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     public virtual void TestRejectsNumericStoredType()
     {
-        // storedType() returning a numeric type should be rejected during validation
+        // StoredType returning a numeric type should be rejected during validation
         FieldType storedSorted = new FieldType(SortedDocValuesField.Type);
         storedSorted.SetStored(true);
         storedSorted.Freeze();
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
-        // Override storedType() to return INTEGER — rejected by validateDictionaryColumn
+        // Override StoredType to return INTEGER — rejected by validateDictionaryColumn
         ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, Colors, new int[] { 0 }, new int[] { 0 }, StoredValueType.Integer);
         ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
@@ -373,7 +373,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         invertedDvType.SetIndexOptions(IndexOptions.Docs);
         invertedDvType.SetOmitNorms(true);
         invertedDvType.SetTokenized(false);
-        invertedDvType.SetDocValuesType(DocValuesType.Sorted);
+        invertedDvType.DocValuesType = DocValuesType.Sorted;
         invertedDvType.Freeze();
         // ords 0,2,0 → "blue","red","blue"
         w.AddBatch(SimpleBatch(3, new ArrayDictionaryColumn("color", invertedDvType, Colors, new int[] { 0, 1, 2 }, new int[] { 0, 2, 0 })));
@@ -386,11 +386,11 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues dv = leaf.GetSortedDocValues("color");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(new BytesRef("blue"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), dv.LookupOrd(dv.OrdValue));
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(new BytesRef("red"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(new BytesRef("red"), dv.LookupOrd(dv.OrdValue));
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(new BytesRef("blue"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(new BytesRef("blue"), dv.LookupOrd(dv.OrdValue));
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -414,10 +414,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "green"))));
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "red"))));
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals(new BytesRef("blue"), storedFields.Document(0).GetField("color").BinaryValue());
-        AssertEquals(new BytesRef("green"), storedFields.Document(1).GetField("color").BinaryValue());
-        AssertEquals(new BytesRef("red"), storedFields.Document(2).GetField("color").BinaryValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals(new BytesRef("blue"), storedFields.GetDocument(0).GetField("color").BinaryValue);
+        AssertEquals(new BytesRef("green"), storedFields.GetDocument(1).GetField("color").BinaryValue);
+        AssertEquals(new BytesRef("red"), storedFields.GetDocument(2).GetField("color").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -439,10 +439,10 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("color", "blue"))));
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals("blue", storedFields.Document(0).GetField("color").StringValue());
-        AssertEquals("green", storedFields.Document(1).GetField("color").StringValue());
-        AssertEquals("red", storedFields.Document(2).GetField("color").StringValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals("blue", storedFields.GetDocument(0).GetField("color").StringValue);
+        AssertEquals("green", storedFields.GetDocument(1).GetField("color").StringValue);
+        AssertEquals("red", storedFields.GetDocument(2).GetField("color").StringValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -482,9 +482,9 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(2, searcher.Count(new TermQuery(new Term("text", "world"))));
         AssertEquals(1, searcher.Count(new TermQuery(new Term("text", "hello"))));
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals("hello world", storedFields.Document(0).GetField("text").StringValue());
-        AssertEquals("goodbye world", storedFields.Document(1).GetField("text").StringValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals("hello world", storedFields.GetDocument(0).GetField("text").StringValue);
+        AssertEquals("goodbye world", storedFields.GetDocument(1).GetField("text").StringValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -663,8 +663,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     private static void AssertSortedReadersEqual(string field, string idField, DirectoryReader dictR, DirectoryReader plainR, IList<BytesRef> expected)
     {
-        AssertEquals(expected.Count, dictR.MaxDoc());
-        AssertEquals(expected.Count, plainR.MaxDoc());
+        AssertEquals(expected.Count, dictR.MaxDoc);
+        AssertEquals(expected.Count, plainR.MaxDoc);
         bool anyValue = expected.Stream().AnyMatch(Objects.NonNull);
         if (!anyValue)
         {
@@ -679,18 +679,18 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     private static void CheckSortedByInsertionId(string field, string idField, DirectoryReader r, IList<BytesRef> expected, string label)
     {
         int seen = 0;
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            LeafReader leaf = ctx.Reader();
+            LeafReader leaf = ctx.Reader;
             NumericDocValues ids = leaf.GetNumericDocValues(idField);
             SortedDocValues dv = leaf.GetSortedDocValues(field);
             AssertNotNull(label + " reader missing id field", ids);
             int docID;
             while ((docID = ids.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
-                int insertionId = (int)ids.LongValue();
+                int insertionId = (int)ids.LongValue;
                 BytesRef want = expected[insertionId];
-                BytesRef got = (dv != null && dv.AdvanceExact(docID)) ? dv.LookupOrd(dv.OrdValue()) : null;
+                BytesRef got = (dv != null && dv.AdvanceExact(docID)) ? dv.LookupOrd(dv.OrdValue) : null;
                 AssertEquals(label + " at insertionId " + insertionId, want, got);
                 seen++;
             }
@@ -701,8 +701,8 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
 
     private static void AssertSortedSetReadersEqual(string field, string idField, DirectoryReader dictR, DirectoryReader plainR, IList<HashSet<BytesRef>> expected)
     {
-        AssertEquals(expected.Count, dictR.MaxDoc());
-        AssertEquals(expected.Count, plainR.MaxDoc());
+        AssertEquals(expected.Count, dictR.MaxDoc);
+        AssertEquals(expected.Count, plainR.MaxDoc);
         bool anyValue = expected.Stream().AnyMatch((s) => !s.IsEmpty());
         if (!anyValue)
         {
@@ -716,16 +716,16 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     private static void CheckSortedSetByInsertionId(string field, string idField, DirectoryReader r, IList<HashSet<BytesRef>> expected, string label)
     {
         int seen = 0;
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            LeafReader leaf = ctx.Reader();
+            LeafReader leaf = ctx.Reader;
             NumericDocValues ids = leaf.GetNumericDocValues(idField);
             SortedSetDocValues dv = leaf.GetSortedSetDocValues(field);
             AssertNotNull(label + " reader missing id field", ids);
             int docID;
             while ((docID = ids.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
-                int insertionId = (int)ids.LongValue();
+                int insertionId = (int)ids.LongValue;
                 HashSet<BytesRef> want = expected[insertionId];
                 HashSet<BytesRef> got = (dv != null && dv.AdvanceExact(docID)) ? Collect(dv) : Set.Of<BytesRef>();
                 AssertEquals(label + " at insertionId " + insertionId, want, got);
@@ -739,7 +739,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     private static HashSet<BytesRef> Collect(SortedSetDocValues dv)
     {
         HashSet<BytesRef> @out = new HashSet<BytesRef>();
-        for (int i = 0; i < dv.DocValueCount(); i++)
+        for (int i = 0; i < dv.DocValueCount; i++)
         {
             @out.Add(BytesRef.DeepCopyOf(dv.LookupOrd(dv.NextOrd())));
         }

@@ -17,8 +17,8 @@ public class TestFieldCacheRewriteMethod : TestRegexpRandom2
         TopDocs fieldCacheDocs = searcher1.Search(fieldCache, 25);
         TopDocs filterDocs = searcher2.Search(filter, 25);
         TopDocs filter2Docs = searcher2.Search(filter2, 25);
-        CheckHits.CheckEqual(fieldCache, fieldCacheDocs.scoreDocs, filterDocs.scoreDocs);
-        CheckHits.CheckEqual(fieldCache, fieldCacheDocs.scoreDocs, filter2Docs.scoreDocs);
+        CheckHits.CheckEqual(fieldCache, fieldCacheDocs.ScoreDocs, filterDocs.ScoreDocs);
+        CheckHits.CheckEqual(fieldCache, fieldCacheDocs.ScoreDocs, filter2Docs.ScoreDocs);
     }
 
     public virtual void TestEquals()

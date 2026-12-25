@@ -43,8 +43,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     internal bool allowLeadingWildcard = false;
     protected string field;
     internal int phraseSlop = 0;
-    internal float fuzzyMinSim = FuzzyQuery.defaultMaxEdits;
-    internal int fuzzyPrefixLength = FuzzyQuery.defaultPrefixLength;
+    internal float fuzzyMinSim = FuzzyQuery.DefaultMaxEdits;
+    internal int fuzzyPrefixLength = FuzzyQuery.DefaultPrefixLength;
     internal System.Globalization.CultureInfo locale = System.Globalization.CultureInfo.CurrentCulture;
     internal TimeZoneInfo timeZone = TimeZoneInfo.Local;
     // the default date resolution
@@ -64,9 +64,9 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <param name = "a">used to find terms in the query text.</param>
     public virtual void Init(string f, Analyzer a)
     {
-        SetAnalyzer(a);
+        Analyzer = a;
         field = f;
-        SetAutoGeneratePhraseQueries(false);
+        AutoGeneratePhraseQueries = false;
     }
 
     // the generated parser will create these in QueryParser
@@ -95,7 +95,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         catch (TokenMgrError tme)
         {
             // rethrow to include the original query:
-            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.GetMessage(), tme);
+            ParseException e = new ParseException("Cannot parse '" + query + "': " + tme.Message, tme);
             throw e;
         }
         catch (TooManyClauses tmc)
@@ -108,16 +108,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// <summary>
     /// </summary>
     /// <returns>Returns the default field.</returns>
-    public virtual string GetField()
-    {
-        return field;
-    }
-
-    /// <seealso cref="SetAutoGeneratePhraseQueries(bool)"/>
-    public bool GetAutoGeneratePhraseQueries()
-    {
-        return autoGeneratePhraseQueries;
-    }
+    public virtual string Field => this.field;
 
     /// <summary>
     /// <para>
@@ -129,65 +120,44 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// Set to false if phrase queries should only be generated when surrounded by double quotes.
     /// </para>
     /// </summary>
-    public virtual void SetAutoGeneratePhraseQueries(bool value)
+    public virtual bool AutoGeneratePhraseQueries
     {
-        this.autoGeneratePhraseQueries = value;
+        get => autoGeneratePhraseQueries;
+        set => this.autoGeneratePhraseQueries = value;
     }
 
     /// <summary>
-    /// Get the minimal similarity for fuzzy queries.
+    /// Gets or sets the minimum similarity for fuzzy queries. Default is 2f.
     /// </summary>
-    public virtual float GetFuzzyMinSim()
+    public virtual float FuzzyMinSim
     {
-        return fuzzyMinSim;
+        get => fuzzyMinSim;
+        set => this.fuzzyMinSim = value;
     }
 
     /// <summary>
-    /// Set the minimum similarity for fuzzy queries. Default is 2f.
-    /// </summary>
-    public virtual void SetFuzzyMinSim(float fuzzyMinSim)
-    {
-        this.fuzzyMinSim = fuzzyMinSim;
-    }
-
-    /// <summary>
-    /// Get the prefix length for fuzzy queries.
-    /// </summary>
-    /// <returns>Returns the fuzzyPrefixLength.</returns>
-    public virtual int GetFuzzyPrefixLength()
-    {
-        return fuzzyPrefixLength;
-    }
-
-    /// <summary>
-    /// Set the prefix length for fuzzy queries. Default is 0.
+    /// Gets or sets the prefix length for fuzzy queries. Default is 0.
     /// </summary>
     /// <param name = "fuzzyPrefixLength">The fuzzyPrefixLength to set.</param>
-    public virtual void SetFuzzyPrefixLength(int fuzzyPrefixLength)
+    public virtual int FuzzyPrefixLength
     {
-        this.fuzzyPrefixLength = fuzzyPrefixLength;
+        get => fuzzyPrefixLength;
+        set => this.fuzzyPrefixLength = value;
     }
 
     /// <summary>
-    /// Sets the default slop for phrases. If zero, then exact phrase matches are required. Default
+    /// Gets or sets the default slop for phrases. If zero, then exact phrase matches are required. Default
     /// value is zero.
     /// </summary>
-    public virtual void SetPhraseSlop(int phraseSlop)
+    public virtual int PhraseSlop
     {
-        this.phraseSlop = phraseSlop;
-    }
-
-    /// <summary>
-    /// Gets the default slop for phrases.
-    /// </summary>
-    public virtual int GetPhraseSlop()
-    {
-        return phraseSlop;
+        get => phraseSlop;
+        set => this.phraseSlop = value;
     }
 
     /// <summary>
     /// <para>
-    /// Set to <c>true</c> to allow leading wildcard characters.
+    /// Gets or sets whether to allow leading wildcard characters.
     /// </para>
     /// <para>
     /// When set, <c>*</c> or <c>?</c> are allowed as the first character of a
@@ -197,72 +167,45 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// Default: false.
     /// </para>
     /// </summary>
-    public virtual void SetAllowLeadingWildcard(bool allowLeadingWildcard)
+    public virtual bool AllowLeadingWildcard
     {
-        this.allowLeadingWildcard = allowLeadingWildcard;
-    }
-
-    /// <seealso cref="SetAllowLeadingWildcard(bool)"/>
-    public virtual bool GetAllowLeadingWildcard()
-    {
-        return allowLeadingWildcard;
+        get => allowLeadingWildcard;
+        set => this.allowLeadingWildcard = value;
     }
 
     /// <summary>
-    /// Sets the boolean operator of the QueryParser. In default mode (<c>OrOperator</c>) terms
+    /// Gets or sets the boolean operator of the QueryParser. In default mode (<c>OrOperator</c>) terms
     /// without any modifiers are considered optional: for example <c>capital of Hungary</c> is
     /// equal to <c>capital OR of OR Hungary</c>.<br/>
     /// In <c>AndOperator</c> mode terms are considered to be in conjunction: the
     /// above-mentioned query is parsed as <c>capital AND of AND Hungary</c>
     /// </summary>
-    public virtual void SetDefaultOperator(Operator op)
+    public virtual Operator DefaultOperator
     {
-        this.@operator = op;
+        get => @operator;
+        set => this.@operator = value;
+    }
+
+    /// <seealso cref="MultiTermRewriteMethod"/>
+    public virtual RewriteMethod MultiTermRewriteMethod
+    {
+        get => multiTermRewriteMethod;
+        set => multiTermRewriteMethod = value;
     }
 
     /// <summary>
-    /// Gets implicit operator setting, which will be either AndOperator or OrOperator.
+    /// Gets or sets locale used by date range parsing, lowercasing, and other locale-sensitive operations.
     /// </summary>
-    public virtual Operator GetDefaultOperator()
+    public virtual System.Globalization.CultureInfo Locale
     {
-        return @operator;
+        get => locale;
+        set => this.locale = value;
     }
 
-    public virtual void SetMultiTermRewriteMethod(RewriteMethod method)
+    public virtual TimeZoneInfo TimeZone
     {
-        multiTermRewriteMethod = method;
-    }
-
-    /// <seealso cref="SetMultiTermRewriteMethod"/>
-    public virtual RewriteMethod GetMultiTermRewriteMethod()
-    {
-        return multiTermRewriteMethod;
-    }
-
-    /// <summary>
-    /// Set locale used by date range parsing, lowercasing, and other locale-sensitive operations.
-    /// </summary>
-    public virtual void SetLocale(System.Globalization.CultureInfo locale)
-    {
-        this.locale = locale;
-    }
-
-    /// <summary>
-    /// Returns current locale, allowing access by subclasses.
-    /// </summary>
-    public virtual System.Globalization.CultureInfo GetLocale()
-    {
-        return locale;
-    }
-
-    public virtual void SetTimeZone(TimeZoneInfo timeZone)
-    {
-        this.timeZone = timeZone;
-    }
-
-    public virtual TimeZoneInfo GetTimeZone()
-    {
-        return timeZone;
+        get => timeZone;
+        set => this.timeZone = value;
     }
 
     /// <summary>
@@ -331,8 +274,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         if (clauses.Count > 0 && conj == ConjAnd)
         {
             BooleanClause c = clauses[clauses.Count - 1];
-            if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.Must);
+            if (!c.IsProhibited)
+                clauses[clauses.Count - 1] = new BooleanClause(c.Query, Occur.Must);
         }
 
         if (clauses.Count > 0 && @operator == AndOperator && conj == ConjOr)
@@ -342,8 +285,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
             // notice if the input is a OR b, first term is parsed as required; without
             // this modification a OR b would be parsed as +a OR b
             BooleanClause c = clauses[clauses.Count - 1];
-            if (!c.IsProhibited())
-                clauses[clauses.Count - 1] = new BooleanClause(c.query, Occur.Should);
+            if (!c.IsProhibited)
+                clauses[clauses.Count - 1] = new BooleanClause(c.Query, Occur.Should);
         }
 
         // We might have been passed a null query; the term might have been
@@ -383,7 +326,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     ///     disallow</exception>
     protected virtual Query GetFieldQuery(string field, string queryText, bool quoted)
     {
-        return NewFieldQuery(GetAnalyzer(), field, queryText, quoted);
+        return NewFieldQuery(Analyzer, field, queryText, quoted);
     }
 
     /// <exception cref="Exception">throw in overridden method to
@@ -409,7 +352,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         }
         else if (query is MultiPhraseQuery mpq)
         {
-            if (slop != mpq.GetSlop())
+            if (slop != mpq.Slop)
             {
                 query = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
             }
@@ -425,8 +368,8 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        Term[] terms = query.GetTerms();
-        int[] positions = query.GetPositions();
+        Term[] terms = query.Terms;
+        int[] positions = query.Positions;
         for (int i = 0; i < terms.Length; ++i)
         {
             builder.Add(terms[i], positions[i]);
@@ -457,12 +400,12 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
                 // the time is set to the latest possible time of that date to really
                 // include all documents:
                 Calendar cal = Calendar.GetInstance(timeZone, locale);
-                cal.SetTime(d2);
+                cal.Time = d2;
                 cal[Calendar.HourOfDay] = 23;
                 cal[Calendar.Minute] = 59;
                 cal[Calendar.Second] = 59;
                 cal[Calendar.Millisecond] = 999;
-                d2 = cal.GetTime();
+                d2 = cal.Time;
             }
 
             part2 = DateTools.DateToString(d2, resolution);
@@ -515,7 +458,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     protected virtual Query NewFuzzyQuery(Term term, float minimumSimilarity, int prefixLength)
     {
         // FuzzyQuery doesn't yet allow constant score rewrite
-        string text = term.Text();
+        string text = term.Text;
         int numEdits = FuzzyQuery.FloatToEdits(minimumSimilarity, text.CodePointCount(0, text.Length));
         return new FuzzyQuery(term, numEdits, prefixLength);
     }
@@ -539,7 +482,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         }
         else
         {
-            start = GetAnalyzer().Normalize(field, part1);
+            start = Analyzer.Normalize(field, part1);
         }
 
         if (part2 == null)
@@ -548,7 +491,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         }
         else
         {
-            end = GetAnalyzer().Normalize(field, part2);
+            end = Analyzer.Normalize(field, part2);
         }
 
         return new TermRangeQuery(field, start, end, startInclusive, endInclusive, multiTermRewriteMethod);
@@ -649,22 +592,22 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         int last = 0;
         while (wildcardMatcher.Find())
         {
-            if (wildcardMatcher.Start() > 0)
+            if (wildcardMatcher.Start > 0)
             {
-                string chunk = termStr.SubstringFromTo(last, wildcardMatcher.Start());
-                BytesRef normalized = GetAnalyzer().Normalize(field, chunk);
+                string chunk = termStr.SubstringFromTo(last, wildcardMatcher.Start);
+                BytesRef normalized = Analyzer.Normalize(field, chunk);
                 sb.Append(normalized);
             }
 
             // append the matched group - without normalizing
             sb.Append(new BytesRef(wildcardMatcher.Group()));
-            last = wildcardMatcher.End();
+            last = wildcardMatcher.End;
         }
 
         if (last < termStr.Length)
         {
             string chunk = termStr.Substring(last);
-            BytesRef normalized = GetAnalyzer().Normalize(field, chunk);
+            BytesRef normalized = Analyzer.Normalize(field, chunk);
             sb.Append(normalized);
         }
 
@@ -696,7 +639,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         // We need to pass the whole string to #normalize, which will not work with
         // custom attribute factories for the binary term impl, and may not work
         // with some analyzers
-        BytesRef term = GetAnalyzer().Normalize(field, termStr);
+        BytesRef term = Analyzer.Normalize(field, termStr);
         Term t = new Term(field, term);
         return NewRegexpQuery(t);
     }
@@ -729,7 +672,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     {
         if (!allowLeadingWildcard && termStr.StartsWith("*", StringComparison.Ordinal))
             throw new ParseException("'*' not allowed as first character in PrefixQuery");
-        BytesRef term = GetAnalyzer().Normalize(field, termStr);
+        BytesRef term = Analyzer.Normalize(field, termStr);
         Term t = new Term(field, term);
         return NewPrefixQuery(t);
     }
@@ -745,7 +688,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     ///     disallow</exception>
     protected virtual Query GetFuzzyQuery(string field, string termStr, float minSimilarity)
     {
-        BytesRef term = GetAnalyzer().Normalize(field, termStr);
+        BytesRef term = Analyzer.Normalize(field, termStr);
         Term t = new Term(field, term);
         return NewFuzzyQuery(t, minSimilarity, fuzzyPrefixLength);
     }
@@ -754,18 +697,18 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     internal virtual Query HandleBareTokenQuery(string qfield, Token term, Token fuzzySlop, bool prefix, bool wildcard, bool fuzzy, bool regexp)
     {
         Query q;
-        string termImage = DiscardEscapeChar(term.image);
+        string termImage = DiscardEscapeChar(term.Image);
         if (wildcard)
         {
-            q = GetWildcardQuery(qfield, term.image);
+            q = GetWildcardQuery(qfield, term.Image);
         }
         else if (prefix)
         {
-            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.image.SubstringFromTo(0, term.image.Length - 1)));
+            q = GetPrefixQuery(qfield, DiscardEscapeChar(term.Image.SubstringFromTo(0, term.Image.Length - 1)));
         }
         else if (regexp)
         {
-            q = GetRegexpQuery(qfield, term.image.SubstringFromTo(1, term.image.Length - 1));
+            q = GetRegexpQuery(qfield, term.Image.SubstringFromTo(1, term.Image.Length - 1));
         }
         else if (fuzzy)
         {
@@ -785,7 +728,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     /// </para>
     /// <para>
     /// The default implementation uses the string image of the <c>fuzzyToken</c> in an attempt to
-    /// parse it to a primitive float value. Otherwise, the <see cref="GetFuzzyMinSim()">minimal similarity</see> distance is returned. Subclasses can override this method to return a similarity
+    /// parse it to a primitive float value. Otherwise, the <see cref="FuzzyMinSim">minimal similarity</see> distance is returned. Subclasses can override this method to return a similarity
     /// distance, say based on the <c>termStr</c>, if the <c>fuzzyToken</c> does not specify a
     /// distance.
     /// </para>
@@ -797,7 +740,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
     {
         try
         {
-            return float.Parse(fuzzyToken.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
+            return float.Parse(fuzzyToken.Image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
         }
         catch (Exception)
         {
@@ -830,14 +773,14 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
         {
             try
             {
-                s = (int)float.Parse(fuzzySlop.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
+                s = (int)float.Parse(fuzzySlop.Image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception)
             {
             }
         }
 
-        return GetFieldQuery(qfield, DiscardEscapeChar(term.image.SubstringFromTo(1, term.image.Length - 1)), s);
+        return GetFieldQuery(qfield, DiscardEscapeChar(term.Image.SubstringFromTo(1, term.Image.Length - 1)), s);
     }
 
     // extracted from the .jj grammar
@@ -848,7 +791,7 @@ public abstract class QueryParserBase : QueryBuilder, ICommonQueryParserConfigur
             float f = (float)1.0;
             try
             {
-                f = float.Parse(boost.image, System.Globalization.CultureInfo.InvariantCulture);
+                f = float.Parse(boost.Image, System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception)
             {

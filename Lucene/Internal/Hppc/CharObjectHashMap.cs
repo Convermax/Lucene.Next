@@ -33,9 +33,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     public VType?[] values;
     /// <summary>
     /// The number of stored keys (assigned key slots), excluding the special "empty" key, if any (use
-    /// <see cref="Size()"/> instead).
+    /// <see cref="Count"/> instead).
     /// </summary>
-    /// <seealso cref="Size()"/>
+    /// <seealso cref="Count"/>
     internal int assigned;
     /// <summary>
     /// Mask for slot scans in <see cref="Keys"/>.
@@ -90,7 +90,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// Create a hash map from all key-value pairs of another map.
     /// </summary>
-    public CharObjectHashMap(CharObjectHashMap<VType> map) : this(map.Size())
+    public CharObjectHashMap(CharObjectHashMap<VType> map) : this(map.Count)
     {
         PutAll(map);
     }
@@ -141,13 +141,13 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public virtual int PutAll(IEnumerable<CharObjectCursor<VType>> iterable)
     {
-        int count = Size();
+        int count = Count;
         foreach (CharObjectCursor<VType> c in iterable)
         {
             Put(c.key, c.value);
         }
 
-        return Size() - count;
+        return Count - count;
     }
 
     /// <summary>
@@ -411,15 +411,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         EnsureCapacity(DefaultExpectedElements);
     }
 
-    public virtual int Size()
-    {
-        return assigned + (hasEmptyKey ? 1 : 0);
-    }
+    public virtual int Count => assigned + (hasEmptyKey ? 1 : 0);
 
-    public virtual bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public virtual bool IsEmpty => Count == 0;
 
     public override int GetHashCode()
     {
@@ -442,7 +436,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// </summary>
     protected virtual bool EqualElements(CharObjectHashMap<VType> other)
     {
-        if (other.Count() != Size())
+        if (other.Count() != Count)
         {
             return false;
         }
@@ -471,7 +465,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char[] prevKeys = this.keys;
             VType[] prevValues = this.values;
             AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
-            if (prevKeys != null && !IsEmpty())
+            if (prevKeys != null && !IsEmpty)
             {
                 Rehash(prevKeys, prevValues);
             }
@@ -493,15 +487,12 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         return new EntryIterator(this);
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(keys) + SizeOfValues();
 
     private long SizeOfValues()
     {
         long size = RamUsageEstimator.ShallowSizeOf(values);
-        foreach (ObjectCursor<VType> value in Values())
+        foreach (ObjectCursor<VType> value in Values)
         {
             size += RamUsageEstimator.SizeOfObject(value.value);
         }
@@ -561,10 +552,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// Returns a specialized view of the keys of this associated container.
     /// </summary>
-    public virtual KeysContainer Keys()
-    {
-        return new KeysContainer(this);
-    }
+    public virtual KeysContainer Keys => new KeysContainer(this);
 
     /// <summary>
     /// A view of the keys inside this hash map.
@@ -576,14 +564,11 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             return new KeysIterator(pclass);
         }
 
-        public int Size()
-        {
-            return this.pclass.Size();
-        }
+        public int Count => this.pclass.Count;
 
         public char[] ToArray()
         {
-            char[] array = new char[Size()];
+            char[] array = new char[Count];
             int i = 0;
             foreach (CharCursor cursor in this)
             {
@@ -656,10 +641,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// <summary>
     /// </summary>
     /// <returns>Returns a container with all values stored in this map.</returns>
-    public virtual ValuesContainer Values()
-    {
-        return new ValuesContainer(this);
-    }
+    public virtual ValuesContainer Values => new ValuesContainer(this);
 
     /// <summary>
     /// A view over the set of values of this map.
@@ -671,10 +653,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             return new ValuesIterator(pclass);
         }
 
-        public int Size()
-        {
-            return this.pclass.Size();
-        }
+        public int Count => this.pclass.Count;
 
         IEnumerator IEnumerable.GetEnumerator()
         {
@@ -902,7 +881,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         char[] prevKeys = this.keys;
         VType[] prevValues = this.values;
-        AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
+        AllocateBuffers(NextBufferSize(mask + 1, Count, loadFactor));
         if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
         // We have succeeded at allocating new data so insert the pending key/value at

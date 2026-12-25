@@ -11,11 +11,11 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
     private static readonly int WindowSize = 4096;
     private class BulkScorerAndNext
     {
-        public readonly BulkScorer scorer;
-        public int next = 0;
+        public readonly BulkScorer Scorer;
+        public int Next = 0;
         internal BulkScorerAndNext(BulkScorer scorer)
         {
-            this.scorer = Objects.RequireNonNull(scorer);
+            this.Scorer = Objects.RequireNonNull(scorer);
         }
     }
 
@@ -63,24 +63,24 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
             throw new ArgumentException();
         }
         innerCollector = new AnonymousLeafCollector(this);
-        this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>((b) => b.next));
+        this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>((b) => b.Next));
         this.scorers.AddAll(scorers.Stream().Map(v => new BulkScorerAndNext(v)));
     }
 
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
-        BulkScorerAndNext top = scorers.Top();
-        while (top.next < max)
+        BulkScorerAndNext top = scorers.Top;
+        while (top.Next < max)
         {
-            windowMin = Math.Max(top.next, min);
+            windowMin = Math.Max(top.Next, min);
             int windowMax = MathUtil.UnsignedMin(max, windowMin + WindowSize);
             // First compute matches / scores in the window
             do
             {
-                top.next = top.scorer.Score(innerCollector, acceptDocs, windowMin, windowMax);
+                top.Next = top.Scorer.Score(innerCollector, acceptDocs, windowMin, windowMax);
                 top = scorers.UpdateTop();
             }
-            while (top.next < windowMax);
+            while (top.Next < windowMax);
             // Then replay, resetting windowScores entries inline to avoid a full Arrays.fill
             collector.SetScorer(topLevelScorable);
             for (int windowDoc = windowMatches.NextSetBit(0); windowDoc != DocIdSetIterator.NoMoreDocs; windowDoc = windowMatches.NextSetBit(windowDoc + 1))
@@ -94,17 +94,20 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
             windowMatches.Clear();
         }
 
-        return top.next;
+        return top.Next;
     }
 
-    public override long Cost()
+    public override long Cost
     {
-        long cost = 0;
-        foreach (BulkScorerAndNext scorer in scorers)
+        get
         {
-            cost += scorer.scorer.Cost();
-        }
+            long cost = 0;
+            foreach (BulkScorerAndNext scorer in scorers)
+            {
+                cost += scorer.Scorer.Cost;
+            }
 
-        return cost;
+            return cost;
+        }
     }
 }

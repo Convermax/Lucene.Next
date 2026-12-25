@@ -38,36 +38,36 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         {
             char[] content = buf.ToString().ToCharArray();
             t.CopyBuffer(content, 0, content.Length);
-            AssertEquals(buf.Length, t.Length());
+            AssertEquals(buf.Length, t.Length);
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append(buf.ToString());
         }
 
-        AssertEquals(1048576, t.Length());
+        AssertEquals(1048576, t.Length);
         // now as a StringBuilder, first variant
         t = new CharTermAttribute();
         buf = new StringBuilder("ab");
         for (int i = 0; i < 20; i++)
         {
             t.SetEmpty().Append(buf);
-            AssertEquals(buf.Length, t.Length());
+            AssertEquals(buf.Length, t.Length);
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append(t);
         }
 
-        AssertEquals(1048576, t.Length());
+        AssertEquals(1048576, t.Length);
         // Test for slow growth to a long term
         t = new CharTermAttribute();
         buf = new StringBuilder("a");
         for (int i = 0; i < 20000; i++)
         {
             t.SetEmpty().Append(buf);
-            AssertEquals(buf.Length, t.Length());
+            AssertEquals(buf.Length, t.Length);
             AssertEquals(buf.ToString(), t.ToString());
             buf.Append("a");
         }
 
-        AssertEquals(20000, t.Length());
+        AssertEquals(20000, t.Length);
     }
 
     public virtual void TestToString()
@@ -150,7 +150,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         string s = "0123456789";
         CharTermAttribute t = new CharTermAttribute();
         t.Append(s);
-        AssertEquals(s.Length, t.Length());
+        AssertEquals(s.Length, t.Length);
         AssertEquals("12", t.SubSequence(1, 3).ToString());
         AssertEquals(s, t.SubSequence(0, s.Length).ToString());
         AssertTrue("01\\d+".Matches(t));

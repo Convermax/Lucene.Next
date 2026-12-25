@@ -60,20 +60,20 @@ public class IndriDirichletSimilarity : LMSimilarity
 
     protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
-        double collectionProbability = ((LMStats)stats).GetCollectionProbability();
+        double collectionProbability = ((LMStats)stats).CollectionProbability;
         double score = (freq + (mu * collectionProbability)) / (docLen + mu);
         return Math.Log(score);
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
     {
-        if (stats.GetBoost() != 1.0F)
+        if (stats.Boost != 1.0F)
         {
-            subs.Add(Explanation.Match(stats.GetBoost(), "boost"));
+            subs.Add(Explanation.Match(stats.Boost, "boost"));
         }
 
         subs.Add(Explanation.Match(mu, "mu"));
-        double collectionProbability = ((LMStats)stats).GetCollectionProbability();
+        double collectionProbability = ((LMStats)stats).CollectionProbability;
         Explanation weightExpl = Explanation.Match((float)Math.Log((freq + (mu * collectionProbability)) / (docLen + mu)), "term weight");
         subs.Add(weightExpl);
         subs.Add(Explanation.Match((float)Math.Log(mu / (docLen + mu)), "document norm"));
@@ -83,15 +83,9 @@ public class IndriDirichletSimilarity : LMSimilarity
     /// <summary>
     /// Returns the μ parameter.
     /// </summary>
-    public virtual float GetMu()
-    {
-        return mu;
-    }
+    public virtual float Mu => mu;
 
-    public override string GetName()
-    {
-        return String.Format(Locale.Root, "IndriDirichlet({0:F6})", GetMu());
-    }
+    public override string Name => String.Format(Locale.Root, "IndriDirichlet({0:F6})", Mu);
 
     /// <summary>
     /// Models <c>p(w|C)</c> as the number of occurrences of the term in the collection, divided by
@@ -108,12 +102,9 @@ public class IndriDirichletSimilarity : LMSimilarity
 
         public virtual double ComputeProbability(BasicStats stats)
         {
-            return ((double)stats.GetTotalTermFreq()) / ((double)stats.GetNumberOfFieldTokens());
+            return ((double)stats.TotalTermFreq) / ((double)stats.NumberOfFieldTokens);
         }
 
-        public virtual string GetName()
-        {
-            return null;
-        }
+        public virtual string Name => null;
     }
 }

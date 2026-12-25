@@ -95,8 +95,8 @@ public class TestLatLonShape : LuceneTestCase
         // add a line document
         document = new Document();
         // add a line string
-        double[] lats = new double[p.NumPoints() - 1];
-        double[] lons = new double[p.NumPoints() - 1];
+        double[] lats = new double[p.NumPoints - 1];
+        double[] lons = new double[p.NumPoints - 1];
         for (int i = 0; i < lats.Length; ++i)
         {
             lats[i] = p.GetPolyLat(i);
@@ -120,7 +120,7 @@ public class TestLatLonShape : LuceneTestCase
         Query q = NewRectQuery(Fieldname, minLat, maxLat, minLon, maxLon);
         AssertEquals(2, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(Fieldname, p.minLat - 1D, p.minLat + 1, p.minLon - 1D, p.minLon + 1D);
+        q = NewRectQuery(Fieldname, p.MinLat - 1D, p.MinLat + 1, p.MinLon - 1D, p.MinLon + 1D);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -153,8 +153,8 @@ public class TestLatLonShape : LuceneTestCase
         // add a line document
         document = new Document();
         // add a line string
-        double[] lats = new double[p.NumPoints() - 1];
-        double[] lons = new double[p.NumPoints() - 1];
+        double[] lats = new double[p.NumPoints - 1];
+        double[] lons = new double[p.NumPoints - 1];
         for (int i = 0; i < lats.Length; ++i)
         {
             lats[i] = p.GetPolyLat(i);
@@ -209,7 +209,7 @@ public class TestLatLonShape : LuceneTestCase
         Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
         Document document = new Document();
-        AddPolygonsToDoc(Fieldname, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
+        AddPolygonsToDoc(Fieldname, document, new Polygon(outer.PolyLats, outer.PolyLons, inner));
         writer.AddDocument(document);
         /// <summary>
         /// ///// search //////
@@ -218,7 +218,7 @@ public class TestLatLonShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         // search a bbox in the hole
-        Query q = NewRectQuery(Fieldname, inner.minLat + 1E-6, inner.maxLat - 1E-6, inner.minLon + 1E-6, inner.maxLon - 1E-6);
+        Query q = NewRectQuery(Fieldname, inner.MinLat + 1E-6, inner.MaxLat - 1E-6, inner.MinLon + 1E-6, inner.MaxLon - 1E-6);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -231,7 +231,7 @@ public class TestLatLonShape : LuceneTestCase
         int numVertices = TestNightly ? TestUtil.NextInt(Random(), 200000, 500000) : TestUtil.NextInt(Random(), 20000, 50000);
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergeScheduler(new SerialMergeScheduler());
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < numVertices / 100)
         {
             iwc.SetMaxBufferedDocs(numVertices / 100);
@@ -248,7 +248,7 @@ public class TestLatLonShape : LuceneTestCase
         Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
         document = new Document();
-        AddPolygonsToDoc(Fieldname, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
+        AddPolygonsToDoc(Fieldname, document, new Polygon(outer.PolyLats, outer.PolyLons, inner));
         writer.AddDocument(document);
         /// <summary>
         /// ////// search /////
@@ -257,13 +257,13 @@ public class TestLatLonShape : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        Query q = NewRectQuery(Fieldname, -1D, 1D, p.minLon, p.maxLon);
+        Query q = NewRectQuery(Fieldname, -1D, 1D, p.MinLon, p.MaxLon);
         AssertEquals(1, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(Fieldname, p.minLat - 1D, p.minLat + 1, p.minLon - 1D, p.minLon + 1D);
+        q = NewRectQuery(Fieldname, p.MinLat - 1D, p.MinLat + 1, p.MinLon - 1D, p.MinLon + 1D);
         AssertEquals(0, searcher.Count(q));
         // search a bbox in the hole
-        q = NewRectQuery(Fieldname, inner.minLat + 1E-6, inner.maxLat - 1E-6, inner.minLon + 1E-6, inner.maxLon - 1E-6);
+        q = NewRectQuery(Fieldname, inner.MinLat + 1E-6, inner.MaxLat - 1E-6, inner.MinLon + 1E-6, inner.MaxLon - 1E-6);
         AssertEquals(0, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -373,10 +373,10 @@ public class TestLatLonShape : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document document = new Document();
         Point p = GeoTestUtil.NextPoint();
-        double qLat = GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(p.GetLat()));
-        double qLon = GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(p.GetLon()));
+        double qLat = GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(p.Lat));
+        double qLon = GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(p.Lon));
         p = new Point(qLat, qLon);
-        Field[] fields = LatLonShape.CreateIndexableFields(Fieldname, p.GetLat(), p.GetLon());
+        Field[] fields = LatLonShape.CreateIndexableFields(Fieldname, p.Lat, p.Lon);
         foreach (Field f in fields)
         {
             document.Add(f);
@@ -390,7 +390,7 @@ public class TestLatLonShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher s = NewSearcher(r);
         // search by same point
-        Query q = LatLonShape.NewPointQuery(Fieldname, QueryRelation.Intersects, new double[] { p.GetLat(), p.GetLon() });
+        Query q = LatLonShape.NewPointQuery(Fieldname, QueryRelation.Intersects, new double[] { p.Lat, p.Lon });
         AssertEquals(1, s.Count(q));
         IOUtils.Dispose(r, dir);
     }
@@ -587,9 +587,9 @@ public class TestLatLonShape : LuceneTestCase
             {
                 polygon = GeoTestUtil.NextPolygon();
                 // quantize the polygon
-                double[] lats = new double[polygon.NumPoints()];
-                double[] lons = new double[polygon.NumPoints()];
-                for (int i = 0; i < polygon.NumPoints(); i++)
+                double[] lats = new double[polygon.NumPoints];
+                double[] lons = new double[polygon.NumPoints];
+                for (int i = 0; i < polygon.NumPoints; i++)
                 {
                     lats[i] = GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(polygon.GetPolyLat(i)));
                     lons[i] = GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(polygon.GetPolyLon(i)));
@@ -628,7 +628,7 @@ public class TestLatLonShape : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Document document = new Document();
         Point p = GeoTestUtil.NextPoint();
-        Field[] fields = LatLonShape.CreateIndexableFields(Fieldname, p.GetLat(), p.GetLon());
+        Field[] fields = LatLonShape.CreateIndexableFields(Fieldname, p.Lat, p.Lon);
         foreach (Field f in fields)
         {
             document.Add(f);
@@ -648,7 +648,7 @@ public class TestLatLonShape : LuceneTestCase
         IComponent2D circle2D = LatLonGeometry.Create(circle);
         int expected;
         int expectedDisjoint;
-        if (circle2D.Contains(p.GetLon(), p.GetLat()))
+        if (circle2D.Contains(p.Lon, p.Lat))
         {
             expected = 1;
             expectedDisjoint = 0;
@@ -743,8 +743,8 @@ public class TestLatLonShape : LuceneTestCase
         // geometries within the polygon
         Query q = LatLonShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, geometries);
         TopDocs topDocs = s.Search(q, 1);
-        AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(1.0, topDocs.scoreDocs[0].score, 0.0);
+        AssertEquals(1, topDocs.ScoreDocs.Length);
+        AssertEquals(1.0, topDocs.ScoreDocs[0].Score, 0.0);
         IOUtils.Dispose(r, dir);
     }
 
@@ -802,7 +802,7 @@ public class TestLatLonShape : LuceneTestCase
         // search for line within the polygon
         Query q = LatLonShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, line);
         TopDocs topDocs = s.Search(q, 1);
-        AssertEquals("Polygon should not contain the line,", 0, topDocs.scoreDocs.Length);
+        AssertEquals("Polygon should not contain the line,", 0, topDocs.ScoreDocs.Length);
         // cleanup
         IOUtils.Dispose(r, dir);
     }

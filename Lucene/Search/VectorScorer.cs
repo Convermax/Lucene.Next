@@ -19,7 +19,7 @@ public interface IVectorScorer
     /// <exception cref = "IOException">if an exception occurs during score computation</exception>
     float Score();
     /// <returns>a <see cref="DocIdSetIterator"/> over the documents.</returns>
-    DocIdSetIterator GetEnumerator();
+    DocIdSetIterator GetIterator();
     /// <summary>
     /// An optional bulk scorer implementation that allows bulk scoring over the provided matching
     /// docs. The iterator of this instance of VectorScorer should be used and iterated in conjunction
@@ -31,15 +31,15 @@ public interface IVectorScorer
     /// <returns>a <c>Bulk</c> scorer</returns>
     /// <exception cref="IOException">if an exception occurs during bulk scorer creation</exception>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    BulkClass Bulk(DocIdSetIterator matchingDocs)
+    IBulkClass Bulk(DocIdSetIterator matchingDocs)
     {
-        DocIdSetIterator iterator = matchingDocs == null ? GetEnumerator() : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, GetEnumerator() }, new List<TwoPhaseIterator> { });
+        DocIdSetIterator iterator = matchingDocs == null ? GetIterator() : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, GetIterator() }, new List<TwoPhaseIterator> { });
 
-        return BulkClass.Create((upTo, liveDocs, buffer) =>
+        return IBulkClass.Create((upTo, liveDocs, buffer) =>
         {
             if (Asserts.Enabled && !(upTo > 0))
                 throw new InvalidOperationException("upTo>0");
-            if (iterator.DocID() == -1)
+            if (iterator.DocID == -1)
             {
                 iterator.NextDoc();
             }
@@ -47,18 +47,18 @@ public interface IVectorScorer
             buffer.GrowNoCopy(DefaultBulkBatchSize);
             int size = 0;
             float maxScore = float.NegativeInfinity;
-            for (int doc = iterator.DocID(); doc < upTo && size < DefaultBulkBatchSize; doc = iterator.NextDoc())
+            for (int doc = iterator.DocID; doc < upTo && size < DefaultBulkBatchSize; doc = iterator.NextDoc())
             {
                 if (liveDocs == null || liveDocs[doc])
                 {
-                    buffer.docs[size] = doc;
-                    buffer.features[size] = Score();
-                    maxScore = Math.Max(maxScore, buffer.features[size]);
+                    buffer.Docs[size] = doc;
+                    buffer.Features[size] = Score();
+                    maxScore = Math.Max(maxScore, buffer.Features[size]);
                     ++size;
                 }
             }
 
-            buffer.size = size;
+            buffer.Size = size;
             return maxScore;
         });
     }
@@ -67,7 +67,7 @@ public interface IVectorScorer
     /// Bulk scorer interface to score multiple vectors at once
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public interface BulkClass
+    public interface IBulkClass
     {
         /// <summary>
         /// Score docs ids iterating to upTo documents, store the results in the provided buffer. Behaves
@@ -79,39 +79,39 @@ public interface IVectorScorer
         /// <returns>the max score of the scored documents</returns>
         /// <exception cref="IOException">if an exception occurs during scoring</exception>
         float NextDocsAndScores(int upTo, IBits liveDocs, DocAndFloatFeatureBuffer buffer);
-        static BulkClass FromRandomScorerDense(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        static IBulkClass FromRandomScorerDense(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
             DocIdSetIterator matches = matchingDocs == null ? iterator : ConjunctionUtils.CreateConjunction(new List<DocIdSetIterator> { matchingDocs, iterator }, new List<TwoPhaseIterator> { });
-            return BulkClass.Create((upTo, liveDocs, buffer) =>
+            return IBulkClass.Create((upTo, liveDocs, buffer) =>
             {
                 if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo>0");
-                if (matches.DocID() == -1)
+                if (matches.DocID == -1)
                 {
                     matches.NextDoc();
                 }
 
                 buffer.GrowNoCopy(DefaultBulkBatchSize);
                 int size = 0;
-                for (int doc = matches.DocID(); doc < upTo && size < DefaultBulkBatchSize; doc = matches.NextDoc())
+                for (int doc = matches.DocID; doc < upTo && size < DefaultBulkBatchSize; doc = matches.NextDoc())
                 {
                     if (liveDocs == null || liveDocs[doc])
                     {
-                        buffer.docs[size++] = doc;
+                        buffer.Docs[size++] = doc;
                     }
                 }
 
-                buffer.size = size;
-                return scorer.BulkScore(buffer.docs, buffer.features, size);
+                buffer.Size = size;
+                return scorer.BulkScore(buffer.Docs, buffer.Features, size);
             });
         }
 
-        static BulkClass FromRandomScorerSparse(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
+        static IBulkClass FromRandomScorerSparse(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs)
         {
             return new AnonymousBulk(scorer, iterator, matchingDocs);
         }
 
-        class AnonymousBulk(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs) : BulkClass
+        class AnonymousBulk(IRandomVectorScorer scorer, KnnVectorValues.DocIndexIterator iterator, DocIdSetIterator matchingDocs) : IBulkClass
         {
             DocIdSetIterator matches =
             matchingDocs == null
@@ -123,38 +123,38 @@ public interface IVectorScorer
             {
                 if (Asserts.Enabled && !(upTo > 0))
                     throw new InvalidOperationException("upTo > 0");
-                if (matches.DocID() == -1)
+                if (matches.DocID == -1)
                 {
                     matches.NextDoc();
                 }
                 buffer.GrowNoCopy(DefaultBulkBatchSize);
                 docIds = ArrayUtil.GrowNoCopy(docIds, DefaultBulkBatchSize);
                 int size = 0;
-                for (int doc = matches.DocID();
+                for (int doc = matches.DocID;
                     doc < upTo && size < DefaultBulkBatchSize;
                     doc = matches.NextDoc())
                 {
                     if (liveDocs == null || liveDocs.Get(doc))
                     {
-                        buffer.docs[size] = iterator.Index();
+                        buffer.Docs[size] = iterator.Index;
                         docIds[size] = doc;
                         ++size;
                     }
                 }
-                buffer.size = size;
-                float maxScore = scorer.BulkScore(buffer.docs, buffer.features, size);
+                buffer.Size = size;
+                float maxScore = scorer.BulkScore(buffer.Docs, buffer.Features, size);
                 // copy back the real doc IDs
-                Array.Copy(docIds, 0, buffer.docs, 0, size);
+                Array.Copy(docIds, 0, buffer.Docs, 0, size);
                 return maxScore;
             }
         }
 
-        public static BulkClass Create(Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg)
+        public static IBulkClass Create(Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg)
         {
             return new AnonymousBulkClass(deleg);
         }
 
-        class AnonymousBulkClass : BulkClass
+        class AnonymousBulkClass : IBulkClass
         {
             private Func<int, IBits, DocAndFloatFeatureBuffer, float> deleg;
 

@@ -32,7 +32,7 @@ public class TestLatvianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("tirgiem"), false);
-        Analyzer a = new LatvianAnalyzer(LatvianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new LatvianAnalyzer(LatvianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "tirgiem", "tirgiem");
         CheckOneTerm(a, "tirgus", "tirg");
         a.Dispose();

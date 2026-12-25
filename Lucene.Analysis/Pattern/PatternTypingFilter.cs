@@ -38,13 +38,13 @@ public class PatternTypingFilter : TokenFilter
         {
             foreach (PatternTypingRule rule in replacementAndFlagByPattern)
             {
-                Matcher matcher = rule.pattern.Matcher(termAtt);
+                Matcher matcher = rule.Pattern.Matcher(termAtt);
                 if (matcher.Find())
                 {
                     // allow 2nd reset() and find() that occurs inside replaceFirst to avoid excess string
                     // creation
-                    typeAtt.SetType(matcher.ReplaceFirst(rule.typeTemplate));
-                    flagAtt.SetFlags(rule.flags);
+                    typeAtt.Type = matcher.ReplaceFirst(rule.TypeTemplate);
+                    flagAtt.Flags = rule.Flags;
                     return true;
                 }
             }
@@ -58,7 +58,7 @@ public class PatternTypingFilter : TokenFilter
     /// <summary>
     /// Value holding class for pattern typing rules.
     /// </summary>
-    public record PatternTypingRule(Regex pattern, int flags, string typeTemplate)
+    public record PatternTypingRule(Regex Pattern, int Flags, string TypeTemplate)
     {
     }
 }

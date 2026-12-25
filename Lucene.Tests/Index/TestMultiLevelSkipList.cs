@@ -41,7 +41,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         for (int i = 0; i < 5000; i++)
         {
             Document d1 = new Document();
-            d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.No));
+            d1.Add(NewTextField(term.Field, term.Text, Field.Store.No));
             writer.AddDocument(d1);
         }
 
@@ -52,7 +52,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             counter = 0;
-            PostingsEnum tp = reader.Postings(term, PostingsEnum.All);
+            PostingsEnum tp = reader.GetPostings(term, PostingsEnum.All);
             // no skips
             CheckSkipTo(tp, 14, 185);
             // one skip on level 0
@@ -74,12 +74,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
             Fail("Too many bytes read: " + counter + " vs " + maxCounter);
         }
 
-        AssertEquals("Wrong document " + tp.DocID() + " after skipTo target " + target, target, tp.DocID());
-        AssertEquals("Frequency is not 1: " + tp.Freq(), 1, tp.Freq());
+        AssertEquals("Wrong document " + tp.DocID + " after skipTo target " + target, target, tp.DocID);
+        AssertEquals("Frequency is not 1: " + tp.Freq, 1, tp.Freq);
         tp.NextPosition();
         BytesRef b = tp.GetPayload();
-        AssertEquals(1, b.length);
-        AssertEquals("Wrong payload for the target " + target + ": " + b.bytes[b.offset], (byte)target, b.bytes[b.offset]);
+        AssertEquals(1, b.Length);
+        AssertEquals("Wrong payload for the target " + target + ": " + b.Bytes[b.Offset], (byte)target, b.Bytes[b.Offset]);
     }
 
     private class PayloadAnalyzer : Analyzer

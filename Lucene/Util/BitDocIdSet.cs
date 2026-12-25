@@ -33,15 +33,12 @@ public class BitDocIdSet : DocIdSet
     {
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return new BitSetIterator(set, cost);
     }
 
-    public override long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + set.RamBytesUsed();
-    }
+    public override long RamBytesUsed => BaseRamBytesUsed + set.RamBytesUsed;
 
     public override string ToString()
     {

@@ -25,15 +25,15 @@ public sealed class ColumnValidation
     /// </summary>
     internal static readonly int FeatureStored = 1 << 1;
     /// <summary>
-    /// Doc-values feature (<c>docValuesType() != NONE</c>).
+    /// Doc-values feature (<c>DocValuesType != NONE</c>).
     /// </summary>
     internal static readonly int FeatureDocvalues = 1 << 2;
     /// <summary>
-    /// Points feature (<c>pointDimensionCount() != 0</c>).
+    /// Points feature (<c>PointDimensionCount != 0</c>).
     /// </summary>
     internal static readonly int FeaturePoints = 1 << 3;
     /// <summary>
-    /// KNN-vector feature (<c>vectorDimension() != 0</c>).
+    /// KNN-vector feature (<c>VectorDimension != 0</c>).
     /// </summary>
     internal static readonly int FeatureVector = 1 << 4;
     /// <summary>
@@ -54,17 +54,17 @@ public sealed class ColumnValidation
             mask |= FeatureStored;
         }
 
-        if (fieldType.DocValuesType() != DocValuesType.None)
+        if (fieldType.DocValuesType != DocValuesType.None)
         {
             mask |= FeatureDocvalues;
         }
 
-        if (fieldType.PointDimensionCount() != 0)
+        if (fieldType.PointDimensionCount != 0)
         {
             mask |= FeaturePoints;
         }
 
-        if (fieldType.VectorDimension() != 0)
+        if (fieldType.VectorDimension != 0)
         {
             mask |= FeatureVector;
         }
@@ -120,7 +120,7 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateColumnHasIndexingFeature(string fieldName, IIndexableFieldType fieldType)
     {
-        if (fieldType.DocValuesType() == DocValuesType.None && fieldType.PointDimensionCount() == 0 && fieldType.IsStored == false && fieldType.IndexOptions == IndexOptions.None && fieldType.VectorDimension() == 0)
+        if (fieldType.DocValuesType == DocValuesType.None && fieldType.PointDimensionCount == 0 && fieldType.IsStored == false && fieldType.IndexOptions == IndexOptions.None && fieldType.VectorDimension == 0)
         {
             throw new ArgumentException("Column \"" + fieldName + "\" must have a non-NONE docValuesType, point dimensions, be stored," + " have index options, or have vector dimensions");
         }
@@ -131,24 +131,24 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateLongColumn(LongColumn column, IIndexableFieldType fieldType)
     {
-        int pointDims = fieldType.PointDimensionCount();
+        int pointDims = fieldType.PointDimensionCount;
         if (pointDims != 0)
         {
             if (pointDims != 1)
             {
-                throw new ArgumentException("LongColumn \"" + column.Name() + "\" only supports 1-dimensional point fields, got pointDimensionCount=" + pointDims);
+                throw new ArgumentException("LongColumn \"" + column.Name + "\" only supports 1-dimensional point fields, got pointDimensionCount=" + pointDims);
             }
 
-            int expectedPointBytes = (column.NumericKind() == LongColumn.NumericKindEnum.Int || column.NumericKind() == LongColumn.NumericKindEnum.Float) ? sizeof(int) : sizeof(long);
-            if (fieldType.PointNumBytes() != expectedPointBytes)
+            int expectedPointBytes = (column.NumericKind == NumericKind.Int || column.NumericKind == NumericKind.Float) ? sizeof(int) : sizeof(long);
+            if (fieldType.PointNumBytes != expectedPointBytes)
             {
-                throw new ArgumentException("LongColumn \"" + column.Name() + "\" numericKind=" + column.NumericKind().Name() + " requires pointNumBytes=" + expectedPointBytes + ", got " + fieldType.PointNumBytes());
+                throw new ArgumentException("LongColumn \"" + column.Name + "\" numericKind=" + column.NumericKind.Name() + " requires pointNumBytes=" + expectedPointBytes + ", got " + fieldType.PointNumBytes);
             }
         }
 
         if (fieldType.IsStored)
         {
-            StoredValueType storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType;
             switch (storedType)
             {
                 case StoredValueType.Integer:
@@ -161,9 +161,9 @@ public sealed class ColumnValidation
                     break;
                 case StoredValueType.String:
                 case StoredValueType.Binary:
-                    throw new ArgumentException("LongColumn \"" + column.Name() + "\" storedType=" + storedType.Name() + " is not supported; use a BinaryColumn for non-numeric stored data");
+                    throw new ArgumentException("LongColumn \"" + column.Name + "\" storedType=" + storedType.Name() + " is not supported; use a BinaryColumn for non-numeric stored data");
                 case StoredValueType.DataInput:
-                    throw new ArgumentException("LongColumn \"" + column.Name() + "\" storedType DATA_INPUT is not supported for columns");
+                    throw new ArgumentException("LongColumn \"" + column.Name + "\" storedType DATA_INPUT is not supported for columns");
             }
         }
     }
@@ -173,15 +173,15 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateBinaryColumn(BinaryColumn column, IIndexableFieldType fieldType)
     {
-        DocValuesType dvType = fieldType.DocValuesType();
+        DocValuesType dvType = fieldType.DocValuesType;
         if (dvType == DocValuesType.Numeric || dvType == DocValuesType.SortedNumeric)
         {
-            throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" cannot feed docValuesType=" + dvType.Name() + "; use a LongColumn");
+            throw new ArgumentException("BinaryColumn \"" + column.Name + "\" cannot feed docValuesType=" + dvType.Name() + "; use a LongColumn");
         }
 
         if (fieldType.IsStored)
         {
-            StoredValueType storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType;
             switch (storedType)
             {
                 case StoredValueType.Binary:
@@ -194,9 +194,9 @@ public sealed class ColumnValidation
                 case StoredValueType.Long:
                 case StoredValueType.Float:
                 case StoredValueType.Double:
-                    throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" storedType=" + storedType.Name() + " is not supported; use a LongColumn for numeric stored data");
+                    throw new ArgumentException("BinaryColumn \"" + column.Name + "\" storedType=" + storedType.Name() + " is not supported; use a LongColumn for numeric stored data");
                 case StoredValueType.DataInput:
-                    throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" storedType DATA_INPUT is not supported for columns");
+                    throw new ArgumentException("BinaryColumn \"" + column.Name + "\" storedType DATA_INPUT is not supported for columns");
             }
         }
     }
@@ -206,25 +206,25 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateDictionaryColumn(DictionaryColumn column, IIndexableFieldType fieldType)
     {
-        DocValuesType dv = fieldType.DocValuesType();
+        DocValuesType dv = fieldType.DocValuesType;
         if (dv == DocValuesType.Numeric || dv == DocValuesType.SortedNumeric)
         {
-            throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" cannot feed docValuesType=" + dv.Name() + "; use a LongColumn");
+            throw new ArgumentException("DictionaryColumn \"" + column.Name + "\" cannot feed docValuesType=" + dv.Name() + "; use a LongColumn");
         }
 
         if (dv == DocValuesType.Binary)
         {
-            throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" cannot feed docValuesType=BINARY (the writer does not dedup terms, so the" + " dictionary provides no benefit); use a BinaryColumn");
+            throw new ArgumentException("DictionaryColumn \"" + column.Name + "\" cannot feed docValuesType=BINARY (the writer does not dedup terms, so the" + " dictionary provides no benefit); use a BinaryColumn");
         }
 
-        if (fieldType.PointDimensionCount() != 0)
+        if (fieldType.PointDimensionCount != 0)
         {
-            throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" does not support points (pointDimensionCount must be 0)");
+            throw new ArgumentException("DictionaryColumn \"" + column.Name + "\" does not support points (pointDimensionCount must be 0)");
         }
 
         if (fieldType.IsStored)
         {
-            StoredValueType storedType = column.StoredType();
+            StoredValueType storedType = column.StoredType;
             switch (storedType)
             {
                 case StoredValueType.Binary:
@@ -237,9 +237,9 @@ public sealed class ColumnValidation
                 case StoredValueType.Long:
                 case StoredValueType.Float:
                 case StoredValueType.Double:
-                    throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" storedType=" + storedType.Name() + " is not supported; use a LongColumn for numeric stored data");
+                    throw new ArgumentException("DictionaryColumn \"" + column.Name + "\" storedType=" + storedType.Name() + " is not supported; use a LongColumn for numeric stored data");
                 case StoredValueType.DataInput:
-                    throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" storedType DATA_INPUT is not supported for columns");
+                    throw new ArgumentException("DictionaryColumn \"" + column.Name + "\" storedType DATA_INPUT is not supported for columns");
             }
         }
     }
@@ -251,12 +251,12 @@ public sealed class ColumnValidation
     {
         if (fieldType.IndexOptions == IndexOptions.None || fieldType.IsTokenized == false)
         {
-            throw new ArgumentException("TokenStreamColumn \"" + column.Name() + "\" requires indexOptions != NONE and tokenized == true; got indexOptions=" + fieldType.IndexOptions.Name() + ", tokenized=" + fieldType.IsTokenized);
+            throw new ArgumentException("TokenStreamColumn \"" + column.Name + "\" requires indexOptions != NONE and tokenized == true; got indexOptions=" + fieldType.IndexOptions.Name() + ", tokenized=" + fieldType.IsTokenized);
         }
 
-        if (fieldType.IsStored || fieldType.DocValuesType() != DocValuesType.None || fieldType.PointDimensionCount() != 0 || fieldType.VectorDimension() != 0)
+        if (fieldType.IsStored || fieldType.DocValuesType != DocValuesType.None || fieldType.PointDimensionCount != 0 || fieldType.VectorDimension != 0)
         {
-            throw new ArgumentException("TokenStreamColumn \"" + column.Name() + "\" must be inverted-only: stored=false, docValuesType=NONE," + " pointDimensionCount=0, vectorDimension=0");
+            throw new ArgumentException("TokenStreamColumn \"" + column.Name + "\" must be inverted-only: stored=false, docValuesType=NONE," + " pointDimensionCount=0, vectorDimension=0");
         }
     }
 
@@ -265,14 +265,14 @@ public sealed class ColumnValidation
     /// </summary>
     public static void ValidateVectorColumn(VectorColumn column, IIndexableFieldType fieldType)
     {
-        if (fieldType.VectorDimension() <= 0)
+        if (fieldType.VectorDimension <= 0)
         {
-            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" requires fieldType.vectorDimension() > 0; got " + fieldType.VectorDimension());
+            throw new ArgumentException("VectorColumn \"" + column.Name + "\" requires fieldType.vectorDimension() > 0; got " + fieldType.VectorDimension);
         }
 
-        if (fieldType.DocValuesType() != DocValuesType.None || fieldType.PointDimensionCount() != 0 || fieldType.IsStored || fieldType.IndexOptions != IndexOptions.None)
+        if (fieldType.DocValuesType != DocValuesType.None || fieldType.PointDimensionCount != 0 || fieldType.IsStored || fieldType.IndexOptions != IndexOptions.None)
         {
-            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" must be vector-only: docValuesType=NONE, pointDimensionCount=0," + " stored=false, indexOptions=NONE");
+            throw new ArgumentException("VectorColumn \"" + column.Name + "\" must be vector-only: docValuesType=NONE, pointDimensionCount=0," + " stored=false, indexOptions=NONE");
         }
     }
 
@@ -283,7 +283,7 @@ public sealed class ColumnValidation
     {
         if (batchDocID < 0 || batchDocID >= numDocs)
         {
-            throw new ArgumentException("Column \"" + column.Name() + "\" returned batch doc-id " + batchDocID + " which is out of range [0, " + numDocs + ")");
+            throw new ArgumentException("Column \"" + column.Name + "\" returned batch doc-id " + batchDocID + " which is out of range [0, " + numDocs + ")");
         }
     }
 
@@ -294,7 +294,7 @@ public sealed class ColumnValidation
     {
         if (consumed != numDocs)
         {
-            throw new ArgumentException("Dense column \"" + column.Name() + "\" provided " + consumed + " values but batch has " + numDocs + " documents");
+            throw new ArgumentException("Dense column \"" + column.Name + "\" provided " + consumed + " values but batch has " + numDocs + " documents");
         }
     }
 
@@ -305,7 +305,7 @@ public sealed class ColumnValidation
     {
         if (batchDocID <= prevBatchDocID)
         {
-            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" must yield strictly increasing batch doc-ids; got " + batchDocID + " after " + prevBatchDocID);
+            throw new ArgumentException("VectorColumn \"" + column.Name + "\" must yield strictly increasing batch doc-ids; got " + batchDocID + " after " + prevBatchDocID);
         }
     }
 
@@ -316,7 +316,7 @@ public sealed class ColumnValidation
     {
         if (actual != expected)
         {
-            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" expected dimension " + expected + " but got vector of length " + actual + " at batch doc " + batchDocID);
+            throw new ArgumentException("VectorColumn \"" + column.Name + "\" expected dimension " + expected + " but got vector of length " + actual + " at batch doc " + batchDocID);
         }
     }
 
@@ -327,7 +327,7 @@ public sealed class ColumnValidation
     {
         if (actual != expected)
         {
-            throw new ArgumentException("VectorColumn \"" + column.Name() + "\" expected dimension " + expected + " but values cursor has dimension " + actual);
+            throw new ArgumentException("VectorColumn \"" + column.Name + "\" expected dimension " + expected + " but values cursor has dimension " + actual);
         }
     }
 
@@ -352,7 +352,7 @@ public sealed class ColumnValidation
             float value = data[offset + i];
             if (float.IsFinite(value) == false)
             {
-                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite value at vector[" + i + "]=" + JavaText.Format(value) + " at batch doc " + batchDocID);
+                throw new ArgumentException("VectorColumn \"" + column.Name + "\" has non-finite value at vector[" + i + "]=" + JavaText.Format(value) + " at batch doc " + batchDocID);
             }
 
             isZero = isZero & (value == 0);
@@ -419,7 +419,7 @@ public sealed class ColumnValidation
             short value = data[offset + i];
             if ((value & 0x7C00) == 0x7C00)
             {
-                throw new ArgumentException("VectorColumn \"" + column.Name() + "\" has non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(value) + " at batch doc " + batchDocID);
+                throw new ArgumentException("VectorColumn \"" + column.Name + "\" has non-finite float16 value at vector[" + i + "]=" + FloatUtils.Float16ToFloat(value) + " at batch doc " + batchDocID);
             }
 
             isZero = isZero & ((value & 0x7FFF) == 0);
@@ -433,6 +433,6 @@ public sealed class ColumnValidation
 
     private static ArgumentException ZeroCosineVector(VectorColumn column, int batchDocID)
     {
-        return new ArgumentException("VectorColumn \"" + column.Name() + "\" has a zero vector at batch doc " + batchDocID + ", which is not allowed with cosine similarity function");
+        return new ArgumentException("VectorColumn \"" + column.Name + "\" has a zero vector at batch doc " + batchDocID + ", which is not allowed with cosine similarity function");
     }
 }

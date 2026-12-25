@@ -14,9 +14,9 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
         {
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            return new AnonymousFilterTerms(@in.Terms(field));
+            return new AnonymousFilterTerms(@in.GetTerms(field));
         }
 
         private sealed class AnonymousFilterTermsEnum : FilterLeafReader.FilterTermsEnum
@@ -25,10 +25,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             {
             }
 
-            public override bool PreferSeekExact()
-            {
-                return true;
-            }
+            public override bool PreferSeekExact => true;
         }
 
         private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
@@ -37,21 +34,15 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             {
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return new AnonymousFilterTermsEnum(@in.GetEnumerator());
+                return new AnonymousFilterTermsEnum(@in.GetIterator());
             }
         }
 
-        public override IndexReader.ICacheHelper GetCoreCacheHelper()
-        {
-            return this.@in.GetCoreCacheHelper();
-        }
+        public override IndexReader.ICacheHelper CoreCacheHelper => this.@in.CoreCacheHelper;
 
-        public override IndexReader.ICacheHelper GetReaderCacheHelper()
-        {
-            return this.@in.GetReaderCacheHelper();
-        }
+        public override IndexReader.ICacheHelper ReaderCacheHelper => this.@in.ReaderCacheHelper;
     }
 
     public virtual void TestTermDocsIterator()
@@ -107,16 +98,16 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 {
                     bool sorted = Random().NextBoolean();
                     bool preferSeekExact = Random().NextBoolean();
-                    IBytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder<BytesRef>()) : array.GetEnumerator();
-                    AssertEquals(1, reader.Leaves().Count);
-                    LeafReader leafReader = reader.Leaves()[0].Reader();
+                    IBytesRefIterator values = sorted ? array.GetEnumerator(Comparator.NaturalOrder<BytesRef>()) : array.GetIterator();
+                    AssertEquals(1, reader.Leaves.Count);
+                    LeafReader leafReader = reader.Leaves[0].Reader;
                     if (preferSeekExact)
                     {
                         leafReader = new PreferSeekExactLeafReader(leafReader);
                     }
 
                     TermDocsIterator iterator = new TermDocsIterator(leafReader, sorted);
-                    FixedBitSet bitSet = new FixedBitSet(reader.MaxDoc());
+                    FixedBitSet bitSet = new FixedBitSet(reader.MaxDoc);
                     BytesRef @ref;
                     while ((@ref = values.Next()) != null)
                     {
@@ -141,7 +132,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                         }
                     }
 
-                    AssertEquals(reader.MaxDoc(), bitSet.Cardinality());
+                    AssertEquals(reader.MaxDoc, bitSet.Cardinality());
                 }
             }
         }

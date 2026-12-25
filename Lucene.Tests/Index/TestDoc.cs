@@ -134,12 +134,12 @@ public class TestDoc : LuceneTestCase
     private SegmentCommitInfo Merge(Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
     {
         IOContext context = NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1)));
-        SegmentReader r1 = new SegmentReader(si1, Version.Latest.major, context);
-        SegmentReader r2 = new SegmentReader(si2, Version.Latest.major, context);
-        Codec codec = Codec.GetDefault();
-        TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
-        SegmentInfo si = new SegmentInfo(si1.info.dir, Version.Latest, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService(), null);
+        SegmentReader r1 = new SegmentReader(si1, Version.Latest.Major, context);
+        SegmentReader r2 = new SegmentReader(si2, Version.Latest.Major, context);
+        Codec codec = Codec.Default;
+        TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.Info.Dir);
+        SegmentInfo si = new SegmentInfo(si1.Info.Dir, Version.Latest, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.Default, trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService(), null);
         merger.Merge();
         merger.CleanupMerge();
         r1.Dispose();
@@ -147,12 +147,12 @@ public class TestDoc : LuceneTestCase
         si.SetFiles(new HashSet<string>(trackingDir.GetCreatedFiles()));
         if (useCompoundFile)
         {
-            ICollection<string> filesToDelete = si.Files();
-            codec.CompoundFormat().Write(dir, si, context);
-            si.SetUseCompoundFile(true);
+            ICollection<string> filesToDelete = si.GetFiles();
+            codec.CompoundFormat.Write(dir, si, context);
+            si.UseCompoundFile = true;
             foreach (string name in filesToDelete)
             {
-                si1.info.dir.DeleteFile(name);
+                si1.Info.Dir.DeleteFile(name);
             }
         }
 
@@ -161,41 +161,41 @@ public class TestDoc : LuceneTestCase
 
     private void PrintSegment(TextWriter @out, SegmentCommitInfo si)
     {
-        SegmentReader reader = new SegmentReader(si, Version.Latest.major, NewIOContext(Random()));
-        StoredFields storedFields = reader.StoredFields();
-        for (int i = 0; i < reader.NumDocs(); i++)
+        SegmentReader reader = new SegmentReader(si, Version.Latest.Major, NewIOContext(Random()));
+        StoredFields storedFields = reader.GetStoredFields();
+        for (int i = 0; i < reader.NumDocs; i++)
         {
-            @out.Println(storedFields.Document(i));
+            @out.Println(storedFields.GetDocument(i));
         }
 
-        foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
+        foreach (FieldInfo fieldInfo in reader.FieldInfos)
         {
-            if (fieldInfo.GetIndexOptions() == IndexOptions.None)
+            if (fieldInfo.IndexOptions == IndexOptions.None)
             {
                 continue;
             }
 
-            Terms terms = reader.Terms(fieldInfo.name);
+            Terms terms = reader.GetTerms(fieldInfo.Name);
             AssertNotNull(terms);
-            TermsEnum tis = terms.GetEnumerator();
+            TermsEnum tis = terms.GetIterator();
             while (tis.Next() != null)
             {
-                @out.Print("  term=" + fieldInfo.name + ":" + tis.Term());
-                @out.Println("    DF=" + tis.DocFreq());
-                PostingsEnum positions = tis.Postings(null, PostingsEnum.Positions);
-                IBits liveDocs = reader.GetLiveDocs();
+                @out.Print("  term=" + fieldInfo.Name + ":" + tis.Term);
+                @out.Println("    DF=" + tis.DocFreq);
+                PostingsEnum positions = tis.GetPostings(null, PostingsEnum.Positions);
+                IBits liveDocs = reader.LiveDocs;
                 while (positions.NextDoc() != DocIdSetIterator.NoMoreDocs)
                 {
-                    if (liveDocs != null && liveDocs[positions.DocID()] == false)
+                    if (liveDocs != null && liveDocs[positions.DocID] == false)
                     {
                         continue;
                     }
 
-                    @out.Print(" doc=" + positions.DocID());
-                    @out.Print(" TF=" + positions.Freq());
+                    @out.Print(" doc=" + positions.DocID);
+                    @out.Print(" TF=" + positions.Freq);
                     @out.Print(" pos=");
                     @out.Print(positions.NextPosition());
-                    for (int j = 1; j < positions.Freq(); j++)
+                    for (int j = 1; j < positions.Freq; j++)
                     {
                         @out.Print("," + positions.NextPosition());
                     }

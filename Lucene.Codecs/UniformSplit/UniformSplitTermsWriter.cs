@@ -121,19 +121,19 @@ public class UniformSplitTermsWriter : FieldsConsumer
         IndexOutput dictionaryOutput = null;
         try
         {
-            this.fieldInfos = state.fieldInfos;
+            this.fieldInfos = state.FieldInfos;
             this.postingsWriter = postingsWriter;
-            this.maxDoc = state.segmentInfo.MaxDoc();
+            this.maxDoc = state.SegmentInfo.MaxDoc;
             this.targetNumBlockLines = targetNumBlockLines;
             this.deltaNumLines = deltaNumLines;
             this.blockEncoder = blockEncoder;
             this.fieldMetadataWriter = fieldMetadataWriter;
-            string termsName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, termsBlocksExtension);
-            blockOutput = state.directory.CreateOutput(termsName, state.context);
-            CodecUtil.WriteIndexHeader(blockOutput, codecName, versionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string indexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dictionaryExtension);
-            dictionaryOutput = state.directory.CreateOutput(indexName, state.context);
-            CodecUtil.WriteIndexHeader(dictionaryOutput, codecName, versionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            string termsName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, termsBlocksExtension);
+            blockOutput = state.Directory.CreateOutput(termsName, state.Context);
+            CodecUtil.WriteIndexHeader(blockOutput, codecName, versionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string indexName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, dictionaryExtension);
+            dictionaryOutput = state.Directory.CreateOutput(indexName, state.Context);
+            CodecUtil.WriteIndexHeader(dictionaryOutput, codecName, versionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             postingsWriter.Init(blockOutput, state);
             this.blockOutput = blockOutput;
             this.dictionaryOutput = dictionaryOutput;
@@ -183,11 +183,11 @@ public class UniformSplitTermsWriter : FieldsConsumer
         int fieldsNumber = 0;
         foreach (string field in fields)
         {
-            Terms terms = fields.Terms(field);
+            Terms terms = fields.GetTerms(field);
             if (terms != null)
             {
-                TermsEnum termsEnum = terms.GetEnumerator();
-                FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+                TermsEnum termsEnum = terms.GetIterator();
+                FieldInfo fieldInfo = fieldInfos.GetFieldInfo(field);
                 fieldsNumber += WriteFieldTerms(blockWriter, fieldsOutput, termsEnum, fieldInfo, normsProducer);
             }
         }
@@ -198,7 +198,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     protected virtual void WriteFieldsMetadata(int fieldsNumber, ByteBuffersDataOutput fieldsOutput)
     {
-        long fieldsStartPosition = blockOutput.GetFilePointer();
+        long fieldsStartPosition = blockOutput.FilePointer;
         blockOutput.WriteVInt(fieldsNumber);
         if (blockEncoder == null)
         {
@@ -221,8 +221,8 @@ public class UniformSplitTermsWriter : FieldsConsumer
 
     protected virtual void WriteEncodedFieldsMetadata(ByteBuffersDataOutput fieldsOutput)
     {
-        IWritableBytes encodedBytes = blockEncoder(fieldsOutput.ToDataInput(), fieldsOutput.Size());
-        blockOutput.WriteVLong(encodedBytes.Size());
+        IWritableBytes encodedBytes = blockEncoder(fieldsOutput.ToDataInput(), fieldsOutput.Count);
+        blockOutput.WriteVLong(encodedBytes.Count);
         encodedBytes.WriteTo(blockOutput);
     }
 
@@ -232,7 +232,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     protected virtual int WriteFieldTerms(BlockWriter blockWriter, DataOutput fieldsOutput, TermsEnum termsEnum, FieldInfo fieldInfo, NormsProducer normsProducer)
     {
         FieldMetadata fieldMetadata = new FieldMetadata(fieldInfo, maxDoc);
-        fieldMetadata.SetDictionaryStartFP(dictionaryOutput.GetFilePointer());
+        fieldMetadata.DictionaryStartFP = dictionaryOutput.FilePointer;
         postingsWriter.SetField(fieldInfo);
         blockWriter.SetField(fieldMetadata);
         IIndexDictionary.IBuilder dictionaryBuilder = new FSTDictionary.Builder();
@@ -242,16 +242,16 @@ public class UniformSplitTermsWriter : FieldsConsumer
             BlockTermState blockTermState = WritePostingLine(termsEnum, fieldMetadata, normsProducer);
             if (blockTermState != null)
             {
-                lastTerm = BytesRef.DeepCopyOf(termsEnum.Term());
+                lastTerm = BytesRef.DeepCopyOf(termsEnum.Term);
                 blockWriter.AddLine(lastTerm, blockTermState, dictionaryBuilder);
             }
         }
 
         // Flush remaining terms.
         blockWriter.FinishLastBlock(dictionaryBuilder);
-        if (fieldMetadata.GetNumTerms() > 0)
+        if (fieldMetadata.NumTerms > 0)
         {
-            fieldMetadata.SetLastTerm(lastTerm);
+            fieldMetadata.LastTerm = lastTerm;
             fieldMetadataWriter.Write(fieldsOutput, fieldMetadata);
             WriteDictionary(dictionaryBuilder);
             return 1;
@@ -267,7 +267,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <returns>the written <see cref="Lucene.Codecs.BlockTermState"/>; or null if none.</returns>
     protected virtual BlockTermState WritePostingLine(TermsEnum termsEnum, FieldMetadata fieldMetadata, NormsProducer normsProducer)
     {
-        BlockTermState state = postingsWriter.WriteTerm(termsEnum.Term(), termsEnum, fieldMetadata.GetDocsSeen(), normsProducer);
+        BlockTermState state = postingsWriter.WriteTerm(termsEnum.Term, termsEnum, fieldMetadata.DocsSeen, normsProducer);
         if (state == null)
         {
             // No doc for this term.

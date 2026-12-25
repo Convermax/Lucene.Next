@@ -132,7 +132,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         DoTestStopwordsPositions(concatenatedStopFilter, stopwordPositions, numberOfTokens);
     }
 
-    // LUCENE-3849: make sure after .end() we see the "ending" posInc
+    // LUCENE-3849: make sure after .End we see the "ending" posInc
     public virtual void TestEndStopword()
     {
         CharArraySet stopSet = StopFilter.MakeStopSet("of");

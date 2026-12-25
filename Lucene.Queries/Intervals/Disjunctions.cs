@@ -62,7 +62,7 @@ internal sealed class Disjunctions
             expandedSize += KeepsGroups(combination, groupFixedWidthSources) ? 1 : ExpandedSize(combination);
         }
 
-        bool tooMany = expandedSize > IndexSearcher.GetMaxClauseCount();
+        bool tooMany = expandedSize > IndexSearcher.MaxClauseCount;
         IList<IntervalsSource> rewritten = new List<IntervalsSource>();
         foreach (IList<GroupedSources> combination in combinations)
         {
@@ -81,7 +81,7 @@ internal sealed class Disjunctions
 
     private static bool KeepsGroups(IList<GroupedSources> combination, bool groupFixedWidthSources)
     {
-        return !combination.Any(g => g.IsGroup()) || (groupFixedWidthSources && combination.All(g => g.FixedWidth()));
+        return !combination.Any(g => g.IsGroup) || (groupFixedWidthSources && combination.All(g => g.FixedWidth()));
     }
 
     // The number of sources that a combination makes when its groups are expanded
@@ -133,7 +133,7 @@ internal sealed class Disjunctions
 
     private static void CheckSize(int size)
     {
-        if (size > IndexSearcher.GetMaxClauseCount())
+        if (size > IndexSearcher.MaxClauseCount)
         {
             throw new ArgumentException("Too many disjunctions to expand");
         }
@@ -143,10 +143,7 @@ internal sealed class Disjunctions
     // without a fixed width, or with no others of its width, is on its own
     private sealed record GroupedSources(IList<IntervalsSource> Sources)
     {
-        internal bool IsGroup()
-        {
-            return Sources.Count > 1;
-        }
+        internal bool IsGroup => Sources.Count > 1;
 
         internal bool FixedWidth()
         {
@@ -155,7 +152,7 @@ internal sealed class Disjunctions
 
         internal IntervalsSource Combined()
         {
-            return IsGroup() ? Intervals.Or(Sources) : Sources[0];
+            return IsGroup ? Intervals.Or(Sources) : Sources[0];
         }
     }
 
@@ -224,7 +221,7 @@ internal sealed class Disjunctions
 
     private static bool IsFixedWidth(IntervalsSource source)
     {
-        return source.MinExtent() == source.MaxExtent();
+        return source.MinExtent == source.MaxExtent;
     }
 
     // Group clauses that always match intervals of the same fixed width by that width.
@@ -238,7 +235,7 @@ internal sealed class Disjunctions
         {
             if (IsFixedWidth(disj))
             {
-                fixedByWidth.ComputeIfAbsent(disj.MinExtent(), (_) => new List<IntervalsSource>()).Add(disj);
+                fixedByWidth.ComputeIfAbsent(disj.MinExtent, (_) => new List<IntervalsSource>()).Add(disj);
             }
             else
             {

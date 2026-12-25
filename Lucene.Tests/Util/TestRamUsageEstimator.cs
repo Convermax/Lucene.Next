@@ -230,9 +230,6 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     private class DummyAccountable : IAccountable
     {
-        public virtual long RamBytesUsed()
-        {
-            return 1L;
-        }
+        public virtual long RamBytesUsed => 1L;
     }
 }

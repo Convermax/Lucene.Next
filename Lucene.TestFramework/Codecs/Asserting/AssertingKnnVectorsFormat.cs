@@ -22,14 +22,14 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         this.@delegate = @delegate;
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new AssertingKnnVectorsWriter(@delegate.FieldsWriter(state));
+        return new AssertingKnnVectorsWriter(@delegate.GetFieldsWriter(state));
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new AssertingKnnVectorsReader(@delegate.FieldsReader(state), state.fieldInfos);
+        return new AssertingKnnVectorsReader(@delegate.GetFieldsReader(state), state.FieldInfos);
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -81,10 +81,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             @delegate.Dispose();
         }
 
-        public override long RamBytesUsed()
-        {
-            return @delegate.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @delegate.RamBytesUsed;
     }
 
     /// <summary>
@@ -121,59 +118,59 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         private FloatVectorValues CheckFloatVectorValues(string field, IOSupplier<FloatVectorValues> values)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Float32))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Float32))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             FloatVectorValues floatValues = values();
             if (Asserts.Enabled && !(floatValues != null))
                 throw new InvalidOperationException("floatValues!=null");
-            if (Asserts.Enabled && !(floatValues.GetEnumerator().DocID() == -1))
+            if (Asserts.Enabled && !(floatValues.GetIterator().DocID == -1))
                 throw new InvalidOperationException("floatValues.GetEnumerator().DocID()==-1");
-            if (Asserts.Enabled && !(floatValues.Size() >= 0))
+            if (Asserts.Enabled && !(floatValues.Count >= 0))
                 throw new InvalidOperationException("floatValues.Count>=0");
-            if (Asserts.Enabled && !(floatValues.Dimension() > 0))
+            if (Asserts.Enabled && !(floatValues.Dimension > 0))
                 throw new InvalidOperationException("floatValues.Dimension()>0");
             return floatValues;
         }
 
         public override ByteVectorValues GetByteVectorValues(string field)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Byte))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Byte))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             ByteVectorValues values = @delegate.GetByteVectorValues(field);
             if (Asserts.Enabled && !(values != null))
                 throw new InvalidOperationException("values!=null");
-            if (Asserts.Enabled && !(values.GetEnumerator().DocID() == -1))
+            if (Asserts.Enabled && !(values.GetIterator().DocID == -1))
                 throw new InvalidOperationException("values.GetEnumerator().DocID()==-1");
-            if (Asserts.Enabled && !(values.Size() >= 0))
+            if (Asserts.Enabled && !(values.Count >= 0))
                 throw new InvalidOperationException("values.Count>=0");
-            if (Asserts.Enabled && !(values.Dimension() > 0))
+            if (Asserts.Enabled && !(values.Dimension > 0))
                 throw new InvalidOperationException("values.Dimension()>0");
             return values;
         }
 
         public override Float16VectorValues GetFloat16VectorValues(string field)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Float16))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Float16))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT16");
             Float16VectorValues values = @delegate.GetFloat16VectorValues(field);
             if (Asserts.Enabled && !(values != null))
                 throw new InvalidOperationException("values!=null");
-            if (Asserts.Enabled && !(values.GetEnumerator().DocID() == -1))
+            if (Asserts.Enabled && !(values.GetIterator().DocID == -1))
                 throw new InvalidOperationException("values.GetEnumerator().DocID()==-1");
-            if (Asserts.Enabled && !(values.Size() >= 0))
+            if (Asserts.Enabled && !(values.Count >= 0))
                 throw new InvalidOperationException("values.Size()>=0");
-            if (Asserts.Enabled && !(values.Dimension() > 0))
+            if (Asserts.Enabled && !(values.Dimension > 0))
                 throw new InvalidOperationException("values.Dimension()>0");
             return values;
         }
 
         public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Float32))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Float32))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT32");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
@@ -181,8 +178,8 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Byte))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Byte))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.BYTE");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);
@@ -190,8 +187,8 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
 
         public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo fi = fis.FieldInfo(field);
-            if (Asserts.Enabled && !(fi != null && fi.GetVectorDimension() > 0 && fi.GetVectorEncoding() == VectorEncoding.Float16))
+            FieldInfo fi = fis.GetFieldInfo(field);
+            if (Asserts.Enabled && !(fi != null && fi.VectorDimension > 0 && fi.VectorEncoding == VectorEncoding.Float16))
                 throw new InvalidOperationException("fi!=null&&fi.GetVectorDimension()>0&&fi.GetVectorEncoding()==VectorEncoding.FLOAT16");
             acceptDocs = AssertingAcceptDocs.Wrap(acceptDocs);
             @delegate.Search(field, target, knnCollector, acceptDocs);

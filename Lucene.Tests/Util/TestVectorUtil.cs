@@ -281,32 +281,32 @@ public class TestVectorUtil : LuceneTestCase
     {
         BytesRef v = TestUtil.RandomBinaryTerm(Random(), TestUtil.NextInt(Random(), 1, 100));
         // clip at -127 to avoid overflow
-        for (int i = v.offset; i < v.offset + v.length; i++)
+        for (int i = v.Offset; i < v.Offset + v.Length; i++)
         {
-            if (v.bytes[i] == unchecked((byte)-128))
+            if (v.Bytes[i] == unchecked((byte)-128))
             {
-                v.bytes[i] = unchecked((byte)-127);
+                v.Bytes[i] = unchecked((byte)-127);
             }
         }
 
-        if (Asserts.Enabled && !(v.offset == 0))
+        if (Asserts.Enabled && !(v.Offset == 0))
             throw new InvalidOperationException("v.offset==0");
-        return v.bytes;
+        return v.Bytes;
     }
 
     public static byte[] RandomVectorBytes(int dim)
     {
         BytesRef v = TestUtil.RandomBinaryTerm(Random(), dim);
         // clip at -127 to avoid overflow
-        for (int i = v.offset; i < v.offset + v.length; i++)
+        for (int i = v.Offset; i < v.Offset + v.Length; i++)
         {
-            if (v.bytes[i] == unchecked((byte)-128))
+            if (v.Bytes[i] == unchecked((byte)-128))
             {
-                v.bytes[i] = unchecked((byte)-127);
+                v.Bytes[i] = unchecked((byte)-127);
             }
         }
 
-        return v.bytes;
+        return v.Bytes;
     }
 
     public virtual void TestBasicDotProductBytes()
@@ -579,18 +579,18 @@ public class TestVectorUtil : LuceneTestCase
             for (int i = 0; i < 128 + padding; ++i)
             {
                 doc += TestUtil.NextInt(Random(), 1, 1000);
-                b1.docs[i] = b2.docs[i] = doc;
-                b1.scores[i] = b2.scores[i] = Random().NextDouble();
+                b1.Docs[i] = b2.Docs[i] = doc;
+                b1.Scores[i] = b2.Scores[i] = Random().NextDouble();
             }
 
             double minScoreInclusive = Random().NextDouble();
             int upTo = TestUtil.NextInt(Random(), 0, 127);
-            b1.size = SlowFilterByScore(b1.docs, b1.scores, minScoreInclusive, upTo);
-            b2.size = VectorUtil.FilterByScore(b2.docs, b2.scores, minScoreInclusive, upTo);
-            AssertEquals(b1.size, b2.size);
-            AssertTrue(Arrays.Equals(b1.docs, 0, b1.size, b2.docs, 0, b2.size));
+            b1.Size = SlowFilterByScore(b1.Docs, b1.Scores, minScoreInclusive, upTo);
+            b2.Size = VectorUtil.FilterByScore(b2.Docs, b2.Scores, minScoreInclusive, upTo);
+            AssertEquals(b1.Size, b2.Size);
+            AssertTrue(Arrays.Equals(b1.Docs, 0, b1.Size, b2.Docs, 0, b2.Size));
             // two double array should be exactly the same, so just use simple Arrays.equals
-            AssertTrue(Arrays.Equals(b1.scores, 0, b1.size, b2.scores, 0, b2.size));
+            AssertTrue(Arrays.Equals(b1.Scores, 0, b1.Size, b2.Scores, 0, b2.Size));
         }
     }
 
@@ -639,8 +639,8 @@ public class TestVectorUtil : LuceneTestCase
     public virtual void TestBasicInt4BitDotProduct()
     {
         TestBasicInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct);
-        TestBasicInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct);
-        TestBasicInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct);
+        TestBasicInt4BitDotProductImpl(defaultedProvider.VectorUtilSupport.Int4BitDotProduct);
+        TestBasicInt4BitDotProductImpl(defOrPanamaProvider.VectorUtilSupport.Int4BitDotProduct);
     }
 
     public delegate long Int4BitDotProduct(byte[] q, byte[] d);
@@ -934,8 +934,8 @@ public class TestVectorUtil : LuceneTestCase
     public virtual void TestInt4BitDotProduct()
     {
         TestInt4BitDotProductImpl(VectorUtil.Int4BitDotProduct);
-        TestInt4BitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4BitDotProduct);
-        TestInt4BitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4BitDotProduct);
+        TestInt4BitDotProductImpl(defaultedProvider.VectorUtilSupport.Int4BitDotProduct);
+        TestInt4BitDotProductImpl(defOrPanamaProvider.VectorUtilSupport.Int4BitDotProduct);
     }
 
     internal virtual void TestInt4BitDotProductImpl(Int4BitDotProduct Int4BitDotProductFunc)
@@ -972,8 +972,8 @@ public class TestVectorUtil : LuceneTestCase
     public virtual void TestBasicInt4DibitDotProduct()
     {
         TestBasicInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct);
-        TestBasicInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct);
-        TestBasicInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct);
+        TestBasicInt4DibitDotProductImpl(defaultedProvider.VectorUtilSupport.Int4DibitDotProduct);
+        TestBasicInt4DibitDotProductImpl(defOrPanamaProvider.VectorUtilSupport.Int4DibitDotProduct);
     }
 
     public delegate long Int4DibitDotProduct(byte[] q, byte[] d);
@@ -992,8 +992,8 @@ public class TestVectorUtil : LuceneTestCase
     public virtual void TestInt4DibitDotProduct()
     {
         TestInt4DibitDotProductImpl(VectorUtil.Int4DibitDotProduct);
-        TestInt4DibitDotProductImpl(defaultedProvider.GetVectorUtilSupport().Int4DibitDotProduct);
-        TestInt4DibitDotProductImpl(defOrPanamaProvider.GetVectorUtilSupport().Int4DibitDotProduct);
+        TestInt4DibitDotProductImpl(defaultedProvider.VectorUtilSupport.Int4DibitDotProduct);
+        TestInt4DibitDotProductImpl(defOrPanamaProvider.VectorUtilSupport.Int4DibitDotProduct);
     }
 
     internal virtual void TestInt4DibitDotProductImpl(Int4DibitDotProduct int4DibitDotProductFunc)

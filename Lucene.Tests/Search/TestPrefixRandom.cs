@@ -46,14 +46,14 @@ public class TestPrefixRandom : LuceneTestCase
     private class DumbPrefixQuery : MultiTermQuery
     {
         private readonly BytesRef prefix;
-        internal DumbPrefixQuery(Term term) : base(term.Field(), ConstantScoreBlendedRewrite)
+        internal DumbPrefixQuery(Term term) : base(term.Field, ConstantScoreBlendedRewrite)
         {
-            prefix = term.Bytes();
+            prefix = term.Bytes;
         }
 
         protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
-            return new SimplePrefixTermsEnum(terms.GetEnumerator(), prefix);
+            return new SimplePrefixTermsEnum(terms.GetIterator(), prefix);
         }
 
         private class SimplePrefixTermsEnum : FilteredTermsEnum
@@ -111,6 +111,6 @@ public class TestPrefixRandom : LuceneTestCase
         DumbPrefixQuery dumb = new DumbPrefixQuery(new Term("field", prefix));
         TopDocs smartDocs = searcher.Search(smart, 25);
         TopDocs dumbDocs = searcher.Search(dumb, 25);
-        CheckHits.CheckEqual(smart, smartDocs.scoreDocs, dumbDocs.scoreDocs);
+        CheckHits.CheckEqual(smart, smartDocs.ScoreDocs, dumbDocs.ScoreDocs);
     }
 }

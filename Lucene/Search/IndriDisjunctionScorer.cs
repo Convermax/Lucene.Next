@@ -22,7 +22,7 @@ public abstract class IndriDisjunctionScorer : IndriScorer
         this.approximation = new DisjunctionDISIApproximation(wrappers, long.MaxValue);
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return approximation;
     }
@@ -49,8 +49,5 @@ public abstract class IndriDisjunctionScorer : IndriScorer
         return SmoothingScore(GetSubMatches(), docId);
     }
 
-    public override int DocID()
-    {
-        return approximation.DocID();
-    }
+    public override int DocID => approximation.DocID;
 }

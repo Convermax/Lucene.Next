@@ -152,10 +152,10 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     protected override float Score(DisiWrapper topList)
     {
         double logitSum = 0;
-        for (DisiWrapper w = topList; w != null; w = w.next)
+        for (DisiWrapper w = topList; w != null; w = w.Next)
         {
-            float subScore = w.scorable.Score();
-            int idx = scorerIndexMap != null ? scorerIndexMap[w.scorer] : -1;
+            float subScore = w.Scorable.Score();
+            int idx = scorerIndexMap != null ? scorerIndexMap[w.Scorer] : -1;
             float gated = GateLogit(Logit(subScore), idx >= 0 ? idx : 0);
             if (scorerIndexMap != null)
             {
@@ -201,7 +201,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
         for (int i = 0; i < subScorers.Count; i++)
         {
             Scorer scorer = subScorers[i];
-            if (scorer.DocID() <= upTo)
+            if (scorer.DocID <= upTo)
             {
                 float maxSubScore = scorer.GetMaxScore(upTo);
                 float gated = GateLogit(Logit(maxSubScore), i);

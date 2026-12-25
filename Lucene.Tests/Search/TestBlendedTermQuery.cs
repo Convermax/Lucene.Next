@@ -56,11 +56,11 @@ public class TestBlendedTermQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         BlendedTermQuery query = new BlendedTermQuery.Builder().SetRewriteMethod(new BlendedTermQuery.DisjunctionMaxRewriteMethod(0F)).Add(new Term("f", "a")).Add(new Term("f", "b")).Build();
         TopDocs topDocs = searcher.Search(query, 20);
-        AssertEquals(11, topDocs.totalHits.value);
+        AssertEquals(11, topDocs.TotalHits.Value);
         // All docs must have the same score
-        for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
+        for (int i = 0; i < topDocs.ScoreDocs.Length; ++i)
         {
-            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0.0F);
+            AssertEquals(topDocs.ScoreDocs[0].Score, topDocs.ScoreDocs[i].Score, 0.0F);
         }
 
         reader.Dispose();

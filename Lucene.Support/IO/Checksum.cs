@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public abstract class Checksum
 {
-    public abstract long GetValue();
+    public abstract long Value { get; }
     public abstract void Reset();
 
     public abstract void Update(byte[] buffer, int v, int upto);

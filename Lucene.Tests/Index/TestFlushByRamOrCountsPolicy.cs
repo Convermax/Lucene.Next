@@ -44,13 +44,13 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         iwc.SetRAMBufferSizeMB(maxRamMB);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
-        AssertFalse(flushPolicy.FlushOnDocCount());
-        AssertTrue(flushPolicy.FlushOnRAM());
-        DocumentsWriter docsWriter = writer.GetDocsWriter();
+        flushPolicy = (MockDefaultFlushPolicy)writer.Config.FlushPolicy;
+        AssertFalse(flushPolicy.FlushOnDocCount);
+        AssertTrue(flushPolicy.FlushOnRAM);
+        DocumentsWriter docsWriter = writer.DocsWriter;
         AssertNotNull(docsWriter);
         DocumentsWriterFlushControl flushControl = docsWriter.flushControl;
-        AssertEquals(" bytes must be 0 after init", 0, writer.GetFlushingBytes());
+        AssertEquals(" bytes must be 0 after init", 0, writer.FlushingBytes);
         IndexThread[] threads = new IndexThread[numThreads];
         for (int x = 0; x < threads.Length; x++)
         {
@@ -63,15 +63,15 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             threads[x].Join();
         }
 
-        long maxRAMBytes = (long)(iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0);
-        AssertEquals(" all flushes must be due numThreads=" + numThreads, 0, writer.GetFlushingBytes());
-        AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
-        AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
+        long maxRAMBytes = (long)(iwc.RAMBufferSizeMB * 1024.0 * 1024.0);
+        AssertEquals(" all flushes must be due numThreads=" + numThreads, 0, writer.FlushingBytes);
+        AssertEquals(numDocumentsToIndex, writer.GetDocStats().NumDocs);
+        AssertEquals(numDocumentsToIndex, writer.GetDocStats().MaxDoc);
         AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakBytesWithoutFlush <= maxRAMBytes);
         AssertActiveBytesAfter(flushControl);
         if (flushPolicy.hasMarkedPending)
         {
-            AssertTrue(maxRAMBytes < flushControl.GetPeakActiveBytes());
+            AssertTrue(maxRAMBytes < flushControl.PeakActiveBytes);
         }
 
         if (ensureNotStalled)
@@ -80,7 +80,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         }
 
         writer.Dispose();
-        AssertEquals(0, flushControl.ActiveBytes());
+        AssertEquals(0, flushControl.ActiveBytes);
         dir.Dispose();
     }
 
@@ -103,13 +103,13 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             iwc.SetMaxBufferedDocs(2 + AtLeast(10));
             iwc.SetRAMBufferSizeMB(IndexWriterConfig.DisableAutoFlush);
             IndexWriter writer = new IndexWriter(dir, iwc);
-            flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
-            AssertTrue(flushPolicy.FlushOnDocCount());
-            AssertFalse(flushPolicy.FlushOnRAM());
-            DocumentsWriter docsWriter = writer.GetDocsWriter();
+            flushPolicy = (MockDefaultFlushPolicy)writer.Config.FlushPolicy;
+            AssertTrue(flushPolicy.FlushOnDocCount);
+            AssertFalse(flushPolicy.FlushOnRAM);
+            DocumentsWriter docsWriter = writer.DocsWriter;
             AssertNotNull(docsWriter);
             DocumentsWriterFlushControl flushControl = docsWriter.flushControl;
-            AssertEquals(" bytes must be 0 after init", 0, writer.GetFlushingBytes());
+            AssertEquals(" bytes must be 0 after init", 0, writer.FlushingBytes);
             IndexThread[] threads = new IndexThread[numThreads[i]];
             for (int x = 0; x < threads.Length; x++)
             {
@@ -122,13 +122,13 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 threads[x].Join();
             }
 
-            AssertEquals(" all flushes must be due numThreads=" + numThreads[i], 0, writer.GetFlushingBytes());
-            AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
-            AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
-            AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakDocCountWithoutFlush <= iwc.GetMaxBufferedDocs());
+            AssertEquals(" all flushes must be due numThreads=" + numThreads[i], 0, writer.FlushingBytes);
+            AssertEquals(numDocumentsToIndex, writer.GetDocStats().NumDocs);
+            AssertEquals(numDocumentsToIndex, writer.GetDocStats().MaxDoc);
+            AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakDocCountWithoutFlush <= iwc.MaxBufferedDocs);
             AssertActiveBytesAfter(flushControl);
             writer.Dispose();
-            AssertEquals(0, flushControl.ActiveBytes());
+            AssertEquals(0, flushControl.ActiveBytes);
             dir.Dispose();
         }
     }
@@ -145,11 +145,11 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         iwc.SetFlushPolicy(flushPolicy);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
-        DocumentsWriter docsWriter = writer.GetDocsWriter();
+        flushPolicy = (MockDefaultFlushPolicy)writer.Config.FlushPolicy;
+        DocumentsWriter docsWriter = writer.DocsWriter;
         AssertNotNull(docsWriter);
         DocumentsWriterFlushControl flushControl = docsWriter.flushControl;
-        AssertEquals(" bytes must be 0 after init", 0, writer.GetFlushingBytes());
+        AssertEquals(" bytes must be 0 after init", 0, writer.FlushingBytes);
         IndexThread[] threads = new IndexThread[numThreads];
         for (int x = 0; x < threads.Length; x++)
         {
@@ -162,29 +162,29 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             threads[x].Join();
         }
 
-        AssertEquals(" all flushes must be due", 0, writer.GetFlushingBytes());
-        AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
-        AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
-        if (flushPolicy.FlushOnRAM() && !flushPolicy.FlushOnDocCount())
+        AssertEquals(" all flushes must be due", 0, writer.FlushingBytes);
+        AssertEquals(numDocumentsToIndex, writer.GetDocStats().NumDocs);
+        AssertEquals(numDocumentsToIndex, writer.GetDocStats().MaxDoc);
+        if (flushPolicy.FlushOnRAM && !flushPolicy.FlushOnDocCount)
         {
-            long maxRAMBytes = (long)(iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0);
+            long maxRAMBytes = (long)(iwc.RAMBufferSizeMB * 1024.0 * 1024.0);
             AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakBytesWithoutFlush <= maxRAMBytes);
             if (flushPolicy.hasMarkedPending)
             {
-                AssertTrue("max: " + maxRAMBytes + " " + flushControl.GetPeakActiveBytes(), maxRAMBytes <= flushControl.GetPeakActiveBytes());
+                AssertTrue("max: " + maxRAMBytes + " " + flushControl.PeakActiveBytes, maxRAMBytes <= flushControl.PeakActiveBytes);
             }
         }
 
         AssertActiveBytesAfter(flushControl);
         writer.Commit();
-        AssertEquals(0, flushControl.ActiveBytes());
+        AssertEquals(0, flushControl.ActiveBytes);
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(numDocumentsToIndex, r.NumDocs());
-        AssertEquals(numDocumentsToIndex, r.MaxDoc());
-        if (!flushPolicy.FlushOnRAM())
+        AssertEquals(numDocumentsToIndex, r.NumDocs);
+        AssertEquals(numDocumentsToIndex, r.MaxDoc);
+        if (!flushPolicy.FlushOnRAM)
         {
             AssertFalse("never stall if we don't flush on RAM", docsWriter.flushControl.stallControl.WasStalled());
-            AssertFalse("never block if we don't flush on RAM", docsWriter.flushControl.stallControl.HasBlocked());
+            AssertFalse("never block if we don't flush on RAM", docsWriter.flushControl.stallControl.HasBlocked);
         }
 
         r.Dispose();
@@ -227,18 +227,18 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 threads[x].Join();
             }
 
-            DocumentsWriter docsWriter = writer.GetDocsWriter();
+            DocumentsWriter docsWriter = writer.DocsWriter;
             AssertNotNull(docsWriter);
             DocumentsWriterFlushControl flushControl = docsWriter.flushControl;
-            AssertEquals(" all flushes must be due", 0, writer.GetFlushingBytes());
-            AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
-            AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
+            AssertEquals(" all flushes must be due", 0, writer.FlushingBytes);
+            AssertEquals(numDocumentsToIndex, writer.GetDocStats().NumDocs);
+            AssertEquals(numDocumentsToIndex, writer.GetDocStats().MaxDoc);
             if (numThreads[i] == 1)
             {
-                AssertFalse("single thread must not block numThreads: " + numThreads[i], docsWriter.flushControl.stallControl.HasBlocked());
+                AssertFalse("single thread must not block numThreads: " + numThreads[i], docsWriter.flushControl.stallControl.HasBlocked);
             }
 
-            if (docsWriter.flushControl.GetPeakNetBytes() > (2.0D * iwc.GetRAMBufferSizeMB() * 1024.0D * 1024.0D))
+            if (docsWriter.flushControl.PeakNetBytes > (2.0D * iwc.RAMBufferSizeMB * 1024.0D * 1024.0D))
             {
                 AssertTrue(docsWriter.flushControl.stallControl.WasStalled());
             }
@@ -256,10 +256,10 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         while (allActiveWriter.MoveNext())
         {
             DocumentsWriterPerThread next = allActiveWriter.Current;
-            bytesUsed += next.RamBytesUsed();
+            bytesUsed += next.RamBytesUsed;
         }
 
-        AssertEquals(bytesUsed, flushControl.ActiveBytes());
+        AssertEquals(bytesUsed, flushControl.ActiveBytes);
     }
 
     public class IndexThread : ThreadWrapper
@@ -273,7 +273,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         {
             this.pendingDocs = pendingDocs;
             this.writer = writer;
-            iwc = writer.GetConfig();
+            iwc = writer.Config;
             this.docs = docs;
             this.doRandomCommit = doRandomCommit;
         }
@@ -287,7 +287,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 {
                     Document doc = docs.NextDoc();
                     writer.AddDocument(doc);
-                    long newRamSize = writer.RamBytesUsed();
+                    long newRamSize = writer.RamBytesUsed;
                     if (newRamSize != ramSize)
                     {
                         ramSize = newRamSize;
@@ -324,17 +324,17 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             List<DocumentsWriterPerThread> notPending = new List<DocumentsWriterPerThread>();
             FindPending(control, pending, notPending);
             bool flushCurrent = dwpt.IsFlushPending();
-            long activeBytes = control.ActiveBytes();
+            long activeBytes = control.ActiveBytes;
             DocumentsWriterPerThread toFlush;
             if (dwpt.IsFlushPending())
             {
                 toFlush = dwpt;
             }
-            else if (FlushOnDocCount() && dwpt.GetNumDocsInRAM() >= indexWriterConfig.GetMaxBufferedDocs())
+            else if (FlushOnDocCount && dwpt.NumDocsInRAM >= indexWriterConfig.MaxBufferedDocs)
             {
                 toFlush = dwpt;
             }
-            else if (FlushOnRAM() && activeBytes >= (long)(indexWriterConfig.GetRAMBufferSizeMB() * 1024.0 * 1024.0))
+            else if (FlushOnRAM && activeBytes >= (long)(indexWriterConfig.RAMBufferSizeMB * 1024.0 * 1024.0))
             {
                 toFlush = FindLargestNonPendingWriter(control, dwpt);
                 AssertFalse(toFlush.IsFlushPending());
@@ -362,7 +362,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             else
             {
                 peakBytesWithoutFlush = Math.Max(activeBytes, peakBytesWithoutFlush);
-                peakDocCountWithoutFlush = Math.Max(dwpt.GetNumDocsInRAM(), peakDocCountWithoutFlush);
+                peakDocCountWithoutFlush = Math.Max(dwpt.NumDocsInRAM, peakDocCountWithoutFlush);
             }
 
             foreach (DocumentsWriterPerThread perThread in notPending)

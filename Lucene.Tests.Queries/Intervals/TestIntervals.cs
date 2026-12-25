@@ -68,7 +68,7 @@ public class TestIntervals : LuceneTestCase
     public override void Dispose()
     {
         base.Dispose();
-        IOUtils.Dispose(searcher.GetIndexReader(), directory);
+        IOUtils.Dispose(searcher.IndexReader, directory);
     }
 
     /// <summary>
@@ -79,26 +79,26 @@ public class TestIntervals : LuceneTestCase
     private void CheckIntervals(IntervalsSource source, string field, int expectedMatchCount, int[][] expectedIntervals)
     {
         int matchedDocs = 0;
-        foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
         {
-            AssertNull(source.Intervals(field + "fake", ctx));
-            NumericDocValues ids = DocValues.GetNumeric(ctx.Reader(), "id");
-            IntervalIterator intervals = source.Intervals(field, ctx);
+            AssertNull(source.GetIntervals(field + "fake", ctx));
+            NumericDocValues ids = DocValues.GetNumeric(ctx.Reader, "id");
+            IntervalIterator intervals = source.GetIntervals(field, ctx);
             if (intervals == null)
             {
                 continue;
             }
 
-            for (int doc = 0; doc < ctx.Reader().MaxDoc(); doc++)
+            for (int doc = 0; doc < ctx.Reader.MaxDoc; doc++)
             {
                 ids.Advance(doc);
                 IMatchesIterator mi = source.Matches(field, ctx, doc);
-                int id = (int)ids.LongValue();
-                if (intervals.DocID() == doc || (intervals.DocID() < doc && intervals.Advance(doc) == doc))
+                int id = (int)ids.LongValue;
+                if (intervals.DocID == doc || (intervals.DocID < doc && intervals.Advance(doc) == doc))
                 {
                     int i = 0, pos;
-                    AssertEquals(-1, intervals.Start());
-                    AssertEquals(-1, intervals.End());
+                    AssertEquals(-1, intervals.Start);
+                    AssertEquals(-1, intervals.End);
                     while ((pos = intervals.NextInterval()) != IntervalIterator.NoMoreIntervals)
                     {
                         if (i >= expectedIntervals[id].Length)
@@ -107,17 +107,17 @@ public class TestIntervals : LuceneTestCase
                         }
 
                         AssertEquals(source + ": wrong start value in doc " + id, expectedIntervals[id][i], pos);
-                        AssertEquals("start() != pos returned from nextInterval()", expectedIntervals[id][i], intervals.Start());
-                        AssertEquals("Wrong end value in doc " + id, expectedIntervals[id][i + 1], intervals.End());
+                        AssertEquals("start() != pos returned from nextInterval()", expectedIntervals[id][i], intervals.Start);
+                        AssertEquals("Wrong end value in doc " + id, expectedIntervals[id][i + 1], intervals.End);
                         i += 2;
                         AssertTrue(mi.Next());
-                        AssertEquals(source + ": wrong start value in match in doc " + id, intervals.Start(), mi.StartPosition());
-                        AssertEquals(source + ": wrong end value in match in doc " + id, intervals.End(), mi.EndPosition());
+                        AssertEquals(source + ": wrong start value in match in doc " + id, intervals.Start, mi.StartPosition);
+                        AssertEquals(source + ": wrong end value in match in doc " + id, intervals.End, mi.EndPosition);
                     }
 
                     AssertEquals(source + ": wrong number of endpoints in doc " + id, expectedIntervals[id].Length, i);
-                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.Start());
-                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.End());
+                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.Start);
+                    AssertEquals(IntervalIterator.NoMoreIntervals, intervals.End);
                     if (i > 0)
                     {
                         matchedDocs++;
@@ -172,7 +172,7 @@ public class TestIntervals : LuceneTestCase
         public override void ConsumeTerms(Query query, params Term[] terms)
         {
             visitedSources[0]++;
-            actualTerms.AddAll(terms.Select(t => t.Text()).ToList());
+            actualTerms.AddAll(terms.Select(t => t.Text).ToList());
         }
 
         public override void VisitLeaf(Query query)
@@ -190,26 +190,26 @@ public class TestIntervals : LuceneTestCase
 
     private IMatchesIterator GetMatches(IntervalsSource source, int doc, string field)
     {
-        int ord = ReaderUtil.SubIndex(doc, searcher.GetIndexReader().Leaves());
-        LeafReaderContext ctx = searcher.GetIndexReader().Leaves()[ord];
-        return source.Matches(field, ctx, doc - ctx.docBase);
+        int ord = ReaderUtil.GetSubIndex(doc, searcher.IndexReader.Leaves);
+        LeafReaderContext ctx = searcher.IndexReader.Leaves[ord];
+        return source.Matches(field, ctx, doc - ctx.DocBase);
     }
 
     private void AssertMatch(IMatchesIterator mi, int start, int end, int startOffset, int endOffset)
     {
         AssertTrue(mi.Next());
-        AssertEquals("Start position", start, mi.StartPosition());
-        AssertEquals("End position", end, mi.EndPosition());
-        AssertEquals("Start offset", startOffset, mi.StartOffset());
-        AssertEquals("End offset", endOffset, mi.EndOffset());
+        AssertEquals("Start position", start, mi.StartPosition);
+        AssertEquals("End position", end, mi.EndPosition);
+        AssertEquals("Start offset", startOffset, mi.StartOffset);
+        AssertEquals("End offset", endOffset, mi.EndOffset);
     }
 
     private void AssertGaps(IntervalsSource source, int doc, string field, int[] expectedGaps)
     {
-        int ord = ReaderUtil.SubIndex(doc, searcher.GetIndexReader().Leaves());
-        LeafReaderContext ctx = searcher.GetIndexReader().Leaves()[ord];
-        IntervalIterator it = source.Intervals(field, ctx);
-        doc = doc - ctx.docBase;
+        int ord = ReaderUtil.GetSubIndex(doc, searcher.IndexReader.Leaves);
+        LeafReaderContext ctx = searcher.IndexReader.Leaves[ord];
+        IntervalIterator it = source.GetIntervals(field, ctx);
+        doc = doc - ctx.DocBase;
         AssertEquals(doc, it.Advance(doc));
         foreach (int expectedGap in expectedGaps)
         {
@@ -218,13 +218,13 @@ public class TestIntervals : LuceneTestCase
                 Fail("Unexpected interval " + it);
             }
 
-            AssertEquals(expectedGap, it.Gaps());
+            AssertEquals(expectedGap, it.Gaps);
         }
     }
 
     public virtual void TestIntervalsOnFieldWithNoPositions()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Intervals.Term("wibble").Intervals("id", searcher.GetIndexReader().Leaves()[0]));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Intervals.Term("wibble").GetIntervals("id", searcher.IndexReader.Leaves[0]));
         AssertEquals("Cannot create an IntervalIterator over field id because it has no indexed positions", e.GetMessage());
     }
 
@@ -248,13 +248,13 @@ public class TestIntervals : LuceneTestCase
         IMatchesIterator mi = GetMatches(source, 2, "field1");
         AssertMatch(mi, 1, 1, 6, 14);
         TermQuery porridge = new TermQuery(new Term("field1", "porridge"));
-        AssertEquals(porridge, mi.GetQuery());
+        AssertEquals(porridge, mi.Query);
         AssertMatch(mi, 4, 4, 27, 35);
-        AssertEquals(porridge, mi.GetQuery());
+        AssertEquals(porridge, mi.Query);
         AssertMatch(mi, 7, 7, 47, 55);
-        AssertEquals(porridge, mi.GetQuery());
+        AssertEquals(porridge, mi.Query);
         AssertFalse(mi.Next());
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
         CheckVisits(source, 1, "porridge");
     }
 
@@ -275,7 +275,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(sub, 17, 17, 97, 100);
         AssertFalse(sub.Next());
         AssertFalse(mi.Next());
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
         CheckVisits(source, 3, "pease", "hot");
     }
 
@@ -305,18 +305,18 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 3, 4, 20, 34);
         IMatchesIterator sub = mi.GetSubMatches();
         AssertMatch(sub, 3, 3, 20, 25);
-        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.Query);
         AssertMatch(sub, 4, 4, 26, 34);
-        AssertEquals(new TermQuery(new Term("field1", "porridge")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "porridge")), sub.Query);
         AssertFalse(sub.Next());
         AssertMatch(mi, 6, 7, 41, 55);
         sub = mi.GetSubMatches();
         AssertTrue(sub.Next());
-        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.Query);
         AssertTrue(sub.Next());
-        AssertEquals(new TermQuery(new Term("field1", "porridge")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "porridge")), sub.Query);
         AssertFalse(sub.Next());
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
         CheckVisits(source, 3, "pease", "porridge");
     }
 
@@ -335,7 +335,7 @@ public class TestIntervals : LuceneTestCase
         AssertFalse(sub.Next());
         AssertFalse(mi.Next());
         AssertGaps(source, 1, "field1", new int[] { 1, 0, 10 });
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
         CheckVisits(source, 3, "pease", "hot");
     }
 
@@ -390,13 +390,13 @@ public class TestIntervals : LuceneTestCase
         AssertNull(GetMatches(source, 0, "field1"));
         IMatchesIterator mi = GetMatches(source, 3, "field1");
         AssertMatch(mi, 3, 3, 15, 18);
-        AssertEquals(new TermQuery(new Term("field1", "hot")), mi.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "hot")), mi.Query);
         AssertNull(mi.GetSubMatches());
         AssertMatch(mi, 7, 7, 31, 36);
-        AssertEquals(new TermQuery(new Term("field1", "pease")), mi.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "pease")), mi.Query);
         AssertNull(mi.GetSubMatches());
         AssertFalse(mi.Next());
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
         CheckVisits(source, 4, "pease", "hot", "notMatching");
     }
 
@@ -404,7 +404,7 @@ public class TestIntervals : LuceneTestCase
     {
         IntervalsSource source = Intervals.Ordered(Intervals.Or(Intervals.Term("alph"), Intervals.Term("sacred")), Intervals.Term("measureless"));
         CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new[] { 3, 8 }, new int[] { }, new int[] { }, new int[] { }, new int[] { } });
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
         CheckVisits(source, 5, "alph", "sacred", "measureless");
     }
 
@@ -412,7 +412,7 @@ public class TestIntervals : LuceneTestCase
     {
         IntervalsSource source = Intervals.Unordered(Intervals.Term("pease"), Intervals.Term("porridge"), Intervals.Or(Intervals.Term("hot"), Intervals.Term("cold")));
         CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new int[] { }, new[] { 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 17 }, new int[] { } });
-        AssertEquals(3, source.MinExtent());
+        AssertEquals(3, source.MinExtent);
         AssertNull(GetMatches(source, 0, "field1"));
         IMatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 0, 2, 0, 18);
@@ -450,16 +450,16 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(it, 6, 21, 41, 118);
         IMatchesIterator sub = it.GetSubMatches();
         AssertMatch(sub, 6, 6, 41, 46);
-        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "pease")), sub.Query);
         AssertMatch(sub, 19, 19, 106, 110);
-        AssertEquals(new TermQuery(new Term("field1", "like")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "like")), sub.Query);
         AssertMatch(sub, 20, 20, 111, 113);
-        AssertEquals(new TermQuery(new Term("field1", "it")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "it")), sub.Query);
         AssertMatch(sub, 21, 21, 114, 118);
-        AssertEquals(new TermQuery(new Term("field1", "cold")), sub.GetQuery());
+        AssertEquals(new TermQuery(new Term("field1", "cold")), sub.Query);
         AssertFalse(sub.Next());
         AssertFalse(it.Next());
-        AssertEquals(4, source.MinExtent());
+        AssertEquals(4, source.MinExtent);
     }
 
     public virtual void TestInterleavedOrdered()
@@ -494,7 +494,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(subs, 7, 7, 47, 55);
         AssertFalse(subs.Next());
         AssertFalse(mi.Next());
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
         CheckVisits(source, 5, "porridge", "pease", "cold");
     }
 
@@ -516,7 +516,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(subs, 21, 21, 114, 118);
         AssertFalse(subs.Next());
         AssertFalse(mi.Next());
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
     }
 
     public virtual void TestNotContaining()
@@ -530,7 +530,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(subs, 6, 6, 41, 46);
         AssertFalse(subs.Next());
         AssertFalse(mi.Next());
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
     }
 
     public virtual void TestMaxGaps()
@@ -539,7 +539,7 @@ public class TestIntervals : LuceneTestCase
         CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, 3, 2, 4, 3, 6 } });
         IMatchesIterator mi = GetMatches(source, 5, "field2");
         AssertMatch(mi, 0, 3, 0, 11);
-        AssertEquals(3, source.MinExtent());
+        AssertEquals(3, source.MinExtent);
         AssertEquals(source, source);
         AssertEquals(source, Intervals.Maxgaps(1, Intervals.Unordered(Intervals.Term("w1"), Intervals.Term("w3"), Intervals.Term("w4"))));
         AssertNotEquals(source, Intervals.Maxgaps(2, Intervals.Unordered(Intervals.Term("w1"), Intervals.Term("w3"), Intervals.Term("w4"))));
@@ -568,7 +568,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 0, 3, 0, 11);
         AssertMatch(mi, 3, 6, 9, 20);
         AssertMatch(mi, 4, 8, 12, 26);
-        AssertEquals(3, source.MinExtent());
+        AssertEquals(3, source.MinExtent);
     }
 
     public virtual void TestMinimumShouldMatch()
@@ -591,7 +591,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(subs, 6, 6, 41, 46);
         AssertMatch(subs, 7, 7, 47, 55);
         AssertMatch(subs, 11, 11, 67, 71);
-        AssertEquals(3, source.MinExtent());
+        AssertEquals(3, source.MinExtent);
     }
 
     public virtual void TestMinShouldMatch2()
@@ -639,7 +639,7 @@ public class TestIntervals : LuceneTestCase
     {
         IntervalsSource source = Intervals.Phrase(Intervals.Term("pease"), Intervals.Extend(Intervals.Term("cold"), 1, 1), Intervals.Term("porridge"));
         CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 3, 7 }, new[] { 0, 4 }, new int[] { }, new[] { 3, 7 }, new int[] { } });
-        AssertEquals(5, source.MinExtent());
+        AssertEquals(5, source.MinExtent);
         IMatchesIterator mi = GetMatches(source, 1, "field1");
         AssertMatch(mi, 3, 7, -1, -1);
         IMatchesIterator sub = mi.GetSubMatches();
@@ -649,7 +649,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(sub, 7, 7, 47, 55);
         source = Intervals.Extend(Intervals.Term("w1"), 5, int.MaxValue);
         CheckIntervals(source, "field2", 1, new int[][] { new int[] { }, new int[] { }, new int[] { }, new int[] { }, new int[] { }, new[] { 0, int.MaxValue - 1, 0, int.MaxValue - 1, 5, int.MaxValue - 1 } });
-        AssertEquals(int.MaxValue, source.MinExtent());
+        AssertEquals(int.MaxValue, source.MinExtent);
     }
 
     public virtual void TestAfter()
@@ -662,21 +662,21 @@ public class TestIntervals : LuceneTestCase
         AssertNotNull(sub);
         AssertMatch(sub, 7, 7, 47, 55);
         AssertFalse(sub.Next());
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
     }
 
     public virtual void TestBefore()
     {
         IntervalsSource source = Intervals.Before(Intervals.Term("cold"), Intervals.Term("twelve"));
         CheckIntervals(source, "field1", 2, new int[][] { new int[] { }, new int[] { }, new[] { 2, 2 }, new int[] { }, new[] { 5, 5 }, new int[] { } });
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
     }
 
     public virtual void TestWithin()
     {
         IntervalsSource source = Intervals.Within(Intervals.Term("hot"), 6, Intervals.Or(Intervals.Term("porridge"), Intervals.Term("fraggle")));
         CheckIntervals(source, "field1", 3, new int[][] { new int[] { }, new[] { 2, 2 }, new[] { 5, 5, 21, 21 }, new int[] { }, new[] { 2, 2 }, new int[] { } });
-        AssertEquals(1, source.MinExtent());
+        AssertEquals(1, source.MinExtent);
     }
 
     public virtual void TestOverlapping()
@@ -693,7 +693,7 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(sub, 4, 4, 26, 34);
         AssertFalse(sub.Next());
         AssertMatch(mi, 7, 17, 47, 99);
-        AssertEquals(2, source.MinExtent());
+        AssertEquals(2, source.MinExtent);
     }
 
     public virtual void TestFixedField()
@@ -719,9 +719,9 @@ public class TestIntervals : LuceneTestCase
         IntervalsSource s = Intervals.Prefix(new BytesRef("p"), 1);
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [p*] expanded to too many terms (limit 1)", e.GetMessage());
@@ -743,9 +743,9 @@ public class TestIntervals : LuceneTestCase
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Wildcard(new BytesRef("?ot"), 1);
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [?ot] expanded to too many terms (limit 1)", e.GetMessage());
@@ -764,9 +764,9 @@ public class TestIntervals : LuceneTestCase
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Regexp(new BytesRef(".ot"), 1);
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [.ot] expanded to too many terms (limit 1)", e.GetMessage());
@@ -786,14 +786,14 @@ public class TestIntervals : LuceneTestCase
         // Check limits.
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
-            IntervalsSource s = Intervals.FuzzyTerm("kot", 1, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, 1);
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            IntervalsSource s = Intervals.FuzzyTerm("kot", 1, FuzzyQuery.DefaultPrefixLength, FuzzyQuery.DefaultTranspositions, 1);
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [kot~1] expanded to too many terms (limit 1)", e.GetMessage());
-        CheckVisits(Intervals.FuzzyTerm("kot", FuzzyQuery.defaultMaxEdits), 1);
+        CheckVisits(Intervals.FuzzyTerm("kot", FuzzyQuery.DefaultMaxEdits), 1);
     }
 
     public virtual void TestRange()
@@ -808,9 +808,9 @@ public class TestIntervals : LuceneTestCase
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Range(new BytesRef("cold"), new BytesRef("hot"), true, true, 1);
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [{cold,hot}] expanded to too many terms (limit 1)", e.GetMessage());
@@ -851,9 +851,9 @@ public class TestIntervals : LuceneTestCase
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Multiterm(new CompiledAutomaton(automaton), 1, re.ToString());
-            foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
+            foreach (LeafReaderContext ctx in searcher.IndexReader.Leaves)
             {
-                s.Intervals("field1", ctx);
+                s.GetIntervals("field1", ctx);
             }
         });
         AssertEquals("Automaton [p(.)*e] expanded to too many terms (limit 1)", e.GetMessage());

@@ -17,7 +17,7 @@ public abstract class NormsFormat
     /// <summary>
     /// Returns a <see cref="Lucene.Codecs.NormsConsumer"/> to write norms to the index.
     /// </summary>
-    public abstract NormsConsumer NormsConsumer(SegmentWriteState state);
+    public abstract NormsConsumer GetNormsConsumer(SegmentWriteState state);
     /// <summary>
     /// <para>
     /// Returns a <see cref="Lucene.Codecs.NormsProducer"/> to read norms from the index.
@@ -30,5 +30,5 @@ public abstract class NormsFormat
     /// a retry of the segment opening logic with the newly revised segments.
     /// </para>
     /// </summary>
-    public abstract NormsProducer NormsProducer(SegmentReadState state);
+    public abstract NormsProducer GetNormsProducer(SegmentReadState state);
 }

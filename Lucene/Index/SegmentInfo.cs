@@ -26,13 +26,13 @@ public sealed class SegmentInfo
     /// <summary>
     /// Unique segment name in the directory.
     /// </summary>
-    public readonly string name;
+    public readonly string Name;
     // number of docs in seg
     private int maxDoc;
     /// <summary>
     /// Where this segment resides.
     /// </summary>
-    public readonly Directory dir;
+    public readonly Directory Dir;
     private bool isCompoundFile;
     /// <summary>
     /// Id that uniquely identifies this segment.
@@ -80,10 +80,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Returns diagnostics saved into the segment when it was written. The map is immutable.
     /// </summary>
-    public IDictionary<string, string> GetDiagnostics()
-    {
-        return diagnostics;
-    }
+    public IDictionary<string, string> Diagnostics => diagnostics;
 
     /// <summary>
     /// <para>
@@ -97,10 +94,10 @@ public sealed class SegmentInfo
     {
         if (Asserts.Enabled && !(!(dir is TrackingDirectoryWrapper)))
             throw new InvalidOperationException("!(dirisTrackingDirectoryWrapper)");
-        this.dir = Objects.RequireNonNull(dir);
+        this.Dir = Objects.RequireNonNull(dir);
         this.version = Objects.RequireNonNull(version);
         this.minVersion = minVersion;
-        this.name = Objects.RequireNonNull(name);
+        this.Name = Objects.RequireNonNull(name);
         this.maxDoc = maxDoc;
         this.isCompoundFile = isCompoundFile;
         this.hasBlocks = hasBlocks;
@@ -120,27 +117,17 @@ public sealed class SegmentInfo
     /// Mark whether this segment is stored as a compound file.
     /// </summary>
     /// <param name = "isCompoundFile">true if this is a compound file; else, false</param>
-    internal void SetUseCompoundFile(bool isCompoundFile)
+    public bool UseCompoundFile
     {
-        this.isCompoundFile = isCompoundFile;
-    }
-
-    /// <summary>
-    /// Returns true if this segment is stored as a compound file; else, false.
-    /// </summary>
-    public bool GetUseCompoundFile()
-    {
-        return isCompoundFile;
+        get => isCompoundFile;
+        internal set => this.isCompoundFile = value;
     }
 
     /// <summary>
     /// Returns true if this segment contains documents written as blocks.
     /// </summary>
     /// <remarks>See <c>LeafMetaData.HasBlocks()</c></remarks>
-    public bool GetHasBlocks()
-    {
-        return hasBlocks;
-    }
+    public bool HasBlocks => hasBlocks;
 
     /// <summary>
     /// Sets the hasBlocks property to true. This setting is viral and can't be unset.
@@ -153,58 +140,55 @@ public sealed class SegmentInfo
     /// <summary>
     /// Can only be called once.
     /// </summary>
-    public void SetCodec(Codec codec)
+    public Codec Codec
     {
-        if (Asserts.Enabled && !(this.codec == null))
-            throw new InvalidOperationException("this.codec==null");
-        if (codec == null)
+        get => codec;
+        set
         {
-            throw new ArgumentException("codec must be non-null");
+            if (Asserts.Enabled && !(this.codec == null))
+                throw new InvalidOperationException("this.codec==null");
+            if (value == null)
+            {
+                throw new ArgumentException("codec must be non-null");
+            }
+
+            this.codec = value;
         }
-
-        this.codec = codec;
-    }
-
-    /// <summary>
-    /// Return <see cref="Codec"/> that wrote this segment.
-    /// </summary>
-    public Codec GetCodec()
-    {
-        return codec;
     }
 
     /// <summary>
     /// Returns number of documents in this segment (deletions are not taken into account).
     /// </summary>
-    public int MaxDoc()
+    public int MaxDoc
     {
-        if (this.maxDoc == -1)
+        get
         {
-            throw new InvalidOperationException("maxDoc isn't set yet");
+            if (this.maxDoc == -1)
+            {
+                throw new InvalidOperationException("maxDoc isn't set yet");
+            }
+
+            return maxDoc;
         }
-
-        return maxDoc;
-    }
-
-    // NOTE: leave package private
-    internal void SetMaxDoc(int maxDoc)
-    {
-        if (this.maxDoc != -1)
+        internal set
         {
-            throw new InvalidOperationException("maxDoc was already set: this.maxDoc=" + this.maxDoc + " vs maxDoc=" + maxDoc);
-        }
+            if (this.maxDoc != -1)
+            {
+                throw new InvalidOperationException("maxDoc was already set: this.maxDoc=" + this.maxDoc + " vs maxDoc=" + value);
+            }
 
-        this.maxDoc = maxDoc;
+            this.maxDoc = value;
+        }
     }
 
     /// <summary>
     /// Return all files referenced by this SegmentInfo.
     /// </summary>
-    public ISet<string> Files()
+    public ISet<string> GetFiles()
     {
         if (setFiles == null)
         {
-            throw new InvalidOperationException("files were not computed yet; segment=" + name + " maxDoc=" + maxDoc);
+            throw new InvalidOperationException("files were not computed yet; segment=" + Name + " maxDoc=" + maxDoc);
         }
 
         return Collections.UnmodifiableSet(setFiles);
@@ -228,8 +212,8 @@ public sealed class SegmentInfo
     public string ToString(int delCount)
     {
         StringBuilder s = new StringBuilder();
-        s.Append(name).Append('(').Append(version == null ? "?" : version).Append(')').Append(':');
-        char cfs = GetUseCompoundFile() ? 'c' : 'C';
+        s.Append(Name).Append('(').Append(version == null ? "?" : version).Append(')').Append(':');
+        char cfs = UseCompoundFile ? 'c' : 'C';
         s.Append(cfs);
         s.Append(maxDoc);
         if (delCount != 0)
@@ -267,7 +251,7 @@ public sealed class SegmentInfo
             s.Append(']');
         }
 
-        IDictionary<string, string> attributes = GetAttributes();
+        IDictionary<string, string> attributes = Attributes;
         if (!attributes.IsEmpty())
         {
             s.Append(":[attributes=");
@@ -287,7 +271,7 @@ public sealed class SegmentInfo
             return true;
         if (obj is SegmentInfo other)
         {
-            return other.dir == dir && other.name.Equals(name);
+            return other.Dir == Dir && other.Name.Equals(Name);
         }
         else
         {
@@ -297,33 +281,24 @@ public sealed class SegmentInfo
 
     public override int GetHashCode()
     {
-        return dir.GetHashCode() + name.GetHashCode();
+        return Dir.GetHashCode() + Name.GetHashCode();
     }
 
     /// <summary>
     /// Returns the version of the code which wrote the segment.
     /// </summary>
-    public Version GetVersion()
-    {
-        return version;
-    }
+    public Version Version => version;
 
     /// <summary>
     /// Return the minimum Lucene version that contributed documents to this segment, or <c>null</c>
     /// if it is unknown.
     /// </summary>
-    public Version GetMinVersion()
-    {
-        return minVersion;
-    }
+    public Version MinVersion => minVersion;
 
     /// <summary>
     /// Return the id that uniquely identifies this segment.
     /// </summary>
-    public byte[] GetId()
-    {
-        return (byte[])id.Clone();
-    }
+    public byte[] Id => (byte[])id.Clone();
 
     private HashSet<string> setFiles;
     /// <summary>
@@ -380,7 +355,7 @@ public sealed class SegmentInfo
     /// </summary>
     internal string NamedForThisSegment(string file)
     {
-        return name + IndexFileNames.StripSegmentName(file);
+        return Name + IndexFileNames.StripSegmentName(file);
     }
 
     /// <summary>
@@ -426,19 +401,19 @@ public sealed class SegmentInfo
     /// Returns the internal codec attributes map.
     /// </summary>
     /// <returns>internal codec attributes map.</returns>
-    public IDictionary<string, string> GetAttributes()
+    public IDictionary<string, string> Attributes
     {
-        lock (this)
+        get
         {
-            return attributes;
+            lock (this)
+            {
+                return attributes;
+            }
         }
     }
 
     /// <summary>
     /// Return the sort order of this segment, or null if the index has no sort.
     /// </summary>
-    public Sort GetIndexSort()
-    {
-        return indexSort;
-    }
+    public Sort IndexSort => indexSort;
 }

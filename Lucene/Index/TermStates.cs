@@ -30,12 +30,12 @@ public sealed class TermStates
     private long totalTermFreq;
     private TermStates(Term term, IndexReaderContext context)
     {
-        if (Asserts.Enabled && !(context != null && context.isTopLevel))
+        if (Asserts.Enabled && !(context != null && context.IsTopLevel))
             throw new InvalidOperationException("context!=null&&context.isTopLevel");
         topReaderContextIdentity = context.identity;
         docFreq = 0;
         totalTermFreq = 0;
-        states = new TermState[context.Leaves().Count];
+        states = new TermState[context.Leaves.Count];
         this.term = term;
     }
 
@@ -63,7 +63,7 @@ public sealed class TermStates
         Register(state, ord, docFreq, totalTermFreq);
     }
 
-    private record PendingTermLookup(TermsEnum termsEnum, IOBooleanSupplier supplier)
+    private record PendingTermLookup(TermsEnum TermsEnum, IOBooleanSupplier Supplier)
     {
     }
 
@@ -81,38 +81,38 @@ public sealed class TermStates
     ///     term statistics. Otherwise, the <see cref="TermState"/> objects will be built only when requested</param>
     public static TermStates Build(IndexSearcher indexSearcher, Term term, bool needsStats)
     {
-        IndexReaderContext context = indexSearcher.GetTopReaderContext();
+        IndexReaderContext context = indexSearcher.TopReaderContext;
         if (Asserts.Enabled && !(context != null))
             throw new InvalidOperationException("context!=null");
         TermStates perReaderTermState = new TermStates(needsStats ? null : term, context);
         if (needsStats)
         {
             PendingTermLookup[] pendingTermLookups = new PendingTermLookup[0];
-            foreach (LeafReaderContext ctx in context.Leaves())
+            foreach (LeafReaderContext ctx in context.Leaves)
             {
-                Terms terms = ctx.Reader().Terms(term.Field());
+                Terms terms = ctx.Reader.GetTerms(term.Field);
                 if (terms == null)
                 {
                     continue;
                 }
 
-                TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetIterator();
                 // Schedule the I/O in the terms dictionary in the background.
-                IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
+                IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes);
                 if (termExistsSupplier != null)
                 {
-                    pendingTermLookups = ArrayUtil.Grow(pendingTermLookups, ctx.ord + 1);
-                    pendingTermLookups[ctx.ord] = new PendingTermLookup(termsEnum, termExistsSupplier);
+                    pendingTermLookups = ArrayUtil.Grow(pendingTermLookups, ctx.Ord + 1);
+                    pendingTermLookups[ctx.Ord] = new PendingTermLookup(termsEnum, termExistsSupplier);
                 }
             }
 
             for (int ord = 0; ord < pendingTermLookups.Length; ++ord)
             {
                 PendingTermLookup pendingTermLookup = pendingTermLookups[ord];
-                if (pendingTermLookup != null && pendingTermLookup.supplier.Get())
+                if (pendingTermLookup != null && pendingTermLookup.Supplier.Get())
                 {
-                    TermsEnum termsEnum = pendingTermLookup.termsEnum;
-                    perReaderTermState.Register(termsEnum.TermState(), ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
+                    TermsEnum termsEnum = pendingTermLookup.TermsEnum;
+                    perReaderTermState.Register(termsEnum.GetTermState(), ord, termsEnum.DocFreq, termsEnum.TotalTermFreq);
                 }
             }
         }
@@ -186,52 +186,52 @@ public sealed class TermStates
     /// <returns>a Supplier for a TermState.</returns>
     public IOSupplier<TermState> Get(LeafReaderContext ctx)
     {
-        if (Asserts.Enabled && !(ctx.ord >= 0 && ctx.ord < states.Length))
+        if (Asserts.Enabled && !(ctx.Ord >= 0 && ctx.Ord < states.Length))
             throw new InvalidOperationException("ctx.ord>=0&&ctx.ord<states.length");
         if (term == null)
         {
-            if (states[ctx.ord] == null)
+            if (states[ctx.Ord] == null)
             {
                 return null;
             }
             else
             {
-                return () => states[ctx.ord];
+                return () => states[ctx.Ord];
             }
         }
 
-        if (this.states[ctx.ord] == null)
+        if (this.states[ctx.Ord] == null)
         {
-            Terms terms = ctx.Reader().Terms(term.Field());
+            Terms terms = ctx.Reader.GetTerms(term.Field);
             if (terms == null)
             {
-                this.states[ctx.ord] = EmptyTermstate;
+                this.states[ctx.Ord] = EmptyTermstate;
                 return null;
             }
 
-            TermsEnum termsEnum = terms.GetEnumerator();
-            IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
+            TermsEnum termsEnum = terms.GetIterator();
+            IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes);
             if (termExistsSupplier == null)
             {
-                this.states[ctx.ord] = EmptyTermstate;
+                this.states[ctx.Ord] = EmptyTermstate;
                 return null;
             }
 
             IOSupplier<TermState> stateSupplier = () =>
             {
-                if (this.states[ctx.ord] == null)
+                if (this.states[ctx.Ord] == null)
                 {
                     if (termExistsSupplier.Get())
                     {
-                        this.states[ctx.ord] = termsEnum.TermState();
+                        this.states[ctx.Ord] = termsEnum.GetTermState();
                     }
                     else
                     {
-                        this.states[ctx.ord] = EmptyTermstate;
+                        this.states[ctx.Ord] = EmptyTermstate;
                     }
                 }
 
-                TermState termState = this.states[ctx.ord];
+                TermState termState = this.states[ctx.Ord];
                 return termState == EmptyTermstate ? null : termState;
             };
             if (termExistsSupplier.DoDefer())
@@ -241,12 +241,12 @@ public sealed class TermStates
             else
             {
                 stateSupplier();
-                TermState etermState = this.states[ctx.ord];
+                TermState etermState = this.states[ctx.Ord];
                 return etermState == EmptyTermstate ? null : (() => etermState);
             }
         }
 
-        TermState termState = this.states[ctx.ord];
+        TermState termState = this.states[ctx.Ord];
         return termState == EmptyTermstate ? null : (() => termState);
     }
 
@@ -254,28 +254,34 @@ public sealed class TermStates
     /// Returns the accumulated document frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.
     /// </summary>
     /// <returns>the accumulated document frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.</returns>
-    public int DocFreq()
+    public int DocFreq
     {
-        if (term != null)
+        get
         {
-            throw new InvalidOperationException("Cannot call docFreq() when needsStats=false");
-        }
+            if (term != null)
+            {
+                throw new InvalidOperationException("Cannot call docFreq() when needsStats=false");
+            }
 
-        return docFreq;
+            return docFreq;
+        }
     }
 
     /// <summary>
     /// Returns the accumulated term frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.
     /// </summary>
     /// <returns>the accumulated term frequency of all <see cref="TermState"/> instances passed to <see cref="Register(TermState, int, int, long)"/>.</returns>
-    public long TotalTermFreq()
+    public long TotalTermFreq
     {
-        if (term != null)
+        get
         {
-            throw new InvalidOperationException("Cannot call totalTermFreq() when needsStats=false");
-        }
+            if (term != null)
+            {
+                throw new InvalidOperationException("Cannot call totalTermFreq() when needsStats=false");
+            }
 
-        return totalTermFreq;
+            return totalTermFreq;
+        }
     }
 
     public override string ToString()

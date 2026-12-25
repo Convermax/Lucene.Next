@@ -73,7 +73,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Line);
         Line line = (Line)shape;
-        AssertEquals(3, line.NumPoints(), 0);
+        AssertEquals(3, line.NumPoints, 0);
         AssertEquals(101D, line.GetLon(0), 0);
         AssertEquals(10D, line.GetLat(0), 0);
         AssertEquals(180D, line.GetLon(1), 0);
@@ -187,10 +187,10 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Rectangle);
         Rectangle bbox = (Rectangle)shape;
-        AssertEquals(-180D, bbox.minLon, 0);
-        AssertEquals(180D, bbox.maxLon, 0);
-        AssertEquals(-90D, bbox.minLat, 0);
-        AssertEquals(90D, bbox.maxLat, 0);
+        AssertEquals(-180D, bbox.MinLon, 0);
+        AssertEquals(180D, bbox.MaxLon, 0);
+        AssertEquals(-90D, bbox.MinLat, 0);
+        AssertEquals(90D, bbox.MaxLat, 0);
     }
 
     /// <summary>

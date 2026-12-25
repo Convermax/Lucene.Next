@@ -61,7 +61,7 @@ public interface ILeafCollector
     /// </para>
     /// <para>
     /// Note: This is called in an inner search loop. For good search performance, implementations
-    /// of this method should not call <see cref="Lucene.Index.StoredFields.Document(int)"/> on every hit. Doing so can slow
+    /// of this method should not call <see cref="Lucene.Index.StoredFields.GetDocument(int)"/> on every hit. Doing so can slow
     /// searches by an order of magnitude or more.
     /// </para>
     /// </summary>
@@ -81,7 +81,7 @@ public interface ILeafCollector
     /// <para>
     /// The position of the <see cref="Scorable"/> set via <c>SetScorer</c> is undefined within this
     /// method. Overrides must not call <see cref="Scorable.Score()"/>, and if the <see cref="Scorable"/> is a
-    /// <see cref="Scorer"/>, must not assume <see cref="Scorer.DocID()"/> corresponds to any document being
+    /// <see cref="Scorer"/>, must not assume <see cref="Scorer.DocID"/> corresponds to any document being
     /// collected. Use <c>Collect(int)</c> if per-document scores are needed.
     /// </para>
     /// </summary>
@@ -114,7 +114,7 @@ public interface ILeafCollector
     /// <para>
     /// The position of the <see cref="Scorable"/> set via <c>SetScorer</c> is undefined within this
     /// method. Overrides must not call <see cref="Scorable.Score()"/>, and if the <see cref="Scorable"/> is a
-    /// <see cref="Scorer"/>, must not assume <see cref="Scorer.DocID()"/> corresponds to any document being
+    /// <see cref="Scorer"/>, must not assume <see cref="Scorer.DocID"/> corresponds to any document being
     /// collected. Use <c>Collect(int)</c> if per-document scores are needed.
     /// </para>
     /// <para>
@@ -143,7 +143,7 @@ public interface ILeafCollector
     /// competitive iterator.
     /// </para>
     /// </summary>
-    DocIdSetIterator CompetitiveIterator()
+    DocIdSetIterator GetCompetitiveIterator()
     {
         return null;
     }

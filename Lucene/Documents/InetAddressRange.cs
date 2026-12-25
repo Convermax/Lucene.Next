@@ -71,7 +71,7 @@ public class InetAddressRange : Field
         }
         else
         {
-            bytes = ((BytesRef)fieldsData).bytes;
+            bytes = ((BytesRef)fieldsData).Bytes;
         }
 
         Encode(min, max, bytes);

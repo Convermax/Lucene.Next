@@ -44,7 +44,7 @@ public abstract class AbstractKnnVectorQuery : Query
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        IndexReader reader = indexSearcher.GetIndexReader();
+        IndexReader reader = indexSearcher.IndexReader;
         Weight filterWeight;
         if (filter != null)
         {
@@ -81,9 +81,9 @@ public abstract class AbstractKnnVectorQuery : Query
 
         IKnnCollectorManager knnCollectorManager = GetKnnCollectorManager(k, indexSearcher);
         OptimisticKnnCollectorManager optimisticCollectorManager = new OptimisticKnnCollectorManager(k, knnCollectorManager);
-        TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(optimisticCollectorManager, indexSearcher.GetTimeout());
-        TaskExecutor taskExecutor = indexSearcher.GetTaskExecutor();
-        IList<LeafReaderContext> leafReaderContexts = new List<LeafReaderContext>(reader.Leaves());
+        TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager = new TimeLimitingKnnCollectorManager(optimisticCollectorManager, indexSearcher.Timeout);
+        TaskExecutor taskExecutor = indexSearcher.TaskExecutor;
+        IList<LeafReaderContext> leafReaderContexts = new List<LeafReaderContext>(reader.Leaves);
         IList<Callable<TopDocs>> tasks = new List<Callable<TopDocs>>(leafReaderContexts.Count);
         foreach (LeafReaderContext context in leafReaderContexts)
         {
@@ -93,17 +93,17 @@ public abstract class AbstractKnnVectorQuery : Query
         Dictionary<int, TopDocs> perLeafResults = new Dictionary<int, TopDocs>();
         TopDocs topK = RunSearchTasks(tasks, taskExecutor, perLeafResults, leafReaderContexts);
         int reentryCount = 0;
-        if (topK.scoreDocs.Length > 0 && perLeafResults.Count > 1 && knnCollectorManager.IsOptimistic() && topK.totalHits.relation == TotalHitsRelation.EqualTo)
+        if (topK.ScoreDocs.Length > 0 && perLeafResults.Count > 1 && knnCollectorManager.IsOptimistic && topK.TotalHits.Relation == TotalHitsRelation.EqualTo)
         {
-            float minTopKScore = topK.scoreDocs[topK.scoreDocs.Length - 1].score;
-            TimeLimitingKnnCollectorManager knnCollectorManagerPhase2 = new TimeLimitingKnnCollectorManager(new ReentrantKnnCollectorManager(GetKnnCollectorManager(k, indexSearcher), perLeafResults, this), indexSearcher.GetTimeout());
+            float minTopKScore = topK.ScoreDocs[topK.ScoreDocs.Length - 1].Score;
+            TimeLimitingKnnCollectorManager knnCollectorManagerPhase2 = new TimeLimitingKnnCollectorManager(new ReentrantKnnCollectorManager(GetKnnCollectorManager(k, indexSearcher), perLeafResults, this), indexSearcher.Timeout);
             IEnumerator<LeafReaderContext> ctxIter = leafReaderContexts.GetEnumerator();
             List<LeafReaderContext> toRemove = new List<LeafReaderContext>();
             while (ctxIter.MoveNext())
             {
                 LeafReaderContext ctx = ctxIter.Current;
-                TopDocs perLeaf = perLeafResults[ctx.ord];
-                if (perLeaf.scoreDocs.Length > 0 && perLeaf.scoreDocs[perLeaf.scoreDocs.Length - 1].score >= minTopKScore)
+                TopDocs perLeaf = perLeafResults[ctx.Ord];
+                if (perLeaf.ScoreDocs.Length > 0 && perLeaf.ScoreDocs[perLeaf.ScoreDocs.Length - 1].Score >= minTopKScore)
                 {
                     // All this leaf's hits are at or above the global topK min score; explore it further
                     ++reentryCount;
@@ -124,7 +124,7 @@ public abstract class AbstractKnnVectorQuery : Query
 
             if (Asserts.Enabled && !(leafReaderContexts.Count == tasks.Count))
                 throw new InvalidOperationException("leafReaderContexts.Count==tasks.Count");
-            if (Asserts.Enabled && !(perLeafResults.Count == reader.Leaves().Count))
+            if (Asserts.Enabled && !(perLeafResults.Count == reader.Leaves.Count))
                 throw new InvalidOperationException("perLeafResults.Count==reader.Leaves().Count");
             if (tasks.Count > 0)
             {
@@ -132,7 +132,7 @@ public abstract class AbstractKnnVectorQuery : Query
             }
         }
 
-        if (topK.scoreDocs.Length == 0)
+        if (topK.ScoreDocs.Length == 0)
         {
             return new MatchNoDocsQuery("No documents matched the nearest-neighbor search");
         }
@@ -146,7 +146,7 @@ public abstract class AbstractKnnVectorQuery : Query
     private DocAndScoreQuery.NoMatchExplainer NoMatchExplainer(TopDocs topK, Weight filterWeight)
     {
         // topK is score-descending, so the lowest collected score is the last entry.
-        float minTopKScore = topK.scoreDocs[topK.scoreDocs.Length - 1].score;
+        float minTopKScore = topK.ScoreDocs[topK.ScoreDocs.Length - 1].Score;
         return (context, doc, topN) => ExplainNotCollected(context, doc, topN, filterWeight, minTopKScore);
     }
 
@@ -156,8 +156,8 @@ public abstract class AbstractKnnVectorQuery : Query
     private Explanation ExplainNotCollected(LeafReaderContext context, int doc, int topN, Weight filterWeight, float minTopKScore)
     {
         string prefix = "Not in top " + topN + " doc(s): ";
-        FieldInfo fi = context.Reader().GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0)
+        FieldInfo fi = context.Reader.FieldInfos.GetFieldInfo(field);
+        if (fi == null || fi.VectorDimension == 0)
         {
             return null;
         }
@@ -168,7 +168,7 @@ public abstract class AbstractKnnVectorQuery : Query
             return null;
         }
 
-        if (vectorScorer.GetEnumerator().Advance(doc) != doc)
+        if (vectorScorer.GetIterator().Advance(doc) != doc)
         {
             return Explanation.NoMatch(prefix + "no vector value in field \"" + field + "\"");
         }
@@ -190,19 +190,19 @@ public abstract class AbstractKnnVectorQuery : Query
 
     private static bool DocPassesFilter(Weight filterWeight, LeafReaderContext context, int doc)
     {
-        Scorer scorer = filterWeight.Scorer(context);
+        Scorer scorer = filterWeight.GetScorer(context);
         if (scorer == null)
         {
             return false;
         }
 
-        TwoPhaseIterator twoPhase = scorer.TwoPhaseIterator();
+        TwoPhaseIterator twoPhase = scorer.GetTwoPhaseIterator();
         if (twoPhase != null)
         {
-            return twoPhase.Approximation().Advance(doc) == doc && twoPhase.Matches();
+            return twoPhase.Approximation.Advance(doc) == doc && twoPhase.Matches();
         }
 
-        return scorer.GetEnumerator().Advance(doc) == doc;
+        return scorer.GetIterator().Advance(doc) == doc;
     }
 
     private TopDocs RunSearchTasks(IList<Callable<TopDocs>> tasks, TaskExecutor taskExecutor, Dictionary<int, TopDocs> perLeafResults, IList<LeafReaderContext> leafReaderContexts)
@@ -210,7 +210,7 @@ public abstract class AbstractKnnVectorQuery : Query
         IList<TopDocs> taskResults = taskExecutor.InvokeAll(tasks);
         for (int i = 0; i < taskResults.Count; i++)
         {
-            perLeafResults.Put(leafReaderContexts[i].ord, taskResults[i]);
+            perLeafResults.Put(leafReaderContexts[i].Ord, taskResults[i]);
         }
 
         tasks.Clear();
@@ -221,11 +221,11 @@ public abstract class AbstractKnnVectorQuery : Query
     protected virtual TopDocs SearchLeaf(LeafReaderContext ctx, Weight filterWeight, TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager)
     {
         TopDocs results = GetLeafResults(ctx, filterWeight, timeLimitingKnnCollectorManager);
-        if (ctx.docBase > 0)
+        if (ctx.DocBase > 0)
         {
-            foreach (ScoreDoc scoreDoc in results.scoreDocs)
+            foreach (ScoreDoc scoreDoc in results.ScoreDocs)
             {
-                scoreDoc.doc += ctx.docBase;
+                scoreDoc.Doc += ctx.DocBase;
             }
         }
 
@@ -234,33 +234,33 @@ public abstract class AbstractKnnVectorQuery : Query
 
     private TopDocs GetLeafResults(LeafReaderContext ctx, Weight filterWeight, TimeLimitingKnnCollectorManager timeLimitingKnnCollectorManager)
     {
-        LeafReader reader = ctx.Reader();
-        IBits liveDocs = reader.GetLiveDocs();
+        LeafReader reader = ctx.Reader;
+        IBits liveDocs = reader.LiveDocs;
         if (filterWeight == null)
         {
-            AcceptDocs liveacceptDocs = AcceptDocs.FromLiveDocs(liveDocs, reader.MaxDoc());
+            AcceptDocs liveacceptDocs = AcceptDocs.FromLiveDocs(liveDocs, reader.MaxDoc);
             return ApproximateSearch(ctx, liveacceptDocs, int.MaxValue, timeLimitingKnnCollectorManager);
         }
 
         AcceptDocs acceptDocs = AcceptDocs.FromIteratorSupplier(() =>
         {
-            Scorer scorer = filterWeight.Scorer(ctx);
+            Scorer scorer = filterWeight.GetScorer(ctx);
             if (scorer == null)
             {
                 return DocIdSetIterator.Empty();
             }
             else
             {
-                return scorer.GetEnumerator();
+                return scorer.GetIterator();
             }
-        }, liveDocs, reader.MaxDoc());
-        int cost = acceptDocs.Cost();
-        QueryTimeout queryTimeout = timeLimitingKnnCollectorManager.GetQueryTimeout();
+        }, liveDocs, reader.MaxDoc);
+        int cost = acceptDocs.Cost;
+        QueryTimeout queryTimeout = timeLimitingKnnCollectorManager.QueryTimeout;
         int perLeafTopK;
         // ctx.parent could be null if this is a MemoryIndex
-        if (ctx.parent != null)
+        if (ctx.Parent != null)
         {
-            float leafProportion = ctx.Reader().MaxDoc() / (float)ctx.parent.Reader().MaxDoc();
+            float leafProportion = ctx.Reader.MaxDoc / (float)ctx.Parent.Reader.MaxDoc;
             perLeafTopK = PerLeafTopKCalculation(k, leafProportion); // We don't have a good way to estimate perLeafTopK here, so just do approximate search
         }
         else
@@ -272,20 +272,20 @@ public abstract class AbstractKnnVectorQuery : Query
         {
             // If there are <= perLeafTopK possible matches, short-circuit and perform exact search, since
             // HNSW must always visit at least perLeafTopK documents
-            return ExactSearch(ctx, acceptDocs.GetEnumerator(), queryTimeout);
+            return ExactSearch(ctx, acceptDocs.GetIterator(), queryTimeout);
         }
 
         // Perform the approximate kNN search
         // We pass cost + 1 here to account for the edge case when we explore exactly cost vectors
         TopDocs results = ApproximateSearch(ctx, acceptDocs, cost + 1, timeLimitingKnnCollectorManager);
-        if ((results.totalHits.relation == TotalHitsRelation.EqualTo && results.scoreDocs.Length >= perLeafTopK) || (queryTimeout != null && queryTimeout()))
+        if ((results.TotalHits.Relation == TotalHitsRelation.EqualTo && results.ScoreDocs.Length >= perLeafTopK) || (queryTimeout != null && queryTimeout()))
         {
             return results;
         }
         else
         {
             // We stopped the kNN search because it visited too many nodes, so fall back to exact search
-            return ExactSearch(ctx, acceptDocs.GetEnumerator(), queryTimeout);
+            return ExactSearch(ctx, acceptDocs.GetIterator(), queryTimeout);
         }
     }
 
@@ -308,9 +308,9 @@ public abstract class AbstractKnnVectorQuery : Query
         {
             // The delegate supports optimistic collection
             // ctx.parent could be null if this is a MemoryIndex
-            if (@delegate.IsOptimistic() && context.parent != null)
+            if (@delegate.IsOptimistic && context.Parent != null)
             {
-                float leafProportion = context.Reader().MaxDoc() / (float)context.parent.Reader().MaxDoc();
+                float leafProportion = context.Reader.MaxDoc / (float)context.Parent.Reader.MaxDoc;
                 int perLeafTopK = PerLeafTopKCalculation(k, leafProportion);
                 // if we divided by zero above, leafProportion can be NaN and then this would be 0
                 if (Asserts.Enabled && !(perLeafTopK > 0))
@@ -339,8 +339,8 @@ public abstract class AbstractKnnVectorQuery : Query
     // We allow this to be overridden so that tests can check what search strategy is used
     protected internal virtual TopDocs ExactSearch(LeafReaderContext context, DocIdSetIterator acceptIterator, QueryTimeout queryTimeout)
     {
-        FieldInfo fi = context.Reader().GetFieldInfos().FieldInfo(field);
-        if (fi == null || fi.GetVectorDimension() == 0)
+        FieldInfo fi = context.Reader.FieldInfos.GetFieldInfo(field);
+        if (fi == null || fi.VectorDimension == 0)
         {
             // The field does not exist or does not index vectors
             return NoResults;
@@ -352,13 +352,13 @@ public abstract class AbstractKnnVectorQuery : Query
             return NoResults;
         }
 
-        int queueSize = Math.Min(k, checked((int)acceptIterator.Cost()));
+        int queueSize = Math.Min(k, checked((int)acceptIterator.Cost));
         HitQueue queue = new HitQueue(queueSize, true);
         TotalHitsRelation relation = TotalHitsRelation.EqualTo;
-        ScoreDoc topDoc = queue.Top();
+        ScoreDoc topDoc = queue.Top;
         DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
-        IVectorScorer.BulkClass bulkScorer = vectorScorer.Bulk(acceptIterator);
-        for (float maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, null, buffer); buffer.size > 0; maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, null, buffer))
+        IVectorScorer.IBulkClass bulkScorer = vectorScorer.Bulk(acceptIterator);
+        for (float maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, null, buffer); buffer.Size > 0; maxScore = bulkScorer.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, null, buffer))
         {
             // Mark results as partial if timeout is met
             if (queryTimeout != null && queryTimeout())
@@ -367,38 +367,38 @@ public abstract class AbstractKnnVectorQuery : Query
                 break;
             }
 
-            if (maxScore < topDoc.score)
+            if (maxScore < topDoc.Score)
             {
                 // all the scores in this batch are too low, skip
                 continue;
             }
 
-            for (int i = 0; i < buffer.size; i++)
+            for (int i = 0; i < buffer.Size; i++)
             {
-                float score = buffer.features[i];
-                int doc = buffer.docs[i];
-                if (score > topDoc.score)
+                float score = buffer.Features[i];
+                int doc = buffer.Docs[i];
+                if (score > topDoc.Score)
                 {
-                    topDoc.score = score;
-                    topDoc.doc = doc;
+                    topDoc.Score = score;
+                    topDoc.Doc = doc;
                     topDoc = queue.UpdateTop();
                 }
             }
         }
 
         // Remove any remaining sentinel values
-        while (queue.Size() > 0 && queue.Top().score < 0)
+        while (queue.Count > 0 && queue.Top.Score < 0)
         {
             queue.Pop();
         }
 
-        ScoreDoc[] topScoreDocs = new ScoreDoc[queue.Size()];
+        ScoreDoc[] topScoreDocs = new ScoreDoc[queue.Count];
         for (int i = topScoreDocs.Length - 1; i >= 0; i--)
         {
             topScoreDocs[i] = queue.Pop();
         }
 
-        TotalHits totalHits = new TotalHits(acceptIterator.Cost(), relation);
+        TotalHits totalHits = new TotalHits(acceptIterator.Cost, relation);
         return new TopDocs(totalHits, topScoreDocs);
     }
 
@@ -437,9 +437,9 @@ public abstract class AbstractKnnVectorQuery : Query
         public virtual IKnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
         {
             IKnnCollector delegateCollector = knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx);
-            TopDocs seedTopDocs = perLeafResults[ctx.ord];
-            IVectorScorer scorer = this.pclass.CreateVectorScorer(ctx, ctx.Reader().GetFieldInfos().FieldInfo(this.pclass.field));
-            if (seedTopDocs.totalHits.value == 0 || scorer == null)
+            TopDocs seedTopDocs = perLeafResults[ctx.Ord];
+            IVectorScorer scorer = this.pclass.CreateVectorScorer(ctx, ctx.Reader.FieldInfos.GetFieldInfo(this.pclass.field));
+            if (seedTopDocs.TotalHits.Value == 0 || scorer == null)
             {
                 // shouldn't happen - we only come here when there are results
                 if (Asserts.Enabled && !false)
@@ -448,7 +448,7 @@ public abstract class AbstractKnnVectorQuery : Query
                 return delegateCollector;
             }
 
-            DocIdSetIterator vectorIterator = scorer.GetEnumerator();
+            DocIdSetIterator vectorIterator = scorer.GetIterator();
             // Handle sparse
             if (vectorIterator is IndexedDISI indexedDISI)
             {
@@ -459,7 +459,7 @@ public abstract class AbstractKnnVectorQuery : Query
             if (vectorIterator is KnnVectorValues.DocIndexIterator indexIterator)
             {
                 DocIdSetIterator seedDocs = new SeededKnnVectorQuery.MappedDISI(indexIterator, new SeededKnnVectorQuery.TopDocsDISI(seedTopDocs, ctx));
-                return knnCollectorManager.NewCollector(visitLimit, new KnnSearchStrategy.Seeded(seedDocs, seedTopDocs.scoreDocs.Length, searchStrategy), ctx);
+                return knnCollectorManager.NewCollector(visitLimit, new KnnSearchStrategy.Seeded(seedDocs, seedTopDocs.ScoreDocs.Length, searchStrategy), ctx);
             }
 
             // could lead to an infinite loop if this ever happens
@@ -497,30 +497,18 @@ public abstract class AbstractKnnVectorQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the knn vector field where the knn vector search happens.</returns>
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
     /// <summary>
     /// </summary>
     /// <returns>the max number of results the KnnVector search returns.</returns>
-    public virtual int GetK()
-    {
-        return k;
-    }
+    public virtual int K => k;
 
     /// <summary>
     /// </summary>
     /// <returns>the filter that is executed before the KnnVector search happens. Only the results
     ///     accepted by this filter are returned by the KnnVector search.</returns>
-    public virtual Query GetFilter()
-    {
-        return filter;
-    }
+    public virtual Query Filter => filter;
 
-    public virtual KnnSearchStrategy GetSearchStrategy()
-    {
-        return searchStrategy;
-    }
+    public virtual KnnSearchStrategy SearchStrategy => searchStrategy;
 }

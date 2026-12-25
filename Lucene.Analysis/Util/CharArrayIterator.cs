@@ -11,20 +11,11 @@ public abstract class CharArrayIterator : CharacterIterator
     private int index;
     private int length;
     private int limit;
-    public virtual char[] GetText()
-    {
-        return array;
-    }
+    public virtual char[] Text => array;
 
-    public virtual int GetStart()
-    {
-        return start;
-    }
+    public virtual int Start => start;
 
-    public virtual int GetLength()
-    {
-        return length;
-    }
+    public virtual int Length => length;
 
     /// <summary>
     /// Set a new region of text to be examined by this iterator
@@ -41,37 +32,25 @@ public abstract class CharArrayIterator : CharacterIterator
         this.limit = start + length;
     }
 
-    public override char Current()
-    {
-        return (index == limit) ? Done : JreBugWorkaround(array[index]);
-    }
+    public override char Current => (index == limit) ? Done : JreBugWorkaround(array[index]);
 
     protected abstract char JreBugWorkaround(char ch);
     public override char First()
     {
         index = start;
-        return Current();
+        return Current;
     }
 
-    public override int GetBeginIndex()
-    {
-        return 0;
-    }
+    public override int BeginIndex => 0;
 
-    public override int GetEndIndex()
-    {
-        return length;
-    }
+    public override int EndIndex => length;
 
-    public virtual int GetIndex()
-    {
-        return index - start;
-    }
+    public virtual int Index => index - start;
 
     public virtual char Last()
     {
         index = (limit == start) ? limit : limit - 1;
-        return Current();
+        return Current;
     }
 
     public override char Next()
@@ -83,7 +62,7 @@ public abstract class CharArrayIterator : CharacterIterator
         }
         else
         {
-            return Current();
+            return Current;
         }
     }
 
@@ -96,16 +75,16 @@ public abstract class CharArrayIterator : CharacterIterator
         }
         else
         {
-            return Current();
+            return Current;
         }
     }
 
     public virtual char SetIndex(int position)
     {
-        if (position < GetBeginIndex() || position > GetEndIndex())
+        if (position < BeginIndex || position > EndIndex)
             throw new ArgumentException("Illegal Position: " + position);
         index = start + position;
-        return Current();
+        return Current;
     }
 
     public override CharArrayIterator Clone()

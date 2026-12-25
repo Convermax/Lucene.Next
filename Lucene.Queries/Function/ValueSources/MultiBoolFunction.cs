@@ -17,7 +17,7 @@ public abstract class MultiBoolFunction : BoolFunction
         this.sources = sources;
     }
 
-    protected abstract string Name();
+    protected abstract string Name { get; }
     protected abstract bool Func(int doc, FunctionValues[] vals);
     public override BoolDocValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -40,7 +40,7 @@ public abstract class MultiBoolFunction : BoolFunction
 
         public override string ToString(int doc)
         {
-            StringBuilder sb = new StringBuilder(this.pclass.Name());
+            StringBuilder sb = new StringBuilder(this.pclass.Name);
             sb.Append('(');
             bool first = true;
             foreach (FunctionValues dv in vals)
@@ -70,32 +70,35 @@ public abstract class MultiBoolFunction : BoolFunction
         }
     }
 
-    public override string Description()
+    public override string Description
     {
-        StringBuilder sb = new StringBuilder(Name());
-        sb.Append('(');
-        bool first = true;
-        foreach (ValueSource source in sources)
+        get
         {
-            if (first)
+            StringBuilder sb = new StringBuilder(Name);
+            sb.Append('(');
+            bool first = true;
+            foreach (ValueSource source in sources)
             {
-                first = false;
-            }
-            else
-            {
-                sb.Append(',');
+                if (first)
+                {
+                    first = false;
+                }
+                else
+                {
+                    sb.Append(',');
+                }
+
+                sb.Append(source.Description);
             }
 
-            sb.Append(source.Description());
+            sb.Append(')');
+            return sb.ToString();
         }
-
-        sb.Append(')');
-        return sb.ToString();
     }
 
     public override int GetHashCode()
     {
-        return Objects.Hash(sources) + Name().GetHashCode();
+        return Objects.Hash(sources) + Name.GetHashCode();
     }
 
     public override bool Equals(object o)

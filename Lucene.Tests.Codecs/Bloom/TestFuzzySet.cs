@@ -36,7 +36,7 @@ public class TestFuzzySet : LuceneTestCase
     private static void AssertNotSmallerThanSafeBaseline(string desc, FuzzySet set)
     {
         FuzzySet baseline = FuzzySet.CreateOptimalSet(SafeValueCount, TargetFpp);
-        AssertTrue(desc + " allocated " + set.RamBytesUsed() + " bytes, less than the " + baseline.RamBytesUsed() + " bytes used for only " + SafeValueCount + " values; set=" + set, set.RamBytesUsed() >= baseline.RamBytesUsed());
+        AssertTrue(desc + " allocated " + set.RamBytesUsed + " bytes, less than the " + baseline.RamBytesUsed + " bytes used for only " + SafeValueCount + " values; set=" + set, set.RamBytesUsed >= baseline.RamBytesUsed);
     }
 
     public virtual void TestCreateOptimalSetDoesNotOverflow()
@@ -54,9 +54,9 @@ public class TestFuzzySet : LuceneTestCase
         int maxNumBytes = 1 << 28;
         FuzzySet set = FuzzySet.CreateSetBasedOnMaxMemory(maxNumBytes);
         FuzzySet baseline = FuzzySet.CreateSetBasedOnMaxMemory(1 << 20);
-        AssertTrue("createSetBasedOnMaxMemory(" + maxNumBytes + ") allocated " + set.RamBytesUsed() + " bytes, less than the " + baseline.RamBytesUsed() + " bytes used for a 1MB budget; set=" + set, set.RamBytesUsed() >= baseline.RamBytesUsed());
+        AssertTrue("createSetBasedOnMaxMemory(" + maxNumBytes + ") allocated " + set.RamBytesUsed + " bytes, less than the " + baseline.RamBytesUsed + " bytes used for a 1MB budget; set=" + set, set.RamBytesUsed >= baseline.RamBytesUsed);
         // Clamping must not overshoot the requested budget. Slack covers the backing long[] header.
-        AssertTrue("createSetBasedOnMaxMemory(" + maxNumBytes + ") allocated " + set.RamBytesUsed() + " bytes; set=" + set, set.RamBytesUsed() <= maxNumBytes + 64);
+        AssertTrue("createSetBasedOnMaxMemory(" + maxNumBytes + ") allocated " + set.RamBytesUsed + " bytes; set=" + set, set.RamBytesUsed <= maxNumBytes + 64);
         AssertRejectsAbsentValues("createSetBasedOnMaxMemory(" + maxNumBytes + ")", set);
     }
 

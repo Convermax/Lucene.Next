@@ -133,7 +133,7 @@ public sealed class FeatureField : Field
         this.featureValue = featureValue;
     }
 
-    public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+    public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
     {
         FeatureTokenStream stream;
         if (reuse is FeatureTokenStream fts)
@@ -155,10 +155,7 @@ public sealed class FeatureField : Field
     /// deduplicate them.
     /// </summary>
     /// <returns>the feature value of this field.</returns>
-    public float GetFeatureValue()
-    {
-        return featureValue;
-    }
+    public float FeatureValue => featureValue;
 
     private sealed class FeatureTokenStream : TokenStream
     {
@@ -191,7 +188,7 @@ public sealed class FeatureField : Field
 
             ClearAttributes();
             termAttribute.Append(value);
-            freqAttribute.SetTermFrequency(freq);
+            freqAttribute.TermFrequency = freq;
             used = true;
             return true;
         }
@@ -226,7 +223,7 @@ public sealed class FeatureField : Field
 
     internal abstract class FeatureFunction
     {
-        internal abstract Similarity.SimScorer Scorer(float w);
+        internal abstract Similarity.SimScorer GetScorer(float w);
         internal abstract Explanation Explain(string field, string feature, float w, int freq);
         internal virtual FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
         {
@@ -236,7 +233,7 @@ public sealed class FeatureField : Field
 
     internal sealed class LinearFunction : FeatureField.FeatureFunction
     {
-        internal override Similarity.SimScorer Scorer(float w)
+        internal override Similarity.SimScorer GetScorer(float w)
         {
             return new AnonymousSimScorer(w);
         }
@@ -288,7 +285,7 @@ public sealed class FeatureField : Field
         internal override Explanation Explain(string field, string feature, float w, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(w).Score(freq, 1L);
+            float score = GetScorer(w).Score(freq, 1L);
             return Explanation.Match(score, "Linear function on the " + field + " field for the " + feature + " feature, computed as w * S from:", Explanation.Match(w, "w, weight of this function"), Explanation.Match(featureValue, "S, feature value"));
         }
 
@@ -342,7 +339,7 @@ public sealed class FeatureField : Field
             return "LogFunction(scalingFactor=" + JavaText.Format(scalingFactor) + ")";
         }
 
-        internal override Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer GetScorer(float weight)
         {
             return new AnonymousSimScorer1(this, weight);
         }
@@ -396,7 +393,7 @@ public sealed class FeatureField : Field
         internal override Explanation Explain(string field, string feature, float w, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(w).Score(freq, 1L);
+            float score = GetScorer(w).Score(freq, 1L);
             return Explanation.Match(score, "Log function on the " + field + " field for the " + feature + " feature, computed as w * log(a + S) from:", Explanation.Match(w, "w, weight of this function"), Explanation.Match(scalingFactor, "a, scaling factor"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
@@ -444,7 +441,7 @@ public sealed class FeatureField : Field
             return "SaturationFunction(pivot=" + JavaText.Format(pivot) + ")";
         }
 
-        internal override Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer GetScorer(float weight)
         {
             if (this.pivot == null)
             {
@@ -508,7 +505,7 @@ public sealed class FeatureField : Field
         internal override Explanation Explain(string field, string feature, float weight, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(weight).Score(freq, 1L);
+            float score = GetScorer(weight).Score(freq, 1L);
             return Explanation.Match(score, "Saturation function on the " + field + " field for the " + feature + " feature, computed as w * S / (S + k) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
@@ -547,7 +544,7 @@ public sealed class FeatureField : Field
             return "SigmoidFunction(pivot=" + JavaText.Format(pivot) + ", a=" + JavaText.Format(a) + ")";
         }
 
-        internal override Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer GetScorer(float weight)
         {
             return new AnonymousSimScorer3(this, weight);
         }
@@ -604,7 +601,7 @@ public sealed class FeatureField : Field
         internal override Explanation Explain(string field, string feature, float weight, int freq)
         {
             float featureValue = DecodeFeatureValue(freq);
-            float score = Scorer(weight).Score(freq, 1L);
+            float score = GetScorer(weight).Score(freq, 1L);
             return Explanation.Match(score, "Sigmoid function on the " + field + " field for the " + feature + " feature, computed as w * S^a / (S^a + k^a) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(a, "a, exponent, higher values make the function grow slower before k and faster after k"), Explanation.Match(featureValue, "S, feature value"));
         }
     }
@@ -772,7 +769,7 @@ public sealed class FeatureField : Field
     {
         Term term = new Term(featureField, featureName);
         TermStates states = TermStates.Build(searcher, term, true);
-        if (states.DocFreq() == 0)
+        if (states.DocFreq == 0)
         {
             // avoid division by 0
             // The return value doesn't matter much here, the term doesn't exist,
@@ -781,7 +778,7 @@ public sealed class FeatureField : Field
             return 1;
         }
 
-        float avgFreq = (float)((double)states.TotalTermFreq() / states.DocFreq());
+        float avgFreq = (float)((double)states.TotalTermFreq / states.DocFreq);
         return DecodeFeatureValue(avgFreq);
     }
 

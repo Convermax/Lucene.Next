@@ -37,7 +37,7 @@ public class RegexpQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        return new RegexpQuery(new Term(regexpNode.GetFieldAsString(), regexpNode.TextToBytesRef()), RegExp.All, 0, ((_) => null), method);
+        return new RegexpQuery(new Term(regexpNode.FieldAsString, regexpNode.TextToBytesRef()), RegExp.All, 0, ((_) => null), method);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

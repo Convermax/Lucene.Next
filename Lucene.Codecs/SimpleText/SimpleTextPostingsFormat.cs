@@ -18,12 +18,12 @@ internal sealed class SimpleTextPostingsFormat : PostingsFormat
     {
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         return new SimpleTextFieldsWriter(state);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         return new SimpleTextFieldsReader(state);
     }

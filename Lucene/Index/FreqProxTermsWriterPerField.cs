@@ -19,14 +19,14 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     /// Set to true if any token had a payload in the current segment.
     /// </summary>
     internal bool sawPayloads;
-    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions) ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.name, fieldInfo.GetIndexOptions())
+    internal FreqProxTermsWriterPerField(FieldInvertState invertState, TermsHash termsHash, FieldInfo fieldInfo, TermsHashPerField nextPerField) : base(fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) ? 2 : 1, termsHash.intPool, termsHash.bytePool, termsHash.termBytePool, termsHash.bytesUsed, nextPerField, fieldInfo.Name, fieldInfo.IndexOptions)
     {
         this.fieldState = invertState;
         this.fieldInfo = fieldInfo;
         hasFreq = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
         hasProx = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         hasOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        isTermDoc = fieldInfo.IsTermDocField();
+        isTermDoc = fieldInfo.IsTermDocField;
     }
 
     internal override void Finish()
@@ -56,11 +56,11 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         else
         {
             BytesRef payload = payloadAttribute.GetPayload();
-            if (payload != null && payload.length > 0)
+            if (payload != null && payload.Length > 0)
             {
                 WriteVInt(1, (proxCode << 1) | 1);
-                WriteVInt(1, payload.length);
-                WriteBytes(1, payload.bytes, payload.offset, payload.length);
+                WriteVInt(1, payload.Length);
+                WriteBytes(1, payload.Bytes, payload.Offset, payload.Length);
                 sawPayloads = true;
             }
             else
@@ -76,8 +76,8 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal void WriteOffsets(int termID, int offsetAccum)
     {
-        int startOffset = offsetAccum + offsetAttribute.StartOffset();
-        int endOffset = offsetAccum + offsetAttribute.EndOffset();
+        int startOffset = offsetAccum + offsetAttribute.StartOffset;
+        int endOffset = offsetAccum + offsetAttribute.EndOffset;
         if (Asserts.Enabled && !(startOffset - freqProxPostingsArray.lastOffsets[termID] >= 0))
             throw new InvalidOperationException("startOffset-freqProxPostingsArray.lastOffsets[termID]>=0");
         WriteVInt(1, startOffset - freqProxPostingsArray.lastOffsets[termID]);
@@ -101,7 +101,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         else
         {
             postings.lastDocCodes[termID] = docID << 1;
-            postings.termFreqs[termID] = GetTermFreq();
+            postings.termFreqs[termID] = TermFreq;
             if (hasProx)
             {
                 WriteProx(termID, fieldState.position);
@@ -131,9 +131,9 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         {
             if (Asserts.Enabled && !(postings.termFreqs == null))
                 throw new InvalidOperationException("postings.termFreqs==null");
-            if (termFreqAtt != null && termFreqAtt.GetTermFrequency() != 1)
+            if (termFreqAtt != null && termFreqAtt.TermFrequency != 1)
             {
-                throw new InvalidOperationException("field \"" + GetFieldName() + "\": must index term freq while using custom TermFrequencyAttribute");
+                throw new InvalidOperationException("field \"" + FieldName + "\": must index term freq while using custom TermFrequencyAttribute");
             }
 
             if (docID != postings.lastDocIDs[termID])
@@ -166,7 +166,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
             }
 
             // Init freq for the current document
-            postings.termFreqs[termID] = GetTermFreq();
+            postings.termFreqs[termID] = TermFreq;
             fieldState.maxTermFrequency = Math.Max(postings.termFreqs[termID], fieldState.maxTermFrequency);
             postings.lastDocCodes[termID] = (docID - postings.lastDocIDs[termID]) << 1;
             postings.lastDocIDs[termID] = docID;
@@ -191,10 +191,10 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         {
             if (isTermDoc)
             {
-                throw new DuplicateTermException("field '" + GetFieldName() + "' has duplicate term");
+                throw new DuplicateTermException("field '" + FieldName + "' has duplicate term");
             }
 
-            postings.termFreqs[termID] = checked(postings.termFreqs[termID] + GetTermFreq());
+            postings.termFreqs[termID] = checked(postings.termFreqs[termID] + TermFreq);
             fieldState.maxTermFrequency = Math.Max(fieldState.maxTermFrequency, postings.termFreqs[termID]);
             if (hasProx)
             {
@@ -207,18 +207,21 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         }
     }
 
-    private int GetTermFreq()
+    private int TermFreq
     {
-        int freq = termFreqAtt == null ? 1 : termFreqAtt.GetTermFrequency();
-        if (freq != 1)
+        get
         {
-            if (hasProx)
+            int freq = termFreqAtt == null ? 1 : termFreqAtt.TermFrequency;
+            if (freq != 1)
             {
-                throw new InvalidOperationException("field \"" + GetFieldName() + "\": cannot index positions while using custom TermFrequencyAttribute");
+                if (hasProx)
+                {
+                    throw new InvalidOperationException("field \"" + FieldName + "\": cannot index positions while using custom TermFrequencyAttribute");
+                }
             }
-        }
 
-        return freq;
+            return freq;
+        }
     }
 
     internal override void NewPostingsArray()

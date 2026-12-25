@@ -19,17 +19,17 @@ public class IndriAndWeight : Weight
         weights = new List<Weight>();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.query, scoreMode, 1.0F);
+            Weight w = searcher.CreateWeight(c.Query, scoreMode, 1.0F);
             weights.Add(w);
         }
     }
 
-    private Scorer GetScorer(LeafReaderContext context)
+    private Scorer CreateScorer(LeafReaderContext context)
     {
         IList<Scorer> subScorers = new List<Scorer>();
         foreach (Weight w in weights)
         {
-            Scorer weightscorer = w.Scorer(context);
+            Scorer weightscorer = w.GetScorer(context);
             if (weightscorer != null)
             {
                 subScorers.Add(weightscorer);
@@ -71,13 +71,13 @@ public class IndriAndWeight : Weight
             Weight w = pair.Second;
             BooleanClause c = pair.First;
             Explanation e = w.Explain(context, doc);
-            if (e.IsMatch())
+            if (e.IsMatch)
             {
                 subs.Add(e);
             }
-            else if (c.IsRequired())
+            else if (c.IsRequired)
             {
-                subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
+                subs.Add(Explanation.NoMatch("no match on required clause (" + c.Query.ToString() + ")", e));
                 fail = true;
             }
         }
@@ -88,10 +88,10 @@ public class IndriAndWeight : Weight
         }
         else
         {
-            Scorer scorer = Scorer(context);
+            Scorer scorer = GetScorer(context);
             if (scorer != null)
             {
-                int advanced = scorer.GetEnumerator().Advance(doc);
+                int advanced = scorer.GetIterator().Advance(doc);
                 if (Asserts.Enabled && !(advanced == doc))
                     throw new InvalidOperationException("advanced==doc");
                 return Explanation.Match(scorer.Score(), "sum of:", subs);
@@ -103,9 +103,9 @@ public class IndriAndWeight : Weight
         }
     }
 
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
-        var scorer = GetScorer(context);
+        var scorer = CreateScorer(context);
         if (scorer == null)
         {
             return null;

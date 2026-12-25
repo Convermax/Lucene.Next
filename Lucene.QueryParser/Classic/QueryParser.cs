@@ -64,7 +64,7 @@ namespace Lucene.QueryParsers.Classic;
 public class QueryParser : QueryParserBase, IQueryParserConstants
 {
     /// <summary>
-    /// The default operator for parsing queries. Use <see cref="Lucene.QueryParsers.Classic.QueryParserBase.SetDefaultOperator"/> to
+    /// The default operator for parsing queries. Use <see cref="Lucene.QueryParsers.Classic.QueryParserBase.DefaultOperator"/> to
     /// change it.
     /// </summary>
     public enum Operator
@@ -101,20 +101,17 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// See <see href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</see>.
     /// </para>
     /// </summary>
-    public override void SetAutoGeneratePhraseQueries(bool value)
+    public override bool AutoGeneratePhraseQueries
     {
-        if (splitOnWhitespace == false && value == true)
+        set
         {
-            throw new ArgumentException("setAutoGeneratePhraseQueries(true) is disallowed when getSplitOnWhitespace() == false");
+            if (splitOnWhitespace == false && value == true)
+            {
+                throw new ArgumentException("setAutoGeneratePhraseQueries(true) is disallowed when getSplitOnWhitespace() == false");
+            }
+
+            this.autoGeneratePhraseQueries = value;
         }
-
-        this.autoGeneratePhraseQueries = value;
-    }
-
-    /// <seealso cref="SetSplitOnWhitespace(bool)"/>
-    public virtual bool GetSplitOnWhitespace()
-    {
-        return splitOnWhitespace;
     }
 
     /// <summary>
@@ -126,14 +123,18 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// See <see href="https://issues.apache.org/jira/browse/LUCENE-7533">LUCENE-7533</see>.
     /// </para>
     /// </summary>
-    public virtual void SetSplitOnWhitespace(bool splitOnWhitespace)
+    public virtual bool SplitOnWhitespace
     {
-        if (splitOnWhitespace == false && GetAutoGeneratePhraseQueries() == true)
+        get => splitOnWhitespace;
+        set
         {
-            throw new ArgumentException("setSplitOnWhitespace(false) is disallowed when getAutoGeneratePhraseQueries() == true");
-        }
+            if (value == false && AutoGeneratePhraseQueries == true)
+            {
+                throw new ArgumentException("setSplitOnWhitespace(false) is disallowed when getAutoGeneratePhraseQueries() == true");
+            }
 
-        this.splitOnWhitespace = splitOnWhitespace;
+            this.splitOnWhitespace = value;
+        }
     }
 
     private bool splitOnWhitespace = DefaultSplitOnWhitespace;
@@ -405,7 +406,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
                     {
                         fieldToken = JjConsumeToken(term);
                         JjConsumeToken(Colon);
-                        field = DiscardEscapeChar(fieldToken.image);
+                        field = DiscardEscapeChar(fieldToken.Image);
                         break;
                     }
 
@@ -545,7 +546,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
                         case Bareoper:
                             {
                                 term = JjConsumeToken(Bareoper);
-                                term.image = term.image.SubstringFromTo(0, 1);
+                                term.Image = term.Image.SubstringFromTo(0, 1);
                                 break;
                             }
 
@@ -736,25 +737,25 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
 
                     bool startOpen = false;
                     bool endOpen = false;
-                    if (goop1.kind == RangeQuoted)
+                    if (goop1.Kind == RangeQuoted)
                     {
-                        goop1.image = goop1.image.SubstringFromTo(1, goop1.image.Length - 1);
+                        goop1.Image = goop1.Image.SubstringFromTo(1, goop1.Image.Length - 1);
                     }
-                    else if ("*".Equals(goop1.image))
+                    else if ("*".Equals(goop1.Image))
                     {
                         startOpen = true;
                     }
 
-                    if (goop2.kind == RangeQuoted)
+                    if (goop2.Kind == RangeQuoted)
                     {
-                        goop2.image = goop2.image.SubstringFromTo(1, goop2.image.Length - 1);
+                        goop2.Image = goop2.Image.SubstringFromTo(1, goop2.Image.Length - 1);
                     }
-                    else if ("*".Equals(goop2.image))
+                    else if ("*".Equals(goop2.Image))
                     {
                         endOpen = true;
                     }
 
-                    q = GetRangeQuery(field, startOpen ? null : DiscardEscapeChar(goop1.image), endOpen ? null : DiscardEscapeChar(goop2.image), startInc, endInc);
+                    q = GetRangeQuery(field, startOpen ? null : DiscardEscapeChar(goop1.Image), endOpen ? null : DiscardEscapeChar(goop2.Image), startInc, endInc);
                     break;
                 }
 
@@ -852,11 +853,11 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
         text = JjConsumeToken(term);
         if (splitOnWhitespace)
         {
-            firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.image), false);
+            firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.Image), false);
             AddClause(clauses, ConjNone, ModNone, firstQuery);
         }
 
-        if (GetToken(1).kind == term && AllowedPostMultiTerm(GetToken(2).kind))
+        if (GetToken(1).Kind == term && AllowedPostMultiTerm(GetToken(2).Kind))
         {
         }
         else
@@ -870,16 +871,16 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
             followingText = JjConsumeToken(term);
             if (splitOnWhitespace)
             {
-                Query q = GetFieldQuery(field, DiscardEscapeChar(followingText.image), false);
+                Query q = GetFieldQuery(field, DiscardEscapeChar(followingText.Image), false);
                 AddClause(clauses, ConjNone, ModNone, q);
             }
             else
             {
                 // build up the text to send to analysis
-                text.image += " " + followingText.image;
+                text.Image += " " + followingText.Image;
             }
 
-            if (GetToken(1).kind == term && AllowedPostMultiTerm(GetToken(2).kind))
+            if (GetToken(1).Kind == term && AllowedPostMultiTerm(GetToken(2).Kind))
             {
             }
             else
@@ -891,7 +892,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     label_2_end:
         if (splitOnWhitespace == false)
         {
-            firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.image), false);
+            firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.Image), false);
             AddClause(clauses, ConjNone, ModNone, firstQuery);
         }
 
@@ -906,7 +907,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     private bool Jj_2_1(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_1());
@@ -924,7 +925,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     private bool Jj_2_2(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_2());
@@ -942,7 +943,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     private bool Jj_2_3(int xla)
     {
         jj_la = xla;
-        jj_lastpos = jj_scanpos = token;
+        jj_lastpos = jj_scanpos = Token;
         try
         {
             return (!Jj_3_3());
@@ -962,7 +963,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
         if (JjScanToken(term))
             return true;
         jj_lookingAhead = true;
-        jj_semLA = GetToken(1).kind == term && AllowedPostMultiTerm(GetToken(2).kind);
+        jj_semLA = GetToken(1).Kind == term && AllowedPostMultiTerm(GetToken(2).Kind);
         jj_lookingAhead = false;
         if (!jj_semLA || Jj_3R_MultiTerm_389_3_6())
             return true;
@@ -1043,15 +1044,15 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// <summary>
     /// Generated Token Manager.
     /// </summary>
-    public QueryParserTokenManager token_source;
+    public QueryParserTokenManager Token_source;
     /// <summary>
     /// Current token.
     /// </summary>
-    public Token token;
+    public Token Token;
     /// <summary>
     /// Next token.
     /// </summary>
-    public Token jj_nt;
+    public Token Jj_nt;
     private int jj_ntk;
     private Token jj_scanpos, jj_lastpos;
     private int jj_la;
@@ -1142,8 +1143,8 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     protected QueryParser(ICharStream stream)
     {
-        token_source = new QueryParserTokenManager(stream);
-        token = new Token();
+        Token_source = new QueryParserTokenManager(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 25; i++)
@@ -1157,8 +1158,8 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     public override void ReInit(ICharStream stream)
     {
-        token_source.ReInit(stream);
-        token = new Token();
+        Token_source.ReInit(stream);
+        Token = new Token();
         jj_ntk = -1;
         jj_lookingAhead = false;
         jj_gen = 0;
@@ -1173,8 +1174,8 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     protected QueryParser(QueryParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 25; i++)
@@ -1188,8 +1189,8 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     public virtual void ReInit(QueryParserTokenManager tm)
     {
-        token_source = tm;
-        token = new Token();
+        Token_source = tm;
+        Token = new Token();
         jj_ntk = -1;
         jj_gen = 0;
         for (int i = 0; i < 25; i++)
@@ -1201,12 +1202,12 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     private Token JjConsumeToken(int kind)
     {
         Token oldToken;
-        if ((oldToken = token).next != null)
-            token = token.next;
+        if ((oldToken = Token).Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
-        if (token.kind == kind)
+        if (Token.Kind == kind)
         {
             jj_gen++;
             if (++jj_gc > 100)
@@ -1224,10 +1225,10 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
                 }
             }
 
-            return token;
+            return Token;
         }
 
-        token = oldToken;
+        Token = oldToken;
         jj_kind = kind;
         throw GenerateParseException();
     }
@@ -1246,35 +1247,35 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
         if (jj_scanpos == jj_lastpos)
         {
             jj_la--;
-            if (jj_scanpos.next == null)
+            if (jj_scanpos.Next == null)
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next = token_source.GetNextToken();
+                jj_lastpos = jj_scanpos = jj_scanpos.Next = Token_source.GetNextToken();
             }
             else
             {
-                jj_lastpos = jj_scanpos = jj_scanpos.next;
+                jj_lastpos = jj_scanpos = jj_scanpos.Next;
             }
         }
         else
         {
-            jj_scanpos = jj_scanpos.next;
+            jj_scanpos = jj_scanpos.Next;
         }
 
         if (jj_rescan)
         {
             int i = 0;
-            Token tok = token;
+            Token tok = Token;
             while (tok != null && tok != jj_scanpos)
             {
                 i++;
-                tok = tok.next;
+                tok = tok.Next;
             }
 
             if (tok != null)
                 JjAddErrorToken(kind, i);
         }
 
-        if (jj_scanpos.kind != kind)
+        if (jj_scanpos.Kind != kind)
             return true;
         if (jj_la == 0 && jj_scanpos == jj_lastpos)
             throw jj_ls;
@@ -1286,13 +1287,13 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     public Token GetNextToken()
     {
-        if (token.next != null)
-            token = token.next;
+        if (Token.Next != null)
+            Token = Token.Next;
         else
-            token = token.next = token_source.GetNextToken();
+            Token = Token.Next = Token_source.GetNextToken();
         jj_ntk = -1;
         jj_gen++;
-        return token;
+        return Token;
     }
 
     /// <summary>
@@ -1300,13 +1301,13 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
     /// </summary>
     public Token GetToken(int index)
     {
-        Token t = jj_lookingAhead ? jj_scanpos : token;
+        Token t = jj_lookingAhead ? jj_scanpos : Token;
         for (int i = 0; i < index; i++)
         {
-            if (t.next != null)
-                t = t.next;
+            if (t.Next != null)
+                t = t.Next;
             else
-                t = t.next = token_source.GetNextToken();
+                t = t.Next = Token_source.GetNextToken();
         }
 
         return t;
@@ -1314,10 +1315,10 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
 
     private int JjNtkF()
     {
-        if ((jj_nt = token.next) == null)
-            return (jj_ntk = (token.next = token_source.GetNextToken()).kind);
+        if ((Jj_nt = Token.Next) == null)
+            return (jj_ntk = (Token.Next = Token_source.GetNextToken()).Kind);
         else
-            return (jj_ntk = jj_nt.kind);
+            return (jj_ntk = Jj_nt.Kind);
     }
 
     private List<int[]> jj_expentries = new List<int[]>();
@@ -1424,17 +1425,14 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
             exptokseq[i] = jj_expentries[i];
         }
 
-        return new ParseException(token, exptokseq, tokenImage);
+        return new ParseException(Token, exptokseq, tokenImage);
     }
 
     private bool trace_enabled = false;
     /// <summary>
     /// Trace enabled.
     /// </summary>
-    public bool TraceEnabled()
-    {
-        return trace_enabled;
-    }
+    public bool TraceEnabled => trace_enabled;
 
     /// <summary>
     /// Enable tracing.
@@ -1505,7 +1503,7 @@ public class QueryParser : QueryParserBase, IQueryParserConstants
         }
 
         p.gen = jj_gen + xla - jj_la;
-        p.first = token;
+        p.first = Token;
         p.arg = xla;
     }
 

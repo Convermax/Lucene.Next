@@ -16,10 +16,10 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     private static readonly Version Lucene10_0_0 = Version.Lucene10_0_0;
     public virtual void TestWhitespaceFactoryWithFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).Build();
-        AssertSame(typeof(WhitespaceTokenizerFactory), a.GetTokenizerFactory().GetType());
-        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.GetCharFilterFactories());
-        IList<TokenFilterFactory> tokenFilters = a.GetTokenFilterFactories();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).Build();
+        AssertSame(typeof(WhitespaceTokenizerFactory), a.TokenizerFactory.GetType());
+        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.CharFilterFactories);
+        IList<TokenFilterFactory> tokenFilters = a.TokenFilterFactories;
         AssertEquals(2, tokenFilters.Count);
         AssertSame(typeof(ASCIIFoldingFilterFactory), tokenFilters[0].GetType());
         AssertSame(typeof(LowerCaseFilterFactory), tokenFilters[1].GetType());
@@ -32,10 +32,10 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestWhitespaceWithFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").Build();
-        AssertSame(typeof(WhitespaceTokenizerFactory), a.GetTokenizerFactory().GetType());
-        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.GetCharFilterFactories());
-        IList<TokenFilterFactory> tokenFilters = a.GetTokenFilterFactories();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").Build();
+        AssertSame(typeof(WhitespaceTokenizerFactory), a.TokenizerFactory.GetType());
+        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.CharFilterFactories);
+        IList<TokenFilterFactory> tokenFilters = a.TokenFilterFactories;
         AssertEquals(2, tokenFilters.Count);
         AssertSame(typeof(ASCIIFoldingFilterFactory), tokenFilters[0].GetType());
         AssertSame(typeof(LowerCaseFilterFactory), tokenFilters[1].GetType());
@@ -48,20 +48,20 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestVersionAwareFilter()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithDefaultMatchVersion(Lucene10_0_0).WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
         AssertAnalyzesTo(a, "HELLO WORLD", new string[] { "HELLO", "WORLD" });
-        CustomAnalyzer b = CustomAnalyzer.Builder().WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
+        CustomAnalyzer b = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(StandardTokenizerFactory)).AddTokenFilter(typeof(DummyVersionAwareTokenFilterFactory)).Build();
         AssertAnalyzesTo(b, "HELLO WORLD", new string[] { "hello", "world" });
     }
 
     public virtual void TestFactoryHtmlStripClassicFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter(typeof(HTMLStripCharFilterFactory)).WithTokenizer(typeof(ClassicTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
-        AssertSame(typeof(ClassicTokenizerFactory), a.GetTokenizerFactory().GetType());
-        IList<CharFilterFactory> charFilters = a.GetCharFilterFactories();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter(typeof(HTMLStripCharFilterFactory)).WithTokenizer(typeof(ClassicTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
+        AssertSame(typeof(ClassicTokenizerFactory), a.TokenizerFactory.GetType());
+        IList<CharFilterFactory> charFilters = a.CharFilterFactories;
         AssertEquals(1, charFilters.Count);
         AssertEquals(typeof(HTMLStripCharFilterFactory), charFilters[0].GetType());
-        IList<TokenFilterFactory> tokenFilters = a.GetTokenFilterFactories();
+        IList<TokenFilterFactory> tokenFilters = a.TokenFilterFactories;
         AssertEquals(2, tokenFilters.Count);
         AssertSame(typeof(ASCIIFoldingFilterFactory), tokenFilters[0].GetType());
         AssertSame(typeof(LowerCaseFilterFactory), tokenFilters[1].GetType());
@@ -74,12 +74,12 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestHtmlStripClassicFolding()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter("htmlstrip").WithTokenizer("classic").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
-        AssertSame(typeof(ClassicTokenizerFactory), a.GetTokenizerFactory().GetType());
-        IList<CharFilterFactory> charFilters = a.GetCharFilterFactories();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithDefaultMatchVersion(Lucene10_0_0).AddCharFilter("htmlstrip").WithTokenizer("classic").AddTokenFilter("asciifolding", "preserveOriginal", "true").AddTokenFilter("lowercase").WithPositionIncrementGap(100).WithOffsetGap(1000).Build();
+        AssertSame(typeof(ClassicTokenizerFactory), a.TokenizerFactory.GetType());
+        IList<CharFilterFactory> charFilters = a.CharFilterFactories;
         AssertEquals(1, charFilters.Count);
         AssertEquals(typeof(HTMLStripCharFilterFactory), charFilters[0].GetType());
-        IList<TokenFilterFactory> tokenFilters = a.GetTokenFilterFactories();
+        IList<TokenFilterFactory> tokenFilters = a.TokenFilterFactories;
         AssertEquals(2, tokenFilters.Count);
         AssertSame(typeof(ASCIIFoldingFilterFactory), tokenFilters[0].GetType());
         AssertSame(typeof(LowerCaseFilterFactory), tokenFilters[1].GetType());
@@ -92,10 +92,10 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestStopWordsFromClasspath()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Build();
-        AssertSame(typeof(WhitespaceTokenizerFactory), a.GetTokenizerFactory().GetType());
-        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.GetCharFilterFactories());
-        IList<TokenFilterFactory> tokenFilters = a.GetTokenFilterFactories();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Build();
+        AssertSame(typeof(WhitespaceTokenizerFactory), a.TokenizerFactory.GetType());
+        AssertEquals(Collections.EmptyList<CharFilterFactory>(), a.CharFilterFactories);
+        IList<TokenFilterFactory> tokenFilters = a.TokenFilterFactories;
         AssertEquals(1, tokenFilters.Count);
         AssertSame(typeof(StopFilterFactory), tokenFilters[0].GetType());
         AssertEquals(0, a.GetPositionIncrementGap("dummy"));
@@ -112,30 +112,30 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
         stopConfig1.Put("format", "wordset");
         Dictionary<string, string> stopConfig2 = new Dictionary<string, string>(stopConfig1);
         IDictionary<string, string> stopConfigImmutable = Collections.UnmodifiableMap(new Dictionary<string, string>(stopConfig1));
-        CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfig1).Build();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfig1).Build();
         AssertTrue(stopConfig1.IsEmpty());
         AssertAnalyzesTo(a, "foo Foo Bar", new string[0]);
-        a = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(StopFilterFactory), stopConfig2).Build();
+        a = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(StopFilterFactory), stopConfig2).Build();
         AssertTrue(stopConfig2.IsEmpty());
         AssertAnalyzesTo(a, "foo Foo Bar", new string[0]);
         // try with unmodifiableMap, should fail
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfigImmutable).Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfigImmutable).Build();
         });
         a.Dispose();
     }
 
     public virtual void TestStopWordsFromFile()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder(this.GetDataPath("")).WithTokenizer("whitespace").AddTokenFilter("stop", "ignoreCase", "true", "words", this.GetDataPath("teststop.txt").ToString(), "format", "wordset").Build();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder(this.GetDataPath("")).WithTokenizer("whitespace").AddTokenFilter("stop", "ignoreCase", "true", "words", this.GetDataPath("teststop.txt").ToString(), "format", "wordset").Build();
         AssertAnalyzesTo(a, "foo Foo Bar", new string[0]);
         a.Dispose();
     }
 
     public virtual void TestStopWordsFromFileAbsolute()
     {
-        CustomAnalyzer a = CustomAnalyzer.Builder(new DirectoryInfo(".")).WithTokenizer("whitespace").AddTokenFilter("stop", "ignoreCase", "true", "words", this.GetDataPath("teststop.txt").ToString(), "format", "wordset").Build();
+        CustomAnalyzer a = CustomAnalyzer.CreateBuilder(new DirectoryInfo(".")).WithTokenizer("whitespace").AddTokenFilter("stop", "ignoreCase", "true", "words", this.GetDataPath("teststop.txt").ToString(), "format", "wordset").Build();
         AssertAnalyzesTo(a, "foo Foo Bar", new string[0]);
         a.Dispose();
     }
@@ -144,7 +144,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            CustomAnalyzer.Builder().AddCharFilter("htmlstrip").WithDefaultMatchVersion(Version.Latest).WithTokenizer("whitespace").Build();
+            CustomAnalyzer.CreateBuilder().AddCharFilter("htmlstrip").WithDefaultMatchVersion(Version.Latest).WithTokenizer("whitespace").Build();
         });
     }
 
@@ -152,7 +152,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer("foobar_nonexistent").Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer("foobar_nonexistent").Build();
         });
         AssertTrue(expected.GetMessage().Contains("SPI"));
         AssertTrue(expected.GetMessage().Contains("does not exist"));
@@ -162,7 +162,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer("whitespace").WithTokenizer(typeof(StandardTokenizerFactory)).Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").WithTokenizer(typeof(StandardTokenizerFactory)).Build();
         });
     }
 
@@ -170,7 +170,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
-            CustomAnalyzer.Builder().WithDefaultMatchVersion(Version.Latest).WithDefaultMatchVersion(Version.Latest).WithTokenizer("standard").Build();
+            CustomAnalyzer.CreateBuilder().WithDefaultMatchVersion(Version.Latest).WithDefaultMatchVersion(Version.Latest).WithTokenizer("standard").Build();
         });
     }
 
@@ -178,7 +178,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
-            CustomAnalyzer.Builder().WithPositionIncrementGap(2).WithPositionIncrementGap(3).WithTokenizer("standard").Build();
+            CustomAnalyzer.CreateBuilder().WithPositionIncrementGap(2).WithPositionIncrementGap(3).WithTokenizer("standard").Build();
         });
     }
 
@@ -186,7 +186,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
-            CustomAnalyzer.Builder().WithOffsetGap(2).WithOffsetGap(3).WithTokenizer("standard").Build();
+            CustomAnalyzer.CreateBuilder().WithOffsetGap(2).WithOffsetGap(3).WithTokenizer("standard").Build();
         });
     }
 
@@ -194,7 +194,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
-            CustomAnalyzer.Builder().Build();
+            CustomAnalyzer.CreateBuilder().Build();
         });
     }
 
@@ -202,7 +202,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer((string)null).Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer((string)null).Build();
         });
     }
 
@@ -210,7 +210,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer((Type)null).Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer((Type)null).Build();
         });
     }
 
@@ -218,7 +218,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer("whitespace", null, "foo").Build();
+            CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace", null, "foo").Build();
         });
     }
 
@@ -226,7 +226,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     {
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithDefaultMatchVersion(null).WithTokenizer("whitespace").Build();
+            CustomAnalyzer.CreateBuilder().WithDefaultMatchVersion(null).WithTokenizer("whitespace").Build();
         });
     }
 
@@ -345,39 +345,39 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestNormalization()
     {
-        CustomAnalyzer analyzer1 = CustomAnalyzer.Builder().WithTokenizer(typeof(DummyTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(DummyCharFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(DummyTokenFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
+        CustomAnalyzer analyzer1 = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(DummyTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(DummyCharFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(DummyTokenFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
         AssertEquals(new BytesRef("0À"), analyzer1.Normalize("dummy", "0À"));
-        CustomAnalyzer analyzer2 = CustomAnalyzer.Builder().WithTokenizer(typeof(DummyTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(DummyMultiTermAwareCharFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(DummyMultiTermAwareTokenFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
+        CustomAnalyzer analyzer2 = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(DummyTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(DummyMultiTermAwareCharFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(DummyMultiTermAwareTokenFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
         AssertEquals(new BytesRef("1A"), analyzer2.Normalize("dummy", "0À"));
     }
 
     public virtual void TestNormalizationWithMultipleTokenFilters()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(LowerCaseFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(WhitespaceTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(LowerCaseFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), Collections.EmptyMap<string, string>().ToDictionary()).Build();
         AssertEquals(new BytesRef("a b e"), analyzer.Normalize("dummy", "À B é"));
     }
 
     public virtual void TestNormalizationWithMultipleCharFilters()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary<string, string>(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping1.txt"))).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary<string, string>(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping2.txt"))).Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer(typeof(WhitespaceTokenizerFactory), Collections.EmptyMap<string, string>().ToDictionary()).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary<string, string>(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping1.txt"))).AddCharFilter(typeof(MappingCharFilterFactory), new Dictionary<string, string>(Collections.SingletonMap("mapping", "org/apache/lucene/analysis/custom/mapping2.txt"))).Build();
         AssertEquals(new BytesRef("e f c"), analyzer.Normalize("dummy", "a b c"));
     }
 
     public virtual void TestConditions()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o")).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o")).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
         AssertAnalyzesTo(analyzer, "Héllo world whaT's hãppening", new string[] { "OLLEH", "DLROW", "what's", "happening" });
     }
 
     public virtual void TestConditionsWithResourceLoader()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").When("protectedterm", "protected", "org/apache/lucene/analysis/custom/teststop.txt").AddTokenFilter("reversestring").Endwhen().Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").When("protectedterm", "protected", "org/apache/lucene/analysis/custom/teststop.txt").AddTokenFilter("reversestring").Endwhen().Build();
         AssertAnalyzesTo(analyzer, "FOO BAR BAZ", new string[] { "foo", "bar", "zab" });
     }
 
     public virtual void TestConditionsWithWrappedResourceLoader()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o") == false).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.CreateBuilder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o") == false).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
         AssertAnalyzesTo(analyzer, "foo bar baz", new string[] { "foo", "baz" });
     }
 }

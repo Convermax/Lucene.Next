@@ -28,15 +28,12 @@ public class IntComparator : NumericComparator<int>
         topValue = value;
     }
 
-    public override int Value(int slot)
+    public override int GetValue(int slot)
     {
         return values[slot];
     }
 
-    protected override long MissingValueAsComparableLong()
-    {
-        return missingValue;
-    }
+    protected override long MissingValueAsComparableLong => missingValue;
 
     protected override long SortableBytesToLong(byte[] bytes)
     {
@@ -64,7 +61,7 @@ public class IntComparator : NumericComparator<int>
         {
             if (docValues.AdvanceExact(doc))
             {
-                return (int)docValues.LongValue();
+                return (int)docValues.LongValue;
             }
             else
             {
@@ -94,15 +91,9 @@ public class IntComparator : NumericComparator<int>
             base.Copy(slot, doc);
         }
 
-        protected internal override long BottomAsComparableLong()
-        {
-            return this.pclass.bottom;
-        }
+        protected internal override long BottomAsComparableLong => this.pclass.bottom;
 
-        protected internal override long TopAsComparableLong()
-        {
-            return this.pclass.topValue;
-        }
+        protected internal override long TopAsComparableLong => this.pclass.topValue;
 
         private readonly IntComparator pclass;
     }

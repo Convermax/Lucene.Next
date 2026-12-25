@@ -55,9 +55,9 @@ public class STMergingBlockReader : STBlockReader
     /// </summary>
     /// <param name="reuse">Previous <see cref="PostingsEnum"/> to reuse; or null to create a new one.</param>
     /// <param name="flags">Postings flags.</param>
-    public virtual PostingsEnum Postings(string fieldName, BlockTermState termState, PostingsEnum reuse, int flags)
+    public virtual PostingsEnum GetPostings(string fieldName, BlockTermState termState, PostingsEnum reuse, int flags)
     {
-        return postingsReader.Postings(fieldInfos.FieldInfo(fieldName), termState, reuse, flags);
+        return postingsReader.GetPostings(fieldInfos.GetFieldInfo(fieldName), termState, reuse, flags);
     }
 
     /// <summary>
@@ -66,9 +66,9 @@ public class STMergingBlockReader : STBlockReader
     /// </summary>
     public virtual void ReadFieldTermStatesMap(Dictionary<string, BlockTermState> fieldTermStatesMap)
     {
-        if (Term() != null)
+        if (Term != null)
         {
-            termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());
+            termStatesReadBuffer.Position = blockFirstLineStart + blockHeader.TermStatesBaseOffset + blockLine.TermStateRelativeOffset;
             ((STBlockLine.Serializer)blockLineReader).ReadFieldTermStatesMap(termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, fieldTermStatesMap);
         }
     }

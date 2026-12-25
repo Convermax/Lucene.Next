@@ -44,13 +44,13 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 return true;
             }
 
-            if (!keywordAtt.IsKeyword())
+            if (!keywordAtt.IsKeyword)
             {
                 // don't muck with already-keyworded terms
                 BytesRef stem = stemmerOverrideMap.Get(termAtt.Buffer, termAtt.Length, scratchArc, fstReader);
                 if (stem != null)
                 {
-                    spare = ArrayUtil.Grow(termAtt.Buffer, stem.length);
+                    spare = ArrayUtil.Grow(termAtt.Buffer, stem.Length);
                     int length = UnicodeUtil.UTF8toUTF16(stem, spare);
                     if (spare != termAtt.Buffer)
                     {
@@ -61,7 +61,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                         termAtt.SetLength(length);
                     }
 
-                    keywordAtt.SetKeyword(true);
+                    keywordAtt.IsKeyword = true;
                 }
             }
 
@@ -114,7 +114,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// </summary>
         public BytesRef Get(char[] buffer, int bufferLen, FST.Arc<BytesRef> scratchArc, FST.BytesReader fstReader)
         {
-            BytesRef pendingOutput = fst.outputs.GetNoOutput();
+            BytesRef pendingOutput = fst.Outputs.NoOutput;
             BytesRef matchOutput = null;
             int bufUpto = 0;
             fst.GetFirstArc(scratchArc);
@@ -126,13 +126,13 @@ public sealed class StemmerOverrideFilter : TokenFilter
                     return null;
                 }
 
-                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                pendingOutput = fst.Outputs.Add(pendingOutput, scratchArc.Output);
                 bufUpto += Character.CharCount(codePoint);
             }
 
-            if (scratchArc.IsFinal())
+            if (scratchArc.IsFinal)
             {
-                matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
+                matchOutput = fst.Outputs.Add(pendingOutput, scratchArc.NextFinalOutput);
             }
 
             return matchOutput;
@@ -179,7 +179,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
             {
                 // convert on the fly to lowercase
                 charsSpare.Grow(length);
-                char[] buffer = charsSpare.Chars();
+                char[] buffer = charsSpare.Chars;
                 for (int i = 0; i < length;)
                 {
                     i += Character.ToChars(CharUtils.ToLower(Character.CodePointAt(input, i)), buffer, i);
@@ -208,11 +208,11 @@ public sealed class StemmerOverrideFilter : TokenFilter
         /// <exception cref="IOException">if an <see cref="IOException"/> occurs;</exception>
         public virtual StemmerOverrideMap Build()
         {
-            ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+            ByteSequenceOutputs outputs = ByteSequenceOutputs.Singleton;
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte4, outputs).Build();
             int[] sort = hash.Sort();
             IntsRefBuilder intsSpare = new IntsRefBuilder();
-            int size = hash.Size();
+            int size = hash.Count;
             BytesRef spare = new BytesRef();
             for (int i = 0; i < size; i++)
             {
@@ -222,7 +222,7 @@ public sealed class StemmerOverrideFilter : TokenFilter
                 fstCompiler.Add(intsSpare.Get(), new BytesRef(outputValues[id].ToString()));
             }
 
-            return new StemmerOverrideMap(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()), ignoreCase);
+            return new StemmerOverrideMap(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader), ignoreCase);
         }
     }
 }

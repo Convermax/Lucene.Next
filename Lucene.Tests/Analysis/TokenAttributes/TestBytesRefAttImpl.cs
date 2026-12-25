@@ -10,13 +10,13 @@ public class TestBytesRefAttImpl : LuceneTestCase
         BytesTermAttribute t = new BytesTermAttribute();
         BytesTermAttribute copy = AssertCopyIsEqual(t);
         // first do empty
-        AssertEquals(t.GetBytesRef(), copy.GetBytesRef());
-        AssertNull(copy.GetBytesRef());
+        AssertEquals(t.BytesRef, copy.BytesRef);
+        AssertNull(copy.BytesRef);
         // now after setting it
         t.SetBytesRef(new BytesRef("hello"));
         copy = AssertCopyIsEqual(t);
-        AssertEquals(t.GetBytesRef(), copy.GetBytesRef());
-        AssertNotSame(t.GetBytesRef(), copy.GetBytesRef());
+        AssertEquals(t.BytesRef, copy.BytesRef);
+        AssertNotSame(t.BytesRef, copy.BytesRef);
     }
 
     public static T AssertCopyIsEqual<T>(T att)

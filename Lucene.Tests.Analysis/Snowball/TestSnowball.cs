@@ -35,11 +35,11 @@ public class TestSnowball : BaseTokenStreamTestCase
         Lucene.Analysis.TokenAttributes.IFlagsAttribute flagsAtt = filter.GetAttribute<TokenAttributes.IFlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.IFlagsAttribute));
         filter.IncrementToken();
         AssertEquals("accent", termAtt.ToString());
-        AssertEquals(2, offsetAtt.StartOffset());
-        AssertEquals(7, offsetAtt.EndOffset());
-        AssertEquals("wrd", typeAtt.Type());
-        AssertEquals(3, posIncAtt.GetPositionIncrement());
-        AssertEquals(77, flagsAtt.GetFlags());
+        AssertEquals(2, offsetAtt.StartOffset);
+        AssertEquals(7, offsetAtt.EndOffset);
+        AssertEquals("wrd", typeAtt.Type);
+        AssertEquals(3, posIncAtt.PositionIncrement);
+        AssertEquals(77, flagsAtt.Flags);
         AssertEquals(new BytesRef(new byte[] { 0, 1, 2, 3 }), payloadAtt.GetPayload());
     }
 
@@ -66,10 +66,10 @@ public class TestSnowball : BaseTokenStreamTestCase
             ClearAttributes();
             termAtt.SetEmpty().Append("accents");
             offsetAtt.SetOffset(2, 7);
-            typeAtt.SetType("wrd");
-            posIncAtt.SetPositionIncrement(3);
+            typeAtt.Type = "wrd";
+            posIncAtt.PositionIncrement = 3;
             payloadAtt.SetPayload(new BytesRef(new byte[] { 0, 1, 2, 3 }));
-            flagsAtt.SetFlags(77);
+            flagsAtt.Flags = 77;
             return true;
         }
     }

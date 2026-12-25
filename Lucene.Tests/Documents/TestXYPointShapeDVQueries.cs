@@ -14,7 +14,7 @@ public class TestXYPointShapeDVQueries : BaseXYShapeDocValueTestCase
     {
         XYPoint point = (XYPoint)shape;
         Field[] fields = new Field[1];
-        fields[0] = XYShape.CreateDocValueField(FieldName, point.GetX(), point.GetY());
+        fields[0] = XYShape.CreateDocValueField(FieldName, point.X, point.Y);
         return fields;
     }
 

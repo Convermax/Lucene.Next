@@ -41,7 +41,7 @@ public class ClassicFilter : TokenFilter
 
         char[] buffer = termAtt.Buffer;
         int bufferLength = termAtt.Length;
-        string type = typeAtt.Type();
+        string type = typeAtt.Type;
         // remove 's
         if (type == ApostropheType && bufferLength >= 2 && buffer[bufferLength - 2] == '\'' && (buffer[bufferLength - 1] == 's' || buffer[bufferLength - 1] == 'S'))
         {

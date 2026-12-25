@@ -66,8 +66,8 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
-            AssertEquals(0, @is.Search(new TermQuery(new Term("foo", "bar")), 10).totalHits.value);
+            @is.Similarity = sim;
+            AssertEquals(0, @is.Search(new TermQuery(new Term("foo", "bar")), 10).TotalHits.Value);
         }
 
         ir.Dispose();
@@ -89,11 +89,11 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             BooleanQuery.Builder query = new BooleanQuery.Builder();
             query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
             query.Add(new TermQuery(new Term("bar", "baz")), Occur.Should);
-            AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
+            AssertEquals(1, @is.Search(query.Build(), 10).TotalHits.Value);
         }
 
         ir.Dispose();
@@ -115,11 +115,11 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             BooleanQuery.Builder query = new BooleanQuery.Builder();
             query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
             query.Add(new TermQuery(new Term("foo", "baz")), Occur.Should);
-            AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
+            AssertEquals(1, @is.Search(query.Build(), 10).TotalHits.Value);
         }
 
         ir.Dispose();
@@ -144,10 +144,10 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             BooleanQuery.Builder query = new BooleanQuery.Builder();
             query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
-            AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
+            AssertEquals(1, @is.Search(query.Build(), 10).TotalHits.Value);
         }
 
         ir.Dispose();
@@ -176,7 +176,7 @@ public class TestSimilarity2 : LuceneTestCase
         IList<Explanation> scores = new List<Explanation>();
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             scores.Add(@is.Explain(query, 0));
         }
 
@@ -193,10 +193,10 @@ public class TestSimilarity2 : LuceneTestCase
         @is = NewSearcher(ir);
         for (int i = 0; i < sims.Count; i++)
         {
-            @is.SetSimilarity(sims[i]);
+            @is.Similarity = sims[i];
             Explanation expected = scores[i];
             Explanation actual = @is.Explain(query, 0);
-            AssertEquals(sims[i].ToString() + ": actual=" + actual + ",expected=" + expected, expected.GetValue(), actual.GetValue());
+            AssertEquals(sims[i].ToString() + ": actual=" + actual + ",expected=" + expected, expected.Value, actual.Value);
         }
 
         iw.Dispose();
@@ -223,10 +223,10 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             BooleanQuery.Builder query = new BooleanQuery.Builder();
             query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
-            AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
+            AssertEquals(1, @is.Search(query.Build(), 10).TotalHits.Value);
         }
 
         ir.Dispose();
@@ -253,10 +253,10 @@ public class TestSimilarity2 : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             BooleanQuery.Builder query = new BooleanQuery.Builder();
             query.Add(new TermQuery(new Term("foo", "bar")), Occur.Should);
-            AssertEquals(1, @is.Search(query.Build(), 10).totalHits.value);
+            AssertEquals(1, @is.Search(query.Build(), 10).TotalHits.Value);
         }
 
         ir.Dispose();

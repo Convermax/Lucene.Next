@@ -47,10 +47,7 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// returns a list of all available charfilter names
     /// </summary>
-    public static ISet<string> AvailableCharFilters()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableCharFilters => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// looks up a SPI name for the specified char filter factory
@@ -74,7 +71,7 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// <para>
     /// Reloads the factory list from the given <see cref="ClassLoader"/>. Changes to the factories are
-    /// visible after the method ends, all iterators (<see cref="AvailableCharFilters()"/>,...) stay
+    /// visible after the method ends, all iterators (<see cref="AvailableCharFilters"/>,...) stay
     /// consistent.
     /// </para>
     /// <para>

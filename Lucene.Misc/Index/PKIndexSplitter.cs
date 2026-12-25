@@ -42,11 +42,11 @@ public class PKIndexSplitter
     /// Split an index based on a given primary key term and a 'middle' term. If the middle term is
     /// present, it's sent to dir2.
     /// </summary>
-    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false))
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field, null, midTerm.Bytes, true, false))
     {
     }
 
-    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm, IndexWriterConfig config1, IndexWriterConfig config2) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false), config1, config2)
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm, IndexWriterConfig config1, IndexWriterConfig config2) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field, null, midTerm.Bytes, true, false), config1, config2)
     {
     }
 
@@ -65,10 +65,10 @@ public class PKIndexSplitter
         using (IndexWriter w = new IndexWriter(target, config))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            searcher.SetQueryCache(null);
+            searcher.QueryCache = null;
             preserveFilter = searcher.Rewrite(preserveFilter);
             Weight preserveWeight = searcher.CreateWeight(preserveFilter, ScoreMode.CompleteNoScores, 1);
-            IList<LeafReaderContext> leaves = reader.Leaves();
+            IList<LeafReaderContext> leaves = reader.Leaves;
             CodecReader[] subReaders = new CodecReader[leaves.Count];
             int i = 0;
             foreach (LeafReaderContext ctx in leaves)
@@ -84,15 +84,15 @@ public class PKIndexSplitter
     {
         internal readonly IBits liveDocs;
         internal readonly int numDocs;
-        public DocumentFilteredLeafIndexReader(LeafReaderContext context, Weight preserveWeight, bool negateFilter) : base((CodecReader)context.Reader())
+        public DocumentFilteredLeafIndexReader(LeafReaderContext context, Weight preserveWeight, bool negateFilter) : base((CodecReader)context.Reader)
         {
-            int maxDoc = @in.MaxDoc();
+            int maxDoc = @in.MaxDoc;
             FixedBitSet bits = new FixedBitSet(maxDoc);
             // ignore livedocs here, as we filter them later:
-            Scorer preserveScorer = preserveWeight.Scorer(context);
+            Scorer preserveScorer = preserveWeight.GetScorer(context);
             if (preserveScorer != null)
             {
-                bits.Or(preserveScorer.GetEnumerator());
+                bits.Or(preserveScorer.GetIterator());
             }
 
             if (negateFilter)
@@ -100,9 +100,9 @@ public class PKIndexSplitter
                 bits.Flip(0, maxDoc);
             }
 
-            if (@in.HasDeletions())
+            if (@in.HasDeletions)
             {
-                IBits oldLiveDocs = @in.GetLiveDocs();
+                IBits oldLiveDocs = @in.LiveDocs;
                 if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // the cost is not useful here
@@ -121,24 +121,12 @@ public class PKIndexSplitter
             this.numDocs = bits.Cardinality();
         }
 
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
-        public override IBits GetLiveDocs()
-        {
-            return liveDocs;
-        }
+        public override IBits LiveDocs => liveDocs;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 }

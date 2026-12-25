@@ -11,7 +11,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         ctrl.UpdateStalled(false);
         ThreadWrapper[] waitThreads = WaitThreads(AtLeast(1), ctrl);
         Start(waitThreads);
-        AssertFalse(ctrl.HasBlocked());
+        AssertFalse(ctrl.HasBlocked);
         AssertFalse(ctrl.AnyStalledThreads());
         Join(waitThreads);
         // now stall threads and wake them up again
@@ -20,7 +20,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         Start(waitThreads);
         //AwaitState(ThreadState.TIMED_WAITING, waitThreads);
         AwaitState(ThreadState.WaitSleepJoin, waitThreads);
-        AssertTrue(ctrl.HasBlocked());
+        AssertTrue(ctrl.HasBlocked);
         AssertTrue(ctrl.AnyStalledThreads());
         ctrl.UpdateStalled(false);
         AssertFalse(ctrl.AnyStalledThreads());
@@ -131,7 +131,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                     Fail("got exceptions in threads");
                 }
 
-                if (ctrl.HasBlocked() && ctrl.IsHealthy())
+                if (ctrl.HasBlocked && ctrl.IsHealthy)
                 {
                     AssertState(numReleasers, numStallers, numWaiters, threads, ctrl);
                 }
@@ -142,7 +142,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             }
 
             AssertFalse(checkPoint.Get());
-            AssertEquals(0, sync.waiter.GetCount());
+            AssertEquals(0, sync.waiter.Count);
             if (checkPointProbability >= Random().NextFloat())
             {
                 sync.Reset(numStallers + numReleasers, numStallers + numReleasers + numWaiters);
@@ -166,9 +166,9 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         {
             ctrl.UpdateStalled(false);
             threads[i].Join(2000);
-            if (threads[i].IsAlive() && threads[i] is Waiter)
+            if (threads[i].IsAlive && threads[i] is Waiter)
             {
-                if (threads[i].GetState() == ThreadState.WaitSleepJoin)// ThreadState.WAITING)
+                if (threads[i].State == ThreadState.WaitSleepJoin)// ThreadState.WAITING)
                 {
                     Fail("waiter is not released - anyThreadsStalled: " + ctrl.AnyStalledThreads());
                 }
@@ -180,7 +180,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
     private void AssertState(int numReleasers, int numStallers, int numWaiters, ThreadWrapper[] threads, DocumentsWriterStallControl ctrl)
     {
         int millisToSleep = 100;
-        while (ctrl.HasBlocked() && ctrl.IsHealthy())
+        while (ctrl.HasBlocked && ctrl.IsHealthy)
         {
             for (int n = numReleasers + numStallers; n < numReleasers + numStallers + numWaiters; n++)
             {
@@ -232,7 +232,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         }
                         catch (System.Threading.ThreadInterruptedException e)
                         {
-                            JavaSystem.Out.Println("[Waiter] got interrupted - wait count: " + sync.waiter.GetCount());
+                            JavaSystem.Out.Println("[Waiter] got interrupted - wait count: " + sync.waiter.Count);
                             throw new Util.ThreadInterruptedException(e);
                         }
                     }
@@ -285,7 +285,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         }
                         catch (System.Threading.ThreadInterruptedException e)
                         {
-                            JavaSystem.Out.Println("[Updater] got interrupted - wait count: " + sync.waiter.GetCount());
+                            JavaSystem.Out.Println("[Updater] got interrupted - wait count: " + sync.waiter.Count);
                             throw new Util.ThreadInterruptedException(e);
                         }
 
@@ -313,7 +313,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
         foreach (ThreadWrapper thread in threads)
         {
             //if (ThreadState.TERMINATED != thread.GetState())
-            if (ThreadState.Stopped != thread.GetState())
+            if (ThreadState.Stopped != thread.State)
                 return false;
         }
 
@@ -376,7 +376,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
             bool done = true;
             foreach (ThreadWrapper thread in threads)
             {
-                if (thread.GetState() != state)
+                if (thread.State != state)
                 {
                     done = false;
                     break;

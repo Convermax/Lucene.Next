@@ -70,7 +70,7 @@ public class TestBlockWriter : LuceneTestCase
         }
 
         // at least one block was flushed
-        AssertTrue(blockOutput.GetFilePointer() > 0);
+        AssertTrue(blockOutput.FilePointer > 0);
         // last term is always the last term to be written
         AssertEquals(new BytesRef(terms[terms.Length - 1]), blockWriter.lastTerm);
         // remains 'large' to be flushed
@@ -79,8 +79,8 @@ public class TestBlockWriter : LuceneTestCase
         // we release memory
         AssertTrue(blockWriter.blockLines.IsEmpty());
         AssertNull(blockWriter.lastTerm);
-        AssertEquals(0, blockWriter.blockLinesWriteBuffer.Size());
-        AssertEquals(0, blockWriter.termStatesWriteBuffer.Size());
+        AssertEquals(0, blockWriter.blockLinesWriteBuffer.Count);
+        AssertEquals(0, blockWriter.termStatesWriteBuffer.Count);
     }
 
     private static FieldInfo GetMockFieldInfo(string fieldName, int number)

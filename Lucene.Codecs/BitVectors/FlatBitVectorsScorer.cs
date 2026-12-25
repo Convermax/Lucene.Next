@@ -48,23 +48,20 @@ public class FlatBitVectorsScorer : IFlatVectorsScorer
         internal BitRandomVectorScorer(ByteVectorValues vectorValues, byte[] query)
         {
             this.query = query;
-            this.bitDimensions = vectorValues.Dimension() * (sizeof(byte) * 8);
+            this.bitDimensions = vectorValues.Dimension * (sizeof(byte) * 8);
             this.vectorValues = vectorValues;
         }
 
         public virtual float Score(int node)
         {
-            return (bitDimensions - VectorUtil.XorBitCount(query, vectorValues.VectorValue(node))) / (float)bitDimensions;
+            return (bitDimensions - VectorUtil.XorBitCount(query, vectorValues.GetVectorValue(node))) / (float)bitDimensions;
         }
 
-        public virtual int MaxOrd()
-        {
-            return vectorValues.Size();
-        }
+        public virtual int MaxOrd => vectorValues.Count;
 
         public virtual void SetScoringOrdinal(int node)
         {
-            Array.Copy(vectorValues.VectorValue(node), 0, query, 0, query.Length);
+            Array.Copy(vectorValues.GetVectorValue(node), 0, query, 0, query.Length);
         }
 
         public virtual int OrdToDoc(int ord)
@@ -77,10 +74,7 @@ public class FlatBitVectorsScorer : IFlatVectorsScorer
             return vectorValues.GetAcceptOrds(acceptDocs);
         }
 
-        public virtual KnnVectorValues Values()
-        {
-            return vectorValues;
-        }
+        public virtual KnnVectorValues Values => vectorValues;
     }
 
     internal class BitRandomVectorScorerSupplier : IRandomVectorScorerSupplier
@@ -93,9 +87,9 @@ public class FlatBitVectorsScorer : IFlatVectorsScorer
             this.targetVectors = vectorValues.Copy();
         }
 
-        public virtual IUpdateableRandomVectorScorer Scorer()
+        public virtual IUpdateableRandomVectorScorer GetScorer()
         {
-            byte[] query = new byte[vectorValues.Dimension()];
+            byte[] query = new byte[vectorValues.Dimension];
             return new BitRandomVectorScorer(vectorValues, query);
         }
 

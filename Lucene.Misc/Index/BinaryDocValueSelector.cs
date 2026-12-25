@@ -20,10 +20,10 @@ public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector/*, Seria
     public virtual BitSet GetFilteredDocs(CodecReader reader)
     {
         BinaryDocValues binaryDocValues = reader.GetBinaryDocValues(field);
-        FixedBitSet bits = new FixedBitSet(reader.MaxDoc());
-        for (int docid = 0; docid < reader.MaxDoc(); docid++)
+        FixedBitSet bits = new FixedBitSet(reader.MaxDoc);
+        for (int docid = 0; docid < reader.MaxDoc; docid++)
         {
-            if (binaryDocValues.AdvanceExact(docid) && keySet.Contains(binaryDocValues.BinaryValue()))
+            if (binaryDocValues.AdvanceExact(docid) && keySet.Contains(binaryDocValues.BinaryValue))
             {
                 bits.Set(docid);
             }
@@ -43,16 +43,16 @@ public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector/*, Seria
         HashSet<BytesRef> keySet = new HashSet<BytesRef>();
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                IBits liveDocs = context.Reader().GetLiveDocs();
+                IBits liveDocs = context.Reader.LiveDocs;
                 if (liveDocs == null)
                 {
                     continue;
                 }
 
-                BinaryDocValues binaryDocValues = context.Reader().GetBinaryDocValues(field);
-                for (int docid = 0; docid < context.Reader().MaxDoc(); docid++)
+                BinaryDocValues binaryDocValues = context.Reader.GetBinaryDocValues(field);
+                for (int docid = 0; docid < context.Reader.MaxDoc; docid++)
                 {
                     if (liveDocs[docid] == true)
                     {
@@ -61,7 +61,7 @@ public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector/*, Seria
 
                     if (binaryDocValues.AdvanceExact(docid))
                     {
-                        keySet.Add(BytesRef.DeepCopyOf(binaryDocValues.BinaryValue()));
+                        keySet.Add(BytesRef.DeepCopyOf(binaryDocValues.BinaryValue));
                     }
                     else
                     {
@@ -85,15 +85,15 @@ public class BinaryDocValueSelector : IndexRearranger.IDocumentSelector/*, Seria
         IList<IndexRearranger.IDocumentSelector> selectors = new List<IndexRearranger.IDocumentSelector>();
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
                 HashSet<BytesRef> keySet = new HashSet<BytesRef>();
-                BinaryDocValues binaryDocValues = context.Reader().GetBinaryDocValues(field);
-                for (int docid = 0; docid < context.Reader().MaxDoc(); docid++)
+                BinaryDocValues binaryDocValues = context.Reader.GetBinaryDocValues(field);
+                for (int docid = 0; docid < context.Reader.MaxDoc; docid++)
                 {
                     if (binaryDocValues.AdvanceExact(docid))
                     {
-                        keySet.Add(BytesRef.DeepCopyOf(binaryDocValues.BinaryValue()));
+                        keySet.Add(BytesRef.DeepCopyOf(binaryDocValues.BinaryValue));
                     }
                     else
                     {

@@ -236,7 +236,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 // size for extras it creates, even though the size of non-regular files is not defined)
                 if (!file.StartsWith("extra", StringComparison.Ordinal))
                 {
-                    size += @in.FileLength(file);
+                    size += @in.GetFileLength(file);
                 }
             }
 
@@ -278,7 +278,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         throw;
                     }
 
-                    knownFiles.AddAll(infos.Files(true));
+                    knownFiles.AddAll(infos.GetFiles(true));
                 }
             }
 
@@ -349,7 +349,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         long length;
                         try
                         {
-                            length = FileLength(name);
+                            length = GetFileLength(name);
                         }
                         catch (IOException ioe)
                         {
@@ -390,8 +390,8 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 using (IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    tempFileName = tempOut.GetName();
-                                    tempOut.CopyBytes(ii, ii.Length() / 2);
+                                    tempFileName = tempOut.Name;
+                                    tempOut.CopyBytes(ii, ii.Length / 2);
                                 }
                             }
                             catch (IOException ioe)
@@ -406,7 +406,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    @out.CopyBytes(ii, ii.Length());
+                                    @out.CopyBytes(ii, ii.Length);
                                 }
                             }
                             catch (IOException ioe)
@@ -430,11 +430,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 using (IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    tempFileName = tempOut.GetName();
-                                    if (ii.Length() > 0)
+                                    tempFileName = tempOut.Name;
+                                    if (ii.Length > 0)
                                     {
                                         // Copy first part unchanged:
-                                        long byteToCorrupt = (long)(randomState.NextDouble() * ii.Length());
+                                        long byteToCorrupt = (long)(randomState.NextDouble() * ii.Length);
                                         if (byteToCorrupt > 0)
                                         {
                                             tempOut.CopyBytes(ii, byteToCorrupt);
@@ -445,9 +445,9 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                         int bitToFlip = randomState.NextInt(8);
                                         b = (byte)(b ^ (1 << bitToFlip));
                                         tempOut.WriteByte(b);
-                                        action = "flip bit " + bitToFlip + " of byte " + byteToCorrupt + " out of " + ii.Length() + " bytes";
+                                        action = "flip bit " + bitToFlip + " of byte " + byteToCorrupt + " out of " + ii.Length + " bytes";
                                         // Copy last part unchanged:
-                                        long bytesLeft = ii.Length() - byteToCorrupt - 1;
+                                        long bytesLeft = ii.Length - byteToCorrupt - 1;
                                         if (bytesLeft > 0)
                                         {
                                             tempOut.CopyBytes(ii, bytesLeft);
@@ -471,7 +471,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                                 {
-                                    @out.CopyBytes(ii, ii.Length());
+                                    @out.CopyBytes(ii, ii.Length);
                                 }
                             }
                             catch (IOException ioe)
@@ -492,7 +492,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 // just fake access to prevent compiler warning
-                                @out.GetFilePointer();
+                                _ = @out.FilePointer;
                             }
                         }
                         catch (IOException ioe)
@@ -701,7 +701,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         lock (this)
         {
-            foreach (KeyValuePair<IDisposable, Exception> ent in openFileHandles.EntrySet())
+            foreach (KeyValuePair<IDisposable, Exception> ent in openFileHandles.GetEntrySet())
             {
                 if (input && ent.GetKey() is MockIndexInputWrapper && ((MockIndexInputWrapper)ent.GetKey()).name.Equals(name))
                 {
@@ -817,7 +817,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             Init();
             IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
-            string name = delegateOutput.GetName();
+            string name = delegateOutput.Name;
             if (name.ToLowerCase(Locale.Root).EndsWith(".tmp", StringComparison.Ordinal) == false)
             {
                 throw new InvalidOperationException("wrapped directory failed to use .tmp extension: got: " + name);
@@ -888,7 +888,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             }
 
             context = LuceneTestCase.NewIOContext(randomState, context);
-            bool confined = context.Hints().Contains(ReadOnceHint.Instance);
+            bool confined = context.Hints.Contains(ReadOnceHint.Instance);
             if (name.StartsWith(IndexFileNames.Segments, StringComparison.Ordinal) && confined == false)
             {
                 throw new Exception("MockDirectoryWrapper: opening segments file [" + name + "] with a non-READONCE context[" + context + "]");
@@ -1073,12 +1073,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         }
 
                         DirectoryReader ir1 = DirectoryReader.Open(this);
-                        int numDocs1 = ir1.NumDocs();
+                        int numDocs1 = ir1.NumDocs;
                         ir1.Dispose();
                         // Don't commit on close, so that no merges will be scheduled.
                         new IndexWriter(this, new IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
                         DirectoryReader ir2 = DirectoryReader.Open(this);
-                        int numDocs2 = ir2.NumDocs();
+                        int numDocs2 = ir2.NumDocs;
                         ir2.Dispose();
                         if (Asserts.Enabled && !(numDocs1 == numDocs2))
                             throw new InvalidOperationException("numDocs changed after opening/closing IW: before=" + numDocs1 + " after=" + numDocs2);
@@ -1237,12 +1237,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
         lock (this)
         {
             MaybeYield();
-            return @in.FileLength(name);
+            return @in.GetFileLength(name);
         }
     }
 

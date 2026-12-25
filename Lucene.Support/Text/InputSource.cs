@@ -26,10 +26,17 @@ public class InputSource
         this.characterStream = characterStream;
     }
 
-    public string? GetSystemId() => systemId;
-    public void SetSystemId(string? systemId) => this.systemId = systemId;
-    public Stream? GetByteStream() => byteStream;
-    public TextReader? GetCharacterStream() => characterStream;
-    public string? GetEncoding() => encoding;
-    public void SetEncoding(string? encoding) => this.encoding = encoding;
+    public string? SystemId
+    {
+        get => systemId;
+        set => this.systemId = value;
+    }
+
+    public Stream? ByteStream => byteStream;
+    public TextReader? CharacterStream => characterStream;
+    public string? Encoding
+    {
+        get => encoding;
+        set => this.encoding = value;
+    }
 }

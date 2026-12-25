@@ -7,25 +7,22 @@ namespace Lucene.Misc;
 /// </summary>
 public sealed class TermStats
 {
-    public BytesRef termtext;
-    public string field;
-    public int docFreq;
-    public long totalTermFreq;
+    public BytesRef Termtext;
+    public string Field;
+    public int DocFreq;
+    public long TotalTermFreq;
     internal TermStats(string field, BytesRef termtext, int df, long tf)
     {
-        this.termtext = BytesRef.DeepCopyOf(termtext);
-        this.field = field;
-        this.docFreq = df;
-        this.totalTermFreq = tf;
+        this.Termtext = BytesRef.DeepCopyOf(termtext);
+        this.Field = field;
+        this.DocFreq = df;
+        this.TotalTermFreq = tf;
     }
 
-    internal string GetTermText()
-    {
-        return termtext.Utf8ToString();
-    }
+    internal string TermText => Termtext.Utf8ToString();
 
     public override string ToString()
     {
-        return ("TermStats: term=" + termtext.Utf8ToString() + " docFreq=" + docFreq + " totalTermFreq=" + totalTermFreq);
+        return ("TermStats: term=" + Termtext.Utf8ToString() + " docFreq=" + DocFreq + " totalTermFreq=" + TotalTermFreq);
     }
 }

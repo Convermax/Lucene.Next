@@ -20,21 +20,15 @@ public sealed class OffHeapFSTStore<T> : IFSTReader
         this.numBytes = metadata.numBytes;
     }
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytesUsed;
-    }
+    public long RamBytesUsed => BaseRamBytesUsed;
 
-    public long Size()
-    {
-        return numBytes;
-    }
+    public long Count => numBytes;
 
     public FST.BytesReader GetReverseBytesReader()
     {
         try
         {
-            return new ReverseRandomAccessReader(@in.RandomAccessSlice(offset, numBytes));
+            return new ReverseRandomAccessReader(@in.GetRandomAccessSlice(offset, numBytes));
         }
         catch (IOException e)
         {

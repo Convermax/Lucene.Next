@@ -14,50 +14,50 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
     private static readonly BytesRef NoBytes = new BytesRef();
     /// <summary>
     /// </summary>
-    /// <param name = "startOrd">Inclusive:</param>
-    /// <param name = "endOrd">Inclusive:</param>
-    public record Output(BytesRef bytes, long startOrd, long endOrd) : ValidatedRecord
+    /// <param name = "StartOrd">Inclusive:</param>
+    /// <param name = "EndOrd">Inclusive:</param>
+    public record Output(BytesRef Bytes, long StartOrd, long EndOrd) : ValidatedRecord
     {
         protected override void Validate()
         {
-            if (Asserts.Enabled && !(startOrd >= 0))
-                throw new InvalidOperationException("startOrd=" + startOrd);
-            if (Asserts.Enabled && !(endOrd >= 0))
-                throw new InvalidOperationException("endOrd=" + endOrd);
+            if (Asserts.Enabled && !(StartOrd >= 0))
+                throw new InvalidOperationException("startOrd=" + StartOrd);
+            if (Asserts.Enabled && !(EndOrd >= 0))
+                throw new InvalidOperationException("endOrd=" + EndOrd);
         }
 
         public override string ToString()
         {
             long x;
-            if (endOrd > long.MaxValue / 2)
+            if (EndOrd > long.MaxValue / 2)
             {
-                x = long.MaxValue - endOrd;
+                x = long.MaxValue - EndOrd;
             }
             else
             {
-                if (Asserts.Enabled && !(endOrd >= 0))
+                if (Asserts.Enabled && !(EndOrd >= 0))
                     throw new InvalidOperationException("endOrd>=0");
-                x = -endOrd;
+                x = -EndOrd;
             }
 
-            return startOrd + " to " + x;
+            return StartOrd + " to " + x;
         }
     }
 
     public override FSTOrdsOutputs.Output Common(FSTOrdsOutputs.Output output1, FSTOrdsOutputs.Output output2)
     {
-        BytesRef bytes1 = output1.bytes;
-        BytesRef bytes2 = output2.bytes;
+        BytesRef bytes1 = output1.Bytes;
+        BytesRef bytes2 = output2.Bytes;
         if (Asserts.Enabled && !(bytes1 != null))
             throw new InvalidOperationException("bytes1!=null");
         if (Asserts.Enabled && !(bytes2 != null))
             throw new InvalidOperationException("bytes2!=null");
-        int pos1 = bytes1.offset;
-        int pos2 = bytes2.offset;
-        int stopAt1 = pos1 + Math.Min(bytes1.length, bytes2.length);
+        int pos1 = bytes1.Offset;
+        int pos2 = bytes2.Offset;
+        int stopAt1 = pos1 + Math.Min(bytes1.Length, bytes2.Length);
         while (pos1 < stopAt1)
         {
-            if (bytes1.bytes[pos1] != bytes2.bytes[pos2])
+            if (bytes1.Bytes[pos1] != bytes2.Bytes[pos2])
             {
                 break;
             }
@@ -67,27 +67,27 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
 
         BytesRef prefixBytes;
-        if (pos1 == bytes1.offset)
+        if (pos1 == bytes1.Offset)
         {
             // no common prefix
             prefixBytes = NoBytes;
         }
-        else if (pos1 == bytes1.offset + bytes1.length)
+        else if (pos1 == bytes1.Offset + bytes1.Length)
         {
             // bytes1 is a prefix of bytes2
             prefixBytes = bytes1;
         }
-        else if (pos2 == bytes2.offset + bytes2.length)
+        else if (pos2 == bytes2.Offset + bytes2.Length)
         {
             // bytes2 is a prefix of bytes1
             prefixBytes = bytes2;
         }
         else
         {
-            prefixBytes = new BytesRef(bytes1.bytes, bytes1.offset, pos1 - bytes1.offset);
+            prefixBytes = new BytesRef(bytes1.Bytes, bytes1.Offset, pos1 - bytes1.Offset);
         }
 
-        return NewOutput(prefixBytes, Math.Min(output1.startOrd, output2.startOrd), Math.Min(output1.endOrd, output2.endOrd));
+        return NewOutput(prefixBytes, Math.Min(output1.StartOrd, output2.StartOrd), Math.Min(output1.EndOrd, output2.EndOrd));
     }
 
     public override FSTOrdsOutputs.Output Subtract(FSTOrdsOutputs.Output output, FSTOrdsOutputs.Output inc)
@@ -103,32 +103,32 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
-            if (Asserts.Enabled && !StringHelper.StartsWith(output.bytes, inc.bytes))
+            if (Asserts.Enabled && !StringHelper.StartsWith(output.Bytes, inc.Bytes))
                 throw new InvalidOperationException("StringHelper.StartsWith(output.bytes,inc.bytes)");
             BytesRef suffix;
-            if (inc.bytes.length == output.bytes.length)
+            if (inc.Bytes.Length == output.Bytes.Length)
             {
                 // entire output removed
                 suffix = NoBytes;
             }
-            else if (inc.bytes.length == 0)
+            else if (inc.Bytes.Length == 0)
             {
-                suffix = output.bytes;
+                suffix = output.Bytes;
             }
             else
             {
-                if (Asserts.Enabled && !(inc.bytes.length < output.bytes.length))
-                    throw new InvalidOperationException("inc.length=" + inc.bytes.length + " vs output.length=" + output.bytes.length);
-                if (Asserts.Enabled && !(inc.bytes.length > 0))
+                if (Asserts.Enabled && !(inc.Bytes.Length < output.Bytes.Length))
+                    throw new InvalidOperationException("inc.length=" + inc.Bytes.Length + " vs output.length=" + output.Bytes.Length);
+                if (Asserts.Enabled && !(inc.Bytes.Length > 0))
                     throw new InvalidOperationException("inc.bytes.length>0");
-                suffix = new BytesRef(output.bytes.bytes, output.bytes.offset + inc.bytes.length, output.bytes.length - inc.bytes.length);
+                suffix = new BytesRef(output.Bytes.Bytes, output.Bytes.Offset + inc.Bytes.Length, output.Bytes.Length - inc.Bytes.Length);
             }
 
-            if (Asserts.Enabled && !(output.startOrd >= inc.startOrd))
+            if (Asserts.Enabled && !(output.StartOrd >= inc.StartOrd))
                 throw new InvalidOperationException("output.startOrd>=inc.startOrd");
-            if (Asserts.Enabled && !(output.endOrd >= inc.endOrd))
+            if (Asserts.Enabled && !(output.EndOrd >= inc.EndOrd))
                 throw new InvalidOperationException("output.endOrd>=inc.endOrd");
-            return NewOutput(suffix, output.startOrd - inc.startOrd, output.endOrd - inc.endOrd);
+            return NewOutput(suffix, output.StartOrd - inc.StartOrd, output.EndOrd - inc.EndOrd);
         }
     }
 
@@ -148,20 +148,20 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
-            BytesRef bytes = new BytesRef(prefix.bytes.length + output.bytes.length);
-            Array.Copy(prefix.bytes.bytes, prefix.bytes.offset, bytes.bytes, 0, prefix.bytes.length);
-            Array.Copy(output.bytes.bytes, output.bytes.offset, bytes.bytes, prefix.bytes.length, output.bytes.length);
-            bytes.length = prefix.bytes.length + output.bytes.length;
-            return NewOutput(bytes, prefix.startOrd + output.startOrd, prefix.endOrd + output.endOrd);
+            BytesRef bytes = new BytesRef(prefix.Bytes.Length + output.Bytes.Length);
+            Array.Copy(prefix.Bytes.Bytes, prefix.Bytes.Offset, bytes.Bytes, 0, prefix.Bytes.Length);
+            Array.Copy(output.Bytes.Bytes, output.Bytes.Offset, bytes.Bytes, prefix.Bytes.Length, output.Bytes.Length);
+            bytes.Length = prefix.Bytes.Length + output.Bytes.Length;
+            return NewOutput(bytes, prefix.StartOrd + output.StartOrd, prefix.EndOrd + output.EndOrd);
         }
     }
 
     public override void Write(FSTOrdsOutputs.Output prefix, DataOutput @out)
     {
-        @out.WriteVInt(prefix.bytes.length);
-        @out.WriteBytes(prefix.bytes.bytes, prefix.bytes.offset, prefix.bytes.length);
-        @out.WriteVLong(prefix.startOrd);
-        @out.WriteVLong(prefix.endOrd);
+        @out.WriteVInt(prefix.Bytes.Length);
+        @out.WriteBytes(prefix.Bytes.Bytes, prefix.Bytes.Offset, prefix.Bytes.Length);
+        @out.WriteVLong(prefix.StartOrd);
+        @out.WriteVLong(prefix.EndOrd);
     }
 
     public override FSTOrdsOutputs.Output Read(DataInput @in)
@@ -175,8 +175,8 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         else
         {
             bytes = new BytesRef(len);
-            @in.ReadBytes(bytes.bytes, 0, len);
-            bytes.length = len;
+            @in.ReadBytes(bytes.Bytes, 0, len);
+            bytes.Length = len;
         }
 
         long startOrd = @in.ReadVLong();
@@ -198,14 +198,11 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         SkipOutput(@in);
     }
 
-    public override FSTOrdsOutputs.Output GetNoOutput()
-    {
-        return noOutput;
-    }
+    public override FSTOrdsOutputs.Output NoOutput => noOutput;
 
     public override string OutputToString(FSTOrdsOutputs.Output output)
     {
-        if ((output.endOrd == 0 || output.endOrd == long.MaxValue) && output.startOrd == 0)
+        if ((output.EndOrd == 0 || output.EndOrd == long.MaxValue) && output.StartOrd == 0)
         {
             return "";
         }
@@ -217,7 +214,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
 
     public FSTOrdsOutputs.Output NewOutput(BytesRef bytes, long startOrd, long endOrd)
     {
-        if (bytes.length == 0 && startOrd == 0 && endOrd == 0)
+        if (bytes.Length == 0 && startOrd == 0 && endOrd == 0)
         {
             return noOutput;
         }
@@ -227,8 +224,8 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
     }
 
-    public override long RamBytesUsed(FSTOrdsOutputs.Output output)
+    public override long GetRamBytesUsed(FSTOrdsOutputs.Output output)
     {
-        return 2 * RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(long) + 2 * RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader + 2 * sizeof(int) + output.bytes.length;
+        return 2 * RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(long) + 2 * RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader + 2 * sizeof(int) + output.Bytes.Length;
     }
 }

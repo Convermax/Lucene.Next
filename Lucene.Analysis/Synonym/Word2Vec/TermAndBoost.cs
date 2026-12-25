@@ -7,8 +7,8 @@ namespace Lucene.Analysis.Synonym.Word2Vec;
 /// </summary>
 public record TermAndBoost
 {
-    public BytesRef term;
-    public float boost;
+    public BytesRef Term;
+    public float Boost;
     /// <summary>
     /// Creates a new TermAndBoost
     /// </summary>
@@ -16,7 +16,7 @@ public record TermAndBoost
     /// <param name="boost">the boost</param>
     public TermAndBoost(BytesRef term, float boost)
     {
-        this.term = BytesRef.DeepCopyOf(term);
-        this.boost = boost;
+        this.Term = BytesRef.DeepCopyOf(term);
+        this.Boost = boost;
     }
 }

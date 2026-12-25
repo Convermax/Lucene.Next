@@ -26,9 +26,9 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         // When unpatched, Lucene crashes here with a NoSuchElementException (caused by
         // ParallelTermEnum)
         IList<CodecReader> leaves = new List<CodecReader>();
-        foreach (LeafReaderContext leaf in cpr.Leaves())
+        foreach (LeafReaderContext leaf in cpr.Leaves)
         {
-            leaves.Add(SlowCodecReaderWrapper.Wrap(leaf.Reader()));
+            leaves.Add(SlowCodecReaderWrapper.Wrap(leaf.Reader));
         }
 
         iwOut.AddIndexes(leaves.ToArray());
@@ -75,8 +75,8 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             writer.DeleteDocuments(new Term("id", "1"));
             writer.Dispose();
             IndexReader ir = DirectoryReader.Open(rd1);
-            AssertEquals(2, ir.MaxDoc());
-            AssertEquals(1, ir.NumDocs());
+            AssertEquals(2, ir.MaxDoc);
+            AssertEquals(1, ir.NumDocs);
             ir.Dispose();
             iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append));
             iw.ForceMerge(1);
@@ -103,8 +103,8 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         reader1.Dispose();
         reader2.Dispose();
         // assert subreaders were closed
-        AssertEquals(0, reader1.GetRefCount());
-        AssertEquals(0, reader2.GetRefCount());
+        AssertEquals(0, reader1.RefCount);
+        AssertEquals(0, reader2.RefCount);
         rd1.Dispose();
         rd2.Dispose();
         iwOut.ForceMerge(1);

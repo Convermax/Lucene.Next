@@ -42,7 +42,7 @@ public class TestIrishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("feirmeoireacht"), false);
-        Analyzer a = new IrishAnalyzer(IrishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new IrishAnalyzer(IrishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "feirmeoireacht", "feirmeoireacht");
         CheckOneTerm(a, "siopadóireacht", "siopadóir");
         a.Dispose();

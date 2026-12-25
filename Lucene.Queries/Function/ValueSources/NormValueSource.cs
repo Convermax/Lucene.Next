@@ -24,15 +24,9 @@ public class NormValueSource : ValueSource
         this.field = field;
     }
 
-    public virtual string Name()
-    {
-        return "norm";
-    }
+    public virtual string Name => "norm";
 
-    public override string Description()
-    {
-        return Name() + '(' + field + ')';
-    }
+    public override string Description => Name + '(' + this.field + ')';
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
@@ -42,7 +36,7 @@ public class NormValueSource : ValueSource
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)context["searcher"];
-        TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.GetSimilarity(), field);
+        TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.Similarity, field);
         if (similarity == null)
         {
             throw new NotSupportedException("requires a TFIDFSimilarity (such as ClassicSimilarity)");
@@ -50,8 +44,8 @@ public class NormValueSource : ValueSource
 
         // Only works if the contribution of the tf is 1 when the freq is 1 and contribution of the idf
         // is 1 when docCount == docFreq == 1
-        Similarity.SimScorer simScorer = similarity.Scorer(1F, new FieldStats(field, 1, 1, 1, 1), new TermStats(new BytesRef("bogus"), 1, 1));
-        NumericDocValues norms = readerContext.Reader().GetNormValues(field);
+        Similarity.SimScorer simScorer = similarity.GetScorer(1F, new FieldStats(field, 1, 1, 1, 1), new TermStats(new BytesRef("bogus"), 1, 1));
+        NumericDocValues norms = readerContext.Reader.GetNormValues(field);
         return new AnonymousFloatDocValues(this, norms, simScorer);
     }
 
@@ -69,7 +63,7 @@ public class NormValueSource : ValueSource
             long norm = 1L;
             if (norms != null && norms.AdvanceExact(docID))
             {
-                norm = norms.LongValue();
+                norm = norms.LongValue;
             }
 
             return simScorer.Score(1F, norm);

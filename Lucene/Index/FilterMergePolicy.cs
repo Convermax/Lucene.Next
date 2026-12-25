@@ -46,15 +46,12 @@ public class FilterMergePolicy : MergePolicy, IUnwrappable<MergePolicy>
         return @in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext);
     }
 
-    protected internal override long Size(SegmentCommitInfo info, IMergeContext context)
+    protected internal override long GetSize(SegmentCommitInfo info, IMergeContext context)
     {
-        return @in.Size(info, context);
+        return @in.GetSize(info, context);
     }
 
-    public override SizeUnit GetSizeUnit()
-    {
-        return base.GetSizeUnit();
-    }
+    public override SizeUnit SizeUnit => base.SizeUnit;
 
     public override string ToString()
     {
@@ -66,9 +63,9 @@ public class FilterMergePolicy : MergePolicy, IUnwrappable<MergePolicy>
         return @in.KeepFullyDeletedSegment(readerIOSupplier);
     }
 
-    public override int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
+    public override int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
-        return @in.NumDeletesToMerge(info, delCount, readerSupplier);
+        return @in.GetNumDeletesToMerge(info, delCount, readerSupplier);
     }
 
     public virtual MergePolicy Unwrap()

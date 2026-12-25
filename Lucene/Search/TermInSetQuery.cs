@@ -121,9 +121,9 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         protected override void Get(BytesRefBuilder builder, BytesRef result, int i)
         {
             BytesRef term = sortedTerms[i];
-            result.length = term.length;
-            result.offset = term.offset;
-            result.bytes = term.bytes;
+            result.Length = term.Length;
+            result.Offset = term.Offset;
+            result.Bytes = term.Bytes;
         }
 
         protected override void Swap(int i, int j)
@@ -140,10 +140,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         }
     }
 
-    public override long GetTermsCount()
-    {
-        return termData.Size();
-    }
+    public override long TermsCount => termData.Count;
 
     /// <summary>
     /// Get an iterator over the encoded terms for query inspection.
@@ -151,7 +148,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual IBytesRefIterator GetBytesRefIterator()
     {
-        PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = this.termData.GetIterator();
         return IBytesRefIterator.Create(() => iterator.Next());
     }
 
@@ -162,12 +159,12 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
             return;
         }
 
-        if (termData.Size() == 1)
+        if (termData.Count == 1)
         {
-            visitor.ConsumeTerms(this, new Term(field, termData.GetEnumerator().Next()));
+            visitor.ConsumeTerms(this, new Term(field, termData.GetIterator().Next()));
         }
 
-        if (termData.Size() > 1)
+        if (termData.Count > 1)
         {
             visitor.ConsumeTermsMatching(this, field, this.AsByteRunAutomaton);
         }
@@ -179,7 +176,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
     {
         try
         {
-            Automaton a = Automata.MakeBinaryStringUnion(termData.GetEnumerator());
+            Automaton a = Automata.MakeBinaryStringUnion(termData.GetIterator());
             return new ByteRunAutomaton(a, true);
         }
         catch (IOException e)
@@ -204,7 +201,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
 
     public override int GetHashCode()
     {
-        return 31 * ClassHash() + termDataHashCode;
+        return 31 * ClassHash + termDataHashCode;
     }
 
     public override string ToString(string defaultField)
@@ -212,7 +209,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         StringBuilder builder = new StringBuilder();
         builder.Append(field);
         builder.Append(":(");
-        PrefixCodedTerms.TermIterator iterator = termData.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = termData.GetIterator();
         bool first = true;
         for (BytesRef term = iterator.Next(); term != null; term = iterator.Next())
         {
@@ -229,10 +226,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         return builder.ToString();
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + termData.RamBytesUsed();
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + termData.RamBytesUsed;
 
     public virtual ICollection<IAccountable> GetChildResources()
     {
@@ -241,7 +235,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
 
     protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
-        return new SetEnum(this, terms.GetEnumerator());
+        return new SetEnum(this, terms.GetIterator());
     }
 
     /// <summary>
@@ -255,7 +249,7 @@ public class TermInSetQuery : MultiTermQuery, IAccountable
         internal SetEnum(TermInSetQuery pclass, TermsEnum termsEnum) : base(termsEnum)
         {
             this.pclass = pclass;
-            iterator = this.pclass.termData.GetEnumerator();
+            iterator = this.pclass.termData.GetIterator();
             seekTerm = iterator.Next();
         }
 

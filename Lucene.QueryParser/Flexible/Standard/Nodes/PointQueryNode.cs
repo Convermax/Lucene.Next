@@ -33,7 +33,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// <param name="numberFormat">the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></param>
     public PointQueryNode(ICharSequence field, Number value, NumberFormat numberFormat) : base()
     {
-        SetNumberFormat(numberFormat);
+        NumberFormat = numberFormat;
         SetField(field);
         SetValue(value);
     }
@@ -42,10 +42,7 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     /// Returns the field associated with this node.
     /// </summary>
     /// <returns>the field associated with this node</returns>
-    public virtual ICharSequence GetField()
-    {
-        return this.field;
-    }
+    public virtual ICharSequence Field => this.field;
 
     /// <summary>
     /// Sets the field associated with this node.
@@ -74,31 +71,20 @@ public class PointQueryNode : QueryNodeImpl, IFieldValuePairQueryNode<Number>
     }
 
     /// <summary>
-    /// Sets the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
+    /// Gets or sets the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
     /// </summary>
-    /// <param name="format">the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></param>
-    public virtual void SetNumberFormat(NumberFormat format)
+    /// <value>The <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></value>
+    public virtual NumberFormat NumberFormat
     {
-        this.numberFormat = format;
-    }
-
-    /// <summary>
-    /// Returns the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/>.
-    /// </summary>
-    /// <returns>the <see cref="NumberFormat"/> used to convert the value to <see cref="string"/></returns>
-    public virtual NumberFormat GetNumberFormat()
-    {
-        return this.numberFormat;
+        get => this.numberFormat;
+        set => this.numberFormat = value;
     }
 
     /// <summary>
     /// Returns the numeric value as <see cref="Number"/>.
     /// </summary>
     /// <returns>the numeric value</returns>
-    public virtual Number GetValue()
-    {
-        return value;
-    }
+    public virtual Number Value => value;
 
     /// <summary>
     /// Sets the numeric value.

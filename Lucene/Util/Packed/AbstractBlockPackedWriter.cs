@@ -112,17 +112,14 @@ public abstract class AbstractBlockPackedWriter
     /// <summary>
     /// Return the number of values which have been added.
     /// </summary>
-    public virtual long Ord()
-    {
-        return ord;
-    }
+    public virtual long Ord => ord;
 
     protected abstract void Flush();
     protected void WriteValues(int bitsRequired)
     {
         PackedInts.IEncoder encoder = PackedInts.GetEncoder(PackedInts.Format.Packed, PackedInts.VersionCurrent, bitsRequired);
-        int iterations = values.Length / encoder.ByteValueCount();
-        int blockSize = encoder.ByteBlockCount() * iterations;
+        int iterations = values.Length / encoder.ByteValueCount;
+        int blockSize = encoder.ByteBlockCount * iterations;
         if (blocks == null || blocks.Length < blockSize)
         {
             blocks = new byte[blockSize];
@@ -134,7 +131,7 @@ public abstract class AbstractBlockPackedWriter
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);
-        int blockCount = (int)PackedInts.Format.Packed.ByteCount(PackedInts.VersionCurrent, off, bitsRequired);
+        int blockCount = (int)PackedInts.Format.Packed.GetByteCount(PackedInts.VersionCurrent, off, bitsRequired);
         @out.WriteBytes(blocks, blockCount);
     }
 }

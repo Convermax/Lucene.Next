@@ -26,7 +26,7 @@ public class PrefixQuery : AutomatonQuery
     /// <summary>
     /// Constructs a query for terms starting with <c>prefix</c> using a defined RewriteMethod
     /// </summary>
-    public PrefixQuery(Term prefix, RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes()), true, rewriteMethod)
+    public PrefixQuery(Term prefix, RewriteMethod rewriteMethod) : base(prefix, ToAutomaton(prefix.Bytes), true, rewriteMethod)
     {
     }
 
@@ -35,20 +35,20 @@ public class PrefixQuery : AutomatonQuery
     /// </summary>
     public static Automaton ToAutomaton(BytesRef prefix)
     {
-        int numStatesAndTransitions = prefix.length + 1;
+        int numStatesAndTransitions = prefix.Length + 1;
         Automaton automaton = new Automaton(numStatesAndTransitions, numStatesAndTransitions);
         int lastState = automaton.CreateState();
-        for (int i = 0; i < prefix.length; i++)
+        for (int i = 0; i < prefix.Length; i++)
         {
             int state = automaton.CreateState();
-            automaton.AddTransition(lastState, state, prefix.bytes[prefix.offset + i] & 0xff);
+            automaton.AddTransition(lastState, state, prefix.Bytes[prefix.Offset + i] & 0xff);
             lastState = state;
         }
 
         automaton.SetAccept(lastState, true);
         automaton.AddTransition(lastState, lastState, 0, 255);
         automaton.FinishState();
-        if (Asserts.Enabled && !automaton.IsDeterministic())
+        if (Asserts.Enabled && !automaton.IsDeterministic)
             throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
@@ -56,10 +56,7 @@ public class PrefixQuery : AutomatonQuery
     /// <summary>
     /// Returns the prefix of this query.
     /// </summary>
-    public virtual Term GetPrefix()
-    {
-        return term;
-    }
+    public virtual Term Prefix => term;
 
     /// <summary>
     /// Prints a user-readable version of this query.
@@ -67,13 +64,13 @@ public class PrefixQuery : AutomatonQuery
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!GetField().Equals(field))
+        if (!Field.Equals(field))
         {
-            buffer.Append(GetField());
+            buffer.Append(Field);
             buffer.Append(':');
         }
 
-        buffer.Append(term.Text());
+        buffer.Append(term.Text);
         buffer.Append('*');
         return buffer.ToString();
     }

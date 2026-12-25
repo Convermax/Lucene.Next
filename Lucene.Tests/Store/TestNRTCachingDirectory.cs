@@ -58,7 +58,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                     }
                 }
 
-                AssertEquals(1 + docCount, r.NumDocs());
+                AssertEquals(1 + docCount, r.NumDocs);
                 IndexSearcher s = NewSearcher(r);
                 // Just make sure search can run; we can't assert
                 // totHits since it could be 0
@@ -83,7 +83,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         r = DirectoryReader.Open(dir);
         foreach (BytesRef id in ids)
         {
-            AssertEquals(1, r.DocFreq(new Term("docid", id)));
+            AssertEquals(1, r.GetDocFreq(new Term("docid", id)));
         }
 
         r.Dispose();
@@ -111,7 +111,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         string name = "foo_bar_0.tmp";
         nrtDir.CreateOutput(name, IOContext.Default).Dispose();
         IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.Default);
-        AssertFalse(name.Equals(@out.GetName()));
+        AssertFalse(name.Equals(@out.Name));
         @out.Dispose();
         nrtDir.Dispose();
         fsDir.Dispose();
@@ -173,9 +173,9 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                     @out.WriteInt(i);
             }
 
-            JUnitAssert.AssertEquals(40, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(40, nrt.RamBytesUsed);
             nrt.DeleteFile(fn);
-            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed);
             // Deletes an unclosed file (write before and after deletion
             using (IndexOutput @out = nrt.CreateOutput(fn, ioContext))
             {
@@ -186,7 +186,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                     @out.WriteInt(i);
             }
 
-            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed());
+            JUnitAssert.AssertEquals(0, nrt.RamBytesUsed);
         }
     }
 }

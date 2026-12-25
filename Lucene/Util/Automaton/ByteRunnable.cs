@@ -33,17 +33,14 @@ public interface IByteRunnable
     /// <summary>
     /// Returns true if this automaton can report match-all-suffix states via <c>IsMatchAllSuffix(int)</c>.
     /// </summary>
-    bool HasMatchAllSuffixStates()
-    {
-        return false;
-    }
+    bool HasMatchAllSuffixStates => false;
 
     /// <summary>
     /// Returns number of states this automaton has, note this may not be an accurate number in case of
     /// NFA
     /// </summary>
     /// <returns>number of states</returns>
-    int GetSize();
+    int Size { get; }
     /// <summary>
     /// Returns true if the given byte array is accepted by this automaton
     /// </summary>

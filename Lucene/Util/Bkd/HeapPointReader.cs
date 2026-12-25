@@ -22,10 +22,7 @@ public sealed class HeapPointReader : IPointReader
         return curRead < end;
     }
 
-    public IPointValue PointValue()
-    {
-        return points(curRead);
-    }
+    public IPointValue PointValue => points(curRead);
 
     public void Dispose()
     {

@@ -28,19 +28,19 @@ public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// <summary>
     /// Return the number of entries in this heap.
     /// </summary>
-    public abstract int Size();
+    public abstract int Count { get; }
     /// <summary>
     /// Return top value in this heap, or null if the heap is empty.
     /// </summary>
-    public abstract DisiWrapper Top();
+    public abstract DisiWrapper Top { get; }
     /// <summary>
     /// Return the 2nd least value in this heap, or null if the heap contains less than 2 values.
     /// </summary>
-    public abstract DisiWrapper Top2();
+    public abstract DisiWrapper Top2 { get; }
     /// <summary>
     /// Get the list of scorers which are on the current doc.
     /// </summary>
-    public abstract DisiWrapper TopList();
+    public abstract DisiWrapper GetTopList();
     /// <summary>
     /// Add a <see cref="DisiWrapper"/> to this queue and return the top entry.
     /// </summary>

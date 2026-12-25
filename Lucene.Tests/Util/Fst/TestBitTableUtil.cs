@@ -82,14 +82,10 @@ public class TestBitTableUtil : LuceneTestCase
             this.bits = bits;
         }
 
-        public override long GetPosition()
+        public override long Position
         {
-            return position;
-        }
-
-        public override void SetPosition(long pos)
-        {
-            position = (int)pos;
+            get => position;
+            set => position = (int)value;
         }
 
         public override byte ReadByte()

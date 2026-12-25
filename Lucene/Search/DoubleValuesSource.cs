@@ -58,7 +58,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// <exception cref="IOException">if an <see cref="IOException"/> occurs</exception>
     public virtual Explanation Explain(LeafReaderContext ctx, int docId, Explanation scoreExplanation)
     {
-        DoubleValues dv = GetValues(ctx, DoubleValuesSource.Constant(scoreExplanation.GetValue().DoubleValue()).GetValues(ctx, null));
+        DoubleValues dv = GetValues(ctx, DoubleValuesSource.Constant(scoreExplanation.Value.DoubleValue).GetValues(ctx, null));
         if (dv.AdvanceExact(docId))
             return Explanation.Match(dv.DoubleValue(), this.ToString());
         return Explanation.NoMatch(this.ToString());
@@ -564,8 +564,8 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
-            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            NumericDocValues values = DocValues.GetNumeric(ctx.Reader, field);
+            DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper(field);
             return new AnonymousDoubleValues2(this, values, skipper);
         }
 
@@ -573,7 +573,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         {
             public override double DoubleValue()
             {
-                return this.pclass.decoder(values.LongValue());
+                return this.pclass.decoder(values.LongValue);
             }
 
             public override bool AdvanceExact(int target)
@@ -585,12 +585,12 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             {
                 if (skipper != null)
                 {
-                    if (target > skipper.MaxDocID(0))
+                    if (target > skipper.GetMaxDocID(0))
                     {
                         skipper.Advance(target);
                     }
 
-                    return skipper.MaxDocID(0);
+                    return skipper.GetMaxDocID(0);
                 }
 
                 return DocIdSetIterator.NoMoreDocs;
@@ -602,16 +602,16 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             /// </summary>
             private int GetLevel(int upTo)
             {
-                int maxDocID = skipper.MaxDocID(0);
+                int maxDocID = skipper.GetMaxDocID(0);
                 if (maxDocID == -1 || maxDocID == DocIdSetIterator.NoMoreDocs)
                 {
                     // the skipper's values may not be read before it is advanced or after it is exhausted
                     return -1;
                 }
 
-                for (int level = 0, numLevels = skipper.NumLevels(); level < numLevels; ++level)
+                for (int level = 0, numLevels = skipper.NumLevels; level < numLevels; ++level)
                 {
-                    int skipperUpTo = skipper.MaxDocID(level);
+                    int skipperUpTo = skipper.GetMaxDocID(level);
                     if (upTo <= skipperUpTo)
                     {
                         return level;
@@ -628,7 +628,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                     int level = GetLevel(upTo);
                     if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.MaxValue(level) : skipper.MinValue(level);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.GetMaxValue(level) : skipper.GetMinValue(level);
                         double bound = this.pclass.decoder(rawBound);
                         // Ahead of Java: #17051, the nearest float may be less than the bound
                         float maxScore = (float)bound;
@@ -646,7 +646,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                     int level = GetLevel(upTo);
                     if (level >= 0)
                     {
-                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.MinValue(level) : skipper.MaxValue(level);
+                        long rawBound = (this.pclass.monotonicity == Monotonicity.Increasing) ? skipper.GetMinValue(level) : skipper.GetMaxValue(level);
                         return (float)this.pclass.decoder(rawBound);
                     }
                 }
@@ -698,15 +698,12 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             this.producer = producer;
         }
 
-        public override bool NeedsScores()
-        {
-            return producer.NeedsScores();
-        }
+        public override bool NeedsScores => producer.NeedsScores();
 
         public override string ToString()
         {
             StringBuilder buffer = new StringBuilder("<");
-            buffer.Append(GetField()).Append(">");
+            buffer.Append(Field).Append(">");
             if (reverse)
                 buffer.Append("!");
             return buffer.ToString();
@@ -720,7 +717,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return this;
             }
 
-            return new DoubleValuesSortField(rewrittenSource, reverse, ((DoubleValuesComparatorSource)GetComparatorSource()).missingValue);
+            return new DoubleValuesSortField(rewrittenSource, reverse, ((DoubleValuesComparatorSource)ComparatorSource).missingValue);
         }
     }
 
@@ -793,19 +790,19 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return converter(@in.values.DoubleValue());
-        }
+        public override long LongValue => converter(@in.values.DoubleValue());
 
         public override bool AdvanceExact(int target)
         {
             return @in.values.AdvanceExact(target);
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -818,9 +815,12 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         private readonly DoubleToLongFunction converter;
@@ -899,7 +899,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            Scorer scorer = weight.Scorer(ctx);
+            Scorer scorer = weight.GetScorer(ctx);
             if (scorer == null)
                 return DoubleValues.Empty;
             return new AnonymousDoubleValues3(scorer);
@@ -918,13 +918,13 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
 
             public override bool AdvanceExact(int doc)
             {
-                if (disi.DocID() < doc)
+                if (disi.DocID < doc)
                 {
                     disi.Advance(doc);
                     tpiMatch = null;
                 }
 
-                if (disi.DocID() == doc)
+                if (disi.DocID == doc)
                 {
                     if (tpi == null)
                     {
@@ -945,8 +945,8 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             public AnonymousDoubleValues3(Scorer scorer)
             {
                 this.scorer = scorer;
-                tpi = scorer.TwoPhaseIterator();
-                disi = (tpi == null) ? scorer.GetEnumerator() : tpi.approximation;
+                tpi = scorer.GetTwoPhaseIterator();
+                disi = (tpi == null) ? scorer.GetIterator() : tpi.approximation;
             }
         }
 

@@ -59,13 +59,13 @@ public class TestAutomatonQuery : LuceneTestCase
         Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
         AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(3, hits.Length);
 
         automaton = Automata.MakeBinaryInterval(NewBytesRef("tea"), true, NewBytesRef("team"), true);
         query = new AutomatonQuery(new Term("category"), automaton, true);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -93,13 +93,13 @@ public class TestAutomatonQuery : LuceneTestCase
         Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
         AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(6, hits.Length);
 
         automaton = Automata.MakeBinaryInterval(NewBytesRef("tea"), true, NewBytesRef("team"), true);
         query = new AutomatonQuery(new Term("category"), automaton, true);
         searcher = NewSearcher(reader);
-        hits = searcher.Search(query, 1000).scoreDocs;
+        hits = searcher.Search(query, 1000).ScoreDocs;
         AssertEquals(2, hits.Length);
 
         writer.Dispose();
@@ -126,7 +126,7 @@ public class TestAutomatonQuery : LuceneTestCase
             JavaSystem.Out.Println("TEST: run aq=" + query);
         }
 
-        return searcher.Search(query, 5).totalHits.value;
+        return searcher.Search(query, 5).TotalHits.Value;
     }
 
     private void AssertAutomatonHits(int expected, Automaton automaton)
@@ -189,7 +189,7 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestRewriteSingleTerm()
     {
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), Automata.MakeString("piece"));
-        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), Fn);
+        Terms terms = MultiTerms.GetTerms(searcher.IndexReader, Fn);
         AssertTrue(aq.GetTermsEnum(terms) is SingleTermsEnum);
         AssertEquals(1, AutomatonQueryNrHits(aq));
     }
@@ -211,9 +211,9 @@ public class TestAutomatonQuery : LuceneTestCase
     public virtual void TestEmptyOptimization()
     {
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), Automata.MakeEmpty());
-        // not yet available: assertTrue(aq.getEnum(searcher.getIndexReader())
+        // not yet available: assertTrue(aq.getEnum(searcher.IndexReader)
         // instanceof EmptyTermEnum);
-        Terms terms = MultiTerms.GetTerms(searcher.GetIndexReader(), Fn);
+        Terms terms = MultiTerms.GetTerms(searcher.IndexReader, Fn);
         AssertSame(TermsEnum.Empty, aq.GetTermsEnum(terms));
         AssertEquals(0, AutomatonQueryNrHits(aq));
     }
@@ -290,7 +290,7 @@ public class TestAutomatonQuery : LuceneTestCase
         // via runAutomaton.automaton; naively summing automaton + compiled would double-count.
         Automaton prefix = PrefixQuery.ToAutomaton(new BytesRef("prefix"));
         AutomatonQuery q = new AutomatonQuery(new Term(Fn, "prefix"), prefix, true);
-        AssertSame(prefix, q.GetCompiled().automaton);
+        AssertSame(prefix, q.Compiled.Automaton);
         AssertRamBytesExcludesSharedAutomaton(q, prefix);
     }
 
@@ -307,11 +307,11 @@ public class TestAutomatonQuery : LuceneTestCase
         nfa.AddTransition(start, a1, 'a', 'a');
         nfa.AddTransition(start, a2, 'a', 'a');
         nfa.FinishState();
-        AssertFalse(nfa.IsDeterministic());
+        AssertFalse(nfa.IsDeterministic);
 
         AutomatonQuery q = new AutomatonQuery(new Term(Fn, "nfa"), nfa, true);
-        AssertNull(q.GetCompiled().automaton);
-        AssertTrue(q.GetCompiled().SharesAutomaton(nfa));
+        AssertNull(q.Compiled.Automaton);
+        AssertTrue(q.Compiled.SharesAutomaton(nfa));
         AssertRamBytesExcludesSharedAutomaton(q, nfa);
     }
 
@@ -322,20 +322,20 @@ public class TestAutomatonQuery : LuceneTestCase
         // this test guards against a future refactor accidentally dropping the outer bytes.
         Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DefaultDeterminizeWorkLimit);
         AutomatonQuery q = new AutomatonQuery(new Term(Fn, "regex"), a);
-        AssertFalse(q.GetCompiled().SharesAutomaton(a));
-        long reported = q.RamBytesUsed();
-        AssertTrue("outer automaton must still contribute on the isBinary=false path", reported >= a.RamBytesUsed());
+        AssertFalse(q.Compiled.SharesAutomaton(a));
+        long reported = q.RamBytesUsed;
+        AssertTrue("outer automaton must still contribute on the isBinary=false path", reported >= a.RamBytesUsed);
         long actual = RamUsageTester.RamUsed(q);
         AssertEquals((double)actual, (double)reported, (double)actual * 0.10);
     }
 
-    // Asserts that ramBytesUsed() does not include the shared Automaton twice.
+    // Asserts that RamBytesUsed does not include the shared Automaton twice.
     // Reported bytes must equal (shallow AutomatonQuery + term + compiled), i.e., the
     // shared automaton is accounted for only once (via compiled). If the bug were
-    // present, reported would be inflated by exactly sharedAutomaton.ramBytesUsed().
+    // present, reported would be inflated by exactly sharedAutomaton.RamBytesUsed.
     private static void AssertRamBytesExcludesSharedAutomaton(AutomatonQuery q, Automaton sharedAutomaton)
     {
-        long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery)) + q.term.RamBytesUsed() + q.GetCompiled().RamBytesUsed();
-        AssertEquals("shared Automaton must not be counted twice (would over-report by " + sharedAutomaton.RamBytesUsed() + " bytes)", expected, q.RamBytesUsed());
+        long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery)) + q.term.RamBytesUsed + q.Compiled.RamBytesUsed;
+        AssertEquals("shared Automaton must not be counted twice (would over-report by " + sharedAutomaton.RamBytesUsed + " bytes)", expected, q.RamBytesUsed);
     }
 }

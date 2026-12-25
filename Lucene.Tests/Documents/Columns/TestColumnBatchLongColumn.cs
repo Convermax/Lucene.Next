@@ -31,7 +31,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -62,11 +62,11 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("sortedNumeric");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(5, dv.NextValue());
         AssertEquals(15, dv.NextValue());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(25, dv.NextValue());
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
@@ -92,7 +92,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("sparse");
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(42, dv.LongValue());
+        AssertEquals(42, dv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -125,7 +125,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("point", pointType, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("point", pointType, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(IntPoint.NewExactQuery("point", 10)));
@@ -145,7 +145,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         // 1D int points + SortedNumeric DV via the compat layer.
         FieldType pointAndDvType = new FieldType();
         pointAndDvType.SetDimensions(1, sizeof(int));
-        pointAndDvType.SetDocValuesType(DocValuesType.SortedNumeric);
+        pointAndDvType.DocValuesType = DocValuesType.SortedNumeric;
         pointAndDvType.Freeze();
         int[] raw = new[]
         {
@@ -165,7 +165,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", pointAndDvType, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", pointAndDvType, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(IntPoint.NewExactQuery("field", 10)));
@@ -199,7 +199,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         {
             42
         };
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("point", pointType, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("point", pointType, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(IntPoint.NewExactQuery("point", 42)));
@@ -216,7 +216,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         // stored + NUMERIC doc values
         FieldType storedNumericType = new FieldType();
         storedNumericType.SetStored(true);
-        storedNumericType.SetDocValuesType(DocValuesType.Numeric);
+        storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         int[] docIds = new[]
         {
@@ -234,11 +234,11 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(values[i], doc.GetField("val").NumericValue().LongValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(values[i], doc.GetField("val").NumericValue.LongValue);
         }
 
         // Verify doc values
@@ -246,7 +246,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -277,11 +277,11 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("stored", storedOnlyType, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(values[i], doc.GetField("stored").NumericValue().LongValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(values[i], doc.GetField("stored").NumericValue.LongValue);
         }
 
         r.Dispose();
@@ -316,15 +316,15 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("pt", storedPointType, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("pt", storedPointType, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — decoded as ints.
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(raw[i], doc.GetField("pt").NumericValue().IntValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(raw[i], doc.GetField("pt").NumericValue.IntValue);
         }
 
         // Verify points
@@ -353,7 +353,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -380,7 +380,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(1, dv.DocValueCount());
+            AssertEquals(1, dv.DocValueCount);
             AssertEquals(values[i], dv.NextValue());
         }
 
@@ -410,14 +410,14 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", NumericDocValuesField.Type, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", NumericDocValuesField.Type, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("val");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(-7, dv.LongValue());
+        AssertEquals(-7, dv.LongValue);
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(9, dv.LongValue());
+        AssertEquals(9, dv.LongValue);
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
         w.Dispose();
@@ -433,7 +433,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
         // LONG kind implies 8-byte point bytes; should fail validation against a 4-byte point type.
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, LongColumn.NumericKindEnum.Long, new int[] { 0 }, new long[] { 1 }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, NumericKind.Long, new int[] { 0 }, new long[] { 1 }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -453,12 +453,12 @@ public class TestColumnBatchLongColumn : LuceneTestCase
     public virtual void TestDenseLongColumnWithStoredFields()
     {
         // Covers the "single column consumed by both passes via fresh cursors" case: a dense
-        // LongColumn with stored+numeric DV. Row pass uses tuples(), column pass uses values().
+        // LongColumn with stored+numeric DV. Row pass uses GetTuples(), column pass uses Values.
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedNumericType = new FieldType();
         storedNumericType.SetStored(true);
-        storedNumericType.SetDocValuesType(DocValuesType.Numeric);
+        storedNumericType.DocValuesType = DocValuesType.Numeric;
         storedNumericType.Freeze();
         long[] values = new long[]
         {
@@ -470,17 +470,17 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(4, new ArrayDenseLongColumn("val", storedNumericType, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < values.Length; i++)
         {
-            AssertEquals(values[i], storedFields.Document(i).GetField("val").NumericValue().LongValue());
+            AssertEquals(values[i], storedFields.GetDocument(i).GetField("val").NumericValue.LongValue);
         }
 
         NumericDocValues dv = leaf.GetNumericDocValues("val");
         for (int i = 0; i < values.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -507,13 +507,13 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Int, new int[] { 0, 1, 2 }, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, NumericKind.Int, new int[] { 0, 1, 2 }, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().IntValue());
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.IntValue);
         }
 
         r.Dispose();
@@ -537,10 +537,10 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, new int[] { 0, 1, 2 }, (long[])raw.Clone())));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().LongValue());
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.LongValue);
         }
 
         r.Dispose();
@@ -567,13 +567,13 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.FloatToSortableInt(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Float, new int[] { 0, 1, 2 }, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, NumericKind.Float, new int[] { 0, 1, 2 }, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().FloatValue(), 0F);
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.FloatValue, 0F);
         }
 
         r.Dispose();
@@ -600,13 +600,13 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.DoubleToSortableLong(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Double, new int[] { 0, 1, 2 }, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, NumericKind.Double, new int[] { 0, 1, 2 }, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().DoubleValue(), 0D);
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.DoubleValue, 0D);
         }
 
         r.Dispose();
@@ -621,7 +621,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetStored(true);
-        type.SetDocValuesType(DocValuesType.Numeric);
+        type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         float[] raw = new[]
         {
@@ -635,14 +635,14 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.FloatToSortableInt(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Float, new int[] { 0, 1, 2 }, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("val", type, NumericKind.Float, new int[] { 0, 1, 2 }, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Stored values decoded as floats.
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().FloatValue(), 0F);
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.FloatValue, 0F);
         }
 
         // NumericDV stores the sortable-int encoding sign-extended to long.
@@ -650,7 +650,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -665,7 +665,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetStored(true);
-        type.SetDocValuesType(DocValuesType.Numeric);
+        type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         int[] raw = new[]
         {
@@ -683,20 +683,20 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().IntValue());
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.IntValue);
         }
 
         NumericDocValues dv = leaf.GetNumericDocValues("val");
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(raw[i], dv.LongValue());
+            AssertEquals(raw[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -711,7 +711,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetStored(true);
-        type.SetDocValuesType(DocValuesType.Numeric);
+        type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         double[] raw = new[]
         {
@@ -729,20 +729,20 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.DoubleToSortableLong(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Double, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Double, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").NumericValue().DoubleValue(), 0D);
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").NumericValue.DoubleValue, 0D);
         }
 
         NumericDocValues dv = leaf.GetNumericDocValues("val");
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -756,7 +756,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(int));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
         int[] raw = new[]
         {
@@ -774,14 +774,14 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("val");
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(1, dv.DocValueCount());
+            AssertEquals(1, dv.DocValueCount);
             AssertEquals(raw[i], dv.NextValue());
         }
 
@@ -800,7 +800,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(long));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
         long[] raw = new[]
         {
@@ -841,7 +841,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(float));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
         float[] raw = new[]
         {
@@ -859,7 +859,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.FloatToSortableInt(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Float, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Float, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // DV stores the sortable-int encoding; decode via sortableIntToFloat.
@@ -886,7 +886,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(double));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
         double[] raw = new[]
         {
@@ -904,7 +904,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.DoubleToSortableLong(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Double, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Double, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("val");
@@ -930,9 +930,9 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         // 2D int: scenario 3 requires 1D.
         FieldType type = new FieldType();
         type.SetDimensions(2, sizeof(int));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Long, new int[] { 0 }, new long[] { 1L }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, NumericKind.Long, new int[] { 0 }, new long[] { 1L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -944,9 +944,9 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         // FLOAT kind requires a 4-byte point field; declaring sizeof(long)  should throw.
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(long));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Float, new int[] { 0 }, new long[] { 1L }))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, NumericKind.Float, new int[] { 0 }, new long[] { 1L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -958,7 +958,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
-        type.SetDocValuesType(DocValuesType.Numeric);
+        type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         float[] raw = new[]
         {
@@ -974,14 +974,14 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.FloatToSortableInt(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.Float, docIds, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayLongColumn("val", type, NumericKind.Float, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("val");
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         r.Dispose();
@@ -1010,7 +1010,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, LongColumn.NumericKindEnum.Int, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, NumericKind.Int, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(raw.Length, searcher.Count(IntPoint.NewRangeQuery("v", int.MinValue, int.MaxValue)));
@@ -1070,7 +1070,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.FloatToSortableInt(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, LongColumn.NumericKindEnum.Float, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, NumericKind.Float, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(raw.Length, searcher.Count(FloatPoint.NewRangeQuery("v", Float.NegativeInfinity, Float.PositiveInfinity)));
@@ -1102,7 +1102,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = NumericUtils.DoubleToSortableLong(raw[i]);
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, LongColumn.NumericKindEnum.Double, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, NumericKind.Double, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(raw.Length, searcher.Count(DoublePoint.NewRangeQuery("v", double.NegativeInfinity, double.PositiveInfinity)));
@@ -1119,7 +1119,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(int));
-        type.SetDocValuesType(DocValuesType.SortedNumeric);
+        type.DocValuesType = DocValuesType.SortedNumeric;
         type.Freeze();
         int[] raw = new[]
         {
@@ -1135,14 +1135,14 @@ public class TestColumnBatchLongColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, LongColumn.NumericKindEnum.Int, values)));
+        w.AddBatch(SimpleBatch(raw.Length, new ArrayDenseLongColumn("v", type, NumericKind.Int, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("v");
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(1, dv.DocValueCount());
+            AssertEquals(1, dv.DocValueCount);
             AssertEquals(raw[i], dv.NextValue());
         }
 
@@ -1161,7 +1161,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(long));
-        type.SetDocValuesType(DocValuesType.Numeric);
+        type.DocValuesType = DocValuesType.Numeric;
         type.Freeze();
         long[] values = new[]
         {
@@ -1178,7 +1178,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LongValue());
+            AssertEquals(values[i], dv.LongValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());

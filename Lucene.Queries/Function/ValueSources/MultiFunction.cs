@@ -16,11 +16,8 @@ public abstract class MultiFunction : ValueSource
         this.sources = sources;
     }
 
-    protected abstract string Name();
-    public override string Description()
-    {
-        return Description(Name(), sources);
-    }
+    protected abstract string Name { get; }
+    public override string Description => Describe(Name, sources);
 
     /// <summary>
     /// Helper utility for <see cref="Lucene.Queries.Function.FunctionValues"/>
@@ -80,7 +77,7 @@ public abstract class MultiFunction : ValueSource
         return values1.Exists(doc) || values2.Exists(doc);
     }
 
-    public static string Description(string name, IList<ValueSource> sources)
+    public static string Describe(string name, IList<ValueSource> sources)
     {
         StringBuilder sb = new StringBuilder();
         sb.Append(name).Append('(');
@@ -129,12 +126,12 @@ public abstract class MultiFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return MultiFunction.ToString(this.pclass.Name(), valsArr, doc);
+            return MultiFunction.ToString(this.pclass.Name, valsArr, doc);
         }
 
         public override ValueFiller GetValueFiller()
         {
-            // TODO: need ValueSource.type() to determine correct type
+            // TODO: need ValueSource.Type to determine correct type
             return base.GetValueFiller();
         }
 
@@ -174,7 +171,7 @@ public abstract class MultiFunction : ValueSource
 
     public override int GetHashCode()
     {
-        return Objects.Hash(sources) + Name().GetHashCode();
+        return Objects.Hash(sources) + Name.GetHashCode();
     }
 
     public override bool Equals(object o)

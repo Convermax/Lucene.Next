@@ -14,9 +14,9 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         this.fields = fields;
         this.negate = negate;
         List<FieldInfo> filteredInfos = new List<FieldInfo>();
-        foreach (FieldInfo fi in @in.GetFieldInfos())
+        foreach (FieldInfo fi in @in.FieldInfos)
         {
-            if (HasField(fi.name))
+            if (HasField(fi.Name))
             {
                 filteredInfos.Add(fi);
             }
@@ -30,14 +30,11 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         return negate ^ fields.Contains(field);
     }
 
-    public override FieldInfos GetFieldInfos()
-    {
-        return fieldInfos;
-    }
+    public override FieldInfos FieldInfos => fieldInfos;
 
-    public override TermVectors TermVectors()
+    public override TermVectors GetTermVectors()
     {
-        TermVectors orig = base.TermVectors();
+        TermVectors orig = base.GetTermVectors();
         return new AnonymousTermVectors(this, orig);
     }
 
@@ -66,9 +63,9 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         }
     }
 
-    public override StoredFields StoredFields()
+    public override StoredFields GetStoredFields()
     {
-        StoredFields orig = base.StoredFields();
+        StoredFields orig = base.GetStoredFields();
         return new AnonymousStoredFields(orig, this);
     }
 
@@ -115,15 +112,15 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
 
         public override Status NeedsField(FieldInfo fieldInfo)
         {
-            return this.pclass.HasField(fieldInfo.name) ? visitor.NeedsField(fieldInfo) : Status.No;
+            return this.pclass.HasField(fieldInfo.Name) ? visitor.NeedsField(fieldInfo) : Status.No;
         }
     }
 
     private sealed class AnonymousStoredFields : StoredFields
     {
-        public override void Document(int docID, StoredFieldVisitor visitor)
+        public override void VisitDocument(int docID, StoredFieldVisitor visitor)
         {
-            orig.Document(docID, new AnonymousStoredFieldVisitor(visitor, pclass));
+            orig.VisitDocument(docID, new AnonymousStoredFieldVisitor(visitor, pclass));
         }
 
         private readonly StoredFields orig;
@@ -136,9 +133,9 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         }
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
-        return HasField(field) ? base.Terms(field) : null;
+        return HasField(field) ? base.GetTerms(field) : null;
     }
 
     public override BinaryDocValues GetBinaryDocValues(string field)
@@ -182,10 +179,13 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             this.pclass = pclass;
         }
 
-        public override int Size()
+        public override int Count
         {
-            // this information is not cheap, return -1 like MultiFields does:
-            return -1;
+            get
+            {
+                // this information is not cheap, return -1 like MultiFields does:
+                return -1;
+            }
         }
 
         public override IEnumerator<string> GetEnumerator()
@@ -207,21 +207,15 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
             }
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            return this.pclass.HasField(field) ? base.Terms(field) : null;
+            return this.pclass.HasField(field) ? base.GetTerms(field) : null;
         }
 
         private readonly FieldFilterLeafReader pclass;
     }
 
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper CoreCacheHelper => null;
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return null;
-    }
+    public override ICacheHelper ReaderCacheHelper => null;
 }

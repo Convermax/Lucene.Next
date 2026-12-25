@@ -35,7 +35,7 @@ public class TestBPIndexReorderer : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
@@ -74,11 +74,11 @@ public class TestBPIndexReorderer : LuceneTestCase
         reorderer.SetMinPartitionSize(1);
         reorderer.SetMaxIters(10);
         CodecReader reordered = reorderer.Reorder(codecReader, dir, pool);
-        string[] ids = new string[codecReader.MaxDoc()];
-        StoredFields storedFields = reordered.StoredFields();
-        for (int i = 0; i < codecReader.MaxDoc(); ++i)
+        string[] ids = new string[codecReader.MaxDoc];
+        StoredFields storedFields = reordered.GetStoredFields();
+        for (int i = 0; i < codecReader.MaxDoc; ++i)
         {
-            ids[i] = storedFields.Document(i)["id"];
+            ids[i] = storedFields.GetDocument(i)["id"];
         }
 
         AssertArrayEquals(new string[] { "1", "2", "4", "6", "3", "5", "7", "8" }, ids);
@@ -112,7 +112,7 @@ public class TestBPIndexReorderer : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         // 0-2
         w.AddDocuments(CreateBlock("1", "lucene", "search", "lucene"));
         // 3
@@ -138,43 +138,43 @@ public class TestBPIndexReorderer : LuceneTestCase
         reorderer.SetMinPartitionSize(1);
         reorderer.SetMaxIters(10);
         CodecReader reordered = reorderer.Reorder(codecReader, dir, pool);
-        StoredFields storedFields = reordered.StoredFields();
-        AssertEquals("2", storedFields.Document(0)["id"]);
-        AssertEquals("1", storedFields.Document(1)["parent_id"]);
-        AssertEquals("0", storedFields.Document(1)["child_id"]);
-        AssertEquals("1", storedFields.Document(2)["parent_id"]);
-        AssertEquals("1", storedFields.Document(2)["child_id"]);
-        AssertEquals("1", storedFields.Document(3)["id"]);
-        AssertEquals("4", storedFields.Document(4)["parent_id"]);
-        AssertEquals("0", storedFields.Document(4)["child_id"]);
-        AssertEquals("4", storedFields.Document(5)["parent_id"]);
-        AssertEquals("1", storedFields.Document(5)["child_id"]);
-        AssertEquals("4", storedFields.Document(6)["id"]);
-        AssertEquals("5", storedFields.Document(7)["parent_id"]);
-        AssertEquals("0", storedFields.Document(7)["child_id"]);
-        AssertEquals("5", storedFields.Document(8)["parent_id"]);
-        AssertEquals("1", storedFields.Document(8)["child_id"]);
-        AssertEquals("5", storedFields.Document(9)["parent_id"]);
-        AssertEquals("2", storedFields.Document(9)["child_id"]);
-        AssertEquals("5", storedFields.Document(10)["id"]);
-        AssertEquals("3", storedFields.Document(11)["parent_id"]);
-        AssertEquals("0", storedFields.Document(11)["child_id"]);
-        AssertEquals("3", storedFields.Document(12)["parent_id"]);
-        AssertEquals("1", storedFields.Document(12)["child_id"]);
-        AssertEquals("3", storedFields.Document(13)["id"]);
-        AssertEquals("7", storedFields.Document(14)["parent_id"]);
-        AssertEquals("0", storedFields.Document(14)["child_id"]);
-        AssertEquals("7", storedFields.Document(15)["parent_id"]);
-        AssertEquals("1", storedFields.Document(15)["child_id"]);
-        AssertEquals("7", storedFields.Document(16)["id"]);
-        AssertEquals("8", storedFields.Document(17)["parent_id"]);
-        AssertEquals("0", storedFields.Document(17)["child_id"]);
-        AssertEquals("8", storedFields.Document(18)["id"]);
-        AssertEquals("6", storedFields.Document(19)["parent_id"]);
-        AssertEquals("0", storedFields.Document(19)["child_id"]);
-        AssertEquals("6", storedFields.Document(20)["parent_id"]);
-        AssertEquals("1", storedFields.Document(20)["child_id"]);
-        AssertEquals("6", storedFields.Document(21)["id"]);
+        StoredFields storedFields = reordered.GetStoredFields();
+        AssertEquals("2", storedFields.GetDocument(0)["id"]);
+        AssertEquals("1", storedFields.GetDocument(1)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(1)["child_id"]);
+        AssertEquals("1", storedFields.GetDocument(2)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(2)["child_id"]);
+        AssertEquals("1", storedFields.GetDocument(3)["id"]);
+        AssertEquals("4", storedFields.GetDocument(4)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(4)["child_id"]);
+        AssertEquals("4", storedFields.GetDocument(5)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(5)["child_id"]);
+        AssertEquals("4", storedFields.GetDocument(6)["id"]);
+        AssertEquals("5", storedFields.GetDocument(7)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(7)["child_id"]);
+        AssertEquals("5", storedFields.GetDocument(8)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(8)["child_id"]);
+        AssertEquals("5", storedFields.GetDocument(9)["parent_id"]);
+        AssertEquals("2", storedFields.GetDocument(9)["child_id"]);
+        AssertEquals("5", storedFields.GetDocument(10)["id"]);
+        AssertEquals("3", storedFields.GetDocument(11)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(11)["child_id"]);
+        AssertEquals("3", storedFields.GetDocument(12)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(12)["child_id"]);
+        AssertEquals("3", storedFields.GetDocument(13)["id"]);
+        AssertEquals("7", storedFields.GetDocument(14)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(14)["child_id"]);
+        AssertEquals("7", storedFields.GetDocument(15)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(15)["child_id"]);
+        AssertEquals("7", storedFields.GetDocument(16)["id"]);
+        AssertEquals("8", storedFields.GetDocument(17)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(17)["child_id"]);
+        AssertEquals("8", storedFields.GetDocument(18)["id"]);
+        AssertEquals("6", storedFields.GetDocument(19)["parent_id"]);
+        AssertEquals("0", storedFields.GetDocument(19)["child_id"]);
+        AssertEquals("6", storedFields.GetDocument(20)["parent_id"]);
+        AssertEquals("1", storedFields.GetDocument(20)["child_id"]);
+        AssertEquals("6", storedFields.GetDocument(21)["id"]);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -203,7 +203,7 @@ public class TestBPIndexReorderer : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
@@ -242,11 +242,11 @@ public class TestBPIndexReorderer : LuceneTestCase
         reorderer.SetMinPartitionSize(1);
         reorderer.SetMaxIters(10);
         CodecReader reordered = reorderer.Reorder(codecReader, dir, null);
-        string[] ids = new string[codecReader.MaxDoc()];
-        StoredFields storedFields = reordered.StoredFields();
-        for (int i = 0; i < codecReader.MaxDoc(); ++i)
+        string[] ids = new string[codecReader.MaxDoc];
+        StoredFields storedFields = reordered.GetStoredFields();
+        for (int i = 0; i < codecReader.MaxDoc; ++i)
         {
-            ids[i] = storedFields.Document(i)["id"];
+            ids[i] = storedFields.GetDocument(i)["id"];
         }
 
         AssertArrayEquals(new string[] { "1", "2", "4", "6", "3", "5", "7", "8" }, ids);
@@ -312,7 +312,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         byte[] outBytes = new byte[len * sizeof(int) + 1];
         ByteArrayDataOutput @out = new ByteArrayDataOutput(outBytes);
         BPIndexReorderer.WriteMonotonicInts(ArrayUtil.CopyOfSubArray(ints, 0, len), len, @out);
-        ByteArrayDataInput @in = new ByteArrayDataInput(outBytes, 0, @out.GetPosition());
+        ByteArrayDataInput @in = new ByteArrayDataInput(outBytes, 0, @out.Position);
         int[] restored = new int[17];
         int restoredLen = BPIndexReorderer.ReadMonotonicInts(@in, restored);
         AssertArrayEquals(ArrayUtil.CopyOfSubArray(ints, 0, len), ArrayUtil.CopyOfSubArray(restored, 0, restoredLen));
@@ -345,7 +345,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                     }
 
                     CodecUtil.WriteFooter(@out);
-                    fileName = @out.GetName();
+                    fileName = @out.Name;
                 }
 
                 Collections.Sort(entryList);

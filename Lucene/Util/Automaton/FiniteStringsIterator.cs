@@ -71,11 +71,11 @@ public class FiniteStringsIterator
         }
 
         this.@string = new IntsRefBuilder();
-        this.pathStates = new JavaBitSet(a.GetNumStates());
-        this.@string.SetLength(0);
+        this.pathStates = new JavaBitSet(a.NumStates);
+        this.@string.Length = 0;
         this.emitEmptyString = a.IsAccept(0);
         // Start iteration with node startState.
-        if (a.GetNumStates() > startState && a.GetNumTransitions(startState) > 0)
+        if (a.NumStates > startState && a.GetNumTransitions(startState) > 0)
         {
             pathStates.Set(startState);
             nodes[0].ResetState(a, startState);
@@ -96,7 +96,7 @@ public class FiniteStringsIterator
             return Empty;
         }
 
-        for (int depth = @string.Length(); depth > 0;)
+        for (int depth = @string.Length; depth > 0;)
         {
             PathNode node = nodes[depth - 1];
             // Get next label leaving the current node:
@@ -104,7 +104,7 @@ public class FiniteStringsIterator
             if (label != -1)
             {
                 @string.SetIntAt(depth - 1, label);
-                int to = node.to;
+                int to = node.To;
                 if (a.GetNumTransitions(to) != 0 && to != endState)
                 {
                     // Now recurse: the destination of this transition has outgoing transitions:
@@ -118,7 +118,7 @@ public class FiniteStringsIterator
                     GrowStack(depth);
                     nodes[depth].ResetState(a, to);
                     depth++;
-                    @string.SetLength(depth);
+                    @string.Length = depth;
                     @string.Grow(depth);
                 }
                 else if (endState == to || a.IsAccept(to))
@@ -130,12 +130,12 @@ public class FiniteStringsIterator
             else
             {
                 // No more transitions leaving this state, pop/return back to previous state:
-                int state = node.state;
+                int state = node.State;
                 if (Asserts.Enabled && !pathStates[state])
                     throw new InvalidOperationException("pathStates[state]");
                 pathStates.Clear(state);
                 depth--;
-                @string.SetLength(depth);
+                @string.Length = depth;
                 if (a.IsAccept(state))
                 {
                     // This transition leads to an accept state, so we save the current string:
@@ -174,29 +174,29 @@ public class FiniteStringsIterator
         /// <summary>
         /// Which state the path node ends on, whose transitions we are enumerating.
         /// </summary>
-        public int state;
+        public int State;
         /// <summary>
         /// Which state the current transition leads to.
         /// </summary>
-        public int to;
+        public int To;
         /// <summary>
         /// Which transition we are on.
         /// </summary>
-        public int transition;
+        public int Transition;
         /// <summary>
         /// Which label we are on, in the min-max range of the current Transition
         /// </summary>
-        public int label;
+        public int Label;
         private readonly Transition t = new Transition();
         public virtual void ResetState(Automaton a, int state)
         {
             if (Asserts.Enabled && !(a.GetNumTransitions(state) != 0))
                 throw new InvalidOperationException("a.GetNumTransitions(state)!=0");
-            this.state = state;
-            transition = 0;
+            this.State = state;
+            Transition = 0;
             a.GetTransition(state, 0, t);
-            label = t.min;
-            to = t.dest;
+            Label = t.Min;
+            To = t.Dest;
         }
 
         /// <summary>
@@ -205,24 +205,24 @@ public class FiniteStringsIterator
         /// </summary>
         public virtual int NextLabel(Automaton a)
         {
-            if (label > t.max)
+            if (Label > t.Max)
             {
                 // We've exhausted the current transition's labels;
                 // move to next transitions:
-                transition++;
-                if (transition >= a.GetNumTransitions(state))
+                Transition++;
+                if (Transition >= a.GetNumTransitions(State))
                 {
                     // We're done iterating transitions leaving this state
-                    label = -1;
+                    Label = -1;
                     return -1;
                 }
 
-                a.GetTransition(state, transition, t);
-                label = t.min;
-                to = t.dest;
+                a.GetTransition(State, Transition, t);
+                Label = t.Min;
+                To = t.Dest;
             }
 
-            return label++;
+            return Label++;
         }
     }
 }

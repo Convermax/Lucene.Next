@@ -58,7 +58,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
         {
             char[] term = termAttribute.Buffer;
             int termLength = termAttribute.Length;
-            lastEndOffset = offsetAttribute.EndOffset();
+            lastEndOffset = offsetAttribute.EndOffset;
             if (termLength > 0 && term[termLength - 1] == '-')
             {
                 // a hyphenated word
@@ -122,7 +122,7 @@ public sealed class HyphenatedWordsFilter : TokenFilter
 
         hyphenated.GetChars(0, length, term, 0);
         termAttribute.SetLength(length);
-        offsetAttribute.SetOffset(offsetAttribute.StartOffset(), lastEndOffset);
+        offsetAttribute.SetOffset(offsetAttribute.StartOffset, lastEndOffset);
         hyphenated.SetLength(0);
     }
 }

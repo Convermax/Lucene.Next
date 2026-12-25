@@ -18,7 +18,7 @@ public sealed class MinimizationOperations
     ///     what to specify.</param>
     public static Automaton Minimize(Automaton a, int determinizeWorkLimit)
     {
-        if (a.GetNumStates() == 0 || (a.IsAccept(0) == false && a.GetNumTransitions(0) == 0))
+        if (a.NumStates == 0 || (a.IsAccept(0) == false && a.GetNumTransitions(0) == 0))
         {
             // Fastmatch for common case
             return new Automaton();
@@ -30,7 +30,7 @@ public sealed class MinimizationOperations
         {
             Transition subt = new Transition();
             a.GetTransition(0, 0, subt);
-            if (subt.dest == 0 && subt.min == Character.MinCodePoint && subt.max == Character.MaxCodePoint)
+            if (subt.Dest == 0 && subt.Min == Character.MinCodePoint && subt.Max == Character.MaxCodePoint)
             {
                 // Accepts all strings
                 return a;
@@ -41,7 +41,7 @@ public sealed class MinimizationOperations
         // a.writeDot("atot");
         // initialize data structures
         int[] sigma = a.GetStartPoints();
-        int sigmaLen = sigma.Length, statesLen = a.GetNumStates();
+        int sigmaLen = sigma.Length, statesLen = a.NumStates;
         IntArrayList[][] reverse = new IntArrayList[statesLen][].Init(sigmaLen);
         IntHashSet[] partition = new IntHashSet[statesLen];
         IntArrayList[] splitblock = new IntArrayList[statesLen];
@@ -68,7 +68,7 @@ public sealed class MinimizationOperations
             int j = a.IsAccept(q) ? 0 : 1;
             partition[j].Add(q);
             block[q] = j;
-            transition.source = q;
+            transition.Source = q;
             transition.transitionUpto = -1;
             for (int x = 0; x < sigmaLen; x++)
             {
@@ -120,8 +120,8 @@ public sealed class MinimizationOperations
         {
             // System.out.println("  cycle pending");
             IntPair ip = pending.RemoveFirstAt();
-            int p = ip.n1;
-            int x = ip.n2;
+            int p = ip.N1;
+            int x = ip.N2;
             // System.out.println("    pop n1=" + ip.n1 + " n2=" + ip.n2);
             pending2.Clear(x * statesLen + p);
             // find states that need to be split off their blocks
@@ -253,7 +253,7 @@ public sealed class MinimizationOperations
             {
                 a.GetNextTransition(t);
                 // System.out.println("  add trans");
-                result.AddTransition(n, stateMap[t.dest], t.min, t.max);
+                result.AddTransition(n, stateMap[t.Dest], t.Min, t.Max);
             }
         }
 
@@ -261,7 +261,7 @@ public sealed class MinimizationOperations
         return Operations.RemoveDeadStates(result);
     }
 
-    record IntPair(int n1, int n2)
+    record IntPair(int N1, int N2)
     {
     }
 

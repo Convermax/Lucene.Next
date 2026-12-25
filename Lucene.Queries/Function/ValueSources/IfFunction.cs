@@ -108,10 +108,7 @@ public class IfFunction : BoolFunction
         }
     }
 
-    public override string Description()
-    {
-        return "if(" + ifSource.Description() + ',' + trueSource.Description() + ',' + falseSource + ')';
-    }
+    public override string Description => "if(" + ifSource.Description + ',' + trueSource.Description + ',' + falseSource + ')';
 
     public override int GetHashCode()
     {

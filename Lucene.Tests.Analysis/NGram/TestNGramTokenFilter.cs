@@ -142,7 +142,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
         }
 
         input.End();
-        AssertEquals(4, posIncAtt.GetPositionIncrement());
+        AssertEquals(4, posIncAtt.PositionIncrement);
     }
 
     /// <summary>
@@ -215,8 +215,8 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             if (codePointCount < minGram && preserveOriginal)
             {
                 AssertTrue(tk.IncrementToken());
-                AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length, offsetAtt.EndOffset());
+                AssertEquals(0, offsetAtt.StartOffset);
+                AssertEquals(s.Length, offsetAtt.EndOffset);
                 AssertEquals(s, termAtt.ToString());
             }
 
@@ -225,8 +225,8 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
                 for (int end = start + minGram; end <= Math.Min(codePointCount, start + maxGram); ++end)
                 {
                     AssertTrue(tk.IncrementToken());
-                    AssertEquals(0, offsetAtt.StartOffset());
-                    AssertEquals(s.Length, offsetAtt.EndOffset());
+                    AssertEquals(0, offsetAtt.StartOffset);
+                    AssertEquals(s.Length, offsetAtt.EndOffset);
                     int startIndex = Character.OffsetByCodePoints(s, 0, start);
                     int endIndex = Character.OffsetByCodePoints(s, 0, end);
                     AssertEquals(s.Substring(startIndex, endIndex - startIndex), termAtt.ToString());
@@ -236,8 +236,8 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             if (codePointCount > maxGram && preserveOriginal)
             {
                 AssertTrue(tk.IncrementToken());
-                AssertEquals(0, offsetAtt.StartOffset());
-                AssertEquals(s.Length, offsetAtt.EndOffset());
+                AssertEquals(0, offsetAtt.StartOffset);
+                AssertEquals(s.Length, offsetAtt.EndOffset);
                 AssertEquals(s, termAtt.ToString());
             }
 

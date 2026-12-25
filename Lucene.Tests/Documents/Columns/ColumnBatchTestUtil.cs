@@ -43,15 +43,9 @@ public class ColumnBatchTestUtil
 
     private sealed class AnonymousColumnBatch : ColumnBatch
     {
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
-        public override IEnumerable<Column> Columns()
-        {
-            return ListUtils.Of(columns);
-        }
+        public override IEnumerable<Column> Columns => ListUtils.Of(columns);
 
         private readonly int numDocs;
         private readonly Column[] columns;
@@ -66,7 +60,7 @@ public class ColumnBatchTestUtil
     {
         private readonly int[] docIds;
         private readonly long[] values;
-        public ArrayLongColumn(string name, IIndexableFieldType fieldType, int[] docIds, long[] values) : base(name, fieldType, DensityEnum.Sparse)
+        public ArrayLongColumn(string name, IIndexableFieldType fieldType, int[] docIds, long[] values) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -74,7 +68,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public ArrayLongColumn(string name, IIndexableFieldType fieldType, NumericKindEnum numericKind, int[] docIds, long[] values) : base(name, fieldType, DensityEnum.Sparse, numericKind)
+        public ArrayLongColumn(string name, IIndexableFieldType fieldType, NumericKind numericKind, int[] docIds, long[] values) : base(name, fieldType, Density.Sparse, numericKind)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -82,7 +76,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public override LongTupleCursor Tuples()
+        public override LongTupleCursor GetTuples()
         {
             return new AnonymousLongTupleCursor(this);
         }
@@ -96,10 +90,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override long LongValue()
-            {
-                return this.pclass.values[pos];
-            }
+            public override long LongValue => this.pclass.values[pos];
 
             private readonly ArrayLongColumn pclass;
             public AnonymousLongTupleCursor(ArrayLongColumn pclass)
@@ -118,7 +109,7 @@ public class ColumnBatchTestUtil
         {
         }
 
-        public ArrayBinaryColumn(string name, IIndexableFieldType fieldType, int[] docIds, BytesRef[] values, StoredValueType storedType) : base(name, fieldType, DensityEnum.Sparse)
+        public ArrayBinaryColumn(string name, IIndexableFieldType fieldType, int[] docIds, BytesRef[] values, StoredValueType storedType) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -127,12 +118,9 @@ public class ColumnBatchTestUtil
             this.storedType = storedType;
         }
 
-        public override StoredValueType StoredType()
-        {
-            return storedType;
-        }
+        public override StoredValueType StoredType => storedType;
 
-        public override ObjectTupleCursor<BytesRef> Tuples()
+        public override ObjectTupleCursor<BytesRef> GetTuples()
         {
             return new AnonymousObjectTupleCursor(this);
         }
@@ -146,10 +134,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override BytesRef Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override BytesRef Value => this.pclass.values[pos];
 
             private readonly ArrayBinaryColumn pclass;
             public AnonymousObjectTupleCursor(ArrayBinaryColumn pclass)
@@ -166,7 +151,7 @@ public class ColumnBatchTestUtil
     {
         private readonly int[] docIds;
         private readonly TokenStream[] streams;
-        public ArrayTokenStreamColumn(string name, IIndexableFieldType fieldType, int[] docIds, TokenStream[] streams) : base(name, fieldType, DensityEnum.Sparse)
+        public ArrayTokenStreamColumn(string name, IIndexableFieldType fieldType, int[] docIds, TokenStream[] streams) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == streams.Length))
                 throw new InvalidOperationException("docIds.length==streams.length");
@@ -174,7 +159,7 @@ public class ColumnBatchTestUtil
             this.streams = streams;
         }
 
-        public override ObjectTupleCursor<TokenStream> Tuples()
+        public override ObjectTupleCursor<TokenStream> GetTuples()
         {
             return new AnonymousObjectTupleCursor1(this);
         }
@@ -188,10 +173,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override TokenStream Value()
-            {
-                return this.pclass.streams[pos];
-            }
+            public override TokenStream Value => this.pclass.streams[pos];
 
             private readonly ArrayTokenStreamColumn pclass;
             public AnonymousObjectTupleCursor1(ArrayTokenStreamColumn pclass)
@@ -207,12 +189,12 @@ public class ColumnBatchTestUtil
     public class ArrayDenseBinaryColumn : BinaryColumn
     {
         private readonly BytesRef[] values;
-        public ArrayDenseBinaryColumn(string name, IIndexableFieldType fieldType, BytesRef[] values) : base(name, fieldType, DensityEnum.Dense)
+        public ArrayDenseBinaryColumn(string name, IIndexableFieldType fieldType, BytesRef[] values) : base(name, fieldType, Density.Dense)
         {
             this.values = values;
         }
 
-        public override ObjectTupleCursor<BytesRef> Tuples()
+        public override ObjectTupleCursor<BytesRef> GetTuples()
         {
             return new AnonymousObjectTupleCursor2(this);
         }
@@ -226,10 +208,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override BytesRef Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override BytesRef Value => this.pclass.values[pos];
 
             private readonly ArrayDenseBinaryColumn pclass;
             public AnonymousObjectTupleCursor2(ArrayDenseBinaryColumn pclass)
@@ -238,10 +217,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override BytesRefValuesCursor Values()
-        {
-            return new AnonymousBytesRefValuesCursor(values.Length, this);
-        }
+        public override BytesRefValuesCursor Values => new AnonymousBytesRefValuesCursor(values.Length, this);
 
         private sealed class AnonymousBytesRefValuesCursor : BytesRefValuesCursor
         {
@@ -278,7 +254,7 @@ public class ColumnBatchTestUtil
         /// <param name = "packed">flat array of {@code n * width} bytes; {@code packed[i*width..(i+1)*width)} is
         ///     the value for batch-local doc-id {@code i}.</param>
         /// <param name = "width">number of bytes per value</param>
-        public ContiguousDenseBinaryColumn(string name, IIndexableFieldType fieldType, byte[] packed, int width) : base(name, fieldType, DensityEnum.Dense)
+        public ContiguousDenseBinaryColumn(string name, IIndexableFieldType fieldType, byte[] packed, int width) : base(name, fieldType, Density.Dense)
         {
             if (Asserts.Enabled && !(packed.Length % width == 0))
                 throw new InvalidOperationException("packed.length must be a multiple of width");
@@ -287,7 +263,7 @@ public class ColumnBatchTestUtil
             this.n = packed.Length / width;
         }
 
-        public override ObjectTupleCursor<BytesRef> Tuples()
+        public override ObjectTupleCursor<BytesRef> GetTuples()
         {
             return new AnonymousObjectTupleCursor3(this);
         }
@@ -301,17 +277,14 @@ public class ColumnBatchTestUtil
                 pos++;
                 if (pos < this.pclass.n)
                 {
-                    @ref.offset = pos * this.pclass.width;
+                    @ref.Offset = pos * this.pclass.width;
                     return pos;
                 }
 
                 return DocIdSetIterator.NoMoreDocs;
             }
 
-            public override BytesRef Value()
-            {
-                return @ref;
-            }
+            public override BytesRef Value => @ref;
 
             private readonly ContiguousDenseBinaryColumn pclass;
             public AnonymousObjectTupleCursor3(ContiguousDenseBinaryColumn pclass)
@@ -321,10 +294,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override BytesRefValuesCursor Values()
-        {
-            return new AnonymousBytesRefValuesCursor1(n, this);
-        }
+        public override BytesRefValuesCursor Values => new AnonymousBytesRefValuesCursor1(n, this);
 
         private sealed class AnonymousBytesRefValuesCursor1 : BytesRefValuesCursor
         {
@@ -337,7 +307,7 @@ public class ColumnBatchTestUtil
                     throw new InvalidOperationException("BytesRefValuesCursor exhausted: size=" + this.pclass.n);
                 }
 
-                @ref.offset = consumed * this.pclass.width;
+                @ref.Offset = consumed * this.pclass.width;
                 consumed++;
                 return @ref;
             }
@@ -371,17 +341,17 @@ public class ColumnBatchTestUtil
     public class ArrayDenseLongColumn : LongColumn
     {
         private readonly long[] values;
-        public ArrayDenseLongColumn(string name, IIndexableFieldType fieldType, long[] values) : base(name, fieldType, DensityEnum.Dense)
+        public ArrayDenseLongColumn(string name, IIndexableFieldType fieldType, long[] values) : base(name, fieldType, Density.Dense)
         {
             this.values = values;
         }
 
-        public ArrayDenseLongColumn(string name, IIndexableFieldType fieldType, NumericKindEnum numericKind, long[] values) : base(name, fieldType, DensityEnum.Dense, numericKind)
+        public ArrayDenseLongColumn(string name, IIndexableFieldType fieldType, NumericKind numericKind, long[] values) : base(name, fieldType, Density.Dense, numericKind)
         {
             this.values = values;
         }
 
-        public override LongTupleCursor Tuples()
+        public override LongTupleCursor GetTuples()
         {
             return new AnonymousLongTupleCursor1(this);
         }
@@ -395,10 +365,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override long LongValue()
-            {
-                return this.pclass.values[pos];
-            }
+            public override long LongValue => this.pclass.values[pos];
 
             private readonly ArrayDenseLongColumn pclass;
             public AnonymousLongTupleCursor1(ArrayDenseLongColumn pclass)
@@ -407,10 +374,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override LongValuesCursor Values()
-        {
-            return new AnonymousLongValuesCursor(values.Length, this);
-        }
+        public override LongValuesCursor Values => new AnonymousLongValuesCursor(values.Length, this);
 
         private sealed class AnonymousLongValuesCursor : LongValuesCursor
         {
@@ -448,7 +412,7 @@ public class ColumnBatchTestUtil
     {
         private readonly int[] docIds;
         private readonly float[][] values;
-        public ArrayFloatVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, float[][] values) : base(name, fieldType, DensityEnum.Sparse)
+        public ArrayFloatVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, float[][] values) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -456,7 +420,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public override ObjectTupleCursor<float[]> Tuples()
+        public override ObjectTupleCursor<float[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor4(this);
         }
@@ -470,10 +434,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override float[] Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override float[] Value => this.pclass.values[pos];
 
             private readonly ArrayFloatVectorColumn pclass;
             public AnonymousObjectTupleCursor4(ArrayFloatVectorColumn pclass)
@@ -487,7 +448,7 @@ public class ColumnBatchTestUtil
     {
         private readonly int[] docIds;
         private readonly byte[][] values;
-        public ArrayByteVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, byte[][] values) : base(name, fieldType, DensityEnum.Sparse)
+        public ArrayByteVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, byte[][] values) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -495,7 +456,7 @@ public class ColumnBatchTestUtil
             this.values = values;
         }
 
-        public override ObjectTupleCursor<byte[]> Tuples()
+        public override ObjectTupleCursor<byte[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor5(this);
         }
@@ -509,10 +470,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override byte[] Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override byte[] Value => this.pclass.values[pos];
 
             private readonly ArrayByteVectorColumn pclass;
             public AnonymousObjectTupleCursor5(ArrayByteVectorColumn pclass)
@@ -527,13 +485,13 @@ public class ColumnBatchTestUtil
         private readonly float[][] values;
         private readonly bool bulkFill;
 
-        public ArrayDenseFloatVectorColumn(string name, IIndexableFieldType fieldType, float[][] values) : base(name, fieldType, DensityEnum.Dense)
+        public ArrayDenseFloatVectorColumn(string name, IIndexableFieldType fieldType, float[][] values) : base(name, fieldType, Density.Dense)
         {
             this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
-        public override ObjectTupleCursor<float[]> Tuples()
+        public override ObjectTupleCursor<float[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor6(this);
         }
@@ -547,10 +505,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override float[] Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override float[] Value => this.pclass.values[pos];
 
             private readonly ArrayDenseFloatVectorColumn pclass;
             public AnonymousObjectTupleCursor6(ArrayDenseFloatVectorColumn pclass)
@@ -559,10 +514,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override VectorValuesCursor<float[]> Values()
-        {
-            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
-        }
+        public override VectorValuesCursor<float[]> Values => VectorValuesCursor(values, FieldType.VectorDimension, bulkFill);
     }
 
     public class ArrayDenseByteVectorColumn : VectorColumn<byte[]>
@@ -570,13 +522,13 @@ public class ColumnBatchTestUtil
         private readonly byte[][] values;
         private readonly bool bulkFill;
 
-        public ArrayDenseByteVectorColumn(string name, IIndexableFieldType fieldType, byte[][] values) : base(name, fieldType, DensityEnum.Dense)
+        public ArrayDenseByteVectorColumn(string name, IIndexableFieldType fieldType, byte[][] values) : base(name, fieldType, Density.Dense)
         {
             this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
-        public override ObjectTupleCursor<byte[]> Tuples()
+        public override ObjectTupleCursor<byte[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor7(this);
         }
@@ -590,10 +542,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override byte[] Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override byte[] Value => this.pclass.values[pos];
 
             private readonly ArrayDenseByteVectorColumn pclass;
             public AnonymousObjectTupleCursor7(ArrayDenseByteVectorColumn pclass)
@@ -602,10 +551,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override VectorValuesCursor<byte[]> Values()
-        {
-            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
-        }
+        public override VectorValuesCursor<byte[]> Values => VectorValuesCursor(values, FieldType.VectorDimension, bulkFill);
     }
 
     public class ArrayDenseFloat16VectorColumn : VectorColumn<short[]>
@@ -613,13 +559,13 @@ public class ColumnBatchTestUtil
         private readonly short[][] values;
         private readonly bool bulkFill;
 
-        public ArrayDenseFloat16VectorColumn(string name, IIndexableFieldType fieldType, short[][] values) : base(name, fieldType, Column.DensityEnum.Dense)
+        public ArrayDenseFloat16VectorColumn(string name, IIndexableFieldType fieldType, short[][] values) : base(name, fieldType, Density.Dense)
         {
             this.bulkFill = LuceneTestCase.Random().NextBoolean();
             this.values = values;
         }
 
-        public override ObjectTupleCursor<short[]> Tuples()
+        public override ObjectTupleCursor<short[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor10(this);
         }
@@ -634,16 +580,10 @@ public class ColumnBatchTestUtil
                 return pos < pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override short[] Value()
-            {
-                return pclass.values[pos];
-            }
+            public override short[] Value => pclass.values[pos];
         }
 
-        public override VectorValuesCursor<short[]> Values()
-        {
-            return VectorValuesCursor(values, FieldType().VectorDimension(), bulkFill);
-        }
+        public override VectorValuesCursor<short[]> Values => VectorValuesCursor(values, FieldType.VectorDimension, bulkFill);
     }
 
     /// <summary>
@@ -684,9 +624,9 @@ public class ColumnBatchTestUtil
 
         private void Advance(int count)
         {
-            if (count > Size() - pos)
+            if (count > Count - pos)
             {
-                throw new InvalidOperationException("cannot consume " + count + " vectors; " + pos + " of " + Size() + " consumed");
+                throw new InvalidOperationException("cannot consume " + count + " vectors; " + pos + " of " + Count + " consumed");
             }
 
             pos += count;
@@ -726,7 +666,7 @@ public class ColumnBatchTestUtil
         private readonly long[] values;
         private readonly int throwAt;
         private readonly Exception exception;
-        public ThrowingLongColumn(string name, IIndexableFieldType fieldType, int[] docIds, long[] values, int throwAt, Exception exception) : base(name, fieldType, DensityEnum.Sparse)
+        public ThrowingLongColumn(string name, IIndexableFieldType fieldType, int[] docIds, long[] values, int throwAt, Exception exception) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -736,7 +676,7 @@ public class ColumnBatchTestUtil
             this.exception = exception;
         }
 
-        public override LongTupleCursor Tuples()
+        public override LongTupleCursor GetTuples()
         {
             return new AnonymousLongTupleCursor2(this);
         }
@@ -755,10 +695,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override long LongValue()
-            {
-                return this.pclass.values[pos];
-            }
+            public override long LongValue => this.pclass.values[pos];
 
             private readonly ThrowingLongColumn pclass;
             public AnonymousLongTupleCursor2(ThrowingLongColumn pclass)
@@ -777,14 +714,14 @@ public class ColumnBatchTestUtil
         private readonly long[] values;
         private readonly int throwAt;
         private readonly Exception exception;
-        public ThrowingDenseLongColumn(string name, IIndexableFieldType fieldType, long[] values, int throwAt, Exception exception) : base(name, fieldType, DensityEnum.Dense)
+        public ThrowingDenseLongColumn(string name, IIndexableFieldType fieldType, long[] values, int throwAt, Exception exception) : base(name, fieldType, Density.Dense)
         {
             this.values = values;
             this.throwAt = throwAt;
             this.exception = exception;
         }
 
-        public override LongTupleCursor Tuples()
+        public override LongTupleCursor GetTuples()
         {
             return new AnonymousLongTupleCursor3(this);
         }
@@ -798,10 +735,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.values.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override long LongValue()
-            {
-                return this.pclass.values[pos];
-            }
+            public override long LongValue => this.pclass.values[pos];
 
             private readonly ThrowingDenseLongColumn pclass;
             public AnonymousLongTupleCursor3(ThrowingDenseLongColumn pclass)
@@ -810,10 +744,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override LongValuesCursor Values()
-        {
-            return new AnonymousLongValuesCursor1(values.Length, this);
-        }
+        public override LongValuesCursor Values => new AnonymousLongValuesCursor1(values.Length, this);
 
         private sealed class AnonymousLongValuesCursor1 : LongValuesCursor
         {
@@ -858,7 +789,7 @@ public class ColumnBatchTestUtil
         private readonly BytesRef[] values;
         private readonly int throwAt;
         private readonly Exception exception;
-        public ThrowingBinaryColumn(string name, IIndexableFieldType fieldType, int[] docIds, BytesRef[] values, int throwAt, Exception exception) : base(name, fieldType, DensityEnum.Sparse)
+        public ThrowingBinaryColumn(string name, IIndexableFieldType fieldType, int[] docIds, BytesRef[] values, int throwAt, Exception exception) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -868,7 +799,7 @@ public class ColumnBatchTestUtil
             this.exception = exception;
         }
 
-        public override ObjectTupleCursor<BytesRef> Tuples()
+        public override ObjectTupleCursor<BytesRef> GetTuples()
         {
             return new AnonymousObjectTupleCursor8(this);
         }
@@ -887,10 +818,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override BytesRef Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override BytesRef Value => this.pclass.values[pos];
 
             private readonly ThrowingBinaryColumn pclass;
             public AnonymousObjectTupleCursor8(ThrowingBinaryColumn pclass)
@@ -909,7 +837,7 @@ public class ColumnBatchTestUtil
         private readonly float[][] values;
         private readonly int throwAt;
         private readonly Exception exception;
-        public ThrowingFloatVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, float[][] values, int throwAt, Exception exception) : base(name, fieldType, DensityEnum.Sparse)
+        public ThrowingFloatVectorColumn(string name, IIndexableFieldType fieldType, int[] docIds, float[][] values, int throwAt, Exception exception) : base(name, fieldType, Density.Sparse)
         {
             if (Asserts.Enabled && !(docIds.Length == values.Length))
                 throw new InvalidOperationException("docIds.length==values.length");
@@ -919,7 +847,7 @@ public class ColumnBatchTestUtil
             this.exception = exception;
         }
 
-        public override ObjectTupleCursor<float[]> Tuples()
+        public override ObjectTupleCursor<float[]> GetTuples()
         {
             return new AnonymousObjectTupleCursor9(this);
         }
@@ -938,10 +866,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override float[] Value()
-            {
-                return this.pclass.values[pos];
-            }
+            public override float[] Value => this.pclass.values[pos];
 
             private readonly ThrowingFloatVectorColumn pclass;
             public AnonymousObjectTupleCursor9(ThrowingFloatVectorColumn pclass)
@@ -963,7 +888,7 @@ public class ColumnBatchTestUtil
         {
         }
 
-        public ArrayDictionaryColumn(string name, IIndexableFieldType fieldType, IList<BytesRef> dictionary, int[] docIds, int[] ords, StoredValueType storedType) : base(name, fieldType, DensityEnum.Sparse, dictionary)
+        public ArrayDictionaryColumn(string name, IIndexableFieldType fieldType, IList<BytesRef> dictionary, int[] docIds, int[] ords, StoredValueType storedType) : base(name, fieldType, Density.Sparse, dictionary)
         {
             if (Asserts.Enabled && !(docIds.Length == ords.Length))
                 throw new InvalidOperationException("docIds.length==ords.length");
@@ -972,12 +897,9 @@ public class ColumnBatchTestUtil
             this.storedType = storedType;
         }
 
-        public override StoredValueType StoredType()
-        {
-            return storedType;
-        }
+        public override StoredValueType StoredType => storedType;
 
-        public override OrdinalsTupleCursor Tuples()
+        public override OrdinalsTupleCursor GetTuples()
         {
             return new AnonymousOrdinalsTupleCursor(this);
         }
@@ -991,10 +913,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.docIds.Length ? this.pclass.docIds[pos] : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override int OrdValue()
-            {
-                return this.pclass.ords[pos];
-            }
+            public override int OrdValue => this.pclass.ords[pos];
 
             private readonly ArrayDictionaryColumn pclass;
             public AnonymousOrdinalsTupleCursor(ArrayDictionaryColumn pclass)
@@ -1010,12 +929,12 @@ public class ColumnBatchTestUtil
     public class ArrayDenseDictionaryColumn : DictionaryColumn
     {
         private readonly int[] ords;
-        public ArrayDenseDictionaryColumn(string name, IIndexableFieldType fieldType, IList<BytesRef> dictionary, int[] ords) : base(name, fieldType, DensityEnum.Dense, dictionary)
+        public ArrayDenseDictionaryColumn(string name, IIndexableFieldType fieldType, IList<BytesRef> dictionary, int[] ords) : base(name, fieldType, Density.Dense, dictionary)
         {
             this.ords = ords;
         }
 
-        public override OrdinalsTupleCursor Tuples()
+        public override OrdinalsTupleCursor GetTuples()
         {
             return new AnonymousOrdinalsTupleCursor1(this);
         }
@@ -1029,10 +948,7 @@ public class ColumnBatchTestUtil
                 return pos < this.pclass.ords.Length ? pos : DocIdSetIterator.NoMoreDocs;
             }
 
-            public override int OrdValue()
-            {
-                return this.pclass.ords[pos];
-            }
+            public override int OrdValue => this.pclass.ords[pos];
 
             private readonly ArrayDenseDictionaryColumn pclass;
             public AnonymousOrdinalsTupleCursor1(ArrayDenseDictionaryColumn pclass)
@@ -1041,10 +957,7 @@ public class ColumnBatchTestUtil
             }
         }
 
-        public override OrdinalsCursor Values()
-        {
-            return new AnonymousOrdinalsCursor(ords.Length, this);
-        }
+        public override OrdinalsCursor Values => new AnonymousOrdinalsCursor(ords.Length, this);
 
         private sealed class AnonymousOrdinalsCursor : OrdinalsCursor
         {

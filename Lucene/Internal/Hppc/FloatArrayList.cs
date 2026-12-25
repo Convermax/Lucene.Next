@@ -24,7 +24,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// </summary>
     public static readonly float[] EmptyArray = new float[0];
     /// <summary>
-    /// Internal array for storing the list. The array may be larger than the current size (<see cref="Size()"/>).
+    /// Internal array for storing the list. The array may be larger than the current size (<see cref="Count"/>).
     /// </summary>
     public float[] buffer;
     /// <summary>
@@ -51,7 +51,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// <summary>
     /// Creates a new list from the elements of another list in its iteration order.
     /// </summary>
-    public FloatArrayList(FloatArrayList list) : this(list.Size())
+    public FloatArrayList(FloatArrayList list) : this(list.Count)
     {
         AddAll(list);
     }
@@ -123,8 +123,8 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
 
     public virtual void Insert(int index, float e1)
     {
-        if (Asserts.Enabled && !(index >= 0 && index <= Size()))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
+        if (Asserts.Enabled && !(index >= 0 && index <= Count))
+            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Count + "].");
         EnsureBufferSpace(1);
         Array.Copy(buffer, index, buffer, index + 1, elementsCount - index);
         buffer[index] = e1;
@@ -133,15 +133,15 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
 
     public virtual float Get(int index)
     {
-        if (Asserts.Enabled && !(index >= 0 && index < Size()))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+        if (Asserts.Enabled && !(index >= 0 && index < Count))
+            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Count + ").");
         return buffer[index];
     }
 
     public virtual float Set(int index, float e1)
     {
-        if (Asserts.Enabled && !(index >= 0 && index < Size()))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+        if (Asserts.Enabled && !(index >= 0 && index < Count))
+            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Count + ").");
         float v = buffer[index];
         buffer[index] = e1;
         return v;
@@ -152,8 +152,8 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// </summary>
     public virtual float RemoveAt(int index)
     {
-        if (Asserts.Enabled && !(index >= 0 && index < Size()))
-            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
+        if (Asserts.Enabled && !(index >= 0 && index < Count))
+            throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Count + ").");
         float v = buffer[index];
         Array.Copy(buffer, index + 1, buffer, index, --elementsCount - index);
         return v;
@@ -164,7 +164,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// </summary>
     public virtual float RemoveLast()
     {
-        if (Asserts.Enabled && !(!IsEmpty()))
+        if (Asserts.Enabled && !(!IsEmpty))
             throw new InvalidOperationException("List is empty");
         return buffer[--elementsCount];
     }
@@ -175,10 +175,10 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// </summary>
     public virtual void RemoveRange(int fromIndex, int toIndex)
     {
-        if (Asserts.Enabled && !(fromIndex >= 0 && fromIndex <= Size()))
-            throw new InvalidOperationException("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
-        if (Asserts.Enabled && !(toIndex >= 0 && toIndex <= Size()))
-            throw new InvalidOperationException("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
+        if (Asserts.Enabled && !(fromIndex >= 0 && fromIndex <= Count))
+            throw new InvalidOperationException("Index " + fromIndex + " out of bounds [" + 0 + ", " + Count + ").");
+        if (Asserts.Enabled && !(toIndex >= 0 && toIndex <= Count))
+            throw new InvalidOperationException("Index " + toIndex + " out of bounds [" + 0 + ", " + Count + "].");
         if (Asserts.Enabled && !(fromIndex <= toIndex))
             throw new InvalidOperationException("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
         Array.Copy(buffer, toIndex, buffer, fromIndex, elementsCount - toIndex);
@@ -276,10 +276,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
         return -1;
     }
 
-    public virtual bool IsEmpty()
-    {
-        return elementsCount == 0;
-    }
+    public virtual bool IsEmpty => elementsCount == 0;
 
     /// <summary>
     /// Ensure this container can hold at least the given number of elements without resizing its
@@ -290,7 +287,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     {
         if (expectedElements > buffer.Length)
         {
-            EnsureBufferSpace(expectedElements - Size());
+            EnsureBufferSpace(expectedElements - Count);
         }
     }
 
@@ -333,17 +330,14 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
         this.elementsCount = newSize;
     }
 
-    public virtual int Size()
-    {
-        return elementsCount;
-    }
+    public virtual int Count => elementsCount;
 
     /// <summary>
     /// Trim the internal buffer to the current size.
     /// </summary>
     public virtual void TrimToSize()
     {
-        if (Size() != this.buffer.Length)
+        if (Count != this.buffer.Length)
         {
             this.buffer = ToArray();
         }
@@ -420,7 +414,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
     /// </summary>
     protected internal virtual bool EqualElements(FloatArrayList other)
     {
-        int max = Size();
+        int max = Count;
         if (other.Count() != max)
         {
             return false;
@@ -445,10 +439,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
         return Arrays.ToString(this.ToArray());
     }
 
-    public virtual long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
-    }
+    public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(buffer);
 
     /// <summary>
     /// Sorts the elements in this list and returns this list.
@@ -501,12 +492,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, IAccountable
 
     public virtual IPeekableEnumerator<FloatCursor> GetEnumerator()
     {
-        return new ValueIterator(buffer, Size());
+        return new ValueIterator(buffer, Count);
     }
 
     IEnumerator<FloatCursor> IEnumerable<FloatCursor>.GetEnumerator()
     {
-        return new ValueIterator(buffer, Size());
+        return new ValueIterator(buffer, Count);
     }
 
     // Create a list from a variable number of arguments or an array of <code>int</code>. The elements

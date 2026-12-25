@@ -27,27 +27,30 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// </summary>
     protected AbstractRangeQueryNode()
     {
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
     }
 
     /// <returns>the field associated with this node</returns>
     /// <seealso cref="IFieldableNode"/>
-    public virtual ICharSequence GetField()
+    public virtual ICharSequence Field
     {
-        ICharSequence field = null;
-        T lower = GetLowerBound();
-        T upper = GetUpperBound();
-        if (lower != null)
+        get
         {
-            field = lower.GetField();
-        }
-        else if (upper != null)
-        {
-            field = upper.GetField();
-        }
+            ICharSequence @field = null;
+            T lower = LowerBound;
+            T upper = UpperBound;
+            if (lower != null)
+            {
+                @field = lower.GetField();
+            }
+            else if (upper != null)
+            {
+                @field = upper.GetField();
+            }
 
-        return field;
+            return @field;
+        }
     }
 
     /// <summary>
@@ -56,8 +59,8 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// <param name = "fieldName">the field associated with this node</param>
     public virtual void SetField(ICharSequence fieldName)
     {
-        T lower = GetLowerBound();
-        T upper = GetUpperBound();
+        T lower = LowerBound;
+        T upper = UpperBound;
         if (lower != null)
         {
             lower.SetField(fieldName);
@@ -72,36 +75,24 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// <summary>
     /// </summary>
     /// <returns>the lower bound node.</returns>
-    public virtual T GetLowerBound()
-    {
-        return (T)(GetChildren()[0]);
-    }
+    public virtual T LowerBound => (T)(GetChildren()[0]);
 
     /// <summary>
     /// </summary>
     /// <returns>the upper bound node.</returns>
-    public virtual T GetUpperBound()
-    {
-        return (T)(GetChildren()[1]);
-    }
+    public virtual T UpperBound => (T)(GetChildren()[1]);
 
     /// <summary>
     /// Returns whether the lower bound is inclusive or exclusive.
     /// </summary>
     /// <returns><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></returns>
-    public virtual bool IsLowerInclusive()
-    {
-        return lowerInclusive;
-    }
+    public virtual bool IsLowerInclusive => lowerInclusive;
 
     /// <summary>
     /// Returns whether the upper bound is inclusive or exclusive.
     /// </summary>
     /// <returns><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></returns>
-    public virtual bool IsUpperInclusive()
-    {
-        return upperInclusive;
-    }
+    public virtual bool IsUpperInclusive => upperInclusive;
 
     /// <summary>
     /// Sets the lower and upper bounds.
@@ -110,10 +101,10 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     /// <param name="upper">the upper bound, <c>null</c> if upper bound is open</param>
     /// <param name="lowerInclusive"><c>true</c> if the lower bound is inclusive, otherwise, <c>false</c></param>
     /// <param name="upperInclusive"><c>true</c> if the upper bound is inclusive, otherwise, <c>false</c></param>
-    /// <seealso cref="GetLowerBound()"/>
-    /// <seealso cref="GetUpperBound()"/>
-    /// <seealso cref="IsLowerInclusive()"/>
-    /// <seealso cref="IsUpperInclusive()"/>
+    /// <seealso cref="LowerBound"/>
+    /// <seealso cref="UpperBound"/>
+    /// <seealso cref="IsLowerInclusive"/>
+    /// <seealso cref="IsUpperInclusive"/>
     public virtual void SetBounds(T lower, T upper, bool lowerInclusive, bool upperInclusive)
     {
         if (lower != null && upper != null)
@@ -137,9 +128,9 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
         StringBuilder sb = new StringBuilder();
-        T lower = GetLowerBound();
-        T upper = GetUpperBound();
-        sb.Append(GetField()).Append(":");
+        T lower = LowerBound;
+        T upper = UpperBound;
+        sb.Append(Field).Append(":");
         if (lowerInclusive)
         {
             sb.Append('[');
@@ -183,24 +174,18 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, IRangeQueryNode<IFieldVa
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder("<").Append(GetType().GetCanonicalName());
-        sb.Append(" lowerInclusive=").Append(JavaText.Format(IsLowerInclusive()));
-        sb.Append(" upperInclusive=").Append(JavaText.Format(IsUpperInclusive()));
+        sb.Append(" lowerInclusive=").Append(JavaText.Format(IsLowerInclusive));
+        sb.Append(" upperInclusive=").Append(JavaText.Format(IsUpperInclusive));
         sb.Append(">\n\t");
-        sb.Append(GetUpperBound()).Append("\n\t");
-        sb.Append(GetLowerBound()).Append("\n");
+        sb.Append(UpperBound).Append("\n\t");
+        sb.Append(LowerBound).Append("\n");
         sb.Append("</").Append(GetType().GetCanonicalName()).Append(">\n");
         return sb.ToString();
     }
 
     /// <returns>the lower bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.GetLowerBound()
-    {
-        return GetLowerBound();
-    }
+    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.LowerBound => LowerBound;
 
     /// <returns>the upper bound node.</returns>
-    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.GetUpperBound()
-    {
-        return GetUpperBound();
-    }
+    Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.IRangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.IFieldValuePairQueryNode<object>>.UpperBound => UpperBound;
 }

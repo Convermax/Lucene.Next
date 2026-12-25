@@ -17,8 +17,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptySet<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         AssertEquals(0, cfs.ListAll().Length);
         cfs.Dispose();
         dir.Dispose();
@@ -42,10 +42,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             string testfile = "_" + i + ".test";
             Directory dir = NewDirectory();
             SegmentInfo si = NewSegmentInfo(dir, "_" + i);
-            CreateSequenceFile(dir, testfile, (byte)0, data[i], si.GetId(), "suffix");
+            CreateSequenceFile(dir, testfile, (byte)0, data[i], si.Id, "suffix");
             si.SetFiles(Collections.Singleton(testfile));
-            si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-            Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+            si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+            Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
             IndexInput expected = dir.OpenInput(testfile, NewIOContext(Random()));
             IndexInput actual = cfs.OpenInput(testfile, NewIOContext(Random()));
             AssertSameStreams(testfile, expected, actual);
@@ -69,11 +69,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         };
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
-        CreateSequenceFile(dir, files[0], (byte)0, 15, si.GetId(), "suffix");
-        CreateSequenceFile(dir, files[1], (byte)0, 114, si.GetId(), "suffix");
+        CreateSequenceFile(dir, files[0], (byte)0, 15, si.Id, "suffix");
+        CreateSequenceFile(dir, files[1], (byte)0, 114, si.Id, "suffix");
         si.SetFiles(Arrays.AsList(files));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         foreach (string file in files)
         {
             IndexInput expected = dir.OpenInput(file, NewIOContext(Random()));
@@ -96,14 +96,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput @out = dir.CreateOutput(testfile, IOContext.Default))
         {
-            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
+            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.Id, "suffix");
             @out.WriteInt(3);
             CodecUtil.WriteFooter(@out);
         }
 
         si.SetFiles(Collections.Singleton(testfile));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         AssertEquals(1, cfs.ListAll().Length);
         cfs.Dispose();
         // second close should not throw exception
@@ -120,13 +120,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput @out = dir.CreateOutput(testfile, myContext))
         {
-            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
+            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.Id, "suffix");
             @out.WriteInt(3);
             CodecUtil.WriteFooter(@out);
         }
 
         si.SetFiles(Collections.Singleton(testfile));
-        si.GetCodec().CompoundFormat().Write(dir, si, myContext);
+        si.Codec.CompoundFormat.Write(dir, si, myContext);
         dir.Dispose();
     }
 
@@ -156,7 +156,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput @out = dir.CreateOutput(testfile, context))
         {
-            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
+            CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.Id, "suffix");
             byte[] bytes = new byte[512];
             for (int i = 0; i < 1024 * 1024; i++)
             {
@@ -167,7 +167,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(Collections.Singleton(testfile));
-        si.GetCodec().CompoundFormat().Write(dir, si, context);
+        si.Codec.CompoundFormat.Write(dir, si, context);
         dir.Dispose();
     }
 
@@ -198,9 +198,9 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
         foreach (SegmentCommitInfo si in infos)
         {
-            if (si.info.GetUseCompoundFile())
+            if (si.Info.UseCompoundFile)
             {
-                using (Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
+                using (Directory cfsDir = si.Info.Codec.CompoundFormat.GetCompoundReader(dir, si.Info))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {
@@ -223,8 +223,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
             cfs.CreateOutput("bogus", IOContext.Default);
@@ -243,8 +243,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
             cfs.DeleteFile(testfile);
@@ -263,8 +263,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
             cfs.Rename(testfile, "bogus");
@@ -283,8 +283,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
             cfs.Sync(Collections.Singleton(testfile));
@@ -303,8 +303,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         @out.Dispose();
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), () =>
         {
             cfs.ObtainLock("foobar");
@@ -327,7 +327,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         // internal buffer size used by the stream
         int chunk = 1024;
         SegmentInfo si = NewSegmentInfo(dir, "_123");
-        byte[] segId = si.GetId();
+        byte[] segId = si.Id;
         CreateRandomFile(dir, segment + ".zero", 0, segId);
         CreateRandomFile(dir, segment + ".one", 1, segId);
         CreateRandomFile(dir, segment + ".ten", 10, segId);
@@ -349,8 +349,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         foreach (string file in files)
         {
             IndexInput check = dir.OpenInput(file, NewIOContext(Random()));
@@ -379,7 +379,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             files.Add(file);
             using (IndexOutput @out = dir.CreateOutput(file, NewIOContext(Random())))
             {
-                CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
+                CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.Id, "suffix");
                 @out.WriteByte((byte)fileIdx);
                 CodecUtil.WriteFooter(@out);
             }
@@ -387,13 +387,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         AssertEquals(0, dir.GetFileHandleCount());
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         IndexInput[] ins = new IndexInput[FILE_COUNT];
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
             ins[fileIdx] = cfs.OpenInput("_123." + fileIdx, NewIOContext(Random()));
-            CodecUtil.CheckIndexHeader(ins[fileIdx], "Foo", 0, 0, si.GetId(), "suffix");
+            CodecUtil.CheckIndexHeader(ins[fileIdx], "Foo", 0, 0, si.Id, "suffix");
         }
 
         AssertEquals(1, dir.GetFileHandleCount());
@@ -446,51 +446,51 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         // Seek the first pair
         e1.Seek(100);
         a1.Seek(100);
-        AssertEquals(100, e1.GetFilePointer());
-        AssertEquals(100, a1.GetFilePointer());
+        AssertEquals(100, e1.FilePointer);
+        AssertEquals(100, a1.FilePointer);
         byte be1 = e1.ReadByte();
         byte ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now seek the second pair
         e2.Seek(1027);
         a2.Seek(1027);
-        AssertEquals(1027, e2.GetFilePointer());
-        AssertEquals(1027, a2.GetFilePointer());
+        AssertEquals(1027, e2.FilePointer);
+        AssertEquals(1027, a2.FilePointer);
         byte be2 = e2.ReadByte();
         byte ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Now make sure the first one didn't move
-        AssertEquals(101, e1.GetFilePointer());
-        AssertEquals(101, a1.GetFilePointer());
+        AssertEquals(101, e1.FilePointer);
+        AssertEquals(101, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now more the first one again, past the buffer length
         e1.Seek(1910);
         a1.Seek(1910);
-        AssertEquals(1910, e1.GetFilePointer());
-        AssertEquals(1910, a1.GetFilePointer());
+        AssertEquals(1910, e1.FilePointer);
+        AssertEquals(1910, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now make sure the second set didn't move
-        AssertEquals(1028, e2.GetFilePointer());
-        AssertEquals(1028, a2.GetFilePointer());
+        AssertEquals(1028, e2.FilePointer);
+        AssertEquals(1028, a2.FilePointer);
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Move the second set back, again cross the buffer size
         e2.Seek(17);
         a2.Seek(17);
-        AssertEquals(17, e2.GetFilePointer());
-        AssertEquals(17, a2.GetFilePointer());
+        AssertEquals(17, e2.FilePointer);
+        AssertEquals(17, a2.FilePointer);
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Finally, make sure the first set didn't move
         // Now make sure the first one didn't move
-        AssertEquals(1911, e1.GetFilePointer());
-        AssertEquals(1911, a1.GetFilePointer());
+        AssertEquals(1911, e1.FilePointer);
+        AssertEquals(1911, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
@@ -518,51 +518,51 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         // Seek the first pair
         e1.Seek(100);
         a1.Seek(100);
-        AssertEquals(100, e1.GetFilePointer());
-        AssertEquals(100, a1.GetFilePointer());
+        AssertEquals(100, e1.FilePointer);
+        AssertEquals(100, a1.FilePointer);
         byte be1 = e1.ReadByte();
         byte ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now seek the second pair
         e2.Seek(1027);
         a2.Seek(1027);
-        AssertEquals(1027, e2.GetFilePointer());
-        AssertEquals(1027, a2.GetFilePointer());
+        AssertEquals(1027, e2.FilePointer);
+        AssertEquals(1027, a2.FilePointer);
         byte be2 = e2.ReadByte();
         byte ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Now make sure the first one didn't move
-        AssertEquals(101, e1.GetFilePointer());
-        AssertEquals(101, a1.GetFilePointer());
+        AssertEquals(101, e1.FilePointer);
+        AssertEquals(101, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now more the first one again, past the buffer length
         e1.Seek(1910);
         a1.Seek(1910);
-        AssertEquals(1910, e1.GetFilePointer());
-        AssertEquals(1910, a1.GetFilePointer());
+        AssertEquals(1910, e1.FilePointer);
+        AssertEquals(1910, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
         // Now make sure the second set didn't move
-        AssertEquals(1028, e2.GetFilePointer());
-        AssertEquals(1028, a2.GetFilePointer());
+        AssertEquals(1028, e2.FilePointer);
+        AssertEquals(1028, a2.FilePointer);
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Move the second set back, again cross the buffer size
         e2.Seek(17);
         a2.Seek(17);
-        AssertEquals(17, e2.GetFilePointer());
-        AssertEquals(17, a2.GetFilePointer());
+        AssertEquals(17, e2.FilePointer);
+        AssertEquals(17, a2.FilePointer);
         be2 = e2.ReadByte();
         ba2 = a2.ReadByte();
         AssertEquals(be2, ba2);
         // Finally, make sure the first set didn't move
         // Now make sure the first one didn't move
-        AssertEquals(1911, e1.GetFilePointer());
-        AssertEquals(1911, a1.GetFilePointer());
+        AssertEquals(1911, e1.FilePointer);
+        AssertEquals(1911, a1.FilePointer);
         be1 = e1.ReadByte();
         ba1 = a1.ReadByte();
         AssertEquals(be1, ba1);
@@ -592,7 +592,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         Directory cr = CreateLargeCFS(dir);
         IndexInput @is = cr.OpenInput("_123.f2", NewIOContext(Random()));
-        @is.Seek(@is.Length() - 10);
+        @is.Seek(@is.Length - 10);
         byte[] b = new byte[100];
         @is.ReadBytes(b, 0, 10);
         // Single byte read past end of file
@@ -600,7 +600,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         {
             @is.ReadByte();
         });
-        @is.Seek(@is.Length() - 10);
+        @is.Seek(@is.Length - 10);
         // Block read past end of file
         ExpectThrows<IOException>(typeof(IOException), () =>
         {
@@ -617,7 +617,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     protected static SegmentInfo NewSegmentInfo(Directory dir, string name)
     {
         Version minVersion = Random().NextBoolean() ? null : Version.Latest;
-        return new SegmentInfo(dir, Version.Latest, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        return new SegmentInfo(dir, Version.Latest, minVersion, name, 10000, false, false, Codec.Default, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
     /// <summary>
@@ -663,11 +663,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     {
         AssertNotNull(msg + " null expected", expected);
         AssertNotNull(msg + " null test", test);
-        AssertEquals(msg + " length", expected.Length(), test.Length());
-        AssertEquals(msg + " position", expected.GetFilePointer(), test.GetFilePointer());
+        AssertEquals(msg + " length", expected.Length, test.Length);
+        AssertEquals(msg + " position", expected.FilePointer, test.FilePointer);
         byte[] expectedBuffer = new byte[512];
         byte[] testBuffer = new byte[expectedBuffer.Length];
-        long remainder = expected.Length() - expected.GetFilePointer();
+        long remainder = expected.Length - expected.FilePointer;
         while (remainder > 0)
         {
             int readLen = (int)Math.Min(remainder, expectedBuffer.Length);
@@ -680,7 +680,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     protected static void AssertSameStreams(string msg, IndexInput expected, IndexInput actual, long seekTo)
     {
-        if (seekTo >= 0 && seekTo < expected.Length())
+        if (seekTo >= 0 && seekTo < expected.Length)
         {
             expected.Seek(seekTo);
             actual.Seek(seekTo);
@@ -694,19 +694,19 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         long point = 0;
         AssertSameStreams(msg + ", seek(0)", expected, actual, point);
         // seek to middle
-        point = expected.Length() / 2L;
+        point = expected.Length / 2L;
         AssertSameStreams(msg + ", seek(mid)", expected, actual, point);
         // seek to end - 2
-        point = expected.Length() - 2;
+        point = expected.Length - 2;
         AssertSameStreams(msg + ", seek(end-2)", expected, actual, point);
         // seek to end - 1
-        point = expected.Length() - 1;
+        point = expected.Length - 1;
         AssertSameStreams(msg + ", seek(end-1)", expected, actual, point);
         // seek to the end
-        point = expected.Length();
+        point = expected.Length;
         AssertSameStreams(msg + ", seek(end)", expected, actual, point);
         // seek past end
-        point = expected.Length() + 1;
+        point = expected.Length + 1;
         AssertSameStreams(msg + ", seek(end+1)", expected, actual, point);
     }
 
@@ -731,13 +731,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         for (int i = 0; i < 20; i++)
         {
-            CreateSequenceFile(dir, "_123.f" + i, (byte)0, 2000, si.GetId(), "suffix");
+            CreateSequenceFile(dir, "_123.f" + i, (byte)0, 2000, si.Id, "suffix");
             files.Add("_123.f" + i);
         }
 
         si.SetFiles(files);
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         return cfs;
     }
 
@@ -758,10 +758,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Directory dir = NewDirectory();
         string subFile = "_123.xyz";
         SegmentInfo si = NewSegmentInfo(dir, "_123");
-        CreateSequenceFile(dir, subFile, (byte)0, 10, si.GetId(), "suffix");
+        CreateSequenceFile(dir, subFile, (byte)0, 10, si.Id, "suffix");
         si.SetFiles(Collections.SingletonList(subFile));
-        si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default);
-        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        si.Codec.CompoundFormat.Write(dir, si, IOContext.Default);
+        Directory cfs = si.Codec.CompoundFormat.GetCompoundReader(dir, si);
         IndexInput @in = cfs.OpenInput(subFile, IOContext.Default);
         string desc = @in.ToString();
         AssertTrue("resource description hides that it's inside a compound file: " + desc, desc.Contains("[slice=" + subFile + "]"));
@@ -784,7 +784,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.Codec.CompoundFormat.Write(dir, si, IOContext.Default));
         AssertTrue(e.GetMessage().Contains("codec header mismatch"));
         dir.Dispose();
     }
@@ -797,7 +797,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
         {
-            CodecUtil.WriteIndexHeader(os, "Foo", 0, si.GetId(), "suffix");
+            CodecUtil.WriteIndexHeader(os, "Foo", 0, si.Id, "suffix");
             for (int i = 0; i < 1024; i++)
             {
                 os.WriteByte((byte)i);
@@ -806,12 +806,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             // write footer w/ wrong checksum
             CodecUtil.WriteBEInt(os, CodecUtil.FooterMagic);
             CodecUtil.WriteBEInt(os, 0);
-            long checksum = os.GetChecksum();
+            long checksum = os.Checksum;
             CodecUtil.WriteBELong(os, checksum + 1);
         }
 
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.Default));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => si.Codec.CompoundFormat.Write(dir, si, IOContext.Default));
         AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         dir.Dispose();
     }
@@ -823,7 +823,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         SegmentInfo si = NewSegmentInfo(dir, "_123");
         using (IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
         {
-            CodecUtil.WriteIndexHeader(os, "Foo", 0, si.GetId(), "suffix");
+            CodecUtil.WriteIndexHeader(os, "Foo", 0, si.Id, "suffix");
             for (int i = 0; i < 1024; i++)
             {
                 os.WriteByte((byte)i);
@@ -831,24 +831,24 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
             CodecUtil.WriteBEInt(os, CodecUtil.FooterMagic);
             CodecUtil.WriteBEInt(os, 0);
-            long checksum = os.GetChecksum();
+            long checksum = os.Checksum;
             CodecUtil.WriteBELong(os, checksum);
         }
 
         si.SetFiles(Collections.SingletonList(subFile));
         FileTrackingDirectoryWrapper writeTrackingDir = new FileTrackingDirectoryWrapper(dir);
-        si.GetCodec().CompoundFormat().Write(writeTrackingDir, si, IOContext.Default);
+        si.Codec.CompoundFormat.Write(writeTrackingDir, si, IOContext.Default);
         ISet<string> createdFiles = writeTrackingDir.GetFiles();
         ReadBytesDirectoryWrapper readTrackingDir = new ReadBytesDirectoryWrapper(dir);
-        CompoundDirectory compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(readTrackingDir, si);
+        CompoundDirectory compoundDir = si.Codec.CompoundFormat.GetCompoundReader(readTrackingDir, si);
         compoundDir.CheckIntegrity();
         IDictionary<string, FixedBitSet> readBytes = readTrackingDir.GetReadBytes();
         AssertEquals(createdFiles, readBytes.KeySet());
-        foreach (KeyValuePair<string, FixedBitSet> entry in readBytes.EntrySet())
+        foreach (KeyValuePair<string, FixedBitSet> entry in readBytes.GetEntrySet())
         {
             string file = entry.GetKey();
             FixedBitSet set = entry.GetValue().Clone();
-            set.Flip(0, set.Length());
+            set.Flip(0, set.Length);
             int next = set.NextSetBit(0);
             AssertEquals("Byte at offset " + next + " of " + file + " was not read", DocIdSetIterator.NoMoreDocs, next);
         }

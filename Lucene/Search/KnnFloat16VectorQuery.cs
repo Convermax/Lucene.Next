@@ -72,7 +72,7 @@ public class KnnFloat16VectorQuery : AbstractKnnVectorQuery
     protected internal override TopDocs ApproximateSearch(LeafReaderContext context, AcceptDocs acceptDocs, int visitedLimit, IKnnCollectorManager knnCollectorManager)
     {
         IKnnCollector knnCollector = knnCollectorManager.NewCollector(visitedLimit, searchStrategy, context);
-        LeafReader reader = context.Reader();
+        LeafReader reader = context.Reader;
         Float16VectorValues float16VectorValues = reader.GetFloat16VectorValues(field);
         if (float16VectorValues == null)
         {
@@ -80,19 +80,19 @@ public class KnnFloat16VectorQuery : AbstractKnnVectorQuery
             return NoResults;
         }
 
-        if (Math.Min(knnCollector.K(), float16VectorValues.Size()) == 0)
+        if (Math.Min(knnCollector.K, float16VectorValues.Count) == 0)
         {
             return NoResults;
         }
 
         reader.SearchNearestVectors(field, target, knnCollector, acceptDocs);
-        TopDocs results = knnCollector.TopDocs();
+        TopDocs results = knnCollector.GetTopDocs();
         return results != null ? results : NoResults;
     }
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
-        LeafReader reader = context.Reader();
+        LeafReader reader = context.Reader;
         Float16VectorValues vectorValues = reader.GetFloat16VectorValues(field);
         if (vectorValues == null)
         {
@@ -100,7 +100,7 @@ public class KnnFloat16VectorQuery : AbstractKnnVectorQuery
             return null;
         }
 
-        return vectorValues.Scorer(target);
+        return vectorValues.GetScorer(target);
     }
 
     public override string ToString(string field)

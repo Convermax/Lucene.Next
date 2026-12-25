@@ -27,30 +27,26 @@ internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
         nextWrite += len;
     }
 
-    public int GetPosition()
-    {
-        return nextWrite;
-    }
-
-    public byte[] GetBytes()
-    {
-        return bytes;
-    }
-
     /// <summary>
-    /// Set the position of the byte[], increasing the capacity if needed
+    /// Gets or sets the position of the byte[], increasing the capacity if needed
     /// </summary>
-    public void SetPosition(int newLen)
+    public int Position
     {
-        if (Asserts.Enabled && !(newLen >= 0))
-            throw new InvalidOperationException("newLen>=0");
-        if (newLen > nextWrite)
+        get => nextWrite;
+        set
         {
-            EnsureCapacity(newLen - nextWrite);
-        }
+            if (Asserts.Enabled && !(value >= 0))
+                throw new InvalidOperationException("newLen>=0");
+            if (value > nextWrite)
+            {
+                EnsureCapacity(value - nextWrite);
+            }
 
-        nextWrite = newLen;
+            nextWrite = value;
+        }
     }
+
+    public byte[] Bytes => bytes;
 
     /// <summary>
     /// Ensure we can write additional capacityToWrite bytes.
@@ -81,8 +77,5 @@ internal sealed class GrowableByteArrayDataOutput : DataOutput, IAccountable
         Array.Copy(bytes, srcOffset, dest, destOffset, len);
     }
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(bytes);
-    }
+    public long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(bytes);
 }

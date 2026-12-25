@@ -55,7 +55,7 @@ public class HighFreqTerms
         TermStats[] terms = GetHighFreqTerms(reader, numTerms, field, comparator);
         for (int i = 0; i < terms.Length; i++)
         {
-            JavaSystem.Out.Printf(Locale.Root, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
+            JavaSystem.Out.Printf(Locale.Root, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].Field, terms[i].Termtext.Utf8ToString(), terms[i].TotalTermFreq, terms[i].DocFreq);
         }
 
         reader.Dispose();
@@ -81,7 +81,7 @@ public class HighFreqTerms
                 throw new Exception("field " + field + " not found");
             }
 
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             tiq = PriorityQueue.UsingComparator(numTerms, comparator);
             Fill(tiq, field, termsEnum);
         }
@@ -99,7 +99,7 @@ public class HighFreqTerms
                 Terms terms = MultiTerms.GetTerms(reader, fieldName);
                 if (terms != null)
                 {
-                    Fill(tiq, fieldName, terms.GetEnumerator());
+                    Fill(tiq, fieldName, terms.GetIterator());
                 }
             }
         }
@@ -114,13 +114,13 @@ public class HighFreqTerms
     {
         public int Compare(TermStats a, TermStats b)
         {
-            int res = a.docFreq.CompareTo(b.docFreq);
+            int res = a.DocFreq.CompareTo(b.DocFreq);
             if (res == 0)
             {
-                res = string.CompareOrdinal(a.field, b.field);
+                res = string.CompareOrdinal(a.Field, b.Field);
                 if (res == 0)
                 {
-                    res = a.termtext.CompareTo(b.termtext);
+                    res = a.Termtext.CompareTo(b.Termtext);
                 }
             }
 
@@ -135,13 +135,13 @@ public class HighFreqTerms
     {
         public int Compare(TermStats a, TermStats b)
         {
-            int res = a.totalTermFreq.CompareTo(b.totalTermFreq);
+            int res = a.TotalTermFreq.CompareTo(b.TotalTermFreq);
             if (res == 0)
             {
-                res = string.CompareOrdinal(a.field, b.field);
+                res = string.CompareOrdinal(a.Field, b.Field);
                 if (res == 0)
                 {
-                    res = a.termtext.CompareTo(b.termtext);
+                    res = a.Termtext.CompareTo(b.Termtext);
                 }
             }
 
@@ -154,7 +154,7 @@ public class HighFreqTerms
         BytesRef term = null;
         while ((term = termsEnum.Next()) != null)
         {
-            queue.InsertWithOverflow(new TermStats(field, term, termsEnum.DocFreq(), termsEnum.TotalTermFreq()));
+            queue.InsertWithOverflow(new TermStats(field, term, termsEnum.DocFreq, termsEnum.TotalTermFreq));
         }
     }
 }

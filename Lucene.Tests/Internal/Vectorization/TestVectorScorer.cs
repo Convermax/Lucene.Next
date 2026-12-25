@@ -13,7 +13,7 @@ public class TestVectorScorer : LuceneTestCase
 {
     private static readonly double Delta = 1E-5;
     internal static readonly IFlatVectorsScorer DefaultScorer = DefaultFlatVectorScorer.Instance;
-    internal static readonly IFlatVectorsScorer MemsegScorer = VectorizationProvider.Lookup(true).GetLucene99FlatVectorsScorer();
+    internal static readonly IFlatVectorsScorer MemsegScorer = VectorizationProvider.Lookup(true).Lucene99FlatVectorsScorer;
     public TestVectorScorer()
     {
         AssumeTrue("Test only works when the Memory segment scorer is present.", MemsegScorer.GetType() != DefaultScorer.GetType());
@@ -70,11 +70,11 @@ public class TestVectorScorer : LuceneTestCase
                             int idx1 = ords[1];
                             // getRandomVectorScorerSupplier
                             var scorer1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                            var scorer1idx0 = scorer1.Scorer();
+                            var scorer1idx0 = scorer1.GetScorer();
                             scorer1idx0.SetScoringOrdinal(idx0);
                             float expected = scorer1idx0.Score(idx1);
                             var scorer2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                            scorer1idx0 = scorer2.Scorer();
+                            scorer1idx0 = scorer2.GetScorer();
                             scorer1idx0.SetScoringOrdinal(idx0);
                             AssertEquals(scorer1idx0.Score(idx1), expected, Delta);
                             // getRandomVectorScorer
@@ -140,11 +140,11 @@ public class TestVectorScorer : LuceneTestCase
                         int idx1 = RandomIntBetween(0, size - 1);
                         // getRandomVectorScorerSupplier
                         var scorer1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                        var scorer1idx0 = scorer1.Scorer();
+                        var scorer1idx0 = scorer1.GetScorer();
                         scorer1idx0.SetScoringOrdinal(idx0);
                         float expected = scorer1idx0.Score(idx1);
                         var scorer2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                        scorer1idx0 = scorer2.Scorer();
+                        scorer1idx0 = scorer2.GetScorer();
                         scorer1idx0.SetScoringOrdinal(idx0);
                         AssertEquals(scorer1idx0.Score(idx1), expected, Delta);
                         // getRandomVectorScorer
@@ -192,7 +192,7 @@ public class TestVectorScorer : LuceneTestCase
             }
 
             using (var outer = dir.OpenInput(fileName, IOContext.Default))
-            using (var @in = outer.Slice("slice", initialOffset, outer.Length() - initialOffset))
+            using (var @in = outer.Slice("slice", initialOffset, outer.Length - initialOffset))
             {
                 for (int times = 0; times < Times; times++)
                 {
@@ -204,11 +204,11 @@ public class TestVectorScorer : LuceneTestCase
                         int idx1 = RandomIntBetween(0, size - 1);
                         // getRandomVectorScorerSupplier
                         var scorer1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                        var scorer1idx0 = scorer1.Scorer();
+                        var scorer1idx0 = scorer1.GetScorer();
                         scorer1idx0.SetScoringOrdinal(idx0);
                         float expected = scorer1idx0.Score(idx1);
                         var scorer2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                        scorer1idx0 = scorer2.Scorer();
+                        scorer1idx0 = scorer2.GetScorer();
                         scorer1idx0.SetScoringOrdinal(idx0);
                         AssertEquals(scorer1idx0.Score(idx1), expected, Delta);
                         // getRandomVectorScorer
@@ -247,18 +247,18 @@ public class TestVectorScorer : LuceneTestCase
                 {
                     var vectorValues = VectorValues(dims, 4, @in, sim);
                     var scoreSupplier = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                    var scorer1 = scoreSupplier.Scorer();
+                    var scorer1 = scoreSupplier.GetScorer();
                     scorer1.SetScoringOrdinal(0);
                     var expectedScore1 = scorer1.Score(1);
                     scorer1.SetScoringOrdinal(2);
                     var expectedScore2 = scorer1.Score(3);
                     var scorer = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                    var tasks = ListUtils.Of<Func<Optional<Exception>>>(new AssertingScoreCallable(scorer.Copy().Scorer(), 0, 1, expectedScore1).Call, new AssertingScoreCallable(scorer.Copy().Scorer(), 2, 3, expectedScore2).Call);
+                    var tasks = ListUtils.Of<Func<Optional<Exception>>>(new AssertingScoreCallable(scorer.Copy().GetScorer(), 0, 1, expectedScore1).Call, new AssertingScoreCallable(scorer.Copy().GetScorer(), 2, 3, expectedScore2).Call);
                     var executor = Executors.NewFixedThreadPool(2, new NamedThreadFactory("copiesThreads"));
                     var results = executor.InvokeAll(tasks);
                     executor.Shutdown();
                     AssertTrue(executor.AwaitTermination(30, TimeUnit.Seconds));
-                    AssertEquals(results.Stream().Filter(v => v.IsDone()).Count(), 0L);
+                    AssertEquals(results.Stream().Filter(v => v.IsDone).Count(), 0L);
                     foreach (var res in results)
                     {
                         AssertTrue("Unexpected exception" + res.Get(), res.Get().IsEmpty());
@@ -269,16 +269,16 @@ public class TestVectorScorer : LuceneTestCase
     }
 
     // A callable that scores the given ord and scorer and asserts the expected result.
-    record AssertingScoreCallable(IUpdateableRandomVectorScorer scorer, int target, int ord, float expectedScore)
+    record AssertingScoreCallable(IUpdateableRandomVectorScorer Scorer, int Target, int Ord, float ExpectedScore)
     {
         public virtual Optional<Exception> Call()
         {
-            scorer.SetScoringOrdinal(target);
+            Scorer.SetScoringOrdinal(Target);
             try
             {
                 for (int i = 0; i < 100; i++)
                 {
-                    AssertEquals(scorer.Score(ord), expectedScore, Delta);
+                    AssertEquals(Scorer.Score(Ord), ExpectedScore, Delta);
                 }
             }
             catch (Exception t)
@@ -310,7 +310,7 @@ public class TestVectorScorer : LuceneTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                if (Asserts.Enabled && !(@in.Length() > int.MaxValue))
+                if (Asserts.Enabled && !(@in.Length > int.MaxValue))
                     throw new InvalidOperationException("@in.Length()>int.MaxValue");
                 for (int times = 0; times < Times; times++)
                 {
@@ -325,11 +325,11 @@ public class TestVectorScorer : LuceneTestCase
                             int idx1 = ords.Last();
                             // getRandomVectorScorerSupplier
                             var scorer1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                            var scorer1idx0 = scorer1.Scorer();
+                            var scorer1idx0 = scorer1.GetScorer();
                             scorer1idx0.SetScoringOrdinal(idx0);
                             float expected = scorer1idx0.Score(idx1);
                             var scorer2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
-                            scorer1idx0 = scorer2.Scorer();
+                            scorer1idx0 = scorer2.GetScorer();
                             scorer1idx0.SetScoringOrdinal(idx0);
                             AssertEquals(scorer1idx0.Score(idx1), expected, Delta);
                             // getRandomVectorScorer
@@ -365,7 +365,7 @@ public class TestVectorScorer : LuceneTestCase
                     foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.MaximumInnerProduct))
                     {
                         var vectorValues = FloatVectorValues(1, 1, @in, sim);
-                        if (Asserts.Enabled && !(vectorValues.GetEncoding().ByteSize() == 4))
+                        if (Asserts.Enabled && !(vectorValues.Encoding.ByteSize() == 4))
                             throw new InvalidOperationException("vectorValues.GetEncoding().byteSize==4");
                         var supplier1 = DefaultScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
                         var supplier2 = MemsegScorer.GetRandomVectorScorerSupplier(sim, vectorValues);
@@ -373,12 +373,12 @@ public class TestVectorScorer : LuceneTestCase
                         // in it, since it's based on float vectors.
                         AssertTrue(supplier1.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
                         AssertTrue(supplier2.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
-                        AssertTrue(supplier1.Scorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
-                        AssertTrue(supplier2.Scorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
-                        var scorer1idx0 = supplier1.Scorer();
+                        AssertTrue(supplier1.GetScorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        AssertTrue(supplier2.GetScorer().ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
+                        var scorer1idx0 = supplier1.GetScorer();
                         scorer1idx0.SetScoringOrdinal(0);
                         float expected = scorer1idx0.Score(0);
-                        scorer1idx0 = supplier2.Scorer();
+                        scorer1idx0 = supplier2.GetScorer();
                         scorer1idx0.SetScoringOrdinal(0);
                         AssertEquals(scorer1idx0.Score(0), expected, Delta);
                         var scorer1 = DefaultScorer.GetRandomVectorScorer(sim, vectorValues, new float[] { 1F });
@@ -397,12 +397,12 @@ public class TestVectorScorer : LuceneTestCase
 
     internal virtual KnnVectorValues VectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
-        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, MemsegScorer, sim);
+        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length), dims, MemsegScorer, sim);
     }
 
     internal virtual KnnVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim)
     {
-        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims, MemsegScorer, sim);
+        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length), dims, MemsegScorer, sim);
     }
 
     // creates the vector based on the given ordinal, which is reproducible given the ord and dims

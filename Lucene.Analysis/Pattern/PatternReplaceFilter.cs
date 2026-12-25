@@ -61,7 +61,7 @@ public sealed class PatternReplaceFilter : TokenFilter
     {
         if (!input.IncrementToken())
             return false;
-        if (ignoreKeywords && keywordAtt.IsKeyword())
+        if (ignoreKeywords && keywordAtt.IsKeyword)
         {
             return true;
         }

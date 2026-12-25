@@ -378,10 +378,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public virtual void AssertReaderStatisticsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
         // Somewhat redundant: we never delete docs
-        AssertEquals(info, leftReader.MaxDoc(), rightReader.MaxDoc());
-        AssertEquals(info, leftReader.NumDocs(), rightReader.NumDocs());
-        AssertEquals(info, leftReader.NumDeletedDocs(), rightReader.NumDeletedDocs());
-        AssertEquals(info, leftReader.HasDeletions(), rightReader.HasDeletions());
+        AssertEquals(info, leftReader.MaxDoc, rightReader.MaxDoc);
+        AssertEquals(info, leftReader.NumDocs, rightReader.NumDocs);
+        AssertEquals(info, leftReader.NumDeletedDocs, rightReader.NumDeletedDocs);
+        AssertEquals(info, leftReader.HasDeletions, rightReader.HasDeletions);
     }
 
     /// <summary>
@@ -411,11 +411,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
 
         AssertTermsStatisticsEquals(info, leftTerms, rightTerms);
-        AssertEquals("hasOffsets", leftTerms.HasOffsets(), rightTerms.HasOffsets());
-        AssertEquals("hasPositions", leftTerms.HasPositions(), rightTerms.HasPositions());
-        AssertEquals("hasPayloads", leftTerms.HasPayloads(), rightTerms.HasPayloads());
-        TermsEnum leftTermsEnum = leftTerms.GetEnumerator();
-        TermsEnum rightTermsEnum = rightTerms.GetEnumerator();
+        AssertEquals("hasOffsets", leftTerms.HasOffsets, rightTerms.HasOffsets);
+        AssertEquals("hasPositions", leftTerms.HasPositions, rightTerms.HasPositions);
+        AssertEquals("hasPayloads", leftTerms.HasPayloads, rightTerms.HasPayloads);
+        TermsEnum leftTermsEnum = leftTerms.GetIterator();
+        TermsEnum rightTermsEnum = rightTerms.GetIterator();
         AssertTermsEnumEquals(info, leftReader, leftTermsEnum, rightTermsEnum, true);
         AssertTermsSeekingEquals(info, leftTerms, rightTerms);
         if (deep)
@@ -427,7 +427,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 Lucene.Util.Automaton.Automaton a = new RegExp(re, RegExp.None).ToAutomaton();
                 a = Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit);
                 CompiledAutomaton automaton = new CompiledAutomaton(a);
-                if (automaton.type == CompiledAutomaton.AutomatonType.Normal)
+                if (automaton.Type == CompiledAutomaton.AutomatonType.Normal)
                 {
                     // TODO: test start term too
                     TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
@@ -443,12 +443,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public virtual void AssertTermsStatisticsEquals(string info, Terms leftTerms, Terms rightTerms)
     {
-        AssertEquals(info, leftTerms.GetDocCount(), rightTerms.GetDocCount());
-        AssertEquals(info, leftTerms.GetSumDocFreq(), rightTerms.GetSumDocFreq());
-        AssertEquals(info, leftTerms.GetSumTotalTermFreq(), rightTerms.GetSumTotalTermFreq());
-        if (leftTerms.Size() != -1 && rightTerms.Size() != -1)
+        AssertEquals(info, leftTerms.DocCount, rightTerms.DocCount);
+        AssertEquals(info, leftTerms.SumDocFreq, rightTerms.SumDocFreq);
+        AssertEquals(info, leftTerms.SumTotalTermFreq, rightTerms.SumTotalTermFreq);
+        if (leftTerms.Count != -1 && rightTerms.Count != -1)
         {
-            AssertEquals(info, leftTerms.Size(), rightTerms.Size());
+            AssertEquals(info, leftTerms.Count, rightTerms.Count);
         }
     }
 
@@ -469,16 +469,16 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             AssertTermStatsEquals(info, leftTermsEnum, rightTermsEnum);
             if (deep)
             {
-                AssertDocsAndPositionsEnumEquals(info, leftPositions = leftTermsEnum.Postings(leftPositions, PostingsEnum.All), rightPositions = rightTermsEnum.Postings(rightPositions, PostingsEnum.All));
-                AssertPositionsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq(), leftPositions = leftTermsEnum.Postings(leftPositions, PostingsEnum.All), rightPositions = rightTermsEnum.Postings(rightPositions, PostingsEnum.All));
+                AssertDocsAndPositionsEnumEquals(info, leftPositions = leftTermsEnum.GetPostings(leftPositions, PostingsEnum.All), rightPositions = rightTermsEnum.GetPostings(rightPositions, PostingsEnum.All));
+                AssertPositionsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq, leftPositions = leftTermsEnum.GetPostings(leftPositions, PostingsEnum.All), rightPositions = rightTermsEnum.GetPostings(rightPositions, PostingsEnum.All));
                 // with freqs:
-                AssertDocsEnumEquals(info, leftDocs = leftTermsEnum.Postings(leftDocs), rightDocs = rightTermsEnum.Postings(rightDocs), true);
+                AssertDocsEnumEquals(info, leftDocs = leftTermsEnum.GetPostings(leftDocs), rightDocs = rightTermsEnum.GetPostings(rightDocs), true);
                 // w/o freqs:
-                AssertDocsEnumEquals(info, leftDocs = leftTermsEnum.Postings(leftDocs, PostingsEnum.None), rightDocs = rightTermsEnum.Postings(rightDocs, PostingsEnum.None), false);
+                AssertDocsEnumEquals(info, leftDocs = leftTermsEnum.GetPostings(leftDocs, PostingsEnum.None), rightDocs = rightTermsEnum.GetPostings(rightDocs, PostingsEnum.None), false);
                 // with freqs:
-                AssertDocsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq(), leftDocs = leftTermsEnum.Postings(leftDocs), rightDocs = rightTermsEnum.Postings(rightDocs), true);
+                AssertDocsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq, leftDocs = leftTermsEnum.GetPostings(leftDocs), rightDocs = rightTermsEnum.GetPostings(rightDocs), true);
                 // w/o freqs:
-                AssertDocsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq(), leftDocs = leftTermsEnum.Postings(leftDocs, PostingsEnum.None), rightDocs = rightTermsEnum.Postings(rightDocs, PostingsEnum.None), false);
+                AssertDocsSkippingEquals(info, leftReader, leftTermsEnum.DocFreq, leftDocs = leftTermsEnum.GetPostings(leftDocs, PostingsEnum.None), rightDocs = rightTermsEnum.GetPostings(rightDocs, PostingsEnum.None), false);
             }
         }
 
@@ -492,20 +492,20 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     {
         AssertNotNull(leftDocs);
         AssertNotNull(rightDocs);
-        AssertEquals(info, -1, leftDocs.DocID());
-        AssertEquals(info, -1, rightDocs.DocID());
+        AssertEquals(info, -1, leftDocs.DocID);
+        AssertEquals(info, -1, rightDocs.DocID);
         int docid;
         while ((docid = leftDocs.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(info, docid, rightDocs.NextDoc());
-            int freq = leftDocs.Freq();
-            AssertEquals(info, freq, rightDocs.Freq());
+            int freq = leftDocs.Freq;
+            AssertEquals(info, freq, rightDocs.Freq);
             for (int i = 0; i < freq; i++)
             {
                 AssertEquals(info, leftDocs.NextPosition(), rightDocs.NextPosition());
                 AssertEquals(info, leftDocs.GetPayload(), rightDocs.GetPayload());
-                AssertEquals(info, leftDocs.StartOffset(), rightDocs.StartOffset());
-                AssertEquals(info, leftDocs.EndOffset(), rightDocs.EndOffset());
+                AssertEquals(info, leftDocs.StartOffset, rightDocs.StartOffset);
+                AssertEquals(info, leftDocs.EndOffset, rightDocs.EndOffset);
             }
         }
 
@@ -523,15 +523,15 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return;
         }
 
-        AssertEquals(info, -1, leftDocs.DocID());
-        AssertEquals(info, -1, rightDocs.DocID());
+        AssertEquals(info, -1, leftDocs.DocID);
+        AssertEquals(info, -1, rightDocs.DocID);
         int docid;
         while ((docid = leftDocs.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             AssertEquals(info, docid, rightDocs.NextDoc());
             if (hasFreqs)
             {
-                AssertEquals(info, leftDocs.Freq(), rightDocs.Freq());
+                AssertEquals(info, leftDocs.Freq, rightDocs.Freq);
             }
         }
 
@@ -550,7 +550,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
 
         int docid = -1;
-        int averageGap = leftReader.MaxDoc() / (1 + docFreq);
+        int averageGap = leftReader.MaxDoc / (1 + docFreq);
         int skipInterval = 16;
         while (true)
         {
@@ -575,7 +575,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
             if (hasFreqs)
             {
-                AssertEquals(info, leftDocs.Freq(), rightDocs.Freq());
+                AssertEquals(info, leftDocs.Freq, rightDocs.Freq);
             }
         }
     }
@@ -593,7 +593,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
 
         int docid = -1;
-        int averageGap = leftReader.MaxDoc() / (1 + docFreq);
+        int averageGap = leftReader.MaxDoc / (1 + docFreq);
         int skipInterval = 16;
         while (true)
         {
@@ -616,8 +616,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 return;
             }
 
-            int freq = leftDocs.Freq();
-            AssertEquals(info, freq, rightDocs.Freq());
+            int freq = leftDocs.Freq;
+            AssertEquals(info, freq, rightDocs.Freq);
             for (int i = 0; i < freq; i++)
             {
                 AssertEquals(info, leftDocs.NextPosition(), rightDocs.NextPosition());
@@ -637,7 +637,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         int numPasses = 0;
         while (numPasses < 10 && tests.Count < numTests)
         {
-            leftEnum = leftTerms.GetEnumerator();
+            leftEnum = leftTerms.GetIterator();
             BytesRef term;
             while ((term = leftEnum.Next()) != null)
             {
@@ -651,10 +651,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 {
                     // truncated subsequence of term
                     term = BytesRef.DeepCopyOf(term);
-                    if (term.length > 0)
+                    if (term.Length > 0)
                     {
                         // truncate it
-                        term.length = random.NextInt(term.length);
+                        term.Length = random.NextInt(term.Length);
                     }
 
                     tests.Add(term);
@@ -662,9 +662,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 else if (code == 2)
                 {
                     // term, but ensure a non-zero offset
-                    byte[] newbytes = new byte[term.length + 5];
-                    Array.Copy(term.bytes, term.offset, newbytes, 5, term.length);
-                    tests.Add(new BytesRef(newbytes, 5, term.length));
+                    byte[] newbytes = new byte[term.Length + 5];
+                    Array.Copy(term.Bytes, term.Offset, newbytes, 5, term.Length);
+                    tests.Add(new BytesRef(newbytes, 5, term.Length));
                 }
                 else if (code == 3)
                 {
@@ -691,7 +691,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             numPasses++;
         }
 
-        TermsEnum rightEnum = rightTerms.GetEnumerator();
+        TermsEnum rightEnum = rightTerms.GetIterator();
         List<BytesRef> shuffledTests = new List<BytesRef>(tests);
         Collections.Shuffle(shuffledTests, random);
         foreach (BytesRef b in shuffledTests)
@@ -699,8 +699,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             if (Rarely())
             {
                 // make new enums
-                leftEnum = leftTerms.GetEnumerator();
-                rightEnum = rightTerms.GetEnumerator();
+                leftEnum = leftTerms.GetIterator();
+                rightEnum = rightTerms.GetIterator();
             }
 
             bool seekExact = Random().NextBoolean();
@@ -715,7 +715,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 AssertEquals(info, leftStatus, rightStatus);
                 if (leftStatus != TermsEnum.SeekStatus.End)
                 {
-                    AssertEquals(info, leftEnum.Term(), rightEnum.Term());
+                    AssertEquals(info, leftEnum.Term, rightEnum.Term);
                     AssertTermStatsEquals(info, leftEnum, rightEnum);
                 }
             }
@@ -727,8 +727,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public virtual void AssertTermStatsEquals(string info, TermsEnum leftTermsEnum, TermsEnum rightTermsEnum)
     {
-        AssertEquals(info, leftTermsEnum.DocFreq(), rightTermsEnum.DocFreq());
-        AssertEquals(info, leftTermsEnum.TotalTermFreq(), rightTermsEnum.TotalTermFreq());
+        AssertEquals(info, leftTermsEnum.DocFreq, rightTermsEnum.DocFreq);
+        AssertEquals(info, leftTermsEnum.TotalTermFreq, rightTermsEnum.TotalTermFreq);
     }
 
     /// <summary>
@@ -745,7 +745,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             NumericDocValues rightNorms = MultiDocValues.GetNormValues(rightReader, field);
             if (leftNorms != null && rightNorms != null)
             {
-                AssertDocValuesEquals(info, leftReader.MaxDoc(), leftNorms, rightNorms);
+                AssertDocValuesEquals(info, leftReader.MaxDoc, leftNorms, rightNorms);
             }
             else
             {
@@ -760,22 +760,22 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public virtual void AssertStoredFieldsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
-        if (Asserts.Enabled && !(leftReader.MaxDoc() == rightReader.MaxDoc()))
+        if (Asserts.Enabled && !(leftReader.MaxDoc == rightReader.MaxDoc))
             throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
-        StoredFields leftStoredFields = leftReader.StoredFields();
-        StoredFields rightStoredFields = rightReader.StoredFields();
-        for (int i = 0; i < leftReader.MaxDoc(); i++)
+        StoredFields leftStoredFields = leftReader.GetStoredFields();
+        StoredFields rightStoredFields = rightReader.GetStoredFields();
+        for (int i = 0; i < leftReader.MaxDoc; i++)
         {
-            Document leftDoc = leftStoredFields.Document(i);
-            Document rightDoc = rightStoredFields.Document(i);
+            Document leftDoc = leftStoredFields.GetDocument(i);
+            Document rightDoc = rightStoredFields.GetDocument(i);
             // TODO: I think this is bogus because we don't document what the order should be
             // from these iterators, etc. I think the codec/IndexReader should be free to order this stuff
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
             // To fix this, we sort the fields in both documents by name, but
             // we still assume that all instances with same name are in order:
-            IComparer<IIndexableField> comp = Comparator.Comparing<IIndexableField, string>(f => f.Name());
-            IList<IIndexableField> leftFields = new List<IIndexableField>(leftDoc.GetFields());
-            IList<IIndexableField> rightFields = new List<IIndexableField>(rightDoc.GetFields());
+            IComparer<IIndexableField> comp = Comparator.Comparing<IIndexableField, string>(f => f.Name);
+            IList<IIndexableField> leftFields = new List<IIndexableField>(leftDoc.Fields);
+            IList<IIndexableField> rightFields = new List<IIndexableField>(rightDoc.Fields);
             leftFields.Sort(comp);
             rightFields.Sort(comp);
             using IEnumerator<IIndexableField> leftIterator = leftFields.GetEnumerator();
@@ -795,10 +795,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public virtual void AssertStoredFieldEquals(string info, IIndexableField leftField, IIndexableField rightField)
     {
-        AssertEquals(info, leftField.Name(), rightField.Name());
-        AssertEquals(info, leftField.BinaryValue(), rightField.BinaryValue());
-        AssertEquals(info, leftField.StringValue(), rightField.StringValue());
-        AssertEquals(info, leftField.NumericValue(), rightField.NumericValue()); // TODO: should we check the FT at all?
+        AssertEquals(info, leftField.Name, rightField.Name);
+        AssertEquals(info, leftField.BinaryValue, rightField.BinaryValue);
+        AssertEquals(info, leftField.StringValue, rightField.StringValue);
+        AssertEquals(info, leftField.NumericValue, rightField.NumericValue); // TODO: should we check the FT at all?
     }
 
     /// <summary>
@@ -806,11 +806,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public virtual void AssertTermVectorsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
-        if (Asserts.Enabled && !(leftReader.MaxDoc() == rightReader.MaxDoc()))
+        if (Asserts.Enabled && !(leftReader.MaxDoc == rightReader.MaxDoc))
             throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
-        TermVectors leftVectors = leftReader.TermVectors();
-        TermVectors rightVectors = rightReader.TermVectors();
-        for (int i = 0; i < leftReader.MaxDoc(); i++)
+        TermVectors leftVectors = leftReader.GetTermVectors();
+        TermVectors rightVectors = rightReader.GetTermVectors();
+        for (int i = 0; i < leftReader.MaxDoc; i++)
         {
             Fields leftFields = leftVectors[i];
             Fields rightFields = rightVectors[i];
@@ -823,9 +823,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 return;
             }
 
-            if (leftFields.Size() != -1 && rightFields.Size() != -1)
+            if (leftFields.Count != -1 && rightFields.Count != -1)
             {
-                AssertEquals(info, leftFields.Size(), rightFields.Size());
+                AssertEquals(info, leftFields.Count, rightFields.Count);
             }
 
             using IEnumerator<string> leftEnum = leftFields.GetEnumerator();
@@ -835,7 +835,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 string field = leftEnum.Current;
                 AssertTrue(info, rightEnum.MoveNext());
                 AssertEquals(info, field, rightEnum.Current);
-                AssertTermsEquals(info, leftReader, leftFields.Terms(field), rightFields.Terms(field), Rarely());
+                AssertTermsEquals(info, leftReader, leftFields.GetTerms(field), rightFields.GetTerms(field), Rarely());
             }
 
             AssertFalse(rightEnum.MoveNext());
@@ -847,9 +847,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         HashSet<string> fields = new HashSet<string>();
         foreach (FieldInfo fi in FieldInfos.GetMergedFieldInfos(reader))
         {
-            if (fi.GetDocValuesType() != DocValuesType.None)
+            if (fi.DocValuesType != DocValuesType.None)
             {
-                fields.Add(fi.name);
+                fields.Add(fi.Name);
             }
         }
 
@@ -872,7 +872,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 NumericDocValues rightValues = MultiDocValues.GetNumericValues(rightReader, field);
                 if (leftValues != null && rightValues != null)
                 {
-                    AssertDocValuesEquals(info, leftReader.MaxDoc(), leftValues, rightValues);
+                    AssertDocValuesEquals(info, leftReader.MaxDoc, leftValues, rightValues);
                 }
                 else
                 {
@@ -895,7 +895,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         }
 
-                        AssertEquals(leftValues.BinaryValue(), rightValues.BinaryValue());
+                        AssertEquals(leftValues.BinaryValue, rightValues.BinaryValue);
                     }
                 }
                 else
@@ -911,9 +911,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 if (leftValues != null && rightValues != null)
                 {
                     // numOrds
-                    AssertEquals(info, leftValues.GetValueCount(), rightValues.GetValueCount());
+                    AssertEquals(info, leftValues.ValueCount, rightValues.ValueCount);
                     // ords
-                    for (int i = 0; i < leftValues.GetValueCount(); i++)
+                    for (int i = 0; i < leftValues.ValueCount; i++)
                     {
                         BytesRef left = BytesRef.DeepCopyOf(leftValues.LookupOrd(i));
                         BytesRef right = rightValues.LookupOrd(i);
@@ -930,8 +930,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         }
 
-                        BytesRef left = BytesRef.DeepCopyOf(leftValues.LookupOrd(leftValues.OrdValue()));
-                        BytesRef right = rightValues.LookupOrd(rightValues.OrdValue());
+                        BytesRef left = BytesRef.DeepCopyOf(leftValues.LookupOrd(leftValues.OrdValue));
+                        BytesRef right = rightValues.LookupOrd(rightValues.OrdValue);
                         AssertEquals(info, left, right);
                     }
                 }
@@ -948,9 +948,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 if (leftValues != null && rightValues != null)
                 {
                     // numOrds
-                    AssertEquals(info, leftValues.GetValueCount(), rightValues.GetValueCount());
+                    AssertEquals(info, leftValues.ValueCount, rightValues.ValueCount);
                     // ords
-                    for (int i = 0; i < leftValues.GetValueCount(); i++)
+                    for (int i = 0; i < leftValues.ValueCount; i++)
                     {
                         BytesRef left = BytesRef.DeepCopyOf(leftValues.LookupOrd(i));
                         BytesRef right = rightValues.LookupOrd(i);
@@ -967,8 +967,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         }
 
-                        AssertEquals(info, leftValues.DocValueCount(), rightValues.DocValueCount());
-                        for (int i = 0; i < leftValues.DocValueCount(); i++)
+                        AssertEquals(info, leftValues.DocValueCount, rightValues.DocValueCount);
+                        for (int i = 0; i < leftValues.DocValueCount; i++)
                         {
                             AssertEquals(info, leftValues.NextOrd(), rightValues.NextOrd());
                         }
@@ -995,8 +995,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         }
 
-                        AssertEquals(info, leftValues.DocValueCount(), rightValues.DocValueCount());
-                        for (int j = 0; j < leftValues.DocValueCount(); j++)
+                        AssertEquals(info, leftValues.DocValueCount, rightValues.DocValueCount);
+                        for (int j = 0; j < leftValues.DocValueCount; j++)
                         {
                             AssertEquals(info, leftValues.NextValue(), rightValues.NextValue());
                         }
@@ -1025,14 +1025,14 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 return;
             }
 
-            AssertEquals(leftDocValues.LongValue(), rightDocValues.LongValue());
+            AssertEquals(leftDocValues.LongValue, rightDocValues.LongValue);
         }
     }
 
     // TODO: this is kinda stupid, we don't delete documents in the test.
     public virtual void AssertDeletedDocsEquals(string info, IndexReader leftReader, IndexReader rightReader)
     {
-        if (Asserts.Enabled && !(leftReader.NumDeletedDocs() == rightReader.NumDeletedDocs()))
+        if (Asserts.Enabled && !(leftReader.NumDeletedDocs == rightReader.NumDeletedDocs))
             throw new InvalidOperationException("leftReader.NumDeletedDocs()==rightReader.NumDeletedDocs()");
         IBits leftBits = MultiBits.GetLiveDocs(leftReader);
         IBits rightBits = MultiBits.GetLiveDocs(rightReader);
@@ -1043,10 +1043,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return;
         }
 
-        if (Asserts.Enabled && !(leftReader.MaxDoc() == rightReader.MaxDoc()))
+        if (Asserts.Enabled && !(leftReader.MaxDoc == rightReader.MaxDoc))
             throw new InvalidOperationException("leftReader.MaxDoc()==rightReader.MaxDoc()");
-        AssertEquals(info, leftBits.Length(), rightBits.Length());
-        for (int i = 0; i < leftReader.MaxDoc(); i++)
+        AssertEquals(info, leftBits.Length, rightBits.Length);
+        for (int i = 0; i < leftReader.MaxDoc; i++)
         {
             AssertEquals(info, leftBits[i], rightBits[i]);
         }
@@ -1061,12 +1061,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         TreeSet<string> right = new TreeSet<string>();
         foreach (FieldInfo fi in leftInfos)
         {
-            left.Add(fi.name);
+            left.Add(fi.Name);
         }
 
         foreach (FieldInfo fi in rightInfos)
         {
-            right.Add(fi.name);
+            right.Add(fi.Name);
         }
 
         AssertEquals(info, left, right);
@@ -1077,9 +1077,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     private Dictionary<int, HashSet<BytesRef>> Uninvert(string fieldName, IndexReader reader)
     {
         Dictionary<int, HashSet<BytesRef>> docValues = new Dictionary<int, HashSet<BytesRef>>();
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            PointValues points = ctx.Reader().GetPointValues(fieldName);
+            PointValues points = ctx.Reader.GetPointValues(fieldName);
             if (points == null)
             {
                 continue;
@@ -1109,7 +1109,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
         public override void Visit(int docID, byte[] packedValue)
         {
-            int topDocID = ctx.docBase + docID;
+            int topDocID = ctx.DocBase + docID;
             if (docValues.ContainsKey(topDocID) == false)
             {
                 docValues.Put(topDocID, new HashSet<BytesRef>());
@@ -1131,31 +1131,31 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         FieldInfos fieldInfos2 = FieldInfos.GetMergedFieldInfos(rightReader);
         foreach (FieldInfo fieldInfo1 in fieldInfos1)
         {
-            if (fieldInfo1.GetPointDimensionCount() != 0)
+            if (fieldInfo1.PointDimensionCount != 0)
             {
-                FieldInfo fieldInfo2 = fieldInfos2.FieldInfo(fieldInfo1.name);
+                FieldInfo fieldInfo2 = fieldInfos2.GetFieldInfo(fieldInfo1.Name);
                 // same data dimension count?
-                AssertEquals(info, fieldInfo2.GetPointDimensionCount(), fieldInfo2.GetPointDimensionCount());
+                AssertEquals(info, fieldInfo2.PointDimensionCount, fieldInfo2.PointDimensionCount);
                 // same index dimension count?
-                AssertEquals(info, fieldInfo2.GetPointIndexDimensionCount(), fieldInfo2.GetPointIndexDimensionCount());
+                AssertEquals(info, fieldInfo2.PointIndexDimensionCount, fieldInfo2.PointIndexDimensionCount);
                 // same bytes per dimension?
-                AssertEquals(info, fieldInfo2.GetPointNumBytes(), fieldInfo2.GetPointNumBytes());
-                AssertEquals(info + " field=" + fieldInfo1.name, Uninvert(fieldInfo1.name, leftReader), Uninvert(fieldInfo1.name, rightReader));
+                AssertEquals(info, fieldInfo2.PointNumBytes, fieldInfo2.PointNumBytes);
+                AssertEquals(info + " field=" + fieldInfo1.Name, Uninvert(fieldInfo1.Name, leftReader), Uninvert(fieldInfo1.Name, rightReader));
             }
         }
 
         // make sure FieldInfos2 doesn't have any point fields that FieldInfo1 didn't have
         foreach (FieldInfo fieldInfo2 in fieldInfos2)
         {
-            if (fieldInfo2.GetPointDimensionCount() != 0)
+            if (fieldInfo2.PointDimensionCount != 0)
             {
-                FieldInfo fieldInfo1 = fieldInfos1.FieldInfo(fieldInfo2.name);
+                FieldInfo fieldInfo1 = fieldInfos1.GetFieldInfo(fieldInfo2.Name);
                 // same data dimension count?
-                AssertEquals(info, fieldInfo2.GetPointDimensionCount(), fieldInfo1.GetPointDimensionCount());
+                AssertEquals(info, fieldInfo2.PointDimensionCount, fieldInfo1.PointDimensionCount);
                 // same index dimension count?
-                AssertEquals(info, fieldInfo2.GetPointIndexDimensionCount(), fieldInfo1.GetPointIndexDimensionCount());
+                AssertEquals(info, fieldInfo2.PointIndexDimensionCount, fieldInfo1.PointIndexDimensionCount);
                 // same bytes per dimension?
-                AssertEquals(info, fieldInfo2.GetPointNumBytes(), fieldInfo1.GetPointNumBytes()); // we don't need to uninvert and compare here ... we did that in the first loop above
+                AssertEquals(info, fieldInfo2.PointNumBytes, fieldInfo1.PointNumBytes); // we don't need to uninvert and compare here ... we did that in the first loop above
             }
         }
     }
@@ -1170,7 +1170,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (Asserts.Enabled && !(concurrency != Concurrency.None))
             throw new InvalidOperationException("concurrency!=Concurrency.NONE");
         // Rarely test slices without partitions even though intra-segment concurrency is supported
-        return IndexSearcher.Slices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.IntraSegment && TestUtil.NextInt(Random(), 0, 100) < 90);
+        return IndexSearcher.GetSlices(leaves, maxDocsPerSlice, maxSegmentsPerSlice, concurrency == Concurrency.IntraSegment && TestUtil.NextInt(Random(), 0, 100) < 90);
     }
 
     /// <summary>
@@ -1207,7 +1207,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     {
         if (Asserts.Enabled && !b.IsValid())
             throw new InvalidOperationException("b.IsValid()");
-        return NewBytesRef(b.bytes, b.offset, b.length);
+        return NewBytesRef(b.Bytes, b.Offset, b.Length);
     }
 
     /// <summary>
@@ -1277,7 +1277,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (RandomNumbers.RandomIntBetween(Random(), 1, 17) == 7)
         {
             // try to ferret out bugs in this method too!
-            return NewBytesRef(it.bytes, it.offset, it.length);
+            return NewBytesRef(it.Bytes, it.Offset, it.Length);
         }
 
         return it;
@@ -1605,7 +1605,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             throw new AssertionFailedError("Expected any of the following outer exception types: " + JavaText.Format(missingOuterTypes) + " but no exception was thrown.");
         }
 
-        foreach (KeyValuePair<Type, IList<Type>> entry in expectedOuterToWrappedTypes.EntrySet())
+        foreach (KeyValuePair<Type, IList<Type>> entry in expectedOuterToWrappedTypes.GetEntrySet())
         {
             Type expectedOuterType = entry.GetKey();
             IList<Type> expectedWrappedTypes = entry.GetValue();
@@ -1733,17 +1733,17 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         IndexPackageAccess.SetIndexWriterMaxDocs(IndexWriter.MaxDocs);
     }
 
-    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.IndexPackageAccess;
     private static void ConfigureRandomCompoundFormat(Random r, CompoundFormat compoundFormat)
     {
-        compoundFormat.SetShouldUseCompoundFile(r.NextBoolean());
+        compoundFormat.ShouldUseCompoundFile = r.NextBoolean();
         if (Rarely(r))
         {
-            compoundFormat.SetMaxCFSSegmentSizeMB(0.2 + r.NextDouble() * 2.0);
+            compoundFormat.MaxCFSSegmentSizeMB = 0.2 + r.NextDouble() * 2.0;
         }
         else
         {
-            compoundFormat.SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+            compoundFormat.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         }
     }
 
@@ -1753,13 +1753,13 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public static LeafReader GetOnlyLeafReader(IndexReader reader)
     {
-        IList<LeafReaderContext> subReaders = reader.Leaves();
+        IList<LeafReaderContext> subReaders = reader.Leaves;
         if (subReaders.Count != 1)
         {
             throw new ArgumentException(reader + " has " + subReaders.Count + " segments instead of exactly one");
         }
 
-        return subReaders[0].Reader();
+        return subReaders[0].Reader;
     }
 
     /// <summary>
@@ -1821,7 +1821,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a, MergePolicy mergePolicy)
     {
         IndexWriterConfig c = new IndexWriterConfig(a);
-        ConfigureRandomCompoundFormat(r, c.GetCodec().CompoundFormat());
+        ConfigureRandomCompoundFormat(r, c.Codec.CompoundFormat);
         c.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
         if (Infostream)
         {
@@ -1856,10 +1856,10 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             if (r.NextBoolean())
             {
                 cms.DisableAutoIOThrottle();
-                AssertFalse(cms.GetAutoIOThrottle());
+                AssertFalse(cms.AutoIOThrottle);
             }
 
-            cms.SetForceMergeMBPerSec(10 + 10 * r.NextDouble());
+            cms.ForceMergeMBPerSec = 10 + 10 * r.NextDouble();
             c.SetMergeScheduler(cms);
         }
         else
@@ -1891,7 +1891,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         c.SetMergePolicy(mergePolicy != null ? mergePolicy : NewMergePolicy(r));
         if (Rarely(r))
         {
-            c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()).Warm);
+            c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.InfoStream).Warm);
         }
 
         c.SetUseCompoundFile(r.NextBoolean());
@@ -1998,15 +1998,15 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static LogMergePolicy NewLogMergePolicy(Random r)
     {
         LogMergePolicy logmp = r.NextBoolean() ? new LogDocMergePolicy() : new LogByteSizeMergePolicy();
-        logmp.SetCalibrateSizeByDeletes(r.NextBoolean());
-        logmp.SetTargetSearchConcurrency(TestUtil.NextInt(r, 1, 16));
+        logmp.CalibrateSizeByDeletes = r.NextBoolean();
+        logmp.TargetSearchConcurrency = TestUtil.NextInt(r, 1, 16);
         if (Rarely(r))
         {
-            logmp.SetMergeFactor(TestUtil.NextInt(r, 2, 9));
+            logmp.MergeFactor = TestUtil.NextInt(r, 2, 9);
         }
         else
         {
-            logmp.SetMergeFactor(TestUtil.NextInt(r, 10, 50));
+            logmp.MergeFactor = TestUtil.NextInt(r, 10, 50);
         }
 
         return logmp;
@@ -2051,7 +2051,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static LogMergePolicy NewLogMergePolicy(int mergeFactor)
     {
         LogMergePolicy logmp = NewLogMergePolicy();
-        logmp.SetMergeFactor(mergeFactor);
+        logmp.MergeFactor = mergeFactor;
         return logmp;
     }
 
@@ -2117,13 +2117,13 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
         if (Rarely(r))
         {
-            IndexWriter.IndexReaderWarmer curWarmer = c.GetMergedSegmentWarmer();
+            IndexWriter.IndexReaderWarmer curWarmer = c.MergedSegmentWarmer;
             if (curWarmer == null || curWarmer.Target is SimpleMergedSegmentWarmer)
             {
                 // change warmer parameters
                 if (r.NextBoolean())
                 {
-                    c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.GetInfoStream()).Warm);
+                    c.SetMergedSegmentWarmer(new SimpleMergedSegmentWarmer(c.InfoStream).Warm);
                 }
                 else
                 {
@@ -2144,7 +2144,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (Rarely(r))
         {
             // change CMS merge parameters
-            MergeScheduler ms = c.GetMergeScheduler();
+            MergeScheduler ms = c.MergeScheduler;
             if (ms is ConcurrentMergeScheduler cms)
             {
                 int maxThreadCount = TestUtil.NextInt(r, 1, 4);
@@ -2166,18 +2166,18 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
         if (Rarely(r))
         {
-            MergePolicy mp = c.GetMergePolicy();
-            ConfigureRandomCompoundFormat(r, c.GetCodec().CompoundFormat());
+            MergePolicy mp = c.MergePolicy;
+            ConfigureRandomCompoundFormat(r, c.Codec.CompoundFormat);
             if (mp is LogMergePolicy logmp)
             {
-                logmp.SetCalibrateSizeByDeletes(r.NextBoolean());
+                logmp.CalibrateSizeByDeletes = r.NextBoolean();
                 if (Rarely(r))
                 {
-                    logmp.SetMergeFactor(TestUtil.NextInt(r, 2, 9));
+                    logmp.MergeFactor = TestUtil.NextInt(r, 2, 9);
                 }
                 else
                 {
-                    logmp.SetMergeFactor(TestUtil.NextInt(r, 10, 50));
+                    logmp.MergeFactor = TestUtil.NextInt(r, 10, 50);
                 }
             }
             else if (mp is TieredMergePolicy tmp)
@@ -2202,7 +2202,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     tmp.SetSegmentsPerTier(TestUtil.NextInt(r, 10, 50));
                 }
 
-                ConfigureRandomCompoundFormat(r, c.GetCodec().CompoundFormat());
+                ConfigureRandomCompoundFormat(r, c.Codec.CompoundFormat);
                 tmp.SetDeletesPctAllowed(20 + r.NextDouble() * 30);
             }
 
@@ -2383,7 +2383,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f)
     {
-        return (MockDirectoryWrapper)NewFSDirectory(f, FSLockFactory.GetDefault(), false);
+        return (MockDirectoryWrapper)NewFSDirectory(f, FSLockFactory.Default, false);
     }
 
     public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f, LockFactory lf)
@@ -2416,7 +2416,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public static BaseDirectoryWrapper NewFSDirectory(FileSystemInfo f)
     {
-        return NewFSDirectory(f, FSLockFactory.GetDefault());
+        return NewFSDirectory(f, FSLockFactory.Default);
     }
 
     /// <summary>
@@ -2429,7 +2429,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             f = AddVirusChecker(f);
         }
 
-        return NewFSDirectory(f, FSLockFactory.GetDefault());
+        return NewFSDirectory(f, FSLockFactory.Default);
     }
 
     /// <summary>
@@ -2541,7 +2541,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     internal static Directory NewDirectoryImpl(Random random, string clazzName)
     {
-        return NewDirectoryImpl(random, clazzName, FSLockFactory.GetDefault());
+        return NewDirectoryImpl(random, clazzName, FSLockFactory.Default);
     }
 
     internal static Directory NewDirectoryImpl(Random random, string clazzName, LockFactory lf)
@@ -2631,9 +2631,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     if (r is LeafReader ar)
                     {
                         IList<string> allFields = new List<string>();
-                        foreach (FieldInfo fi in ar.GetFieldInfos())
+                        foreach (FieldInfo fi in ar.FieldInfos)
                         {
-                            allFields.Add(fi.name);
+                            allFields.Add(fi.Name);
                         }
 
                         Collections.Shuffle(allFields, random);
@@ -2701,9 +2701,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     else if (r is DirectoryReader)
                     {
                         bool allLeavesAreCodecReaders = true;
-                        foreach (LeafReaderContext ctx in r.Leaves())
+                        foreach (LeafReaderContext ctx in r.Leaves)
                         {
-                            if (ctx.Reader() is CodecReader == false)
+                            if (ctx.Reader is CodecReader == false)
                             {
                                 allLeavesAreCodecReaders = false;
                                 break;
@@ -2757,7 +2757,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public static IOContext NewIOContext(Random random, IOContext oldContext)
     {
-        if (oldContext.Hints().Contains(ReadOnceHint.Instance))
+        if (oldContext.Hints.Contains(ReadOnceHint.Instance))
         {
             // just return as-is
             return oldContext;
@@ -2765,17 +2765,17 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
         int randomNumDocs = random.NextInt(4192);
         int size = random.NextInt(512) * randomNumDocs;
-        if (oldContext.FlushInfo() != null)
+        if (oldContext.FlushInfo != null)
         {
             // Always return at least the estimatedSegmentSize of
             // the incoming IOContext:
-            return IOContext.Flush(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo().estimatedSegmentSize, size)));
+            return IOContext.Flush(new FlushInfo(randomNumDocs, Math.Max(oldContext.FlushInfo.EstimatedSegmentSize, size)));
         }
-        else if (oldContext.MergeInfo() != null)
+        else if (oldContext.MergeInfo != null)
         {
             // Always return at least the estimatedMergeBytes of
             // the incoming IOContext:
-            return IOContext.Merge(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo().estimatedMergeBytes, size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
+            return IOContext.Merge(new MergeInfo(randomNumDocs, Math.Max(oldContext.MergeInfo.EstimatedMergeBytes, size), random.NextBoolean(), TestUtil.NextInt(random, 1, 100)));
         }
         else
         {
@@ -2929,20 +2929,20 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             IndexSearcher ret;
             if (wrapWithAssertions)
             {
-                ret = random.NextBoolean() ? new AssertingIndexSearcher(random, r) : new AssertingIndexSearcher(random, r.GetContext());
+                ret = random.NextBoolean() ? new AssertingIndexSearcher(random, r) : new AssertingIndexSearcher(random, r.Context);
             }
             else
             {
-                ret = random.NextBoolean() ? new IndexSearcher(r) : new IndexSearcher(r.GetContext());
+                ret = random.NextBoolean() ? new IndexSearcher(r) : new IndexSearcher(r.Context);
             }
 
             if (random.NextBoolean())
             {
-                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F));
-                ret.SetQueryCachingPolicy(MaybeCachePolicy);
+                ret.QueryCache = new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F);
+                ret.QueryCachingPolicy = MaybeCachePolicy;
             }
 
-            ret.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
+            ret.Similarity = GetTestFrameworkInfra().GetClassEnv().similarity;
             return ret;
         }
         else
@@ -2972,7 +2972,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 }
                 else
                 {
-                    ret = new AnonymousAssertingIndexSearcher1(random, r.GetContext(), ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
+                    ret = new AnonymousAssertingIndexSearcher1(random, r.Context, ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
                 }
             }
             else
@@ -2980,16 +2980,16 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 ret = new AnonymousIndexSearcher(r, ex, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
             }
 
-            ret.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
+            ret.Similarity = GetTestFrameworkInfra().GetClassEnv().similarity;
             if (random.NextBoolean())
             {
-                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F));
-                ret.SetQueryCachingPolicy(MaybeCachePolicy);
+                ret.QueryCache = new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F);
+                ret.QueryCachingPolicy = MaybeCachePolicy;
             }
 
             if (Random().NextBoolean())
             {
-                ret.SetTimeout(() => false);
+                ret.Timeout = () => false;
             }
 
             return ret;
@@ -2998,7 +2998,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     private sealed class AnonymousAssertingIndexSearcher : AssertingIndexSearcher
     {
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
@@ -3016,7 +3016,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     private sealed class AnonymousAssertingIndexSearcher1 : AssertingIndexSearcher
     {
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
@@ -3034,7 +3034,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
@@ -3078,18 +3078,18 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // newIWConfig makes smallish max seg size, which
             // results in tons and tons of segments for this test
             // when run nightly:
-            MergePolicy mp = conf.GetMergePolicy();
+            MergePolicy mp = conf.MergePolicy;
             if (mp is TieredMergePolicy)
             {
                 ((TieredMergePolicy)mp).SetMaxMergedSegmentMB(5000.0);
             }
             else if (mp is LogByteSizeMergePolicy)
             {
-                ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1000.0);
+                ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1000.0;
             }
             else if (mp is LogMergePolicy)
             {
-                ((LogMergePolicy)mp).SetMaxMergeDocs(100000);
+                ((LogMergePolicy)mp).MaxMergeDocs = 100000;
             }
 
             // when running nightly, merging can still have crazy parameters,
@@ -3119,7 +3119,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     protected static KnnVectorsFormat RandomVectorFormat(VectorEncoding vectorEncoding)
     {
-        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats().Where(n => !n.Equals("SimpleTextKnnVectorsFormat", StringComparison.Ordinal)).Select(n => KnnVectorsFormat.ForName(n)).Where(format => SupportsVectorEncoding(format, vectorEncoding) && SupportsVectorSearch(format)).ToList();
+        IList<KnnVectorsFormat> availableFormats = KnnVectorsFormat.AvailableKnnVectorsFormats.Where(n => !n.Equals("SimpleTextKnnVectorsFormat", StringComparison.Ordinal)).Select(n => KnnVectorsFormat.ForName(n)).Where(format => SupportsVectorEncoding(format, vectorEncoding) && SupportsVectorSearch(format)).ToList();
         return RandomPicks.RandomFrom(Random(), availableFormats);
     }
 

@@ -106,8 +106,8 @@ public class MultiFieldQueryParser : QueryParser
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
             builder.SetSlop(slop);
             PhraseQuery pq = (PhraseQuery)q;
-            Term[] terms = pq.GetTerms();
-            int[] positions = pq.GetPositions();
+            Term[] terms = pq.Terms;
+            int[] positions = pq.Positions;
             for (int i = 0; i < terms.Length; ++i)
             {
                 builder.Add(terms[i], positions[i]);
@@ -118,16 +118,16 @@ public class MultiFieldQueryParser : QueryParser
         else if (q is MultiPhraseQuery)
         {
             MultiPhraseQuery mpq = (MultiPhraseQuery)q;
-            if (slop != mpq.GetSlop())
+            if (slop != mpq.Slop)
             {
                 q = new MultiPhraseQuery.Builder(mpq).SetSlop(slop).Build();
             }
         }
         else if (q is BoostQuery boostQuery)
         {
-            Query subQuery = boostQuery.GetQuery();
+            Query subQuery = boostQuery.Query;
             subQuery = ApplySlop(subQuery, slop);
-            q = new BoostQuery(subQuery, boostQuery.GetBoost());
+            q = new BoostQuery(subQuery, boostQuery.Boost);
         }
 
         return q;
@@ -161,7 +161,7 @@ public class MultiFieldQueryParser : QueryParser
                 {
                     if (subq is BooleanQuery)
                     {
-                        maxTerms = Math.Max(maxTerms, ((BooleanQuery)subq).Clauses().Count);
+                        maxTerms = Math.Max(maxTerms, ((BooleanQuery)subq).Clauses.Count);
                     }
                     else
                     {
@@ -182,10 +182,10 @@ public class MultiFieldQueryParser : QueryParser
                         Query subq = null;
                         if (fieldQueries[i] is BooleanQuery)
                         {
-                            IList<BooleanClause> nestedClauses = ((BooleanQuery)fieldQueries[i]).Clauses();
+                            IList<BooleanClause> nestedClauses = ((BooleanQuery)fieldQueries[i]).Clauses;
                             if (termNum < nestedClauses.Count)
                             {
-                                subq = nestedClauses[termNum].query;
+                                subq = nestedClauses[termNum].Query;
                             }
                         }
                         else if (termNum == 0)
@@ -266,7 +266,7 @@ public class MultiFieldQueryParser : QueryParser
             return positionGroups[0];
         }
 
-        Occur occur = GetDefaultOperator() == QueryParser.Operator.Or ? Occur.Should : Occur.Must;
+        Occur occur = DefaultOperator == QueryParser.Operator.Or ? Occur.Should : Occur.Must;
         BooleanQuery.Builder builder = NewBooleanQuery();
         foreach (Query group in positionGroups)
         {
@@ -408,7 +408,7 @@ public class MultiFieldQueryParser : QueryParser
         {
             QueryParser qp = new QueryParser(fields[i], analyzer);
             Query q = qp.Parse(queries[i]);
-            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses().Count > 0))
+            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses.Count > 0))
             {
                 bQuery.Add(q, Occur.Should);
             }
@@ -455,7 +455,7 @@ public class MultiFieldQueryParser : QueryParser
         {
             QueryParser qp = new QueryParser(fields[i], analyzer);
             Query q = qp.Parse(query);
-            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses().Count > 0))
+            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses.Count > 0))
             {
                 bQuery.Add(q, flags[i]);
             }
@@ -502,7 +502,7 @@ public class MultiFieldQueryParser : QueryParser
         {
             QueryParser qp = new QueryParser(fields[i], analyzer);
             Query q = qp.Parse(queries[i]);
-            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses().Count > 0))
+            if (q != null && (!(q is BooleanQuery) || ((BooleanQuery)q).Clauses.Count > 0))
             {
                 bQuery.Add(q, flags[i]);
             }

@@ -267,7 +267,7 @@ public class TestNeighborArray : LuceneTestCase
     {
         // Test with empty array
         NeighborArray neighbors = new NeighborArray(3, true);
-        AssertEquals(0, neighbors.Size());
+        AssertEquals(0, neighbors.Count);
         // Test with single element
         neighbors.AddInOrder(0, float.MaxValue);
         AssertScoresEqual(new float[] { float.MaxValue }, neighbors);
@@ -323,7 +323,7 @@ public class TestNeighborArray : LuceneTestCase
         AssertNodesEqual(new int[] { 2 }, neighbors);
         // Test remove last remaining
         neighbors.RemoveLast();
-        AssertEquals(0, neighbors.Size());
+        AssertEquals(0, neighbors.Count);
     }
 
     public virtual void TestClearOperation()
@@ -334,7 +334,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddInOrder(2, 0.6F);
         // Test clear
         neighbors.Clear();
-        AssertEquals(0, neighbors.Size());
+        AssertEquals(0, neighbors.Count);
         // Test adding after clear
         neighbors.AddInOrder(3, 1.0F);
         AssertScoresEqual(new float[] { 1.0F }, neighbors);
@@ -406,7 +406,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddAndEnsureDiversity(2, scorer.Base(2), 0, scorer);
 
         // both nodes fit within capacity, no eviction
-        AssertEquals(2, neighbors.Size());
+        AssertEquals(2, neighbors.Count);
         AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(2) }, neighbors);
         AssertNodesEqual(new int[] { 1, 2 }, neighbors);
     }
@@ -423,7 +423,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddAndEnsureDiversity(3, scorer.Base(3), 0, scorer);
 
         // 2 is closer to 1 than to 0, so it is excluded as non-diverse; 3 survives
-        AssertEquals(2, neighbors.Size());
+        AssertEquals(2, neighbors.Count);
         AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(3) }, neighbors);
         AssertNodesEqual(new int[] { 1, 3 }, neighbors);
     }
@@ -442,7 +442,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddAndEnsureDiversity(4, scorer.Base(4), 0, scorer);
 
         // 2 is closer to 4 than to 0, so it is excluded as non-diverse; 3 survives
-        AssertEquals(3, neighbors.Size());
+        AssertEquals(3, neighbors.Count);
         AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(4), scorer.Base(3) }, neighbors);
         AssertNodesEqual(new int[] { 1, 4, 3 }, neighbors);
     }
@@ -459,7 +459,7 @@ public class TestNeighborArray : LuceneTestCase
         neighbors.AddAndEnsureDiversity(3, scorer.Base(3), 0, scorer);
 
         // no node covers any other, so the fallback drops the worst base score (2)
-        AssertEquals(2, neighbors.Size());
+        AssertEquals(2, neighbors.Count);
         AssertScoresEqual(new float[] { scorer.Base(1), scorer.Base(3) }, neighbors);
         AssertNodesEqual(new int[] { 1, 3 }, neighbors);
     }
@@ -476,15 +476,18 @@ public class TestNeighborArray : LuceneTestCase
     {
         for (int i = 0; i < nodes.Length; i++)
         {
-            AssertEquals(nodes[i], neighbors.Nodes()[i]);
+            AssertEquals(nodes[i], neighbors.GetNodes()[i]);
         }
     }
 
     public abstract class TestRandomVectorScorer : IRandomVectorScorer
     {
-        public int MaxOrd()
+        public int MaxOrd
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public int OrdToDoc(int ord)
@@ -553,9 +556,6 @@ public class TestNeighborArray : LuceneTestCase
             return Score(points[current], points[node]);
         }
 
-        public virtual int MaxOrd()
-        {
-            return points.Length;
-        }
+        public virtual int MaxOrd => points.Length;
     }
 }

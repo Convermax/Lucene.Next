@@ -56,7 +56,7 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 
     public virtual IQueryNode Process(IQueryNode queryTree)
     {
-        Operator op = GetQueryConfigHandler()[ConfigurationKeys.DefaultOperator];
+        Operator op = QueryConfigHandler[ConfigurationKeys.DefaultOperator];
         if (op == null)
         {
             throw new ArgumentException("StandardQueryConfigHandler.ConfigurationKeys.DEFAULT_OPERATOR should be set on the QueryConfigHandler");
@@ -119,7 +119,7 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
 
     protected virtual IQueryNode PreProcessNode(IQueryNode node)
     {
-        IQueryNode parent = node.GetParent();
+        IQueryNode parent = node.Parent;
         if (node is BooleanQueryNode)
         {
             if (parent is BooleanQueryNode)
@@ -157,9 +157,9 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
         }
         else
         {
-            if (modNode.GetModifier() == Modifier.MOD_NONE)
+            if (modNode.Modifier == Modifier.MOD_NONE)
             {
-                return new ModifierQueryNode(modNode.GetChild(), mod);
+                return new ModifierQueryNode(modNode.Child, mod);
             }
         }
 
@@ -170,7 +170,7 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
     {
         if (node is ModifierQueryNode modNode)
         {
-            if (modNode.GetModifier() == Modifier.MOD_NONE)
+            if (modNode.Modifier == Modifier.MOD_NONE)
             {
                 node.SetTag(TagModifier, mod);
             }
@@ -181,13 +181,9 @@ public class BooleanQuery2ModifierNodeProcessor : IQueryNodeProcessor
         }
     }
 
-    public virtual void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler)
+    public virtual QueryConfigHandler QueryConfigHandler
     {
-        this.queryConfigHandler = queryConfigHandler;
-    }
-
-    public virtual QueryConfigHandler GetQueryConfigHandler()
-    {
-        return queryConfigHandler;
+        get => queryConfigHandler;
+        set => this.queryConfigHandler = value;
     }
 }

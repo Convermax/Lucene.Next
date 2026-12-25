@@ -63,7 +63,7 @@ public abstract class MockFileSystemTestCase : LuceneTestCase
         }
 
         Uri uri = f1.ToUri();
-        FileSystemInfo f2 = dir.GetFileSystem().Provider().GetPath(uri);
+        FileSystemInfo f2 = dir.GetFileSystem().Provider.GetPath(uri);
         AssertEquals(f1, f2);
         dir.GetFileSystem().Dispose();
     }

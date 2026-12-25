@@ -32,7 +32,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.BinaryValue());
+            AssertEquals(values[i], dv.BinaryValue);
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
@@ -62,13 +62,13 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues dv = leaf.GetSortedDocValues("sorted");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(NewBytesRef("x"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(NewBytesRef("x"), dv.LookupOrd(dv.OrdValue));
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(NewBytesRef("y"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(NewBytesRef("y"), dv.LookupOrd(dv.OrdValue));
         AssertEquals(2, dv.NextDoc());
-        AssertEquals(NewBytesRef("x"), dv.LookupOrd(dv.OrdValue()));
+        AssertEquals(NewBytesRef("x"), dv.LookupOrd(dv.OrdValue));
         // "x" and "y" should share ord space
-        AssertEquals(2, dv.GetValueCount());
+        AssertEquals(2, dv.ValueCount);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -96,11 +96,11 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedSetDocValues dv = leaf.GetSortedSetDocValues("sortedSet");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(NewBytesRef("a"), dv.LookupOrd(dv.NextOrd()));
         AssertEquals(NewBytesRef("b"), dv.LookupOrd(dv.NextOrd()));
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(NewBytesRef("a"), dv.LookupOrd(dv.NextOrd()));
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         r.Dispose();
@@ -115,7 +115,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // stored + SORTED doc values
         FieldType storedSortedType = new FieldType();
         storedSortedType.SetStored(true);
-        storedSortedType.SetDocValuesType(DocValuesType.Sorted);
+        storedSortedType.DocValuesType = DocValuesType.Sorted;
         storedSortedType.Freeze();
         int[] docIds = new[]
         {
@@ -133,11 +133,11 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(values[i], doc.GetField("val").BinaryValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(values[i], doc.GetField("val").BinaryValue);
         }
 
         // Verify doc values
@@ -145,7 +145,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue()));
+            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue));
         }
 
         r.Dispose();
@@ -195,7 +195,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         invertedDvType.SetIndexOptions(IndexOptions.Docs);
         invertedDvType.SetOmitNorms(true);
         invertedDvType.SetTokenized(false);
-        invertedDvType.SetDocValuesType(DocValuesType.Sorted);
+        invertedDvType.DocValuesType = DocValuesType.Sorted;
         invertedDvType.Freeze();
         int[] docIds = new[]
         {
@@ -221,7 +221,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue()));
+            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue));
         }
 
         r.Dispose();
@@ -256,11 +256,11 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         AssertEquals(1, searcher.Count(new TermQuery(new Term("field", "bbb"))));
         // Verify stored fields
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Document doc = storedFields.Document(i);
-            AssertEquals(values[i], doc.GetField("field").BinaryValue());
+            Document doc = storedFields.GetDocument(i);
+            AssertEquals(values[i], doc.GetField("field").BinaryValue);
         }
 
         r.Dispose();
@@ -278,7 +278,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         allType.SetOmitNorms(true);
         allType.SetTokenized(false);
         allType.SetStored(true);
-        allType.SetDocValuesType(DocValuesType.Sorted);
+        allType.DocValuesType = DocValuesType.Sorted;
         allType.Freeze();
         int[] docIds = new[]
         {
@@ -299,10 +299,10 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // Verify inverted index
         AssertEquals(1, searcher.Count(new TermQuery(new Term("field", "x"))));
         // Verify stored fields
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < 3; i++)
         {
-            AssertEquals(values[i], storedFields.Document(i).GetField("field").BinaryValue());
+            AssertEquals(values[i], storedFields.GetDocument(i).GetField("field").BinaryValue);
         }
 
         // Verify doc values
@@ -310,7 +310,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue()));
+            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue));
         }
 
         r.Dispose();
@@ -402,9 +402,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         AssertEquals(2, searcher.Count(new TermQuery(new Term("text", "world"))));
         AssertEquals(1, searcher.Count(new TermQuery(new Term("text", "hello"))));
         // Verify stored fields
-        StoredFields storedFields = leaf.StoredFields();
-        AssertEquals(values[0], storedFields.Document(0).GetField("text").BinaryValue());
-        AssertEquals(values[1], storedFields.Document(1).GetField("text").BinaryValue());
+        StoredFields storedFields = leaf.GetStoredFields();
+        AssertEquals(values[0], storedFields.GetDocument(0).GetField("text").BinaryValue);
+        AssertEquals(values[1], storedFields.GetDocument(1).GetField("text").BinaryValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -417,7 +417,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // stored + SortedNumeric DV + 4-byte points
         FieldType allType = new FieldType();
         allType.SetStored(true);
-        allType.SetDocValuesType(DocValuesType.SortedNumeric);
+        allType.DocValuesType = DocValuesType.SortedNumeric;
         allType.SetDimensions(1, sizeof(int));
         allType.Freeze();
         int[] raw = new[]
@@ -438,14 +438,14 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             values[i] = raw[i];
         }
 
-        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", allType, LongColumn.NumericKindEnum.Int, docIds, values)));
+        w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", allType, NumericKind.Int, docIds, values)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — decoded as ints.
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("field").NumericValue().IntValue());
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("field").NumericValue.IntValue);
         }
 
         // Verify doc values (raw int widened to long).
@@ -457,7 +457,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         // Verify points
-        AssertEquals(3, leaf.GetPointValues("field").Size());
+        AssertEquals(3, leaf.GetPointValues("field").Count);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -470,7 +470,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // stored + SortedNumeric doc values (multi-valued)
         FieldType storedSortedNumericType = new FieldType();
         storedSortedNumericType.SetStored(true);
-        storedSortedNumericType.SetDocValuesType(DocValuesType.SortedNumeric);
+        storedSortedNumericType.DocValuesType = DocValuesType.SortedNumeric;
         storedSortedNumericType.Freeze();
         // Doc 0 has two values (10, 20), doc 1 has one value (30)
         int[] docIds = new[]
@@ -489,22 +489,22 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — each value occurrence is stored separately
-        StoredFields storedFields = leaf.StoredFields();
-        Document doc0 = storedFields.Document(0);
+        StoredFields storedFields = leaf.GetStoredFields();
+        Document doc0 = storedFields.GetDocument(0);
         AssertEquals(2, doc0.GetFields("val").Length);
-        AssertEquals(10L, doc0.GetFields("val")[0].NumericValue().LongValue());
-        AssertEquals(20L, doc0.GetFields("val")[1].NumericValue().LongValue());
-        Document doc1 = storedFields.Document(1);
+        AssertEquals(10L, doc0.GetFields("val")[0].NumericValue.LongValue);
+        AssertEquals(20L, doc0.GetFields("val")[1].NumericValue.LongValue);
+        Document doc1 = storedFields.GetDocument(1);
         AssertEquals(1, doc1.GetFields("val").Length);
-        AssertEquals(30L, doc1.GetFields("val")[0].NumericValue().LongValue());
+        AssertEquals(30L, doc1.GetFields("val")[0].NumericValue.LongValue);
         // Verify doc values
         SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("val");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(2, dv.DocValueCount());
+        AssertEquals(2, dv.DocValueCount);
         AssertEquals(10, dv.NextValue());
         AssertEquals(20, dv.NextValue());
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(1, dv.DocValueCount());
+        AssertEquals(1, dv.DocValueCount);
         AssertEquals(30, dv.NextValue());
         r.Dispose();
         w.Dispose();
@@ -543,10 +543,10 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("val", type, new int[] { 0, 1, 2 }, values, StoredValueType.String)));
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
-        StoredFields storedFields = leaf.StoredFields();
+        StoredFields storedFields = leaf.GetStoredFields();
         for (int i = 0; i < raw.Length; i++)
         {
-            AssertEquals(raw[i], storedFields.Document(i).GetField("val").StringValue());
+            AssertEquals(raw[i], storedFields.GetDocument(i).GetField("val").StringValue);
         }
 
         r.Dispose();
@@ -652,7 +652,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(int));
-        type.SetDocValuesType(DocValuesType.Sorted);
+        type.DocValuesType = DocValuesType.Sorted;
         type.Freeze();
         int[] docIds = new[]
         {
@@ -673,7 +673,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue()));
+            AssertEquals(values[i], dv.LookupOrd(dv.OrdValue));
         }
 
         IndexSearcher searcher = new IndexSearcher(r);
@@ -745,7 +745,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         for (int d = 0; d < expectedPerDoc.Length; d++)
         {
             AssertEquals(d, dv.NextDoc());
-            AssertEquals(expectedPerDoc[d].Length, dv.DocValueCount());
+            AssertEquals(expectedPerDoc[d].Length, dv.DocValueCount);
             for (int i = 0; i < expectedPerDoc[d].Length; i++)
             {
                 long ord = dv.NextOrd();
@@ -822,7 +822,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // SORTED DV + 1-D 4-byte points. Same BytesRef serves both.
         FieldType type = new FieldType();
-        type.SetDocValuesType(DocValuesType.Sorted);
+        type.DocValuesType = DocValuesType.Sorted;
         type.SetDimensions(1, sizeof(int));
         type.Freeze();
         // 4 docs; sort-encoded ints are used for both DV and points.
@@ -842,18 +842,18 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // Verify sorted DV: all 4 docs should have DV (4 distinct values).
         SortedDocValues dv = leaf.GetSortedDocValues("sdv");
         AssertNotNull(dv);
-        AssertEquals(n, dv.GetValueCount());
+        AssertEquals(n, dv.ValueCount);
         for (int i = 0; i < n; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(encoded[i], dv.LookupOrd(dv.OrdValue()));
+            AssertEquals(encoded[i], dv.LookupOrd(dv.OrdValue));
         }
 
         AssertEquals(DocIdSetIterator.NoMoreDocs, dv.NextDoc());
         // Verify points: exact query for each encoded value returns exactly 1 doc.
         for (int i = 0; i < n; i++)
         {
-            AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("sdv", (byte[])encoded[i].bytes.Clone())));
+            AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("sdv", (byte[])encoded[i].Bytes.Clone())));
         }
 
         // Range query spanning all values.
@@ -896,8 +896,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         NumericUtils.LongToSortableBytes(long.MaxValue, maxB, 0);
         AssertEquals(n, searcher.Count(BinaryPoint.NewRangeQuery("p1d8", minB, maxB)));
         // Values at and around the chunk boundary (index 511 / 512) round-trip correctly.
-        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[511].bytes.Clone())));
-        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[512].bytes.Clone())));
+        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[511].Bytes.Clone())));
+        AssertEquals(1, searcher.Count(BinaryPoint.NewExactQuery("p1d8", (byte[])encoded[512].Bytes.Clone())));
         // A value that was not indexed.
         byte[] absent = new byte[bytesPerDim];
         // sorts above everything we indexed
@@ -961,7 +961,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
         )
         {
-            byte[] exact = (byte[])perValueArray[idx].bytes.Clone();
+            byte[] exact = (byte[])perValueArray[idx].Bytes.Clone();
             AssertEquals("default path mismatch at idx=" + idx, 1, searcherDefault.Count(BinaryPoint.NewExactQuery("p", exact)));
             AssertEquals("bulk override path mismatch at idx=" + idx, 1, searcherBulk.Count(BinaryPoint.NewExactQuery("p", exact)));
         }

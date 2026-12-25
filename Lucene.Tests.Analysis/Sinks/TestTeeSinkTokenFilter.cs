@@ -64,12 +64,12 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.Whitespace, false);
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         Document doc = new Document();
-        TokenStream tokenStream = analyzer.TokenStream("field", "abcd   ");
+        TokenStream tokenStream = analyzer.GetTokenStream("field", "abcd   ");
         TeeSinkTokenFilter tee = new TeeSinkTokenFilter(tokenStream);
         TokenStream sink = tee.NewSinkTokenStream();
         FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetStoreTermVectors(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         ft.SetStoreTermVectorPositions(true);
         Field f1 = new Field("field", tee, ft);
         Field f2 = new Field("field", sink, ft);
@@ -78,20 +78,20 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         w.AddDocument(doc);
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        Terms vector = r.TermVectors()[0].Terms("field");
-        AssertEquals(1, vector.Size());
-        TermsEnum termsEnum = vector.GetEnumerator();
+        Terms vector = r.GetTermVectors()[0].GetTerms("field");
+        AssertEquals(1, vector.Count);
+        TermsEnum termsEnum = vector.GetIterator();
         termsEnum.Next();
-        AssertEquals(2, termsEnum.TotalTermFreq());
-        PostingsEnum positions = termsEnum.Postings(null, PostingsEnum.All);
+        AssertEquals(2, termsEnum.TotalTermFreq);
+        PostingsEnum positions = termsEnum.GetPostings(null, PostingsEnum.All);
         AssertTrue(positions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(2, positions.Freq());
+        AssertEquals(2, positions.Freq);
         positions.NextPosition();
-        AssertEquals(0, positions.StartOffset());
-        AssertEquals(4, positions.EndOffset());
+        AssertEquals(0, positions.StartOffset);
+        AssertEquals(4, positions.EndOffset);
         positions.NextPosition();
-        AssertEquals(8, positions.StartOffset());
-        AssertEquals(12, positions.EndOffset());
+        AssertEquals(8, positions.StartOffset);
+        AssertEquals(12, positions.EndOffset);
         AssertEquals(DocIdSetIterator.NoMoreDocs, positions.NextDoc());
         r.Dispose();
         dir.Dispose();
@@ -113,7 +113,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TeeSinkTokenFilter tee1 = new TeeSinkTokenFilter(WhitespaceMockTokenizer(buffer1.ToString()));
         TokenStream source1 = new CachingTokenFilter(tee1);
         tee1.AddAttribute<ICheckClearAttributesAttribute>(typeof(ICheckClearAttributesAttribute));
-        MockTokenizer tokenizer = new MockTokenizer(tee1.GetAttributeFactory(), MockTokenizer.Whitespace, false);
+        MockTokenizer tokenizer = new MockTokenizer(tee1.AttributeFactory, MockTokenizer.Whitespace, false);
         tokenizer.SetReader(new StringReader(buffer2.ToString()));
         TeeSinkTokenFilter tee2 = new TeeSinkTokenFilter(tokenizer);
         TokenStream source2 = tee2;
@@ -192,14 +192,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     IPositionIncrementAttribute posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                     while (stream.IncrementToken())
                     {
-                        tfPos += posIncrAtt.GetPositionIncrement();
+                        tfPos += posIncrAtt.PositionIncrement;
                     }
 
                     stream = new ModuloTokenFilter(StandardTokenizer(buffer), modCounts[j]);
                     posIncrAtt = stream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                     while (stream.IncrementToken())
                     {
-                        tfPos += posIncrAtt.GetPositionIncrement();
+                        tfPos += posIncrAtt.PositionIncrement;
                     }
                 }
 
@@ -215,14 +215,14 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                     IPositionIncrementAttribute posIncrAtt = teeStream.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                     while (teeStream.IncrementToken())
                     {
-                        sinkPos += posIncrAtt.GetPositionIncrement();
+                        sinkPos += posIncrAtt.PositionIncrement;
                     }
 
                     // System.out.println("Modulo--------");
                     posIncrAtt = sink.GetAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
                     while (sink.IncrementToken())
                     {
-                        sinkPos += posIncrAtt.GetPositionIncrement();
+                        sinkPos += posIncrAtt.PositionIncrement;
                     }
                 }
 

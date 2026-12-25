@@ -20,10 +20,7 @@ public class TestCachingCollector : LuceneTestCase
         {
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     public virtual void TestBasic()
@@ -60,10 +57,7 @@ public class TestCachingCollector : LuceneTestCase
             prevDocID = doc;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
     }
 
     public virtual void TestIllegalStateOnReplay()
@@ -77,7 +71,7 @@ public class TestCachingCollector : LuceneTestCase
             acc.Collect(i);
         }
 
-        AssertFalse("CachingCollector should not be cached due to low memory limit", cc.IsCached());
+        AssertFalse("CachingCollector should not be cached due to low memory limit", cc.IsCached);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             cc.Replay(new NoOpCollector());
@@ -104,10 +98,10 @@ public class TestCachingCollector : LuceneTestCase
             acc.SetScorer(new MockScorable());
             for (int i = 0; i < numDocs; i++)
                 acc.Collect(i);
-            AssertTrue(cc.IsCached());
+            AssertTrue(cc.IsCached);
             // The 151's document should terminate caching
             acc.Collect(numDocs);
-            AssertFalse(cc.IsCached());
+            AssertFalse(cc.IsCached);
         }
     }
 
@@ -126,7 +120,7 @@ public class TestCachingCollector : LuceneTestCase
             ILeafCollector acc = cc.GetLeafCollector(null);
             acc.SetScorer(new MockScorable());
             acc.Collect(0);
-            AssertTrue(cc.IsCached());
+            AssertTrue(cc.IsCached);
             acc.Finish();
             cc.Replay(new NoOpCollector());
         }

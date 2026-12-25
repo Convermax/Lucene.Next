@@ -21,17 +21,17 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     private IntObjectHashMap<IRandomAccessInput> dataInputs;
     internal Lucene90NormsProducer(SegmentReadState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
     {
-        maxDoc = state.segmentInfo.MaxDoc();
-        string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
+        maxDoc = state.SegmentInfo.MaxDoc;
+        string metaName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, metaExtension);
         int version = -1;
         // read in the entries from the metadata file.
-        using (ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput @in = state.Directory.OpenChecksumInput(metaName))
         {
             Exception priorE = null;
             try
             {
-                version = CodecUtil.CheckIndexHeader(@in, metaCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-                ReadFields(@in, state.fieldInfos);
+                version = CodecUtil.CheckIndexHeader(@in, metaCodec, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+                ReadFields(@in, state.FieldInfos);
             }
             catch (Exception exception)
             {
@@ -43,12 +43,12 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             }
         }
 
-        string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
+        string dataName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, dataExtension);
         // Norms have a forward-only access pattern
-        data = state.directory.OpenInput(dataName, state.context.WithHints(FileTypeHint.Data));
+        data = state.Directory.OpenInput(dataName, state.Context.WithHints(FileTypeHint.Data));
         try
         {
-            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             if (version != version2)
             {
                 throw new CorruptIndexException("Format versions mismatch: meta=" + version + ",data=" + version2, data);
@@ -108,10 +108,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             this.maxDoc = maxDoc;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -134,10 +131,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return true;
         }
 
-        public override long Cost()
-        {
-            return maxDoc;
-        }
+        public override long Cost => maxDoc;
     }
 
     internal abstract class SparseNormsIterator : NumericDocValues
@@ -148,10 +142,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             this.disi = disi;
         }
 
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
         public override int NextDoc()
         {
@@ -168,24 +159,21 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return disi.AdvanceExact(target);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
     }
 
     private void ReadFields(IndexInput meta, FieldInfos infos)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
-            FieldInfo info = infos.FieldInfo(fieldNumber);
+            FieldInfo info = infos.GetFieldInfo(fieldNumber);
             if (info == null)
             {
                 throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
-            else if (!info.HasNorms())
+            else if (!info.HasNorms)
             {
-                throw new CorruptIndexException("Invalid field: " + info.name, meta);
+                throw new CorruptIndexException("Invalid field: " + info.Name, meta);
             }
 
             NormsEntry entry = new NormsEntry();
@@ -204,11 +192,11 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 case 8:
                     break;
                 default:
-                    throw new CorruptIndexException("Invalid bytesPerValue: " + entry.bytesPerNorm + ", field: " + info.name, meta);
+                    throw new CorruptIndexException("Invalid bytesPerValue: " + entry.bytesPerNorm + ", field: " + info.Name, meta);
             }
 
             entry.normsOffset = meta.ReadLong();
-            norms.Put(info.number, entry);
+            norms.Put(info.Number, entry);
         }
     }
 
@@ -217,20 +205,20 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         IRandomAccessInput slice = null;
         if (merging)
         {
-            slice = dataInputs[field.number];
+            slice = dataInputs[field.Number];
         }
 
         if (slice == null)
         {
-            slice = data.RandomAccessSlice(entry.normsOffset, entry.numDocsWithField * (long)entry.bytesPerNorm);
+            slice = data.GetRandomAccessSlice(entry.normsOffset, entry.numDocsWithField * (long)entry.bytesPerNorm);
             if (merging)
             {
-                dataInputs.Put(field.number, slice);
+                dataInputs.Put(field.Number, slice);
             }
 
             // Prefetch the first page of data. Following pages are expected to get prefetched through
             // read-ahead.
-            if (slice.Length() > 0)
+            if (slice.Length > 0)
             {
                 slice.Prefetch(0, 1);
             }
@@ -246,11 +234,11 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return IndexedDISI.CreateBlockSlice(data, "docs", entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount);
         }
 
-        IndexInput @in = disiInputs[field.number];
+        IndexInput @in = disiInputs[field.Number];
         if (@in == null)
         {
             @in = IndexedDISI.CreateBlockSlice(data, "docs", entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount);
-            disiInputs.Put(field.number, @in);
+            disiInputs.Put(field.Number, @in);
         }
 
         // same as in but final
@@ -301,15 +289,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             offset = pos;
         }
 
-        public override long Length()
-        {
-            return inF.Length();
-        }
+        public override long Length => inF.Length;
 
-        public override long GetFilePointer()
-        {
-            return offset;
-        }
+        public override long FilePointer => offset;
 
         public override void Dispose()
         {
@@ -336,7 +318,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         IRandomAccessInput jumpTable = null;
         if (merging)
         {
-            jumpTable = disiJumpTables[field.number];
+            jumpTable = disiJumpTables[field.Number];
         }
 
         if (jumpTable == null)
@@ -344,7 +326,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             jumpTable = IndexedDISI.CreateJumpTable(data, entry.docsWithFieldOffset, entry.docsWithFieldLength, entry.jumpTableEntryCount);
             if (merging)
             {
-                disiJumpTables.Put(field.number, jumpTable);
+                disiJumpTables.Put(field.Number, jumpTable);
             }
         }
 
@@ -353,7 +335,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     public override NumericDocValues GetNorms(FieldInfo field)
     {
-        NormsEntry entry = norms[field.number];
+        NormsEntry entry = norms[field.Number];
         if (entry.docsWithFieldOffset == -2)
         {
             // empty
@@ -414,10 +396,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator : DenseNormsIterator
     {
-        public override long LongValue()
-        {
-            return entry.normsOffset;
-        }
+        public override long LongValue => entry.normsOffset;
 
         private readonly NormsEntry entry;
         public AnonymousDenseNormsIterator(int maxDoc, NormsEntry entry) : base(maxDoc)
@@ -433,18 +412,21 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         private int aheadStart;
         private int aheadLength;
 
-        public override long LongValue()
+        public override long LongValue
         {
-            int i = doc - aheadStart;
-            if ((uint)i >= (uint)aheadLength)
+            get
             {
-                aheadStart = doc;
-                aheadLength = Math.Min(ahead.Length, maxDoc - doc);
-                slice.ReadBytes(doc, ahead, 0, aheadLength);
-                i = 0;
-            }
+                int i = doc - aheadStart;
+                if ((uint)i >= (uint)aheadLength)
+                {
+                    aheadStart = doc;
+                    aheadLength = Math.Min(ahead.Length, maxDoc - doc);
+                    slice.ReadBytes(doc, ahead, 0, aheadLength);
+                    i = 0;
+                }
 
-            return ahead[i];
+                return ahead[i];
+            }
         }
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
@@ -452,7 +434,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             for (int i = 0; i < size; i++)
             {
                 doc = docs[i];
-                values[i] = LongValue();
+                values[i] = LongValue;
             }
         }
 
@@ -467,10 +449,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator2 : DenseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadShort(((long)doc) << 1);
-        }
+        public override long LongValue => slice.ReadShort(((long)doc) << 1);
 
         private readonly IRandomAccessInput slice;
         public AnonymousDenseNormsIterator2(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
@@ -481,10 +460,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator3 : DenseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadInt(((long)doc) << 2);
-        }
+        public override long LongValue => slice.ReadInt(((long)doc) << 2);
 
         private readonly IRandomAccessInput slice;
         public AnonymousDenseNormsIterator3(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
@@ -495,10 +471,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousDenseNormsIterator4 : DenseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadLong(((long)doc) << 3);
-        }
+        public override long LongValue => slice.ReadLong(((long)doc) << 3);
 
         private readonly IRandomAccessInput slice;
         public AnonymousDenseNormsIterator4(int maxDoc, IRandomAccessInput slice) : base(maxDoc)
@@ -509,10 +482,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator : SparseNormsIterator
     {
-        public override long LongValue()
-        {
-            return entry.normsOffset;
-        }
+        public override long LongValue => entry.normsOffset;
 
         private readonly NormsEntry entry;
         public AnonymousSparseNormsIterator(IndexedDISI disi, NormsEntry entry) : base(disi)
@@ -523,10 +493,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator1 : SparseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadByte(disi.Index());
-        }
+        public override long LongValue => slice.ReadByte(disi.Index);
 
         public override void LongValues(int size, int[] docs, long[] values, long defaultValue)
         {
@@ -546,10 +513,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator2 : SparseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadShort(((long)disi.Index()) << 1);
-        }
+        public override long LongValue => slice.ReadShort(((long)disi.Index) << 1);
 
         private new readonly IndexedDISI disi;
         private readonly IRandomAccessInput slice;
@@ -562,10 +526,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator3 : SparseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadInt(((long)disi.Index()) << 2);
-        }
+        public override long LongValue => slice.ReadInt(((long)disi.Index) << 2);
 
         private new readonly IndexedDISI disi;
         private readonly IRandomAccessInput slice;
@@ -578,10 +539,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     private sealed class AnonymousSparseNormsIterator4 : SparseNormsIterator
     {
-        public override long LongValue()
-        {
-            return slice.ReadLong(((long)disi.Index()) << 3);
-        }
+        public override long LongValue => slice.ReadLong(((long)disi.Index) << 3);
 
         private new readonly IndexedDISI disi;
         private readonly IRandomAccessInput slice;
@@ -604,7 +562,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
     public override string ToString()
     {
-        return GetType().GetSimpleName() + "(fields=" + norms.Size() + ")";
+        return GetType().GetSimpleName() + "(fields=" + norms.Count + ")";
     }
 
     public object Clone()

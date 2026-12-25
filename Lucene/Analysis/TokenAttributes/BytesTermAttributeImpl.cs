@@ -17,10 +17,7 @@ public class BytesTermAttribute : AttributeImpl, IBytesTermAttribute, ITermToByt
     {
     }
 
-    public virtual BytesRef GetBytesRef()
-    {
-        return bytes;
-    }
+    public virtual BytesRef BytesRef => bytes;
 
     public virtual void SetBytesRef(BytesRef bytes)
     {

@@ -21,14 +21,14 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
             this.minValue = minValue;
         }
 
-        internal override long LongValue()
-        {
-            return value;
-        }
+        internal override long LongValue => value;
 
-        internal override BytesRef BinaryValue()
+        internal override BytesRef BinaryValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         protected override void Set(long idx)
@@ -70,7 +70,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
     internal override void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
     {
-        Add(docId, iterator.LongValue());
+        Add(docId, iterator.LongValue);
     }
 
     internal override void Add(int doc, long value)
@@ -102,16 +102,13 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         values = values.Resize(size);
     }
 
-    internal override Iterator GetEnumerator()
+    internal override Iterator GetIterator()
     {
         EnsureFinished();
         return new Iterator(size, minValue, values, docs, delGen);
     }
 
-    public override long RamBytesUsed()
-    {
-        return values.RamBytesUsed() + base.RamBytesUsed() + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
-    }
+    public override long RamBytesUsed => values.RamBytesUsed + base.RamBytesUsed + sizeof(long) + RamUsageEstimator.NumBytesObjectRef;
 
     internal class SingleValueNumericDocValuesFieldUpdates : DocValuesFieldUpdates
     {
@@ -130,10 +127,7 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
         }
 
         // pkg private for testing
-        internal virtual long LongValue()
-        {
-            return value;
-        }
+        internal virtual long LongValue => value;
 
         internal override void Add(int doc, long value)
         {
@@ -181,12 +175,9 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
             }
         }
 
-        public override long RamBytesUsed()
-        {
-            return base.RamBytesUsed() + bitSet.RamBytesUsed() + (hasNoValue == null ? 0 : hasNoValue.RamBytesUsed());
-        }
+        public override long RamBytesUsed => base.RamBytesUsed + bitSet.RamBytesUsed + (hasNoValue == null ? 0 : hasNoValue.RamBytesUsed);
 
-        internal override DocValuesFieldUpdates.Iterator GetEnumerator()
+        internal override DocValuesFieldUpdates.Iterator GetIterator()
         {
             BitSetIterator iterator = new BitSetIterator(bitSet, maxDoc);
             return new AnonymousIEnumerator(this, iterator);
@@ -194,24 +185,21 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 
         private sealed class AnonymousIEnumerator : DocValuesFieldUpdates.Iterator
         {
-            public override int DocID()
-            {
-                return iterator.DocID();
-            }
+            public override int DocID => iterator.DocID;
 
             public override int NextDoc()
             {
                 return iterator.NextDoc();
             }
 
-            internal override long LongValue()
-            {
-                return this.pclass.value;
-            }
+            internal override long LongValue => this.pclass.value;
 
-            internal override BytesRef BinaryValue()
+            internal override BytesRef BinaryValue
             {
-                throw new NotSupportedException();
+                get
+                {
+                    throw new NotSupportedException();
+                }
             }
 
             internal override long DelGen()
@@ -219,14 +207,17 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
                 return this.pclass.delGen;
             }
 
-            internal override bool HasValue()
+            internal override bool HasValue
             {
-                if (this.pclass.hasNoValue != null)
+                get
                 {
-                    return this.pclass.hasNoValue[DocID()] == false;
-                }
+                    if (this.pclass.hasNoValue != null)
+                    {
+                        return this.pclass.hasNoValue[DocID] == false;
+                    }
 
-                return true;
+                    return true;
+                }
             }
 
             private readonly SingleValueNumericDocValuesFieldUpdates pclass;

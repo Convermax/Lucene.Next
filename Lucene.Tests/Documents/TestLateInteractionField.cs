@@ -18,7 +18,7 @@ public class TestLateInteractionField : LuceneTestCase
         BytesRef encoded = LateInteractionField.Encode(value);
         float[][] decoded = LateInteractionField.Decode(encoded);
         AssertEqualArrays(value, decoded);
-        AssertEqualArrays(value, field.GetValue());
+        AssertEqualArrays(value, field.Value);
     }
 
     public virtual void TestSetterGetter()
@@ -37,9 +37,9 @@ public class TestLateInteractionField : LuceneTestCase
             value2[i] = TestVectorUtil.RandomVector(dim);
         }
 
-        AssertEqualArrays(field.GetValue(), value);
+        AssertEqualArrays(field.Value, value);
         field.SetValue(value2);
-        AssertEqualArrays(field.GetValue(), value2);
+        AssertEqualArrays(field.Value, value2);
     }
 
     public virtual void TestInputValidation()

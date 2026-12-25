@@ -43,10 +43,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"]);
         }
 
         {
@@ -56,9 +56,9 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "end"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 2);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 2);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
         }
 
         {
@@ -69,8 +69,8 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "end"));
             query.Add(new Term("field", "world"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 1);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 1);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
         }
 
         {
@@ -79,8 +79,8 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "restaurant"));
             query.Add(new Term("field", "universe"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 1);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 1);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
         }
 
         IOUtils.Dispose(r, w, dir, analyzer);
@@ -107,8 +107,8 @@ public class TestCommonTermsQuery : LuceneTestCase
                 left.Add(new Term(TestUtil.RandomRealisticUnicodeString(r), TestUtil.RandomRealisticUnicodeString(r)));
             }
 
-            left.SetHighFreqMinimumNumberShouldMatch(r.NextInt(4));
-            left.SetLowFreqMinimumNumberShouldMatch(r.NextInt(4));
+            left.HighFreqMinimumNumberShouldMatch = r.NextInt(4);
+            left.LowFreqMinimumNumberShouldMatch = r.NextInt(4);
             r = new Random(seed);
             CommonTermsQuery right = new CommonTermsQuery(RandomOccur(r), RandomOccur(r), r.NextFloat());
             int rightTerms = AtLeast(r, 2);
@@ -117,8 +117,8 @@ public class TestCommonTermsQuery : LuceneTestCase
                 right.Add(new Term(TestUtil.RandomRealisticUnicodeString(r), TestUtil.RandomRealisticUnicodeString(r)));
             }
 
-            right.SetHighFreqMinimumNumberShouldMatch(r.NextInt(4));
-            right.SetLowFreqMinimumNumberShouldMatch(r.NextInt(4));
+            right.HighFreqMinimumNumberShouldMatch = r.NextInt(4);
+            right.LowFreqMinimumNumberShouldMatch = r.NextInt(4);
             QueryUtils.CheckEqual(left, right);
         }
     }
@@ -169,10 +169,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "world"));
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
-            query.SetLowFreqMinimumNumberShouldMatch(0.5F);
+            query.LowFreqMinimumNumberShouldMatch = 0.5F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 1);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 1);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
         }
 
         {
@@ -183,10 +183,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "world"));
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
-            query.SetLowFreqMinimumNumberShouldMatch(2.0F);
+            query.LowFreqMinimumNumberShouldMatch = 2.0F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 1);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 1);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
         }
 
         {
@@ -197,12 +197,12 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "world"));
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
-            query.SetLowFreqMinimumNumberShouldMatch(0.49F);
+            query.LowFreqMinimumNumberShouldMatch = 0.49F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"]);
         }
 
         {
@@ -213,13 +213,13 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "world"));
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
-            query.SetLowFreqMinimumNumberShouldMatch(1.0F);
+            query.LowFreqMinimumNumberShouldMatch = 1.0F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
-            AssertTrue(search.scoreDocs[1].score >= search.scoreDocs[2].score);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"]);
+            AssertTrue(search.ScoreDocs[1].Score >= search.ScoreDocs[2].Score);
         }
 
         {
@@ -230,14 +230,14 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "world"));
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
-            query.SetLowFreqMinimumNumberShouldMatch(1.0F);
-            query.SetHighFreqMinimumNumberShouldMatch(4.0F);
+            query.LowFreqMinimumNumberShouldMatch = 1.0F;
+            query.HighFreqMinimumNumberShouldMatch = 4.0F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals(search.scoreDocs[1].score, search.scoreDocs[2].score, 0.0F);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals(search.ScoreDocs[1].Score, search.ScoreDocs[2].Score, 0.0F);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
             // doc 2 and 3 only get a score from low freq terms
-            AssertEquals(new HashSet<string>(Arrays.AsList("2", "3")), new HashSet<string>(Arrays.AsList(r.StoredFields().Document(search.scoreDocs[1].doc)["id"], r.StoredFields().Document(search.scoreDocs[2].doc)["id"])));
+            AssertEquals(new HashSet<string>(Arrays.AsList("2", "3")), new HashSet<string>(Arrays.AsList(r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"], r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"])));
         }
 
         {
@@ -246,10 +246,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "the"));
-            query.SetLowFreqMinimumNumberShouldMatch(1.0F);
-            query.SetHighFreqMinimumNumberShouldMatch(2.0F);
+            query.LowFreqMinimumNumberShouldMatch = 1.0F;
+            query.HighFreqMinimumNumberShouldMatch = 2.0F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 4);
+            AssertEquals(search.TotalHits.Value, 4);
         }
 
         {
@@ -258,11 +258,11 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "is"));
             query.Add(new Term("field", "this"));
             query.Add(new Term("field", "the"));
-            query.SetLowFreqMinimumNumberShouldMatch(1.0F);
-            query.SetHighFreqMinimumNumberShouldMatch(2.0F);
+            query.LowFreqMinimumNumberShouldMatch = 1.0F;
+            query.HighFreqMinimumNumberShouldMatch = 2.0F;
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 2);
-            AssertEquals(new HashSet<string>(Arrays.AsList("0", "2")), new HashSet<string>(Arrays.AsList(r.StoredFields().Document(search.scoreDocs[0].doc)["id"], r.StoredFields().Document(search.scoreDocs[1].doc)["id"])));
+            AssertEquals(search.TotalHits.Value, 2);
+            AssertEquals(new HashSet<string>(Arrays.AsList("0", "2")), new HashSet<string>(Arrays.AsList(r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"], r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"])));
         }
 
         IOUtils.Dispose(r, w, dir, analyzer);
@@ -308,7 +308,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         // don't use a randomized similarity, e.g. stopwords for DFI can get scored as 0,
         // so boosting them is kind of crazy
-        s.SetSimilarity(new BM25Similarity());
+        s.Similarity = new BM25Similarity();
         {
             CommonTermsQuery query = new CommonTermsQuery(Occur.Should, Occur.Should, Random().NextBoolean() ? 2.0F : 0.5F);
             query.Add(new Term("field", "is"));
@@ -318,10 +318,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"]);
         }
 
         {
@@ -334,10 +334,10 @@ public class TestCommonTermsQuery : LuceneTestCase
             query.Add(new Term("field", "universe"));
             query.Add(new Term("field", "right"));
             TopDocs search = s.Search(query, 10);
-            AssertEquals(search.totalHits.value, 3);
-            AssertEquals("2", r.StoredFields().Document(search.scoreDocs[0].doc)["id"]);
-            AssertEquals("3", r.StoredFields().Document(search.scoreDocs[1].doc)["id"]);
-            AssertEquals("0", r.StoredFields().Document(search.scoreDocs[2].doc)["id"]);
+            AssertEquals(search.TotalHits.Value, 3);
+            AssertEquals("2", r.GetStoredFields().GetDocument(search.ScoreDocs[0].Doc)["id"]);
+            AssertEquals("3", r.GetStoredFields().GetDocument(search.ScoreDocs[1].Doc)["id"]);
+            AssertEquals("0", r.GetStoredFields().GetDocument(search.ScoreDocs[2].Doc)["id"]);
         }
 
         IOUtils.Dispose(r, w, dir, analyzer);
@@ -354,40 +354,40 @@ public class TestCommonTermsQuery : LuceneTestCase
         DirectoryReader reader = w.GetReader();
         LeafReader wrapper = GetOnlyLeafReader(reader);
         string field = "body";
-        Terms terms = wrapper.Terms(field);
+        Terms terms = wrapper.GetTerms(field);
         IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt<TermAndFreq>((tf) => tf.freq);
         PriorityQueue<TermAndFreq> lowFreqQueue = PriorityQueue.UsingComparator(5, compareFreq.Reversed());
         PriorityQueue<TermAndFreq> highFreqQueue = PriorityQueue.UsingComparator(5, compareFreq);
         try
         {
-            TermsEnum iterator = terms.GetEnumerator();
+            TermsEnum iterator = terms.GetIterator();
             while (iterator.Next() != null)
             {
                 if (highFreqQueue.Count() < 5)
                 {
-                    highFreqQueue.Add(new TermAndFreq(BytesRef.DeepCopyOf(iterator.Term()), iterator.DocFreq()));
-                    lowFreqQueue.Add(new TermAndFreq(BytesRef.DeepCopyOf(iterator.Term()), iterator.DocFreq()));
+                    highFreqQueue.Add(new TermAndFreq(BytesRef.DeepCopyOf(iterator.Term), iterator.DocFreq));
+                    lowFreqQueue.Add(new TermAndFreq(BytesRef.DeepCopyOf(iterator.Term), iterator.DocFreq));
                 }
                 else
                 {
-                    if (highFreqQueue.Top().freq < iterator.DocFreq())
+                    if (highFreqQueue.Top.freq < iterator.DocFreq)
                     {
-                        highFreqQueue.Top().freq = iterator.DocFreq();
-                        highFreqQueue.Top().term = BytesRef.DeepCopyOf(iterator.Term());
+                        highFreqQueue.Top.freq = iterator.DocFreq;
+                        highFreqQueue.Top.term = BytesRef.DeepCopyOf(iterator.Term);
                         highFreqQueue.UpdateTop();
                     }
 
-                    if (lowFreqQueue.Top().freq > iterator.DocFreq())
+                    if (lowFreqQueue.Top.freq > iterator.DocFreq)
                     {
-                        lowFreqQueue.Top().freq = iterator.DocFreq();
-                        lowFreqQueue.Top().term = BytesRef.DeepCopyOf(iterator.Term());
+                        lowFreqQueue.Top.freq = iterator.DocFreq;
+                        lowFreqQueue.Top.term = BytesRef.DeepCopyOf(iterator.Term);
                         lowFreqQueue.UpdateTop();
                     }
                 }
             }
 
-            int lowFreq = lowFreqQueue.Top().freq;
-            int highFreq = highFreqQueue.Top().freq;
+            int lowFreq = lowFreqQueue.Top.freq;
+            int highFreq = highFreqQueue.Top.freq;
             AssumeTrue("unlucky index", highFreq - 1 > lowFreq);
             IList<TermAndFreq> highTerms = QueueToList(highFreqQueue);
             IList<TermAndFreq> lowTerms = QueueToList(lowFreqQueue);
@@ -406,18 +406,18 @@ public class TestCommonTermsQuery : LuceneTestCase
                 cq.Add(new Term(field, termAndFreq.term));
             }
 
-            TopDocs cqSearch = searcher.Search(cq, reader.MaxDoc());
-            TopDocs verifySearch = searcher.Search(verifyQuery.Build(), reader.MaxDoc());
-            AssertEquals(verifySearch.totalHits.value, cqSearch.totalHits.value);
+            TopDocs cqSearch = searcher.Search(cq, reader.MaxDoc);
+            TopDocs verifySearch = searcher.Search(verifyQuery.Build(), reader.MaxDoc);
+            AssertEquals(verifySearch.TotalHits.Value, cqSearch.TotalHits.Value);
             HashSet<int> hits = new HashSet<int>();
-            foreach (ScoreDoc doc in verifySearch.scoreDocs)
+            foreach (ScoreDoc doc in verifySearch.ScoreDocs)
             {
-                hits.Add(doc.doc);
+                hits.Add(doc.Doc);
             }
 
-            foreach (ScoreDoc doc in cqSearch.scoreDocs)
+            foreach (ScoreDoc doc in cqSearch.ScoreDocs)
             {
-                AssertTrue(hits.Remove(doc.doc));
+                AssertTrue(hits.Remove(doc.Doc));
             }
 
             AssertTrue(hits.IsEmpty());
@@ -488,7 +488,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         protected override Query NewTermQuery(Term term, TermStates termStates)
         {
             Query query = base.NewTermQuery(term, termStates);
-            if (term.Text().Equals("universe"))
+            if (term.Text.Equals("universe"))
             {
                 query = new BoostQuery(query, 100F);
             }

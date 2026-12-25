@@ -32,7 +32,7 @@ public class TestQueryNode : LuceneTestCase
     {
         IQueryNode node = new FieldQueryNode("foo", "A", 0, 1);
         node.SetTag("TaG", new object());
-        AssertTrue(node.GetTagMap().Count > 0);
+        AssertTrue(node.TagMap.Count > 0);
         AssertTrue(node.ContainsTag("tAg"));
         AssertTrue(node.GetTag("tAg") != null);
     }
@@ -42,17 +42,17 @@ public class TestQueryNode : LuceneTestCase
     {
         BooleanQueryNode booleanNode = new BooleanQueryNode(Collections.EmptyList());
         FieldQueryNode fieldNode = new FieldQueryNode("foo", "A", 0, 1);
-        AssertNull(fieldNode.GetParent());
+        AssertNull(fieldNode.Parent);
         booleanNode.Add(fieldNode);
-        AssertNotNull(fieldNode.GetParent());
+        AssertNotNull(fieldNode.Parent);
         fieldNode.RemoveFromParent();
-        AssertNull(fieldNode.GetParent());
+        AssertNull(fieldNode.Parent);
         /* LUCENE-5805 - QueryNodeImpl.removeFromParent does a lot of work without any effect */
         AssertFalse(booleanNode.GetChildren().Contains(fieldNode));
         booleanNode.Add(fieldNode);
-        AssertNotNull(fieldNode.GetParent());
+        AssertNotNull(fieldNode.Parent);
         booleanNode.Set(Collections.EmptyList());
-        AssertNull(fieldNode.GetParent());
+        AssertNull(fieldNode.Parent);
     }
 
     public virtual void TestRemoveChildren()
@@ -63,6 +63,6 @@ public class TestQueryNode : LuceneTestCase
         AssertTrue(booleanNode.GetChildren().Count == 1);
         booleanNode.RemoveChildren(fieldNode);
         AssertTrue(booleanNode.GetChildren().Count == 0);
-        AssertNull(fieldNode.GetParent());
+        AssertNull(fieldNode.Parent);
     }
 }

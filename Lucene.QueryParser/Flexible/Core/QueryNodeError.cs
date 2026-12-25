@@ -26,7 +26,7 @@ public class QueryNodeError : Exception, INLSException
     /// <summary>
     /// </summary>
     /// <param name = "message">- NLS Message Object</param>
-    public QueryNodeError(IMessage message) : base(message.GetKey())
+    public QueryNodeError(IMessage message) : base(message.Key)
     {
         this.message = message;
     }
@@ -42,7 +42,7 @@ public class QueryNodeError : Exception, INLSException
     /// </summary>
     /// <param name = "message">- NLS Message Object</param>
     /// <param name="throwable">see <see cref="Exception"/></param>
-    public QueryNodeError(IMessage message, Exception throwable) : base(message.GetKey(), throwable)
+    public QueryNodeError(IMessage message, Exception throwable) : base(message.Key, throwable)
     {
         this.message = message;
     }
@@ -52,8 +52,5 @@ public class QueryNodeError : Exception, INLSException
      *
      * @see org.apache.lucene.messages.NLSException#getMessageObject()
      */
-    public virtual IMessage GetMessageObject()
-    {
-        return this.message;
-    }
+    public virtual IMessage MessageObject => this.message;
 }

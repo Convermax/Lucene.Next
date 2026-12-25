@@ -19,10 +19,10 @@ public class TestOperations : LuceneTestCase
 
         Collections.Sort(strings);
         Automaton union = Automata.MakeStringUnion(strings);
-        AssertTrue(union.IsDeterministic());
+        AssertTrue(union.IsDeterministic);
         AssertFalse(Operations.HasDeadStatesFromInitial(union));
         Automaton naiveUnion = NaiveUnion(strings);
-        AssertTrue(naiveUnion.IsDeterministic());
+        AssertTrue(naiveUnion.IsDeterministic);
         AssertFalse(Operations.HasDeadStatesFromInitial(naiveUnion));
         AssertTrue(AutomatonTestUtil.SameLanguage(union, naiveUnion));
     }
@@ -66,7 +66,7 @@ public class TestOperations : LuceneTestCase
     {
         Automaton a = GenerateRandomAutomaton(false);
         int[] sorted = TopoSortStates(a);
-        int[] stateMap = new int[a.GetNumStates()];
+        int[] stateMap = new int[a.NumStates];
         Arrays.Fill(stateMap, -1);
         int order = 0;
         foreach (int state in sorted)
@@ -83,7 +83,7 @@ public class TestOperations : LuceneTestCase
             {
                 a.GetNextTransition(transition);
                 // ensure dest's order is higher than current state
-                AssertTrue(stateMap[transition.dest] > stateMap[state]);
+                AssertTrue(stateMap[transition.Dest] > stateMap[state]);
             }
         }
     }
@@ -102,7 +102,7 @@ public class TestOperations : LuceneTestCase
         AutomatonTestUtil.AssertCleanNFA(concat1);
         Automaton concat2 = Operations.Concatenate(ListUtils.Of(singleton, nfa));
         AutomatonTestUtil.AssertCleanNFA(concat2);
-        AssertFalse(concat2.IsDeterministic());
+        AssertFalse(concat2.IsDeterministic);
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(concat1, 100), Operations.Determinize(concat2, 100)));
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(nfa, 100), Operations.Determinize(concat1, 100)));
         AssertTrue(AutomatonTestUtil.SameLanguage(Operations.Determinize(nfa, 100), Operations.Determinize(concat2, 100)));
@@ -413,7 +413,7 @@ public class TestOperations : LuceneTestCase
         aOrC.AddTransition(0, 2, 'c');
         aOrC.SetAccept(2, true);
         Automaton aOrCSingleAcceptState = Operations.MergeAcceptStatesWithNoTransition(aOrC);
-        AssertEquals(1, aOrCSingleAcceptState.GetAcceptStates().Cardinality());
+        AssertEquals(1, aOrCSingleAcceptState.AcceptStates.Cardinality());
         AssertTrue(AutomatonTestUtil.SameLanguage(aOrC, aOrCSingleAcceptState));
         // Two accept states get combined, but not the 3rd one since it has an outgoing transition
         Automaton aOrCOrXStar = new Automaton();
@@ -429,7 +429,7 @@ public class TestOperations : LuceneTestCase
         aOrCOrXStar.AddTransition(3, 3, 'x');
         aOrCOrXStar.SetAccept(3, true);
         Automaton aOrCOrXStarSingleAcceptState = Operations.MergeAcceptStatesWithNoTransition(aOrCOrXStar);
-        AssertEquals(2, aOrCOrXStarSingleAcceptState.GetAcceptStates().Cardinality());
+        AssertEquals(2, aOrCOrXStarSingleAcceptState.AcceptStates.Cardinality());
         AssertTrue(AutomatonTestUtil.SameLanguage(aOrCOrXStar, aOrCOrXStarSingleAcceptState));
         int iters = AtLeast(100);
         for (int iter = 0; iter < iters; iter++)
@@ -457,7 +457,7 @@ public class TestOperations : LuceneTestCase
     // simpler automata in some common cases.
     private static Automaton NaiveRepeat(Automaton a)
     {
-        if (a.GetNumStates() == 0)
+        if (a.NumStates == 0)
         {
             return a;
         }
@@ -472,10 +472,10 @@ public class TestOperations : LuceneTestCase
         for (int i = 0; i < count; i++)
         {
             a.GetNextTransition(t);
-            builder.AddTransition(0, t.dest + 1, t.min, t.max);
+            builder.AddTransition(0, t.Dest + 1, t.Min, t.Max);
         }
 
-        int numStates = a.GetNumStates();
+        int numStates = a.NumStates;
         for (int s = 0; s < numStates; s++)
         {
             if (a.IsAccept(s))
@@ -484,7 +484,7 @@ public class TestOperations : LuceneTestCase
                 for (int i = 0; i < count; i++)
                 {
                     a.GetNextTransition(t);
-                    builder.AddTransition(s + 1, t.dest + 1, t.min, t.max);
+                    builder.AddTransition(s + 1, t.Dest + 1, t.Min, t.Max);
                 }
             }
         }
@@ -578,7 +578,7 @@ public class TestOperations : LuceneTestCase
         Automaton result = new Automaton();
         result.CreateState();
         result.SetAccept(0, true);
-        if (a.GetNumStates() > 0)
+        if (a.NumStates > 0)
         {
             result.Copy(a);
             result.AddEpsilon(0, 1);

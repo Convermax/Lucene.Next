@@ -8,15 +8,15 @@ public class TestCharsRefBuilder : LuceneTestCase
     {
         string s = TestUtil.RandomUnicodeString(Random(), 100);
         CharsRefBuilder builder = new CharsRefBuilder();
-        while (builder.Length() < s.Length)
+        while (builder.Length < s.Length)
         {
             if (Random().NextBoolean())
             {
-                builder.Append(s.CharAt(builder.Length()));
+                builder.Append(s.CharAt(builder.Length));
             }
             else
             {
-                int start = builder.Length();
+                int start = builder.Length;
                 int end = TestUtil.NextInt(Random(), start, s.Length);
                 if (Random().NextBoolean())
                 {

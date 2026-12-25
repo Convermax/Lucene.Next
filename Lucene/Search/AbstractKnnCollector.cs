@@ -23,10 +23,7 @@ public abstract class AbstractKnnCollector : IKnnCollector
     {
     }
 
-    public bool EarlyTerminated()
-    {
-        return visitedCount >= visitLimit;
-    }
+    public bool EarlyTerminated => visitedCount >= visitLimit;
 
     public void IncVisitedCount(int count)
     {
@@ -35,27 +32,15 @@ public abstract class AbstractKnnCollector : IKnnCollector
         this.visitedCount += count;
     }
 
-    public long VisitedCount()
-    {
-        return visitedCount;
-    }
+    public long VisitedCount => visitedCount;
 
-    public long VisitLimit()
-    {
-        return visitLimit;
-    }
+    public long VisitLimit => visitLimit;
 
-    public int K()
-    {
-        return k;
-    }
+    public int K => k;
 
     public abstract bool Collect(int docId, float similarity);
-    public abstract int NumCollected();
-    public abstract float MinCompetitiveSimilarity();
-    public abstract TopDocs TopDocs();
-    public virtual KnnSearchStrategy GetSearchStrategy()
-    {
-        return searchStrategy;
-    }
+    public abstract int NumCollected { get; }
+    public abstract float MinCompetitiveSimilarity { get; }
+    public abstract TopDocs GetTopDocs();
+    public virtual KnnSearchStrategy SearchStrategy => searchStrategy;
 }

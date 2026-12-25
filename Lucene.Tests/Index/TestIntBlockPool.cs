@@ -14,18 +14,18 @@ public class TestIntBlockPool : LuceneTestCase
         int count = Random().NextInt(2 * IntBlockSize);
         for (int i = 0; i < count; i++)
         {
-            if (pool.intUpto == IntBlockSize)
+            if (pool.IntUpto == IntBlockSize)
             {
                 pool.NextBuffer();
             }
 
-            pool.buffer[pool.intUpto++] = i;
+            pool.Buffer[pool.IntUpto++] = i;
         }
 
         // Check that all the ints are present in th buffer pool
         for (int i = 0; i < count; i++)
         {
-            AssertEquals(i, pool.buffers[i / IntBlockSize][i % IntBlockSize]);
+            AssertEquals(i, pool.Buffers[i / IntBlockSize][i % IntBlockSize]);
         }
 
         // Reset without filling with zeros and check that the first buffer still has the ints
@@ -33,15 +33,15 @@ public class TestIntBlockPool : LuceneTestCase
         pool.Reset(false, true);
         for (int i = 0; i < count; i++)
         {
-            AssertEquals(i, pool.buffers[0][i]);
+            AssertEquals(i, pool.Buffers[0][i]);
         }
 
         // Reset and fill with zeros, then check there is no data left
-        pool.intUpto = count;
+        pool.IntUpto = count;
         pool.Reset(true, true);
         for (int i = 0; i < count; i++)
         {
-            AssertEquals(0, pool.buffers[0][i]);
+            AssertEquals(0, pool.Buffers[0][i]);
         }
     }
 
@@ -66,7 +66,7 @@ public class TestIntBlockPool : LuceneTestCase
         }
 
         AssertTrue(throwsException);
-        AssertTrue(pool.intOffset + IntBlockSize < pool.intOffset);
+        AssertTrue(pool.IntOffset + IntBlockSize < pool.IntOffset);
     }
 
     private sealed class AnonymousAllocator : IntBlockPool.Allocator

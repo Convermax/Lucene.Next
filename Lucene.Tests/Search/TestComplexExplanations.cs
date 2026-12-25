@@ -9,12 +9,12 @@ public class TestComplexExplanations : BaseExplanationTestCase
     public TestComplexExplanations()
     {
         // TODO: switch to BM25?
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
     }
 
     public override void Dispose()
     {
-        searcher.SetSimilarity(IndexSearcher.GetDefaultSimilarity());
+        searcher.Similarity = IndexSearcher.DefaultSimilarity;
         base.Dispose();
     }
 

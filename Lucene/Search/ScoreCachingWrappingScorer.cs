@@ -51,9 +51,9 @@ public sealed class ScoreCachingWrappingScorer : Scorable
             base.Collect(doc);
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
-            return @in.CompetitiveIterator();
+            return @in.GetCompetitiveIterator();
         }
     }
 

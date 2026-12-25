@@ -31,9 +31,9 @@ public sealed class SpanOrQuery : SpanQuery
     {
         if (field == null)
         {
-            field = clause.GetField();
+            field = clause.Field;
         }
-        else if (clause.GetField() != null && !clause.GetField().Equals(field))
+        else if (clause.Field != null && !clause.Field.Equals(field))
         {
             throw new ArgumentException("Clauses must have same field.");
         }
@@ -44,15 +44,9 @@ public sealed class SpanOrQuery : SpanQuery
     /// <summary>
     /// Return the clauses whose spans are matched.
     /// </summary>
-    public SpanQuery[] GetClauses()
-    {
-        return clauses.ToArray();
-    }
+    public SpanQuery[] Clauses => clauses.ToArray();
 
-    public override string GetField()
-    {
-        return field;
-    }
+    public override string Field => this.field;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -76,7 +70,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()) == false)
+        if (visitor.AcceptField(Field) == false)
         {
             return;
         }
@@ -114,7 +108,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ Objects.Hash(clauses);
+        return ClassHash ^ Objects.Hash(clauses);
     }
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
@@ -187,7 +181,7 @@ public sealed class SpanOrQuery : SpanQuery
                 byDocQueue.Add(new SpanDisiWrapper(spans));
             }
 
-            PriorityQueue<Spans> byPositionQueue = PriorityQueue.UsingComparator(subSpans.Count, Comparator.ComparingInt<Spans>(spans => spans.StartPosition()).ThenComparingInt(spans => spans.EndPosition()));
+            PriorityQueue<Spans> byPositionQueue = PriorityQueue.UsingComparator(subSpans.Count, Comparator.ComparingInt<Spans>(spans => spans.StartPosition).ThenComparingInt(spans => spans.EndPosition));
             return new AnonymousSpans(byDocQueue, byPositionQueue, subSpans);
         }
 
@@ -198,10 +192,7 @@ public sealed class SpanOrQuery : SpanQuery
                 return this.aclass.TwoPhaseCurrentDocMatches();
             }
 
-            public override float MatchCost()
-            {
-                return matchCost;
-            }
+            public override float MatchCost => matchCost;
 
             private readonly float matchCost;
             private readonly AnonymousSpans aclass;
@@ -218,34 +209,37 @@ public sealed class SpanOrQuery : SpanQuery
             public override int NextDoc()
             {
                 topPositionSpans = null;
-                SpanDisiWrapper topDocSpans = byDocQueue.Top();
-                int currentDoc = topDocSpans.doc;
+                SpanDisiWrapper topDocSpans = byDocQueue.Top;
+                int currentDoc = topDocSpans.Doc;
                 do
                 {
-                    topDocSpans.doc = topDocSpans.iterator.NextDoc();
+                    topDocSpans.Doc = topDocSpans.Iterator.NextDoc();
                     topDocSpans = byDocQueue.UpdateTop();
                 }
-                while (topDocSpans.doc == currentDoc);
-                return topDocSpans.doc;
+                while (topDocSpans.Doc == currentDoc);
+                return topDocSpans.Doc;
             }
 
             public override int Advance(int target)
             {
                 topPositionSpans = null;
-                SpanDisiWrapper topDocSpans = byDocQueue.Top();
+                SpanDisiWrapper topDocSpans = byDocQueue.Top;
                 do
                 {
-                    topDocSpans.doc = topDocSpans.iterator.Advance(target);
+                    topDocSpans.Doc = topDocSpans.Iterator.Advance(target);
                     topDocSpans = byDocQueue.UpdateTop();
                 }
-                while (topDocSpans.doc < target);
-                return topDocSpans.doc;
+                while (topDocSpans.Doc < target);
+                return topDocSpans.Doc;
             }
 
-            public override int DocID()
+            public override int DocID
             {
-                SpanDisiWrapper topDocSpans = byDocQueue.Top();
-                return topDocSpans.doc;
+                get
+                {
+                    SpanDisiWrapper topDocSpans = byDocQueue.Top;
+                    return topDocSpans.Doc;
+                }
             }
 
             public override TwoPhaseIterator AsTwoPhaseIterator()
@@ -255,10 +249,10 @@ public sealed class SpanOrQuery : SpanQuery
                 long sumApproxCost = 0;
                 foreach (SpanDisiWrapper w in byDocQueue)
                 {
-                    if (w.twoPhaseView != null)
+                    if (w.TwoPhaseView != null)
                     {
-                        long costWeight = (w.cost <= 1) ? 1 : w.cost;
-                        sumMatchCost += w.twoPhaseView.MatchCost() * costWeight;
+                        long costWeight = (w.Cost <= 1) ? 1 : w.Cost;
+                        sumMatchCost += w.TwoPhaseView.MatchCost * costWeight;
                         sumApproxCost += costWeight;
                     }
                 }
@@ -281,41 +275,44 @@ public sealed class SpanOrQuery : SpanQuery
                 long sumCost = 0;
                 foreach (SpanDisiWrapper w in byDocQueue)
                 {
-                    long costWeight = (w.cost <= 1) ? 1 : w.cost;
-                    sumPositionsCost += w.spans.PositionsCost() * costWeight;
+                    long costWeight = (w.Cost <= 1) ? 1 : w.Cost;
+                    sumPositionsCost += w.Spans.PositionsCost * costWeight;
                     sumCost += costWeight;
                 }
 
                 positionsCost = sumPositionsCost / sumCost;
             }
 
-            public override float PositionsCost()
+            public override float PositionsCost
             {
-                // This may be called when asTwoPhaseIterator returned null,
-                // which happens when none of the sub spans supports approximations.
-                if (Asserts.Enabled && !(positionsCost > 0))
-                    throw new InvalidOperationException("positionsCost>0");
-                return positionsCost;
+                get
+                {
+                    // This may be called when asTwoPhaseIterator returned null,
+                    // which happens when none of the sub spans supports approximations.
+                    if (Asserts.Enabled && !(positionsCost > 0))
+                        throw new InvalidOperationException("positionsCost>0");
+                    return positionsCost;
+                }
             }
 
             internal int lastDocTwoPhaseMatched = -1;
             internal bool TwoPhaseCurrentDocMatches()
             {
-                SpanDisiWrapper listAtCurrentDoc = byDocQueue.TopList();
+                SpanDisiWrapper listAtCurrentDoc = byDocQueue.GetTopList();
                 // remove the head of the list as long as it does not match
-                int currentDoc = listAtCurrentDoc.doc;
-                while (listAtCurrentDoc.twoPhaseView != null)
+                int currentDoc = listAtCurrentDoc.Doc;
+                while (listAtCurrentDoc.TwoPhaseView != null)
                 {
-                    if (listAtCurrentDoc.twoPhaseView.Matches())
+                    if (listAtCurrentDoc.TwoPhaseView.Matches())
                     {
                         // use this spans for positions at current doc:
-                        listAtCurrentDoc.lastApproxMatchDoc = currentDoc;
+                        listAtCurrentDoc.LastApproxMatchDoc = currentDoc;
                         break;
                     }
 
                     // do not use this spans for positions at current doc:
-                    listAtCurrentDoc.lastApproxNonMatchDoc = currentDoc;
-                    listAtCurrentDoc = listAtCurrentDoc.next;
+                    listAtCurrentDoc.LastApproxNonMatchDoc = currentDoc;
+                    listAtCurrentDoc = listAtCurrentDoc.Next;
                     if (listAtCurrentDoc == null)
                     {
                         return false;
@@ -333,26 +330,26 @@ public sealed class SpanOrQuery : SpanQuery
                 if (Asserts.Enabled && !(byPositionQueue.Count() == 0))
                     throw new InvalidOperationException("byPositionQueue.Count==0");
                 // add all matching Spans at current doc to byPositionQueue
-                SpanDisiWrapper listAtCurrentDoc = byDocQueue.TopList();
+                SpanDisiWrapper listAtCurrentDoc = byDocQueue.GetTopList();
                 while (listAtCurrentDoc != null)
                 {
-                    Spans spansAtDoc = listAtCurrentDoc.spans;
-                    if (lastDocTwoPhaseMatched == listAtCurrentDoc.doc)
+                    Spans spansAtDoc = listAtCurrentDoc.Spans;
+                    if (lastDocTwoPhaseMatched == listAtCurrentDoc.Doc)
                     {
                         // matched by DisjunctionDisiApproximation
-                        if (listAtCurrentDoc.twoPhaseView != null)
+                        if (listAtCurrentDoc.TwoPhaseView != null)
                         {
                             // matched by approximation
-                            if (listAtCurrentDoc.lastApproxNonMatchDoc == listAtCurrentDoc.doc)
+                            if (listAtCurrentDoc.LastApproxNonMatchDoc == listAtCurrentDoc.Doc)
                             {
                                 // matches() returned false
                                 spansAtDoc = null;
                             }
                             else
                             {
-                                if (listAtCurrentDoc.lastApproxMatchDoc != listAtCurrentDoc.doc)
+                                if (listAtCurrentDoc.LastApproxMatchDoc != listAtCurrentDoc.Doc)
                                 {
-                                    if (!listAtCurrentDoc.twoPhaseView.Matches())
+                                    if (!listAtCurrentDoc.TwoPhaseView.Matches())
                                     {
                                         spansAtDoc = null;
                                     }
@@ -363,17 +360,17 @@ public sealed class SpanOrQuery : SpanQuery
 
                     if (spansAtDoc != null)
                     {
-                        if (Asserts.Enabled && !(spansAtDoc.DocID() == listAtCurrentDoc.doc))
+                        if (Asserts.Enabled && !(spansAtDoc.DocID == listAtCurrentDoc.Doc))
                             throw new InvalidOperationException("spansAtDoc.DocID()==listAtCurrentDoc.doc");
-                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() == -1))
+                        if (Asserts.Enabled && !(spansAtDoc.StartPosition == -1))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()==-1");
                         spansAtDoc.NextStartPosition();
-                        if (Asserts.Enabled && !(spansAtDoc.StartPosition() != NoMorePositions))
+                        if (Asserts.Enabled && !(spansAtDoc.StartPosition != NoMorePositions))
                             throw new InvalidOperationException("spansAtDoc.StartPosition()!=NO_MORE_POSITIONS");
                         byPositionQueue.Add(spansAtDoc);
                     }
 
-                    listAtCurrentDoc = listAtCurrentDoc.next;
+                    listAtCurrentDoc = listAtCurrentDoc.Next;
                 }
 
                 if (Asserts.Enabled && !(byPositionQueue.Count() > 0))
@@ -387,7 +384,7 @@ public sealed class SpanOrQuery : SpanQuery
                     byPositionQueue.Clear();
                     // fills byPositionQueue at first position
                     FillPositionQueue();
-                    topPositionSpans = byPositionQueue.Top();
+                    topPositionSpans = byPositionQueue.Top;
                 }
                 else
                 {
@@ -395,23 +392,14 @@ public sealed class SpanOrQuery : SpanQuery
                     topPositionSpans = byPositionQueue.UpdateTop();
                 }
 
-                return topPositionSpans.StartPosition();
+                return topPositionSpans.StartPosition;
             }
 
-            public override int StartPosition()
-            {
-                return topPositionSpans == null ? -1 : topPositionSpans.StartPosition();
-            }
+            public override int StartPosition => topPositionSpans == null ? -1 : topPositionSpans.StartPosition;
 
-            public override int EndPosition()
-            {
-                return topPositionSpans == null ? -1 : topPositionSpans.EndPosition();
-            }
+            public override int EndPosition => topPositionSpans == null ? -1 : topPositionSpans.EndPosition;
 
-            public override int Width()
-            {
-                return topPositionSpans.Width();
-            }
+            public override int Width => topPositionSpans.Width;
 
             public override void Collect(ISpanCollector collector)
             {
@@ -421,22 +409,25 @@ public sealed class SpanOrQuery : SpanQuery
 
             public override string ToString()
             {
-                return "spanOr(" + this + ")@" + DocID() + ": " + StartPosition() + " - " + EndPosition();
+                return "spanOr(" + this + ")@" + DocID + ": " + StartPosition + " - " + EndPosition;
             }
 
             internal long cost = -1;
-            public override long Cost()
+            public override long Cost
             {
-                if (cost == -1)
+                get
                 {
-                    cost = 0;
-                    foreach (Spans spans in subSpans)
+                    if (cost == -1)
                     {
-                        cost += spans.Cost();
+                        cost = 0;
+                        foreach (Spans spans in subSpans)
+                        {
+                            cost += spans.Cost;
+                        }
                     }
-                }
 
-                return cost;
+                    return cost;
+                }
             }
 
             private readonly SpanDisiPriorityQueue byDocQueue;

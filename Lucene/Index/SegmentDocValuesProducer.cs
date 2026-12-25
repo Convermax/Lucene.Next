@@ -40,29 +40,29 @@ internal class SegmentDocValuesProducer : DocValuesProducer
         {
             foreach (FieldInfo fi in allInfos)
             {
-                if (fi.GetDocValuesType() == DocValuesType.None)
+                if (fi.DocValuesType == DocValuesType.None)
                 {
                     continue;
                 }
 
-                long[] overlay = si.GetDocValuesOverlay(fi.number);
+                long[] overlay = si.GetDocValuesOverlay(fi.Number);
                 if (overlay != null)
                 {
                     // incremental update: overlay the sparse delta generations over the base
-                    dvProducersByField.Put(fi.number, OpenOverlay(fi, overlay));
+                    dvProducersByField.Put(fi.Number, OpenOverlay(fi, overlay));
                     continue;
                 }
 
-                long docValuesGen = fi.GetDocValuesGen();
+                long docValuesGen = fi.DocValuesGen;
                 if (docValuesGen == -1)
                 {
                     // the base producer gets the original fieldinfos it wrote (shared across all base fields)
-                    dvProducersByField.Put(fi.number, new DocValuesProducer[] { GetProducer(-1, coreInfos) });
+                    dvProducersByField.Put(fi.Number, new DocValuesProducer[] { GetProducer(-1, coreInfos) });
                 }
                 else
                 {
                     // otherwise, producer sees only the one fieldinfo it wrote
-                    dvProducersByField.Put(fi.number, new DocValuesProducer[] { GetProducer(docValuesGen, new FieldInfos(new FieldInfo[] { fi })) });
+                    dvProducersByField.Put(fi.Number, new DocValuesProducer[] { GetProducer(docValuesGen, new FieldInfos(new FieldInfo[] { fi })) });
                 }
             }
         }
@@ -107,7 +107,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     {
         long baseGen = overlay[0];
         int numDeltas = overlay.Length - 1;
-        bool hasCoreBase = baseGen == -1 && coreInfos.FieldInfo(fi.name) != null;
+        bool hasCoreBase = baseGen == -1 && coreInfos.GetFieldInfo(fi.Name) != null;
         DocValuesProducer[] producers = new DocValuesProducer[numDeltas + ((baseGen != -1 || hasCoreBase) ? 1 : 0)];
         int i = 0;
         for (int d = 1; d <= numDeltas; d++)
@@ -137,13 +137,13 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     /// </summary>
     internal static FieldInfo WithGen(FieldInfo fi, long gen)
     {
-        FieldInfo copy = new FieldInfo(fi.name, fi.number, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), gen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());
+        FieldInfo copy = new FieldInfo(fi.Name, fi.Number, fi.HasTermVectors, fi.OmitsNorms, fi.HasPayloads, fi.IndexOptions, fi.DocValuesType, fi.DocValuesSkipIndexType, gen, new Dictionary<string, string>(fi.Attributes), fi.PointDimensionCount, fi.PointIndexDimensionCount, fi.PointNumBytes, fi.VectorDimension, fi.VectorEncoding, fi.VectorSimilarityFunction, fi.IsSoftDeletesField, fi.IsParentField);
         return copy;
     }
 
     public override NumericDocValues GetNumeric(FieldInfo field)
     {
-        DocValuesProducer[] producers = dvProducersByField[field.number];
+        DocValuesProducer[] producers = dvProducersByField[field.Number];
         if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)
@@ -162,7 +162,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override BinaryDocValues GetBinary(FieldInfo field)
     {
-        DocValuesProducer[] producers = dvProducersByField[field.number];
+        DocValuesProducer[] producers = dvProducersByField[field.Number];
         if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)
@@ -183,9 +183,9 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     // can be updated in place, so these always have a single producer.
     private DocValuesProducer Single(FieldInfo field)
     {
-        DocValuesProducer[] producers = dvProducersByField.Get(field.number);
+        DocValuesProducer[] producers = dvProducersByField.Get(field.Number);
         if (Asserts.Enabled && !(producers != null && producers.Length == 1))
-            throw new InvalidOperationException("field is not a single-generation field: " + field.name);
+            throw new InvalidOperationException("field is not a single-generation field: " + field.Name);
         return producers[0];
     }
 
@@ -196,7 +196,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
 
     public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
     {
-        DocValuesProducer[] producers = dvProducersByField.Get(field.number);
+        DocValuesProducer[] producers = dvProducersByField.Get(field.Number);
         if (Asserts.Enabled && !(producers != null))
             throw new InvalidOperationException("producers!=null");
         if (producers.Length == 1)

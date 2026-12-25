@@ -12,7 +12,7 @@ namespace Lucene.Analysis.CharFilters;
 /// </summary>
 public class MappingCharFilter : BaseCharFilter
 {
-    private readonly Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
+    private readonly Outputs<CharsRef> outputs = CharSequenceOutputs.Singleton;
     private readonly FST<CharsRef> map;
     private readonly FST.BytesReader fstReader;
     private readonly RollingCharBuffer buffer = new RollingCharBuffer();
@@ -54,11 +54,11 @@ public class MappingCharFilter : BaseCharFilter
         // System.out.println("\nread");
         while (true)
         {
-            if (replacement != null && replacementPointer < replacement.length)
+            if (replacement != null && replacementPointer < replacement.Length)
             {
                 // System.out.println("  return repl[" + replacementPointer + "]=" +
                 // replacement.chars[replacement.offset + replacementPointer]);
-                return replacement.chars[replacement.offset + replacementPointer++];
+                return replacement.Chars[replacement.Offset + replacementPointer++];
             }
 
             int lastMatchLen = -1;
@@ -72,24 +72,24 @@ public class MappingCharFilter : BaseCharFilter
                     if (!FST.TargetHasArcs(arc))
                     {
                         // Fast pass for single character match:
-                        if (Asserts.Enabled && !arc.IsFinal())
+                        if (Asserts.Enabled && !arc.IsFinal)
                             throw new InvalidOperationException("arc.IsFinal()");
                         lastMatchLen = 1;
-                        lastMatch = arc.Output();
+                        lastMatch = arc.Output;
                     }
                     else
                     {
                         int lookahead = 0;
-                        CharsRef output = arc.Output();
+                        CharsRef output = arc.Output;
                         while (true)
                         {
                             lookahead++;
-                            if (arc.IsFinal())
+                            if (arc.IsFinal)
                             {
                                 // Match! (to node is final)
                                 lastMatchLen = lookahead;
-                                lastMatch = outputs.Add(output, arc.NextFinalOutput()); // Greedy: keep searching to see if there's a
-                                                                                        // longer match...
+                                lastMatch = outputs.Add(output, arc.NextFinalOutput); // Greedy: keep searching to see if there's a
+                                                                                      // longer match...
                             }
 
                             if (!FST.TargetHasArcs(arc))
@@ -109,7 +109,7 @@ public class MappingCharFilter : BaseCharFilter
                                 break;
                             }
 
-                            output = outputs.Add(output, arc.Output());
+                            output = outputs.Add(output, arc.Output);
                         }
                     }
                 }
@@ -118,10 +118,10 @@ public class MappingCharFilter : BaseCharFilter
             if (lastMatch != null)
             {
                 inputOff += lastMatchLen;
-                int diff = lastMatchLen - lastMatch.length;
+                int diff = lastMatchLen - lastMatch.Length;
                 if (diff != 0)
                 {
-                    int prevCumulativeDiff = GetLastCumulativeDiff();
+                    int prevCumulativeDiff = LastCumulativeDiff;
                     if (diff > 0)
                     {
                         // Replacement is shorter than matched input:

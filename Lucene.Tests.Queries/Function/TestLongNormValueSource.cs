@@ -39,9 +39,9 @@ public class TestLongNormValueSource : LuceneTestCase
                 using (var reader = iw.GetReader())
                 {
                     searcher = NewSearcher(reader);
-                    searcher.SetSimilarity(sim);
+                    searcher.Similarity = sim;
                     Query q = new FunctionQuery(new NormValueSource(field));
-                    TopDocs docs = searcher.Search(q, searcher.GetIndexReader().NumDocs(), new Sort(), true);
+                    TopDocs docs = searcher.Search(q, searcher.IndexReader.NumDocs, new Sort(), true);
                     var expectedDocIds = new int[]
                     {
                         1,
@@ -52,11 +52,11 @@ public class TestLongNormValueSource : LuceneTestCase
                         new ScoreDoc(1, 0.70710677F),
                         new ScoreDoc(0, 0.4082483F)
                     };
-                    CheckHits.CheckHitsQuery(q, expectedScoreDocs, docs.scoreDocs, expectedDocIds);
+                    CheckHits.CheckHitsQuery(q, expectedScoreDocs, docs.ScoreDocs, expectedDocIds);
                     CheckHits.CheckExplanations(q, "", searcher);
-                    var storedFields = searcher.GetIndexReader().StoredFields();
-                    AssertEquals("2", storedFields.Document(expectedDocIds[0])["id"]);
-                    AssertEquals("6", storedFields.Document(expectedDocIds[1])["id"]);
+                    var storedFields = searcher.IndexReader.GetStoredFields();
+                    AssertEquals("2", storedFields.GetDocument(expectedDocIds[0])["id"]);
+                    AssertEquals("6", storedFields.GetDocument(expectedDocIds[1])["id"]);
                 }
             }
         }

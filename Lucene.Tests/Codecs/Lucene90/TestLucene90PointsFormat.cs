@@ -27,7 +27,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             }
 
             // sneaky impersonation!
-            codec = new AnonymousFilterCodec(this, defaultCodec.GetName(), defaultCodec, maxMBSortInHeap);
+            codec = new AnonymousFilterCodec(this, defaultCodec.Name, defaultCodec, maxMBSortInHeap);
         }
         else
         {
@@ -39,12 +39,12 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
 
     private sealed class AnonymousPointsFormat : PointsFormat
     {
-        public override PointsWriter FieldsWriter(SegmentWriteState writeState)
+        public override PointsWriter GetFieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, this.pclass.maxPointsInLeafNode, maxMBSortInHeap);
         }
 
-        public override PointsReader FieldsReader(SegmentReadState readState)
+        public override PointsReader GetFieldsReader(SegmentReadState readState)
         {
             return new Lucene90PointsReader(readState);
         }
@@ -69,10 +69,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             this.maxMBSortInHeap = maxMBSortInHeap;
         }
 
-        public override PointsFormat PointsFormat()
-        {
-            return new AnonymousPointsFormat(pclass, maxMBSortInHeap);
-        }
+        public override PointsFormat PointsFormat => new AnonymousPointsFormat(pclass, maxMBSortInHeap);
     }
 
     protected override Codec GetCodec()
@@ -93,7 +90,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         // Avoid mockRandomMP since it may cause non-optimal merges that make the
         // number of points per leaf hard to predict
-        while (iwc.GetMergePolicy() is MockRandomMergePolicy)
+        while (iwc.MergePolicy is MockRandomMergePolicy)
         {
             iwc.SetMergePolicy(NewMergePolicy());
         }
@@ -152,7 +149,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount))));
+            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count, points.Count / docCount))));
         }
         else
         {
@@ -286,7 +283,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount))));
+            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Count, points.Count / docCount))));
         }
         else
         {

@@ -116,12 +116,12 @@ public class TestSortRandom : LuceneTestCase
                 sort = new Sort(sf, SortField.FieldDoc);
             }
 
-            int hitCount = TestUtil.NextInt(random, 1, r.MaxDoc() + 20);
+            int hitCount = TestUtil.NextInt(random, 1, r.MaxDoc + 20);
             RandomQuery f = new RandomQuery(random.NextInt(), random.NextFloat(), docValues);
             hits = s.Search(f, hitCount, sort, false);
             if (Verbose)
             {
-                JavaSystem.Out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " " + hits.TotalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
             }
 
             // Compute expected results:
@@ -149,20 +149,20 @@ public class TestSortRandom : LuceneTestCase
             if (Verbose)
             {
                 JavaSystem.Out.Println("  actual:");
-                StoredFields storedFields = s.StoredFields();
-                for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
+                StoredFields storedFields = s.GetStoredFields();
+                for (int hitIDX = 0; hitIDX < hits.ScoreDocs.Length; hitIDX++)
                 {
-                    FieldDoc fd = (FieldDoc)hits.scoreDocs[hitIDX];
-                    BytesRef br = (BytesRef)fd.fields.GetValue(0);
-                    JavaSystem.Out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
+                    FieldDoc fd = (FieldDoc)hits.ScoreDocs[hitIDX];
+                    BytesRef br = (BytesRef)fd.Fields.GetValue(0);
+                    JavaSystem.Out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.GetDocument(fd.Doc)["id"]);
                 }
             }
 
-            for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
+            for (int hitIDX = 0; hitIDX < hits.ScoreDocs.Length; hitIDX++)
             {
-                FieldDoc fd = (FieldDoc)hits.scoreDocs[hitIDX];
+                FieldDoc fd = (FieldDoc)hits.ScoreDocs[hitIDX];
                 BytesRef br = expected[hitIDX];
-                BytesRef br2 = (BytesRef)fd.fields.GetValue(0);
+                BytesRef br2 = (BytesRef)fd.Fields.GetValue(0);
                 AssertEquals(br, br2);
             }
         }
@@ -238,15 +238,15 @@ public class TestSortRandom : LuceneTestCase
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, (_) =>
                 {
-                    Random random = new Random(context.docBase ^ this.pclass.seed);
-                    int maxDoc = context.Reader().MaxDoc();
+                    Random random = new Random(context.DocBase ^ this.pclass.seed);
+                    int maxDoc = context.Reader.MaxDoc;
                     try
                     {
-                        NumericDocValues idSource = DocValues.GetNumeric(context.Reader(), "id");
+                        NumericDocValues idSource = DocValues.GetNumeric(context.Reader, "id");
                         AssertNotNull(idSource);
                         FixedBitSet bitset = new FixedBitSet(maxDoc);
                         for (int docID = 0; docID < maxDoc; docID++)
@@ -257,7 +257,7 @@ public class TestSortRandom : LuceneTestCase
                                 bitset.Set(docID);
                                 // System.out.println("  acc id=" + idSource.getInt(docID) + " docID=" +
                                 // docID);
-                                this.pclass.matchValues.Add(this.pclass.docValues[(int)idSource.LongValue()]);
+                                this.pclass.matchValues.Add(this.pclass.docValues[(int)idSource.LongValue]);
                             }
                         }
 
@@ -312,7 +312,7 @@ public class TestSortRandom : LuceneTestCase
         {
             int h = Objects.Hash(seed, density);
             h = 31 * h + JavaSystem.IdentityHashCode(docValues);
-            h = 31 * h + ClassHash();
+            h = 31 * h + ClassHash;
             return h;
         }
     }

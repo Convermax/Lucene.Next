@@ -88,18 +88,12 @@ public class CharVector : ICloneable
     /// <summary>
     /// return number of items in array
     /// </summary>
-    public virtual int Length()
-    {
-        return n;
-    }
+    public virtual int Length => n;
 
     /// <summary>
     /// returns current capacity of array
     /// </summary>
-    public virtual int Capacity()
-    {
-        return array.Length;
-    }
+    public virtual int Capacity => array.Length;
 
     public virtual void Put(int index, char val)
     {

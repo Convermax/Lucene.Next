@@ -175,7 +175,7 @@ public class Matcher
         ArgumentNullException.ThrowIfNull(replacement);
         var buf = new StringBuilder();
         buf.Append(val, appendPos, currentMatch!.Index - appendPos);
-        int groupCount = GroupCount();
+        int groupCount = GroupCount;
         int cursor = 0;
         while (cursor < replacement.Length)
         {
@@ -250,19 +250,22 @@ public class Matcher
         appendPos = val.Length;
     }
 
-    public int End(int group)
+    public int GetEnd(int group)
     {
         RequireMatch();
-        if (group < 0 || group > GroupCount())
+        if (group < 0 || group > GroupCount)
             throw new IndexOutOfRangeException($"No group {group}");
         var g = currentMatch!.Groups[MapGroup(group)];
         return g.Success ? g.Index + g.Length : -1;
     }
 
-    public int End()
+    public int End
     {
-        RequireMatch();
-        return currentMatch!.Index + currentMatch.Length;
+        get
+        {
+            RequireMatch();
+            return currentMatch!.Index + currentMatch.Length;
+        }
     }
 
     public bool Find()
@@ -288,7 +291,7 @@ public class Matcher
     public string? Group(int group)
     {
         RequireMatch();
-        if (group < 0 || group > GroupCount())
+        if (group < 0 || group > GroupCount)
             throw new IndexOutOfRangeException($"No group {group}");
         var g = currentMatch!.Groups[MapGroup(group)];
         return g.Success ? g.Value : null;
@@ -300,10 +303,13 @@ public class Matcher
         return currentMatch!.Value;
     }
 
-    public int GroupCount()
+    public int GroupCount
     {
-        int[] map = GroupMap;
-        return map.Length > 0 ? map.Length - 1 : regex.GetGroupNumbers().Length - 1;
+        get
+        {
+            int[] map = GroupMap;
+            return map.Length > 0 ? map.Length - 1 : regex.GetGroupNumbers().Length - 1;
+        }
     }
 
     public bool Matches()
@@ -373,18 +379,21 @@ public class Matcher
         Reset();
     }
 
-    public int Start(int group)
+    public int GetStart(int group)
     {
         RequireMatch();
-        if (group < 0 || group > GroupCount())
+        if (group < 0 || group > GroupCount)
             throw new IndexOutOfRangeException($"No group {group}");
         var g = currentMatch!.Groups[MapGroup(group)];
         return g.Success ? g.Index : -1;
     }
 
-    public int Start()
+    public int Start
     {
-        RequireMatch();
-        return currentMatch!.Index;
+        get
+        {
+            RequireMatch();
+            return currentMatch!.Index;
+        }
     }
 }

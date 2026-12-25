@@ -18,11 +18,11 @@ public class TestTokenOffsetPayloadTokenFilter : BaseTokenStreamTestCase
         {
             BytesRef pay = payloadAtt.GetPayload();
             AssertTrue("pay is null and it shouldn't be", pay != null);
-            byte[] data = pay.bytes;
+            byte[] data = pay.Bytes;
             int start = PayloadHelper.DecodeInt(data, 0);
-            AssertTrue(start + " does not equal: " + offsetAtt.StartOffset(), start == offsetAtt.StartOffset());
+            AssertTrue(start + " does not equal: " + offsetAtt.StartOffset, start == offsetAtt.StartOffset);
             int end = PayloadHelper.DecodeInt(data, 4);
-            AssertTrue(end + " does not equal: " + offsetAtt.EndOffset(), end == offsetAtt.EndOffset());
+            AssertTrue(end + " does not equal: " + offsetAtt.EndOffset, end == offsetAtt.EndOffset);
             count++;
         }
 

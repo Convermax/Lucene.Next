@@ -38,10 +38,7 @@ internal sealed class ReadWriteDataOutput : DataOutput, IFSTReader
         dataOutput.WriteBytes(b, offset, length);
     }
 
-    public long RamBytesUsed()
-    {
-        return dataOutput.RamBytesUsed();
-    }
+    public long RamBytesUsed => dataOutput.RamBytesUsed;
 
     public void Freeze()
     {
@@ -86,7 +83,7 @@ internal sealed class ReadWriteDataOutput : DataOutput, IFSTReader
 
         public override void SkipBytes(long count)
         {
-            SetPosition(GetPosition() - count);
+            Position = Position - count;
         }
 
         public override void ReadBytes(byte[] b, int offset, int len)
@@ -97,23 +94,22 @@ internal sealed class ReadWriteDataOutput : DataOutput, IFSTReader
             }
         }
 
-        public override long GetPosition()
+        public override long Position
         {
-            return ((long)nextBuffer + 1) * this.pclass.blockSize + nextRead;
-        }
-
-        public override void SetPosition(long pos)
-        {
-            int bufferIndex = (int)(pos >> this.pclass.blockBits);
-            if (nextBuffer != bufferIndex - 1)
+            get => ((long)nextBuffer + 1) * this.pclass.blockSize + nextRead;
+            set
             {
-                nextBuffer = bufferIndex - 1;
-                current = this.pclass.byteBuffers[bufferIndex].Array;
-            }
+                int bufferIndex = (int)(value >> this.pclass.blockBits);
+                if (nextBuffer != bufferIndex - 1)
+                {
+                    nextBuffer = bufferIndex - 1;
+                    current = this.pclass.byteBuffers[bufferIndex].Array;
+                }
 
-            nextRead = (int)(pos & this.pclass.blockMask);
-            if (Asserts.Enabled && !(GetPosition() == pos))
-                throw new InvalidOperationException("pos=" + pos + " getPos()=" + GetPosition());
+                nextRead = (int)(value & this.pclass.blockMask);
+                if (Asserts.Enabled && !(Position == value))
+                    throw new InvalidOperationException("pos=" + value + " getPos()=" + Position);
+            }
         }
 
         private readonly ReadWriteDataOutput pclass;

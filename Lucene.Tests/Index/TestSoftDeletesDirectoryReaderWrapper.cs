@@ -29,36 +29,36 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             writer.Commit();
             using (DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField))
             {
-                AssertEquals(2, reader.Leaves().Count);
-                AssertEquals(2, reader.NumDocs());
-                AssertEquals(2, reader.MaxDoc());
-                AssertEquals(0, reader.NumDeletedDocs());
+                AssertEquals(2, reader.Leaves.Count);
+                AssertEquals(2, reader.NumDocs);
+                AssertEquals(2, reader.MaxDoc);
+                AssertEquals(0, reader.NumDeletedDocs);
             }
 
             writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField(softDeletesField, 1));
             writer.Commit();
             using (DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(writer), softDeletesField))
             {
-                AssertEquals(1, reader.NumDocs());
-                AssertEquals(1, reader.MaxDoc());
-                AssertEquals(0, reader.NumDeletedDocs());
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.NumDocs);
+                AssertEquals(1, reader.MaxDoc);
+                AssertEquals(0, reader.NumDeletedDocs);
+                AssertEquals(1, reader.Leaves.Count);
             }
 
             using (DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField))
             {
-                AssertEquals(1, reader.NumDocs());
-                AssertEquals(1, reader.MaxDoc());
-                AssertEquals(0, reader.NumDeletedDocs());
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.NumDocs);
+                AssertEquals(1, reader.MaxDoc);
+                AssertEquals(0, reader.NumDeletedDocs);
+                AssertEquals(1, reader.Leaves.Count);
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                AssertEquals(2, reader.NumDocs());
-                AssertEquals(2, reader.MaxDoc());
-                AssertEquals(0, reader.NumDeletedDocs());
-                AssertEquals(2, reader.Leaves().Count);
+                AssertEquals(2, reader.NumDocs);
+                AssertEquals(2, reader.MaxDoc);
+                AssertEquals(0, reader.NumDeletedDocs);
+                AssertEquals(2, reader.Leaves.Count);
             }
         }
     }
@@ -80,9 +80,9 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField);
-        AssertEquals(2, reader.NumDocs());
-        AssertEquals(2, reader.MaxDoc());
-        AssertEquals(0, reader.NumDeletedDocs());
+        AssertEquals(2, reader.NumDocs);
+        AssertEquals(2, reader.MaxDoc);
+        AssertEquals(0, reader.NumDeletedDocs);
         doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
         doc.Add(new StringField("version", "2", Field.Store.Yes));
@@ -96,9 +96,9 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         AssertNotSame(newReader, reader);
         reader.Dispose();
         reader = newReader;
-        AssertEquals(3, reader.NumDocs());
-        AssertEquals(4, reader.MaxDoc());
-        AssertEquals(1, reader.NumDeletedDocs());
+        AssertEquals(3, reader.NumDocs);
+        AssertEquals(4, reader.MaxDoc);
+        AssertEquals(1, reader.NumDeletedDocs);
         doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
         doc.Add(new StringField("version", "3", Field.Store.Yes));
@@ -106,22 +106,22 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         writer.Commit();
         newReader = DirectoryReader.OpenIfChanged(reader);
         AssertNotSame(newReader, reader);
-        AssertEquals(3, newReader.GetSequentialSubReaders().Count);
-        AssertEquals(2, reader.GetSequentialSubReaders().Count);
-        AssertSame(reader.GetSequentialSubReaders()[0], newReader.GetSequentialSubReaders()[0]);
-        AssertNotSame(reader.GetSequentialSubReaders()[1], newReader.GetSequentialSubReaders()[1]);
-        AssertTrue(IsWrapped(reader.GetSequentialSubReaders()[0]));
+        AssertEquals(3, newReader.SequentialSubReaders.Count);
+        AssertEquals(2, reader.SequentialSubReaders.Count);
+        AssertSame(reader.SequentialSubReaders[0], newReader.SequentialSubReaders[0]);
+        AssertNotSame(reader.SequentialSubReaders[1], newReader.SequentialSubReaders[1]);
+        AssertTrue(IsWrapped(reader.SequentialSubReaders[0]));
         // last one has no soft deletes
-        AssertFalse(IsWrapped(reader.GetSequentialSubReaders()[1]));
-        AssertTrue(IsWrapped(newReader.GetSequentialSubReaders()[0]));
-        AssertTrue(IsWrapped(newReader.GetSequentialSubReaders()[1]));
+        AssertFalse(IsWrapped(reader.SequentialSubReaders[1]));
+        AssertTrue(IsWrapped(newReader.SequentialSubReaders[0]));
+        AssertTrue(IsWrapped(newReader.SequentialSubReaders[1]));
         // last one has no soft deletes
-        AssertFalse(IsWrapped(newReader.GetSequentialSubReaders()[2]));
+        AssertFalse(IsWrapped(newReader.SequentialSubReaders[2]));
         reader.Dispose();
         reader = newReader;
-        AssertEquals(3, reader.NumDocs());
-        AssertEquals(5, reader.MaxDoc());
-        AssertEquals(2, reader.NumDeletedDocs());
+        AssertEquals(3, reader.NumDocs);
+        AssertEquals(5, reader.MaxDoc);
+        AssertEquals(2, reader.NumDeletedDocs);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -157,7 +157,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         writer.Commit();
         writer.Dispose();
         DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField);
-        AssertEquals(uniqueDocs.Count, reader.NumDocs());
+        AssertEquals(uniqueDocs.Count, reader.NumDocs);
         IndexSearcher searcher = new IndexSearcher(reader);
         foreach (int docId in uniqueDocs)
         {
@@ -184,23 +184,23 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         DirectoryReader reader = new SoftDeletesDirectoryReaderWrapper(DirectoryReader.Open(dir), softDeletesField);
-        IndexReader.ICacheHelper readerCacheHelper = reader.Leaves()[0].Reader().GetReaderCacheHelper();
+        IndexReader.ICacheHelper readerCacheHelper = reader.Leaves[0].Reader.ReaderCacheHelper;
         AtomicInt32 leafCalled = new AtomicInt32(0);
         AtomicInt32 dirCalled = new AtomicInt32(0);
         readerCacheHelper.AddClosedListener((key) =>
         {
             leafCalled.IncrementAndGet();
-            AssertSame(key, readerCacheHelper.GetKey());
+            AssertSame(key, readerCacheHelper.Key);
         });
-        IndexReader.ICacheHelper dirReaderCacheHelper = reader.GetReaderCacheHelper();
+        IndexReader.ICacheHelper dirReaderCacheHelper = reader.ReaderCacheHelper;
         dirReaderCacheHelper.AddClosedListener((key) =>
         {
             dirCalled.IncrementAndGet();
-            AssertSame(key, dirReaderCacheHelper.GetKey());
+            AssertSame(key, dirReaderCacheHelper.Key);
         });
-        AssertEquals(2, reader.NumDocs());
-        AssertEquals(2, reader.MaxDoc());
-        AssertEquals(0, reader.NumDeletedDocs());
+        AssertEquals(2, reader.NumDocs);
+        AssertEquals(2, reader.MaxDoc);
+        AssertEquals(0, reader.NumDeletedDocs);
         doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
         doc.Add(new StringField("version", "2", Field.Store.Yes));
@@ -215,7 +215,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
         AssertEquals(0, leafCalled.Get());
         AssertEquals(0, dirCalled.Get());
-        AssertNotSame(newReader.GetReaderCacheHelper().GetKey(), reader.GetReaderCacheHelper().GetKey());
+        AssertNotSame(newReader.ReaderCacheHelper.Key, reader.ReaderCacheHelper.Key);
         AssertNotSame(newReader, reader);
         reader.Dispose();
         reader = newReader;
@@ -257,33 +257,33 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             {
                 SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
                 int expectedNumDeletes = 0;
-                for (int i = 0; i < wrapped.Leaves().Count; i++)
+                for (int i = 0; i < wrapped.Leaves.Count; i++)
                 {
-                    expectedNumDeletes += wrapped.Leaves()[i].Reader().NumDeletedDocs();
+                    expectedNumDeletes += wrapped.Leaves[i].Reader.NumDeletedDocs;
                 }
 
-                AssertEquals(numDocs, wrapped.NumDocs());
-                AssertEquals(expectedNumDeletes, wrapped.NumDeletedDocs());
+                AssertEquals(numDocs, wrapped.NumDocs);
+                AssertEquals(expectedNumDeletes, wrapped.NumDeletedDocs);
             }
 
-            writer.GetConfig().SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchNoDocsQuery.Instance, mergePolicy));
+            writer.Config.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchNoDocsQuery.Instance, mergePolicy));
             writer.ForceMerge(1);
             using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
-                foreach (LeafReaderContext leafContext in reader.Leaves())
+                foreach (LeafReaderContext leafContext in reader.Leaves)
                 {
-                    AssertThat(leafContext.Reader(), InstanceOf(typeof(SegmentReader)));
-                    SegmentReader segmentReader = (SegmentReader)leafContext.Reader();
-                    AssertNull(segmentReader.GetLiveDocs());
-                    AssertNull(segmentReader.GetHardLiveDocs());
+                    AssertThat(leafContext.Reader, InstanceOf(typeof(SegmentReader)));
+                    SegmentReader segmentReader = (SegmentReader)leafContext.Reader;
+                    AssertNull(segmentReader.LiveDocs);
+                    AssertNull(segmentReader.HardLiveDocs);
                 }
 
                 SoftDeletesDirectoryReaderWrapper wrapped = new SoftDeletesDirectoryReaderWrapper(reader, softDeletesField);
-                AssertEquals(numDocs, wrapped.NumDocs());
-                AssertEquals(0, wrapped.NumDeletedDocs());
-                foreach (LeafReaderContext leaf in wrapped.Leaves())
+                AssertEquals(numDocs, wrapped.NumDocs);
+                AssertEquals(0, wrapped.NumDeletedDocs);
+                foreach (LeafReaderContext leaf in wrapped.Leaves)
                 {
-                    AssertThat(leaf.Reader(), InstanceOf(typeof(SegmentReader)));
+                    AssertThat(leaf.Reader, InstanceOf(typeof(SegmentReader)));
                 }
             }
         }

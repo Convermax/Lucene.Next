@@ -47,14 +47,10 @@ public class Calendar
         }
     }
 
-    public void SetTimeInMillis(long time)
+    public long TimeInMillis
     {
-        dt = DateTimeOffset.FromUnixTimeMilliseconds(time).UtcDateTime;
-    }
-
-    public long GetTimeInMillis()
-    {
-        return new DateTimeOffset(dt.ToUniversalTime()).ToUnixTimeMilliseconds();
+        get => new DateTimeOffset(dt.ToUniversalTime()).ToUnixTimeMilliseconds();
+        set => dt = DateTimeOffset.FromUnixTimeMilliseconds(value).UtcDateTime;
     }
 
     public static Calendar GetInstance(TimeZoneInfo zone, IFormatProvider? locale)
@@ -62,9 +58,10 @@ public class Calendar
         return new Calendar(zone ?? TimeZoneInfo.Local);
     }
 
-    public DateTime GetTime()
+    public DateTime Time
     {
-        return tz.Equals(TimeZoneInfo.Local) ? dt.ToLocalTime() : dt;
+        get => tz.Equals(TimeZoneInfo.Local) ? dt.ToLocalTime() : dt;
+        set => dt = value.Kind == DateTimeKind.Utc ? value : value.ToUniversalTime();
     }
 
     public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
@@ -86,10 +83,5 @@ public class Calendar
     public void Set(int v1, int v2, int v3)
     {
         Set(v1, v2, v3, 0, 0, 0);
-    }
-
-    public void SetTime(DateTime d2)
-    {
-        dt = d2.Kind == DateTimeKind.Utc ? d2 : d2.ToUniversalTime();
     }
 }

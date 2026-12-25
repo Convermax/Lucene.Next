@@ -59,7 +59,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
                 break;
             // System.out.println("id="+System.identityHashCode(nextToken) + " " + t);
             // System.out.println("payload=" + (int)nextToken.getPayload().toByteArray()[0]);
-            AssertEquals(b, payloadAtt.GetPayload().bytes[0]);
+            AssertEquals(b, payloadAtt.GetPayload().Bytes[0]);
         }
     }
 

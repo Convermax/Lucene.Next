@@ -13,7 +13,7 @@ namespace Lucene.Tests.Index;
 
 public class RandomPostingsTester : JUnitAssert
 {
-    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.IndexPackageAccess;
     private static readonly IntToLongFunction DocToNorm = (doc) => 1 + (doc & 0x0f);
     /// <summary>
     /// Which features to test.
@@ -146,11 +146,11 @@ public class RandomPostingsTester : JUnitAssert
         // It's the count, not the last docID:
         maxDoc++;
         allTerms = new List<FieldAndTerm>();
-        foreach (KeyValuePair<string, SortedDictionary<BytesRef, SeedAndOrd>> fieldEnt in fields.EntrySet())
+        foreach (KeyValuePair<string, SortedDictionary<BytesRef, SeedAndOrd>> fieldEnt in fields.GetEntrySet())
         {
             string field = fieldEnt.GetKey();
             long ord = 0;
-            foreach (KeyValuePair<BytesRef, SeedAndOrd> termEnt in fieldEnt.GetValue().EntrySet())
+            foreach (KeyValuePair<BytesRef, SeedAndOrd> termEnt in fieldEnt.GetValue().GetEntrySet())
             {
                 allTerms.Add(new FieldAndTerm(field, termEnt.GetKey(), ord++));
             }
@@ -301,15 +301,9 @@ public class RandomPostingsTester : JUnitAssert
             }
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
-        public override int Freq()
-        {
-            return freq;
-        }
+        public override int Freq => freq;
 
         public override int NextPosition()
         {
@@ -337,31 +331,31 @@ public class RandomPostingsTester : JUnitAssert
             {
                 if (fixedPayloads)
                 {
-                    payload.length = payloadSize;
-                    random.NextBytes(payload.bytes);
+                    payload.Length = payloadSize;
+                    random.NextBytes(payload.Bytes);
                 }
                 else
                 {
                     int thisPayloadSize = random.NextInt(payloadSize);
                     if (thisPayloadSize != 0)
                     {
-                        payload.length = payloadSize;
-                        random.NextBytes(payload.bytes);
+                        payload.Length = payloadSize;
+                        random.NextBytes(payload.Bytes);
                     }
                     else
                     {
-                        payload.length = 0;
+                        payload.Length = 0;
                     }
                 }
             }
             else
             {
-                payload.length = 0;
+                payload.Length = 0;
             }
 
             if (!allowPayloads)
             {
-                payload.length = 0;
+                payload.Length = 0;
             }
 
             startOffset = offset + random.NextInt(5);
@@ -371,19 +365,13 @@ public class RandomPostingsTester : JUnitAssert
             return pos;
         }
 
-        public override int StartOffset()
-        {
-            return startOffset;
-        }
+        public override int StartOffset => startOffset;
 
-        public override int EndOffset()
-        {
-            return endOffset;
-        }
+        public override int EndOffset => endOffset;
 
         public override BytesRef GetPayload()
         {
-            return payload.length == 0 ? null : payload;
+            return payload.Length == 0 ? null : payload;
         }
 
         public override int Advance(int target)
@@ -391,10 +379,7 @@ public class RandomPostingsTester : JUnitAssert
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return docFreq;
-        }
+        public override long Cost => docFreq;
     }
 
     /// <summary>
@@ -442,7 +427,7 @@ public class RandomPostingsTester : JUnitAssert
             return fields.KeySet().GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             fields.TryGetValue(field, out SortedDictionary<BytesRef, SeedAndOrd>? terms);
             if (terms == null)
@@ -451,14 +436,11 @@ public class RandomPostingsTester : JUnitAssert
             }
             else
             {
-                return new SeedTerms(terms, fieldInfos.FieldInfo(field), maxAllowed, allowPayloads);
+                return new SeedTerms(terms, fieldInfos.GetFieldInfo(field), maxAllowed, allowPayloads);
             }
         }
 
-        public override int Size()
-        {
-            return fields.Count;
-        }
+        public override int Count => fields.Count;
     }
 
     private class SeedTerms : Terms
@@ -475,52 +457,46 @@ public class RandomPostingsTester : JUnitAssert
             this.allowPayloads = allowPayloads;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             SeedTermsEnum termsEnum = new SeedTermsEnum(terms, maxAllowed, allowPayloads);
             termsEnum.Reset();
             return termsEnum;
         }
 
-        public override long Size()
+        public override long Count => terms.Count;
+
+        public override long SumTotalTermFreq
         {
-            return terms.Count;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumTotalTermFreq()
+        public override long SumDocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumDocFreq()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
-        {
-            throw new NotSupportedException();
-        }
+        public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasFreqs()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasOffsets()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPositions()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
-
-        public override bool HasPayloads()
-        {
-            return allowPayloads && fieldInfo.HasPayloads();
-        }
+        public override bool HasPayloads => allowPayloads && fieldInfo.HasPayloads;
     }
 
     private class SeedTermsEnum : BaseTermsEnum
@@ -539,7 +515,7 @@ public class RandomPostingsTester : JUnitAssert
 
         internal virtual void Reset()
         {
-            iterator = terms.EntrySet().GetEnumerator();
+            iterator = terms.GetEntrySet().GetEnumerator();
         }
 
         public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
@@ -551,7 +527,7 @@ public class RandomPostingsTester : JUnitAssert
             }
             else
             {
-                iterator = tailMap.EntrySet().GetEnumerator();
+                iterator = tailMap.GetEntrySet().GetEnumerator();
                 current = iterator.Next();
                 if (tailMap.FirstKey().Equals(text))
                 {
@@ -569,7 +545,7 @@ public class RandomPostingsTester : JUnitAssert
             if (iterator.MoveNext())
             {
                 current = iterator.Current;
-                return Term();
+                return Term;
             }
             else
             {
@@ -582,27 +558,27 @@ public class RandomPostingsTester : JUnitAssert
             throw new NotSupportedException();
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term => current.GetKey();
+
+        public override long Ord => current.GetValue().ord;
+
+        public override int DocFreq
         {
-            return current.GetKey();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Ord()
+        public override long TotalTermFreq
         {
-            return current.GetValue().ord;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int DocFreq()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override long TotalTermFreq()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             if (PostingsEnum.FeatureRequested(flags, PostingsEnum.Positions))
             {
@@ -630,7 +606,7 @@ public class RandomPostingsTester : JUnitAssert
             return GetSeedPostings(current.GetKey().Utf8ToString(), current.GetValue().seed, maxAllowed, allowPayloads);
         }
 
-        public override ImpactsEnum Impacts(int flags)
+        public override ImpactsEnum GetImpacts(int flags)
         {
             throw new NotSupportedException();
         }
@@ -657,12 +633,12 @@ public class RandomPostingsTester : JUnitAssert
         FieldInfo[] newFieldInfoArray = new FieldInfo[fields.Count];
         for (int fieldUpto = 0; fieldUpto < fields.Count; fieldUpto++)
         {
-            FieldInfo oldFieldInfo = fieldInfos.FieldInfo(fieldUpto);
+            FieldInfo oldFieldInfo = fieldInfos.GetFieldInfo(fieldUpto);
             // Randomly picked the IndexOptions to index this
             // field with:
             IndexOptions indexOptions = Enum.GetValues<IndexOptions>()[alwaysTestMax ? maxIndexOption : TestUtil.NextInt(random, 1, maxIndexOption)];
             bool doPayloads = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) && allowPayloads;
-            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false);
+            newFieldInfoArray[fieldUpto] = new FieldInfo(oldFieldInfo.Name, fieldUpto, false, false, doPayloads, indexOptions, DocValuesType.None, DocValuesSkipIndexType.None, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false);
         }
 
         FieldInfos newFieldInfos = new FieldInfos(newFieldInfoArray);
@@ -672,7 +648,7 @@ public class RandomPostingsTester : JUnitAssert
         SegmentWriteState writeState = new SegmentWriteState(null, dir, segmentInfo, newFieldInfos, null, IOContext.Flush(new FlushInfo(maxDoc, bytes)));
         Fields seedFields = new SeedFields(fields, newFieldInfos, maxAllowed, allowPayloads);
         NormsProducer fakeNorms = new AnonymousNormsProducer(newFieldInfos, segmentInfo);
-        FieldsConsumer consumer = codec.PostingsFormat().FieldsConsumer(writeState);
+        FieldsConsumer consumer = codec.PostingsFormat.GetFieldsConsumer(writeState);
         bool success = false;
         try
         {
@@ -696,13 +672,13 @@ public class RandomPostingsTester : JUnitAssert
             JavaSystem.Out.Println("TEST: after indexing: files=");
             foreach (string file in dir.ListAll())
             {
-                JavaSystem.Out.Println("  " + file + ": " + dir.FileLength(file) + " bytes");
+                JavaSystem.Out.Println("  " + file + ": " + dir.GetFileLength(file) + " bytes");
             }
         }
 
         currentFieldInfos = newFieldInfos;
         SegmentReadState readState = new SegmentReadState(dir, segmentInfo, newFieldInfos, IOContext.Default);
-        return codec.PostingsFormat().FieldsProducer(readState);
+        return codec.PostingsFormat.GetFieldsProducer(readState);
     }
 
     private sealed class AnonymousNumericDocValues : NumericDocValues
@@ -717,7 +693,7 @@ public class RandomPostingsTester : JUnitAssert
 
         public override int NextDoc()
         {
-            if (++doc == segmentInfo.MaxDoc())
+            if (++doc == segmentInfo.MaxDoc)
             {
                 return doc = NoMoreDocs;
             }
@@ -725,19 +701,13 @@ public class RandomPostingsTester : JUnitAssert
             return doc;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override long Cost()
-        {
-            return segmentInfo.MaxDoc();
-        }
+        public override long Cost => segmentInfo.MaxDoc;
 
         public override int Advance(int target)
         {
-            return doc = target >= segmentInfo.MaxDoc() ? DocIdSetIterator.NoMoreDocs : target;
+            return doc = target >= segmentInfo.MaxDoc ? DocIdSetIterator.NoMoreDocs : target;
         }
 
         public override bool AdvanceExact(int target)
@@ -746,10 +716,7 @@ public class RandomPostingsTester : JUnitAssert
             return true;
         }
 
-        public override long LongValue()
-        {
-            return DocToNorm(doc);
-        }
+        public override long LongValue => DocToNorm(doc);
     }
 
     private sealed class AnonymousNormsProducer : NormsProducer
@@ -760,7 +727,7 @@ public class RandomPostingsTester : JUnitAssert
 
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            if (newFieldInfos.FieldInfo(field.number).HasNorms())
+            if (newFieldInfos.GetFieldInfo(field.Number).HasNorms)
             {
                 return new AnonymousNumericDocValues(segmentInfo);
             }
@@ -793,18 +760,18 @@ public class RandomPostingsTester : JUnitAssert
 
         // Make sure TermsEnum really is positioned on the
         // expected term:
-        AssertEquals(term, termsEnum.Term());
-        FieldInfo fieldInfo = currentFieldInfos.FieldInfo(field);
+        AssertEquals(term, termsEnum.Term);
+        FieldInfo fieldInfo = currentFieldInfos.GetFieldInfo(field);
         // NOTE: can be empty list if we are using liveDocs:
         SeedPostings expected = GetSeedPostings(term.Utf8ToString(), fields[field][term].seed, maxIndexOptions, true);
-        AssertEquals(expected.docFreq, termsEnum.DocFreq());
-        bool allowFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqs);
+        AssertEquals(expected.docFreq, termsEnum.DocFreq);
+        bool allowFreqs = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqs);
         bool doCheckFreqs = allowFreqs && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+        bool allowPositions = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         bool doCheckPositions = allowPositions && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool allowOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+        bool allowOffsets = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) && maxTestOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
         bool doCheckOffsets = allowOffsets && (alwaysTestMax || random.NextInt(3) <= 2);
-        bool doCheckPayloads = options.Contains(Option.Payloads) && allowPositions && fieldInfo.HasPayloads() && (alwaysTestMax || random.NextInt(3) <= 2);
+        bool doCheckPayloads = options.Contains(Option.Payloads) && allowPositions && fieldInfo.HasPayloads && (alwaysTestMax || random.NextInt(3) <= 2);
         PostingsEnum prevPostingsEnum = null;
         PostingsEnum postingsEnum;
         if (!doCheckPositions)
@@ -832,7 +799,7 @@ public class RandomPostingsTester : JUnitAssert
                     JavaSystem.Out.Println("  get DocsEnum (but we won't check positions) flags=" + flags);
                 }
 
-                threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
+                threadState.reusePostingsEnum = termsEnum.GetPostings(prevPostingsEnum, flags);
                 postingsEnum = threadState.reusePostingsEnum;
             }
             else
@@ -847,7 +814,7 @@ public class RandomPostingsTester : JUnitAssert
                     prevPostingsEnum = threadState.reusePostingsEnum;
                 }
 
-                threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, doCheckFreqs ? PostingsEnum.Freqs : PostingsEnum.None);
+                threadState.reusePostingsEnum = termsEnum.GetPostings(prevPostingsEnum, doCheckFreqs ? PostingsEnum.Freqs : PostingsEnum.None);
                 postingsEnum = threadState.reusePostingsEnum;
             }
         }
@@ -874,12 +841,12 @@ public class RandomPostingsTester : JUnitAssert
                 JavaSystem.Out.Println("  get DocsEnum flags=" + flags);
             }
 
-            threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
+            threadState.reusePostingsEnum = termsEnum.GetPostings(prevPostingsEnum, flags);
             postingsEnum = threadState.reusePostingsEnum;
         }
 
         AssertNotNull("null DocsEnum", postingsEnum);
-        int initialDocID = postingsEnum.DocID();
+        int initialDocID = postingsEnum.DocID;
         AssertEquals("initial docID should be -1: " + postingsEnum, -1, initialDocID);
         if (LuceneTestCase.Verbose)
         {
@@ -960,7 +927,7 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.NextDoc());
                     // Common bug is to forget to set this.doc=NoMoreDocs in the enum!:
-                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.DocID());
+                    AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NoMoreDocs, postingsEnum.DocID);
                 }
 
                 break;
@@ -987,7 +954,7 @@ public class RandomPostingsTester : JUnitAssert
                     int skipDocIDs = TestUtil.NextInt(random, 1, skipDocInc);
                     if (skipDocIDs > 0)
                     {
-                        targetDocID = expected.DocID() + skipDocIDs;
+                        targetDocID = expected.DocID + skipDocIDs;
                         expected.Advance(targetDocID);
                     }
                 }
@@ -1009,16 +976,16 @@ public class RandomPostingsTester : JUnitAssert
                     {
                         if (targetDocID != -1)
                         {
-                            JavaSystem.Out.Println("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            JavaSystem.Out.Println("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID);
                         }
                         else
                         {
-                            JavaSystem.Out.Println("  now advance to known-exists target=" + expected.DocID() + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            JavaSystem.Out.Println("  now advance to known-exists target=" + expected.DocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID);
                         }
                     }
 
-                    int docID = postingsEnum.Advance(targetDocID != -1 ? targetDocID : expected.DocID());
-                    AssertEquals("docID is wrong", expected.DocID(), docID);
+                    int docID = postingsEnum.Advance(targetDocID != -1 ? targetDocID : expected.DocID);
+                    AssertEquals("docID is wrong", expected.DocID, docID);
                 }
             }
             else
@@ -1026,11 +993,11 @@ public class RandomPostingsTester : JUnitAssert
                 expected.NextDoc();
                 if (LuceneTestCase.Verbose)
                 {
-                    JavaSystem.Out.Println("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
+                    JavaSystem.Out.Println("  now nextDoc to " + expected.DocID + " (" + expected.upto + " of " + stopAt + ")");
                 }
 
                 int docID = postingsEnum.NextDoc();
-                AssertEquals("docID is wrong", expected.DocID(), docID);
+                AssertEquals("docID is wrong", expected.DocID, docID);
                 if (docID == PostingsEnum.NoMoreDocs)
                 {
                     break;
@@ -1041,16 +1008,16 @@ public class RandomPostingsTester : JUnitAssert
             {
                 if (LuceneTestCase.Verbose)
                 {
-                    JavaSystem.Out.Println("    now freq()=" + expected.Freq());
+                    JavaSystem.Out.Println("    now freq()=" + expected.Freq);
                 }
 
-                int freq = postingsEnum.Freq();
-                AssertEquals("freq is wrong", expected.Freq(), freq);
+                int freq = postingsEnum.Freq;
+                AssertEquals("freq is wrong", expected.Freq, freq);
             }
 
             if (doCheckPositions)
             {
-                int freq = postingsEnum.Freq();
+                int freq = postingsEnum.Freq;
                 int numPosToConsume;
                 if (!alwaysTestMax && options.Contains(Option.PartialPosConsume) && random.NextInt(5) == 1)
                 {
@@ -1077,10 +1044,10 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.Verbose)
                             {
-                                JavaSystem.Out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                JavaSystem.Out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.Length));
                             }
 
-                            if (expectedPayload == null || expectedPayload.length == 0)
+                            if (expectedPayload == null || expectedPayload.Length == 0)
                             {
                                 AssertNull("should not have payload", postingsEnum.GetPayload());
                             }
@@ -1088,10 +1055,10 @@ public class RandomPostingsTester : JUnitAssert
                             {
                                 BytesRef payload = postingsEnum.GetPayload();
                                 AssertNotNull("should have payload but doesn't", payload);
-                                AssertEquals("payload length is wrong", expectedPayload.length, payload.length);
-                                for (int byteUpto = 0; byteUpto < expectedPayload.length; byteUpto++)
+                                AssertEquals("payload length is wrong", expectedPayload.Length, payload.Length);
+                                for (int byteUpto = 0; byteUpto < expectedPayload.Length; byteUpto++)
                                 {
-                                    AssertEquals("payload bytes are wrong", expectedPayload.bytes[expectedPayload.offset + byteUpto], payload.bytes[payload.offset + byteUpto]);
+                                    AssertEquals("payload bytes are wrong", expectedPayload.Bytes[expectedPayload.Offset + byteUpto], payload.Bytes[payload.Offset + byteUpto]);
                                 }
 
                                 // make a deep copy
@@ -1103,7 +1070,7 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.Verbose)
                             {
-                                JavaSystem.Out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                JavaSystem.Out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.Length));
                             }
                         }
                     }
@@ -1114,11 +1081,11 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.Verbose)
                             {
-                                JavaSystem.Out.Println("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
+                                JavaSystem.Out.Println("      now check offsets: startOff=" + expected.StartOffset + " endOffset=" + expected.EndOffset);
                             }
 
-                            AssertEquals("startOffset is wrong", expected.StartOffset(), postingsEnum.StartOffset());
-                            AssertEquals("endOffset is wrong", expected.EndOffset(), postingsEnum.EndOffset());
+                            AssertEquals("startOffset is wrong", expected.StartOffset, postingsEnum.StartOffset);
+                            AssertEquals("endOffset is wrong", expected.EndOffset, postingsEnum.EndOffset);
                         }
                         else
                         {
@@ -1128,15 +1095,15 @@ public class RandomPostingsTester : JUnitAssert
                             }
                         }
                     }
-                    else if (!fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
+                    else if (!fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets))
                     {
                         if (LuceneTestCase.Verbose)
                         {
                             JavaSystem.Out.Println("      now check offsets are -1");
                         }
 
-                        AssertEquals("startOffset isn't -1", -1, postingsEnum.StartOffset());
-                        AssertEquals("endOffset isn't -1", -1, postingsEnum.EndOffset());
+                        AssertEquals("startOffset isn't -1", -1, postingsEnum.StartOffset);
+                        AssertEquals("endOffset isn't -1", -1, postingsEnum.EndOffset);
                     }
                 }
             }
@@ -1145,7 +1112,7 @@ public class RandomPostingsTester : JUnitAssert
         if (options.Contains(Option.Skipping))
         {
             IntToLongFunction docToNorm;
-            if (fieldInfo.HasNorms())
+            if (fieldInfo.HasNorms)
             {
                 docToNorm = DocToNorm;
             }
@@ -1172,8 +1139,8 @@ public class RandomPostingsTester : JUnitAssert
                 }
             }
 
-            ImpactsEnum impactsEnum = termsEnum.Impacts(flags);
-            PostingsEnum postings = termsEnum.Postings(null, flags);
+            ImpactsEnum impactsEnum = termsEnum.GetImpacts(flags);
+            PostingsEnum postings = termsEnum.GetPostings(null, flags);
             for (int doc = impactsEnum.NextDoc(); ; doc = impactsEnum.NextDoc())
             {
                 AssertEquals(postings.NextDoc(), doc);
@@ -1182,16 +1149,16 @@ public class RandomPostingsTester : JUnitAssert
                     break;
                 }
 
-                int freq = postings.Freq();
-                AssertEquals("freq is wrong", freq, impactsEnum.Freq());
+                int freq = postings.Freq;
+                AssertEquals("freq is wrong", freq, impactsEnum.Freq);
                 for (int i = 0; i < freq; ++i)
                 {
                     int pos = postings.NextPosition();
                     AssertEquals("position is wrong", pos, impactsEnum.NextPosition());
                     if (doCheckOffsets)
                     {
-                        AssertEquals("startOffset is wrong", postings.StartOffset(), impactsEnum.StartOffset());
-                        AssertEquals("endOffset is wrong", postings.EndOffset(), impactsEnum.EndOffset());
+                        AssertEquals("startOffset is wrong", postings.StartOffset, impactsEnum.StartOffset);
+                        AssertEquals("endOffset is wrong", postings.EndOffset, impactsEnum.EndOffset);
                     }
 
                     if (doCheckPayloads)
@@ -1208,24 +1175,24 @@ public class RandomPostingsTester : JUnitAssert
                     impactsCopy = CopyOf(impacts.GetImpacts(0));
                 }
 
-                freq = impactsEnum.Freq();
+                freq = impactsEnum.Freq;
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.freq));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.Freq));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].Norm <= norm);
             }
 
             // Now check advancing
-            impactsEnum = termsEnum.Impacts(flags);
-            postings = termsEnum.Postings(postings, flags);
+            impactsEnum = termsEnum.GetImpacts(flags);
+            postings = termsEnum.GetPostings(postings, flags);
             max = -1;
             while (true)
             {
-                int doc = impactsEnum.DocID();
+                int doc = impactsEnum.DocID;
                 bool advance;
                 int target;
                 if (random.NextBoolean())
@@ -1237,7 +1204,7 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     advance = true;
                     int delta = Math.Min(1 + random.NextInt(512), DocIdSetIterator.NoMoreDocs - doc);
-                    target = impactsEnum.DocID() + delta;
+                    target = impactsEnum.DocID + delta;
                 }
 
                 if (target > max && random.NextBoolean())
@@ -1248,7 +1215,7 @@ public class RandomPostingsTester : JUnitAssert
                     Impacts impacts = impactsEnum.GetImpacts();
                     IndexPackageAccess.CheckImpacts(impacts, target);
                     impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
-                    for (int level = 0; level < impacts.NumLevels(); ++level)
+                    for (int level = 0; level < impacts.NumLevels; ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
@@ -1273,16 +1240,16 @@ public class RandomPostingsTester : JUnitAssert
                     break;
                 }
 
-                int freq = postings.Freq();
-                AssertEquals("freq is wrong", freq, impactsEnum.Freq());
-                for (int i = 0; i < postings.Freq(); ++i)
+                int freq = postings.Freq;
+                AssertEquals("freq is wrong", freq, impactsEnum.Freq);
+                for (int i = 0; i < postings.Freq; ++i)
                 {
                     int pos = postings.NextPosition();
                     AssertEquals("position is wrong", pos, impactsEnum.NextPosition());
                     if (doCheckOffsets)
                     {
-                        AssertEquals("startOffset is wrong", postings.StartOffset(), impactsEnum.StartOffset());
-                        AssertEquals("endOffset is wrong", postings.EndOffset(), impactsEnum.EndOffset());
+                        AssertEquals("startOffset is wrong", postings.StartOffset, impactsEnum.StartOffset);
+                        AssertEquals("endOffset is wrong", postings.EndOffset, impactsEnum.EndOffset);
                     }
 
                     if (doCheckPayloads)
@@ -1298,7 +1265,7 @@ public class RandomPostingsTester : JUnitAssert
                     Impacts impacts = impactsEnum.GetImpacts();
                     IndexPackageAccess.CheckImpacts(impacts, doc);
                     impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
-                    for (int level = 0; level < impacts.NumLevels(); ++level)
+                    for (int level = 0; level < impacts.NumLevels; ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
                         {
@@ -1308,15 +1275,15 @@ public class RandomPostingsTester : JUnitAssert
                     }
                 }
 
-                freq = impactsEnum.Freq();
+                freq = impactsEnum.Freq;
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.freq));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.Freq));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + JavaText.Format(impactsCopy), idx <= impactsCopy.Count && impactsCopy[idx].Norm <= norm);
             }
         }
 
@@ -1337,31 +1304,31 @@ public class RandomPostingsTester : JUnitAssert
                 }
             }
 
-            PostingsEnum pe1 = termsEnum.Postings(null, flags);
+            PostingsEnum pe1 = termsEnum.GetPostings(null, flags);
             if (random.NextBoolean())
             {
                 pe1.Advance(maxDoc / 2);
-                pe1 = termsEnum.Postings(pe1, flags);
+                pe1 = termsEnum.GetPostings(pe1, flags);
             }
 
-            PostingsEnum pe2 = termsEnum.Postings(null, flags);
+            PostingsEnum pe2 = termsEnum.GetPostings(null, flags);
             FixedBitSet set1 = new FixedBitSet(1024);
             FixedBitSet set2 = new FixedBitSet(1024);
             while (true)
             {
                 pe1.NextDoc();
                 pe2.NextDoc();
-                int offset = TestUtil.NextInt(random, Math.Max(0, pe1.DocID() - set1.Length()), pe1.DocID());
-                int upTo = offset + random.NextInt(set1.Length());
+                int offset = TestUtil.NextInt(random, Math.Max(0, pe1.DocID - set1.Length), pe1.DocID);
+                int upTo = offset + random.NextInt(set1.Length);
                 pe1.IntoBitSet(upTo, set1, offset);
-                for (int d = pe2.DocID(); d < upTo; d = pe2.NextDoc())
+                for (int d = pe2.DocID; d < upTo; d = pe2.NextDoc())
                 {
                     set2.Set(d - offset);
                 }
 
                 AssertEquals(set1, set2);
-                AssertEquals(pe1.DocID(), pe2.DocID());
-                if (pe1.DocID() == DocIdSetIterator.NoMoreDocs)
+                AssertEquals(pe1.DocID, pe2.DocID);
+                if (pe1.DocID == DocIdSetIterator.NoMoreDocs)
                 {
                     break;
                 }
@@ -1399,39 +1366,39 @@ public class RandomPostingsTester : JUnitAssert
                 PostingsEnum pe1;
                 if (impacts)
                 {
-                    pe1 = termsEnum.Impacts(flags);
+                    pe1 = termsEnum.GetImpacts(flags);
                 }
                 else
                 {
-                    pe1 = termsEnum.Postings(null, flags);
+                    pe1 = termsEnum.GetPostings(null, flags);
                     if (random.NextBoolean())
                     {
                         // test reuse
                         pe1.Advance(maxDoc / 2);
-                        pe1 = termsEnum.Postings(pe1, flags);
+                        pe1 = termsEnum.GetPostings(pe1, flags);
                     }
                 }
 
-                PostingsEnum pe2 = termsEnum.Postings(null, flags);
+                PostingsEnum pe2 = termsEnum.GetPostings(null, flags);
                 pe1.NextDoc();
                 pe2.NextDoc();
                 DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
                 while (true)
                 {
-                    int curDoc = pe1.DocID();
+                    int curDoc = pe1.DocID;
                     int upTo = TestUtil.NextInt(random, curDoc, (int)Math.Min(int.MaxValue, curDoc + 512L));
                     pe1.NextPostings(upTo, buffer);
-                    AssertEquals(buffer.size == 0, curDoc >= upTo);
-                    for (int i = 0; i < buffer.size; ++i)
+                    AssertEquals(buffer.Size == 0, curDoc >= upTo);
+                    for (int i = 0; i < buffer.Size; ++i)
                     {
-                        AssertTrue(buffer.docs[i] < upTo);
-                        AssertEquals(pe2.DocID(), buffer.docs[i]);
-                        AssertEquals(0F, pe2.Freq(), buffer.features[i]);
+                        AssertTrue(buffer.Docs[i] < upTo);
+                        AssertEquals(pe2.DocID, buffer.Docs[i]);
+                        AssertEquals(0F, pe2.Freq, buffer.Features[i]);
                         pe2.NextDoc();
                     }
 
-                    AssertEquals(pe1.DocID(), pe2.DocID());
-                    if (pe1.DocID() == DocIdSetIterator.NoMoreDocs)
+                    AssertEquals(pe1.DocID, pe2.DocID);
+                    if (pe1.DocID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
@@ -1443,9 +1410,9 @@ public class RandomPostingsTester : JUnitAssert
     private static IList<Impact> CopyOf(FreqAndNormBuffer buffer)
     {
         IList<Impact> impacts = new List<Impact>();
-        for (int i = 0; i < buffer.size; ++i)
+        for (int i = 0; i < buffer.Size; ++i)
         {
-            impacts.Add(new Impact(buffer.freqs[i], buffer.norms[i]));
+            impacts.Add(new Impact(buffer.Freqs[i], buffer.Norms[i]));
         }
 
         return impacts;
@@ -1560,9 +1527,9 @@ public class RandomPostingsTester : JUnitAssert
                 termState = termStates[idx];
             }
 
-            Terms terms = fieldsSource.Terms(fieldAndTerm.field);
+            Terms terms = fieldsSource.GetTerms(fieldAndTerm.field);
             AssertNotNull(terms);
-            termsEnum = terms.GetEnumerator();
+            termsEnum = terms.GetIterator();
             if (!useTermState)
             {
                 if (useTermOrd)
@@ -1589,13 +1556,13 @@ public class RandomPostingsTester : JUnitAssert
             }
 
             // check we really seek()ed to the right place
-            AssertEquals(fieldAndTerm.term, termsEnum.Term());
+            AssertEquals(fieldAndTerm.term, termsEnum.Term);
             long termOrd;
             if (supportsOrds)
             {
                 try
                 {
-                    termOrd = termsEnum.Ord();
+                    termOrd = termsEnum.Ord;
                 }
                 catch (NotSupportedException)
                 {
@@ -1611,14 +1578,14 @@ public class RandomPostingsTester : JUnitAssert
             if (termOrd != -1)
             {
                 // PostingsFormat supports ords
-                AssertEquals(fieldAndTerm.ord, termsEnum.Ord());
+                AssertEquals(fieldAndTerm.ord, termsEnum.Ord);
             }
 
             bool savedTermState = false;
             if (options.Contains(Option.TermState) && !useTermState && random.NextInt(5) == 1)
             {
                 // Save away this TermState:
-                termStates.Add(termsEnum.TermState());
+                termStates.Add(termsEnum.GetTermState());
                 termStateTerms.Add(fieldAndTerm);
                 savedTermState = true;
             }
@@ -1628,7 +1595,7 @@ public class RandomPostingsTester : JUnitAssert
             if (options.Contains(Option.TermState) && !useTermState && !savedTermState && random.NextInt(5) == 1)
             {
                 // Save away this TermState:
-                termStates.Add(termsEnum.TermState());
+                termStates.Add(termsEnum.GetTermState());
                 termStateTerms.Add(fieldAndTerm);
                 useTermState = true;
             }
@@ -1655,7 +1622,7 @@ public class RandomPostingsTester : JUnitAssert
                 Automaton a = AutomatonTestUtil.RandomAutomaton(random);
                 a = Operations.Determinize(a, Operations.DefaultDeterminizeWorkLimit);
                 CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-                if (ca.type != CompiledAutomaton.AutomatonType.Normal)
+                if (ca.Type != CompiledAutomaton.AutomatonType.Normal)
                 {
                     // Keep retrying until we get an A that will really "use" the PF's intersect code:
                     continue;
@@ -1684,7 +1651,7 @@ public class RandomPostingsTester : JUnitAssert
                     }
                 }
 
-                TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
+                TermsEnum intersected = fieldsSource.GetTerms(field).Intersect(ca, startTerm);
                 HashSet<BytesRef> intersectedTerms = new HashSet<BytesRef>();
                 BytesRef term;
                 while ((term = intersected.Next()) != null)
@@ -1699,7 +1666,7 @@ public class RandomPostingsTester : JUnitAssert
                     VerifyEnum(random, threadState, field, term, intersected, maxTestOptions, maxIndexOptions, options, alwaysTestMax);
                 }
 
-                if (ca.runAutomaton == null)
+                if (ca.RunAutomaton == null)
                 {
                     AssertTrue(intersectedTerms.IsEmpty());
                 }
@@ -1714,7 +1681,7 @@ public class RandomPostingsTester : JUnitAssert
                         }
                         else
                         {
-                            expected = ((IByteRunnable)ca.runAutomaton).Run(term2.bytes, term2.offset, term2.length);
+                            expected = ((IByteRunnable)ca.RunAutomaton).Run(term2.Bytes, term2.Offset, term2.Length);
                         }
 
                         AssertEquals("term=" + term2, expected, intersectedTerms.Contains(term2));

@@ -12,19 +12,19 @@ public interface IComponent2D
     /// <summary>
     /// min X value for the component *
     /// </summary>
-    double GetMinX();
+    double MinX { get; }
     /// <summary>
     /// max X value for the component *
     /// </summary>
-    double GetMaxX();
+    double MaxX { get; }
     /// <summary>
     /// min Y value for the component *
     /// </summary>
-    double GetMinY();
+    double MinY { get; }
     /// <summary>
     /// max Y value for the component *
     /// </summary>
-    double GetMaxY();
+    double MaxY { get; }
     /// <summary>
     /// relates this component2D with a point *
     /// </summary>

@@ -47,7 +47,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
         {
             if (polygon != null)
             {
-                if (GetEncoder().QuantizeY(polygon.minLat) > GetEncoder().QuantizeY(check.maxLat) || GetEncoder().QuantizeY(polygon.maxLat) < GetEncoder().QuantizeY(check.minLat) || GetEncoder().QuantizeX(polygon.minLon) > GetEncoder().QuantizeX(check.maxLon) || GetEncoder().QuantizeX(polygon.maxLon) < GetEncoder().QuantizeX(check.minLon))
+                if (GetEncoder().QuantizeY(polygon.MinLat) > GetEncoder().QuantizeY(check.MaxLat) || GetEncoder().QuantizeY(polygon.MaxLat) < GetEncoder().QuantizeY(check.MinLat) || GetEncoder().QuantizeX(polygon.MinLon) > GetEncoder().QuantizeX(check.MaxLon) || GetEncoder().QuantizeX(polygon.MaxLon) < GetEncoder().QuantizeX(check.MinLon))
                 {
                     continue;
                 }

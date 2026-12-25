@@ -87,22 +87,22 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
     protected override double RectMinX(object rect)
     {
-        return ((XYRectangle)rect).minX;
+        return ((XYRectangle)rect).MinX;
     }
 
     protected override double RectMaxX(object rect)
     {
-        return ((XYRectangle)rect).maxX;
+        return ((XYRectangle)rect).MaxX;
     }
 
     protected override double RectMinY(object rect)
     {
-        return ((XYRectangle)rect).minY;
+        return ((XYRectangle)rect).MinY;
     }
 
     protected override double RectMaxY(object rect)
     {
-        return ((XYRectangle)rect).maxY;
+        return ((XYRectangle)rect).MaxY;
     }
 
     protected override bool RectCrossesDateline(object rect)

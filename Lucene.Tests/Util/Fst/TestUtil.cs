@@ -38,11 +38,11 @@ public class TestUtil : LuceneTestCase
             char c = letter.CharAt(0);
             arc = Util.ReadCeilArc(c, fst, first, arc, @in);
             AssertNotNull(arc);
-            AssertEquals(c, arc.Label());
+            AssertEquals(c, arc.Label);
         }
 
         // in the middle
-        AssertEquals('F', Util.ReadCeilArc('F', fst, first, arc, @in).Label());
+        AssertEquals('F', Util.ReadCeilArc('F', fst, first, arc, @in).Label);
         // no following arcs
         AssertNull(Util.ReadCeilArc('A', fst, arc, arc, @in));
     }
@@ -76,22 +76,22 @@ public class TestUtil : LuceneTestCase
             char c = letter.CharAt(0);
             arc = Util.ReadCeilArc(c, fst, first, arc, @in);
             AssertNotNull(arc);
-            AssertEquals(c, arc.Label());
+            AssertEquals(c, arc.Label);
         }
 
         // before the first
-        AssertEquals('A', Util.ReadCeilArc(' ', fst, first, arc, @in).Label());
+        AssertEquals('A', Util.ReadCeilArc(' ', fst, first, arc, @in).Label);
         // after the last
         AssertNull(Util.ReadCeilArc('~', fst, first, arc, @in));
         // in the middle
-        AssertEquals('J', Util.ReadCeilArc('F', fst, first, arc, @in).Label());
+        AssertEquals('J', Util.ReadCeilArc('F', fst, first, arc, @in).Label);
         // no following arcs
         AssertNull(Util.ReadCeilArc('Z', fst, arc, arc, @in));
     }
 
     private FST<object> BuildFST(IList<string> words, bool allowArrayArcs, bool allowDirectAddressing)
     {
-        Outputs<object> outputs = NoOutputs.GetSingleton();
+        Outputs<object> outputs = NoOutputs.Singleton;
         FSTCompiler<object>.Builder<object> builder = new FSTCompiler<object>.Builder<object>(FST.InputType.Byte1, outputs).AllowFixedLengthArcs(allowArrayArcs);
         if (!allowDirectAddressing)
         {
@@ -101,9 +101,9 @@ public class TestUtil : LuceneTestCase
         FSTCompiler<object> fstCompiler = builder.Build();
         foreach (string word in words)
         {
-            fstCompiler.Add(Util.ToIntsRef(new BytesRef(word), new IntsRefBuilder()), outputs.GetNoOutput());
+            fstCompiler.Add(Util.ToIntsRef(new BytesRef(word), new IntsRefBuilder()), outputs.NoOutput);
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
     }
 }

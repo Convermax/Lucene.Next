@@ -55,10 +55,7 @@ public class KnnFloat16VectorField : Field
     /// <summary>
     /// Return the vector value of this field
     /// </summary>
-    public virtual short[] VectorValue()
-    {
-        return (short[])fieldsData;
-    }
+    public virtual short[] VectorValue => (short[])fieldsData;
 
     /// <summary>
     /// Set the vector value of this field
@@ -71,12 +68,12 @@ public class KnnFloat16VectorField : Field
             throw new ArgumentException("value must not be null");
         }
 
-        if (value.Length != type.VectorDimension())
+        if (value.Length != type.VectorDimension)
         {
-            throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension());
+            throw new ArgumentException("value length " + value.Length + " must match field dimension " + type.VectorDimension);
         }
 
-        if (type.VectorSimilarityFunction() == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVectorFloat16(value))
+        if (type.VectorSimilarityFunction == VectorSimilarityFunction.Cosine && VectorUtil.IsZeroVectorFloat16(value))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");
         }

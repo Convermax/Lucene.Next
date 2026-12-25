@@ -29,18 +29,18 @@ public class TestIndexReaderClose : LuceneTestCase
                 if (Rarely())
                 {
                     faultySet = true;
-                    reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener().OnClose);
+                    reader.ReaderCacheHelper.AddClosedListener(new FaultyListener().OnClose);
                 }
                 else
                 {
                     count.IncrementAndGet();
-                    reader.GetReaderCacheHelper().AddClosedListener(new CountListener(count, reader.GetReaderCacheHelper().GetKey()).OnClose);
+                    reader.ReaderCacheHelper.AddClosedListener(new CountListener(count, reader.ReaderCacheHelper.Key).OnClose);
                 }
             }
 
             if (!faultySet && !throwOnClose)
             {
-                reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener().OnClose);
+                reader.ReaderCacheHelper.AddClosedListener(new FaultyListener().OnClose);
             }
 
             InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => reader.Dispose());
@@ -53,7 +53,7 @@ public class TestIndexReaderClose : LuceneTestCase
                 AssertEquals("GRRRRRRRRRRRR!", expected.GetMessage());
             }
 
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => reader.Terms("someField"));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => reader.GetTerms("someField"));
             if (Random().NextBoolean())
             {
                 // call it again
@@ -68,15 +68,9 @@ public class TestIndexReaderClose : LuceneTestCase
 
     private sealed class AnonymousFilterLeafReader : FilterLeafReader
     {
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 
         protected internal override void DoClose()
         {
@@ -116,21 +110,21 @@ public class TestIndexReaderClose : LuceneTestCase
         w.ForceMerge(1);
         w.Commit();
         w.Dispose();
-        IndexReader reader = DirectoryReader.Open(w.w.GetDirectory());
+        IndexReader reader = DirectoryReader.Open(w.w.Directory);
         LeafReader leafReader = new AssertingLeafReader(GetOnlyLeafReader(reader));
         int numListeners = TestUtil.NextInt(Random(), 1, 10);
         IList<IndexReader.ClosedListener> listeners = new List<IndexReader.ClosedListener>();
         AtomicInt32 counter = new AtomicInt32(numListeners);
         for (int i = 0; i < numListeners; ++i)
         {
-            CountListener listener = new CountListener(counter, leafReader.GetCoreCacheHelper().GetKey());
+            CountListener listener = new CountListener(counter, leafReader.CoreCacheHelper.Key);
             listeners.Add(listener.OnClose);
-            leafReader.GetCoreCacheHelper().AddClosedListener(listener.OnClose);
+            leafReader.CoreCacheHelper.AddClosedListener(listener.OnClose);
         }
 
         for (int i = 0; i < 100; ++i)
         {
-            leafReader.GetCoreCacheHelper().AddClosedListener(listeners[Random().NextInt(listeners.Count)]);
+            leafReader.CoreCacheHelper.AddClosedListener(listeners[Random().NextInt(listeners.Count)]);
         }
 
         AssertEquals(numListeners, counter.Get());
@@ -146,7 +140,7 @@ public class TestIndexReaderClose : LuceneTestCase
         }
 
         AssertEquals(0, counter.Get());
-        w.w.GetDirectory().Dispose();
+        w.w.Directory.Dispose();
     }
 
     private sealed class CountListener/* : IndexReader.ClosedListener*/
@@ -182,24 +176,24 @@ public class TestIndexReaderClose : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         w.Dispose();
         // The reader is open, everything should work
-        r.GetReaderCacheHelper().AddClosedListener((_) =>
+        r.ReaderCacheHelper.AddClosedListener((_) =>
         {
         });
-        r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener((_) =>
+        r.Leaves[0].Reader.ReaderCacheHelper.AddClosedListener((_) =>
         {
         });
-        r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener((_) =>
+        r.Leaves[0].Reader.CoreCacheHelper.AddClosedListener((_) =>
         {
         });
         // But now we close
         r.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), () => r.GetReaderCacheHelper().AddClosedListener((_) =>
+        ExpectThrows(typeof(ObjectDisposedException), () => r.ReaderCacheHelper.AddClosedListener((_) =>
         {
         }));
-        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener((_) =>
+        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves[0].Reader.ReaderCacheHelper.AddClosedListener((_) =>
         {
         }));
-        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener((_) =>
+        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves[0].Reader.CoreCacheHelper.AddClosedListener((_) =>
         {
         }));
         dir.Dispose();

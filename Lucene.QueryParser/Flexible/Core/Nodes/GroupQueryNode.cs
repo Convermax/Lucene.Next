@@ -38,36 +38,35 @@ public class GroupQueryNode : QueryNodeImpl
         }
 
         Allocate();
-        SetLeaf(false);
+        IsLeaf = false;
         Add(query);
     }
 
-    public virtual IQueryNode GetChild()
+    public virtual IQueryNode Child
     {
-        return GetChildren()[0];
+        get => GetChildren()[0];
+        set
+        {
+            IList<IQueryNode> list = new List();
+            list.Add(value);
+            this.Set(list);
+        }
     }
 
     public override string ToString()
     {
-        return "<group>" + "\n" + GetChild().ToString() + "\n</group>";
+        return "<group>" + "\n" + Child.ToString() + "\n</group>";
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        if (GetChild() == null)
+        if (Child == null)
             return "";
-        return "( " + GetChild().ToQueryString(escapeSyntaxParser) + " )";
+        return "( " + Child.ToQueryString(escapeSyntaxParser) + " )";
     }
 
     public override IQueryNode CloneTree()
     {
         return base.CloneTree();
-    }
-
-    public virtual void SetChild(IQueryNode child)
-    {
-        IList<IQueryNode> list = new List();
-        list.Add(child);
-        this.Set(list);
     }
 }

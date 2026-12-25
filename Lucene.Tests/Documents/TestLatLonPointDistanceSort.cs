@@ -32,12 +32,12 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 3, sort);
-        FieldDoc d = (FieldDoc)td.scoreDocs[0];
-        AssertEquals(462.1028401330431, (double)d.fields.GetValue(0), 0D);
-        d = (FieldDoc)td.scoreDocs[1];
-        AssertEquals(1054.9842850974826, (double)d.fields.GetValue(0), 0D);
-        d = (FieldDoc)td.scoreDocs[2];
-        AssertEquals(5285.881528419706, (double)d.fields.GetValue(0), 0D);
+        FieldDoc d = (FieldDoc)td.ScoreDocs[0];
+        AssertEquals(462.1028401330431, (double)d.Fields.GetValue(0), 0D);
+        d = (FieldDoc)td.ScoreDocs[1];
+        AssertEquals(1054.9842850974826, (double)d.Fields.GetValue(0), 0D);
+        d = (FieldDoc)td.ScoreDocs[2];
+        AssertEquals(5285.881528419706, (double)d.Fields.GetValue(0), 0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -63,12 +63,12 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
         iw.Dispose();
         Sort sort = new Sort(LatLonDocValuesField.NewDistanceSort("location", 40.7143528, -74.0059731));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 3, sort);
-        FieldDoc d = (FieldDoc)td.scoreDocs[0];
-        AssertEquals(462.1028401330431D, (double)d.fields.GetValue(0), 0D);
-        d = (FieldDoc)td.scoreDocs[1];
-        AssertEquals(1054.9842850974826, (double)d.fields.GetValue(0), 0D);
-        d = (FieldDoc)td.scoreDocs[2];
-        AssertEquals(double.PositiveInfinity, (double)d.fields.GetValue(0), 0D);
+        FieldDoc d = (FieldDoc)td.ScoreDocs[0];
+        AssertEquals(462.1028401330431D, (double)d.Fields.GetValue(0), 0D);
+        d = (FieldDoc)td.ScoreDocs[1];
+        AssertEquals(1054.9842850974826, (double)d.Fields.GetValue(0), 0D);
+        d = (FieldDoc)td.ScoreDocs[2];
+        AssertEquals(double.PositiveInfinity, (double)d.Fields.GetValue(0), 0D);
         reader.Dispose();
         dir.Dispose();
     }
@@ -183,16 +183,16 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
 
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         for (int i = 0; i < numQueries; i++)
         {
             double lat = GeoTestUtil.NextLatitude();
             double lon = GeoTestUtil.NextLongitude();
             double missingValue = double.PositiveInfinity;
-            Result[] expected = new Result[reader.MaxDoc()];
-            for (int doc = 0; doc < reader.MaxDoc(); doc++)
+            Result[] expected = new Result[reader.MaxDoc];
+            for (int doc = 0; doc < reader.MaxDoc; doc++)
             {
-                Document targetDoc = storedFields.Document(doc);
+                Document targetDoc = storedFields.GetDocument(doc);
                 double distance;
                 if (targetDoc.GetField("lat") == null)
                 {
@@ -201,38 +201,38 @@ public class TestLatLonPointDistanceSort : LuceneTestCase
                 }
                 else
                 {
-                    double docLatitude = targetDoc.GetField("lat").NumericValue().DoubleValue();
-                    double docLongitude = targetDoc.GetField("lon").NumericValue().DoubleValue();
+                    double docLatitude = targetDoc.GetField("lat").NumericValue.DoubleValue;
+                    double docLongitude = targetDoc.GetField("lon").NumericValue.DoubleValue;
                     distance = SloppyMath.HaversinMeters(lat, lon, docLatitude, docLongitude);
                 }
 
-                int id = targetDoc.GetField("id").NumericValue().IntValue();
+                int id = targetDoc.GetField("id").NumericValue.IntValue;
                 expected[doc] = new Result(id, distance);
             }
 
             Arrays.Sort(expected);
             // randomize the topN a bit
-            int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc());
+            int topN = TestUtil.NextInt(Random(), 1, reader.MaxDoc);
             // sort by distance, then ID
             SortField distanceSort = LatLonDocValuesField.NewDistanceSort("field", lat, lon);
             Sort sort = new Sort(distanceSort, new SortField("id", SortFieldType.Int));
             TopDocs topDocs = searcher.Search(MatchAllDocsQuery.Instance, topN, sort);
             for (int resultNumber = 0; resultNumber < topN; resultNumber++)
             {
-                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[resultNumber];
-                Result actual = new Result((int)fieldDoc.fields.GetValue(1), (double)fieldDoc.fields.GetValue(0));
+                FieldDoc fieldDoc = (FieldDoc)topDocs.ScoreDocs[resultNumber];
+                Result actual = new Result((int)fieldDoc.Fields.GetValue(1), (double)fieldDoc.Fields.GetValue(0));
                 AssertEquals(expected[resultNumber], actual);
             }
 
             // get page2 with searchAfter()
-            if (topN < reader.MaxDoc())
+            if (topN < reader.MaxDoc)
             {
-                int page2 = TestUtil.NextInt(Random(), 1, reader.MaxDoc() - topN);
-                TopDocs topDocs2 = searcher.SearchAfter(topDocs.scoreDocs[topN - 1], MatchAllDocsQuery.Instance, page2, sort);
+                int page2 = TestUtil.NextInt(Random(), 1, reader.MaxDoc - topN);
+                TopDocs topDocs2 = searcher.SearchAfter(topDocs.ScoreDocs[topN - 1], MatchAllDocsQuery.Instance, page2, sort);
                 for (int resultNumber = 0; resultNumber < page2; resultNumber++)
                 {
-                    FieldDoc fieldDoc = (FieldDoc)topDocs2.scoreDocs[resultNumber];
-                    Result actual = new Result((int)fieldDoc.fields.GetValue(1), (double)fieldDoc.fields.GetValue(0));
+                    FieldDoc fieldDoc = (FieldDoc)topDocs2.ScoreDocs[resultNumber];
+                    Result actual = new Result((int)fieldDoc.Fields.GetValue(1), (double)fieldDoc.Fields.GetValue(0));
                     AssertEquals(expected[topN + resultNumber], actual);
                 }
             }

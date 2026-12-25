@@ -30,7 +30,7 @@ public class STBlockLine : BlockLine
     {
         foreach (FieldMetadataTermState fieldTermState in termStates)
         {
-            collector.Add(fieldTermState.fieldMetadata);
+            collector.Add(fieldTermState.FieldMetadata);
         }
     }
 
@@ -58,10 +58,10 @@ public class STBlockLine : BlockLine
             if (size == 1)
             {
                 // When there is only 1 field, write its id as negative, followed by the field TermState.
-                int fieldID = line.termStates[0].fieldMetadata.GetFieldInfo().number;
+                int fieldID = line.termStates[0].FieldMetadata.FieldInfo.Number;
                 termStatesOutput.WriteZInt(-fieldID);
                 fieldMetadataTermState = line.termStates[0];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata.FieldInfo, fieldMetadataTermState.State);
                 return;
             }
 
@@ -70,14 +70,14 @@ public class STBlockLine : BlockLine
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                termStatesOutput.WriteVInt(fieldMetadataTermState.fieldMetadata.GetFieldInfo().number);
+                termStatesOutput.WriteVInt(fieldMetadataTermState.FieldMetadata.FieldInfo.Number);
             }
 
             // Second iteration writes the corresponding field TermStates.
             for (int i = 0; i < size; i++)
             {
                 fieldMetadataTermState = line.termStates[i];
-                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.fieldMetadata.GetFieldInfo(), fieldMetadataTermState.state);
+                encoder.WriteTermState(termStatesOutput, fieldMetadataTermState.FieldMetadata.FieldInfo, fieldMetadataTermState.State);
             }
         }
 
@@ -100,7 +100,7 @@ public class STBlockLine : BlockLine
                 int readFieldId = -numFields;
                 if (fieldId == readFieldId)
                 {
-                    return termStateSerializer.ReadTermState(blockHeader.GetBaseDocsFP(), blockHeader.GetBasePositionsFP(), blockHeader.GetBasePayloadsFP(), termStatesInput, fieldInfos.FieldInfo(readFieldId), reuse);
+                    return termStateSerializer.ReadTermState(blockHeader.BaseDocsFP, blockHeader.BasePositionsFP, blockHeader.BasePayloadsFP, termStatesInput, fieldInfos.GetFieldInfo(readFieldId), reuse);
                 }
 
                 return null;
@@ -128,7 +128,7 @@ public class STBlockLine : BlockLine
             {
                 foreach (int readFieldId in readFieldIds)
                 {
-                    BlockTermState termState = termStateSerializer.ReadTermState(blockHeader.GetBaseDocsFP(), blockHeader.GetBasePositionsFP(), blockHeader.GetBasePayloadsFP(), termStatesInput, fieldInfos.FieldInfo(readFieldId), reuse);
+                    BlockTermState termState = termStateSerializer.ReadTermState(blockHeader.BaseDocsFP, blockHeader.BasePositionsFP, blockHeader.BasePayloadsFP, termStatesInput, fieldInfos.GetFieldInfo(readFieldId), reuse);
                     if (fieldId == readFieldId)
                     {
                         return termState;
@@ -153,13 +153,13 @@ public class STBlockLine : BlockLine
             if (numFields <= 0)
             {
                 int fieldId = -numFields;
-                fieldTermStatesMap.Put(fieldInfos.FieldInfo(fieldId).name, termStateSerializer.ReadTermState(blockHeader.GetBaseDocsFP(), blockHeader.GetBasePositionsFP(), blockHeader.GetBasePayloadsFP(), termStatesInput, fieldInfos.FieldInfo(fieldId), null));
+                fieldTermStatesMap.Put(fieldInfos.GetFieldInfo(fieldId).Name, termStateSerializer.ReadTermState(blockHeader.BaseDocsFP, blockHeader.BasePositionsFP, blockHeader.BasePayloadsFP, termStatesInput, fieldInfos.GetFieldInfo(fieldId), null));
                 return;
             }
 
             foreach (int fieldId in ReadFieldIds(termStatesInput, numFields))
             {
-                fieldTermStatesMap.Put(fieldInfos.FieldInfo(fieldId).name, termStateSerializer.ReadTermState(blockHeader.GetBaseDocsFP(), blockHeader.GetBasePositionsFP(), blockHeader.GetBasePayloadsFP(), termStatesInput, fieldInfos.FieldInfo(fieldId), null));
+                fieldTermStatesMap.Put(fieldInfos.GetFieldInfo(fieldId).Name, termStateSerializer.ReadTermState(blockHeader.BaseDocsFP, blockHeader.BasePositionsFP, blockHeader.BasePayloadsFP, termStatesInput, fieldInfos.GetFieldInfo(fieldId), null));
             }
         }
 

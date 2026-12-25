@@ -29,7 +29,7 @@ public class ModifierQueryNodeBuilder : IStandardQueryBuilder
     public virtual Query Build(IQueryNode queryNode)
     {
         ModifierQueryNode modifierNode = (ModifierQueryNode)(queryNode);
-        return (Query)((modifierNode).GetChild().GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
+        return (Query)((modifierNode).Child.GetTag(QueryTreeBuilder.QueryTreeBuilderTagid));
     }
 
     object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

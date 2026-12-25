@@ -54,7 +54,7 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
         IBoostAttribute boostAtt = stream.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
-        float actualBoost = boostAtt.GetBoost();
+        float actualBoost = boostAtt.Boost;
         AssertTrue(actualBoost + " does not equal: " + expectedBoost, actualBoost == expectedBoost);
     }
 
@@ -62,7 +62,7 @@ public class TestDelimitedBoostTokenFilter : BaseTokenStreamTestCase
     {
         AssertTrue(stream.IncrementToken());
         AssertEquals(expected, termAtt.ToString());
-        float actualBoost = boostAtt.GetBoost();
+        float actualBoost = boostAtt.Boost;
         AssertTrue(actualBoost + " does not equal: " + expectedBoost, actualBoost == expectedBoost);
     }
 }

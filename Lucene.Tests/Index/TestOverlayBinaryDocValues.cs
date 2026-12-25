@@ -16,15 +16,9 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
         internal int i = -1;
         internal int doc = -1;
 
-        public override BytesRef BinaryValue()
-        {
-            return new BytesRef(values[i]);
-        }
+        public override BytesRef BinaryValue => new BytesRef(values[i]);
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int Advance(int target)
         {
@@ -56,10 +50,7 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
             return i < docs.Length && docs[i] == target;
         }
 
-        public override long Cost()
-        {
-            return docs.Length;
-        }
+        public override long Cost => docs.Length;
     }
 
     public virtual void TestAdvanceExactNewestWins()
@@ -73,7 +64,7 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
         for (int doc = 0; doc < 4; doc++)
         {
             AssertTrue("doc " + doc, overlay.AdvanceExact(doc));
-            AssertEquals("doc " + doc, new BytesRef(expected[doc]), overlay.BinaryValue());
+            AssertEquals("doc " + doc, new BytesRef(expected[doc]), overlay.BinaryValue);
         }
     }
 
@@ -88,7 +79,7 @@ public class TestOverlayBinaryDocValues : LuceneTestCase
         for (int doc = overlay.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = overlay.NextDoc())
         {
             seen.Add(doc);
-            vals.Add(overlay.BinaryValue().Utf8ToString());
+            vals.Add(overlay.BinaryValue.Utf8ToString());
         }
 
         AssertEquals(ListUtils.Of(0, 4, 6), seen);

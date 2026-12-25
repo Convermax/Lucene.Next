@@ -29,7 +29,7 @@ public class MultiTermRewriteMethodProcessor : QueryNodeProcessorImpl
         // PrefixWildcardQueryNode
         if (node is WildcardQueryNode || node is AbstractRangeQueryNode || node is RegexpQueryNode)
         {
-            RewriteMethod rewriteMethod = GetQueryConfigHandler()[ConfigurationKeys.MultiTermRewriteMethod];
+            RewriteMethod rewriteMethod = QueryConfigHandler[ConfigurationKeys.MultiTermRewriteMethod];
             if (rewriteMethod == null)
             {
                 // This should not happen, this configuration is set in the

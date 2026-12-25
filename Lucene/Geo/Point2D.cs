@@ -17,25 +17,13 @@ internal sealed class Point2D : IComponent2D
         this.y = y;
     }
 
-    public double GetMinX()
-    {
-        return x;
-    }
+    public double MinX => x;
 
-    public double GetMaxX()
-    {
-        return x;
-    }
+    public double MaxX => x;
 
-    public double GetMinY()
-    {
-        return y;
-    }
+    public double MinY => y;
 
-    public double GetMaxY()
-    {
-        return y;
-    }
+    public double MaxY => y;
 
     public bool Contains(double x, double y)
     {
@@ -99,8 +87,8 @@ internal sealed class Point2D : IComponent2D
     internal static IComponent2D Create(Point point)
     {
         // Points behave as rectangles
-        double qLat = point.GetLat() == GeoUtils.MaxLatIncl ? point.GetLat() : GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitudeCeil(point.GetLat()));
-        double qLon = point.GetLon() == GeoUtils.MaxLonIncl ? point.GetLon() : GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitudeCeil(point.GetLon()));
+        double qLat = point.Lat == GeoUtils.MaxLatIncl ? point.Lat : GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitudeCeil(point.Lat));
+        double qLon = point.Lon == GeoUtils.MaxLonIncl ? point.Lon : GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitudeCeil(point.Lon));
         return new Point2D(qLon, qLat);
     }
 
@@ -109,7 +97,7 @@ internal sealed class Point2D : IComponent2D
     /// </summary>
     internal static IComponent2D Create(XYPoint xyPoint)
     {
-        return new Point2D(xyPoint.GetX(), xyPoint.GetY());
+        return new Point2D(xyPoint.X, xyPoint.Y);
     }
 
     IComponent2D.WithinRelation IComponent2D.WithinPoint(double x, double y)

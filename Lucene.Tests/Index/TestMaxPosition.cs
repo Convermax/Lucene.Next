@@ -14,7 +14,7 @@ public class TestMaxPosition : LuceneTestCase
         Document doc = new Document();
         // This is at position 1:
         Token t1 = new Token("foo", 0, 3);
-        t1.SetPositionIncrement(2);
+        t1.PositionIncrement = 2;
         if (Random().NextBoolean())
         {
             t1.SetPayload(new BytesRef(new byte[] { 0x1 }));
@@ -22,7 +22,7 @@ public class TestMaxPosition : LuceneTestCase
 
         Token t2 = new Token("foo", 4, 7);
         // This should overflow max:
-        t2.SetPositionIncrement(IndexWriter.MaxPosition);
+        t2.PositionIncrement = IndexWriter.MaxPosition;
         if (Random().NextBoolean())
         {
             t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
@@ -35,7 +35,7 @@ public class TestMaxPosition : LuceneTestCase
         });
         // Document should not be visible:
         IndexReader r = DirectoryReader.Open(iw);
-        AssertEquals(0, r.NumDocs());
+        AssertEquals(0, r.NumDocs);
         r.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -54,7 +54,7 @@ public class TestMaxPosition : LuceneTestCase
         }
 
         Token t2 = new Token("foo", 4, 7);
-        t2.SetPositionIncrement(IndexWriter.MaxPosition);
+        t2.PositionIncrement = IndexWriter.MaxPosition;
         if (Random().NextBoolean())
         {
             t2.SetPayload(new BytesRef(new byte[] { 0x1 }));
@@ -64,12 +64,12 @@ public class TestMaxPosition : LuceneTestCase
         iw.AddDocument(doc);
         // Document should be visible:
         IndexReader r = DirectoryReader.Open(iw);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "foo", new BytesRef("foo"));
         // "foo" appears in docID=0
         AssertEquals(0, postings.NextDoc());
         // "foo" appears 2 times in the doc
-        AssertEquals(2, postings.Freq());
+        AssertEquals(2, postings.Freq);
         // first at pos=0
         AssertEquals(0, postings.NextPosition());
         // next at pos=MAX

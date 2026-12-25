@@ -29,7 +29,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
         IList<Field> allFields = new List<Field>();
         foreach (XYPoint point in points)
         {
-            Field[] fields = XYShape.CreateIndexableFields(name, point.GetX(), point.GetY());
+            Field[] fields = XYShape.CreateIndexableFields(name, point.X, point.Y);
             Collections.AddAll(allFields, fields);
         }
 

@@ -33,8 +33,8 @@ public class TestMinimize : LuceneTestCase
             a = AutomatonTestUtil.MinimizeSimple(a);
             Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
             AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
-            AssertEquals(a.GetNumStates(), b.GetNumStates());
-            int numStates = a.GetNumStates();
+            AssertEquals(a.NumStates, b.NumStates);
+            int numStates = a.NumStates;
             int sum1 = 0;
             for (int s = 0; s < numStates; s++)
             {
@@ -59,6 +59,6 @@ public class TestMinimize : LuceneTestCase
     {
         Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.None).ToAutomaton();
         Automaton b = MinimizationOperations.Minimize(a, 1000000);
-        AssertTrue(b.IsDeterministic());
+        AssertTrue(b.IsDeterministic);
     }
 }

@@ -48,7 +48,7 @@ public class XYDocValuesField : Field
     public static readonly FieldType Type = new FieldType();
     static XYDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.DocValuesType = DocValuesType.SortedNumeric;
         Type.Freeze();
     }
 
@@ -84,9 +84,9 @@ public class XYDocValuesField : Field
     {
         // dv properties could be "unset", if you e.g. used only StoredField with this same name in the
         // segment.
-        if (fieldInfo.GetDocValuesType() != DocValuesType.None && fieldInfo.GetDocValuesType() != Type.DocValuesType())
+        if (fieldInfo.DocValuesType != DocValuesType.None && fieldInfo.DocValuesType != Type.DocValuesType)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with docValuesType=" + fieldInfo.GetDocValuesType().Name() + " but this type has docValuesType=" + Type.DocValuesType().Name() + ", is the field really a XYDocValuesField?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with docValuesType=" + fieldInfo.DocValuesType.Name() + " but this type has docValuesType=" + Type.DocValuesType.Name() + ", is the field really a XYDocValuesField?");
         }
     }
 

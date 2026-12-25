@@ -38,15 +38,18 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
             this.totalTermFreq = totalTermFreq;
         }
 
-        public virtual long RamBytesUsed()
+        public virtual long RamBytesUsed
         {
-            long ramBytesUsed = BaseRamBytesUsed;
-            if (bytes != null)
+            get
             {
-                ramBytesUsed += RamUsageEstimator.SizeOf(bytes);
-            }
+                long ramBytesUsed = BaseRamBytesUsed;
+                if (bytes != null)
+                {
+                    ramBytesUsed += RamUsageEstimator.SizeOf(bytes);
+                }
 
-            return ramBytesUsed;
+                return ramBytesUsed;
+            }
         }
 
         // NOTE: actually, FST nodes are seldom
@@ -91,12 +94,12 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
 
     internal FSTTermOutputs(FieldInfo fieldInfo)
     {
-        this.hasPos = fieldInfo.GetIndexOptions() != IndexOptions.Docs;
+        this.hasPos = fieldInfo.IndexOptions != IndexOptions.Docs;
     }
 
-    public override long RamBytesUsed(TermData output)
+    public override long GetRamBytesUsed(TermData output)
     {
-        return output.RamBytesUsed();
+        return output.RamBytesUsed;
     }
 
     public override TermData Common(TermData t1, TermData t2)
@@ -302,10 +305,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         }
     }
 
-    public override TermData GetNoOutput()
-    {
-        return noOutput;
-    }
+    public override TermData NoOutput => noOutput;
 
     public override string OutputToString(TermData data)
     {

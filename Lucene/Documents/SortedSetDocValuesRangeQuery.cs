@@ -34,7 +34,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, lowerValue?.GetHashCode() ?? 0, upperValue?.GetHashCode() ?? 0, lowerInclusive.GetHashCode(), upperInclusive.GetHashCode());
+        return Objects.Hash(ClassHash, field?.GetHashCode() ?? 0, lowerValue?.GetHashCode() ?? 0, upperValue?.GetHashCode() ?? 0, lowerInclusive.GetHashCode(), upperInclusive.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -78,15 +78,15 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             long minOrd = this.pclass.MinOrd(values);
             long maxOrd = this.pclass.MaxOrd(values);
             // no terms matched in this segment
-            if (minOrd > maxOrd || (skipper != null && (minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue())))
+            if (minOrd > maxOrd || (skipper != null && (minOrd > skipper.MaxValue || maxOrd < skipper.MinValue)))
             {
                 return DocIdSetIterator.Empty();
             }
 
             // all terms matched in this segment
-            if (skipper != null && skipper.DocCount() == context.Reader().MaxDoc() && skipper.MinValue() >= minOrd && skipper.MaxValue() <= maxOrd)
+            if (skipper != null && skipper.DocCount == context.Reader.MaxDoc && skipper.MinValue >= minOrd && skipper.MaxValue <= maxOrd)
             {
-                return DocIdSetIterator.All(skipper.DocCount());
+                return DocIdSetIterator.All(skipper.DocCount);
             }
 
             // A single two-phase iterator covers every density: its approximation rides the
@@ -101,10 +101,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return TwoPhaseIterator.AsDocIdSetIterator(DocValuesRangeIterator.ForOrdinalRange(values, skipper, minOrd, maxOrd));
         }
 
-        public override long Cost()
-        {
-            return values.Cost();
-        }
+        public override long Cost => values.Cost;
 
         private readonly SortedSetDocValues values;
         private readonly DocValuesSkipper skipper;
@@ -125,29 +122,35 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
     private sealed class AnonymousSortedSkipperScorerSupplier : SortedSkipperScorerSupplier
     {
         internal long minOrd = -1, maxOrd = -1;
-        protected override long GetLowerValue()
+        protected override long LowerValue
         {
-            if (minOrd == -1)
+            get
             {
-                minOrd = this.pclass.MinOrd(values);
-            }
+                if (minOrd == -1)
+                {
+                    minOrd = this.pclass.MinOrd(values);
+                }
 
-            return minOrd;
+                return minOrd;
+            }
         }
 
-        protected override long GetUpperValue()
+        protected override long UpperValue
         {
-            if (maxOrd == -1)
+            get
             {
-                maxOrd = this.pclass.MaxOrd(values);
-            }
+                if (maxOrd == -1)
+                {
+                    maxOrd = this.pclass.MaxOrd(values);
+                }
 
-            return maxOrd;
+                return maxOrd;
+            }
         }
 
         protected override int NextDoc(int startDocId, LongPredicate predicate)
         {
-            int doc = singleton.DocID();
+            int doc = singleton.DocID;
             if (startDocId > doc)
             {
                 doc = singleton.Advance(startDocId);
@@ -155,7 +158,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
             for (; doc < DocIdSetIterator.NoMoreDocs; doc = singleton.NextDoc())
             {
-                if (predicate(singleton.OrdValue()))
+                if (predicate(singleton.OrdValue))
                 {
                     break;
                 }
@@ -177,19 +180,19 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            if (context.Reader().GetFieldInfos().FieldInfo(this.pclass.field) == null)
+            if (context.Reader.FieldInfos.GetFieldInfo(this.pclass.field) == null)
             {
                 return null;
             }
 
-            DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
-            SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.field);
+            DocValuesSkipper skipper = context.Reader.GetDocValuesSkipper(this.pclass.field);
+            SortedSetDocValues values = DocValues.GetSortedSet(context.Reader, this.pclass.field);
             SortedDocValues singleton = DocValues.UnwrapSingleton(values);
             if (singleton != null && skipper != null)
             {
-                SortField primarySortField = CanUsePrimarySortShortcut(context.Reader(), this.pclass.field, skipper.DocCount());
+                SortField primarySortField = CanUsePrimarySortShortcut(context.Reader, this.pclass.field, skipper.DocCount);
                 if (primarySortField != null)
                 {
                     return GetScorerSupplierFromDensePrimarySort(singleton, values, skipper, primarySortField);
@@ -197,17 +200,17 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             }
 
             // implement ScorerSupplier, since we do some expensive stuff to make a scorer
-            return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, context.Reader().MaxDoc(), values, skipper, context, singleton, this.pclass);
+            return new AnonymousConstantScoreScorerSupplier(Score(), scoreMode, context.Reader.MaxDoc, values, skipper, context, singleton, this.pclass);
         }
 
         public override int Count(LeafReaderContext context)
         {
-            if (context.Reader().GetFieldInfos().FieldInfo(this.pclass.field) == null)
+            if (context.Reader.FieldInfos.GetFieldInfo(this.pclass.field) == null)
             {
                 return 0;
             }
 
-            SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.field);
+            SortedSetDocValues values = DocValues.GetSortedSet(context.Reader, this.pclass.field);
             long minOrd = this.pclass.MinOrd(values);
             long maxOrd = this.pclass.MaxOrd(values);
             if (minOrd > maxOrd)
@@ -215,17 +218,17 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
                 return 0;
             }
 
-            DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
+            DocValuesSkipper skipper = context.Reader.GetDocValuesSkipper(this.pclass.field);
             if (skipper != null)
             {
-                if (minOrd > skipper.MaxValue() || maxOrd < skipper.MinValue())
+                if (minOrd > skipper.MaxValue || maxOrd < skipper.MinValue)
                 {
                     return 0;
                 }
 
-                if (skipper.DocCount() == context.Reader().MaxDoc() && skipper.MinValue() >= minOrd && skipper.MaxValue() <= maxOrd)
+                if (skipper.DocCount == context.Reader.MaxDoc && skipper.MinValue >= minOrd && skipper.MaxValue <= maxOrd)
                 {
-                    return context.Reader().NumDocs();
+                    return context.Reader.NumDocs;
                 }
             }
 
@@ -283,7 +286,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         long maxOrd;
         if (upperValue == null)
         {
-            maxOrd = values.GetValueCount() - 1;
+            maxOrd = values.ValueCount - 1;
         }
         else
         {
@@ -318,17 +321,17 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
     private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, int docCount)
     {
         SortField sf = Sort.GetPrimarySortField(reader);
-        if (sf == null || sf.GetField().Equals(field) == false)
+        if (sf == null || sf.Field.Equals(field) == false)
         {
             return null;
         }
 
-        if (docCount != reader.MaxDoc())
+        if (docCount != reader.MaxDoc)
         {
             return null;
         }
 
-        if (reader.GetMetaData().hasBlocks)
+        if (reader.MetaData.HasBlocks)
         {
             // Only the blocks are sorted, by the sort key of their parent. The values of the documents
             // inside a block say nothing about their position, so the matching documents are not a

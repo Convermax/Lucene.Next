@@ -46,13 +46,13 @@ public class TestBM25Similarity : BaseSimilarityTestCase
     {
         // negative k3 disables saturation — should be allowed
         BM25Similarity sim = new BM25Similarity(1.2F, 0.75F, true, -1F);
-        AssertEquals(-1F, sim.GetK3(), 0F);
+        AssertEquals(-1F, sim.K3, 0F);
         // zero k3 — maximum saturation
         sim = new BM25Similarity(1.2F, 0.75F, true, 0F);
-        AssertEquals(0F, sim.GetK3(), 0F);
+        AssertEquals(0F, sim.K3, 0F);
         // typical k3 value
         sim = new BM25Similarity(1.2F, 0.75F, true, 8F);
-        AssertEquals(8F, sim.GetK3(), 0F);
+        AssertEquals(8F, sim.K3, 0F);
     }
 
     public virtual void TestIllegalB()

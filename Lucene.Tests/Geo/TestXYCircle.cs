@@ -86,11 +86,11 @@ public class TestXYCircle : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         XYCircle circle = ShapeTestUtil.NextCircle();
-        XYCircle copy = new XYCircle(circle.GetX(), circle.GetY(), circle.GetRadius());
+        XYCircle copy = new XYCircle(circle.X, circle.Y, circle.Radius);
         AssertEquals(circle, copy);
         AssertEquals(circle.GetHashCode(), copy.GetHashCode());
         XYCircle otherCircle = ShapeTestUtil.NextCircle();
-        if (FloatUtils.Compare(circle.GetX(), otherCircle.GetX()) != 0 || FloatUtils.Compare(circle.GetY(), otherCircle.GetY()) != 0 || FloatUtils.Compare(circle.GetRadius(), otherCircle.GetRadius()) != 0)
+        if (FloatUtils.Compare(circle.X, otherCircle.X) != 0 || FloatUtils.Compare(circle.Y, otherCircle.Y) != 0 || FloatUtils.Compare(circle.Radius, otherCircle.Radius) != 0)
         {
             AssertNotEquals(circle, otherCircle);
             AssertNotEquals(circle.GetHashCode(), otherCircle.GetHashCode());

@@ -41,10 +41,7 @@ public class PayloadScoreQuery : SpanQuery
     {
     }
 
-    public override string GetField()
-    {
-        return wrappedQuery.GetField();
-    }
+    public override string Field => wrappedQuery.Field;
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
@@ -127,8 +124,8 @@ public class PayloadScoreQuery : SpanQuery
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            PayloadSpanScorer scorer = (PayloadSpanScorer)Scorer(context);
-            if (scorer == null || scorer.GetEnumerator().Advance(doc) != doc)
+            PayloadSpanScorer scorer = (PayloadSpanScorer)GetScorer(context);
+            if (scorer == null || scorer.GetIterator().Advance(doc) != doc)
                 return Explanation.NoMatch("No match");
             // force freq calculation
             scorer.Score();
@@ -143,7 +140,7 @@ public class PayloadScoreQuery : SpanQuery
             return scorer.GetPayloadExplanation();
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             Spans.Spans spans = GetSpans(context, Postings.Payloads);
             if (spans == null)
@@ -151,9 +148,9 @@ public class PayloadScoreQuery : SpanQuery
                 return null;
             }
 
-            NumericDocValues norms = context.Reader().GetNormValues(field);
+            NumericDocValues norms = context.Reader.GetNormValues(field);
             PayloadSpans payloadSpans = new PayloadSpans(this.pclass, spans, this.pclass.decoder);
-            var scorer = new PayloadSpanScorer(this.pclass, payloadSpans, innerWeight.GetSimScorer(), norms);
+            var scorer = new PayloadSpanScorer(this.pclass, payloadSpans, innerWeight.SimScorer, norms);
             return new DefaultScorerSupplier(scorer);
         }
 
@@ -163,8 +160,8 @@ public class PayloadScoreQuery : SpanQuery
     private class PayloadSpans : FilterSpans, ISpanCollector
     {
         private readonly IPayloadDecoder.ComputePayloadFactor decoder;
-        public int payloadsSeen;
-        public float payloadScore;
+        public int PayloadsSeen;
+        public float PayloadScore;
         internal PayloadSpans(PayloadScoreQuery pclass, Lucene.Queries.Spans.Spans @in, IPayloadDecoder.ComputePayloadFactor decoder) : base(@in)
         {
             this.pclass = pclass;
@@ -178,16 +175,16 @@ public class PayloadScoreQuery : SpanQuery
 
         protected internal override void DoStartCurrentDoc()
         {
-            payloadScore = 0;
-            payloadsSeen = 0;
+            PayloadScore = 0;
+            PayloadsSeen = 0;
         }
 
         public virtual void CollectLeaf(PostingsEnum postings, int position, Term term)
         {
             BytesRef payload = postings.GetPayload();
             float payloadFactor = decoder(payload);
-            payloadScore = this.pclass.function.CurrentScore(DocID(), this.pclass.GetField(), @in.StartPosition(), @in.EndPosition(), payloadsSeen, payloadScore, payloadFactor);
-            payloadsSeen++;
+            PayloadScore = this.pclass.function.GetCurrentScore(DocID, this.pclass.Field, @in.StartPosition, @in.EndPosition, PayloadsSeen, PayloadScore, payloadFactor);
+            PayloadsSeen++;
         }
 
         public virtual void Reset()
@@ -213,7 +210,7 @@ public class PayloadScoreQuery : SpanQuery
 
         protected virtual float GetPayloadScore()
         {
-            float score = this.pclass.function.DocScore(DocID(), this.pclass.GetField(), spans.payloadsSeen, spans.payloadScore);
+            float score = this.pclass.function.GetDocScore(DocID, this.pclass.Field, spans.PayloadsSeen, spans.PayloadScore);
             if (score >= 0 == false)
             {
                 return 0;
@@ -226,12 +223,12 @@ public class PayloadScoreQuery : SpanQuery
 
         protected internal virtual Explanation GetPayloadExplanation()
         {
-            Explanation expl = this.pclass.function.Explain(DocID(), this.pclass.GetField(), spans.payloadsSeen, spans.payloadScore);
-            if (expl.GetValue().FloatValue() < 0)
+            Explanation expl = this.pclass.function.Explain(DocID, this.pclass.Field, spans.PayloadsSeen, spans.PayloadScore);
+            if (expl.Value.FloatValue < 0)
             {
                 expl = Explanation.Match(0, "truncated score, max of:", Explanation.Match(0F, "minimum score"), expl);
             }
-            else if (float.IsNaN(expl.GetValue().FloatValue()))
+            else if (float.IsNaN(expl.Value.FloatValue))
             {
                 expl = Explanation.Match(0, "payload score, computed as (score == NaN ? 0 : score) since NaN is an illegal score from:", expl);
             }

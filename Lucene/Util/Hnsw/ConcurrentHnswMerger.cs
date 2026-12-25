@@ -45,10 +45,10 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
         IList<IOSupplier<HnswGraph>> otherGraphs = new List<IOSupplier<HnswGraph>>(graphs.Length - 1);
         for (int i = 1; i < graphReaders.Count; i++)
         {
-            IHnswGraphProvider provider = (IHnswGraphProvider)graphReaders[i].reader;
-            otherGraphs.Add(() => provider.GetGraph(fieldInfo.name));
+            IHnswGraphProvider provider = (IHnswGraphProvider)graphReaders[i].Reader;
+            otherGraphs.Add(() => provider.GetGraph(fieldInfo.Name));
         }
 
-        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, prunedGraph.Graph(), initializedNodes, prunedGraph.hasDeletes ? prunedGraph : null, otherGraphs, ArrayUtil.CopyOfSubArray(ordMaps, 1, ordMaps.Length));
+        return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, prunedGraph.Graph(), initializedNodes, prunedGraph.HasDeletes ? prunedGraph : null, otherGraphs, ArrayUtil.CopyOfSubArray(ordMaps, 1, ordMaps.Length));
     }
 }

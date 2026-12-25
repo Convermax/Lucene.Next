@@ -31,10 +31,7 @@ public interface IKnnCollectorManager
         return null;
     }
 
-    bool IsOptimistic()
-    {
-        return false;
-    }
+    bool IsOptimistic => false;
 
     static IKnnCollectorManager Create(Func<int, KnnSearchStrategy, LeafReaderContext, IKnnCollector> deleg)
     {

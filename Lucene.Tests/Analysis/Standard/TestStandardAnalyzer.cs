@@ -299,7 +299,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         ts.Dispose();
         int newBufferSize = TestUtil.NextInt(Random(), 200, 8192);
         // try a different buffer size
-        ts.SetMaxTokenLength(newBufferSize);
+        ts.MaxTokenLength = newBufferSize;
         ts.SetReader(new StringReader(builder.ToString()));
         ts.Reset();
         while (ts.IncrementToken())
@@ -339,7 +339,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         foreach (int maxTokenLength in new int[] { 2, 3, 4, 5, StandardAnalyzer.DefaultMaxTokenLength })
         {
             StandardTokenizer expected = new StandardTokenizer();
-            expected.SetMaxTokenLength(maxTokenLength);
+            expected.MaxTokenLength = maxTokenLength;
             expected.SetReader(new StringReader(input));
             IList<string> expectedTerms = new List<string>();
             ICharTermAttribute termAtt = expected.GetAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
@@ -354,7 +354,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
             AssertTrue(JavaText.Format(expectedTerms), String.Join("", expectedTerms).EndsWith("end"));
 
             StandardTokenizer tokenizer = new StandardTokenizer();
-            tokenizer.SetMaxTokenLength(maxTokenLength);
+            tokenizer.MaxTokenLength = maxTokenLength;
             tokenizer.SetReader(new AnonymousFilterReader(input));
             BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, expectedTerms.ToArray());
         }
@@ -727,7 +727,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     public virtual void TestMaxTokenLengthNonDefault()
     {
         StandardAnalyzer a = new StandardAnalyzer();
-        a.SetMaxTokenLength(5);
+        a.MaxTokenLength = 5;
         AssertAnalyzesTo(a, "ab cd toolong xy z", new string[] { "ab", "cd", "toolo", "ng", "xy", "z" });
         a.Dispose();
     }
@@ -738,7 +738,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         string text = "12345678𐌀";
         // Collect tokens with normal reader
         StandardAnalyzer a = new StandardAnalyzer();
-        TokenStream ts = a.TokenStream("dummy", text);
+        TokenStream ts = a.GetTokenStream("dummy", text);
         IList<string> tokens = new List<string>();
         ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         ts.Reset();
@@ -753,7 +753,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         // The 9th char is a high surrogate, so the 9-max-chars spoon-feed reader will split the
         // surrogate pair at a read boundary
         TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new StringReader(text));
-        ts = a.TokenStream("dummy", reader);
+        ts = a.GetTokenStream("dummy", reader);
         termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         ts.Reset();
         for (int tokenNum = 0; ts.IncrementToken(); ++tokenNum)

@@ -117,45 +117,21 @@ public class AssertingCodec : FilterCodec
         this.suppressedFormats = suppressedFormats;
     }
 
-    public override PostingsFormat PostingsFormat()
-    {
-        return IsSuppressed(Format.Postings) ? @delegate.PostingsFormat() : postings;
-    }
+    public override PostingsFormat PostingsFormat => IsSuppressed(Format.Postings) ? @delegate.PostingsFormat : postings;
 
-    public override TermVectorsFormat TermVectorsFormat()
-    {
-        return IsSuppressed(Format.TermVectors) ? @delegate.TermVectorsFormat() : vectors;
-    }
+    public override TermVectorsFormat TermVectorsFormat => IsSuppressed(Format.TermVectors) ? @delegate.TermVectorsFormat : vectors;
 
-    public override StoredFieldsFormat StoredFieldsFormat()
-    {
-        return IsSuppressed(Format.StoredFields) ? @delegate.StoredFieldsFormat() : storedFields;
-    }
+    public override StoredFieldsFormat StoredFieldsFormat => IsSuppressed(Format.StoredFields) ? @delegate.StoredFieldsFormat : storedFields;
 
-    public override DocValuesFormat DocValuesFormat()
-    {
-        return IsSuppressed(Format.DocValues) ? @delegate.DocValuesFormat() : docValues;
-    }
+    public override DocValuesFormat DocValuesFormat => IsSuppressed(Format.DocValues) ? @delegate.DocValuesFormat : docValues;
 
-    public override NormsFormat NormsFormat()
-    {
-        return IsSuppressed(Format.Norms) ? @delegate.NormsFormat() : norms;
-    }
+    public override NormsFormat NormsFormat => IsSuppressed(Format.Norms) ? @delegate.NormsFormat : norms;
 
-    public override LiveDocsFormat LiveDocsFormat()
-    {
-        return IsSuppressed(Format.LiveDocs) ? @delegate.LiveDocsFormat() : liveDocs;
-    }
+    public override LiveDocsFormat LiveDocsFormat => IsSuppressed(Format.LiveDocs) ? @delegate.LiveDocsFormat : liveDocs;
 
-    public override PointsFormat PointsFormat()
-    {
-        return IsSuppressed(Format.Points) ? @delegate.PointsFormat() : pointsFormat;
-    }
+    public override PointsFormat PointsFormat => IsSuppressed(Format.Points) ? @delegate.PointsFormat : pointsFormat;
 
-    public override KnnVectorsFormat KnnVectorsFormat()
-    {
-        return IsSuppressed(Format.KnnVectors) ? @delegate.KnnVectorsFormat() : knnVectorsFormat;
-    }
+    public override KnnVectorsFormat KnnVectorsFormat => IsSuppressed(Format.KnnVectors) ? @delegate.KnnVectorsFormat : knnVectorsFormat;
 
     public override string ToString()
     {

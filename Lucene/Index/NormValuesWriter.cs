@@ -20,7 +20,7 @@ internal class NormValuesWriter
     {
         docsWithField = new DocsWithFieldSet();
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
-        bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
+        bytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed;
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
         iwBytesUsed.AddAndGet(bytesUsed);
@@ -30,7 +30,7 @@ internal class NormValuesWriter
     {
         if (docID <= lastDocID)
         {
-            throw new ArgumentException("Norm for \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+            throw new ArgumentException("Norm for \"" + fieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
         }
 
         pending.Add(value);
@@ -41,7 +41,7 @@ internal class NormValuesWriter
 
     private void UpdateBytesUsed()
     {
-        long newBytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
+        long newBytesUsed = pending.RamBytesUsed + docsWithField.RamBytesUsed;
         iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
         bytesUsed = newBytesUsed;
     }
@@ -56,7 +56,7 @@ internal class NormValuesWriter
         NumericDocValuesWriter.NumericDVs sorted;
         if (sortMap != null)
         {
-            sorted = NumericDocValuesWriter.SortDocValues(state.segmentInfo.MaxDoc(), sortMap, new BufferedNorms(values, docsWithField.GetEnumerator()), sortMap.Size() == docsWithField.Cardinality());
+            sorted = NumericDocValuesWriter.SortDocValues(state.SegmentInfo.MaxDoc, sortMap, new BufferedNorms(values, docsWithField.GetIterator()), sortMap.Count == docsWithField.Cardinality());
         }
         else
         {
@@ -77,7 +77,7 @@ internal class NormValuesWriter
 
             if (sorted == null)
             {
-                return new BufferedNorms(values, this.pclass.docsWithField.GetEnumerator());
+                return new BufferedNorms(values, this.pclass.docsWithField.GetIterator());
             }
             else
             {
@@ -116,14 +116,11 @@ internal class NormValuesWriter
         private long value;
         internal BufferedNorms(PackedLongValues values, DocIdSetIterator docsWithFields)
         {
-            this.iter = values.GetEnumerator();
+            this.iter = values.GetIterator();
             this.docsWithField = docsWithFields;
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
         public override int NextDoc()
         {
@@ -146,14 +143,8 @@ internal class NormValuesWriter
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
-        public override long LongValue()
-        {
-            return value;
-        }
+        public override long LongValue => value;
     }
 }

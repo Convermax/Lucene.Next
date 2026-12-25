@@ -28,7 +28,7 @@ public class TestLatLonMultiPointShapeQueries : BaseLatLonShapeTestCase
         IList<Field> allFields = new List<Field>();
         foreach (Point point in points)
         {
-            Field[] fields = LatLonShape.CreateIndexableFields(name, point.GetLat(), point.GetLon());
+            Field[] fields = LatLonShape.CreateIndexableFields(name, point.Lat, point.Lon);
             Collections.AddAll(allFields, fields);
         }
 

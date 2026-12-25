@@ -22,7 +22,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
     {
         while (reader is FilterDirectoryReader fdr)
         {
-            reader = fdr.GetDelegate();
+            reader = fdr.Delegate;
         }
 
         return reader;
@@ -80,7 +80,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
     /// </summary>
     /// <param name = "in">the DirectoryReader to filter</param>
     /// <param name = "wrapper">the SubReaderWrapper to use to wrap subreaders</param>
-    public FilterDirectoryReader(DirectoryReader @in, FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap(@in.GetSequentialSubReaders()), null)
+    public FilterDirectoryReader(DirectoryReader @in, FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory, wrapper.Wrap(@in.SequentialSubReaders), null)
     {
         this.@in = @in;
     }
@@ -132,20 +132,14 @@ public abstract class FilterDirectoryReader : DirectoryReader
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes, executorService));
     }
 
-    public override long GetVersion()
-    {
-        return @in.GetVersion();
-    }
+    public override long Version => @in.Version;
 
     public override bool IsCurrent()
     {
         return @in.IsCurrent();
     }
 
-    public override IndexCommit GetIndexCommit()
-    {
-        return @in.GetIndexCommit();
-    }
+    public override IndexCommit IndexCommit => @in.IndexCommit;
 
     protected internal override void DoClose()
     {
@@ -155,10 +149,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
     /// <summary>
     /// Returns the wrapped <see cref="Lucene.Index.DirectoryReader"/>.
     /// </summary>
-    public virtual DirectoryReader GetDelegate()
-    {
-        return @in;
-    }
+    public virtual DirectoryReader Delegate => @in;
 
     /// <summary>
     /// A DelegatingCacheHelper is a CacheHelper specialization for implementing long-lived caching
@@ -179,10 +170,7 @@ public abstract class FilterDirectoryReader : DirectoryReader
             this.@delegate = @delegate;
         }
 
-        public virtual IndexReader.CacheKey GetKey()
-        {
-            return cacheKey;
-        }
+        public virtual IndexReader.CacheKey Key => cacheKey;
 
         public virtual void AddClosedListener(IndexReader.ClosedListener listener)
         {

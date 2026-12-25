@@ -350,7 +350,7 @@ public class TestSpellChecking : LuceneTestCase
             if (Files.Exists(sug))
             {
                 string sugLines = Files.ReadString(sug).Trim();
-                foreach (KeyValuePair<string, Suggester> e in suggesters.EntrySet())
+                foreach (KeyValuePair<string, Suggester> e in suggesters.GetEntrySet())
                 {
                     AssertEquals("Suggester=" + e.GetKey(), sugLines, Suggest(e.GetValue(), wrongWords));
                 }
@@ -392,7 +392,7 @@ public class TestSpellChecking : LuceneTestCase
                 }
 
                 IList<AffixedWord> expanded = CheckExpansionGeneratesCorrectWords(speller, word, dic.ToString());
-                expanded.ForEach((w) => everythingGenerated.Add(w.GetWord().ToLowerCase(Locale.Root)));
+                expanded.ForEach((w) => everythingGenerated.Add(w.Word.ToLowerCase(Locale.Root)));
             }
         }
 
@@ -424,7 +424,7 @@ public class TestSpellChecking : LuceneTestCase
         HashSet<AffixedWord> misspelled = new HashSet<AffixedWord>();
         foreach (AffixedWord word in expanded)
         {
-            if (!hunspell.Spell(word.GetWord()) || hunspell.AnalyzeSimpleWord(word.GetWord()).IsEmpty())
+            if (!hunspell.Spell(word.Word) || hunspell.AnalyzeSimpleWord(word.Word).IsEmpty())
             {
                 misspelled.Add(word);
             }
@@ -435,13 +435,13 @@ public class TestSpellChecking : LuceneTestCase
             Fail("Misspelled words generated in " + baseName + ": " + JavaText.Format(misspelled));
         }
 
-        if (expanded.Stream().AnyMatch((e) => e.GetWord().Equals(stem)))
+        if (expanded.Stream().AnyMatch((e) => e.Word.Equals(stem)))
         {
-            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v => v.GetWord()).ToList());
+            EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v => v.Word).ToList());
             if (suggestion != null)
             {
                 string message = ("Compression suggests a different stem from the original " + stem) + (" in " + baseName + ":" + suggestion);
-                AssertTrue(message, suggestion.GetEntriesToEdit().Stream().AnyMatch((e) => e.GetStem().Equals(stem)));
+                AssertTrue(message, suggestion.EntriesToEdit.Stream().AnyMatch((e) => e.Stem.Equals(stem)));
             }
         }
 

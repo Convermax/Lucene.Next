@@ -4,11 +4,11 @@ namespace Lucene.Util;
 
 public abstract class BaseSortTestCase : LuceneTestCase
 {
-    public record Entry(int value, int ord) : IComparable<Entry>
+    public record Entry(int Value, int Ord) : IComparable<Entry>
     {
         public virtual int CompareTo(Entry other)
         {
-            return value.CompareTo(other.value);
+            return Value.CompareTo(other.Value);
         }
     }
 
@@ -26,10 +26,10 @@ public abstract class BaseSortTestCase : LuceneTestCase
         Arrays.Sort(actuallySorted);
         for (int i = 0; i < original.Length; ++i)
         {
-            AssertEquals(actuallySorted[i].value, sorted[i].value);
+            AssertEquals(actuallySorted[i].Value, sorted[i].Value);
             if (stable)
             {
-                AssertEquals(actuallySorted[i].ord, sorted[i].ord);
+                AssertEquals(actuallySorted[i].Ord, sorted[i].Ord);
             }
         }
     }
@@ -135,19 +135,19 @@ public static class StrategyUtils
                 arr[i] = new BaseSortTestCase.Entry(random.NextInt(arr.Length / 2), i);
                 break;
             case BaseSortTestCase.Strategy.Ascending:
-                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value + random.NextInt(6), i);
+                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].Value + random.NextInt(6), i);
                 break;
             case BaseSortTestCase.Strategy.Descending:
-                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value - random.NextInt(6), i);
+                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].Value - random.NextInt(6), i);
                 break;
             case BaseSortTestCase.Strategy.StrictlyDescending:
-                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value - TestUtil.NextInt(random, 1, 5), i);
+                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].Value - TestUtil.NextInt(random, 1, 5), i);
                 break;
             case BaseSortTestCase.Strategy.AscendingSequences:
-                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(LuceneTestCase.Rarely(random) ? random.NextInt(1000) : arr[i - 1].value + random.NextInt(6), i);
+                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(LuceneTestCase.Rarely(random) ? random.NextInt(1000) : arr[i - 1].Value + random.NextInt(6), i);
                 break;
             case BaseSortTestCase.Strategy.MostlyAscending:
-                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].value + TestUtil.NextInt(random, -8, 10), i);
+                arr[i] = i == 0 ? new BaseSortTestCase.Entry(random.NextInt(6), 0) : new BaseSortTestCase.Entry(arr[i - 1].Value + TestUtil.NextInt(random, -8, 10), i);
                 break;
             default:
                 throw new NotImplementedException();

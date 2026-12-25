@@ -46,14 +46,7 @@ public interface IQueryNodeProcessor
     /// <returns>the processed query tree</returns>
     IQueryNode Process(IQueryNode queryTree);
     /// <summary>
-    /// Sets the <see cref="QueryConfigHandler"/> associated to the query tree.
+    /// Gets or sets the <see cref="QueryConfigHandler"/> associated to the query tree.
     /// </summary>
-    void SetQueryConfigHandler(QueryConfigHandler queryConfigHandler);
-    /// <summary>
-    /// Returns the <see cref="QueryConfigHandler"/> associated to the query tree if any, otherwise it
-    /// returns <c>null</c>
-    /// </summary>
-    /// <returns>the <see cref="QueryConfigHandler"/> associated to the query tree if any, otherwise it
-    ///     returns <c>null</c></returns>
-    QueryConfigHandler GetQueryConfigHandler();
+    QueryConfigHandler QueryConfigHandler { get; set; }
 }

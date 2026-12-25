@@ -25,5 +25,5 @@ public abstract class ObjectTupleCursor<T>
     /// <summary>
     /// Returns the value at the current cursor position. Only valid until the next call to <see cref="NextDoc()"/>, and only after a <c>nextDoc()</c> that returned a value other than <see cref="Lucene.Search.DocIdSetIterator.NoMoreDocs"/>.
     /// </summary>
-    public abstract T Value();
+    public abstract T Value { get; }
 }

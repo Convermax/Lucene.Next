@@ -62,7 +62,7 @@ public class TestRegexpRandom : LuceneTestCase
     {
         Query wq = new RegexpQuery(new Term("field", FillPattern(pattern)));
         TopDocs docs = searcher.Search(wq, 25);
-        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
+        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.TotalHits.Value);
     }
 
     public override void Dispose()

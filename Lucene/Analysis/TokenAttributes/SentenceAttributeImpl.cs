@@ -50,7 +50,7 @@ public class SentenceAttribute : AttributeImpl, ISentenceAttribute
     public override void CopyTo(AttributeImpl target)
     {
         ISentenceAttribute t = (ISentenceAttribute)target;
-        t.SetSentenceIndex(index);
+        t.SentenceIndex = index;
     }
 
     public override void ReflectWith(AttributeReflector reflector)
@@ -58,13 +58,9 @@ public class SentenceAttribute : AttributeImpl, ISentenceAttribute
         reflector(typeof(ISentenceAttribute), "sentences", index);
     }
 
-    public virtual int GetSentenceIndex()
+    public virtual int SentenceIndex
     {
-        return index;
-    }
-
-    public virtual void SetSentenceIndex(int sentence)
-    {
-        this.index = sentence;
+        get => index;
+        set => this.index = value;
     }
 }

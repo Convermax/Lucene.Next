@@ -56,16 +56,10 @@ public class CorruptIndexException : IOException
     /// <summary>
     /// Returns a description of the file that was corrupted
     /// </summary>
-    public virtual string GetResourceDescription()
-    {
-        return resourceDescription;
-    }
+    public virtual string ResourceDescription => resourceDescription;
 
     /// <summary>
     /// Returns the original exception message without the corrupted file description.
     /// </summary>
-    public virtual string GetOriginalMessage()
-    {
-        return message;
-    }
+    public virtual string OriginalMessage => message;
 }

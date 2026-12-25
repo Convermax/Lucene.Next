@@ -8,7 +8,7 @@ internal class SlowClosingMockIndexInputWrapper : MockIndexInputWrapper
 {
     static SlowClosingMockIndexInputWrapper()
     {
-        TestSecrets.GetFilterInputIndexAccess()(typeof(SlowClosingMockIndexInputWrapper));
+        TestSecrets.FilterInputIndexAccess(typeof(SlowClosingMockIndexInputWrapper));
     }
 
     public SlowClosingMockIndexInputWrapper(MockDirectoryWrapper dir, string name, IndexInput @delegate, bool confined) : base(dir, name, @delegate, null, confined)

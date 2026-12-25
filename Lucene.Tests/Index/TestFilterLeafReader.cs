@@ -19,9 +19,9 @@ public class TestFilterLeafReader : LuceneTestCase
             {
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return new TestTermsEnum(base.GetEnumerator());
+                return new TestTermsEnum(base.GetIterator());
             }
         }
 
@@ -46,9 +46,9 @@ public class TestFilterLeafReader : LuceneTestCase
                 return null;
             }
 
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
-                return new TestPositions(base.Postings(reuse == null ? null : ((FilterPostingsEnum)reuse).@in, flags));
+                return new TestPositions(base.GetPostings(reuse == null ? null : ((FilterPostingsEnum)reuse).@in, flags));
             }
         }
 
@@ -81,9 +81,9 @@ public class TestFilterLeafReader : LuceneTestCase
         {
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = base.Terms(field);
+            Terms terms = base.GetTerms(field);
             return terms == null ? null : new TestTerms(terms);
         }
 
@@ -95,12 +95,12 @@ public class TestFilterLeafReader : LuceneTestCase
                 return null;
             }
 
-            FixedBitSet docsWithTerms = new FixedBitSet(MaxDoc());
-            TermsEnum termsEnum = Terms(field).GetEnumerator();
+            FixedBitSet docsWithTerms = new FixedBitSet(MaxDoc);
+            TermsEnum termsEnum = GetTerms(field).GetIterator();
             PostingsEnum postings = null;
             while (termsEnum.Next() != null)
             {
-                postings = termsEnum.Postings(postings, PostingsEnum.None);
+                postings = termsEnum.GetPostings(postings, PostingsEnum.None);
                 docsWithTerms.Or(postings);
             }
 
@@ -109,10 +109,7 @@ public class TestFilterLeafReader : LuceneTestCase
 
         private sealed class AnonymousFilterNumericDocValues : FilterNumericDocValues
         {
-            public override long LongValue()
-            {
-                return docsWithTerms[DocID()] ? base.LongValue() : 0L;
-            }
+            public override long LongValue => docsWithTerms[DocID] ? base.LongValue : 0L;
 
             private readonly FixedBitSet docsWithTerms;
             public AnonymousFilterNumericDocValues(NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
@@ -121,15 +118,9 @@ public class TestFilterLeafReader : LuceneTestCase
             }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     /// <summary>
@@ -162,17 +153,17 @@ public class TestFilterLeafReader : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(target);
-        TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetIterator();
         while (terms.Next() != null)
         {
-            AssertTrue(terms.Term().Utf8ToString().IndexOf('e') != -1);
+            AssertTrue(terms.Term.Utf8ToString().IndexOf('e') != -1);
         }
 
         AssertEquals(TermsEnum.SeekStatus.Found, terms.SeekCeil(new BytesRef("one")));
-        PostingsEnum positions = terms.Postings(null, PostingsEnum.All);
+        PostingsEnum positions = terms.GetPostings(null, PostingsEnum.All);
         while (positions.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            AssertTrue((positions.DocID() % 2) == 1);
+            AssertTrue((positions.DocID % 2) == 1);
         }
 
         reader.Dispose();
@@ -185,7 +176,7 @@ public class TestFilterLeafReader : LuceneTestCase
         Type superClazz = clazz.GetSuperclass();
         foreach (MethodInfo m in superClazz.GetMethods())
         {
-            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.Name.Equals("attributes") || m.Name.Equals("GetStats"))
+            if (m.IsStatic || m.IsAbstract || m.IsFinal || m.IsSynthetic() || m.Name.Equals("get_Attributes") || m.Name.Equals("GetStats"))
             {
                 continue;
             }
@@ -218,9 +209,9 @@ public class TestFilterLeafReader : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         w.AddDocument(new Document());
         DirectoryReader dr = w.GetReader();
-        LeafReader r = dr.Leaves()[0].Reader();
+        LeafReader r = dr.Leaves[0].Reader;
         FilterLeafReader r2 = new AnonymousFilterLeafReader(r);
-        AssertEquals(r, r2.GetDelegate());
+        AssertEquals(r, r2.Delegate);
         AssertEquals(r, FilterLeafReader.Unwrap(r2));
         w.Dispose();
         dr.Dispose();
@@ -233,14 +224,8 @@ public class TestFilterLeafReader : LuceneTestCase
         {
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 }

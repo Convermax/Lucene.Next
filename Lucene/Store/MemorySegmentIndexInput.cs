@@ -17,7 +17,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     internal static readonly ValueLayout.OfInt LayoutLeInt = ValueLayout.JavaIntUnaligned.WithOrder(ByteOrder.LittleEndian);
     internal static readonly ValueLayout.OfLong LayoutLeLong = ValueLayout.JavaLongUnaligned.WithOrder(ByteOrder.LittleEndian);
     internal static readonly ValueLayout.OfFloat LayoutLeFloat = ValueLayout.JavaFloatUnaligned.WithOrder(ByteOrder.LittleEndian);
-    private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.GetImplementation();
+    private static readonly Optional<NativeAccess> nativeAccess = NativeAccess.Implementation;
     internal readonly long length;
     internal readonly long chunkSizeMask;
     internal readonly int chunkSizePower;
@@ -37,7 +37,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
 
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
-        if (Asserts.Enabled && !Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals))
+        if (Asserts.Enabled && !Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope.Equals))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
@@ -105,7 +105,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
 
         //// in Java 22 or later we can check the isAlive status of all segments
         //// (see https://bugs.openjdk.org/browse/JDK-8310644):
-        //if (Arrays.Stream(segments).AnyMatch(Not(((s) => s.Scope().IsAlive()))))
+        //if (Arrays.Stream(segments).AnyMatch(Not(((s) => s.Scope.IsAlive))))
         //{
         //    return new ObjectDisposedException("Already closed: " + this);
         //}
@@ -136,7 +136,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
                 curSegment = segments[curSegmentIndex];
                 curPosition = 0L;
             }
-            while (curSegment.ByteSize() == 0L);
+            while (curSegment.ByteSize == 0L);
             byte v = curSegment.Get(LayoutByte, curPosition);
             curPosition++;
             return v;
@@ -176,7 +176,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     {
         try
         {
-            long curAvail = curSegment.ByteSize() - curPosition;
+            long curAvail = curSegment.ByteSize - curPosition;
             while (len > curAvail)
             {
                 MemorySegment.Copy(curSegment, LayoutByte, curPosition, b, offset, (int)curAvail);
@@ -190,7 +190,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
 
                 curSegment = segments[curSegmentIndex];
                 curPosition = 0L;
-                curAvail = curSegment.ByteSize();
+                curAvail = curSegment.ByteSize;
             }
 
             MemorySegment.Copy(curSegment, LayoutByte, curPosition, b, offset, len);
@@ -338,7 +338,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     public override int ReadVInt()
     {
         MemorySegment segment = curSegment;
-        if (segment != null && segment.ByteSize() - curPosition >= sizeof(long))
+        if (segment != null && segment.ByteSize - curPosition >= sizeof(long))
         {
             long bytes = segment.Get(LayoutLeLong, curPosition);
             int value = (int)bytes & 0x7F;
@@ -363,7 +363,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     public override long ReadVLong()
     {
         MemorySegment segment = curSegment;
-        if (segment != null && segment.ByteSize() - curPosition >= sizeof(long))
+        if (segment != null && segment.ByteSize - curPosition >= sizeof(long))
         {
             long bytes = segment.Get(LayoutLeLong, curPosition);
             long value = bytes & 0x7F;
@@ -391,7 +391,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
     internal bool ReadGroupVInts(int[] dst, int limit)
     {
         MemorySegment segment = curSegment;
-        if (segment == null || segment.ByteSize() - curPosition < 5L * limit)
+        if (segment == null || segment.ByteSize - curPosition < 5L * limit)
         {
             return false;
         }
@@ -422,10 +422,13 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         }
     }
 
-    public override long GetFilePointer()
+    public override long FilePointer
     {
-        EnsureOpen();
-        return (((long)curSegmentIndex) << chunkSizePower) + curPosition;
+        get
+        {
+            EnsureOpen();
+            return (((long)curSegmentIndex) << chunkSizePower) + curPosition;
+        }
     }
 
     public override void Seek(long pos)
@@ -444,7 +447,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
                 this.curSegment = seg;
             }
 
-            this.curPosition = Objects.CheckIndex(pos & chunkSizeMask, curSegment.ByteSize() + 1);
+            this.curPosition = Objects.CheckIndex(pos & chunkSizeMask, curSegment.ByteSize + 1);
         }
         catch (IndexOutOfRangeException)
         {
@@ -468,7 +471,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         NativeAccess nativeAccess = MemorySegmentIndexInput.nativeAccess.Get();
         return Advise(offset, length, (segment) =>
         {
-            if (segment.IsLoaded())
+            if (segment.IsLoaded)
             {
                 backoff.OnHit();
                 return false;
@@ -511,24 +514,24 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             MemorySegment segment = segments[(int)(offset >> chunkSizePower)];
             offset &= chunkSizeMask;
             // Compute the intersection of the current segment and the region that should be advised.
-            if (offset + length > segment.ByteSize())
+            if (offset + length > segment.ByteSize)
             {
                 // Only advise bytes that are stored in the current segment. There may be bytes on the
                 // next segment but this case is rare enough that we don't try to optimize it and keep
                 // things simple instead.
-                length = segment.ByteSize() - offset;
+                length = segment.ByteSize - offset;
             }
 
             // Now align offset with the page size, this is required for madvise.
             // Compute the offset of the current position in the OS's page.
-            long offsetInPage = (segment.Address() + offset) % nativeAccess.GetPageSize();
+            long offsetInPage = (segment.Address + offset) % nativeAccess.PageSize;
             offset -= offsetInPage;
             length += offsetInPage;
             if (offset < 0)
             {
                 // The start of the page is before the start of this segment, ignore the first page.
-                offset += nativeAccess.GetPageSize();
-                length -= nativeAccess.GetPageSize();
+                offset += nativeAccess.PageSize;
+                length -= nativeAccess.PageSize;
                 if (length <= 0)
                 {
                     // This segment has no data beyond the first page.
@@ -553,25 +556,28 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         }
     }
 
-    public override Optional<bool> IsLoaded()
+    public override Optional<bool> IsLoaded
     {
-        bool isLoaded = true;
-        foreach (MemorySegment seg in segments)
+        get
         {
-            if (seg.IsLoaded() == false)
+            bool isLoaded = true;
+            foreach (MemorySegment seg in segments)
             {
-                isLoaded = false;
-                break;
+                if (seg.IsLoaded == false)
+                {
+                    isLoaded = false;
+                    break;
+                }
             }
-        }
 
-        if (Constants.Windows && isLoaded == false)
-        {
-            // see https://github.com/apache/lucene/issues/14050
-            return Optional<bool>.Empty();
-        }
+            if (Constants.Windows && isLoaded == false)
+            {
+                // see https://github.com/apache/lucene/issues/14050
+                return Optional<bool>.Empty();
+            }
 
-        return Optional<bool>.Of(isLoaded);
+            return Optional<bool>.Of(isLoaded);
+        }
     }
 
     public virtual byte ReadByte(long pos)
@@ -601,7 +607,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         {
             int si = (int)(pos >> chunkSizePower);
             pos = pos & chunkSizeMask;
-            long curAvail = segments[si].ByteSize() - pos;
+            long curAvail = segments[si].ByteSize - pos;
             while (len > curAvail)
             {
                 MemorySegment.Copy(segments[si], LayoutByte, pos, b, offset, (int)curAvail);
@@ -614,7 +620,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
                 }
 
                 pos = 0L;
-                curAvail = segments[si].ByteSize();
+                curAvail = segments[si].ByteSize;
             }
 
             MemorySegment.Copy(segments[si], LayoutByte, pos, b, offset, len);
@@ -727,10 +733,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         }
     }
 
-    public override long Length()
-    {
-        return length;
-    }
+    public override long Length => length;
 
     public override MemorySegmentIndexInput Clone()
     {
@@ -749,7 +752,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
 
         try
         {
-            clone.Seek(GetFilePointer());
+            clone.Seek(FilePointer);
         }
         catch (IOException ioe)
         {
@@ -788,7 +791,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         }
 
         NativeAccess nativeAccess = MemorySegmentIndexInput.nativeAccess.Get();
-        if (length < nativeAccess.GetPageSize())
+        if (length < nativeAccess.PageSize)
         {
             // Only set the read advice if the inner file is large enough. Otherwise the cons are likely
             // outweighing the pros as we're:
@@ -863,7 +866,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
         // will throw IllegalStateException
         if (arena != null)
         {
-            while (arena.Scope().IsAlive())
+            while (arena.Scope.IsAlive)
             {
                 try
                 {
@@ -905,10 +908,13 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             }
         }
 
-        public override long GetFilePointer()
+        public override long FilePointer
         {
-            EnsureOpen();
-            return curPosition;
+            get
+            {
+                EnsureOpen();
+                return curPosition;
+            }
         }
 
         public override byte ReadByte(long pos)
@@ -1065,10 +1071,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             base.Seek(pos + offset);
         }
 
-        public override long GetFilePointer()
-        {
-            return base.GetFilePointer() - offset;
-        }
+        public override long FilePointer => base.FilePointer - offset;
 
         public override byte ReadByte(long pos)
         {
@@ -1106,7 +1109,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, IMemorySegmentAcce
             int si = (int)(pos >> chunkSizePower);
             MemorySegment seg = segments[si];
             long segOffset = pos & chunkSizeMask;
-            if (CheckIndex(segOffset + len, seg.ByteSize() + 1))
+            if (CheckIndex(segOffset + len, seg.ByteSize + 1))
             {
                 return seg.AsSlice(segOffset, len);
             }

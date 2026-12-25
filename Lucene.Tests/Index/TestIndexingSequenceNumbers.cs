@@ -86,9 +86,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             DirectoryReader r = w.GetReader();
             IndexSearcher s = NewSearcher(r);
             TopDocs hits = s.Search(new TermQuery(id), 1);
-            AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.value);
-            Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
-            AssertEquals(maxThread, doc.GetField("thread").NumericValue().IntValue());
+            AssertEquals("maxDoc: " + r.MaxDoc, 1, hits.TotalHits.Value);
+            Document doc = r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc);
+            AssertEquals(maxThread, doc.GetField("thread").NumericValue.IntValue);
             r.Dispose();
             w.Dispose();
             dir.Dispose();
@@ -233,9 +233,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
                 if (expectedThreadIDs[id] != -1)
                 {
-                    AssertEquals(1, hits.totalHits.value);
-                    Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
-                    int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
+                    AssertEquals(1, hits.TotalHits.Value);
+                    Document doc = r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc);
+                    int actualThreadID = doc.GetField("thread").NumericValue.IntValue;
                     if (expectedThreadIDs[id] != actualThreadID)
                     {
                         JavaSystem.Out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
@@ -253,9 +253,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         AssertEquals("id=" + id, expectedThreadIDs[id], actualThreadID);
                     }
                 }
-                else if (hits.totalHits.value != 0)
+                else if (hits.TotalHits.Value != 0)
                 {
-                    JavaSystem.Out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.totalHits.value + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
+                    JavaSystem.Out.Println("FAIL: id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs totalHits=" + hits.TotalHits.Value + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads);
                     for (int threadID = 0; threadID < threadOps.Count; threadID++)
                     {
                         foreach (Operation op in threadOps[threadID])
@@ -267,7 +267,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                     }
 
-                    AssertEquals(0, hits.totalHits.value);
+                    AssertEquals(0, hits.TotalHits.Value);
                 }
             }
 
@@ -431,7 +431,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
 
             int threadID = i;
             threads[i] = new AnonymousThreadWrapper2(startingGun, opCount, threadID, commitLock, w, commits, idCount, ops);
-            threads[i].SetName("thread" + i);
+            threads[i].Name = "thread" + i;
             threads[i].Start();
         }
 
@@ -488,10 +488,10 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 // We pre-add all ids up front:
                 if (Asserts.Enabled && !(expectedThreadIDs[id] != -1))
                     throw new InvalidOperationException("expectedThreadIDs[id]!=-1");
-                AssertEquals(1, hits.totalHits.value);
-                int hitDoc = hits.scoreDocs[0].doc;
+                AssertEquals(1, hits.TotalHits.Value);
+                int hitDoc = hits.ScoreDocs[0].Doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));
-                int actualThreadID = (int)docValues.LongValue();
+                int actualThreadID = (int)docValues.LongValue;
                 if (expectedThreadIDs[id] != actualThreadID)
                 {
                     JavaSystem.Out.Println("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);
@@ -506,7 +506,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                     }
 
-                    AssertEquals("id=" + id + " docID=" + hits.scoreDocs[0].doc, expectedThreadIDs[id], actualThreadID);
+                    AssertEquals("id=" + id + " docID=" + hits.ScoreDocs[0].Doc, expectedThreadIDs[id], actualThreadID);
                 }
             }
 
@@ -608,7 +608,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             threadOps.Add(ops);
             int threadID = i;
             threads[i] = new AnonymousThreadWrapper3(startingGun, opCount, threadID, commitLock, w, commits, idCount, ops);
-            threads[i].SetName("thread" + threadID);
+            threads[i].Name = "thread" + threadID;
             threads[i].Start();
         }
 
@@ -694,20 +694,20 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1 + actualCount);
-                    StoredFields storedFields = s.StoredFields();
-                    foreach (ScoreDoc hit in hits.scoreDocs)
+                    StoredFields storedFields = s.GetStoredFields();
+                    foreach (ScoreDoc hit in hits.ScoreDocs)
                     {
-                        JavaSystem.Out.Println("  hit: " + storedFields.Document(hit.doc)["threadop"]);
+                        JavaSystem.Out.Println("  hit: " + storedFields.GetDocument(hit.Doc)["threadop"]);
                     }
 
-                    foreach (LeafReaderContext ctx in r.Leaves())
+                    foreach (LeafReaderContext ctx in r.Leaves)
                     {
-                        JavaSystem.Out.Println("  sub=" + ctx.Reader());
-                        IBits liveDocs = ctx.Reader().GetLiveDocs();
-                        storedFields = ctx.Reader().StoredFields();
-                        for (int docID = 0; docID < ctx.Reader().MaxDoc(); docID++)
+                        JavaSystem.Out.Println("  sub=" + ctx.Reader);
+                        IBits liveDocs = ctx.Reader.LiveDocs;
+                        storedFields = ctx.Reader.GetStoredFields();
+                        for (int docID = 0; docID < ctx.Reader.MaxDoc; docID++)
                         {
-                            JavaSystem.Out.Println("    docID=" + docID + " threadop=" + storedFields.Document(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
+                            JavaSystem.Out.Println("    docID=" + docID + " threadop=" + storedFields.GetDocument(docID)["threadop"] + (liveDocs != null && liveDocs[docID] == false ? " (deleted)" : ""));
                         }
                     }
 

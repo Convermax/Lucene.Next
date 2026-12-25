@@ -36,7 +36,7 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
 
         indexReader = DirectoryReader.Open(directory);
         indexSearcher = NewSearcher(indexReader);
-        indexSearcher.SetSimilarity(new RawTFSimilarity());
+        indexSearcher.Similarity = new RawTFSimilarity();
     }
 
     public override void Dispose()
@@ -64,9 +64,9 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
     {
         Query query = new TermQuery(new Term("test", text));
         TopDocs topDocs = indexSearcher.Search(query, 1);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(expectedScore, topDocs.scoreDocs[0].score, 0.0);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(1, topDocs.ScoreDocs.Length);
+        AssertEquals(expectedScore, topDocs.ScoreDocs[0].Score, 0.0);
     }
 
     public virtual void TestBoostQuery()
@@ -74,8 +74,8 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
         Query query = new TermQuery(new Term("test", "three"));
         float boost = 14F;
         TopDocs topDocs = indexSearcher.Search(new BoostQuery(query, boost), 1);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(42F, topDocs.scoreDocs[0].score, 0.0);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(1, topDocs.ScoreDocs.Length);
+        AssertEquals(42F, topDocs.ScoreDocs[0].Score, 0.0);
     }
 }

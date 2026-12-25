@@ -61,7 +61,7 @@ public sealed class LimitTokenPositionFilter : TokenFilter
 
         if (input.IncrementToken())
         {
-            tokenPosition += posIncAtt.GetPositionIncrement();
+            tokenPosition += posIncAtt.PositionIncrement;
             if (tokenPosition <= maxTokenPosition)
             {
                 return true;

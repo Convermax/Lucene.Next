@@ -17,13 +17,13 @@ public class TestNorms : LuceneTestCase
         DirectoryReader open = DirectoryReader.Open(dir);
         NumericDocValues normValues = MultiDocValues.GetNormValues(open, ByteTestField);
         AssertNotNull(normValues);
-        StoredFields storedFields = open.StoredFields();
-        for (int i = 0; i < open.MaxDoc(); i++)
+        StoredFields storedFields = open.GetStoredFields();
+        for (int i = 0; i < open.MaxDoc; i++)
         {
-            Document document = storedFields.Document(i);
+            Document document = storedFields.GetDocument(i);
             int expected = int.Parse(document[ByteTestField].Split(" ")[0]);
             AssertEquals(i, normValues.NextDoc());
-            AssertEquals(expected, normValues.LongValue());
+            AssertEquals(expected, normValues.LongValue);
         }
 
         open.Dispose();
@@ -76,10 +76,10 @@ public class TestNorms : LuceneTestCase
     {
         public override long ComputeNorm(FieldInvertState state)
         {
-            return state.GetLength();
+            return state.Length;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -102,7 +102,7 @@ public class TestNorms : LuceneTestCase
         AssertNotNull(normValues);
         // doc 0 does not have norms
         AssertEquals(1, normValues.NextDoc());
-        AssertEquals(0, normValues.LongValue());
+        AssertEquals(0, normValues.LongValue);
         reader.Dispose();
         dir.Dispose();
     }

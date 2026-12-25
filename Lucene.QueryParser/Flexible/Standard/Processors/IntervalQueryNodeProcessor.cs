@@ -30,7 +30,7 @@ public class IntervalQueryNodeProcessor : QueryNodeProcessorImpl
     private Analyzer analyzer;
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        this.analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+        this.analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
         return base.Process(queryTree);
     }
 

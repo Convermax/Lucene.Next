@@ -21,7 +21,7 @@ internal sealed class UpdateableDocIdSetIterator : AbstractDocIdSetIterator
 
     public override int Advance(int target)
     {
-        int curDoc = @in.DocID();
+        int curDoc = @in.DocID;
         if (curDoc < target)
         {
             curDoc = @in.Advance(target);
@@ -30,38 +30,38 @@ internal sealed class UpdateableDocIdSetIterator : AbstractDocIdSetIterator
         return this.doc = curDoc;
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
         // #update may have been just called
-        if (@in.DocID() < doc)
+        if (@in.DocID < doc)
         {
             @in.Advance(doc);
         }
 
         @in.IntoBitSet(upTo, bitSet, offset);
-        doc = @in.DocID();
+        doc = @in.DocID;
     }
 
-    public override int DocIDRunEnd()
+    public override int DocIDRunEnd
     {
-        // #update may have been just called
-        if (@in.DocID() < doc)
+        get
         {
-            @in.Advance(doc);
-        }
+            // #update may have been just called
+            if (@in.DocID < doc)
+            {
+                @in.Advance(doc);
+            }
 
-        if (@in.DocID() == doc)
-        {
-            return @in.DocIDRunEnd();
-        }
-        else
-        {
-            return base.DocIDRunEnd();
+            if (@in.DocID == doc)
+            {
+                return @in.DocIDRunEnd;
+            }
+            else
+            {
+                return base.DocIDRunEnd;
+            }
         }
     }
 }

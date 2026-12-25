@@ -68,8 +68,8 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         CharacterRunAutomaton single = new CharacterRunAutomaton(new RegExp("..").ToAutomaton());
         Analyzer a = new MockAnalyzer(Random(), single, false);
         AssertAnalyzesTo(a, "foobar", new string[] { "fo", "ob", "ar" }, new int[] { 0, 2, 4 }, new int[] { 2, 4, 6 });
-        // make sure when last term is a "partial" match that end() is correct
-        AssertTokenStreamContents(a.TokenStream("bogus", "fooba"), new string[] { "fo", "ob" }, new int[] { 0, 2 }, new int[] { 2, 4 }, new int[] { 1, 1 }, 5);
+        // make sure when last term is a "partial" match that End is correct
+        AssertTokenStreamContents(a.GetTokenStream("bogus", "fooba"), new string[] { "fo", "ob" }, new int[] { 0, 2 }, new int[] { 2, 4 }, new int[] { 1, 1 }, 5);
         CheckRandomData(Random(), a, 100);
     }
 
@@ -81,8 +81,8 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         CharacterRunAutomaton single = new CharacterRunAutomaton(new RegExp("...").ToAutomaton());
         Analyzer a = new MockAnalyzer(Random(), single, false);
         AssertAnalyzesTo(a, "foobar", new string[] { "foo", "bar" }, new int[] { 0, 3 }, new int[] { 3, 6 });
-        // make sure when last term is a "partial" match that end() is correct
-        AssertTokenStreamContents(a.TokenStream("bogus", "fooba"), new string[] { "foo" }, new int[] { 0 }, new int[] { 3 }, new int[] { 1 }, 5);
+        // make sure when last term is a "partial" match that End is correct
+        AssertTokenStreamContents(a.GetTokenStream("bogus", "fooba"), new string[] { "foo" }, new int[] { 0 }, new int[] { 3 }, new int[] { 1 }, 5);
         CheckRandomData(Random(), a, 100);
     }
 
@@ -133,8 +133,8 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     public virtual void TestTooLongToken()
     {
         Analyzer whitespace = new AnonymousAnalyzer();
-        AssertTokenStreamContents(whitespace.TokenStream("bogus", "test 123 toolong ok "), new string[] { "test", "123", "toolo", "ng", "ok" }, new int[] { 0, 5, 9, 14, 17 }, new int[] { 4, 8, 14, 16, 19 }, 20);
-        AssertTokenStreamContents(whitespace.TokenStream("bogus", "test 123 toolo"), new string[] { "test", "123", "toolo" }, new int[] { 0, 5, 9 }, new int[] { 4, 8, 14 }, 14);
+        AssertTokenStreamContents(whitespace.GetTokenStream("bogus", "test 123 toolong ok "), new string[] { "test", "123", "toolo", "ng", "ok" }, new int[] { 0, 5, 9, 14, 17 }, new int[] { 4, 8, 14, 16, 19 }, 20);
+        AssertTokenStreamContents(whitespace.GetTokenStream("bogus", "test 123 toolo"), new string[] { "test", "123", "toolo" }, new int[] { 0, 5, 9 }, new int[] { 4, 8, 14 }, 14);
     }
 
     private sealed class AnonymousAnalyzer : Analyzer
@@ -150,7 +150,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
     {
         string testString = "t";
         Analyzer analyzer = new MockAnalyzer(Random());
-        using (TokenStream stream = analyzer.TokenStream("dummy", testString))
+        using (TokenStream stream = analyzer.GetTokenStream("dummy", testString))
         {
             stream.Reset();
             while (stream.IncrementToken())
@@ -217,7 +217,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
             StringReader reader = new StringReader(s);
             MockCharFilter charfilter = new MockCharFilter(reader, 2);
             MockAnalyzer analyzer = new MockAnalyzer(Random());
-            using (TokenStream ts = analyzer.TokenStream("bogus", charfilter))
+            using (TokenStream ts = analyzer.GetTokenStream("bogus", charfilter))
             {
                 ts.Reset();
                 while (ts.IncrementToken())
@@ -234,7 +234,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         // LUCENE-5153: test that wrapping an analyzer's reader is allowed
         Random random = Random();
         Analyzer @delegate = new MockAnalyzer(random);
-        Analyzer a = new AnonymousAnalyzerWrapper(@delegate.GetReuseStrategy(), @delegate);
+        Analyzer a = new AnonymousAnalyzerWrapper(@delegate.ReuseStrategy, @delegate);
         CheckOneTerm(a, "abc", "aabc");
     }
 
@@ -263,7 +263,7 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         int positionGap = Random().NextInt(1000);
         int offsetGap = Random().NextInt(1000);
         Analyzer @delegate = new MockAnalyzer(Random());
-        Analyzer a = new AnonymousDelegatingAnalyzerWrapper(@delegate.GetReuseStrategy(), @delegate, positionGap, offsetGap);
+        Analyzer a = new AnonymousDelegatingAnalyzerWrapper(@delegate.ReuseStrategy, @delegate, positionGap, offsetGap);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), NewDirectory(), a);
         Document doc = new Document();
         FieldType ft = new FieldType();
@@ -271,27 +271,27 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         ft.SetTokenized(true);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
-        ft.SetStoreTermVectorOffsets(true);
+        ft.StoreTermVectorOffsets = true;
         doc.Add(new Field("f", "a", ft));
         doc.Add(new Field("f", "a", ft));
         writer.AddDocument(doc);
         LeafReader reader = GetOnlyLeafReader(writer.GetReader());
-        Fields fields = reader.TermVectors()[0];
-        Terms terms = fields.Terms("f");
-        TermsEnum te = terms.GetEnumerator();
+        Fields fields = reader.GetTermVectors()[0];
+        Terms terms = fields.GetTerms("f");
+        TermsEnum te = terms.GetIterator();
         AssertEquals(new BytesRef("a"), te.Next());
-        PostingsEnum dpe = te.Postings(null, PostingsEnum.All);
+        PostingsEnum dpe = te.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, dpe.NextDoc());
-        AssertEquals(2, dpe.Freq());
+        AssertEquals(2, dpe.Freq);
         AssertEquals(0, dpe.NextPosition());
-        AssertEquals(0, dpe.StartOffset());
-        int endOffset = dpe.EndOffset();
+        AssertEquals(0, dpe.StartOffset);
+        int endOffset = dpe.EndOffset;
         AssertEquals(1 + positionGap, dpe.NextPosition());
-        AssertEquals(1 + endOffset + offsetGap, dpe.EndOffset());
+        AssertEquals(1 + endOffset + offsetGap, dpe.EndOffset);
         AssertEquals(null, te.Next());
         reader.Dispose();
         writer.Dispose();
-        writer.w.GetDirectory().Dispose();
+        writer.w.Directory.Dispose();
     }
 
     private sealed class AnonymousDelegatingAnalyzerWrapper : DelegatingAnalyzerWrapper

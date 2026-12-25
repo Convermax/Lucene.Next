@@ -71,26 +71,17 @@ public class PathQueryNode : QueryNodeImpl
         /// <summary>
         /// </summary>
         /// <returns>the value</returns>
-        public virtual ICharSequence GetValue()
-        {
-            return value;
-        }
+        public virtual ICharSequence Value => value;
 
         /// <summary>
         /// </summary>
         /// <returns>the begin</returns>
-        public virtual int GetBegin()
-        {
-            return begin;
-        }
+        public virtual int Begin => begin;
 
         /// <summary>
         /// </summary>
         /// <returns>the end</returns>
-        public virtual int GetEnd()
-        {
-            return end;
-        }
+        public virtual int End => end;
 
         public override string ToString()
         {
@@ -120,18 +111,10 @@ public class PathQueryNode : QueryNodeImpl
     /// <summary>
     /// Returns the a List with all QueryText elements
     /// </summary>
-    /// <returns>QueryText List size</returns>
-    public virtual IList<QueryText> GetPathElements()
+    public virtual IList<QueryText> PathElements
     {
-        return values;
-    }
-
-    /// <summary>
-    /// Returns the a List with all QueryText elements
-    /// </summary>
-    public virtual void SetPathElements(IList<QueryText> elements)
-    {
-        this.values = elements;
+        get => values;
+        set => this.values = value;
     }
 
     /// <summary>
@@ -147,10 +130,7 @@ public class PathQueryNode : QueryNodeImpl
     /// Returns the ICharSequence value of a specific QueryText element
     /// </summary>
     /// <returns>the ICharSequence for a specific QueryText element</returns>
-    public virtual ICharSequence GetFirstPathElement()
-    {
-        return values[0].value;
-    }
+    public virtual ICharSequence FirstPathElement => values[0].value;
 
     /// <summary>
     /// Returns a List QueryText element from position startIndex
@@ -187,10 +167,10 @@ public class PathQueryNode : QueryNodeImpl
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
     {
         StringBuilder path = new StringBuilder();
-        path.Append("/").Append(GetFirstPathElement());
+        path.Append("/").Append(FirstPathElement);
         foreach (QueryText pathelement in GetPathElements(1))
         {
-            ICharSequence value = escaper.Escape(pathelement.value, Locale.GetDefault(), Type.STRING);
+            ICharSequence value = escaper.Escape(pathelement.value, Locale.Default, Type.STRING);
             path.Append("/\"").Append(value).Append("\"");
         }
 

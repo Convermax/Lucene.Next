@@ -79,8 +79,8 @@ public class TestTermsEnum2 : LuceneTestCase
             // System.out.println("minimize done");
             AutomatonQuery a1 = new AutomatonQuery(new Term("field", ""), automaton);
             AutomatonQuery a2 = new AutomatonQuery(new Term("field", ""), alternate);
-            ScoreDoc[] origHits = searcher.Search(a1, 25).scoreDocs;
-            ScoreDoc[] newHits = searcher.Search(a2, 25).scoreDocs;
+            ScoreDoc[] origHits = searcher.Search(a1, 25).ScoreDocs;
+            ScoreDoc[] newHits = searcher.Search(a2, 25).ScoreDocs;
             CheckHits.CheckEqual(a1, origHits, newHits);
         }
     }
@@ -94,7 +94,7 @@ public class TestTermsEnum2 : LuceneTestCase
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.None).ToAutomaton(), DefaultDeterminizeWorkLimit);
-            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetIterator();
             List<BytesRef> unsortedTerms = new List<BytesRef>(terms);
             Collections.Shuffle(unsortedTerms, Random());
             foreach (BytesRef term in unsortedTerms)
@@ -111,7 +111,7 @@ public class TestTermsEnum2 : LuceneTestCase
                     {
                         // seek ceil
                         AssertEquals(SeekStatus.Found, te.SeekCeil(term));
-                        AssertEquals(term, te.Term());
+                        AssertEquals(term, te.Term);
                     }
                 }
             }
@@ -125,7 +125,7 @@ public class TestTermsEnum2 : LuceneTestCase
     {
         for (int i = 0; i < numIterations; i++)
         {
-            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetIterator();
             foreach (BytesRef term in terms)
             {
                 int c = Random().NextInt(3);
@@ -136,7 +136,7 @@ public class TestTermsEnum2 : LuceneTestCase
                 else if (c == 1)
                 {
                     AssertEquals(SeekStatus.Found, te.SeekCeil(term));
-                    AssertEquals(term, te.Term());
+                    AssertEquals(term, te.Term);
                 }
                 else
                 {
@@ -162,7 +162,7 @@ public class TestTermsEnum2 : LuceneTestCase
             TreeSet<BytesRef> found = new TreeSet<BytesRef>();
             while (te.Next() != null)
             {
-                found.Add(BytesRef.DeepCopyOf(te.Term()));
+                found.Add(BytesRef.DeepCopyOf(te.Term));
             }
 
             Automaton actual = Operations.Determinize(Automata.MakeStringUnion(found), DefaultDeterminizeWorkLimit);

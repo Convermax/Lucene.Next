@@ -22,11 +22,14 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
             value = values.Clone();
         }
 
-        internal override BytesRef BinaryValue()
+        internal override BytesRef BinaryValue
         {
-            value.offset = offset;
-            value.length = length;
-            return value;
+            get
+            {
+                value.Offset = offset;
+                value.Length = length;
+                return value;
+            }
         }
 
         protected override void Set(long idx)
@@ -35,9 +38,12 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
             length = (int)lengths[idx];
         }
 
-        internal override long LongValue()
+        internal override long LongValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -57,7 +63,7 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 
     internal override void Add(int docId, DocValuesFieldUpdates.Iterator iterator)
     {
-        Add(docId, iterator.BinaryValue());
+        Add(docId, iterator.BinaryValue);
     }
 
     internal override void Add(int doc, BytesRef value)
@@ -65,8 +71,8 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
         lock (this)
         {
             int index = Add(doc);
-            offsets[index] = values.Length();
-            lengths[index] = value.length;
+            offsets[index] = values.Length;
+            lengths[index] = value.Length;
             values.Append(value);
         }
     }
@@ -96,14 +102,11 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
         lengths = lengths.Resize(size);
     }
 
-    internal override DocValuesFieldUpdates.Iterator GetEnumerator()
+    internal override DocValuesFieldUpdates.Iterator GetIterator()
     {
         EnsureFinished();
         return new BinaryDocValuesFieldUpdates.Iterator(size, offsets, lengths, docs, values.Get(), delGen);
     }
 
-    public override long RamBytesUsed()
-    {
-        return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 3 * (long)RamUsageEstimator.NumBytesObjectRef + values.Bytes().Length;
-    }
+    public override long RamBytesUsed => base.RamBytesUsed + offsets.RamBytesUsed + lengths.RamBytesUsed + RamUsageEstimator.NumBytesObjectHeader + 2 * sizeof(int) + 3 * (long)RamUsageEstimator.NumBytesObjectRef + values.Bytes.Length;
 }

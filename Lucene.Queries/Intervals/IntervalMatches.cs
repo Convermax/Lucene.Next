@@ -38,45 +38,24 @@ internal sealed class IntervalMatches
             return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
-        public int StartPosition()
-        {
-            return iterator.Start();
-        }
+        public int StartPosition => iterator.Start;
 
-        public int EndPosition()
-        {
-            return iterator.End();
-        }
+        public int EndPosition => iterator.End;
 
-        public int StartOffset()
-        {
-            return source.StartOffset();
-        }
+        public int StartOffset => source.StartOffset;
 
-        public int EndOffset()
-        {
-            return source.EndOffset();
-        }
+        public int EndOffset => source.EndOffset;
 
-        public int Gaps()
-        {
-            return iterator.Gaps();
-        }
+        public int Gaps => iterator.Gaps;
 
-        public int Width()
-        {
-            return iterator.Width();
-        }
+        public int Width => iterator.Width;
 
         public IMatchesIterator GetSubMatches()
         {
             return source.GetSubMatches();
         }
 
-        public Query GetQuery()
-        {
-            return source.GetQuery();
-        }
+        public Query Query => source.Query;
 
         private readonly IntervalIterator iterator;
         private readonly IIntervalMatchesIterator source;
@@ -103,42 +82,54 @@ internal sealed class IntervalMatches
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
         internal State state = State.Unpositioned;
-        public override int Start()
+        public override int Start
         {
-            if (state == State.NoMoreIntervals)
+            get
             {
-                return NoMoreIntervals;
-            }
+                if (state == State.NoMoreIntervals)
+                {
+                    return NoMoreIntervals;
+                }
 
-            if (Asserts.Enabled && !(state == State.Iterating))
-                throw new InvalidOperationException("state==State.ITERATING");
-            return mi.StartPosition();
+                if (Asserts.Enabled && !(state == State.Iterating))
+                    throw new InvalidOperationException("state==State.ITERATING");
+                return mi.StartPosition;
+            }
         }
 
-        public override int End()
+        public override int End
         {
-            if (state == State.NoMoreIntervals)
+            get
             {
-                return NoMoreIntervals;
+                if (state == State.NoMoreIntervals)
+                {
+                    return NoMoreIntervals;
+                }
+
+                if (Asserts.Enabled && !(state == State.Iterating))
+                    throw new InvalidOperationException("state==State.ITERATING");
+                return mi.EndPosition;
             }
-
-            if (Asserts.Enabled && !(state == State.Iterating))
-                throw new InvalidOperationException("state==State.ITERATING");
-            return mi.EndPosition();
         }
 
-        public override int Gaps()
+        public override int Gaps
         {
-            if (Asserts.Enabled && !(state == State.Iterating))
-                throw new InvalidOperationException("state==State.ITERATING");
-            return mi.Gaps();
+            get
+            {
+                if (Asserts.Enabled && !(state == State.Iterating))
+                    throw new InvalidOperationException("state==State.ITERATING");
+                return mi.Gaps;
+            }
         }
 
-        public override int Width()
+        public override int Width
         {
-            if (Asserts.Enabled && !(state == State.Iterating))
-                throw new InvalidOperationException("state==State.ITERATING");
-            return mi.Width();
+            get
+            {
+                if (Asserts.Enabled && !(state == State.Iterating))
+                    throw new InvalidOperationException("state==State.ITERATING");
+                return mi.Width;
+            }
         }
 
         public override int NextInterval()
@@ -147,32 +138,32 @@ internal sealed class IntervalMatches
                 throw new InvalidOperationException("state==State.ITERATING");
             if (mi.Next())
             {
-                return mi.StartPosition();
+                return mi.StartPosition;
             }
 
             state = State.NoMoreIntervals;
             return NoMoreIntervals;
         }
 
-        public override float MatchCost()
-        {
-            return 1;
-        }
+        public override float MatchCost => 1;
 
-        public override int DocID()
+        public override int DocID
         {
-            switch (state)
+            get
             {
-                case State.Unpositioned:
-                    return -1;
-                case State.Iterating:
-                case State.NoMoreIntervals:
-                    return doc;
-                case State.Exhausted:
-                    break;
-            }
+                switch (state)
+                {
+                    case State.Unpositioned:
+                        return -1;
+                    case State.Iterating:
+                    case State.NoMoreIntervals:
+                        return doc;
+                    case State.Exhausted:
+                        break;
+                }
 
-            return NoMoreDocs;
+                return NoMoreDocs;
+            }
         }
 
         public override int NextDoc()
@@ -205,10 +196,7 @@ internal sealed class IntervalMatches
             return NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 1;
-        }
+        public override long Cost => 1;
 
         private readonly IIntervalMatchesIterator mi;
         private readonly int doc;

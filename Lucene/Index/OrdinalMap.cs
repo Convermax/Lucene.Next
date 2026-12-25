@@ -92,10 +92,7 @@ public class OrdinalMap : IAccountable
             return oldToNew[segment];
         }
 
-        public virtual long RamBytesUsed()
-        {
-            return BaseRamBytesUsed + RamUsageEstimator.SizeOf(newToOld) + RamUsageEstimator.SizeOf(oldToNew);
-        }
+        public virtual long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(newToOld) + RamUsageEstimator.SizeOf(oldToNew);
     }
 
     /// <summary>
@@ -109,8 +106,8 @@ public class OrdinalMap : IAccountable
         long[] weights = new long[values.Length];
         for (int i = 0; i < values.Length; ++i)
         {
-            subs[i] = values[i].TermsEnum();
-            weights[i] = values[i].GetValueCount();
+            subs[i] = values[i].GetTermsEnum();
+            weights[i] = values[i].ValueCount;
         }
 
         return Build(owner, subs, weights, acceptableOverheadRatio);
@@ -127,8 +124,8 @@ public class OrdinalMap : IAccountable
         long[] weights = new long[values.Length];
         for (int i = 0; i < values.Length; ++i)
         {
-            subs[i] = values[i].TermsEnum();
-            weights[i] = values[i].GetValueCount();
+            subs[i] = values[i].GetTermsEnum();
+            weights[i] = values[i].ValueCount;
         }
 
         return Build(owner, subs, weights, acceptableOverheadRatio);
@@ -138,7 +135,7 @@ public class OrdinalMap : IAccountable
     /// Creates an ordinal map that allows mapping ords to/from a merged space from <c>subs</c>.
     /// </summary>
     /// <param name="owner">a cache key</param>
-    /// <param name="subs">TermsEnums that support <see cref="TermsEnum.Ord()"/>. They need not be dense (e.g. can
+    /// <param name="subs">TermsEnums that support <see cref="TermsEnum.Ord"/>. They need not be dense (e.g. can
     ///     be FilteredTermsEnums}.</param>
     /// <param name="weights">a weight for each sub. This is ideally correlated with the number of unique
     ///     terms that each sub introduces compared to the other subs</param>
@@ -159,7 +156,7 @@ public class OrdinalMap : IAccountable
     /// <summary>
     /// Cache key of whoever asked for this awful thing
     /// </summary>
-    public readonly IndexReader.CacheKey owner;
+    public readonly IndexReader.CacheKey Owner;
     // number of global ordinals
     internal readonly long valueCount;
     // globalOrd -> (globalOrd - segmentOrd) where segmentOrd is the ordinal in the first segment
@@ -193,15 +190,15 @@ public class OrdinalMap : IAccountable
     /// <para>
     /// [1] Create and populate a PQ with (<see cref="TermsEnum"/>, index) tuples where index is the
     /// position of the termEnum in an array of termEnum's sorted by descending size. The PQ itself
-    /// will be ordered by <see cref="TermsEnum.Term()"/>
+    /// will be ordered by <see cref="TermsEnum.Term"/>
     /// </para>
     /// <para>
     /// [2] We will iterate through every term in the index now. In order to do so, we will start
     /// with the first term at the top of the PQ . We keep track of a global ord, and track the
-    /// difference between the global ord and <see cref="TermsEnum.Ord()"/> in ordDeltas, which maps: <br/>
-    /// (segmentIndex, <see cref="TermsEnum.Ord()"/>) -&gt; globalTermOrdinal - <see cref="TermsEnum.Ord()"/> <br/>
+    /// difference between the global ord and <see cref="TermsEnum.Ord"/> in ordDeltas, which maps: <br/>
+    /// (segmentIndex, <see cref="TermsEnum.Ord"/>) -&gt; globalTermOrdinal - <see cref="TermsEnum.Ord"/> <br/>
     /// We then call <see cref="TermsEnum.Next()"/> then update the PQ to iterate (remember the PQ maintains
-    /// and order based on <see cref="TermsEnum.Term()"/> which changes on the next() calls). If the current
+    /// and order based on <see cref="TermsEnum.Term"/> which changes on the next() calls). If the current
     /// term exists in some other segment, the top of the queue will contain that segment. If not, the
     /// top of the queue will contain a segment with the next term in the index and the global ord will
     /// also be incremented.
@@ -227,7 +224,7 @@ public class OrdinalMap : IAccountable
     {
         // create the ordinal mappings by pulling a termsenum over each sub's
         // unique terms, and walking a multitermsenum over those
-        this.owner = owner;
+        this.Owner = owner;
         this.segmentMap = segmentMap;
         // even though we accept an overhead ratio, we keep these ones with COMPACT
         // since they are only used to resolve values given a global ord, which is
@@ -256,16 +253,16 @@ public class OrdinalMap : IAccountable
 
         TermsEnumIndex.TermState topState = new TermsEnumIndex.TermState();
         long globalOrd = 0;
-        while (queue.Size() != 0)
+        while (queue.Count != 0)
         {
-            TermsEnumIndex top = queue.Top();
+            TermsEnumIndex top = queue.Top;
             topState.CopyFrom(top);
             int firstSegmentIndex = int.MaxValue;
             long globalOrdDelta = long.MaxValue;
             // Advance past this term, recording the per-segment ord deltas:
             while (true)
             {
-                long segmentOrd = top.termsEnum.Ord();
+                long segmentOrd = top.termsEnum.Ord;
                 long delta = globalOrd - segmentOrd;
                 int segmentIndex = top.subIndex;
                 // We compute the least segment where the term occurs. In case the
@@ -294,12 +291,12 @@ public class OrdinalMap : IAccountable
                 if (top.Next() == null)
                 {
                     queue.Pop();
-                    if (queue.Size() == 0)
+                    if (queue.Count == 0)
                     {
                         break;
                     }
 
-                    top = queue.Top();
+                    top = queue.Top;
                 }
                 else
                 {
@@ -319,7 +316,7 @@ public class OrdinalMap : IAccountable
             globalOrd++;
         }
 
-        long ramBytesUsed = BaseRamBytesUsed + segmentMap.RamBytesUsed();
+        long ramBytesUsed = BaseRamBytesUsed + segmentMap.RamBytesUsed;
         this.valueCount = globalOrd;
         // If the first segment contains all of the global ords, then we can apply a small optimization
         // and hardcode the first segment indices and global ord deltas as all zeroes.
@@ -334,7 +331,7 @@ public class OrdinalMap : IAccountable
             PackedLongValues packedGlobalOrdDeltas = globalOrdDeltas.Build();
             this.firstSegments = packedFirstSegments;
             this.globalOrdDeltas = packedGlobalOrdDeltas;
-            ramBytesUsed += packedFirstSegments.RamBytesUsed() + packedGlobalOrdDeltas.RamBytesUsed();
+            ramBytesUsed += packedFirstSegments.RamBytesUsed + packedGlobalOrdDeltas.RamBytesUsed;
         }
 
         // ordDeltas is typically the bottleneck, so let's see what we can do to make it faster
@@ -352,14 +349,14 @@ public class OrdinalMap : IAccountable
             else
             {
                 int bitsRequired = ordDeltaBits[i] < 0 ? 64 : PackedInts.BitsRequired(ordDeltaBits[i]);
-                long monotonicBits = deltas.RamBytesUsed() * 8;
-                long packedBits = bitsRequired * deltas.Size();
-                if (deltas.Size() <= int.MaxValue && packedBits <= monotonicBits * (1 + acceptableOverheadRatio))
+                long monotonicBits = deltas.RamBytesUsed * 8;
+                long packedBits = bitsRequired * deltas.Count;
+                if (deltas.Count <= int.MaxValue && packedBits <= monotonicBits * (1 + acceptableOverheadRatio))
                 {
                     // monotonic compression mostly adds overhead, let's keep the mapping in plain packed ints
-                    int size = (int)deltas.Size();
+                    int size = (int)deltas.Count;
                     PackedInts.Mutable newDeltas = PackedInts.GetMutable(size, bitsRequired, acceptableOverheadRatio);
-                    PackedLongValues.Iterator it = deltas.GetEnumerator();
+                    PackedLongValues.Iterator it = deltas.GetIterator();
                     for (int ord = 0; ord < size; ++ord)
                     {
                         newDeltas[ord] = it.Next();
@@ -368,12 +365,12 @@ public class OrdinalMap : IAccountable
                     if (Asserts.Enabled && !(it.HasNext() == false))
                         throw new InvalidOperationException("it.HasNext()==false");
                     segmentToGlobalOrds[i] = new AnonymousLongValues(newDeltas);
-                    ramBytesUsed += newDeltas.RamBytesUsed();
+                    ramBytesUsed += newDeltas.RamBytesUsed;
                 }
                 else
                 {
                     segmentToGlobalOrds[i] = new AnonymousLongValues1(deltas);
-                    ramBytesUsed += deltas.RamBytesUsed();
+                    ramBytesUsed += deltas.RamBytesUsed;
                 }
 
                 ramBytesUsed += RamUsageEstimator.ShallowSizeOf(segmentToGlobalOrds[i]);
@@ -440,15 +437,9 @@ public class OrdinalMap : IAccountable
     /// <summary>
     /// Returns the total number of unique terms in global ord space.
     /// </summary>
-    public virtual long GetValueCount()
-    {
-        return valueCount;
-    }
+    public virtual long ValueCount => valueCount;
 
-    public virtual long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public virtual long RamBytesUsed => ramBytesUsed;
 
     public virtual ICollection<IAccountable> GetChildResources()
     {

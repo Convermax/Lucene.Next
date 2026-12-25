@@ -15,19 +15,19 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         this.random = random;
     }
 
-    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
+    public override StoredFieldsReader GetFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
-        return @delegate.FieldsReader(directory, si, fn, context);
+        return @delegate.GetFieldsReader(directory, si, fn, context);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
+    public override StoredFieldsWriter GetFieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
             throw new IOException("Fake IOException from StoredFieldsFormat.fieldsWriter()");
         }
 
-        return new CrankyStoredFieldsWriter(@delegate.FieldsWriter(directory, si, context), random);
+        return new CrankyStoredFieldsWriter(@delegate.GetFieldsWriter(directory, si, context), random);
     }
 
     internal class CrankyStoredFieldsWriter : StoredFieldsWriter
@@ -159,10 +159,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
             @delegate.WriteField(info, value);
         }
 
-        public override long RamBytesUsed()
-        {
-            return @delegate.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @delegate.RamBytesUsed;
 
         public virtual ICollection<IAccountable> GetChildResources()
         {

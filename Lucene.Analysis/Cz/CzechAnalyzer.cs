@@ -24,10 +24,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
     /// Returns a set of default Czech-stopwords
     /// </summary>
     /// <returns>a set of default Czech-stopwords</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultSet;
 
     private class DefaultSetHolder
     {
@@ -49,7 +46,7 @@ public sealed class CzechAnalyzer : StopwordAnalyzerBase
 
     private readonly CharArraySet stemExclusionTable;
     /// <summary>
-    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
+    /// Builds an analyzer with the default stop words (<see cref="DefaultStopSet"/>).
     /// </summary>
     public CzechAnalyzer() : this(DefaultSetHolder.DefaultSet)
     {

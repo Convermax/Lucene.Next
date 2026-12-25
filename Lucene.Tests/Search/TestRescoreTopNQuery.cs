@@ -47,10 +47,10 @@ public class TestRescoreTopNQuery : LuceneTestCase
             KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FieldName, targetVector, k, new TermQuery(new Term("missing", "value")));
 
             Query q = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FieldName, k);
-            AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
+            AssertEquals(0, searcher.Search(q, k).ScoreDocs.Length);
 
             q = new RescoreTopNQuery(knnQuery, DoubleValuesSource.Scores, k);
-            AssertEquals(0, searcher.Search(q, k).scoreDocs.Length);
+            AssertEquals(0, searcher.Search(q, k).ScoreDocs.Length);
         }
     }
 
@@ -93,15 +93,15 @@ public class TestRescoreTopNQuery : LuceneTestCase
             Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FieldName, k);
             TopDocs topDocs = searcher.Search(query, k);
             // Step 3: Verify that TopDocs scores match similarity with unquantized vectors
-            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
             {
-                Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
-                int id = retrievedDoc.GetField("id").NumericValue().IntValue();
+                Document retrievedDoc = searcher.GetStoredFields().GetDocument(scoreDoc.Doc);
+                int id = retrievedDoc.GetField("id").NumericValue.IntValue;
                 float[] docVector = vectors[id];
                 if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = vectorSimilarityFunction.Compare(targetVector, docVector);
-                JUnitAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1E-5);
+                JUnitAssert.AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.Doc + ", id: " + id, expectedScore, scoreDoc.Score, 1E-5);
             }
         }
     }
@@ -127,9 +127,9 @@ public class TestRescoreTopNQuery : LuceneTestCase
             Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, "field-1", k);
             TopDocs topDocs = searcher.Search(query, k);
             // Step 3: The rescoring field is invalid, so the score should be 0
-            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
             {
-                JUnitAssert.AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.score, 1E-5);
+                JUnitAssert.AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.Score, 1E-5);
             }
         }
     }
@@ -180,15 +180,15 @@ public class TestRescoreTopNQuery : LuceneTestCase
             TopDocs topDocs = searcher.Search(query, k);
 
             // Step 3: Verify that TopDocs scores match similarity with the raw FLOAT16 vectors
-            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
             {
-                Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
-                int id = retrievedDoc.GetField("id").NumericValue().IntValue();
+                Document retrievedDoc = searcher.GetStoredFields().GetDocument(scoreDoc.Doc);
+                int id = retrievedDoc.GetField("id").NumericValue.IntValue;
                 short[] docVector = vectors.GetValueOrDefault(id);
                 if (Asserts.Enabled && !(docVector != null))
                     throw new InvalidOperationException("Vector for id " + id + " not found");
                 float expectedScore = vectorSimilarityFunction.Compare(targetVector, docVector);
-                AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.doc + ", id: " + id, expectedScore, scoreDoc.score, 1e-5);
+                AssertEquals("Score does not match expected similarity for doc ord: " + scoreDoc.Doc + ", id: " + id, expectedScore, scoreDoc.Score, 1e-5);
             }
         }
     }
@@ -217,9 +217,9 @@ public class TestRescoreTopNQuery : LuceneTestCase
             TopDocs topDocs = searcher.Search(query, k);
 
             // The rescoring field is invalid, so the score should be 0
-            foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
+            foreach (ScoreDoc scoreDoc in topDocs.ScoreDocs)
             {
-                AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.score, 1e-5);
+                AssertEquals("Score must be 0 for missing DoubleValues", 0, scoreDoc.Score, 1e-5);
             }
         }
     }
@@ -284,19 +284,19 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 int topN = 10;
                 IndexSearcher s = new IndexSearcher(reader);
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
-                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.ScoreDocs).Map((k) => k.Doc).Collect(Collectors.ToSet<int>());
                 Query lateIQuery = RescoreTopNQuery.CreateLateInteractionQuery(knnQuery, topN, LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs lateIHits = s.Search(lateIQuery, 3 * topN);
                 // total match-set for RescoreTopNQuery is topN
-                AssertEquals(topN, lateIHits.scoreDocs.Length);
-                StoredFields storedFields = reader.StoredFields();
-                foreach (ScoreDoc hit in lateIHits.scoreDocs)
+                AssertEquals(topN, lateIHits.ScoreDocs.Length);
+                StoredFields storedFields = reader.GetStoredFields();
+                foreach (ScoreDoc hit in lateIHits.ScoreDocs)
                 {
-                    AssertTrue(knnHitDocs.Contains(hit.doc));
-                    int idValue = int.Parse(storedFields.Document(hit.doc)["id"]);
+                    AssertTrue(knnHitDocs.Contains(hit.Doc));
+                    int idValue = int.Parse(storedFields.GetDocument(hit.Doc)["id"]);
                     float[][] docVector = corpus[idValue];
                     float expected = scoreFunction.Compare(lateIQueryVector, docVector, vectorSimilarityFunction);
-                    AssertEquals(expected, hit.score, 1E-5);
+                    AssertEquals(expected, hit.Score, 1E-5);
                 }
             }
         }

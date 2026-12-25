@@ -104,7 +104,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
             string graphSizes = "";
             foreach (HnswGraph g in graphs)
             {
-                graphSizes += g.Size() + " ";
+                graphSizes += g.Count + " ";
             }
 
             infoStream.Message(HnswComponent, "build graph from merging " + graphs.Length + " graphs of " + maxOrd + " vectors, graph sizes:" + graphSizes);
@@ -137,7 +137,7 @@ public sealed class MergingHnswGraphBuilder : HnswGraphBuilder
     /// </summary>
     private void UpdateGraph(HnswGraph gS, int[] ordMapS)
     {
-        int size = gS.Size();
+        int size = gS.Count;
         IntHashSet j = UpdateGraphsUtils.ComputeJoinSet(gS);
         // add nodes in the join set directly to the graph
         // sort for stability

@@ -15,18 +15,21 @@ internal abstract class NativeAccess
     /// <summary>
     /// Returns native page size.
     /// </summary>
-    public abstract int GetPageSize();
+    public abstract int PageSize { get; }
     /// <summary>
     /// Return the NativeAccess instance for this platform. At the moment we only support Linux and
     /// MacOS.
     /// </summary>
-    public static Optional<NativeAccess> GetImplementation()
+    public static Optional<NativeAccess> Implementation
     {
-        if (Constants.Linux || Constants.MacOsX)
+        get
         {
-            return PosixNativeAccess.GetInstance();
-        }
+            if (Constants.Linux || Constants.MacOsX)
+            {
+                return PosixNativeAccess.Instance;
+            }
 
-        return Optional<NativeAccess>.Empty();
+            return Optional<NativeAccess>.Empty();
+        }
     }
 }

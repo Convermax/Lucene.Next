@@ -17,17 +17,17 @@ public class TestDocIdSetBuilder : LuceneTestCase
         {
             if (d2 != null)
             {
-                AssertEquals(DocIdSetIterator.NoMoreDocs, d2.GetEnumerator().NextDoc());
+                AssertEquals(DocIdSetIterator.NoMoreDocs, d2.GetIterator().NextDoc());
             }
         }
         else if (d2 == null)
         {
-            AssertEquals(DocIdSetIterator.NoMoreDocs, d1.GetEnumerator().NextDoc());
+            AssertEquals(DocIdSetIterator.NoMoreDocs, d1.GetIterator().NextDoc());
         }
         else
         {
-            DocIdSetIterator i1 = d1.GetEnumerator();
-            DocIdSetIterator i2 = d2.GetEnumerator();
+            DocIdSetIterator i1 = d1.GetIterator();
+            DocIdSetIterator i2 = d2.GetIterator();
             for (int doc = i1.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = i1.NextDoc())
             {
                 AssertEquals(doc, i2.NextDoc());
@@ -53,7 +53,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
                 @ref.Set(doc);
             }
 
-            builder.Add(b.Build().GetEnumerator());
+            builder.Add(b.Build().GetIterator());
         }
 
         DocIdSet result = builder.Build();
@@ -128,7 +128,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
                 @ref.Set(doc);
             }
 
-            builder.Add(b.Build().GetEnumerator());
+            builder.Add(b.Build().GetIterator());
         }
 
         DocIdSet result = builder.Build();
@@ -147,11 +147,11 @@ public class TestDocIdSetBuilder : LuceneTestCase
 
         DocIdSet result = builder.Build();
         AssertTrue(result is BitDocIdSet);
-        DocIdSetIterator iterator = result.GetEnumerator();
+        DocIdSetIterator iterator = result.GetIterator();
         AssertEquals(7, iterator.NextDoc());
         AssertEquals(11, iterator.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, iterator.NextDoc());
-        AssertEquals(2, iterator.Cost());
+        AssertEquals(2, iterator.Cost);
     }
 
     public virtual void TestRandom()
@@ -272,7 +272,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         adder.Add(7);
         DocIdSet set = builder.Build();
         AssertTrue(set is BitDocIdSet);
-        AssertEquals(2, set.GetEnumerator().Cost());
+        AssertEquals(2, set.GetIterator().Cost);
         // multi-valued points
         values = new DummyPointValues(42, 63);
         builder = new DocIdSetBuilder(100, values);
@@ -284,7 +284,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         set = builder.Build();
         AssertTrue(set is BitDocIdSet);
         // it thinks the same doc was added twice
-        AssertEquals(1, set.GetEnumerator().Cost());
+        AssertEquals(1, set.GetIterator().Cost);
         // incomplete stats
         values = new DummyPointValues(42, -1);
         builder = new DocIdSetBuilder(100, values);
@@ -304,7 +304,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         adder.Add(7);
         set = builder.Build();
         AssertTrue(set is BitDocIdSet);
-        AssertEquals(2, set.GetEnumerator().Cost());
+        AssertEquals(2, set.GetIterator().Cost);
         // multi-valued terms
         terms = new DummyTerms(42, 63);
         builder = new DocIdSetBuilder(100, terms);
@@ -316,7 +316,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
         set = builder.Build();
         AssertTrue(set is BitDocIdSet);
         // it thinks the same doc was added twice
-        AssertEquals(1, set.GetEnumerator().Cost());
+        AssertEquals(1, set.GetIterator().Cost);
         // incomplete stats
         terms = new DummyTerms(42, -1);
         builder = new DocIdSetBuilder(100, terms);
@@ -340,7 +340,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
 
         DocIdSet result = builder.Build();
         AssertTrue(result is BitDocIdSet);
-        AssertEquals(1000000 >> 6, result.GetEnumerator().Cost());
+        AssertEquals(1000000 >> 6, result.GetIterator().Cost);
     }
 
     private class DummyTerms : Terms
@@ -353,49 +353,61 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numValues = numValues;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             throw new NotSupportedException();
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumTotalTermFreq()
+        public override long SumTotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumDocFreq()
+        public override long SumDocFreq => numValues;
+
+        public override int DocCount => docCount;
+
+        public override bool HasFreqs
         {
-            return numValues;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
+        public override bool HasOffsets
         {
-            return docCount;
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override bool HasFreqs()
+        public override bool HasPositions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override bool HasOffsets()
+        public override bool HasPayloads
         {
-            throw new NotSupportedException();
-        }
-
-        public override bool HasPositions()
-        {
-            throw new NotSupportedException();
-        }
-
-        public override bool HasPayloads()
-        {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -414,39 +426,48 @@ public class TestDocIdSetBuilder : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override byte[] GetMinPackedValue()
+        public override byte[] MinPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override byte[] GetMaxPackedValue()
+        public override byte[] MaxPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumDimensions()
+        public override int NumDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumIndexDimensions()
+        public override int NumIndexDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetBytesPerDimension()
+        public override int BytesPerDimension
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Size()
-        {
-            return numPoints;
-        }
+        public override long Count => numPoints;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
     }
 }

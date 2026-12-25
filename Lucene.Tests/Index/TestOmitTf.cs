@@ -66,9 +66,9 @@ public class TestOmitTf : LuceneTestCase
         // flush
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        FieldInfos fi = reader.GetFieldInfos();
-        AssertEquals("OmitTermFreqAndPositions field bit should not be set.", IndexOptions.DocsAndFreqsAndPositions, fi.FieldInfo("f1").GetIndexOptions());
-        AssertEquals("OmitTermFreqAndPositions field bit should be set.", IndexOptions.Docs, fi.FieldInfo("f2").GetIndexOptions());
+        FieldInfos fi = reader.FieldInfos;
+        AssertEquals("OmitTermFreqAndPositions field bit should not be set.", IndexOptions.DocsAndFreqsAndPositions, fi.GetFieldInfo("f1").IndexOptions);
+        AssertEquals("OmitTermFreqAndPositions field bit should be set.", IndexOptions.Docs, fi.GetFieldInfo("f2").IndexOptions);
         reader.Dispose();
         ram.Dispose();
     }
@@ -89,10 +89,10 @@ public class TestOmitTf : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
-        lmp.SetMergeFactor(2);
+        LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
+        lmp.MergeFactor = 2;
         Document d = new Document();
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
@@ -131,7 +131,7 @@ public class TestOmitTf : LuceneTestCase
          */
         IndexReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new SimpleSimilarity());
+        searcher.Similarity = new SimpleSimilarity();
         Term a = new Term("noTf", term);
         Term b = new Term("tf", term);
         Term c = new Term("noTf", "notf");
@@ -140,7 +140,7 @@ public class TestOmitTf : LuceneTestCase
         TermQuery q2 = new TermQuery(b);
         TermQuery q3 = new TermQuery(c);
         TermQuery q4 = new TermQuery(d);
-        PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
+        PhraseQuery pq = new PhraseQuery(a.Field, a.Bytes, c.Bytes);
         Exception expected = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             searcher.Search(pq, 10);
@@ -277,7 +277,7 @@ public class TestOmitTf : LuceneTestCase
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
-        AssertEquals(ir.DocFreq(new Term("foo", new BytesRef("bar"))), ir.TotalTermFreq(new Term("foo", new BytesRef("bar"))));
+        AssertEquals(ir.GetDocFreq(new Term("foo", new BytesRef("bar"))), ir.GetTotalTermFreq(new Term("foo", new BytesRef("bar"))));
         AssertEquals(ir.GetSumDocFreq("foo"), ir.GetSumTotalTermFreq("foo"));
         ir.Dispose();
         dir.Dispose();
@@ -286,10 +286,7 @@ public class TestOmitTf : LuceneTestCase
     private abstract class ScoreAssertingCollector : SimpleCollector
     {
         internal Scorable scorer;
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
 
         public override void SetScorer(Scorable scorer)
         {

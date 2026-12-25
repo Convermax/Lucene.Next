@@ -50,8 +50,8 @@ public class TestPKIndexSplitter : LuceneTestCase
         splitter.Split();
         IndexReader ir1 = DirectoryReader.Open(dir1);
         IndexReader ir2 = DirectoryReader.Open(dir2);
-        AssertEquals(leftCount, ir1.NumDocs());
-        AssertEquals(rightCount, ir2.NumDocs());
+        AssertEquals(leftCount, ir1.NumDocs);
+        AssertEquals(rightCount, ir2.NumDocs);
         CheckContents(ir1, "1");
         CheckContents(ir2, "2");
         ir1.Dispose();
@@ -63,11 +63,11 @@ public class TestPKIndexSplitter : LuceneTestCase
     private void CheckContents(IndexReader ir, string indexname)
     {
         IBits liveDocs = MultiBits.GetLiveDocs(ir);
-        for (int i = 0; i < ir.MaxDoc(); i++)
+        for (int i = 0; i < ir.MaxDoc; i++)
         {
             if (liveDocs == null || liveDocs[i])
             {
-                AssertEquals(indexname, ir.StoredFields().Document(i)["indexname"]);
+                AssertEquals(indexname, ir.GetStoredFields().GetDocument(i)["indexname"]);
             }
         }
     }

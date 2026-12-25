@@ -46,24 +46,21 @@ public sealed class NoMergePolicy : MergePolicy
         return null;
     }
 
-    protected internal override long Size(SegmentCommitInfo info, IMergeContext context)
+    protected internal override long GetSize(SegmentCommitInfo info, IMergeContext context)
     {
         return long.MaxValue;
     }
 
-    public override SizeUnit GetSizeUnit()
-    {
-        return base.GetSizeUnit();
-    }
+    public override SizeUnit SizeUnit => base.SizeUnit;
 
     public override bool KeepFullyDeletedSegment(IOSupplier<CodecReader> readerIOSupplier)
     {
         return base.KeepFullyDeletedSegment(readerIOSupplier);
     }
 
-    public override int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
+    public override int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
-        return base.NumDeletesToMerge(info, delCount, readerSupplier);
+        return base.GetNumDeletesToMerge(info, delCount, readerSupplier);
     }
 
     public override string ToString()

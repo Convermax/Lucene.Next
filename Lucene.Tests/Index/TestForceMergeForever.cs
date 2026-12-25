@@ -16,7 +16,7 @@ public class TestForceMergeForever : LuceneTestCase
 
         protected override void Merge(MergePolicy.OneMerge merge)
         {
-            if (merge.maxNumSegments != -1 && (first || merge.segments.Count == 1))
+            if (merge.maxNumSegments != -1 && (first || merge.Segments.Count == 1))
             {
                 first = false;
                 if (Verbose)
@@ -41,7 +41,7 @@ public class TestForceMergeForever : LuceneTestCase
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         MyIndexWriter w = new MyIndexWriter(d, iwc);
         // Try to make an index that requires merging:
-        w.GetConfig().SetMaxBufferedDocs(TestUtil.NextInt(Random(), 2, 11));
+        w.Config.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 2, 11));
         int numStartDocs = AtLeast(20);
         LineFileDocs docs = new LineFileDocs(Random());
         for (int docIDX = 0; docIDX < numStartDocs; docIDX++)
@@ -49,7 +49,7 @@ public class TestForceMergeForever : LuceneTestCase
             w.AddDocument(docs.NextDoc());
         }
 
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
+        MergePolicy mp = w.Config.MergePolicy;
         int mergeAtOnce = 1 + w.CloneSegmentInfos().Count();
         if (mp is TieredMergePolicy)
         {
@@ -57,7 +57,7 @@ public class TestForceMergeForever : LuceneTestCase
         }
         else if (mp is LogMergePolicy)
         {
-            ((LogMergePolicy)mp).SetMergeFactor(mergeAtOnce);
+            ((LogMergePolicy)mp).MergeFactor = mergeAtOnce;
         }
         else
         {
@@ -68,7 +68,7 @@ public class TestForceMergeForever : LuceneTestCase
         }
 
         AtomicBoolean doStop = new AtomicBoolean();
-        w.GetConfig().SetMaxBufferedDocs(2);
+        w.Config.SetMaxBufferedDocs(2);
         ThreadWrapper t = new AnonymousThreadWrapper(doStop, w, numStartDocs, docs);
         t.Start();
         w.ForceMerge(1);

@@ -33,22 +33,22 @@ public class OpenRangeQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is TermRangeQueryNode rangeNode)
         {
-            FieldQueryNode lowerNode = rangeNode.GetLowerBound();
-            FieldQueryNode upperNode = rangeNode.GetUpperBound();
-            ICharSequence lowerText = lowerNode.GetText();
-            ICharSequence upperText = upperNode.GetText();
-            if (OpenRangeToken.Equals(upperNode.GetTextAsString()) && (!(upperText is UnescapedCharSequence) || !((UnescapedCharSequence)(upperText)).WasEscaped(0)))
+            FieldQueryNode lowerNode = rangeNode.LowerBound;
+            FieldQueryNode upperNode = rangeNode.UpperBound;
+            ICharSequence lowerText = lowerNode.Text;
+            ICharSequence upperText = upperNode.Text;
+            if (OpenRangeToken.Equals(upperNode.TextAsString) && (!(upperText is UnescapedCharSequence) || !((UnescapedCharSequence)(upperText)).WasEscaped(0)))
             {
                 upperText = "";
             }
 
-            if (OpenRangeToken.Equals(lowerNode.GetTextAsString()) && (!(lowerText is UnescapedCharSequence) || !((UnescapedCharSequence)(lowerText)).WasEscaped(0)))
+            if (OpenRangeToken.Equals(lowerNode.TextAsString) && (!(lowerText is UnescapedCharSequence) || !((UnescapedCharSequence)(lowerText)).WasEscaped(0)))
             {
                 lowerText = "";
             }
 
-            lowerNode.SetText(lowerText);
-            upperNode.SetText(upperText);
+            lowerNode.Text = lowerText;
+            upperNode.Text = upperText;
         }
 
         return node;

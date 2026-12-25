@@ -7,7 +7,7 @@ public class TestRemoveDuplicatesTokenFilterFactory : BaseTokenStreamFactoryTest
     public static Token Tok(int pos, string t, int start, int end)
     {
         Token tok = new Token(t, start, end);
-        tok.SetPositionIncrement(pos);
+        tok.PositionIncrement = pos;
         return tok;
     }
 

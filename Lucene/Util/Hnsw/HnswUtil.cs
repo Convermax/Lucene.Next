@@ -29,7 +29,7 @@ public class HnswUtil
     /// </summary>
     internal static bool IsRooted(HnswGraph knnValues)
     {
-        for (int level = 0; level < knnValues.NumLevels(); level++)
+        for (int level = 0; level < knnValues.NumLevels; level++)
         {
             if (Components(knnValues, level, null, 0).Count > 1)
             {
@@ -58,27 +58,27 @@ public class HnswUtil
     /// </summary>
     internal static IList<int> ComponentSizes(HnswGraph hnsw, int level)
     {
-        return Components(hnsw, level, null, 0).Stream().Map(v => v.size).ToList();
+        return Components(hnsw, level, null, 0).Stream().Map(v => v.Size).ToList();
     }
 
     // Finds orphaned components on the graph level.
     internal static IList<Component> Components(HnswGraph hnsw, int level, FixedBitSet notFullyConnected, int maxConn)
     {
         IList<Component> components = new List<Component>();
-        FixedBitSet connectedNodes = new FixedBitSet(hnsw.Size());
-        if (Asserts.Enabled && !(hnsw.Size() == hnsw.GetNodesOnLevel(0).Size()))
+        FixedBitSet connectedNodes = new FixedBitSet(hnsw.Count);
+        if (Asserts.Enabled && !(hnsw.Count == hnsw.GetNodesOnLevel(0).Count))
             throw new InvalidOperationException("hnsw.Count==hnsw.GetNodesOnLevel(0).Count");
         int total = 0;
-        if (level >= hnsw.NumLevels())
+        if (level >= hnsw.NumLevels)
         {
-            throw new ArgumentException("Level " + level + " too large for graph with " + hnsw.NumLevels() + " levels");
+            throw new ArgumentException("Level " + level + " too large for graph with " + hnsw.NumLevels + " levels");
         }
 
         HnswGraph.NodesIterator entryPoints;
         // System.out.println("components level=" + level);
-        if (level == hnsw.NumLevels() - 1)
+        if (level == hnsw.NumLevels - 1)
         {
-            entryPoints = new HnswGraph.ArrayNodesIterator(new int[] { hnsw.EntryNode() });
+            entryPoints = new HnswGraph.ArrayNodesIterator(new int[] { hnsw.EntryNode });
         }
         else
         {
@@ -89,7 +89,7 @@ public class HnswUtil
         {
             int entryPointinner = entryPoints.NextInt();
             Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, entryPointinner);
-            total += component.size;
+            total += component.Size;
         }
 
         int entryPoint;
@@ -113,11 +113,11 @@ public class HnswUtil
             while (nextClear != NoMoreDocs)
             {
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
-                if (Asserts.Enabled && !(component.size > 0))
+                if (Asserts.Enabled && !(component.Size > 0))
                     throw new InvalidOperationException("component.Count>0");
                 components.Add(component);
-                total += component.size;
-                nextClear = connectedNodes.NextClearBit(component.start);
+                total += component.Size;
+                nextClear = connectedNodes.NextClearBit(component.Start);
             }
         }
         else
@@ -132,17 +132,17 @@ public class HnswUtil
                 }
 
                 Component component = MarkRooted(hnsw, level, connectedNodes, notFullyConnected, maxConn, nextClear);
-                if (Asserts.Enabled && !(component.start == nextClear))
+                if (Asserts.Enabled && !(component.Start == nextClear))
                     throw new InvalidOperationException("component.Start()==nextClear");
-                if (Asserts.Enabled && !(component.size > 0))
+                if (Asserts.Enabled && !(component.Size > 0))
                     throw new InvalidOperationException("component.Count>0");
                 components.Add(component);
-                total += component.size;
+                total += component.Size;
             }
         }
 
-        if (Asserts.Enabled && !(total == hnsw.GetNodesOnLevel(level).Size()))
-            throw new InvalidOperationException("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Size());
+        if (Asserts.Enabled && !(total == hnsw.GetNodesOnLevel(level).Count))
+            throw new InvalidOperationException("total=" + total + " level nodes on level " + level + " = " + hnsw.GetNodesOnLevel(level).Count);
         return components;
     }
 
@@ -171,7 +171,7 @@ public class HnswUtil
         ArrayDeque<int> stack = new ArrayDeque<int>();
         stack.Push(entryPoint);
         int count = 0;
-        while (!stack.IsEmpty())
+        while (!stack.IsEmpty)
         {
             int node = stack.Pop();
             if (connectedNodes[node])
@@ -212,10 +212,10 @@ public class HnswUtil
     /// </summary>
     public static bool GraphIsRooted(IndexReader reader, string vectorField)
     {
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            CodecReader codecReader = (CodecReader)FilterLeafReader.Unwrap(ctx.Reader());
-            KnnVectorsReader vectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(vectorField);
+            CodecReader codecReader = (CodecReader)FilterLeafReader.Unwrap(ctx.Reader);
+            KnnVectorsReader vectorsReader = codecReader.VectorReader.UnwrapReaderForField(vectorField);
             if (vectorsReader is IHnswGraphProvider hgp)
             {
                 HnswGraph graph = hgp.GetGraph(vectorField);
@@ -239,9 +239,9 @@ public class HnswUtil
     /// other node in the component. See https://en.wikipedia.org/wiki/Component_(graph_theory). Such a
     /// graph is said to be "fully connected" <i>iff</i> it has a single component, or it is empty.
     /// </summary>
-    /// <param name = "start">the lowest-numbered node in the component</param>
-    /// <param name = "size">the number of nodes in the component</param>
-    internal record Component(int start, int size)
+    /// <param name = "Start">the lowest-numbered node in the component</param>
+    /// <param name = "Size">the number of nodes in the component</param>
+    internal record Component(int Start, int Size)
     {
     }
 }

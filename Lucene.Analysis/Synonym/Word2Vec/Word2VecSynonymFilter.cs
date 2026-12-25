@@ -44,16 +44,16 @@ public sealed class Word2VecSynonymFilter : TokenFilter
 
     public override bool IncrementToken()
     {
-        if (!synonymBuffer.IsEmpty())
+        if (!synonymBuffer.IsEmpty)
         {
             TermAndBoost synonym = synonymBuffer.PollFirst();
             ClearAttributes();
             RestoreState(this.lastState);
             termAtt.SetEmpty();
-            termAtt.Append(synonym.term.Utf8ToString());
-            typeAtt.SetType(SynonymGraphFilter.TypeSynonym);
-            posLenAtt.SetPositionLength(1);
-            posIncrementAtt.SetPositionIncrement(0);
+            termAtt.Append(synonym.Term.Utf8ToString());
+            typeAtt.Type = SynonymGraphFilter.TypeSynonym;
+            posLenAtt.PositionLength = 1;
+            posIncrementAtt.PositionIncrement = 0;
             return true;
         }
 

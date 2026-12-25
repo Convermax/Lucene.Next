@@ -34,10 +34,7 @@ internal sealed class DocValuesOverlayMerger
         }
     }
 
-    internal int DocID()
-    {
-        return docID;
-    }
+    internal int DocID => docID;
 
     /// <summary>
     /// Index of the layer supplying the current value, or -1 if the current doc has no value.
@@ -82,17 +79,20 @@ internal sealed class DocValuesOverlayMerger
         return winner != -1;
     }
 
-    internal long Cost()
+    internal long Cost
     {
-        // Over-estimates the union (a doc in several layers counts once per layer); cost() is only an
-        // upper-bound hint.
-        long cost = 0;
-        foreach (DocValuesIterator layer in layers)
+        get
         {
-            cost += layer.Cost();
-        }
+            // Over-estimates the union (a doc in several layers counts once per layer); Cost is only an
+            // upper-bound hint.
+            long cost = 0;
+            foreach (DocValuesIterator layer in layers)
+            {
+                cost += layer.Cost;
+            }
 
-        return cost;
+            return cost;
+        }
     }
 
     /// <summary>

@@ -77,19 +77,13 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
     /// Returns the field of this term. The field indicates the part of a document which this term came
     /// from.
     /// </summary>
-    public string Field()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     /// <summary>
     /// Returns the text of this term. In the case of words, this is simply the text of the word. In
     /// the case of dates and other types, this is an encoding of the object as a string.
     /// </summary>
-    public string Text()
-    {
-        return ToString(bytes);
-    }
+    public string Text => ToString(bytes);
 
     /// <summary>
     /// Returns human-readable form of the term text. If the term is not unicode, the raw bytes will be
@@ -103,7 +97,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
         //CharsetDecoder decoder = StandardCharsets.Utf8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
         try
         {
-            return decoder.GetString(termText.bytes, termText.offset, termText.length);
+            return decoder.GetString(termText.Bytes, termText.Offset, termText.Length);
             //return decoder.Decode(ByteBuffer.Wrap(termText.bytes, termText.offset, termText.length)).ToString();
         }
         catch (DecoderFallbackException)
@@ -115,10 +109,7 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
     /// <summary>
     /// Returns the bytes of this term, these should not be modified.
     /// </summary>
-    public BytesRef Bytes()
-    {
-        return bytes;
-    }
+    public BytesRef Bytes => bytes;
 
     public override bool Equals(object obj)
     {
@@ -194,13 +185,10 @@ public sealed class Term : IComparable<Term>, IEquatable<object>, IAccountable
 
     public override string ToString()
     {
-        return field + ":" + Text();
+        return field + ":" + Text;
     }
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.bytes.Length + RamUsageEstimator.NumBytesArrayHeader) : 0L);
-    }
+    public long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(this.field) + (bytes != null ? RamUsageEstimator.AlignObjectSize(bytes.Bytes.Length + RamUsageEstimator.NumBytesArrayHeader) : 0L);
 
     public BytesRef this[string fld]
     {

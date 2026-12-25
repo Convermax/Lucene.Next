@@ -7,11 +7,7 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface ITermFrequencyAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Set the custom term frequency of the current term within one document.
+    /// Gets or sets the custom term frequency of the current term within one document.
     /// </summary>
-    void SetTermFrequency(int termFrequency);
-    /// <summary>
-    /// Returns the custom term frequency.
-    /// </summary>
-    int GetTermFrequency();
+    int TermFrequency { get; set; }
 }

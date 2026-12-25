@@ -15,8 +15,8 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     /// </summary>
     public class InputOutput<T>
     {
-        public IntsRef input;
-        public T output;
+        public IntsRef Input;
+        public T Output;
     }
 
     /// <summary>
@@ -25,14 +25,11 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     /// </summary>
     public IntsRefFSTEnum(FST<T> fst) : base(fst)
     {
-        result.input = current;
-        current.offset = 1;
+        result.Input = current;
+        current.Offset = 1;
     }
 
-    public InputOutput<T> Current()
-    {
-        return result;
-    }
+    public InputOutput<T> Current => result;
 
     public InputOutput<T> Next()
     {
@@ -47,7 +44,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekCeil(IntsRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         base.DoSeekCeil();
         return SetResult();
     }
@@ -58,7 +55,7 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekFloor(IntsRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         base.DoSeekFloor();
         return SetResult();
     }
@@ -71,10 +68,10 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
     public InputOutput<T> SeekExact(IntsRef target)
     {
         this.target = target;
-        targetLength = target.length;
+        targetLength = target.Length;
         if (DoSeekExact())
         {
-            if (Asserts.Enabled && !(upto == 1 + target.length))
+            if (Asserts.Enabled && !(upto == 1 + target.Length))
                 throw new InvalidOperationException("upto==1+target.length");
             return SetResult();
         }
@@ -84,32 +81,34 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
         }
     }
 
-    protected override int GetTargetLabel()
+    protected override int TargetLabel
     {
-        if (upto - 1 == target.length)
+        get
         {
-            return FST.EndLabel;
-        }
-        else
-        {
-            return target.ints[target.offset + upto - 1];
+            if (upto - 1 == target.Length)
+            {
+                return FST.EndLabel;
+            }
+            else
+            {
+                return target.Ints[target.Offset + upto - 1];
+            }
         }
     }
 
-    protected override int GetCurrentLabel()
+    protected override int CurrentLabel
     {
-        // current.offset fixed at 1
-        return current.ints[upto];
-    }
-
-    protected override void SetCurrentLabel(int label)
-    {
-        current.ints[upto] = label;
+        get
+        {
+            // current.offset fixed at 1
+            return current.Ints[upto];
+        }
+        set => current.Ints[upto] = value;
     }
 
     protected override void Grow()
     {
-        current.ints = ArrayUtil.Grow(current.ints, upto + 1);
+        current.Ints = ArrayUtil.Grow(current.Ints, upto + 1);
     }
 
     private InputOutput<T> SetResult()
@@ -120,8 +119,8 @@ public sealed class IntsRefFSTEnum<T> : FSTEnum<T>
         }
         else
         {
-            current.length = upto - 1;
-            result.output = output[upto];
+            current.Length = upto - 1;
+            result.Output = output[upto];
             return result;
         }
     }

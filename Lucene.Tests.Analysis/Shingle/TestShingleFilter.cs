@@ -1406,9 +1406,9 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         int[] endOffsets = new int[tokensToCompare.Length];
         for (int i = 0; i < tokensToCompare.Length; i++)
         {
-            text[i] = new string(tokensToCompare[i].Buffer, 0, tokensToCompare[i].Length());
-            startOffsets[i] = tokensToCompare[i].StartOffset();
-            endOffsets[i] = tokensToCompare[i].EndOffset();
+            text[i] = new string(tokensToCompare[i].Buffer, 0, tokensToCompare[i].Length);
+            startOffsets[i] = tokensToCompare[i].StartOffset;
+            endOffsets[i] = tokensToCompare[i].EndOffset;
         }
 
         AssertTokenStreamContents(filter, text, startOffsets, endOffsets, types, positionIncrements);
@@ -1424,7 +1424,7 @@ public class TestShingleFilter : BaseTokenStreamTestCase
         Token token = new Token();
         token.SetOffset(start, offset);
         token.CopyBuffer(term.ToCharArray(), 0, term.Length);
-        token.SetPositionIncrement(positionIncrement);
+        token.PositionIncrement = positionIncrement;
         return token;
     }
 
@@ -1561,13 +1561,13 @@ public class TestShingleFilter : BaseTokenStreamTestCase
     public virtual void TestPositionLength()
     {
         Analyzer a = new AnonymousAnalyzer3();
-        AssertTokenStreamContents(a.TokenStream("", "to be or not to be"), new string[] { "to be or not", "be or not to", "or not to be" }, new int[] { 0, 3, 6 }, new int[] { 12, 15, 18 }, null, new int[] { 1, 1, 1 }, new int[] { 1, 1, 1 }, 18, false);
+        AssertTokenStreamContents(a.GetTokenStream("", "to be or not to be"), new string[] { "to be or not", "be or not to", "or not to be" }, new int[] { 0, 3, 6 }, new int[] { 12, 15, 18 }, null, new int[] { 1, 1, 1 }, new int[] { 1, 1, 1 }, 18, false);
         a = new AnonymousAnalyzer4();
-        AssertTokenStreamContents(a.TokenStream("", "to be or not to be"), new string[] { "to be", "to be or", "to be or not", "be or", "be or not", "be or not to", "or not", "or not to", "or not to be", "not to", "not to be", "to be" }, new int[] { 0, 0, 0, 3, 3, 3, 6, 6, 6, 9, 9, 13 }, new int[] { 5, 8, 12, 8, 12, 15, 12, 15, 18, 15, 18, 18 }, null, new int[] { 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1 }, new int[] { 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 1 }, 18, false);
+        AssertTokenStreamContents(a.GetTokenStream("", "to be or not to be"), new string[] { "to be", "to be or", "to be or not", "be or", "be or not", "be or not to", "or not", "or not to", "or not to be", "not to", "not to be", "to be" }, new int[] { 0, 0, 0, 3, 3, 3, 6, 6, 6, 9, 9, 13 }, new int[] { 5, 8, 12, 8, 12, 15, 12, 15, 18, 15, 18, 18 }, null, new int[] { 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1 }, new int[] { 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 1 }, 18, false);
         a = new AnonymousAnalyzer5();
-        AssertTokenStreamContents(a.TokenStream("", "to be or not to be"), new string[] { "to be or", "to be or not", "be or not", "be or not to", "or not to", "or not to be", "not to be" }, new int[] { 0, 0, 3, 3, 6, 6, 9 }, new int[] { 8, 12, 12, 15, 15, 18, 18 }, null, new int[] { 1, 0, 1, 0, 1, 0, 1, 0 }, new int[] { 1, 2, 1, 2, 1, 2, 1, 2 }, 18, false);
+        AssertTokenStreamContents(a.GetTokenStream("", "to be or not to be"), new string[] { "to be or", "to be or not", "be or not", "be or not to", "or not to", "or not to be", "not to be" }, new int[] { 0, 0, 3, 3, 6, 6, 9 }, new int[] { 8, 12, 12, 15, 15, 18, 18 }, null, new int[] { 1, 0, 1, 0, 1, 0, 1, 0 }, new int[] { 1, 2, 1, 2, 1, 2, 1, 2 }, 18, false);
         a = new AnonymousAnalyzer6();
-        AssertTokenStreamContents(a.TokenStream("", "to be or not to be"), new string[] { "to be or", "to be or not", "to be or not to", "be or not", "be or not to", "be or not to be", "or not to", "or not to be", "not to be" }, new int[] { 0, 0, 0, 3, 3, 3, 6, 6, 9, 9 }, new int[] { 8, 12, 15, 12, 15, 18, 15, 18, 18 }, null, new int[] { 1, 0, 0, 1, 0, 0, 1, 0, 1, 0 }, new int[] { 1, 2, 3, 1, 2, 3, 1, 2, 1 }, 18, false);
+        AssertTokenStreamContents(a.GetTokenStream("", "to be or not to be"), new string[] { "to be or", "to be or not", "to be or not to", "be or not", "be or not to", "be or not to be", "or not to", "or not to be", "not to be" }, new int[] { 0, 0, 0, 3, 3, 3, 6, 6, 9, 9 }, new int[] { 8, 12, 15, 12, 15, 18, 15, 18, 18 }, null, new int[] { 1, 0, 0, 1, 0, 0, 1, 0, 1, 0 }, new int[] { 1, 2, 3, 1, 2, 3, 1, 2, 1 }, 18, false);
     }
 
     private sealed class AnonymousAnalyzer3 : Analyzer

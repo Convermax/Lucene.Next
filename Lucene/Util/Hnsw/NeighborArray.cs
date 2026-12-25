@@ -204,16 +204,13 @@ public class NeighborArray
         InsertSortedInternal(null);
     }
 
-    public virtual int Size()
-    {
-        return size;
-    }
+    public virtual int Count => size;
 
     /// <summary>
     /// Direct access to the internal list of node ids; provided for efficient writing of the graph
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public virtual int[] Nodes()
+    public virtual int[] GetNodes()
     {
         return nodes;
     }
@@ -373,8 +370,5 @@ public class NeighborArray
         return false;
     }
 
-    public virtual int MaxSize()
-    {
-        return maxSize;
-    }
+    public virtual int MaxSize => maxSize;
 }

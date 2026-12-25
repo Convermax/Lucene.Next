@@ -20,22 +20,16 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
             return float.PositiveInfinity;
         }
 
-        public override int DocID()
-        {
-            return idx;
-        }
+        public override int DocID => idx;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator(this);
         }
 
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return this.pclass.idx;
-            }
+            public override int DocID => this.pclass.idx;
 
             public override int NextDoc()
             {
@@ -48,10 +42,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
                 return this.pclass.idx < scores.Length ? this.pclass.idx : NoMoreDocs;
             }
 
-            public override long Cost()
-            {
-                return scores.Length;
-            }
+            public override long Cost => scores.Length;
 
             private readonly SimpleScorer pclass;
             public AnonymousDocIdSetIterator(SimpleScorer pclass)
@@ -98,19 +89,19 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
         Scorer s = new SimpleScorer();
         TopDocsCollector<ScoreDoc> tdc = new TopScoreDocCollectorManager(scores.Length, null, int.MaxValue).NewCollector();
         ICollector c = new PositiveScoresOnlyCollector(tdc);
-        ILeafCollector ac = c.GetLeafCollector(ir.Leaves()[0]);
+        ILeafCollector ac = c.GetLeafCollector(ir.Leaves[0]);
         ac.SetScorer(s);
-        while (s.GetEnumerator().NextDoc() != DocIdSetIterator.NoMoreDocs)
+        while (s.GetIterator().NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
             ac.Collect(0);
         }
 
-        TopDocs td = tdc.TopDocs();
-        ScoreDoc[] sd = td.scoreDocs;
-        AssertEquals(numPositiveScores, td.totalHits.value);
+        TopDocs td = tdc.GetTopDocs();
+        ScoreDoc[] sd = td.ScoreDocs;
+        AssertEquals(numPositiveScores, td.TotalHits.Value);
         for (int i = 0; i < sd.Length; i++)
         {
-            AssertTrue("only positive scores should return: " + sd[i].score, sd[i].score > 0);
+            AssertTrue("only positive scores should return: " + sd[i].Score, sd[i].Score > 0);
         }
 
         ir.Dispose();

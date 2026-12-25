@@ -9,12 +9,12 @@ public class TestMaxClauseLimit : LuceneTestCase
 {
     public virtual void TestIllegalArgumentExceptionOnZero()
     {
-        int current = IndexSearcher.GetMaxClauseCount();
+        int current = IndexSearcher.MaxClauseCount;
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            IndexSearcher.SetMaxClauseCount(0);
+            IndexSearcher.MaxClauseCount = 0;
         });
-        AssertEquals("attempt to change to 0 should have failed w/o modifying", current, IndexSearcher.GetMaxClauseCount());
+        AssertEquals("attempt to change to 0 should have failed w/o modifying", current, IndexSearcher.MaxClauseCount);
     }
 
     public virtual void TestFlattenInnerDisjunctionsWithMoreThan1024Terms()

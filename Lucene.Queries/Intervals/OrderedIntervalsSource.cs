@@ -58,21 +58,21 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         return new OrderedIntervalIterator(iterators, onMatch);
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int minExtent = 0;
-        foreach (IntervalsSource subSource in subSources)
+        get
         {
-            minExtent += subSource.MinExtent();
+            int minExtent = 0;
+            foreach (IntervalsSource subSource in subSources)
+            {
+                minExtent += subSource.MinExtent;
+            }
+
+            return minExtent;
         }
-
-        return minExtent;
     }
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
@@ -110,15 +110,9 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
             this.onMatch = onMatch;
         }
 
-        public override int Start()
-        {
-            return start;
-        }
+        public override int Start => start;
 
-        public override int End()
-        {
-            return end;
-        }
+        public override int End => end;
 
         // Each pass through the outer loop is a 'round': the candidates that share the same last
         // sub-interval, from widest to narrowest. The narrowest candidate that onMatch accepts is
@@ -132,7 +126,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
         rounds:
             while (true)
             {
-                int prevEnd = subIterators[currentIndex - 1].End();
+                int prevEnd = subIterators[currentIndex - 1].End;
                 while (true)
                 {
                     if (prevEnd >= lastStart)
@@ -155,7 +149,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     IntervalIterator current = subIterators[currentIndex];
                     // once a candidate has been looked at, lastStart is the start of its last sub-interval,
                     // and a sub-interval that is already past the previous one is kept rather than advanced
-                    if (lastStart != int.MaxValue && current.Start() > prevEnd)
+                    if (lastStart != int.MaxValue && current.Start > prevEnd)
                     {
                         break;
                     }
@@ -163,7 +157,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     int currentStart;
                     do
                     {
-                        if (current.End() >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NoMoreIntervals)
+                        if (current.End >= lastStart || (currentStart = current.NextInterval()) == IntervalIterator.NoMoreIntervals)
                         {
                             if (Finished(lastStart))
                             {
@@ -177,11 +171,11 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     }
                     while (currentStart <= prevEnd);
                     currentIndex++;
-                    prevEnd = current.End();
+                    prevEnd = current.End;
                 }
 
                 var first = subIterators[0];
-                int candidateStart = first.Start();
+                int candidateStart = first.Start;
                 if (candidateStart == NoMoreIntervals)
                 {
                     start = candidateStart;
@@ -190,13 +184,13 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 }
 
                 var last = subIterators[subIterators.Count - 1];
-                int candidateEnd = last.End();
+                int candidateEnd = last.End;
                 int candidateSlop = candidateEnd - candidateStart + 1;
                 // use indexed loop since this is always a random access capable list to avoid allocations
                 // in a hot nested loop
                 for (int j = 0, n = subIterators.Count; j < n; j++)
                 {
-                    candidateSlop -= subIterators[j].Width();
+                    candidateSlop -= subIterators[j].Width;
                 }
 
                 if (onMatch(candidateSlop))
@@ -213,7 +207,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
                     return start;
                 }
 
-                lastStart = last.Start();
+                lastStart = last.Start;
             }
         }
 
@@ -224,10 +218,7 @@ internal class OrderedIntervalsSource : MinimizingConjunctionIntervalsSource
             return start != NoMoreIntervals || lastStart == int.MaxValue;
         }
 
-        public override int Gaps()
-        {
-            return slop;
-        }
+        public override int Gaps => slop;
 
         protected override void Reset()
         {

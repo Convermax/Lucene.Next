@@ -17,9 +17,9 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
         this.mergeState = mergeState;
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
-        MultiTerms terms = (MultiTerms)@in.Terms(field);
+        MultiTerms terms = (MultiTerms)@in.GetTerms(field);
         if (terms == null)
         {
             return null;
@@ -40,9 +40,9 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
             this.mergeState = mergeState;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
-            TermsEnum iterator = @in.GetEnumerator();
+            TermsEnum iterator = @in.GetIterator();
             if (iterator == TermsEnum.Empty)
             {
                 // LUCENE-6826
@@ -54,24 +54,36 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
             }
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumTotalTermFreq()
+        public override long SumTotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long GetSumDocFreq()
+        public override long SumDocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetDocCount()
+        public override int DocCount
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 
@@ -85,17 +97,23 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
             this.mergeState = mergeState;
         }
 
-        public override int DocFreq()
+        public override int DocFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long TotalTermFreq()
+        public override long TotalTermFreq
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
             MappingMultiPostingsEnum mappingDocsAndPositionsEnum;
             if (reuse is MappingMultiPostingsEnum postings)
@@ -114,7 +132,7 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
                 mappingDocsAndPositionsEnum = new MappingMultiPostingsEnum(field, mergeState);
             }
 
-            MultiPostingsEnum docsAndPositionsEnum = (MultiPostingsEnum)@in.Postings(mappingDocsAndPositionsEnum.multiDocsAndPositionsEnum, flags);
+            MultiPostingsEnum docsAndPositionsEnum = (MultiPostingsEnum)@in.GetPostings(mappingDocsAndPositionsEnum.multiDocsAndPositionsEnum, flags);
             mappingDocsAndPositionsEnum.Reset(docsAndPositionsEnum);
             return mappingDocsAndPositionsEnum;
         }

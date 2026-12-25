@@ -25,10 +25,7 @@ public class SerbianAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop words set.
     /// </summary>
     /// <returns>default stop words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return SerbianAnalyzer.DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => SerbianAnalyzer.DefaultSetHolder.DefaultStopSet;
 
     /// <summary>
     /// Atomically loads the DefaultStopSet in a lazy fashion once the outer class accesses the

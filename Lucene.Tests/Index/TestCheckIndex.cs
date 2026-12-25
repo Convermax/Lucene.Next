@@ -55,7 +55,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             config.SetIndexSort(new Sort(new SortField("sort_field", SortFieldType.Int, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
-            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, config.GetMergePolicy()));
+            config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.Instance, config.MergePolicy));
             using (IndexWriter w = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
@@ -81,7 +81,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                     FieldType ft = new FieldType(TextField.TypeNotStored);
                     ft.SetStoreTermVectors(true);
                     ft.SetStoreTermVectorPositions(true);
-                    ft.SetStoreTermVectorPayloads(true);
+                    ft.StoreTermVectorPayloads = true;
                     doc.Add(new Field("termvector", new CannedTokenStream(token1, token2), ft));
                     w.AddDocument(doc);
                 }
@@ -94,58 +94,58 @@ public class TestCheckIndex : BaseTestCheckIndex
 
             MemoryStream output = new MemoryStream();
             CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MinLevelForIntegrityChecks, true, true, output);
-            AssertEquals(1, status.segmentInfos.Count);
-            CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
+            AssertEquals(1, status.SegmentInfos.Count);
+            CheckIndex.Status.SegmentInfoStatus segStatus = status.SegmentInfos[0];
             // confirm live docs testing status
-            AssertEquals(0, segStatus.liveDocStatus.numDeleted);
+            AssertEquals(0, segStatus.LiveDocStatus.NumDeleted);
             AssertTrue(output.ToString(UTF8).Contains("test: check live docs"));
-            AssertNull(segStatus.liveDocStatus.error);
+            AssertNull(segStatus.LiveDocStatus.Error);
             // confirm field infos testing status
-            AssertEquals(9, segStatus.fieldInfoStatus.totFields);
+            AssertEquals(9, segStatus.FieldInfoStatus.TotFields);
             AssertTrue(output.ToString(UTF8).Contains("test: field infos"));
-            AssertNull(segStatus.fieldInfoStatus.error);
+            AssertNull(segStatus.FieldInfoStatus.Error);
             // confirm field norm (from term vector) testing status
-            AssertEquals(1, segStatus.fieldNormStatus.totFields);
+            AssertEquals(1, segStatus.FieldNormStatus.TotFields);
             AssertTrue(output.ToString(UTF8).Contains("test: field norms"));
-            AssertNull(segStatus.fieldNormStatus.error);
+            AssertNull(segStatus.FieldNormStatus.Error);
             // confirm term index testing status
-            AssertTrue(segStatus.termIndexStatus.termCount > 0);
-            AssertTrue(segStatus.termIndexStatus.totFreq > 0);
-            AssertTrue(segStatus.termIndexStatus.totPos > 0);
+            AssertTrue(segStatus.TermIndexStatus.TermCount > 0);
+            AssertTrue(segStatus.TermIndexStatus.TotFreq > 0);
+            AssertTrue(segStatus.TermIndexStatus.TotPos > 0);
             AssertTrue(output.ToString(UTF8).Contains("test: terms, freq, prox"));
-            AssertNull(segStatus.termIndexStatus.error);
+            AssertNull(segStatus.TermIndexStatus.Error);
             // confirm stored field testing status
             // add storedField from tombstone doc
-            AssertEquals(liveDocCount + 1, segStatus.storedFieldStatus.docCount);
-            AssertEquals(2 * liveDocCount, segStatus.storedFieldStatus.totFields);
+            AssertEquals(liveDocCount + 1, segStatus.StoredFieldStatus.DocCount);
+            AssertEquals(2 * liveDocCount, segStatus.StoredFieldStatus.TotFields);
             AssertTrue(output.ToString(UTF8).Contains("test: stored fields"));
-            AssertNull(segStatus.storedFieldStatus.error);
+            AssertNull(segStatus.StoredFieldStatus.Error);
             // confirm term vector testing status
-            AssertEquals(liveDocCount, segStatus.termVectorStatus.docCount);
-            AssertEquals(liveDocCount, segStatus.termVectorStatus.totVectors);
+            AssertEquals(liveDocCount, segStatus.TermVectorStatus.DocCount);
+            AssertEquals(liveDocCount, segStatus.TermVectorStatus.TotVectors);
             AssertTrue(output.ToString(UTF8).Contains("test: term vectors"));
-            AssertNull(segStatus.termVectorStatus.error);
+            AssertNull(segStatus.TermVectorStatus.Error);
             // confirm doc values testing status
-            AssertEquals(3, segStatus.docValuesStatus.totalNumericFields);
-            AssertEquals(1, segStatus.docValuesStatus.totalSkippingIndex);
+            AssertEquals(3, segStatus.DocValuesStatus.TotalNumericFields);
+            AssertEquals(1, segStatus.DocValuesStatus.TotalSkippingIndex);
             AssertTrue(output.ToString(UTF8).Contains("test: docvalues"));
-            AssertNull(segStatus.docValuesStatus.error);
+            AssertNull(segStatus.DocValuesStatus.Error);
             // confirm point values testing status
-            AssertEquals(1, segStatus.pointsStatus.totalValueFields);
-            AssertEquals(liveDocCount, segStatus.pointsStatus.totalValuePoints);
+            AssertEquals(1, segStatus.PointsStatus.TotalValueFields);
+            AssertEquals(liveDocCount, segStatus.PointsStatus.TotalValuePoints);
             AssertTrue(output.ToString(UTF8).Contains("test: points"));
-            AssertNull(segStatus.pointsStatus.error);
+            AssertNull(segStatus.PointsStatus.Error);
             // confirm vector testing status
-            AssertEquals(2 * liveDocCount, segStatus.vectorValuesStatus.totalVectorValues);
-            AssertEquals(2, segStatus.vectorValuesStatus.totalKnnVectorFields);
+            AssertEquals(2 * liveDocCount, segStatus.VectorValuesStatus.TotalVectorValues);
+            AssertEquals(2, segStatus.VectorValuesStatus.TotalKnnVectorFields);
             AssertTrue(output.ToString(UTF8).Contains("test: vectors"));
-            AssertNull(segStatus.vectorValuesStatus.error);
+            AssertNull(segStatus.VectorValuesStatus.Error);
             // confirm index sort testing status
             AssertTrue(output.ToString(UTF8).Contains("test: index sort"));
-            AssertNull(segStatus.indexSortStatus.error);
+            AssertNull(segStatus.IndexSortStatus.Error);
             // confirm soft deletes testing status
             AssertTrue(output.ToString(UTF8).Contains("test: check soft deletes"));
-            AssertNull(segStatus.softDeletesStatus.error);
+            AssertNull(segStatus.SoftDeletesStatus.Error);
         }
     }
 
@@ -239,7 +239,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             using (CheckIndex checkers = new CheckIndex(dir))
             {
                 CheckIndex.Status checkIndexStatus = checkers.DoCheckIndex();
-                AssertTrue(checkIndexStatus.clean);
+                AssertTrue(checkIndexStatus.Clean);
             }
 
             // now corrupt segment 0, which is referenced by only the first commit point, by removing its
@@ -248,7 +248,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             using (CheckIndex checkers = new CheckIndex(dir))
             {
                 CheckIndex.Status checkIndexStatus = checkers.DoCheckIndex();
-                AssertFalse(checkIndexStatus.clean);
+                AssertFalse(checkIndexStatus.Clean);
             }
         }
     }
@@ -287,7 +287,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 // Reading the commit point names the segment whose .si could not be read, and keeps the
                 // root cause.
                 CorruptSegmentInfoException e = ExpectThrows<CorruptSegmentInfoException>(typeof(CorruptSegmentInfoException), () => SegmentInfos.ReadCommit(dir, SegmentInfos.GetLastCommitSegmentsFileName(dir), 0));
-                AssertEquals(corruption, "_1", e.GetSegmentName());
+                AssertEquals(corruption, "_1", e.SegmentName);
                 // the root cause must be the codec's own failure.
                 Exception cause = e.GetCause();
                 AssertNotNull(corruption, cause);
@@ -312,9 +312,9 @@ public class TestCheckIndex : BaseTestCheckIndex
                     checker.SetInfoStream(new StreamWriter(@out, Encoding.UTF8).WithFlush(), false);
                     CheckIndex.Status status = checker.DoCheckIndex();
 
-                    AssertFalse(corruption, status.clean);
-                    AssertTrue(corruption, status.missingSegments);
-                    AssertEquals(corruption, "_1", status.brokenSegmentName);
+                    AssertFalse(corruption, status.Clean);
+                    AssertTrue(corruption, status.MissingSegments);
+                    AssertEquals(corruption, "_1", status.BrokenSegmentName);
                 }
 
                 AssertTrue(Encoding.UTF8.GetString(@out.ToArray()), Encoding.UTF8.GetString(@out.ToArray()).Contains("could not read segment \"_1\""));
@@ -351,9 +351,9 @@ public class TestCheckIndex : BaseTestCheckIndex
                 {
                     CheckIndex.Status status = checker.DoCheckIndex();
 
-                    AssertFalse(failure, status.clean);
-                    AssertTrue(failure, status.missingSegments);
-                    AssertNull(failure, status.brokenSegmentName);
+                    AssertFalse(failure, status.Clean);
+                    AssertTrue(failure, status.MissingSegments);
+                    AssertNull(failure, status.BrokenSegmentName);
                 }
             }
         }
@@ -399,7 +399,7 @@ public class TestCheckIndex : BaseTestCheckIndex
         byte[] bytes;
         using (IndexInput @in = dir.OpenInput(name, IOContext.Readonce))
         {
-            bytes = new byte[(int)(@in.Length() * 0.7)];
+            bytes = new byte[(int)(@in.Length * 0.7)];
             @in.ReadBytes(bytes, 0, bytes.Length);
         }
 

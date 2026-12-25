@@ -50,25 +50,25 @@ internal sealed class LatLonPointDistanceQuery : Query
         Rectangle box = Rectangle.FromPointDistance(latitude, longitude, radiusMeters);
         // create bounding box(es) for the distance range
         // these are pre-encoded with LatLonPoint's encoding
-        int minLat = EncodeLatitude(box.minLat);
-        int maxLat = EncodeLatitude(box.maxLat);
+        int minLat = EncodeLatitude(box.MinLat);
+        int maxLat = EncodeLatitude(box.MaxLat);
         int minLon;
         int maxLon;
         // second set of longitude ranges to check (for cross-dateline case)
         int minLon2;
         // crosses dateline: split
-        if (box.CrossesDateline())
+        if (box.CrossesDateline)
         {
             // box1
             minLon = int.MinValue;
-            maxLon = EncodeLongitude(box.maxLon);
+            maxLon = EncodeLongitude(box.MaxLon);
             // box2
-            minLon2 = EncodeLongitude(box.minLon);
+            minLon2 = EncodeLongitude(box.MinLon);
         }
         else
         {
-            minLon = EncodeLongitude(box.minLon);
-            maxLon = EncodeLongitude(box.maxLon);
+            minLon = EncodeLongitude(box.MinLon);
+            maxLon = EncodeLongitude(box.MaxLon);
             // disable box2
             minLon2 = int.MaxValue;
         }
@@ -84,16 +84,16 @@ internal sealed class LatLonPointDistanceQuery : Query
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
-            if (values.GetDocCount() == reader.MaxDoc() && values.GetDocCount() == values.Size() && Cost() > reader.MaxDoc() / 2)
+            if (values.DocCount == reader.MaxDoc && values.DocCount == values.Count && Cost > reader.MaxDoc / 2)
             {
                 // If all docs have exactly one value and the cost is greater
                 // than half the leaf size then maybe we can make things faster
                 // by computing the set of documents that do NOT match the range
-                FixedBitSet result = new FixedBitSet(reader.MaxDoc());
-                result.Set(0, reader.MaxDoc());
+                FixedBitSet result = new FixedBitSet(reader.MaxDoc);
+                result.Set(0, reader.MaxDoc);
                 long[] cost = new long[]
                 {
-                    reader.MaxDoc()
+                    reader.MaxDoc
                 };
                 values.Intersect(this.pclass.GetInverseIntersectVisitor(result, cost));
                 DocIdSetIterator iterator = new BitSetIterator(result, cost[0]);
@@ -101,19 +101,22 @@ internal sealed class LatLonPointDistanceQuery : Query
             }
 
             values.Intersect(visitor);
-            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, result.Build().GetEnumerator());
+            return new ConstantScoreScorer(this.pclass.Score(), scoreMode, result.Build().GetIterator());
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            if (cost == -1)
+            get
             {
-                cost = values.EstimateDocCount(visitor);
-            }
+                if (cost == -1)
+                {
+                    cost = values.EstimateDocCount(visitor);
+                }
 
-            if (Asserts.Enabled && !(cost >= 0))
-                throw new InvalidOperationException("cost>=0");
-            return cost;
+                if (Asserts.Enabled && !(cost >= 0))
+                    throw new InvalidOperationException("cost>=0");
+                return cost;
+            }
         }
 
         private AnonymousConstantScoreWeight pclass;
@@ -199,18 +202,18 @@ internal sealed class LatLonPointDistanceQuery : Query
 
         public override void Visit(IntsRef @ref)
         {
-            for (int i = 0; i < @ref.length; i++)
+            for (int i = 0; i < @ref.Length; i++)
             {
-                result.Clear(@ref.ints[@ref.offset + i]);
+                result.Clear(@ref.Ints[@ref.Offset + i]);
             }
 
-            cost[0] = Math.Max(0, cost[0] - @ref.length);
+            cost[0] = Math.Max(0, cost[0] - @ref.Length);
         }
 
         public override void Visit(DocIdSetIterator iterator)
         {
             result.AndNot(iterator);
-            cost[0] = Math.Max(0, cost[0] - iterator.Cost());
+            cost[0] = Math.Max(0, cost[0] - iterator.Cost);
         }
 
         public override void Visit(int docID, byte[] packedValue)
@@ -265,9 +268,9 @@ internal sealed class LatLonPointDistanceQuery : Query
             return true;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues values = reader.GetPointValues(this.pclass.field);
             if (values == null)
             {
@@ -275,7 +278,7 @@ internal sealed class LatLonPointDistanceQuery : Query
                 return null;
             }
 
-            FieldInfo fieldInfo = reader.GetFieldInfos().FieldInfo(this.pclass.field);
+            FieldInfo fieldInfo = reader.FieldInfos.GetFieldInfo(this.pclass.field);
             if (fieldInfo == null)
             {
                 // No docs in this segment indexed this field at all
@@ -284,7 +287,7 @@ internal sealed class LatLonPointDistanceQuery : Query
 
             LatLonPoint.CheckCompatible(fieldInfo);
             // matching docids
-            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
+            DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc, values);
             PointValues.IntersectVisitor visitor = GetIntersectVisitor(result);
             return new AnonymousScorerSupplier(this, values, reader, visitor, result, scoreMode);
         }
@@ -390,30 +393,18 @@ internal sealed class LatLonPointDistanceQuery : Query
         }
     }
 
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
-    public double GetLatitude()
-    {
-        return latitude;
-    }
+    public double Latitude => latitude;
 
-    public double GetLongitude()
-    {
-        return longitude;
-    }
+    public double Longitude => longitude;
 
-    public double GetRadiusMeters()
-    {
-        return radiusMeters;
-    }
+    public double RadiusMeters => radiusMeters;
 
     public override int GetHashCode()
     {
         int prime = 31;
-        int result = ClassHash();
+        int result = ClassHash;
         result = prime * result + field.GetHashCode();
         long temp;
         temp = DoubleUtils.DoubleToInt64Bits(latitude);

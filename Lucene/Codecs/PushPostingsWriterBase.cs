@@ -67,11 +67,11 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     public override void SetField(FieldInfo fieldInfo)
     {
         this.fieldInfo = fieldInfo;
-        indexOptions = fieldInfo.GetIndexOptions();
+        indexOptions = fieldInfo.IndexOptions;
         writeFreqs = indexOptions.Subsumes(IndexOptions.DocsAndFreqs);
         writePositions = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
         writeOffsets = indexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        writePayloads = fieldInfo.HasPayloads();
+        writePayloads = fieldInfo.HasPayloads;
         if (writeFreqs == false)
         {
             enumFlags = 0;
@@ -107,7 +107,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
     public override BlockTermState WriteTerm(BytesRef term, TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms)
     {
         NumericDocValues normValues;
-        if (fieldInfo.HasNorms() == false)
+        if (fieldInfo.HasNorms == false)
         {
             normValues = null;
         }
@@ -117,7 +117,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         }
 
         StartTerm(normValues);
-        postingsEnum = termsEnum.Postings(postingsEnum, enumFlags);
+        postingsEnum = termsEnum.GetPostings(postingsEnum, enumFlags);
         if (Asserts.Enabled && !(postingsEnum != null))
             throw new InvalidOperationException("postingsEnum!=null");
         int docFreq = 0;
@@ -135,7 +135,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
             int freq;
             if (writeFreqs)
             {
-                freq = postingsEnum.Freq();
+                freq = postingsEnum.Freq;
                 totalTermFreq += freq;
             }
             else
@@ -154,8 +154,8 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
                     int endOffset;
                     if (writeOffsets)
                     {
-                        startOffset = postingsEnum.StartOffset();
-                        endOffset = postingsEnum.EndOffset();
+                        startOffset = postingsEnum.StartOffset;
+                        endOffset = postingsEnum.EndOffset;
                     }
                     else
                     {
@@ -177,8 +177,8 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         else
         {
             BlockTermState state = NewTermState();
-            state.docFreq = docFreq;
-            state.totalTermFreq = writeFreqs ? totalTermFreq : -1;
+            state.DocFreq = docFreq;
+            state.TotalTermFreq = writeFreqs ? totalTermFreq : -1;
             FinishTerm(state);
             return state;
         }

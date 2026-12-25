@@ -12,28 +12,19 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
     {
         this.big = Objects.RequireNonNull(big);
         this.little = Objects.RequireNonNull(little);
-        Objects.RequireNonNull(big.GetField());
-        Objects.RequireNonNull(little.GetField());
-        if (!big.GetField().Equals(little.GetField()))
+        Objects.RequireNonNull(big.Field);
+        Objects.RequireNonNull(little.Field);
+        if (!big.Field.Equals(little.Field))
         {
             throw new ArgumentException("big and little not same field");
         }
     }
 
-    public override string GetField()
-    {
-        return big.GetField();
-    }
+    public override string Field => big.Field;
 
-    public virtual SpanQuery GetBig()
-    {
-        return big;
-    }
+    public virtual SpanQuery Big => big;
 
-    public virtual SpanQuery GetLittle()
-    {
-        return little;
-    }
+    public virtual SpanQuery Little => little;
 
     public abstract class SpanContainWeight : SpanWeight
     {
@@ -109,7 +100,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
 
     public override void Visit(QueryVisitor visitor)
     {
-        if (visitor.AcceptField(GetField()))
+        if (visitor.AcceptField(Field))
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.Must, this);
             big.Visit(v);
@@ -129,7 +120,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
 
     public override int GetHashCode()
     {
-        int h = Integer.RotateLeft(ClassHash(), 1);
+        int h = Integer.RotateLeft(ClassHash, 1);
         h ^= big.GetHashCode();
         h = Integer.RotateLeft(h, 1);
         h ^= little.GetHashCode();

@@ -13,14 +13,14 @@ internal class CrankyPointsFormat : PointsFormat
         this.random = random;
     }
 
-    public override PointsWriter FieldsWriter(SegmentWriteState state)
+    public override PointsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new CrankyPointsWriter(@delegate.FieldsWriter(state), random);
+        return new CrankyPointsWriter(@delegate.GetFieldsWriter(state), random);
     }
 
-    public override PointsReader FieldsReader(SegmentReadState state)
+    public override PointsReader GetFieldsReader(SegmentReadState state)
     {
-        return new CrankyPointsReader(this, @delegate.FieldsReader(state), random);
+        return new CrankyPointsReader(this, @delegate.GetFieldsReader(state), random);
     }
 
     internal class CrankyPointsWriter : PointsWriter
@@ -139,20 +139,11 @@ internal class CrankyPointsFormat : PointsFormat
                 return pointTree.MoveToParent();
             }
 
-            public byte[] GetMinPackedValue()
-            {
-                return pointTree.GetMinPackedValue();
-            }
+            public byte[] MinPackedValue => pointTree.MinPackedValue;
 
-            public byte[] GetMaxPackedValue()
-            {
-                return pointTree.GetMaxPackedValue();
-            }
+            public byte[] MaxPackedValue => pointTree.MaxPackedValue;
 
-            public long Size()
-            {
-                return pointTree.Size();
-            }
+            public long Count => pointTree.Count;
 
             public void VisitDocIDs(PointValues.IntersectVisitor visitor)
             {
@@ -204,40 +195,19 @@ internal class CrankyPointsFormat : PointsFormat
                 return new AnonymousPointTree(this.pclass.pclass, pointTree);
             }
 
-            public override byte[] GetMinPackedValue()
-            {
-                return @delegate.GetMinPackedValue();
-            }
+            public override byte[] MinPackedValue => @delegate.MinPackedValue;
 
-            public override byte[] GetMaxPackedValue()
-            {
-                return @delegate.GetMaxPackedValue();
-            }
+            public override byte[] MaxPackedValue => @delegate.MaxPackedValue;
 
-            public override int GetNumDimensions()
-            {
-                return @delegate.GetNumDimensions();
-            }
+            public override int NumDimensions => @delegate.NumDimensions;
 
-            public override int GetNumIndexDimensions()
-            {
-                return @delegate.GetNumIndexDimensions();
-            }
+            public override int NumIndexDimensions => @delegate.NumIndexDimensions;
 
-            public override int GetBytesPerDimension()
-            {
-                return @delegate.GetBytesPerDimension();
-            }
+            public override int BytesPerDimension => @delegate.BytesPerDimension;
 
-            public override long Size()
-            {
-                return @delegate.Size();
-            }
+            public override long Count => @delegate.Count;
 
-            public override int GetDocCount()
-            {
-                return @delegate.GetDocCount();
-            }
+            public override int DocCount => @delegate.DocCount;
 
             private readonly CrankyPointsReader pclass;
             private readonly PointValues @delegate;

@@ -72,17 +72,14 @@ public class RegexpQuery : AutomatonQuery
     /// <param name="matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <param name="provider">custom AutomatonProvider for named automata</param>
     /// <param name="rewriteMethod">the rewrite method to use to build the final query</param>
-    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, RewriteMethod rewriteMethod) : base(term, new RegExp(term.Text(), syntaxFlags, matchFlags).ToAutomaton(provider), false, rewriteMethod)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, RewriteMethod rewriteMethod) : base(term, new RegExp(term.Text, syntaxFlags, matchFlags).ToAutomaton(provider), false, rewriteMethod)
     {
     }
 
     /// <summary>
     /// Returns the regexp of this query wrapped in a Term.
     /// </summary>
-    public virtual Term GetRegexp()
-    {
-        return term;
-    }
+    public virtual Term Regexp => term;
 
     /// <summary>
     /// Prints a user-readable version of this query.
@@ -90,14 +87,14 @@ public class RegexpQuery : AutomatonQuery
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!term.Field().Equals(field))
+        if (!term.Field.Equals(field))
         {
-            buffer.Append(term.Field());
+            buffer.Append(term.Field);
             buffer.Append(":");
         }
 
         buffer.Append('/');
-        buffer.Append(term.Text());
+        buffer.Append(term.Text);
         buffer.Append('/');
         return buffer.ToString();
     }

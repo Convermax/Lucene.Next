@@ -19,7 +19,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             int entries = AtLeast(500);
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Size();
+            int initSize = list.Count;
             for (int i = 0; i < entries; i++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
@@ -44,7 +44,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             for (int i = 0; i < 2; i++)
             {
-                IBytesRefIterator iterator = list.GetEnumerator();
+                IBytesRefIterator iterator = list.GetIterator();
                 foreach (string @string in stringList)
                 {
                     AssertEquals(@string, iterator.Next().Utf8ToString());
@@ -68,7 +68,7 @@ public class TestBytesRefArray : LuceneTestCase
 
             int entries = AtLeast(200);
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Size();
+            int initSize = list.Count;
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = TestUtil.RandomRealisticUnicodeString(random);
@@ -113,7 +113,7 @@ public class TestBytesRefArray : LuceneTestCase
             }
 
             BytesRefBuilder spare = new BytesRefBuilder();
-            int initSize = list.Size();
+            int initSize = list.Count;
             for (int subi = 0; subi < entries; subi++)
             {
                 string randomRealisticUnicodeString = RandomPicks.RandomFrom(random, values);
@@ -135,11 +135,11 @@ public class TestBytesRefArray : LuceneTestCase
                 i++;
                 if (next.Equals(last))
                 {
-                    AssertTrue("sort not stable: " + iter.Ord() + " <= " + lastOrd, iter.Ord() > lastOrd);
+                    AssertTrue("sort not stable: " + iter.Ord + " <= " + lastOrd, iter.Ord > lastOrd);
                 }
 
                 last = BytesRef.DeepCopyOf(next);
-                lastOrd = iter.Ord();
+                lastOrd = iter.Ord;
             }
 
             AssertNull(iter.Next());

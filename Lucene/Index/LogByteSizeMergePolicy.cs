@@ -32,9 +32,9 @@ public class LogByteSizeMergePolicy : LogMergePolicy
         maxMergeSizeForForcedMerge = (long)(DefaultMaxMergeMbForForcedMerge * 1024 * 1024);
     }
 
-    protected internal override long Size(SegmentCommitInfo info, IMergeContext mergeContext)
+    protected internal override long GetSize(SegmentCommitInfo info, IMergeContext mergeContext)
     {
-        return SizeBytes(info, mergeContext);
+        return GetSizeBytes(info, mergeContext);
     }
 
     /// <summary>
@@ -49,19 +49,10 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// merging (it's either or).
     /// </para>
     /// </summary>
-    public virtual void SetMaxMergeMB(double mb)
+    public virtual double MaxMergeMB
     {
-        maxMergeSize = (long)(mb * 1024 * 1024);
-    }
-
-    /// <summary>
-    /// Returns the largest segment (measured by total byte size of the segment's files, in MB) that
-    /// may be merged with other segments.
-    /// </summary>
-    /// <seealso cref="SetMaxMergeMB"/>
-    public virtual double GetMaxMergeMB()
-    {
-        return ((double)maxMergeSize) / 1024 / 1024;
+        get => ((double)maxMergeSize) / 1024 / 1024;
+        set => maxMergeSize = (long)(value * 1024 * 1024);
     }
 
     /// <summary>
@@ -69,38 +60,22 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// may be merged with other segments during forceMerge. Setting it low will leave the index with
     /// more than 1 segment, even if <see cref="IndexWriter.ForceMerge(int)"/> is called.
     /// </summary>
-    public virtual void SetMaxMergeMBForForcedMerge(double mb)
+    public virtual double MaxMergeMBForForcedMerge
     {
-        maxMergeSizeForForcedMerge = (long)(mb * 1024 * 1024);
+        get => ((double)maxMergeSizeForForcedMerge) / 1024 / 1024;
+        set => maxMergeSizeForForcedMerge = (long)(value * 1024 * 1024);
     }
 
     /// <summary>
-    /// Returns the largest segment (measured by total byte size of the segment's files, in MB) that
-    /// may be merged with other segments during forceMerge.
-    /// </summary>
-    /// <seealso cref="SetMaxMergeMBForForcedMerge"/>
-    public virtual double GetMaxMergeMBForForcedMerge()
-    {
-        return ((double)maxMergeSizeForForcedMerge) / 1024 / 1024;
-    }
-
-    /// <summary>
-    /// Sets the minimum size for the lowest level segments. Any segments below this size are
+    /// Gets or sets the minimum size for the lowest level segments. Any segments below this size are
     /// candidates for full-flush merges and be merged more aggressively in order to avoid having a
     /// long tail of small segments. Large values of this parameter increase the merging cost during
     /// indexing if you flush small segments.
     /// </summary>
-    public virtual void SetMinMergeMB(double mb)
+    /// <seealso cref="MinMergeMB">*</seealso>
+    public virtual double MinMergeMB
     {
-        minMergeSize = (long)(mb * 1024 * 1024);
-    }
-
-    /// <summary>
-    /// Get the minimum size for a segment to remain un-merged.
-    /// </summary>
-    /// <seealso cref="SetMinMergeMB">*</seealso>
-    public virtual double GetMinMergeMB()
-    {
-        return ((double)minMergeSize) / 1024 / 1024;
+        get => ((double)minMergeSize) / 1024 / 1024;
+        set => minMergeSize = (long)(value * 1024 * 1024);
     }
 }

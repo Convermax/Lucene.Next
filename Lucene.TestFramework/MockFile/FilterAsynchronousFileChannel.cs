@@ -22,15 +22,9 @@ public class FilterAsynchronousFileChannel : AsynchronousFileChannel
         @delegate.Dispose();
     }
 
-    public override bool IsOpen()
-    {
-        return @delegate.IsOpen();
-    }
+    public override bool IsOpen => @delegate.IsOpen;
 
-    public override long Count()
-    {
-        return @delegate.Count();
-    }
+    public override long Count => @delegate.Count;
 
     public override AsynchronousFileChannel Truncate(long size)
     {

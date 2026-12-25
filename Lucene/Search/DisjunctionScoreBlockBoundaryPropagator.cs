@@ -20,7 +20,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         {
             throw new Exception(nameof(IOException), e);
         }
-    }).ThenComparing(WrapperUtils.Create<Scorer>((Scorer s) => s.GetEnumerator().Cost()));
+    }).ThenComparing(WrapperUtils.Create<Scorer>((Scorer s) => s.GetIterator().Cost));
     private readonly Scorer[] scorers;
     private readonly float[] maxScores;
     private int leadIndex = 0;
@@ -49,7 +49,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         for (int i = 0; i < leadIndex; ++i)
         {
             Scorer s = scorers[i];
-            if (s.DocID() < target)
+            if (s.DocID < target)
             {
                 s.AdvanceShallow(target);
             }
@@ -58,11 +58,11 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         // For scorers above the lead index, we take the minimum
         // boundary.
         Scorer leadScorer = scorers[leadIndex];
-        int upTo = leadScorer.AdvanceShallow(Math.Max(leadScorer.DocID(), target));
+        int upTo = leadScorer.AdvanceShallow(Math.Max(leadScorer.DocID, target));
         for (int i = leadIndex + 1; i < scorers.Length; ++i)
         {
             Scorer scorer = scorers[i];
-            if (scorer.DocID() <= target)
+            if (scorer.DocID <= target)
             {
                 upTo = Math.Min(scorer.AdvanceShallow(target), upTo);
             }
@@ -74,9 +74,9 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         for (int i = scorers.Length - 1; i > leadIndex; --i)
         {
             Scorer scorer = scorers[i];
-            if (scorer.DocID() > target)
+            if (scorer.DocID > target)
             {
-                upTo = Math.Min(upTo, scorer.DocID() - 1);
+                upTo = Math.Min(upTo, scorer.DocID - 1);
             }
             else
             {

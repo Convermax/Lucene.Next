@@ -37,33 +37,33 @@ public class TestIndexRearranger : LuceneTestCase
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.IDocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() }, new TestIndexRearranger.DeleteSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
-        AssertEquals(2, reader.Leaves().Count);
-        LeafReader segment1 = reader.Leaves()[0].Reader();
-        AssertEquals(1, segment1.NumDocs());
-        AssertEquals(2, segment1.MaxDoc());
-        IBits liveDocs = segment1.GetLiveDocs();
+        AssertEquals(2, reader.Leaves.Count);
+        LeafReader segment1 = reader.Leaves[0].Reader;
+        AssertEquals(1, segment1.NumDocs);
+        AssertEquals(2, segment1.MaxDoc);
+        IBits liveDocs = segment1.LiveDocs;
         AssertNotNull(liveDocs);
         NumericDocValues numericDocValues = segment1.GetNumericDocValues("ord");
         AssertNotNull(numericDocValues);
         AssertTrue(numericDocValues.AdvanceExact(0));
         AssertTrue(liveDocs[0]);
-        AssertEquals(0, numericDocValues.LongValue());
+        AssertEquals(0, numericDocValues.LongValue);
         AssertTrue(numericDocValues.AdvanceExact(1));
         AssertFalse(liveDocs[1]);
-        AssertEquals(2, numericDocValues.LongValue());
-        LeafReader segment2 = reader.Leaves()[1].Reader();
-        AssertEquals(1, segment2.NumDocs());
-        AssertEquals(2, segment2.MaxDoc());
-        liveDocs = segment1.GetLiveDocs();
+        AssertEquals(2, numericDocValues.LongValue);
+        LeafReader segment2 = reader.Leaves[1].Reader;
+        AssertEquals(1, segment2.NumDocs);
+        AssertEquals(2, segment2.MaxDoc);
+        liveDocs = segment1.LiveDocs;
         AssertNotNull(liveDocs);
         numericDocValues = segment2.GetNumericDocValues("ord");
         AssertNotNull(numericDocValues);
         AssertTrue(liveDocs[0]);
         AssertTrue(numericDocValues.AdvanceExact(0));
-        AssertEquals(3, numericDocValues.LongValue());
+        AssertEquals(3, numericDocValues.LongValue);
         AssertFalse(liveDocs[1]);
         AssertTrue(numericDocValues.AdvanceExact(1));
-        AssertEquals(5, numericDocValues.LongValue());
+        AssertEquals(5, numericDocValues.LongValue);
         reader.Dispose();
         inputDir.Dispose();
         outputDir.Dispose();
@@ -81,7 +81,7 @@ public class TestIndexRearranger : LuceneTestCase
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.IDocumentSelector> { new TestIndexRearranger.LiveToLiveSelector() }, new TestIndexRearranger.LiveToLiveSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
-        AssertEquals(0, reader.Leaves().Count);
+        AssertEquals(0, reader.Leaves.Count);
         reader.Dispose();
         inputDir.Dispose();
         outputDir.Dispose();
@@ -98,29 +98,29 @@ public class TestIndexRearranger : LuceneTestCase
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.IDocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() });
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
-        AssertEquals(2, reader.Leaves().Count);
-        LeafReader segment1 = reader.Leaves()[0].Reader();
-        AssertEquals(2, segment1.NumDocs());
-        AssertEquals(2, segment1.MaxDoc());
-        IBits liveDocs = segment1.GetLiveDocs();
+        AssertEquals(2, reader.Leaves.Count);
+        LeafReader segment1 = reader.Leaves[0].Reader;
+        AssertEquals(2, segment1.NumDocs);
+        AssertEquals(2, segment1.MaxDoc);
+        IBits liveDocs = segment1.LiveDocs;
         AssertNull(liveDocs);
         NumericDocValues numericDocValues = segment1.GetNumericDocValues("ord");
         AssertNotNull(numericDocValues);
         AssertTrue(numericDocValues.AdvanceExact(0));
-        AssertEquals(0, numericDocValues.LongValue());
+        AssertEquals(0, numericDocValues.LongValue);
         AssertTrue(numericDocValues.AdvanceExact(1));
-        AssertEquals(2, numericDocValues.LongValue());
-        LeafReader segment2 = reader.Leaves()[1].Reader();
-        AssertEquals(2, segment2.NumDocs());
-        AssertEquals(2, segment2.MaxDoc());
-        liveDocs = segment1.GetLiveDocs();
+        AssertEquals(2, numericDocValues.LongValue);
+        LeafReader segment2 = reader.Leaves[1].Reader;
+        AssertEquals(2, segment2.NumDocs);
+        AssertEquals(2, segment2.MaxDoc);
+        liveDocs = segment1.LiveDocs;
         AssertNull(liveDocs);
         numericDocValues = segment2.GetNumericDocValues("ord");
         AssertNotNull(numericDocValues);
         AssertTrue(numericDocValues.AdvanceExact(0));
-        AssertEquals(3, numericDocValues.LongValue());
+        AssertEquals(3, numericDocValues.LongValue);
         AssertTrue(numericDocValues.AdvanceExact(1));
-        AssertEquals(5, numericDocValues.LongValue());
+        AssertEquals(5, numericDocValues.LongValue);
         reader.Dispose();
         inputDir.Dispose();
         outputDir.Dispose();
@@ -158,22 +158,22 @@ public class TestIndexRearranger : LuceneTestCase
     private static void AssertCreatedIndex(Directory dir)
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(3, reader.Leaves().Count);
+        AssertEquals(3, reader.Leaves.Count);
         for (int i = 0; i < 3; i++)
         {
-            LeafReader segmentReader = reader.Leaves()[i].Reader();
-            AssertEquals(1, segmentReader.NumDocs());
-            AssertEquals(2, segmentReader.MaxDoc());
-            IBits liveDocs = segmentReader.GetLiveDocs();
+            LeafReader segmentReader = reader.Leaves[i].Reader;
+            AssertEquals(1, segmentReader.NumDocs);
+            AssertEquals(2, segmentReader.MaxDoc);
+            IBits liveDocs = segmentReader.LiveDocs;
             AssertNotNull(liveDocs);
             AssertTrue(liveDocs[0]);
             AssertFalse(liveDocs[1]);
             NumericDocValues ord = segmentReader.GetNumericDocValues("ord");
             AssertNotNull(ord);
             AssertTrue(ord.AdvanceExact(0));
-            AssertEquals(2 * i, ord.LongValue());
+            AssertEquals(2 * i, ord.LongValue);
             AssertTrue(ord.AdvanceExact(1));
-            AssertEquals(2 * i + 1, ord.LongValue());
+            AssertEquals(2 * i + 1, ord.LongValue);
         }
 
         reader.Dispose();
@@ -183,13 +183,13 @@ public class TestIndexRearranger : LuceneTestCase
     {
         public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
-            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc);
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");
             if (!(numericDocValues != null))
                 Debug.Fail("numericDocValues!=null");
-            for (int docid = 0; docid < reader.MaxDoc(); docid++)
+            for (int docid = 0; docid < reader.MaxDoc; docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(0, 2).Contains((int)numericDocValues.LongValue()))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(0, 2).Contains((int)numericDocValues.LongValue))
                 {
                     filteredSet.Set(docid);
                 }
@@ -203,13 +203,13 @@ public class TestIndexRearranger : LuceneTestCase
     {
         public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
-            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc);
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");
             if (!(numericDocValues != null))
                 Debug.Fail("numericDocValues!=null");
-            for (int docid = 0; docid < reader.MaxDoc(); docid++)
+            for (int docid = 0; docid < reader.MaxDoc; docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(3, 5).Contains((int)numericDocValues.LongValue()))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(3, 5).Contains((int)numericDocValues.LongValue))
                 {
                     filteredSet.Set(docid);
                 }
@@ -223,13 +223,13 @@ public class TestIndexRearranger : LuceneTestCase
     {
         public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
-            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
+            FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc);
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");
             if (!(numericDocValues != null))
                 Debug.Fail("numericDocValues!=null");
-            for (int docid = 0; docid < reader.MaxDoc(); docid++)
+            for (int docid = 0; docid < reader.MaxDoc; docid++)
             {
-                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(1, 2, 4, 5).Contains((int)numericDocValues.LongValue()))
+                if (numericDocValues.AdvanceExact(docid) && Arrays.AsList(1, 2, 4, 5).Contains((int)numericDocValues.LongValue))
                 {
                     filteredSet.Set(docid);
                 }

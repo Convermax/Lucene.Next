@@ -29,8 +29,5 @@ public class TopKnnCollectorManager : IKnnCollectorManager
         return new TopKnnCollector(k, visitedLimit, searchStrategy);
     }
 
-    public virtual bool IsOptimistic()
-    {
-        return true;
-    }
+    public virtual bool IsOptimistic => true;
 }

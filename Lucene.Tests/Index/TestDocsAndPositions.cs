@@ -39,27 +39,27 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             BytesRef bytes = NewBytesRef("1");
-            IndexReaderContext topReaderContext = reader.GetContext();
-            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves())
+            IndexReaderContext topReaderContext = reader.Context;
+            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves)
             {
-                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader(), bytes);
+                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader, bytes);
                 AssertNotNull(docsAndPosEnum);
-                if (leafReaderContext.Reader().MaxDoc() == 0)
+                if (leafReaderContext.Reader.MaxDoc == 0)
                 {
                     continue;
                 }
 
-                int advance = docsAndPosEnum.Advance(Random().NextInt(leafReaderContext.Reader().MaxDoc()));
+                int advance = docsAndPosEnum.Advance(Random().NextInt(leafReaderContext.Reader.MaxDoc));
                 do
                 {
-                    string msg = "Advanced to: " + advance + " current doc: " + docsAndPosEnum.DocID(); // TODO: + " usePayloads: " + usePayload;
-                    AssertEquals(msg, 4, docsAndPosEnum.Freq());
+                    string msg = "Advanced to: " + advance + " current doc: " + docsAndPosEnum.DocID; // TODO: + " usePayloads: " + usePayload;
+                    AssertEquals(msg, 4, docsAndPosEnum.Freq);
                     AssertEquals(msg, 0, docsAndPosEnum.NextPosition());
-                    AssertEquals(msg, 4, docsAndPosEnum.Freq());
+                    AssertEquals(msg, 4, docsAndPosEnum.Freq);
                     AssertEquals(msg, 10, docsAndPosEnum.NextPosition());
-                    AssertEquals(msg, 4, docsAndPosEnum.Freq());
+                    AssertEquals(msg, 4, docsAndPosEnum.Freq);
                     AssertEquals(msg, 20, docsAndPosEnum.NextPosition());
-                    AssertEquals(msg, 4, docsAndPosEnum.Freq());
+                    AssertEquals(msg, 4, docsAndPosEnum.Freq);
                     AssertEquals(msg, 30, docsAndPosEnum.NextPosition());
                 }
                 while (docsAndPosEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
@@ -72,13 +72,13 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual PostingsEnum GetDocsAndPositions(LeafReader reader, BytesRef bytes)
     {
-        Terms terms = reader.Terms(fieldName);
+        Terms terms = reader.GetTerms(fieldName);
         if (terms != null)
         {
-            TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetIterator();
             if (te.SeekExact(bytes))
             {
-                return te.Postings(null, PostingsEnum.All);
+                return te.GetPostings(null, PostingsEnum.All);
             }
         }
 
@@ -133,13 +133,13 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             BytesRef bytes = NewBytesRef("" + term);
-            IndexReaderContext topReaderContext = reader.GetContext();
-            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves())
+            IndexReaderContext topReaderContext = reader.Context;
+            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves)
             {
-                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader(), bytes);
+                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader, bytes);
                 AssertNotNull(docsAndPosEnum);
                 int initDoc = 0;
-                int maxDoc = leafReaderContext.Reader().MaxDoc();
+                int maxDoc = leafReaderContext.Reader.MaxDoc;
                 // initially advance or do next doc
                 if (Random().NextBoolean())
                 {
@@ -153,20 +153,20 @@ public class TestDocsAndPositions : LuceneTestCase
                 // now run through the scorer and check if all positions are there...
                 do
                 {
-                    int docID = docsAndPosEnum.DocID();
+                    int docID = docsAndPosEnum.DocID;
                     if (docID == DocIdSetIterator.NoMoreDocs)
                     {
                         break;
                     }
 
-                    int[] pos = positionsInDoc[leafReaderContext.docBase + docID];
-                    AssertEquals(pos.Length, docsAndPosEnum.Freq());
+                    int[] pos = positionsInDoc[leafReaderContext.DocBase + docID];
+                    AssertEquals(pos.Length, docsAndPosEnum.Freq);
                     // number of positions read should be random - don't read all of them
                     // always
                     int howMany = Random().NextInt(20) == 0 ? pos.Length - Random().NextInt(pos.Length) : pos.Length;
                     for (int j = 0; j < howMany; j++)
                     {
-                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.docBase + " positions: " + Arrays.ToString(pos), pos[j], docsAndPosEnum.NextPosition());
+                        AssertEquals("iteration: " + i + " initDoc: " + initDoc + " doc: " + docID + " base: " + leafReaderContext.DocBase + " positions: " + Arrays.ToString(pos), pos[j], docsAndPosEnum.NextPosition());
                     }
 
                     if (Random().NextInt(10) == 0)
@@ -220,12 +220,12 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             BytesRef bytes = NewBytesRef("" + term);
-            IndexReaderContext topReaderContext = reader.GetContext();
-            foreach (LeafReaderContext context in topReaderContext.Leaves())
+            IndexReaderContext topReaderContext = reader.Context;
+            foreach (LeafReaderContext context in topReaderContext.Leaves)
             {
-                int maxDoc = context.Reader().MaxDoc();
-                PostingsEnum postingsEnum = TestUtil.Docs(Random(), context.Reader(), fieldName, bytes, null, PostingsEnum.Freqs);
-                if (FindNext(freqInDoc, context.docBase, context.docBase + maxDoc) == int.MaxValue)
+                int maxDoc = context.Reader.MaxDoc;
+                PostingsEnum postingsEnum = TestUtil.Docs(Random(), context.Reader, fieldName, bytes, null, PostingsEnum.Freqs);
+                if (FindNext(freqInDoc, context.DocBase, context.DocBase + maxDoc) == int.MaxValue)
                 {
                     AssertNull(postingsEnum);
                     continue;
@@ -235,13 +235,13 @@ public class TestDocsAndPositions : LuceneTestCase
                 postingsEnum.NextDoc();
                 for (int j = 0; j < maxDoc; j++)
                 {
-                    if (freqInDoc[context.docBase + j] != 0)
+                    if (freqInDoc[context.DocBase + j] != 0)
                     {
-                        AssertEquals(j, postingsEnum.DocID());
-                        AssertEquals(postingsEnum.Freq(), freqInDoc[context.docBase + j]);
+                        AssertEquals(j, postingsEnum.DocID);
+                        AssertEquals(postingsEnum.Freq, freqInDoc[context.DocBase + j]);
                         if (i % 2 == 0 && Random().NextInt(10) == 0)
                         {
-                            int next = FindNext(freqInDoc, context.docBase + j + 1, context.docBase + maxDoc) - context.docBase;
+                            int next = FindNext(freqInDoc, context.DocBase + j + 1, context.DocBase + maxDoc) - context.DocBase;
                             int advancedTo = postingsEnum.Advance(next);
                             if (next >= maxDoc)
                             {
@@ -259,7 +259,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     }
                 }
 
-                AssertEquals("docBase: " + context.docBase + " maxDoc: " + maxDoc + " " + postingsEnum.GetType(), DocIdSetIterator.NoMoreDocs, postingsEnum.DocID());
+                AssertEquals("docBase: " + context.DocBase + " maxDoc: " + maxDoc + " " + postingsEnum.GetType(), DocIdSetIterator.NoMoreDocs, postingsEnum.DocID);
             }
         }
 
@@ -318,13 +318,13 @@ public class TestDocsAndPositions : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             BytesRef bytes = NewBytesRef("even");
-            IndexReaderContext topReaderContext = reader.GetContext();
-            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves())
+            IndexReaderContext topReaderContext = reader.Context;
+            foreach (LeafReaderContext leafReaderContext in topReaderContext.Leaves)
             {
-                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader(), bytes);
+                PostingsEnum docsAndPosEnum = GetDocsAndPositions(leafReaderContext.Reader, bytes);
                 AssertNotNull(docsAndPosEnum);
                 int initDoc = 0;
-                int maxDoc = leafReaderContext.Reader().MaxDoc();
+                int maxDoc = leafReaderContext.Reader.MaxDoc;
                 // initially advance or do next doc
                 if (Random().NextBoolean())
                 {
@@ -336,10 +336,10 @@ public class TestDocsAndPositions : LuceneTestCase
                 }
 
                 string msg = "Iteration: " + i + " initDoc: " + initDoc; // TODO: + " payloads: " + usePayload;
-                AssertEquals(howMany / 2, docsAndPosEnum.Freq());
+                AssertEquals(howMany / 2, docsAndPosEnum.Freq);
                 for (int j = 0; j < howMany; j += 2)
                 {
-                    AssertEquals("position mismatch index: " + j + " with freq: " + docsAndPosEnum.Freq() + " -- " + msg, j, docsAndPosEnum.NextPosition());
+                    AssertEquals("position mismatch index: " + j + " with freq: " + docsAndPosEnum.Freq + " -- " + msg, j, docsAndPosEnum.NextPosition());
                 }
             }
         }
@@ -358,14 +358,14 @@ public class TestDocsAndPositions : LuceneTestCase
         DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
         PostingsEnum disi = TestUtil.Docs(Random(), r, "foo", NewBytesRef("bar"), null, PostingsEnum.None);
-        int docid = disi.DocID();
+        int docid = disi.DocID;
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         // now reuse and check again
-        TermsEnum te = r.Terms("foo").GetEnumerator();
+        TermsEnum te = r.GetTerms("foo").GetIterator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
         disi = TestUtil.Docs(Random(), te, disi, PostingsEnum.None);
-        docid = disi.DocID();
+        docid = disi.DocID;
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         writer.Dispose();
@@ -382,15 +382,15 @@ public class TestDocsAndPositions : LuceneTestCase
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
-        PostingsEnum disi = r.Postings(new Term("foo", "bar"), PostingsEnum.All);
-        int docid = disi.DocID();
+        PostingsEnum disi = r.GetPostings(new Term("foo", "bar"), PostingsEnum.All);
+        int docid = disi.DocID;
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         // now reuse and check again
-        TermsEnum te = r.Terms("foo").GetEnumerator();
+        TermsEnum te = r.GetTerms("foo").GetIterator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
-        disi = te.Postings(disi, PostingsEnum.All);
-        docid = disi.DocID();
+        disi = te.GetPostings(disi, PostingsEnum.All);
+        docid = disi.DocID;
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NoMoreDocs);
         writer.Dispose();

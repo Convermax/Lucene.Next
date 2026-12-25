@@ -8,6 +8,6 @@ namespace Lucene.Store;
 /// These values are only estimates and are not the actual values.
 /// </para>
 /// </summary>
-public record MergeInfo(int totalMaxDoc, long estimatedMergeBytes, bool isExternal, int mergeMaxNumSegments)
+public record MergeInfo(int TotalMaxDoc, long EstimatedMergeBytes, bool IsExternal, int MergeMaxNumSegments)
 {
 }

@@ -16,25 +16,13 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
         this.mask = (1L << bitsPerValue) - 1;
     }
 
-    public override int LongBlockCount()
-    {
-        return BlockCount;
-    }
+    public override int LongBlockCount => BlockCount;
 
-    public override int ByteBlockCount()
-    {
-        return BlockCount * 8;
-    }
+    public override int ByteBlockCount => BlockCount * 8;
 
-    public override int LongValueCount()
-    {
-        return valueCount;
-    }
+    public override int LongValueCount => valueCount;
 
-    public override int ByteValueCount()
-    {
-        return valueCount;
-    }
+    public override int ByteValueCount => valueCount;
 
     private static long ReadLong(byte[] blocks, int blocksOffset)
     {

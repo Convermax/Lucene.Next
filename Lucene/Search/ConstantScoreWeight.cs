@@ -26,7 +26,7 @@ public abstract class ConstantScoreWeight : Weight
 
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
-        Scorer s = Scorer(context);
+        Scorer s = GetScorer(context);
         bool exists;
         if (s == null)
         {
@@ -34,24 +34,24 @@ public abstract class ConstantScoreWeight : Weight
         }
         else
         {
-            TwoPhaseIterator twoPhase = s.TwoPhaseIterator();
+            TwoPhaseIterator twoPhase = s.GetTwoPhaseIterator();
             if (twoPhase == null)
             {
-                exists = s.GetEnumerator().Advance(doc) == doc;
+                exists = s.GetIterator().Advance(doc) == doc;
             }
             else
             {
-                exists = twoPhase.Approximation().Advance(doc) == doc && twoPhase.Matches();
+                exists = twoPhase.Approximation.Advance(doc) == doc && twoPhase.Matches();
             }
         }
 
         if (exists)
         {
-            return Explanation.Match(score, GetQuery().ToString() + (score == 1F ? "" : "^" + JavaText.Format(score)));
+            return Explanation.Match(score, Query.ToString() + (score == 1F ? "" : "^" + JavaText.Format(score)));
         }
         else
         {
-            return Explanation.NoMatch(GetQuery().ToString() + " doesn't match id " + doc);
+            return Explanation.NoMatch(Query.ToString() + " doesn't match id " + doc);
         }
     }
 }

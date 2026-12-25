@@ -183,10 +183,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    public override object GetNoOutput()
-    {
-        return outputs.GetNoOutput();
-    }
+    public override object NoOutput => outputs.NoOutput;
 
     public override string OutputToString(object output)
     {
@@ -261,7 +258,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     }
 
     private static readonly long BaseListNumBytes = RamUsageEstimator.ShallowSizeOf(new List<object>());
-    public override long RamBytesUsed(object output)
+    public override long GetRamBytesUsed(object output)
     {
         long bytes = 0;
         if (output is IList<T>)
@@ -270,7 +267,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
             IList<T> outputList = (IList<T>)output;
             foreach (T _output in outputList)
             {
-                bytes += outputs.RamBytesUsed(_output);
+                bytes += outputs.GetRamBytesUsed(_output);
             }
 
             // 2 * to allow for ArrayList's oversizing:
@@ -278,7 +275,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            bytes += outputs.RamBytesUsed(Cast(output));
+            bytes += outputs.GetRamBytesUsed(Cast(output));
         }
 
         return bytes;

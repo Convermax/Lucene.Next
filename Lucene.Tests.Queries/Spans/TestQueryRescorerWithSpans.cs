@@ -13,7 +13,7 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
     {
         IndexSearcher searcher = NewSearcher(r);
         // We rely on more tokens = lower score:
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         return searcher;
     }
 
@@ -38,18 +38,18 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Resort using SpanNearQuery:
         SpanTermQuery t1 = new SpanTermQuery(new Term("field", "wizard"));
         SpanTermQuery t2 = new SpanTermQuery(new Term("field", "oz"));
         SpanNearQuery snq = new SpanNearQuery(new SpanQuery[] { t1, t2 }, 0, true);
         TopDocs hits3 = QueryRescorer.Rescore(searcher, hits, snq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits3.totalHits.value);
-        AssertEquals("1", searcher.StoredFields().Document(hits3.scoreDocs[0].doc)["id"]);
-        AssertEquals("0", searcher.StoredFields().Document(hits3.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits3.TotalHits.Value);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits3.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits3.ScoreDocs[1].Doc)["id"]);
         r.Dispose();
         dir.Dispose();
     }
@@ -75,18 +75,18 @@ public class TestQueryRescorerWithSpans : LuceneTestCase
         bq.Add(new TermQuery(new Term("field", "oz")), Occur.Should);
         IndexSearcher searcher = GetSearcher(r);
         TopDocs hits = searcher.Search(bq.Build(), 10);
-        AssertEquals(2, hits.totalHits.value);
-        AssertEquals("0", searcher.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", searcher.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits.TotalHits.Value);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
         // Resort using SpanNearQuery:
         SpanTermQuery t1 = new SpanTermQuery(new Term("field", "wizard"));
         SpanTermQuery t2 = new SpanTermQuery(new Term("field", "oz"));
         SpanNearQuery snq = new SpanNearQuery(new SpanQuery[] { t1, t2 }, 0, true);
         TopDocs hits3 = QueryRescorer.Rescore(searcher, hits, snq, 2.0, 10);
         // Resorting changed the order:
-        AssertEquals(2, hits3.totalHits.value);
-        AssertEquals("1", searcher.StoredFields().Document(hits3.scoreDocs[0].doc)["id"]);
-        AssertEquals("0", searcher.StoredFields().Document(hits3.scoreDocs[1].doc)["id"]);
+        AssertEquals(2, hits3.TotalHits.Value);
+        AssertEquals("1", searcher.GetStoredFields().GetDocument(hits3.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("0", searcher.GetStoredFields().GetDocument(hits3.ScoreDocs[1].Doc)["id"]);
         r.Dispose();
         dir.Dispose();
     }

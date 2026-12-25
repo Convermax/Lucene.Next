@@ -31,8 +31,8 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
             AssertEquals(size, block.Length);
             AssertTrue("block is returned twice", set.Add(block));
             // zero based + 1
-            AssertEquals(size * (i + 2), allocator.BytesUsed());
-            AssertEquals(0, allocator.NumBufferedBlocks());
+            AssertEquals(size * (i + 2), allocator.BytesUsed);
+            AssertEquals(0, allocator.NumBufferedBlocks);
         }
     }
 
@@ -54,7 +54,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
                 AssertNotNull(block);
                 AssertEquals(size, block.Length);
                 AssertTrue("block is returned twice", allocated.Add(block));
-                AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
+                AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks), allocator.BytesUsed);
             }
 
             byte[][] array = allocated.ToArray();
@@ -96,7 +96,7 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
                 AssertNotNull(block);
                 AssertEquals(size, block.Length);
                 AssertTrue("block is returned twice", allocated.Add(block));
-                AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks()), allocator.BytesUsed());
+                AssertEquals(size * (allocated.Count + allocator.NumBufferedBlocks), allocator.BytesUsed);
             }
 
             byte[][] array = allocated.ToArray();
@@ -115,9 +115,9 @@ public class TestRecyclingByteBlockAllocator : LuceneTestCase
             }
 
             // randomly free blocks
-            int numFreeBlocks = allocator.NumBufferedBlocks();
-            int freeBlocks = allocator.FreeBlocks(Random().NextInt(7 + allocator.MaxBufferedBlocks()));
-            AssertEquals(allocator.NumBufferedBlocks(), numFreeBlocks - freeBlocks);
+            int numFreeBlocks = allocator.NumBufferedBlocks;
+            int freeBlocks = allocator.FreeBlocks(Random().NextInt(7 + allocator.MaxBufferedBlocks));
+            AssertEquals(allocator.NumBufferedBlocks, numFreeBlocks - freeBlocks);
         }
     }
 }

@@ -61,14 +61,20 @@ public abstract class MutablePointTree : PointValues.IPointTree
         return false;
     }
 
-    public virtual byte[] GetMinPackedValue()
+    public virtual byte[] MinPackedValue
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public virtual byte[] GetMaxPackedValue()
+    public virtual byte[] MaxPackedValue
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
@@ -76,7 +82,7 @@ public abstract class MutablePointTree : PointValues.IPointTree
         throw new NotSupportedException();
     }
 
-    public abstract long Size();
+    public abstract long Count { get; }
     public abstract void VisitDocValues(PointValues.IntersectVisitor visitor);
     object ICloneable.Clone()
     {

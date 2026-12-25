@@ -15,148 +15,148 @@ public class MergeState
     /// <summary>
     /// Maps document IDs from old segments to document IDs in the new segment
     /// </summary>
-    public readonly DocMap[] docMaps;
+    public readonly DocMap[] DocMaps;
     /// <summary>
     /// <see cref="SegmentInfo"/> of the newly merged segment.
     /// </summary>
-    public readonly SegmentInfo segmentInfo;
+    public readonly SegmentInfo SegmentInfo;
     /// <summary>
     /// <see cref="FieldInfos"/> of the newly merged segment.
     /// </summary>
-    public FieldInfos mergeFieldInfos;
+    public FieldInfos MergeFieldInfos;
     /// <summary>
     /// Stored field producers being merged
     /// </summary>
-    public readonly StoredFieldsReader[] storedFieldsReaders;
+    public readonly StoredFieldsReader[] StoredFieldsReaders;
     /// <summary>
     /// Term vector producers being merged
     /// </summary>
-    public readonly TermVectorsReader[] termVectorsReaders;
+    public readonly TermVectorsReader[] TermVectorsReaders;
     /// <summary>
     /// Norms producers being merged
     /// </summary>
-    public readonly NormsProducer[] normsProducers;
+    public readonly NormsProducer[] NormsProducers;
     /// <summary>
     /// DocValues producers being merged
     /// </summary>
-    public readonly DocValuesProducer[] docValuesProducers;
+    public readonly DocValuesProducer[] DocValuesProducers;
     /// <summary>
     /// FieldInfos being merged
     /// </summary>
-    public readonly FieldInfos[] fieldInfos;
+    public readonly FieldInfos[] FieldInfos;
     /// <summary>
     /// Live docs for each reader
     /// </summary>
-    public readonly IBits[] liveDocs;
+    public readonly IBits[] LiveDocs;
     /// <summary>
     /// Postings to merge
     /// </summary>
-    public readonly FieldsProducer[] fieldsProducers;
+    public readonly FieldsProducer[] FieldsProducers;
     /// <summary>
     /// Point readers to merge
     /// </summary>
-    public readonly PointsReader[] pointsReaders;
+    public readonly PointsReader[] PointsReaders;
     /// <summary>
     /// Vector readers to merge
     /// </summary>
-    public readonly KnnVectorsReader[] knnVectorsReaders;
+    public readonly KnnVectorsReader[] KnnVectorsReaders;
     /// <summary>
     /// Max docs per reader
     /// </summary>
-    public readonly int[] maxDocs;
+    public readonly int[] MaxDocs;
     /// <summary>
     /// InfoStream for debugging messages.
     /// </summary>
-    public readonly InfoStream infoStream;
+    public readonly InfoStream InfoStream;
     /// <summary>
     /// Executor for intra merge activity
     /// </summary>
-    public readonly Executor intraMergeTaskExecutor;
+    public readonly Executor IntraMergeTaskExecutor;
     /// <summary>
     /// Indicates if the index needs to be sorted *
     /// </summary>
-    public bool needsIndexSort;
+    public bool NeedsIndexSort;
     /// <summary>
     /// The merge that this state is associated with, or <c>null</c> if this merge state is not
     /// associated with an <see cref="IndexWriter"/> merge (e.g. for addIndexes).
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public readonly MergePolicy.OneMerge oneMerge;
+    public readonly MergePolicy.OneMerge OneMerge;
     /// <summary>
     /// Sole constructor.
     /// </summary>
     internal MergeState(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
         VerifyIndexSort(readers, segmentInfo);
-        this.oneMerge = oneMerge;
-        this.infoStream = infoStream;
+        this.OneMerge = oneMerge;
+        this.InfoStream = infoStream;
         int numReaders = readers.Count;
-        this.intraMergeTaskExecutor = intraMergeTaskExecutor;
-        maxDocs = new int[numReaders];
-        fieldsProducers = new FieldsProducer[numReaders];
-        normsProducers = new NormsProducer[numReaders];
-        storedFieldsReaders = new StoredFieldsReader[numReaders];
-        termVectorsReaders = new TermVectorsReader[numReaders];
-        docValuesProducers = new DocValuesProducer[numReaders];
-        pointsReaders = new PointsReader[numReaders];
-        knnVectorsReaders = new KnnVectorsReader[numReaders];
-        fieldInfos = new FieldInfos[numReaders];
-        liveDocs = new IBits[numReaders];
+        this.IntraMergeTaskExecutor = intraMergeTaskExecutor;
+        MaxDocs = new int[numReaders];
+        FieldsProducers = new FieldsProducer[numReaders];
+        NormsProducers = new NormsProducer[numReaders];
+        StoredFieldsReaders = new StoredFieldsReader[numReaders];
+        TermVectorsReaders = new TermVectorsReader[numReaders];
+        DocValuesProducers = new DocValuesProducer[numReaders];
+        PointsReaders = new PointsReader[numReaders];
+        KnnVectorsReaders = new KnnVectorsReader[numReaders];
+        FieldInfos = new FieldInfos[numReaders];
+        LiveDocs = new IBits[numReaders];
         int numDocs = 0;
         for (int i = 0; i < numReaders; i++)
         {
             CodecReader reader = readers[i];
-            maxDocs[i] = reader.MaxDoc();
-            liveDocs[i] = reader.GetLiveDocs();
-            fieldInfos[i] = reader.GetFieldInfos();
-            normsProducers[i] = reader.GetNormsReader();
-            if (normsProducers[i] != null)
+            MaxDocs[i] = reader.MaxDoc;
+            LiveDocs[i] = reader.LiveDocs;
+            FieldInfos[i] = reader.FieldInfos;
+            NormsProducers[i] = reader.NormsReader;
+            if (NormsProducers[i] != null)
             {
-                normsProducers[i] = normsProducers[i].GetMergeInstance();
+                NormsProducers[i] = NormsProducers[i].GetMergeInstance();
             }
 
-            docValuesProducers[i] = reader.GetDocValuesReader();
-            if (docValuesProducers[i] != null)
+            DocValuesProducers[i] = reader.DocValuesReader;
+            if (DocValuesProducers[i] != null)
             {
-                docValuesProducers[i] = docValuesProducers[i].GetMergeInstance();
+                DocValuesProducers[i] = DocValuesProducers[i].GetMergeInstance();
             }
 
-            storedFieldsReaders[i] = reader.GetFieldsReader();
-            if (storedFieldsReaders[i] != null)
+            StoredFieldsReaders[i] = reader.FieldsReader;
+            if (StoredFieldsReaders[i] != null)
             {
-                storedFieldsReaders[i] = storedFieldsReaders[i].GetMergeInstance();
+                StoredFieldsReaders[i] = StoredFieldsReaders[i].GetMergeInstance();
             }
 
-            termVectorsReaders[i] = reader.GetTermVectorsReader();
-            if (termVectorsReaders[i] != null)
+            TermVectorsReaders[i] = reader.TermVectorsReader;
+            if (TermVectorsReaders[i] != null)
             {
-                termVectorsReaders[i] = termVectorsReaders[i].GetMergeInstance();
+                TermVectorsReaders[i] = TermVectorsReaders[i].GetMergeInstance();
             }
 
-            fieldsProducers[i] = reader.GetPostingsReader();
-            if (fieldsProducers[i] != null)
+            FieldsProducers[i] = reader.PostingsReader;
+            if (FieldsProducers[i] != null)
             {
-                fieldsProducers[i] = fieldsProducers[i].GetMergeInstance();
+                FieldsProducers[i] = FieldsProducers[i].GetMergeInstance();
             }
 
-            pointsReaders[i] = reader.GetPointsReader();
-            if (pointsReaders[i] != null)
+            PointsReaders[i] = reader.PointsReader;
+            if (PointsReaders[i] != null)
             {
-                pointsReaders[i] = pointsReaders[i].GetMergeInstance();
+                PointsReaders[i] = PointsReaders[i].GetMergeInstance();
             }
 
-            knnVectorsReaders[i] = reader.GetVectorReader();
-            if (knnVectorsReaders[i] != null)
+            KnnVectorsReaders[i] = reader.VectorReader;
+            if (KnnVectorsReaders[i] != null)
             {
-                knnVectorsReaders[i] = knnVectorsReaders[i].GetMergeInstance();
+                KnnVectorsReaders[i] = KnnVectorsReaders[i].GetMergeInstance();
             }
 
-            numDocs += reader.NumDocs();
+            numDocs += reader.NumDocs;
         }
 
-        segmentInfo.SetMaxDoc(numDocs);
-        this.segmentInfo = segmentInfo;
-        this.docMaps = BuildDocMaps(readers, segmentInfo.GetIndexSort());
+        segmentInfo.MaxDoc = numDocs;
+        this.SegmentInfo = segmentInfo;
+        this.DocMaps = BuildDocMaps(readers, segmentInfo.IndexSort);
     }
 
     // Remap docIDs around deletions
@@ -168,11 +168,11 @@ public class MergeState
         for (int i = 0; i < numReaders; i++)
         {
             LeafReader reader = readers[i];
-            IBits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.LiveDocs;
             PackedLongValues delDocMap;
             if (liveDocs != null)
             {
-                delDocMap = RemoveDeletes(reader.MaxDoc(), liveDocs);
+                delDocMap = RemoveDeletes(reader.MaxDoc, liveDocs);
             }
             else
             {
@@ -195,7 +195,7 @@ public class MergeState
                     return -1;
                 }
             };
-            totalDocs += reader.NumDocs();
+            totalDocs += reader.NumDocs;
         }
 
         return docMaps;
@@ -221,13 +221,13 @@ public class MergeState
             }
             else
             {
-                needsIndexSort = true;
+                NeedsIndexSort = true;
             }
 
             long t1 = JavaSystem.NanoTime();
-            if (infoStream.IsEnabled("SM"))
+            if (InfoStream.IsEnabled("SM"))
             {
-                infoStream.Message("SM", String.Format(Locale.Root, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)TimeUnit.Milliseconds.ToNanos(1)));
+                InfoStream.Message("SM", String.Format(Locale.Root, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)TimeUnit.Milliseconds.ToNanos(1)));
             }
 
             return result;
@@ -240,15 +240,15 @@ public class MergeState
     /// </summary>
     public virtual void CheckAborted()
     {
-        if (oneMerge != null)
+        if (OneMerge != null)
         {
-            oneMerge.CheckAborted();
+            OneMerge.CheckAborted();
         }
     }
 
     private static void VerifyIndexSort(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo)
     {
-        Sort indexSort = segmentInfo.GetIndexSort();
+        Sort indexSort = segmentInfo.IndexSort;
         if (indexSort == null)
         {
             return;
@@ -256,7 +256,7 @@ public class MergeState
 
         foreach (CodecReader leaf in readers)
         {
-            Sort segmentSort = leaf.GetMetaData().sort;
+            Sort segmentSort = leaf.MetaData.Sort;
             if (segmentSort == null || IsCongruentSort(indexSort, segmentSort) == false)
             {
                 throw new ArgumentException("index sort mismatch: merged segment has sort=" + indexSort + " but to-be-merged segment has sort=" + (segmentSort == null ? "null" : segmentSort));
@@ -294,22 +294,22 @@ public class MergeState
     /// </summary>
     public MergeState(DocMap[] docMaps, SegmentInfo segmentInfo, FieldInfos mergeFieldInfos, StoredFieldsReader[] storedFieldsReaders, TermVectorsReader[] termVectorsReaders, NormsProducer[] normsProducers, DocValuesProducer[] docValuesProducers, FieldInfos[] fieldInfos, IBits[] liveDocs, FieldsProducer[] fieldsProducers, PointsReader[] pointsReaders, KnnVectorsReader[] knnVectorsReaders, int[] maxDocs, InfoStream infoStream, Executor intraMergeTaskExecutor, bool needsIndexSort, MergePolicy.OneMerge oneMerge)
     {
-        this.docMaps = docMaps;
-        this.segmentInfo = segmentInfo;
-        this.mergeFieldInfos = mergeFieldInfos;
-        this.storedFieldsReaders = storedFieldsReaders;
-        this.termVectorsReaders = termVectorsReaders;
-        this.normsProducers = normsProducers;
-        this.docValuesProducers = docValuesProducers;
-        this.fieldInfos = fieldInfos;
-        this.liveDocs = liveDocs;
-        this.fieldsProducers = fieldsProducers;
-        this.pointsReaders = pointsReaders;
-        this.knnVectorsReaders = knnVectorsReaders;
-        this.maxDocs = maxDocs;
-        this.infoStream = infoStream;
-        this.intraMergeTaskExecutor = intraMergeTaskExecutor;
-        this.needsIndexSort = needsIndexSort;
-        this.oneMerge = oneMerge;
+        this.DocMaps = docMaps;
+        this.SegmentInfo = segmentInfo;
+        this.MergeFieldInfos = mergeFieldInfos;
+        this.StoredFieldsReaders = storedFieldsReaders;
+        this.TermVectorsReaders = termVectorsReaders;
+        this.NormsProducers = normsProducers;
+        this.DocValuesProducers = docValuesProducers;
+        this.FieldInfos = fieldInfos;
+        this.LiveDocs = liveDocs;
+        this.FieldsProducers = fieldsProducers;
+        this.PointsReaders = pointsReaders;
+        this.KnnVectorsReaders = knnVectorsReaders;
+        this.MaxDocs = maxDocs;
+        this.InfoStream = infoStream;
+        this.IntraMergeTaskExecutor = intraMergeTaskExecutor;
+        this.NeedsIndexSort = needsIndexSort;
+        this.OneMerge = oneMerge;
     }
 }

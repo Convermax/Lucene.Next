@@ -29,7 +29,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
     internal static readonly BytesRef Norm = new BytesRef("            norm ");
     internal static readonly BytesRef ImpactsEnd = new BytesRef("        impactsEnd ");
     internal static readonly BytesRef ChildPointer = new BytesRef("        childPointer ");
-    internal SimpleTextSkipWriter(SegmentWriteState writeState) : base(BlockSize, skipMultiplier, maxSkipLevels, writeState.segmentInfo.MaxDoc())
+    internal SimpleTextSkipWriter(SegmentWriteState writeState) : base(BlockSize, skipMultiplier, maxSkipLevels, writeState.SegmentInfo.MaxDoc)
     {
         curCompetitiveFreqNorms = new CompetitiveImpactAccumulator[maxSkipLevels];
         for (int i = 0; i < maxSkipLevels; ++i)
@@ -73,10 +73,10 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
             SimpleTextUtil.Write(skipBuffer, SimpleTextSkipWriter.impact);
             SimpleTextUtil.WriteNewline(skipBuffer);
             SimpleTextUtil.Write(skipBuffer, Freq);
-            SimpleTextUtil.Write(skipBuffer, impact.freq + "", scratch);
+            SimpleTextUtil.Write(skipBuffer, impact.Freq + "", scratch);
             SimpleTextUtil.WriteNewline(skipBuffer);
             SimpleTextUtil.Write(skipBuffer, Norm);
-            SimpleTextUtil.Write(skipBuffer, impact.norm + "", scratch);
+            SimpleTextUtil.Write(skipBuffer, impact.Norm + "", scratch);
             SimpleTextUtil.WriteNewline(skipBuffer);
         }
 
@@ -99,7 +99,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
 
     public override long WriteSkip(IndexOutput output)
     {
-        long skipOffset = output.GetFilePointer();
+        long skipOffset = output.FilePointer;
         SimpleTextUtil.Write(output, SkipList);
         SimpleTextUtil.WriteNewline(output);
         base.WriteSkip(output);

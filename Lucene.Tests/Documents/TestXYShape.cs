@@ -51,8 +51,8 @@ public class TestXYShape : LuceneTestCase
         // add a line document
         document = new Document();
         // add a line string
-        float[] x = new float[p.NumPoints() - 1];
-        float[] y = new float[p.NumPoints() - 1];
+        float[] x = new float[p.NumPoints - 1];
+        float[] y = new float[p.NumPoints - 1];
         for (int i = 0; i < x.Length; ++i)
         {
             x[i] = p.GetPolyX(i);
@@ -76,7 +76,7 @@ public class TestXYShape : LuceneTestCase
         Query q = NewRectQuery(Fieldname, minX, maxX, minY, maxY);
         AssertEquals(2, searcher.Count(q));
         // search a disjoint bbox
-        q = NewRectQuery(Fieldname, p.minX - 1F, p.minX + 1F, p.minY - 1F, p.minY + 1F);
+        q = NewRectQuery(Fieldname, p.MinX - 1F, p.MinX + 1F, p.MinY - 1F, p.MinY + 1F);
         AssertEquals(0, searcher.Count(q));
         // search w/ an intersecting polygon
         q = XYShape.NewPolygonQuery(Fieldname, QueryRelation.Intersects, new XYPolygon(new float[] { minX, minX, maxX, maxX, minX }, new float[] { minY, maxY, maxY, minY, minY }));
@@ -127,13 +127,13 @@ public class TestXYShape : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
         // Query by itself should match
-        Query q = NewRectQuery(Fieldname, r2.minX, r2.maxX, r2.minY, r2.maxY);
+        Query q = NewRectQuery(Fieldname, r2.MinX, r2.MaxX, r2.MinY, r2.MaxY);
         AssertEquals(1, searcher.Count(q));
         // r1 contains r2, intersects should match
-        q = NewRectQuery(Fieldname, r1.minX, r1.maxX, r1.minY, r1.maxY);
+        q = NewRectQuery(Fieldname, r1.MinX, r1.MaxX, r1.MinY, r1.MaxY);
         AssertEquals(1, searcher.Count(q));
         // r1 contains r2, WITHIN should match
-        q = XYShape.NewBoxQuery(Fieldname, QueryRelation.Within, r1.minX, r1.maxX, r1.minY, r1.maxY);
+        q = XYShape.NewBoxQuery(Fieldname, QueryRelation.Within, r1.MinX, r1.MaxX, r1.MinY, r1.MaxY);
         AssertEquals(1, searcher.Count(q));
         IOUtils.Dispose(reader, dir);
     }
@@ -220,8 +220,8 @@ public class TestXYShape : LuceneTestCase
         // geometries within the polygon
         Query q = XYShape.NewGeometryQuery(Fieldname, QueryRelation.Contains, geometries);
         TopDocs topDocs = s.Search(q, 1);
-        AssertEquals(1, topDocs.scoreDocs.Length);
-        AssertEquals(1.0, topDocs.scoreDocs[0].score, 0.0);
+        AssertEquals(1, topDocs.ScoreDocs.Length);
+        AssertEquals(1.0, topDocs.ScoreDocs[0].Score, 0.0);
         IOUtils.Dispose(r, dir);
     }
 
@@ -280,11 +280,11 @@ public class TestXYShape : LuceneTestCase
 
     private static bool AreBoxDisjoint(XYRectangle r1, XYRectangle r2)
     {
-        return (r1.minX <= r2.minX && r1.minY <= r2.minY && r1.maxX >= r2.maxX && r1.maxY >= r2.maxY);
+        return (r1.MinX <= r2.MinX && r1.MinY <= r2.MinY && r1.MaxX >= r2.MaxX && r1.MaxY >= r2.MaxY);
     }
 
     private static XYPolygon ToPolygon(XYRectangle r)
     {
-        return new XYPolygon(new float[] { r.minX, r.maxX, r.maxX, r.minX, r.minX }, new float[] { r.minY, r.minY, r.maxY, r.maxY, r.minY });
+        return new XYPolygon(new float[] { r.MinX, r.MaxX, r.MaxX, r.MinX, r.MinX }, new float[] { r.MinY, r.MinY, r.MaxY, r.MaxY, r.MinY });
     }
 }

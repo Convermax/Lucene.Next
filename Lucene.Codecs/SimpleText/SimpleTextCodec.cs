@@ -26,58 +26,25 @@ public sealed class SimpleTextCodec : Codec
     {
     }
 
-    public override PostingsFormat PostingsFormat()
-    {
-        return postings;
-    }
+    public override PostingsFormat PostingsFormat => postings;
 
-    public override StoredFieldsFormat StoredFieldsFormat()
-    {
-        return storedFields;
-    }
+    public override StoredFieldsFormat StoredFieldsFormat => storedFields;
 
-    public override TermVectorsFormat TermVectorsFormat()
-    {
-        return vectorsFormat;
-    }
+    public override TermVectorsFormat TermVectorsFormat => vectorsFormat;
 
-    public override FieldInfosFormat FieldInfosFormat()
-    {
-        return fieldInfosFormat;
-    }
+    public override FieldInfosFormat FieldInfosFormat => fieldInfosFormat;
 
-    public override SegmentInfoFormat SegmentInfoFormat()
-    {
-        return segmentInfos;
-    }
+    public override SegmentInfoFormat SegmentInfoFormat => segmentInfos;
 
-    public override NormsFormat NormsFormat()
-    {
-        return normsFormat;
-    }
+    public override NormsFormat NormsFormat => normsFormat;
 
-    public override LiveDocsFormat LiveDocsFormat()
-    {
-        return liveDocs;
-    }
+    public override LiveDocsFormat LiveDocsFormat => liveDocs;
 
-    public override DocValuesFormat DocValuesFormat()
-    {
-        return dvFormat;
-    }
+    public override DocValuesFormat DocValuesFormat => dvFormat;
 
-    public override CompoundFormat CompoundFormat()
-    {
-        return compoundFormat;
-    }
+    public override CompoundFormat CompoundFormat => compoundFormat;
 
-    public override PointsFormat PointsFormat()
-    {
-        return pointsFormat;
-    }
+    public override PointsFormat PointsFormat => pointsFormat;
 
-    public override KnnVectorsFormat KnnVectorsFormat()
-    {
-        return knnVectorsFormat;
-    }
+    public override KnnVectorsFormat KnnVectorsFormat => knnVectorsFormat;
 }

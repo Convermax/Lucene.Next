@@ -18,25 +18,15 @@ public class BytesRefBuilder
     /// <summary>
     /// Return a reference to the bytes of this builder.
     /// </summary>
-    public virtual byte[] Bytes()
-    {
-        return @ref.bytes;
-    }
+    public virtual byte[] Bytes => @ref.Bytes;
 
     /// <summary>
-    /// Return the number of bytes in this buffer.
+    /// Gets or sets the length.
     /// </summary>
-    public virtual int Length()
+    public virtual int Length
     {
-        return @ref.length;
-    }
-
-    /// <summary>
-    /// Set the length.
-    /// </summary>
-    public virtual void SetLength(int length)
-    {
-        this.@ref.length = length;
+        get => @ref.Length;
+        set => this.@ref.Length = value;
     }
 
     /// <summary>
@@ -44,7 +34,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual byte ByteAt(int offset)
     {
-        return @ref.bytes[offset];
+        return @ref.Bytes[offset];
     }
 
     /// <summary>
@@ -52,7 +42,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void SetByteAt(int offset, byte b)
     {
-        @ref.bytes[offset] = b;
+        @ref.Bytes[offset] = b;
     }
 
     /// <summary>
@@ -60,7 +50,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Grow(int capacity)
     {
-        @ref.bytes = ArrayUtil.Grow(@ref.bytes, capacity);
+        @ref.Bytes = ArrayUtil.Grow(@ref.Bytes, capacity);
     }
 
     /// <summary>
@@ -68,7 +58,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void GrowNoCopy(int capacity)
     {
-        @ref.bytes = ArrayUtil.GrowNoCopy(@ref.bytes, capacity);
+        @ref.Bytes = ArrayUtil.GrowNoCopy(@ref.Bytes, capacity);
     }
 
     /// <summary>
@@ -76,8 +66,8 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Append(byte b)
     {
-        Grow(@ref.length + 1);
-        @ref.bytes[@ref.length++] = b;
+        Grow(@ref.Length + 1);
+        @ref.Bytes[@ref.Length++] = b;
     }
 
     /// <summary>
@@ -85,9 +75,9 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Append(byte[] b, int off, int len)
     {
-        Grow(@ref.length + len);
-        Array.Copy(b, off, @ref.bytes, @ref.length, len);
-        @ref.length += len;
+        Grow(@ref.Length + len);
+        Array.Copy(b, off, @ref.Bytes, @ref.Length, len);
+        @ref.Length += len;
     }
 
     /// <summary>
@@ -95,7 +85,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Append(BytesRef @ref)
     {
-        Append(@ref.bytes, @ref.offset, @ref.length);
+        Append(@ref.Bytes, @ref.Offset, @ref.Length);
     }
 
     /// <summary>
@@ -111,7 +101,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void Clear()
     {
-        SetLength(0);
+        Length = 0;
     }
 
     /// <summary>
@@ -119,11 +109,11 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(byte[] b, int off, int len)
     {
-        if (Asserts.Enabled && !(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.Offset == 0))
             throw new InvalidOperationException("@ref.offset==0");
-        @ref.length = len;
+        @ref.Length = len;
         GrowNoCopy(len);
-        Array.Copy(b, off, @ref.bytes, 0, len);
+        Array.Copy(b, off, @ref.Bytes, 0, len);
     }
 
     /// <summary>
@@ -131,7 +121,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual void CopyBytes(BytesRef @ref)
     {
-        CopyBytes(@ref.bytes, @ref.offset, @ref.length);
+        CopyBytes(@ref.Bytes, @ref.Offset, @ref.Length);
     }
 
     /// <summary>
@@ -158,7 +148,7 @@ public class BytesRefBuilder
     public virtual void CopyChars(ICharSequence text, int off, int len)
     {
         GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
-        @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
+        @ref.Length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.Bytes);
     }
 
     /// <summary>
@@ -168,7 +158,7 @@ public class BytesRefBuilder
     public virtual void CopyChars(char[] text, int off, int len)
     {
         GrowNoCopy(UnicodeUtil.MaxUTF8Length(len));
-        @ref.length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.bytes);
+        @ref.Length = UnicodeUtil.UTF16toUTF8(text, off, len, @ref.Bytes);
     }
 
     /// <summary>
@@ -177,7 +167,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual BytesRef Get()
     {
-        if (Asserts.Enabled && !(@ref.offset == 0))
+        if (Asserts.Enabled && !(@ref.Offset == 0))
             throw new InvalidOperationException("Modifying the offset of the returned ref is illegal");
         return @ref;
     }
@@ -187,7 +177,7 @@ public class BytesRefBuilder
     /// </summary>
     public virtual BytesRef ToBytesRef()
     {
-        return new BytesRef(ArrayUtil.CopyOfSubArray(@ref.bytes, 0, @ref.length));
+        return new BytesRef(ArrayUtil.CopyOfSubArray(@ref.Bytes, 0, @ref.Length));
     }
 
     public override bool Equals(object obj)

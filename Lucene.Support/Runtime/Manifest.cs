@@ -6,8 +6,11 @@ public class Manifest
     {
     }
 
-    public Dictionary<string, string> GetMainAttributes()
+    public Dictionary<string, string> MainAttributes
     {
-        throw new NotImplementedException();
+        get
+        {
+            throw new NotImplementedException();
+        }
     }
 }

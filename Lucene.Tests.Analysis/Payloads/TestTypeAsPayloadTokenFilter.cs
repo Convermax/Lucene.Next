@@ -16,10 +16,10 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
         nptf.Reset();
         while (nptf.IncrementToken())
         {
-            AssertTrue(typeAtt.Type() + " is not null and it should be", typeAtt.Type().Equals(Convert.ToString(CharUtils.ToUpper(termAtt.Buffer[0]))));
+            AssertTrue(typeAtt.Type + " is not null and it should be", typeAtt.Type.Equals(Convert.ToString(CharUtils.ToUpper(termAtt.Buffer[0]))));
             AssertTrue("nextToken.getPayload() is null and it shouldn't be", payloadAtt.GetPayload() != null);
             string type = payloadAtt.GetPayload().Utf8ToString();
-            AssertTrue(type + " is not equal to " + typeAtt.Type(), type.Equals(typeAtt.Type()));
+            AssertTrue(type + " is not equal to " + typeAtt.Type, type.Equals(typeAtt.Type));
             count++;
         }
 
@@ -40,7 +40,7 @@ public class TestTypeAsPayloadTokenFilter : BaseTokenStreamTestCase
         {
             if (input.IncrementToken())
             {
-                typeAtt.SetType(Convert.ToString(CharUtils.ToUpper(termAtt.Buffer[0])));
+                typeAtt.Type = Convert.ToString(CharUtils.ToUpper(termAtt.Buffer[0]));
                 return true;
             }
             else

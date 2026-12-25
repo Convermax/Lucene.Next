@@ -135,12 +135,12 @@ public class TestTermBytesComparator : LuceneTestCase
         {
         }
 
-        public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags)
+        public override PostingsEnum GetPostings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags)
         {
             return null;
         }
 
-        public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
+        public override ImpactsEnum GetImpacts(FieldInfo fieldInfo, BlockTermState state, int flags)
         {
             return null;
         }

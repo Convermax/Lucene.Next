@@ -22,24 +22,24 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     internal static readonly BytesRef End = new BytesRef("END");
     public override IBits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
-        if (Asserts.Enabled && !info.HasDeletions())
+        if (Asserts.Enabled && !info.HasDeletions)
             throw new InvalidOperationException("info.HasDeletions()");
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
-        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetDelGen());
+        string fileName = IndexFileNames.FileNameFromGeneration(info.Info.Name, LivedocsExtension, info.DelGen);
         using (ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Size))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),SIZE)");
-            int size = ParseIntAt(scratch.Get(), Size.length, scratchUTF16);
+            int size = ParseIntAt(scratch.Get(), Size.Length, scratchUTF16);
             JavaBitSet bits = new JavaBitSet(size);
             SimpleTextUtil.ReadLine(@in, scratch);
             while (!scratch.Get().Equals(End))
             {
                 if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), Doc))
                     throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),DOC)");
-                int docid = ParseIntAt(scratch.Get(), Doc.length, scratchUTF16);
+                int docid = ParseIntAt(scratch.Get(), Doc.Length, scratchUTF16);
                 bits.Set(docid);
                 SimpleTextUtil.ReadLine(@in, scratch);
             }
@@ -51,15 +51,15 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
 
     private int ParseIntAt(BytesRef bytes, int offset, CharsRefBuilder scratch)
     {
-        scratch.CopyUTF8Bytes(bytes.bytes, bytes.offset + offset, bytes.length - offset);
-        return ArrayUtil.ParseInt(scratch.Chars(), 0, scratch.Length());
+        scratch.CopyUTF8Bytes(bytes.Bytes, bytes.Offset + offset, bytes.Length - offset);
+        return ArrayUtil.ParseInt(scratch.Chars, 0, scratch.Length);
     }
 
     public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
-        int size = bits.Length();
+        int size = bits.Length;
         BytesRefBuilder scratch = new BytesRefBuilder();
-        string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetNextDelGen());
+        string fileName = IndexFileNames.FileNameFromGeneration(info.Info.Name, LivedocsExtension, info.NextDelGen);
         using (IndexOutput @out = dir.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, Size);
@@ -83,23 +83,20 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
 
     public override void Files(SegmentCommitInfo info, ICollection<string> files)
     {
-        if (info.HasDeletions())
+        if (info.HasDeletions)
         {
-            files.Add(IndexFileNames.FileNameFromGeneration(info.info.name, LivedocsExtension, info.GetDelGen()));
+            files.Add(IndexFileNames.FileNameFromGeneration(info.Info.Name, LivedocsExtension, info.DelGen));
         }
     }
 
     // read-only
-    record SimpleTextBits(JavaBitSet bits, int size) : IBits
+    record SimpleTextBits(JavaBitSet Bits, int Size) : IBits
     {
         public virtual bool Get(int index)
         {
-            return bits[index];
+            return Bits[index];
         }
 
-        public virtual int Length()
-        {
-            return size;
-        }
+        public virtual int Length => Size;
     }
 }

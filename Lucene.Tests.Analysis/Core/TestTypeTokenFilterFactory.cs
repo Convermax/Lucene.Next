@@ -7,11 +7,11 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestInform()
     {
         TypeTokenFilterFactory factory = (TypeTokenFilterFactory)TokenFilterFactory("Type", "types", "stoptypes-1.txt");
-        HashSet<string> types = factory.GetStopTypes();
+        HashSet<string> types = factory.StopTypes;
         AssertTrue("types is null and it shouldn't be", types != null);
         AssertTrue("types Size: " + types.Count + " is not: " + 2, types.Count == 2);
         factory = (TypeTokenFilterFactory)TokenFilterFactory("Type", "types", "stoptypes-1.txt, stoptypes-2.txt", "useWhitelist", "true");
-        types = factory.GetStopTypes();
+        types = factory.StopTypes;
         AssertTrue("types is null and it shouldn't be", types != null);
         AssertTrue("types Size: " + types.Count + " is not: " + 4, types.Count == 4);
     }

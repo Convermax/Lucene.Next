@@ -38,41 +38,29 @@ internal sealed class Line2D : IComponent2D
     private readonly EdgeTree tree;
     private Line2D(Line line)
     {
-        this.minY = line.minLat;
-        this.maxY = line.maxLat;
-        this.minX = line.minLon;
-        this.maxX = line.maxLon;
-        this.tree = EdgeTree.CreateTree(line.GetLons(), line.GetLats());
+        this.minY = line.MinLat;
+        this.maxY = line.MaxLat;
+        this.minX = line.MinLon;
+        this.maxX = line.MaxLon;
+        this.tree = EdgeTree.CreateTree(line.Lons, line.Lats);
     }
 
     private Line2D(XYLine line)
     {
-        this.minY = line.minY;
-        this.maxY = line.maxY;
-        this.minX = line.minX;
-        this.maxX = line.maxX;
-        this.tree = EdgeTree.CreateTree(XYEncodingUtils.FloatArrayToDoubleArray(line.GetX()), XYEncodingUtils.FloatArrayToDoubleArray(line.GetY()));
+        this.minY = line.MinY;
+        this.maxY = line.MaxY;
+        this.minX = line.MinX;
+        this.maxX = line.MaxX;
+        this.tree = EdgeTree.CreateTree(XYEncodingUtils.FloatArrayToDoubleArray(line.X), XYEncodingUtils.FloatArrayToDoubleArray(line.Y));
     }
 
-    public double GetMinX()
-    {
-        return minX;
-    }
+    public double MinX => minX;
 
-    public double GetMaxX()
-    {
-        return maxX;
-    }
+    public double MaxX => maxX;
 
-    public double GetMinY()
-    {
-        return minY;
-    }
+    public double MinY => minY;
 
-    public double GetMaxY()
-    {
-        return maxY;
-    }
+    public double MaxY => maxY;
 
     public bool Contains(double x, double y)
     {

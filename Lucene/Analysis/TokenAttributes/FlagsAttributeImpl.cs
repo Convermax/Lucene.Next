@@ -15,14 +15,10 @@ public class FlagsAttribute : AttributeImpl, IFlagsAttribute
     {
     }
 
-    public virtual int GetFlags()
+    public virtual int Flags
     {
-        return flags;
-    }
-
-    public virtual void SetFlags(int flags)
-    {
-        this.flags = flags;
+        get => flags;
+        set => this.flags = value;
     }
 
     public override void Clear()
@@ -53,7 +49,7 @@ public class FlagsAttribute : AttributeImpl, IFlagsAttribute
     public override void CopyTo(AttributeImpl target)
     {
         IFlagsAttribute t = (IFlagsAttribute)target;
-        t.SetFlags(flags);
+        t.Flags = flags;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

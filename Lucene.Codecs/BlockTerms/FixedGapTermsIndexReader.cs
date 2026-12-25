@@ -27,12 +27,12 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
     public FixedGapTermsIndexReader(SegmentReadState state)
     {
         PagedBytes termBytes = new PagedBytes(PagedBytesBits);
-        string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FixedGapTermsIndexWriter.TermsIndexExtension);
+        string fileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, FixedGapTermsIndexWriter.TermsIndexExtension);
         try
         {
-            using (IndexInput @in = state.directory.OpenInput(fileName, state.context))
+            using (IndexInput @in = state.Directory.OpenInput(fileName, state.Context))
             {
-                CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CodecName, FixedGapTermsIndexWriter.VersionCurrent, FixedGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.CheckIndexHeader(@in, FixedGapTermsIndexWriter.CodecName, FixedGapTermsIndexWriter.VersionCurrent, FixedGapTermsIndexWriter.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 CodecUtil.ChecksumEntireFile(@in);
                 indexInterval = @in.ReadVInt();
                 if (indexInterval < 1)
@@ -71,11 +71,11 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                         throw new CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
                     }
 
-                    FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                    FieldIndexData previous = fields.Put(fieldInfo.name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms, this));
+                    FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
+                    FieldIndexData previous = fields.Put(fieldInfo.Name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms, this));
                     if (previous != null)
                     {
-                        throw new CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                        throw new CorruptIndexException("duplicate field: " + fieldInfo.Name, @in);
                     }
                 }
             }
@@ -97,10 +97,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             this.fieldIndex = fieldIndex;
         }
 
-        public override BytesRef Term()
-        {
-            return term;
-        }
+        public override BytesRef Term => term;
 
         public override long Seek(BytesRef target)
         {
@@ -161,10 +158,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             return fieldIndex.termsStart + fieldIndex.termsDictOffsets[idx];
         }
 
-        public override long Ord()
-        {
-            return ord;
-        }
+        public override long Ord => ord;
 
         public override long Seek(long ord)
         {
@@ -182,10 +176,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         private readonly FixedGapTermsIndexReader pclass;
     }
 
-    public override bool SupportsOrd()
-    {
-        return true;
-    }
+    public override bool SupportsOrd => true;
 
     internal sealed class FieldIndexData : IAccountable
     {
@@ -202,7 +193,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
         {
             this.pclass = pclass;
             this.termsStart = termsStart;
-            termBytesStart = termBytes.GetPointer();
+            termBytesStart = termBytes.Pointer;
             IndexInput clone = @in.Clone();
             clone.Seek(indexStart);
             this.numIndexTerms = numIndexTerms;
@@ -219,10 +210,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             }
         }
 
-        public long RamBytesUsed()
-        {
-            return ((termOffsets != null) ? termOffsets.RamBytesUsed() : 0) + ((termsDictOffsets != null) ? termsDictOffsets.RamBytesUsed() : 0);
-        }
+        public long RamBytesUsed => ((termOffsets != null) ? termOffsets.RamBytesUsed : 0) + ((termsDictOffsets != null) ? termsDictOffsets.RamBytesUsed : 0);
 
         public ICollection<IAccountable> GetChildResources()
         {
@@ -250,7 +238,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
     public override FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo)
     {
-        return new IndexEnum(fields[fieldInfo.name], this);
+        return new IndexEnum(fields[fieldInfo.Name], this);
     }
 
     public override void Dispose()
@@ -259,7 +247,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
     private void SeekDir(IndexInput input)
     {
-        input.Seek(input.Length() - CodecUtil.FooterLength() - 8);
+        input.Seek(input.Length - CodecUtil.FooterLength - 8);
         long dirOffset = input.ReadLong();
         input.Seek(dirOffset);
     }

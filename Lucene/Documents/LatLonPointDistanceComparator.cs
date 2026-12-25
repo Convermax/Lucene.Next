@@ -66,20 +66,20 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
             Rectangle box = Rectangle.FromPointDistance(latitude, longitude, Haversin2(bottom));
             // pre-encode our box to our integer encoding, so we don't have to decode
             // to double values for uncompetitive hits. This has some cost!
-            minLat = EncodeLatitude(box.minLat);
-            maxLat = EncodeLatitude(box.maxLat);
-            if (box.CrossesDateline())
+            minLat = EncodeLatitude(box.MinLat);
+            maxLat = EncodeLatitude(box.MaxLat);
+            if (box.CrossesDateline)
             {
                 // box1
                 minLon = int.MinValue;
-                maxLon = EncodeLongitude(box.maxLon);
+                maxLon = EncodeLongitude(box.MaxLon);
                 // box2
-                minLon2 = EncodeLongitude(box.minLon);
+                minLon2 = EncodeLongitude(box.MinLon);
             }
             else
             {
-                minLon = EncodeLongitude(box.minLon);
-                maxLon = EncodeLongitude(box.maxLon);
+                minLon = EncodeLongitude(box.MinLon);
+                maxLon = EncodeLongitude(box.MaxLon);
                 // disable box2
                 minLon2 = int.MaxValue;
             }
@@ -95,12 +95,12 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
 
     private void SetValues()
     {
-        if (valuesDocID != currentDocs.DocID())
+        if (valuesDocID != currentDocs.DocID)
         {
-            if (Asserts.Enabled && !(valuesDocID < currentDocs.DocID()))
-                throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID());
-            valuesDocID = currentDocs.DocID();
-            int count = currentDocs.DocValueCount();
+            if (Asserts.Enabled && !(valuesDocID < currentDocs.DocID))
+                throw new InvalidOperationException(" valuesDocID=" + valuesDocID + " vs " + currentDocs.DocID);
+            valuesDocID = currentDocs.DocID;
+            int count = currentDocs.DocValueCount;
             if (count > currentValues.Length)
             {
                 currentValues = new long[ArrayUtil.Oversize(count, sizeof(long))];
@@ -115,18 +115,18 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
 
     public virtual int CompareBottom(int doc)
     {
-        if (doc > currentDocs.DocID())
+        if (doc > currentDocs.DocID)
         {
             currentDocs.Advance(doc);
         }
 
-        if (doc < currentDocs.DocID())
+        if (doc < currentDocs.DocID)
         {
             return DoubleUtils.Compare(bottom, double.PositiveInfinity);
         }
 
         SetValues();
-        int numValues = currentDocs.DocValueCount();
+        int numValues = currentDocs.DocValueCount;
         int cmp = -1;
         for (int i = 0; i < numValues; i++)
         {
@@ -165,8 +165,8 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
 
     public override ILeafFieldComparator GetLeafComparator(LeafReaderContext context)
     {
-        LeafReader reader = context.Reader();
-        FieldInfo info = reader.GetFieldInfos().FieldInfo(field);
+        LeafReader reader = context.Reader;
+        FieldInfo info = reader.FieldInfos.GetFieldInfo(field);
         if (info != null)
         {
             LatLonDocValuesField.CheckCompatible(info);
@@ -177,7 +177,7 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
         return this;
     }
 
-    public override double Value(int slot)
+    public override double GetValue(int slot)
     {
         return Haversin2(values[slot]);
     }
@@ -191,16 +191,16 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, ILeafFie
     // TODO: do all kinds of other optimizations!
     internal virtual double SortKey(int doc)
     {
-        if (doc > currentDocs.DocID())
+        if (doc > currentDocs.DocID)
         {
             currentDocs.Advance(doc);
         }
 
         double minValue = double.PositiveInfinity;
-        if (doc == currentDocs.DocID())
+        if (doc == currentDocs.DocID)
         {
             SetValues();
-            int numValues = currentDocs.DocValueCount();
+            int numValues = currentDocs.DocValueCount;
             for (int i = 0; i < numValues; i++)
             {
                 long encoded = currentValues[i];

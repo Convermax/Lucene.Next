@@ -162,20 +162,11 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
         return Objects.Hash(base.GetHashCode(), saturationThreshold, patience, @delegate);
     }
 
-    public override string GetField()
-    {
-        return @delegate.GetField();
-    }
+    public override string Field => @delegate.Field;
 
-    public override int GetK()
-    {
-        return @delegate.GetK();
-    }
+    public override int K => @delegate.K;
 
-    public override Query GetFilter()
-    {
-        return @delegate.GetFilter();
-    }
+    public override Query Filter => @delegate.Filter;
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
@@ -198,7 +189,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 
         public virtual IKnnCollector NewOptimisticCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx, int k)
         {
-            if (knnCollectorManager.IsOptimistic())
+            if (knnCollectorManager.IsOptimistic)
             {
                 return new HnswQueueSaturationCollector(knnCollectorManager.NewOptimisticCollector(visitLimit, searchStrategy, ctx, k), this.pclass.saturationThreshold, this.pclass.patience);
             }
@@ -208,10 +199,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
             }
         }
 
-        public virtual bool IsOptimistic()
-        {
-            return knnCollectorManager.IsOptimistic();
-        }
+        public virtual bool IsOptimistic => knnCollectorManager.IsOptimistic;
 
         private readonly PatienceKnnVectorQuery pclass;
     }

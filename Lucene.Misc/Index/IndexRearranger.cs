@@ -71,8 +71,8 @@ public class IndexRearranger
     public virtual void Execute()
     {
         ExecutorService executor = Executors.NewFixedThreadPool(Math.Min(Runtime.GetRuntime().AvailableProcessors(), segmentSelectors.Count), new NamedThreadFactory("rearranger"));
-        IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.GetAnalyzer());
-        IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.GetAnalyzer());
+        IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.Analyzer);
+        IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.Analyzer);
         // Do not merge - each addIndexes call creates one segment
         createSegmentsConfig.SetMergePolicy(NoMergePolicy.Instance);
         applyDeletesConfig.SetMergePolicy(NoMergePolicy.Instance);
@@ -104,20 +104,20 @@ public class IndexRearranger
             foreach (IDocumentSelector ds in segmentSelectors)
             {
                 int foundLeaf = -1;
-                foreach (LeafReaderContext context in reader.Leaves())
+                foreach (LeafReaderContext context in reader.Leaves)
                 {
-                    SegmentReader sr = (SegmentReader)context.Reader();
+                    SegmentReader sr = (SegmentReader)context.Reader;
                     int docFound = ds.GetFilteredDocs(sr).NextSetBit(0);
                     if (docFound != DocIdSetIterator.NoMoreDocs)
                     {
                         // Each document can be mapped to one segment at most
                         if (foundLeaf != -1)
                         {
-                            throw new InvalidOperationException("Document selector " + ds + " has matched more than 1 segments. Matched segments order: " + foundLeaf + ", " + context.ord);
+                            throw new InvalidOperationException("Document selector " + ds + " has matched more than 1 segments. Matched segments order: " + foundLeaf + ", " + context.Ord);
                         }
 
-                        foundLeaf = context.ord;
-                        ordered.Add(sr.GetSegmentInfo());
+                        foundLeaf = context.Ord;
+                        ordered.Add(sr.SegmentInfo);
                     }
                 }
 
@@ -156,10 +156,10 @@ public class IndexRearranger
 
     private static void AddOneSegment(IndexWriter writer, IndexReader reader, IDocumentSelector selector)
     {
-        CodecReader[] readers = new CodecReader[reader.Leaves().Count];
-        foreach (LeafReaderContext context in reader.Leaves())
+        CodecReader[] readers = new CodecReader[reader.Leaves.Count];
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            readers[context.ord] = new DocSelectorFilteredCodecReader((CodecReader)context.Reader(), selector);
+            readers[context.Ord] = new DocSelectorFilteredCodecReader((CodecReader)context.Reader, selector);
         }
 
         writer.AddIndexes(readers);
@@ -174,11 +174,11 @@ public class IndexRearranger
         }
 
         List<IFuture<JavaVoid>> futures = new List<IFuture<JavaVoid>>();
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
             Action applyDeletesToSegment = () =>
             {
-                ApplyDeletesToOneSegment(writer, (CodecReader)context.Reader(), selector);
+                ApplyDeletesToOneSegment(writer, (CodecReader)context.Reader, selector);
             };
             futures.Add(executor.Submit(applyDeletesToSegment));
         }
@@ -192,7 +192,7 @@ public class IndexRearranger
     private static void ApplyDeletesToOneSegment(IndexWriter writer, CodecReader segmentReader, IDocumentSelector selector)
     {
         IBits deletedDocs = selector.GetFilteredDocs(segmentReader);
-        for (int docid = 0; docid < segmentReader.MaxDoc(); ++docid)
+        for (int docid = 0; docid < segmentReader.MaxDoc; ++docid)
         {
             if (deletedDocs[docid])
             {
@@ -214,25 +214,13 @@ public class IndexRearranger
             numDocs = filteredLiveDocs.Cardinality();
         }
 
-        public override int NumDocs()
-        {
-            return numDocs;
-        }
+        public override int NumDocs => numDocs;
 
-        public override IBits GetLiveDocs()
-        {
-            return filteredLiveDocs;
-        }
+        public override IBits LiveDocs => filteredLiveDocs;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     /// <summary>

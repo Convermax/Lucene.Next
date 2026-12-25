@@ -43,26 +43,20 @@ internal class MockByteVectorValues : ByteVectorValues
         this.numVectors = numVectors;
         // used by tests that build a graph from bytes rather than floats
         binaryValue = new BytesRef(dimension);
-        binaryValue.length = dimension;
+        binaryValue.Length = dimension;
         scratch = new byte[dimension];
     }
 
-    public override int Size()
-    {
-        return values.Length;
-    }
+    public override int Count => values.Length;
 
-    public override int Dimension()
-    {
-        return dimension;
-    }
+    public override int Dimension => dimension;
 
     public override MockByteVectorValues Copy()
     {
         return new MockByteVectorValues(ArrayUtil.CopyArray(values), dimension, ArrayUtil.CopyArray(denseValues), numVectors);
     }
 
-    public override byte[] VectorValue(int ord)
+    public override byte[] GetVectorValue(int ord)
     {
         if (LuceneTestCase.Random().NextBoolean())
         {
@@ -79,7 +73,7 @@ internal class MockByteVectorValues : ByteVectorValues
         }
     }
 
-    public override DocIndexIterator GetEnumerator()
+    public override DocIndexIterator GetIterator()
     {
         return CreateDenseIterator();
     }

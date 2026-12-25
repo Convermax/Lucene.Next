@@ -46,42 +46,39 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
             return Sim(ord, node);
         }
 
-        public int MaxOrd()
-        {
-            return X.Length;
-        }
+        public int MaxOrd => X.Length;
     }
 
     public virtual void TestLostPromotionRetryScoresAgainstInsertedNode()
     {
         IRandomVectorScorerSupplier supplier = new AnonymousRandomVectorScorerSupplier(this);
         OnHeapHnswGraph graph = new OnHeapHnswGraph(2, X.Length);
-        long savedRandSeed = HnswGraphBuilder.randSeed;
+        long savedRandSeed = HnswGraphBuilder.RandSeed;
         try
         {
             // with this seed node 1 (worker 0) and node 3 (worker 1) both open a new top level
-            HnswGraphBuilder.randSeed = 42;
+            HnswGraphBuilder.RandSeed = 42;
             HnswConcurrentMergeBuilder builder = new HnswConcurrentMergeBuilder(new TaskExecutor(WrapperUtils.Create((Runnable r) => forkedWorker1 = r)), 2, supplier, 10, graph, null);
             builder.SetBatchSize(2);
             builder.Build(X.Length);
         }
         finally
         {
-            HnswGraphBuilder.randSeed = savedRandSeed;
+            HnswGraphBuilder.RandSeed = savedRandSeed;
         }
 
         // make sure the interleaving under test happened: node 3 won the promotion node 1 lost
-        AssertEquals(3, graph.EntryNode());
-        for (int level = 0; level < graph.NumLevels(); level++)
+        AssertEquals(3, graph.EntryNode);
+        for (int level = 0; level < graph.NumLevels; level++)
         {
             for (int node = 0; node < X.Length; node++)
             {
                 if (graph.NodeExistAtLevel(level, node))
                 {
                     NeighborArray neighbors = graph.GetNeighbors(level, node);
-                    for (int i = 0; i < neighbors.Size(); i++)
+                    for (int i = 0; i < neighbors.Count; i++)
                     {
-                        int neighbor = neighbors.Nodes()[i];
+                        int neighbor = neighbors.GetNodes()[i];
                         string edge = "level " + level + ": " + node + " -> " + neighbor;
                         AssertEquals(edge, Sim(node, neighbor), neighbors.GetScores(i), 0F);
                     }
@@ -92,7 +89,7 @@ public class TestHnswConcurrentMergeRetryScorer : LuceneTestCase
 
     private sealed class AnonymousRandomVectorScorerSupplier(TestHnswConcurrentMergeRetryScorer test) : IRandomVectorScorerSupplier
     {
-        public IUpdateableRandomVectorScorer Scorer()
+        public IUpdateableRandomVectorScorer GetScorer()
         {
             return new Scorer(test);
         }

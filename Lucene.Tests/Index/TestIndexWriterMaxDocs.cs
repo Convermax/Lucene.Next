@@ -33,17 +33,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             DirectoryReader ir = DirectoryReader.Open(dir);
-            AssertEquals(IndexWriter.MaxDocs, ir.MaxDoc());
-            AssertEquals(IndexWriter.MaxDocs, ir.NumDocs());
+            AssertEquals(IndexWriter.MaxDocs, ir.MaxDoc);
+            AssertEquals(IndexWriter.MaxDocs, ir.NumDocs);
             IndexSearcher searcher = new IndexSearcher(ir);
             TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, null, int.MaxValue);
             TopDocs hits = searcher.Search(new TermQuery(new Term("field", "text")), collectorManager);
-            AssertEquals(IndexWriter.MaxDocs, hits.totalHits.value);
+            AssertEquals(IndexWriter.MaxDocs, hits.TotalHits.Value);
             // Sort by docID reversed:
             hits = searcher.Search(new TermQuery(new Term("field", "text")), 10, new Sort(new SortField(null, SortFieldType.Doc, true)));
-            AssertEquals(IndexWriter.MaxDocs, hits.totalHits.value);
-            AssertEquals(10, hits.scoreDocs.Length);
-            AssertEquals(IndexWriter.MaxDocs - 1, hits.scoreDocs[0].doc);
+            AssertEquals(IndexWriter.MaxDocs, hits.TotalHits.Value);
+            AssertEquals(10, hits.ScoreDocs.Length);
+            AssertEquals(IndexWriter.MaxDocs - 1, hits.ScoreDocs[0].Doc);
             ir.Dispose();
             iw.ForceMerge(1);
         }
@@ -177,7 +177,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             w.ForceMerge(1);
-            AssertEquals(5, w.GetDocStats().maxDoc);
+            AssertEquals(5, w.GetDocStats().MaxDoc);
             // Add 5 more docs
             for (int i = 0; i < 5; i++)
             {
@@ -228,7 +228,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             w.ForceMerge(1);
-            AssertEquals(5, w.GetDocStats().maxDoc);
+            AssertEquals(5, w.GetDocStats().MaxDoc);
             // Add 5 more docs
             for (int i = 0; i < 5; i++)
             {
@@ -269,7 +269,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             {
                 w2.AddIndexes(new Directory[] { dir });
             });
-            AssertEquals(1, w2.GetDocStats().maxDoc);
+            AssertEquals(1, w2.GetDocStats().MaxDoc);
             DirectoryReader ir = DirectoryReader.Open(dir);
             ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
@@ -314,8 +314,8 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         Arrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
         MultiReader mr = new MultiReader(subReaders);
-        AssertEquals(IndexWriter.MaxDocs, mr.MaxDoc());
-        AssertEquals(IndexWriter.MaxDocs, mr.NumDocs());
+        AssertEquals(IndexWriter.MaxDocs, mr.MaxDoc);
+        AssertEquals(IndexWriter.MaxDocs, mr.NumDocs);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -454,7 +454,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         // 64KB
         dir2.SetMaxSizeInBytes(dir2.SizeInBytes() + 65536);
         IndexReader r = DirectoryReader.Open(dir);
-        CodecReader segReader = (CodecReader)r.Leaves()[0].Reader();
+        CodecReader segReader = (CodecReader)r.Leaves[0].Reader;
         CodecReader[] readers = new CodecReader[1 + (IndexWriter.MaxDocs / 100000)];
         for (int i = 0; i < readers.Length; i++)
         {

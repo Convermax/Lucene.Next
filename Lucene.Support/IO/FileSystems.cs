@@ -2,10 +2,7 @@ namespace Lucene.Support;
 
 public class FileSystems
 {
-    public static FileSystem GetDefault()
-    {
-        return new DefaultFileSystem();
-    }
+    public static FileSystem Default => new DefaultFileSystem();
 
     private class DefaultFileSystem : FileSystem
     {
@@ -13,9 +10,12 @@ public class FileSystems
         {
         }
 
-        public override IEnumerable<FileStore> GetFileStores()
+        public override IEnumerable<FileStore> FileStores
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override FileSystemInfo GetPath(string first, params string[] more)
@@ -30,29 +30,44 @@ public class FileSystems
             throw new NotImplementedException();
         }
 
-        public override IEnumerable<FileSystemInfo> GetRootDirectories()
+        public override IEnumerable<FileSystemInfo> RootDirectories
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
-        public override string GetSeparator()
+        public override string Separator
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
-        public override UserPrincipalLookupService GetUserPrincipalLookupService()
+        public override UserPrincipalLookupService UserPrincipalLookupService
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
-        public override bool IsOpen()
+        public override bool IsOpen
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
-        public override bool IsReadOnly()
+        public override bool IsReadOnly
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
 
         public override WatchService NewWatchService()
@@ -60,14 +75,14 @@ public class FileSystems
             throw new NotImplementedException();
         }
 
-        public override FileSystemProvider Provider()
-        {
-            return new FileSystemProvider();
-        }
+        public override FileSystemProvider Provider => new FileSystemProvider();
 
-        public override HashSet<string> SupportedFileAttributeViews()
+        public override HashSet<string> SupportedFileAttributeViews
         {
-            throw new NotImplementedException();
+            get
+            {
+                throw new NotImplementedException();
+            }
         }
     }
 }

@@ -85,29 +85,29 @@ public class TestFunctionQuerySort : LuceneTestCase
         Sort orderBy = new Sort(sf);
         // Get hits sorted by our FunctionValues (ascending values)
         Query q = MatchAllDocsQuery.Instance;
-        TopDocs hits = searcher.Search(q, reader.MaxDoc(), orderBy);
-        AssertEquals(NUM_VALS, hits.scoreDocs.Length);
+        TopDocs hits = searcher.Search(q, reader.MaxDoc, orderBy);
+        AssertEquals(NUM_VALS, hits.ScoreDocs.Length);
         // Verify that sorting works in general
         int i = 0;
-        foreach (ScoreDoc hit in hits.scoreDocs)
+        foreach (ScoreDoc hit in hits.ScoreDocs)
         {
-            int valueFromDoc = int.Parse(reader.StoredFields().Document(hit.doc)["value"]);
+            int valueFromDoc = int.Parse(reader.GetStoredFields().GetDocument(hit.Doc)["value"]);
             AssertEquals(++i, valueFromDoc);
         }
 
         // Now get hits after hit #2 using IS.searchAfter()
         int afterIdx = 1;
-        FieldDoc afterHit = (FieldDoc)hits.scoreDocs[afterIdx];
-        hits = searcher.SearchAfter(afterHit, q, reader.MaxDoc(), orderBy);
+        FieldDoc afterHit = (FieldDoc)hits.ScoreDocs[afterIdx];
+        hits = searcher.SearchAfter(afterHit, q, reader.MaxDoc, orderBy);
         // Expected # of hits: NUM_VALS - 2
-        AssertEquals(NUM_VALS - (afterIdx + 1), hits.scoreDocs.Length);
+        AssertEquals(NUM_VALS - (afterIdx + 1), hits.ScoreDocs.Length);
         // Verify that hits are actually "after"
-        int afterValue = (int)(double)afterHit.fields.GetValue(0);
-        foreach (ScoreDoc hit in hits.scoreDocs)
+        int afterValue = (int)(double)afterHit.Fields.GetValue(0);
+        foreach (ScoreDoc hit in hits.ScoreDocs)
         {
-            int val = int.Parse(reader.StoredFields().Document(hit.doc)["value"]);
+            int val = int.Parse(reader.GetStoredFields().GetDocument(hit.Doc)["value"]);
             AssertTrue(afterValue <= val);
-            AssertFalse(hit.doc == afterHit.doc);
+            AssertFalse(hit.Doc == afterHit.Doc);
         }
 
         reader.Dispose();

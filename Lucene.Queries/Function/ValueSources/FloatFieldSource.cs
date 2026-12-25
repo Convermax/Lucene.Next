@@ -14,10 +14,7 @@ public class FloatFieldSource : FieldCacheSource
     {
     }
 
-    public override string Description()
-    {
-        return "float(" + field + ')';
-    }
+    public override string Description => "float(" + this.field + ')';
 
     public override SortField GetSortField(bool reverse)
     {
@@ -37,7 +34,7 @@ public class FloatFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return FloatUtils.IntBitsToFloat((int)arr.LongValue());
+                return FloatUtils.IntBitsToFloat((int)arr.LongValue);
             }
             else
             {
@@ -53,7 +50,7 @@ public class FloatFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);
@@ -71,7 +68,7 @@ public class FloatFieldSource : FieldCacheSource
 
     protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return Index.DocValues.GetNumeric(readerContext.Reader(), field);
+        return Index.DocValues.GetNumeric(readerContext.Reader, field);
     }
 
     public override bool Equals(object o)

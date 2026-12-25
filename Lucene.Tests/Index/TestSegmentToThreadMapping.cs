@@ -15,39 +15,27 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     private sealed class AnonymousStoredFields : StoredFields
     {
-        public override void Document(int doc, StoredFieldVisitor visitor)
+        public override void VisitDocument(int doc, StoredFieldVisitor visitor)
         {
         }
     }
 
     private sealed class AnonymousLeafReader : LeafReader
     {
-        public override int MaxDoc()
-        {
-            return maxDoc;
-        }
+        public override int MaxDoc => maxDoc;
 
-        public override int NumDocs()
-        {
-            return maxDoc;
-        }
+        public override int NumDocs => maxDoc;
 
-        public override FieldInfos GetFieldInfos()
-        {
-            return FieldInfos.Empty;
-        }
+        public override FieldInfos FieldInfos => FieldInfos.Empty;
 
-        public override IBits GetLiveDocs()
+        public override IBits LiveDocs => null;
+
+        public override Terms GetTerms(string field)
         {
             return null;
         }
 
-        public override Terms Terms(string field)
-        {
-            return null;
-        }
-
-        public override TermVectors TermVectors()
+        public override TermVectors GetTermVectors()
         {
             return Index.TermVectors.Empty;
         }
@@ -123,7 +111,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
         }
 
-        public override StoredFields StoredFields()
+        public override StoredFields GetStoredFields()
         {
             return new AnonymousStoredFields();
         }
@@ -132,20 +120,11 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
         }
 
-        public override LeafMetaData GetMetaData()
-        {
-            return new LeafMetaData(Version.Latest.major, Version.Latest, null, false);
-        }
+        public override LeafMetaData MetaData => new LeafMetaData(Version.Latest.Major, Version.Latest, null, false);
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper CoreCacheHelper => null;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
 
         private readonly int maxDoc;
         public AnonymousLeafReader(int maxDoc)
@@ -169,51 +148,51 @@ public class TestSegmentToThreadMapping : LuceneTestCase
     public virtual void TestSingleSlice()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(50000, 30000, 30000, 30000);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(4, 10), false);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(4, 10), false);
         AssertEquals(1, resultSlices.Length);
-        AssertEquals(4, resultSlices[0].partitions.Length);
+        AssertEquals(4, resultSlices[0].Partitions.Length);
     }
 
     public virtual void TestSingleSliceWithPartitions()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(50000, 30000, 30000, 30000);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(4, 10), true);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(4, 10), true);
         AssertEquals(1, resultSlices.Length);
-        AssertEquals(4, resultSlices[0].partitions.Length);
+        AssertEquals(4, resultSlices[0].Partitions.Length);
     }
 
     public virtual void TestMaxSegmentsPerSlice()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(50000, 30000, 30000, 30000);
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 3, false);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 3, false);
             AssertEquals(2, resultSlices.Length);
-            AssertEquals(3, resultSlices[0].partitions.Length);
-            AssertEquals(110000, resultSlices[0].GetMaxDocs());
-            AssertEquals(1, resultSlices[1].partitions.Length);
-            AssertEquals(30000, resultSlices[1].GetMaxDocs());
+            AssertEquals(3, resultSlices[0].Partitions.Length);
+            AssertEquals(110000, resultSlices[0].MaxDocs);
+            AssertEquals(1, resultSlices[1].Partitions.Length);
+            AssertEquals(30000, resultSlices[1].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 2, false);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 2, false);
             AssertEquals(2, resultSlices.Length);
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(80000, resultSlices[0].GetMaxDocs());
-            AssertEquals(2, resultSlices[1].partitions.Length);
-            AssertEquals(60000, resultSlices[1].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(80000, resultSlices[0].MaxDocs);
+            AssertEquals(2, resultSlices[1].Partitions.Length);
+            AssertEquals(60000, resultSlices[1].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 1, false);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 1, false);
             AssertEquals(4, resultSlices.Length);
-            AssertEquals(1, resultSlices[0].partitions.Length);
-            AssertEquals(50000, resultSlices[0].GetMaxDocs());
-            AssertEquals(1, resultSlices[1].partitions.Length);
-            AssertEquals(30000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(30000, resultSlices[2].GetMaxDocs());
-            AssertEquals(1, resultSlices[3].partitions.Length);
-            AssertEquals(30000, resultSlices[3].GetMaxDocs());
+            AssertEquals(1, resultSlices[0].Partitions.Length);
+            AssertEquals(50000, resultSlices[0].MaxDocs);
+            AssertEquals(1, resultSlices[1].Partitions.Length);
+            AssertEquals(30000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(30000, resultSlices[2].MaxDocs);
+            AssertEquals(1, resultSlices[3].Partitions.Length);
+            AssertEquals(30000, resultSlices[3].MaxDocs);
         }
     }
 
@@ -221,34 +200,34 @@ public class TestSegmentToThreadMapping : LuceneTestCase
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(50000, 30000, 30000, 30000);
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 3, true);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 3, true);
             AssertEquals(2, resultSlices.Length);
-            AssertEquals(3, resultSlices[0].partitions.Length);
-            AssertEquals(110000, resultSlices[0].GetMaxDocs());
-            AssertEquals(1, resultSlices[1].partitions.Length);
-            AssertEquals(30000, resultSlices[1].GetMaxDocs());
+            AssertEquals(3, resultSlices[0].Partitions.Length);
+            AssertEquals(110000, resultSlices[0].MaxDocs);
+            AssertEquals(1, resultSlices[1].Partitions.Length);
+            AssertEquals(30000, resultSlices[1].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 2, true);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 2, true);
             AssertEquals(2, resultSlices.Length);
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(80000, resultSlices[0].GetMaxDocs());
-            AssertEquals(2, resultSlices[1].partitions.Length);
-            AssertEquals(60000, resultSlices[1].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(80000, resultSlices[0].MaxDocs);
+            AssertEquals(2, resultSlices[1].Partitions.Length);
+            AssertEquals(60000, resultSlices[1].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 1, true);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 1, true);
             AssertEquals(4, resultSlices.Length);
-            AssertEquals(1, resultSlices[0].partitions.Length);
-            AssertEquals(50000, resultSlices[0].GetMaxDocs());
-            AssertEquals(1, resultSlices[1].partitions.Length);
-            AssertEquals(30000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(30000, resultSlices[2].GetMaxDocs());
-            AssertEquals(1, resultSlices[3].partitions.Length);
-            AssertEquals(30000, resultSlices[3].GetMaxDocs());
+            AssertEquals(1, resultSlices[0].Partitions.Length);
+            AssertEquals(50000, resultSlices[0].MaxDocs);
+            AssertEquals(1, resultSlices[1].Partitions.Length);
+            AssertEquals(30000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(30000, resultSlices[2].MaxDocs);
+            AssertEquals(1, resultSlices[3].Partitions.Length);
+            AssertEquals(30000, resultSlices[3].MaxDocs);
         }
     }
 
@@ -256,27 +235,27 @@ public class TestSegmentToThreadMapping : LuceneTestCase
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(10000, 10000, 10000, 10000, 10000, 10000, 130000, 130000);
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 5, false);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 5, false);
             AssertEquals(3, resultSlices.Length);
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(260000, resultSlices[0].GetMaxDocs());
-            AssertEquals(5, resultSlices[1].partitions.Length);
-            AssertEquals(50000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(10000, resultSlices[2].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(260000, resultSlices[0].MaxDocs);
+            AssertEquals(5, resultSlices[1].Partitions.Length);
+            AssertEquals(50000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(10000, resultSlices[2].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 130000, 5, false);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 130000, 5, false);
             AssertEquals(3, resultSlices.Length);
             // this is odd, because we allow two segments in the same slice with both size ==
             // maxDocsPerSlice
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(260000, resultSlices[0].GetMaxDocs());
-            AssertEquals(5, resultSlices[1].partitions.Length);
-            AssertEquals(50000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(10000, resultSlices[2].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(260000, resultSlices[0].MaxDocs);
+            AssertEquals(5, resultSlices[1].Partitions.Length);
+            AssertEquals(50000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(10000, resultSlices[2].MaxDocs);
         }
     }
 
@@ -284,88 +263,88 @@ public class TestSegmentToThreadMapping : LuceneTestCase
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(10000, 10000, 10000, 10000, 10000, 10000, 130000, 130000);
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 5, true);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 5, true);
             AssertEquals(3, resultSlices.Length);
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(260000, resultSlices[0].GetMaxDocs());
-            AssertEquals(5, resultSlices[1].partitions.Length);
-            AssertEquals(50000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(10000, resultSlices[2].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(260000, resultSlices[0].MaxDocs);
+            AssertEquals(5, resultSlices[1].Partitions.Length);
+            AssertEquals(50000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(10000, resultSlices[2].MaxDocs);
         }
 
         {
-            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 130000, 5, true);
+            IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 130000, 5, true);
             AssertEquals(3, resultSlices.Length);
             // this is odd, because we allow two segments in the same slice with both size ==
             // maxDocsPerSlice
-            AssertEquals(2, resultSlices[0].partitions.Length);
-            AssertEquals(260000, resultSlices[0].GetMaxDocs());
-            AssertEquals(5, resultSlices[1].partitions.Length);
-            AssertEquals(50000, resultSlices[1].GetMaxDocs());
-            AssertEquals(1, resultSlices[2].partitions.Length);
-            AssertEquals(10000, resultSlices[2].GetMaxDocs());
+            AssertEquals(2, resultSlices[0].Partitions.Length);
+            AssertEquals(260000, resultSlices[0].MaxDocs);
+            AssertEquals(5, resultSlices[1].Partitions.Length);
+            AssertEquals(50000, resultSlices[1].MaxDocs);
+            AssertEquals(1, resultSlices[2].Partitions.Length);
+            AssertEquals(10000, resultSlices[2].MaxDocs);
         }
     }
 
     public virtual void TestLargeSlices()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(290900, 170000, 170000, 170000);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 5, false);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 5, false);
         AssertEquals(3, resultSlices.Length);
-        AssertEquals(1, resultSlices[0].partitions.Length);
-        AssertEquals(2, resultSlices[1].partitions.Length);
-        AssertEquals(1, resultSlices[2].partitions.Length);
+        AssertEquals(1, resultSlices[0].Partitions.Length);
+        AssertEquals(2, resultSlices[1].Partitions.Length);
+        AssertEquals(1, resultSlices[2].Partitions.Length);
     }
 
     public virtual void TestLargeSlicesWithPartitions()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(290900, 170000, 170000, 170000);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(5, 10), true);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(5, 10), true);
         AssertEquals(4, resultSlices.Length);
-        AssertEquals(1, resultSlices[0].partitions.Length);
-        AssertEquals(145450, resultSlices[0].GetMaxDocs());
-        AssertEquals(1, resultSlices[1].partitions.Length);
-        AssertEquals(145450, resultSlices[1].GetMaxDocs());
-        AssertEquals(2, resultSlices[2].partitions.Length);
-        AssertEquals(340000, resultSlices[2].GetMaxDocs());
-        AssertEquals(1, resultSlices[3].partitions.Length);
-        AssertEquals(170000, resultSlices[3].GetMaxDocs());
+        AssertEquals(1, resultSlices[0].Partitions.Length);
+        AssertEquals(145450, resultSlices[0].MaxDocs);
+        AssertEquals(1, resultSlices[1].Partitions.Length);
+        AssertEquals(145450, resultSlices[1].MaxDocs);
+        AssertEquals(2, resultSlices[2].Partitions.Length);
+        AssertEquals(340000, resultSlices[2].MaxDocs);
+        AssertEquals(1, resultSlices[3].Partitions.Length);
+        AssertEquals(170000, resultSlices[3].MaxDocs);
     }
 
     public virtual void TestSingleSegmentPartitions()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(750001);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(1, 10), true);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, RandomizedTest.RandomIntBetween(1, 10), true);
         AssertEquals(4, resultSlices.Length);
-        AssertEquals(1, resultSlices[0].partitions.Length);
-        AssertEquals(187500, resultSlices[0].GetMaxDocs());
-        AssertEquals(1, resultSlices[1].partitions.Length);
-        AssertEquals(187500, resultSlices[1].GetMaxDocs());
-        AssertEquals(1, resultSlices[2].partitions.Length);
-        AssertEquals(187500, resultSlices[2].GetMaxDocs());
-        AssertEquals(1, resultSlices[3].partitions.Length);
-        AssertEquals(187501, resultSlices[3].GetMaxDocs());
+        AssertEquals(1, resultSlices[0].Partitions.Length);
+        AssertEquals(187500, resultSlices[0].MaxDocs);
+        AssertEquals(1, resultSlices[1].Partitions.Length);
+        AssertEquals(187500, resultSlices[1].MaxDocs);
+        AssertEquals(1, resultSlices[2].Partitions.Length);
+        AssertEquals(187500, resultSlices[2].MaxDocs);
+        AssertEquals(1, resultSlices[3].Partitions.Length);
+        AssertEquals(187501, resultSlices[3].MaxDocs);
     }
 
     public virtual void TestExtremeSegmentsPartitioning()
     {
         IList<LeafReaderContext> leafReaderContexts = CreateLeafReaderContexts(2, 5, 10);
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 1, 1, true);
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 1, 1, true);
         AssertEquals(12, resultSlices.Length);
         int i = 0;
         foreach (IndexSearcher.LeafSlice leafSlice in resultSlices)
         {
             if (i++ > 4)
             {
-                AssertEquals(1, leafSlice.GetMaxDocs());
+                AssertEquals(1, leafSlice.MaxDocs);
             }
             else
             {
-                AssertEquals(2, leafSlice.GetMaxDocs());
+                AssertEquals(2, leafSlice.MaxDocs);
             }
 
-            AssertEquals(1, leafSlice.partitions.Length);
+            AssertEquals(1, leafSlice.Partitions.Length);
         }
     }
 
@@ -382,15 +361,15 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r, new NoOpExecutor());
-        IndexSearcher.LeafSlice[] slices = s.GetSlices();
+        IndexSearcher.LeafSlice[] slices = s.Slices;
         AssertNotNull(slices);
         foreach (IndexSearcher.LeafSlice leafSlice in slices)
         {
-            int previousDocBase = leafSlice.partitions[0].ctx.docBase;
-            foreach (IndexSearcher.LeafReaderContextPartition leafReaderContextPartition in leafSlice.partitions)
+            int previousDocBase = leafSlice.Partitions[0].Ctx.DocBase;
+            foreach (IndexSearcher.LeafReaderContextPartition leafReaderContextPartition in leafSlice.Partitions)
             {
-                AssertTrue(previousDocBase <= leafReaderContextPartition.ctx.docBase);
-                previousDocBase = leafReaderContextPartition.ctx.docBase;
+                AssertTrue(previousDocBase <= leafReaderContextPartition.Ctx.DocBase);
+                previousDocBase = leafReaderContextPartition.Ctx.DocBase;
             }
         }
 
@@ -419,15 +398,15 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         IndexSearcher s = new AnonymousIndexSearcher(r, (_) =>
         {
         });
-        IndexSearcher.LeafSlice[] slices = s.GetSlices();
+        IndexSearcher.LeafSlice[] slices = s.Slices;
         AssertNotNull(slices);
         foreach (IndexSearcher.LeafSlice leafSlice in slices)
         {
-            int previousDocBase = leafSlice.partitions[0].ctx.docBase;
-            foreach (IndexSearcher.LeafReaderContextPartition leafReaderContextPartition in leafSlice.partitions)
+            int previousDocBase = leafSlice.Partitions[0].Ctx.DocBase;
+            foreach (IndexSearcher.LeafReaderContextPartition leafReaderContextPartition in leafSlice.Partitions)
             {
-                AssertTrue(previousDocBase <= leafReaderContextPartition.ctx.docBase);
-                previousDocBase = leafReaderContextPartition.ctx.docBase;
+                AssertTrue(previousDocBase <= leafReaderContextPartition.Ctx.DocBase);
+                previousDocBase = leafReaderContextPartition.Ctx.DocBase;
             }
         }
 
@@ -440,10 +419,10 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             // force partitioning of segment with max docs per slice set to 1: 1 doc per partition.
-            return Slices(leaves, 1, 1, true);
+            return GetSlices(leaves, 1, 1, true);
         }
     }
 
@@ -458,7 +437,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
             leafReaderContexts.Add(new LeafReaderContext(DummyIndexReader(Random().NextInt((max - min) + 1) + min)));
         }
 
-        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.Slices(leafReaderContexts, 250000, 5, Random().NextBoolean());
+        IndexSearcher.LeafSlice[] resultSlices = IndexSearcher.GetSlices(leafReaderContexts, 250000, 5, Random().NextBoolean());
         AssertTrue(resultSlices.Length > 0);
     }
 }

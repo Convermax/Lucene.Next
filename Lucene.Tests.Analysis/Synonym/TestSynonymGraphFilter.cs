@@ -232,7 +232,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         Add(b, "a b", "x y", true);
         Analyzer a = GetAnalyzer(b, true);
         AssertAnalyzesTo(a, "c d d", new string[] { "c", "d", "d" }, new int[] { 0, 2, 4 }, new int[] { 1, 3, 5 }, new string[] { "word", "word", "word" }, new int[] { 1, 1, 1 }, new int[] { 1, 1, 1 });
-        AssertEquals(0, synFilter.GetCaptureCount());
+        AssertEquals(0, synFilter.CaptureCount);
         a.Dispose();
     }
 
@@ -423,13 +423,13 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         // mixed keepOrig true/false:
         AssertAnalyzesTo(a, "a m c e x", new string[] { "foo", "a", "dog", "barks", "loudly", "x" }, new int[] { 1, 0, 1, 1, 1, 1 });
         AssertAnalyzesTo(a, "c d m c e x", new string[] { "dog", "c", "harness", "d", "holder", "extras", "dog", "barks", "loudly", "x" }, new int[] { 1, 0, 1, 0, 1, 1, 1, 1, 1, 1 });
-        AssertTrue(synFilter.GetCaptureCount() > 0);
+        AssertTrue(synFilter.CaptureCount > 0);
         // no captureStates when no syns matched
         AssertAnalyzesTo(a, "p q r s t", new string[] { "p", "q", "r", "s", "t" }, new int[] { 1, 1, 1, 1, 1 });
-        AssertEquals(0, synFilter.GetCaptureCount());
+        AssertEquals(0, synFilter.CaptureCount);
         // captureStates are necessary for the single-token syn case:
         AssertAnalyzesTo(a, "p q z y t", new string[] { "p", "q", "boo", "bee", "y", "t" }, new int[] { 1, 1, 1, 1, 0, 1 });
-        AssertTrue(synFilter.GetCaptureCount() > 0);
+        AssertTrue(synFilter.CaptureCount > 0);
     }
 
     public virtual void TestBasic2()
@@ -1006,21 +1006,21 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 JavaSystem.Out.Println("  expected:\n" + expected.ToDot());
                 if (flatten)
                 {
-                    Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new StringReader(doc)));
+                    Automaton unflattened = ToAutomaton(aNoFlattened.GetTokenStream("field", new StringReader(doc)));
                     JavaSystem.Out.Println("  actual unflattened:\n" + unflattened.ToDot());
                 }
             }
 
-            Automaton actual = ToAutomaton(a.TokenStream("field", new StringReader(doc)));
+            Automaton actual = ToAutomaton(a.GetTokenStream("field", new StringReader(doc)));
             if (Verbose)
             {
                 JavaSystem.Out.Println("  actual:\n" + actual.ToDot());
             }
 
-            AssertTrue("maxLookaheadUsed=" + synFilter.GetMaxLookaheadUsed() + " maxSynLength=" + maxSynLength, synFilter.GetMaxLookaheadUsed() <= maxSynLength);
+            AssertTrue("maxLookaheadUsed=" + synFilter.MaxLookaheadUsed + " maxSynLength=" + maxSynLength, synFilter.MaxLookaheadUsed <= maxSynLength);
             if (flatten)
             {
-                AssertTrue("flatten maxLookaheadUsed=" + flattenFilter.GetMaxLookaheadUsed() + " maxFlattenLookahead=" + maxFlattenLookahead, flattenFilter.GetMaxLookaheadUsed() <= maxFlattenLookahead);
+                AssertTrue("flatten maxLookaheadUsed=" + flattenFilter.MaxLookaheadUsed + " maxFlattenLookahead=" + maxFlattenLookahead, flattenFilter.MaxLookaheadUsed <= maxFlattenLookahead);
             }
 
             CheckAnalysisConsistency(Random(), a, Random().NextBoolean(), doc);
@@ -1092,9 +1092,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         HashSet<int> states = new HashSet<int>();
         states.Add(0);
         Transition t = new Transition();
-        for (int i = 0; i < path.length; i++)
+        for (int i = 0; i < path.Length; i++)
         {
-            int digit = path.ints[path.offset + i];
+            int digit = path.Ints[path.Offset + i];
             HashSet<int> nextStates = new HashSet<int>();
             foreach (int state in states)
             {
@@ -1102,9 +1102,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 for (int j = 0; j < count; j++)
                 {
                     a.GetNextTransition(t);
-                    if (digit >= t.min && digit <= t.max)
+                    if (digit >= t.Min && digit <= t.Max)
                     {
-                        nextStates.Add(t.dest);
+                        nextStates.Add(t.Dest);
                     }
                 }
             }
@@ -1290,7 +1290,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             if (Asserts.Enabled && !(termAtt.Length == 1))
                 throw new InvalidOperationException("termAtt.Length()==1");
             char c = termAtt.CharAt(0);
-            int posInc = posIncAtt.GetPositionIncrement();
+            int posInc = posIncAtt.PositionIncrement;
             if (posInc != 0)
             {
                 srcNode += posInc;
@@ -1300,7 +1300,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 }
             }
 
-            destNode = srcNode + posLenAtt.GetPositionLength();
+            destNode = srcNode + posLenAtt.PositionLength;
             while (state < destNode)
             {
                 state = a.CreateState();
@@ -1334,14 +1334,14 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
      b.append("  initial -> 0\n");
 
      while (ts.incrementToken()) {
-     int posInc = posIncAtt.getPositionIncrement();
+     int posInc = posIncAtt.PositionIncrement;
      if (posInc != 0) {
      srcNode += posInc;
      b.append("  ");
      b.append(srcNode);
      b.append(" [shape=circle,label=\"" + srcNode + "\"]\n");
      }
-     destNode = srcNode + posLenAtt.getPositionLength();
+     destNode = srcNode + posLenAtt.PositionLength;
      b.append("  ");
      b.append(srcNode);
      b.append(" -> ");
@@ -1349,12 +1349,12 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
      b.append(" [label=\"");
      b.append(termAtt);
      b.append("\"");
-     if (typeAtt.type().equals("word") == false) {
+     if (typeAtt.Type.equals("word") == false) {
      b.append(" color=red");
      }
      b.append("]\n");
      }
-     ts.end();
+     ts.End;
      ts.close();
 
      b.append('}');
@@ -1388,7 +1388,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             for (int j = 0; j < count; j++)
             {
                 @in.GetNextTransition(t);
-                a.AddTransition(i, oldToNew[t.dest], t.min, t.max);
+                a.AddTransition(i, oldToNew[t.Dest], t.Min, t.Max);
             }
         }
 
@@ -1407,8 +1407,8 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         analyzer.Dispose();
         SynonymMap map = parser.Build();
         analyzer = GetFlattenAnalyzer(parser, true);
-        BytesRef value = Lucene.Util.Fst.Util.Get(map.fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef("usa"), new IntsRefBuilder()));
-        ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.bytes, value.offset, value.length);
+        BytesRef value = Lucene.Util.Fst.Util.Get(map.Fst, Lucene.Util.Fst.Util.ToUTF32(new CharsRef("usa"), new IntsRefBuilder()));
+        ByteArrayDataInput bytesReader = new ByteArrayDataInput(value.Bytes, value.Offset, value.Length);
         int code = bytesReader.ReadVInt();
         int count = code >>> 1;
         int[] synonymsIdxs = new int[count];
@@ -1418,11 +1418,11 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         }
 
         BytesRef scratchBytes = new BytesRef();
-        map.words.Get(synonymsIdxs[2], scratchBytes);
+        map.Words.Get(synonymsIdxs[2], scratchBytes);
         int synonymLength = 1;
-        for (int i = scratchBytes.offset; i < scratchBytes.offset + scratchBytes.length; i++)
+        for (int i = scratchBytes.Offset; i < scratchBytes.Offset + scratchBytes.Length; i++)
         {
-            if (scratchBytes.bytes[i] == SynonymMap.WordSeparator)
+            if (scratchBytes.Bytes[i] == SynonymMap.WordSeparator)
             {
                 synonymLength++;
             }
@@ -1490,7 +1490,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         CharsRef output = SynonymMap.Builder.Join(outputString.SplitJava(" "), new CharsRefBuilder());
         builder.Add(input, output, true);
         Analyzer analyzer = new CustomAnalyzer(builder.Build());
-        TokenStream tokenStream = analyzer.TokenStream("field", inputString);
+        TokenStream tokenStream = analyzer.GetTokenStream("field", inputString);
         AssertTokenStreamContents(tokenStream, new string[] { outputString, inputString });
     }
 

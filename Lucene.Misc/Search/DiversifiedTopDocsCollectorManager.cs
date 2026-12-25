@@ -36,9 +36,9 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : ICollectorManager<
         List<ScoreDocKey> allDocs = new List<ScoreDocKey>();
         foreach (C collector in collectors)
         {
-            TopDocs topDocs = collector.TopDocs();
-            totalHits += topDocs.totalHits.value;
-            foreach (ScoreDoc sd in topDocs.scoreDocs)
+            TopDocs topDocs = collector.GetTopDocs();
+            totalHits += topDocs.TotalHits.Value;
+            foreach (ScoreDoc sd in topDocs.ScoreDocs)
             {
                 allDocs.Add((ScoreDocKey)sd);
             }
@@ -47,8 +47,8 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : ICollectorManager<
         // Sort descending by score; break ties ascending by doc for determinism
         Collections.Sort(allDocs, WrapperUtils.Create<ScoreDocKey>((a, b) =>
         {
-            int cmp = FloatUtils.Compare(b.score, a.score);
-            return cmp != 0 ? cmp : a.doc.CompareTo(b.doc);
+            int cmp = FloatUtils.Compare(b.Score, a.Score);
+            return cmp != 0 ? cmp : a.Doc.CompareTo(b.Doc);
         }));
         // Greedy pick: take up to numHits while honouring maxHitsPerKey per key
         LongIntHashMap keyCounts = new LongIntHashMap();

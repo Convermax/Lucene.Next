@@ -52,8 +52,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         TestQPHelper.QPTestAnalyzer a = new TestQPHelper.QPTestAnalyzer();
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.SetMultiFields(fields);
-        mfqp.SetAnalyzer(a);
+        mfqp.MultiFields = fields;
+        mfqp.Analyzer = a;
         Query q = mfqp.Parse(qtxt, null);
         AssertTrue(q is MatchNoDocsQuery);
     }
@@ -73,8 +73,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         };
         TestQPHelper.QPTestAnalyzer a = new TestQPHelper.QPTestAnalyzer();
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.SetMultiFields(fields);
-        mfqp.SetAnalyzer(a);
+        mfqp.MultiFields = fields;
+        mfqp.Analyzer = a;
         Query q = mfqp.Parse(qtxt, null);
         AssertEquals(expectedRes, q.ToString().Trim());
         q = QueryParserUtil.Parse(qtxt, fields, occur, a);
@@ -89,8 +89,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "t"
         };
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.SetMultiFields(fields);
-        mfqp.SetAnalyzer(new MockAnalyzer(Random()));
+        mfqp.MultiFields = fields;
+        mfqp.Analyzer = new MockAnalyzer(Random());
         Query q = mfqp.Parse("one", null);
         AssertEquals("b:one t:one", q.ToString());
         q = mfqp.Parse("one two", null);
@@ -125,7 +125,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         q = mfqp.Parse("one f:two", null);
         AssertEquals("(b:one t:one) f:two", q.ToString());
         // AND mode:
-        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
+        mfqp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         q = mfqp.Parse("one two", null);
         AssertEquals("+(b:one t:one) +(b:two t:two)", q.ToString());
         q = mfqp.Parse("\"aa bb cc\" \"dd ee\"", null);
@@ -143,9 +143,9 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "t"
         };
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.SetMultiFields(fields);
-        mfqp.SetFieldsBoost(boosts);
-        mfqp.SetAnalyzer(new MockAnalyzer(Random()));
+        mfqp.MultiFields = fields;
+        mfqp.FieldsBoost = boosts;
+        mfqp.Analyzer = new MockAnalyzer(Random());
         // Check for simple
         Query q = mfqp.Parse("one", null);
         AssertEquals("(b:one)^5.0 (t:one)^10.0", q.ToString());
@@ -264,8 +264,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             Occur.MustNot
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.SetMultiFields(fields);
-        parser.SetAnalyzer(new MockAnalyzer(Random()));
+        parser.MultiFields = fields;
+        parser.Analyzer = new MockAnalyzer(Random());
         Query q = QueryParserUtil.Parse("one", fields, flags, new MockAnalyzer(Random())); // , fields, flags, new
         // MockAnalyzer());
         AssertEquals("+b:one -t:one", q.ToString());
@@ -354,8 +354,8 @@ public class TestMultiFieldQPHelper : LuceneTestCase
             "f3"
         };
         StandardQueryParser parser = new StandardQueryParser();
-        parser.SetMultiFields(fields);
-        parser.SetAnalyzer(new AnalyzerReturningNull());
+        parser.MultiFields = fields;
+        parser.Analyzer = new AnalyzerReturningNull();
         Query q = parser.Parse("bla AND blo", null);
         AssertEquals("+(f2:bla f3:bla) +(f2:blo f3:blo)", q.ToString());
         // the following queries are not affected as their terms are not
@@ -378,13 +378,13 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         iw.AddDocument(doc);
         iw.Dispose();
         StandardQueryParser mfqp = new StandardQueryParser();
-        mfqp.SetMultiFields(new string[] { "body" });
-        mfqp.SetAnalyzer(analyzer);
-        mfqp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
+        mfqp.MultiFields = new string[] { "body" };
+        mfqp.Analyzer = analyzer;
+        mfqp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         Query q = mfqp.Parse("the footest", null);
         IndexReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = NewSearcher(ir);
-        ScoreDoc[] hits = @is.Search(q, 1000).scoreDocs;
+        ScoreDoc[] hits = @is.Search(q, 1000).ScoreDocs;
         AssertEquals(1, hits.Length);
         ir.Dispose();
         ramDir.Dispose();

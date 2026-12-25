@@ -27,12 +27,12 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     /// </summary>
     private FilteredHnswGraphSearcher(NeighborQueue candidates, BitSet visited, int filterSize, HnswGraph graph) : base(candidates, visited)
     {
-        if (Asserts.Enabled && !(graph.MaxConn() > 0))
+        if (Asserts.Enabled && !(graph.MaxConn > 0))
             throw new InvalidOperationException("graph must have known max connections");
-        float filterRatio = filterSize / (float)graph.Size();
-        this.maxExplorationMultiplier = (int)MathUtils.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0));
+        float filterRatio = filterSize / (float)graph.Count;
+        this.maxExplorationMultiplier = (int)MathUtils.Round(Math.Min(1 / filterRatio, graph.MaxConn / 2.0));
         // As the filter gets exceptionally restrictive, we must spread out the exploration
-        this.minToScore = (int)MathUtils.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn()));
+        this.minToScore = (int)MathUtils.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn)), graph.MaxConn));
     }
 
     /// <summary>
@@ -91,29 +91,29 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             bulkScores = new float[eps.Length];
         }
 
-        if (results.EarlyTerminated())
+        if (results.EarlyTerminated)
         {
             return;
         }
 
         ScoreEntryPoints(results, scorer, visited, eps, acceptOrds, candidates, bulkScores);
-        if (results.EarlyTerminated())
+        if (results.EarlyTerminated)
         {
             return;
         }
 
         // Collect the vectors to score and potentially add as candidates
-        IntArrayQueue toScore = new IntArrayQueue(graph.MaxConn() * 2 * maxExplorationMultiplier);
-        IntArrayQueue toExplore = new IntArrayQueue(graph.MaxConn() * 2 * maxExplorationMultiplier);
+        IntArrayQueue toScore = new IntArrayQueue(graph.MaxConn * 2 * maxExplorationMultiplier);
+        IntArrayQueue toExplore = new IntArrayQueue(graph.MaxConn * 2 * maxExplorationMultiplier);
         // A bound that holds the minimum similarity to the query vector that a candidate vector must
         // have to be considered.
-        float minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
+        float minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity);
         // Allow one candidate equivalent to the current minimum, matching HnswGraphSearcher.
         bool shouldExploreMinSim = true;
-        while (candidates.Size() > 0 && results.EarlyTerminated() == false)
+        while (candidates.Count > 0 && results.EarlyTerminated == false)
         {
             // get the best candidate (closest or best scoring)
-            float topCandidateSimilarity = candidates.TopScore();
+            float topCandidateSimilarity = candidates.TopScore;
             if (topCandidateSimilarity < minAcceptedSimilarity)
             {
                 if (shouldExploreMinSim && MathUtils.NextUp(topCandidateSimilarity) == minAcceptedSimilarity)
@@ -128,11 +128,11 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
             int topCandidateNode = candidates.Pop();
             graph.Seek(level, topCandidateNode);
-            int neighborCount = graph.NeighborCount();
+            int neighborCount = graph.NeighborCount;
             toScore.Clear();
             toExplore.Clear();
             int friendOrd;
-            while ((friendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.IsFull() == false)
+            while ((friendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.IsFull == false)
             {
                 if (Asserts.Enabled && !(friendOrd < size))
                     throw new InvalidOperationException("friendOrd=" + friendOrd + "; size=" + size);
@@ -152,20 +152,20 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             }
 
             // adjust to locally number of filtered candidates to explore
-            float filteredAmount = toExplore.Count() / (float)neighborCount;
+            float filteredAmount = toExplore.Count / (float)neighborCount;
             int maxToScoreCount = (int)(neighborCount * Math.Min(maxExplorationMultiplier, 1F / (1F - filteredAmount)));
-            int maxAdditionalToExploreCount = toExplore.Capacity() - 1;
+            int maxAdditionalToExploreCount = toExplore.Capacity - 1;
             // There is enough filtered, or we don't have enough candidates to score and explore
-            int totalExplored = toScore.Count() + toExplore.Count();
-            if (toScore.Count() < maxToScoreCount && filteredAmount > ExpandedExplorationLambda)
+            int totalExplored = toScore.Count + toExplore.Count;
+            if (toScore.Count < maxToScoreCount && filteredAmount > ExpandedExplorationLambda)
             {
                 // Now we need to explore the neighbors of the neighbors
                 int exploreFriend;
-                while ((exploreFriend = toExplore.Poll()) != NoMoreDocs && totalExplored < maxAdditionalToExploreCount && toScore.Count() < maxToScoreCount)
+                while ((exploreFriend = toExplore.Poll()) != NoMoreDocs && totalExplored < maxAdditionalToExploreCount && toScore.Count < maxToScoreCount)
                 {
                     GraphSeek(graph, level, exploreFriend);
                     int friendOfAFriendOrd;
-                    while ((friendOfAFriendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.Count() < maxToScoreCount)
+                    while ((friendOfAFriendOrd = graph.NextNeighbor()) != NoMoreDocs && toScore.Count < maxToScoreCount)
                     {
                         if (visited.GetAndSet(friendOfAFriendOrd))
                         {
@@ -178,7 +178,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                             toScore.Add(friendOfAFriendOrd); // If we have YET to find a minimum of number candidates, we will continue to explore
                                                              // until our max
                         }
-                        else if (totalExplored < maxAdditionalToExploreCount && toScore.Count() < minToScore)
+                        else if (totalExplored < maxAdditionalToExploreCount && toScore.Count < minToScore)
                         {
                             toExplore.Add(friendOfAFriendOrd);
                         }
@@ -191,7 +191,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
             if (Asserts.Enabled && !(toScore.upto == 0))
                 throw new InvalidOperationException("toScore.upto==0");
-            int numToScore = (int)Math.Min(toScore.Count(), results.VisitLimit() - results.VisitedCount());
+            int numToScore = (int)Math.Min(toScore.Count, results.VisitLimit - results.VisitedCount);
             if (bulkScores == null || bulkScores.Length < numToScore)
             {
                 bulkScores = new float[numToScore];
@@ -199,7 +199,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
             float maxScore = numToScore > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, numToScore) : float.NegativeInfinity;
             results.IncVisitedCount(Math.Max(numToScore, 0));
-            if (maxScore > results.MinCompetitiveSimilarity())
+            if (maxScore > results.MinCompetitiveSimilarity)
             {
                 for (int i = 0; i < numToScore; i++)
                 {
@@ -211,7 +211,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                         if (results.Collect(ord, friendSimilarity))
                         {
                             float oldMinAcceptedSimilarity = minAcceptedSimilarity;
-                            minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity());
+                            minAcceptedSimilarity = MathUtils.NextUp(results.MinCompetitiveSimilarity);
                             if (minAcceptedSimilarity > oldMinAcceptedSimilarity)
                             {
                                 shouldExploreMinSim = true;
@@ -223,9 +223,9 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
             // all scored
             toScore.upto = toScore.size;
-            if (results.GetSearchStrategy() != null)
+            if (results.SearchStrategy != null)
             {
-                results.GetSearchStrategy().NextVectorsBlock();
+                results.SearchStrategy.NextVectorsBlock();
             }
         }
     }
@@ -246,19 +246,13 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             nodes = new int[capacity];
         }
 
-        internal virtual int Capacity()
-        {
-            return nodes.Length;
-        }
+        internal virtual int Capacity => nodes.Length;
 
-        internal virtual int Count()
-        {
-            return size - upto;
-        }
+        internal virtual int Count => size - upto;
 
         internal virtual void Add(int node)
         {
-            if (IsFull())
+            if (IsFull)
             {
                 throw new NotSupportedException("Initial capacity should remain unchanged");
             }
@@ -266,10 +260,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             nodes[size++] = node;
         }
 
-        internal virtual bool IsFull()
-        {
-            return size == nodes.Length;
-        }
+        internal virtual bool IsFull => size == nodes.Length;
 
         internal virtual int Poll()
         {

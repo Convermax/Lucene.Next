@@ -64,9 +64,9 @@ public class TestQuantizedVectorValuesPrefetch : LuceneTestCase
             return true;
         }
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
-            return new float[Dimension()];
+            return new float[Dimension];
         }
 
         public override FloatVectorValues Copy()
@@ -74,15 +74,9 @@ public class TestQuantizedVectorValuesPrefetch : LuceneTestCase
             return this;
         }
 
-        public override int Dimension()
-        {
-            return 4;
-        }
+        public override int Dimension => 4;
 
-        public override int Size()
-        {
-            return 16;
-        }
+        public override int Count => 16;
     }
 
     private class RecordingFloat16VectorValues : Float16VectorValues
@@ -99,9 +93,9 @@ public class TestQuantizedVectorValuesPrefetch : LuceneTestCase
             return true;
         }
 
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
-            return new short[Dimension()];
+            return new short[Dimension];
         }
 
         public override Float16VectorValues Copy()
@@ -109,14 +103,8 @@ public class TestQuantizedVectorValuesPrefetch : LuceneTestCase
             return this;
         }
 
-        public override int Dimension()
-        {
-            return 4;
-        }
+        public override int Dimension => 4;
 
-        public override int Size()
-        {
-            return 16;
-        }
+        public override int Count => 16;
     }
 }

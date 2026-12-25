@@ -71,10 +71,7 @@ public class Extensions
     /// Returns the extension field delimiter
     /// </summary>
     /// <returns>the extension field delimiter</returns>
-    public virtual char GetExtensionFieldDelimiter()
-    {
-        return extensionFieldDelimiter;
-    }
+    public virtual char ExtensionFieldDelimiter => extensionFieldDelimiter;
 
     /// <summary>
     /// Splits a extension field and returns the field / extension part as a <see cref="Pair{T1, T2}"/>. This method
@@ -158,7 +155,7 @@ public class Extensions
     /// <para>"&gt;the pairs first element</para>
     /// <para>"&gt;the pairs last element of the pair.</para>
     /// </remarks>
-    public record Pair<TCur, TCud>(TCur cur, TCud cud)
+    public record Pair<TCur, TCud>(TCur Cur, TCud Cud)
     {
     }
 }

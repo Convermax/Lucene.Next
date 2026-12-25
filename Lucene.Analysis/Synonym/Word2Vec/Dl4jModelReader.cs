@@ -31,7 +31,7 @@ public class Dl4jModelReader : IDisposable
         ZipEntry entry;
         while ((entry = word2VecModelZipFile.GetNextEntry()) != null)
         {
-            string fileName = entry.GetName();
+            string fileName = entry.Name;
             if (fileName.StartsWith(ModelFileNamePrefix, StringComparison.Ordinal))
             {
                 StreamReader reader = new StreamReader(word2VecModelZipFile, Encoding.UTF8);

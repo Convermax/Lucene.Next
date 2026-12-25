@@ -268,7 +268,7 @@ public class TestUAX29URLEmailAnalyzer : BaseTokenStreamTestCase
     public virtual void TestMaxTokenLengthNonDefault()
     {
         UAX29URLEmailAnalyzer a = new UAX29URLEmailAnalyzer();
-        a.SetMaxTokenLength(5);
+        a.MaxTokenLength = 5;
         AssertAnalyzesTo(a, "ab cd toolong xy z", new string[] { "ab", "cd", "toolo", "ng", "xy", "z" });
         a.Dispose();
     }

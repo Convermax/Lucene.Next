@@ -62,9 +62,9 @@ public sealed class PatternTokenizer : Tokenizer
         // (fillBuffer) from the input on throwing IAE below:
         matcher = pattern.Matcher("");
         // confusingly group count depends ENTIRELY on the pattern but is only accessible via matcher
-        if (group >= 0 && group > matcher.GroupCount())
+        if (group >= 0 && group > matcher.GroupCount)
         {
-            throw new ArgumentException("invalid group specified: pattern only has: " + matcher.GroupCount() + " capturing groups");
+            throw new ArgumentException("invalid group specified: pattern only has: " + matcher.GroupCount + " capturing groups");
         }
     }
 
@@ -78,8 +78,8 @@ public sealed class PatternTokenizer : Tokenizer
             // match a specific group
             while (matcher.Find())
             {
-                index = matcher.Start(group);
-                int endIndex = matcher.End(group);
+                index = matcher.GetStart(group);
+                int endIndex = matcher.GetEnd(group);
                 if (index == endIndex)
                     continue;
                 termAtt.SetEmpty().Append(str, index, endIndex);
@@ -96,16 +96,16 @@ public sealed class PatternTokenizer : Tokenizer
             // String.split() functionality
             while (matcher.Find())
             {
-                if (matcher.Start() - index > 0)
+                if (matcher.Start - index > 0)
                 {
                     // found a non-zero-length token
-                    termAtt.SetEmpty().Append(str, index, matcher.Start());
-                    offsetAtt.SetOffset(CorrectOffset(index), CorrectOffset(matcher.Start()));
-                    index = matcher.End();
+                    termAtt.SetEmpty().Append(str, index, matcher.Start);
+                    offsetAtt.SetOffset(CorrectOffset(index), CorrectOffset(matcher.Start));
+                    index = matcher.End;
                     return true;
                 }
 
-                index = matcher.End();
+                index = matcher.End;
             }
 
             if (str.Length - index == 0)

@@ -6,8 +6,8 @@ public class TestLongHeap : LuceneTestCase
 {
     private static void CheckValidity(LongHeap heap)
     {
-        long[] heapArray = heap.GetHeapArray();
-        for (int i = 2; i <= heap.Size(); i++)
+        long[] heapArray = heap.HeapArray;
+        for (int i = 2; i <= heap.Count; i++)
         {
             int parent = i >>> 1;
             if (Asserts.Enabled && !(heapArray[parent] <= heapArray[i]))
@@ -49,9 +49,9 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(2);
         pq.Push(3);
         pq.Push(1);
-        AssertEquals(3, pq.Size());
+        AssertEquals(3, pq.Count);
         pq.Clear();
-        AssertEquals(0, pq.Size());
+        AssertEquals(0, pq.Count);
     }
 
     public virtual void TestExceedBounds()
@@ -61,8 +61,8 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(0);
         // expectThrows(ArrayIndexOutOfBoundsException.class, () -> pq.push(0));
         // the heap has been extended to a new max size
-        AssertEquals(2, pq.Size());
-        AssertEquals(0, pq.Top());
+        AssertEquals(2, pq.Count);
+        AssertEquals(0, pq.Top);
     }
 
     public virtual void TestFixedSize()
@@ -74,8 +74,8 @@ public class TestLongHeap : LuceneTestCase
         pq.InsertWithOverflow(5);
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
-        AssertEquals(3, pq.Size());
-        AssertEquals(3, pq.Top());
+        AssertEquals(3, pq.Count);
+        AssertEquals(3, pq.Top);
     }
 
     public virtual void TestDuplicateValues()
@@ -84,10 +84,10 @@ public class TestLongHeap : LuceneTestCase
         pq.Push(2);
         pq.Push(3);
         pq.Push(1);
-        AssertEquals(1, pq.Top());
+        AssertEquals(1, pq.Top);
         pq.UpdateTop(3);
-        AssertEquals(3, pq.Size());
-        AssertArrayEquals(new long[] { 0, 2, 3, 3 }, pq.GetHeapArray());
+        AssertEquals(3, pq.Count);
+        AssertArrayEquals(new long[] { 0, 2, 3, 3 }, pq.HeapArray);
     }
 
     public virtual void TestInsertions()
@@ -104,7 +104,7 @@ public class TestLongHeap : LuceneTestCase
             sds.Add(newEntry);
             pq.InsertWithOverflow(newEntry);
             CheckValidity(pq);
-            long newLeast = pq.Top();
+            long newLeast = pq.Top;
             if ((lastLeast != null) && (newLeast != newEntry) && (newLeast != lastLeast))
             {
                 // If there has been a change of least entry and it wasn't our new
@@ -141,7 +141,7 @@ public class TestLongHeap : LuceneTestCase
             }
             else
             {
-                bool full = pq.Size() >= initialSize;
+                bool full = pq.Count >= initialSize;
                 if (pq.InsertWithOverflow(value))
                 {
                     if (full == false)
@@ -154,11 +154,11 @@ public class TestLongHeap : LuceneTestCase
             maxValue = Math.Max(maxValue, value);
         }
 
-        AssertEquals(count, pq.Size());
+        AssertEquals(count, pq.Count);
         long last = long.MinValue;
-        while (pq.Size() > 0)
+        while (pq.Count > 0)
         {
-            long top = pq.Top();
+            long top = pq.Top;
             long next = pq.Pop();
             AssertEquals(top, next);
             --count;

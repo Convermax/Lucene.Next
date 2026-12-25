@@ -189,13 +189,13 @@ public class TestSegmentReordering : LuceneTestCase
 
     private void AssertSegmentOrder(IndexReader reader, Sort sort, params int[] expectedOrds)
     {
-        IList<LeafReaderContext> leaves = reader.Leaves();
+        IList<LeafReaderContext> leaves = reader.Leaves;
         AssertEquals(expectedOrds.Length, leaves.Count);
         IndexReader reorderedReader = SegmentOrder.FromSort(sort).Reorder(reader);
-        IList<LeafReaderContext> reorderedLeaves = reorderedReader.Leaves();
+        IList<LeafReaderContext> reorderedLeaves = reorderedReader.Leaves;
         for (int i = 0; i < expectedOrds.Length; i++)
         {
-            AssertEquals(reorderedLeaves[i].Reader(), leaves[expectedOrds[i]].Reader());
+            AssertEquals(reorderedLeaves[i].Reader, leaves[expectedOrds[i]].Reader);
         }
     }
 }

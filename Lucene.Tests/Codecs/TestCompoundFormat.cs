@@ -49,14 +49,14 @@ public class TestCompoundFormat : LuceneTestCase
     public virtual void TestDefaultThresholds()
     {
         // Enable compound files with no size limit
-        format.SetShouldUseCompoundFile(true);
+        format.ShouldUseCompoundFile = true;
         // Remove size constraints
-        format.SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
+        format.MaxCFSSegmentSizeMB = double.PositiveInfinity;
         MergePolicy docPolicy = new LogDocMergePolicy();
         MergePolicy bytePolicy = new TieredMergePolicy();
         // Verify default threshold values are as expected
-        AssertEquals(65536, format.GetCfsThresholdDocSize());
-        AssertEquals(64L * 1024 * 1024, format.GetCfsThresholdByteSize());
+        AssertEquals(65536, format.CfsThresholdDocSize);
+        AssertEquals(64L * 1024 * 1024, format.CfsThresholdByteSize);
         // Test LogDocMergePolicy uses document count threshold
         AssertTrue("Should use CFS at doc threshold", format.UseCompoundFile(65536, docPolicy));
         AssertFalse("Should not use CFS above doc threshold", format.UseCompoundFile(65537, docPolicy));
@@ -74,7 +74,7 @@ public class TestCompoundFormat : LuceneTestCase
     public virtual void TestDisabledCompoundFile()
     {
         // Globally disable compound files
-        format.SetShouldUseCompoundFile(false);
+        format.ShouldUseCompoundFile = false;
         MergePolicy docPolicy = new LogDocMergePolicy();
         // Verify that CFS is never used when globally disabled
         AssertFalse("Should not use CFS when disabled (small segment)", format.UseCompoundFile(1, docPolicy));
@@ -89,9 +89,9 @@ public class TestCompoundFormat : LuceneTestCase
     /// </summary>
     public virtual void TestMaxCFSSegmentSize()
     {
-        format.SetShouldUseCompoundFile(true);
+        format.ShouldUseCompoundFile = true;
         // Set 10MB limit
-        format.SetMaxCFSSegmentSizeMB(10);
+        format.MaxCFSSegmentSizeMB = 10;
         MergePolicy bytePolicy = new TieredMergePolicy();
         // Test segments below the maximum size limit
         AssertTrue("Should use CFS below max size limit", format.UseCompoundFile(9L * 1024 * 1024, bytePolicy));
@@ -109,9 +109,9 @@ public class TestCompoundFormat : LuceneTestCase
     {
         // Configure custom thresholds
         // Custom doc count threshold
-        format.SetCfsThresholdDocSize(1000);
+        format.CfsThresholdDocSize = 1000;
         // Custom 10MB byte threshold
-        format.SetCfsThresholdByteSize(10 * 1024 * 1024);
+        format.CfsThresholdByteSize = 10 * 1024 * 1024;
         MergePolicy docPolicy = new LogDocMergePolicy();
         MergePolicy bytePolicy = new TieredMergePolicy();
         // Test custom document count threshold

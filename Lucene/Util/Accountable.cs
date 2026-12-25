@@ -19,7 +19,7 @@ public interface IAccountable
     /// as memory-mapped files or native direct buffers should not be included. Negative values are
     /// illegal.
     /// </summary>
-    long RamBytesUsed();
+    long RamBytesUsed { get; }
     /// <summary>
     /// Returns nested resources of this class. The result should be a point-in-time snapshot (to avoid
     /// race conditions).
@@ -44,9 +44,6 @@ public interface IAccountable
             this.value = value;
         }
 
-        public long RamBytesUsed()
-        {
-            return value();
-        }
+        public long RamBytesUsed => value();
     }
 }

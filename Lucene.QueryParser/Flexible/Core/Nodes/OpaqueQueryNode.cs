@@ -28,7 +28,7 @@ public class OpaqueQueryNode : QueryNodeImpl
     /// <param name = "value">- value that was not parsed</param>
     public OpaqueQueryNode(ICharSequence schema, ICharSequence value)
     {
-        this.SetLeaf(true);
+        this.IsLeaf = true;
         this.schema = schema;
         this.value = value;
     }
@@ -54,16 +54,10 @@ public class OpaqueQueryNode : QueryNodeImpl
     /// <summary>
     /// </summary>
     /// <returns>the schema</returns>
-    public virtual ICharSequence GetSchema()
-    {
-        return this.schema;
-    }
+    public virtual ICharSequence Schema => this.schema;
 
     /// <summary>
     /// </summary>
     /// <returns>the value</returns>
-    public virtual ICharSequence GetValue()
-    {
-        return this.value;
-    }
+    public virtual ICharSequence Value => this.value;
 }

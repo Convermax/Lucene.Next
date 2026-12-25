@@ -54,17 +54,17 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
-        if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+        if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
 
-        this.finite = compiled.finite;
-        this.byteRunnable = compiled.GetByteRunnable();
-        this.transitionAccessor = compiled.GetTransitionAccessor();
-        this.commonSuffixRef = compiled.commonSuffixRef;
+        this.finite = compiled.Finite;
+        this.byteRunnable = compiled.ByteRunnable;
+        this.transitionAccessor = compiled.TransitionAccessor;
+        this.commonSuffixRef = compiled.CommonSuffixRef;
         // No need to track visited states for a finite language without loops.
-        visited = finite ? null : new short[byteRunnable.GetSize()];
+        visited = finite ? null : new short[byteRunnable.Size];
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     {
         if (commonSuffixRef == null || StringHelper.EndsWith(term, commonSuffixRef))
         {
-            if (byteRunnable.Run(term.bytes, term.offset, term.length))
+            if (byteRunnable.Run(term.Bytes, term.Offset, term.Length))
                 return linear ? AcceptStatus.Yes : AcceptStatus.YesAndSeek;
             else
                 return (linear && term.CompareTo(linearUpperBound) < 0) ? AcceptStatus.No : AcceptStatus.NoAndSeek;
@@ -115,7 +115,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         // System.out.println("ATE.nextSeekTerm term=" + term);
         if (term == null)
         {
-            if (Asserts.Enabled && !(seekBytesRef.Length() == 0))
+            if (Asserts.Enabled && !(seekBytesRef.Length == 0))
                 throw new InvalidOperationException("seekBytesRef.Length()==0");
             // return the empty term, as it's valid
             if (byteRunnable.IsAccept(0))
@@ -164,9 +164,9 @@ public class AutomatonTermsEnum : FilteredTermsEnum
         for (int i = 0; i < numTransitions; i++)
         {
             transitionAccessor.GetNextTransition(transition);
-            if (transition.min <= (seekBytesRef.ByteAt(position) & 0xff) && (seekBytesRef.ByteAt(position) & 0xff) <= transition.max)
+            if (transition.Min <= (seekBytesRef.ByteAt(position) & 0xff) && (seekBytesRef.ByteAt(position) & 0xff) <= transition.Max)
             {
-                maxInterval = transition.max;
+                maxInterval = transition.Max;
                 break;
             }
         }
@@ -176,14 +176,14 @@ public class AutomatonTermsEnum : FilteredTermsEnum
             maxInterval++;
         int length = position + 1;
         /* position + maxTransition */
-        if (linearUpperBound.bytes.Length < length)
+        if (linearUpperBound.Bytes.Length < length)
         {
-            linearUpperBound.bytes = new byte[ArrayUtil.Oversize(length, sizeof(byte))];
+            linearUpperBound.Bytes = new byte[ArrayUtil.Oversize(length, sizeof(byte))];
         }
 
-        Array.Copy(seekBytesRef.Bytes(), 0, linearUpperBound.bytes, 0, position);
-        linearUpperBound.bytes[position] = (byte)maxInterval;
-        linearUpperBound.length = length;
+        Array.Copy(seekBytesRef.Bytes, 0, linearUpperBound.Bytes, 0, position);
+        linearUpperBound.Bytes[position] = (byte)maxInterval;
+        linearUpperBound.Length = length;
         linear = true;
     }
 
@@ -202,7 +202,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     {
         int state;
         int pos = 0;
-        savedStates.Grow(seekBytesRef.Length() + 1);
+        savedStates.Grow(seekBytesRef.Length + 1);
         savedStates.SetIntAt(0, 0);
         while (true)
         {
@@ -215,7 +215,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
 
             linear = false;
             // walk the automaton until a character is rejected.
-            for (state = savedStates.IntAt(pos); pos < seekBytesRef.Length(); pos++)
+            for (state = savedStates.IntAt(pos); pos < seekBytesRef.Length; pos++)
             {
                 SetVisited(state);
                 int nextState = byteRunnable.Step(state, seekBytesRef.ByteAt(pos) & 0xff);
@@ -290,7 +290,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
          * character, if it exists.
          */
         int c = 0;
-        if (position < seekBytesRef.Length())
+        if (position < seekBytesRef.Length)
         {
             c = seekBytesRef.ByteAt(position) & 0xff;
             // if the next byte is 0xff and is not part of the useful portion,
@@ -300,19 +300,19 @@ public class AutomatonTermsEnum : FilteredTermsEnum
                 return false;
         }
 
-        seekBytesRef.SetLength(position);
+        seekBytesRef.Length = position;
         SetVisited(state);
         int numTransitions = transitionAccessor.GetNumTransitions(state);
         transitionAccessor.InitTransition(state, transition);
         for (int i = 0; i < numTransitions; i++)
         {
             transitionAccessor.GetNextTransition(transition);
-            if (transition.max >= c)
+            if (transition.Max >= c)
             {
-                int nextChar = Math.Max(c, transition.min);
+                int nextChar = Math.Max(c, transition.Min);
                 // append either the next sequential char, or the minimum transition
                 seekBytesRef.Append((byte)nextChar);
-                state = transition.dest;
+                state = transition.Dest;
                 /*
                  * as long as is possible, continue down the minimal path in
                  * lexicographic order. if a loop or accept state is encountered, stop.
@@ -327,13 +327,13 @@ public class AutomatonTermsEnum : FilteredTermsEnum
                      */
                     transitionAccessor.InitTransition(state, transition);
                     transitionAccessor.GetNextTransition(transition);
-                    state = transition.dest;
+                    state = transition.Dest;
                     // append the minimum transition
-                    seekBytesRef.Append((byte)transition.min);
+                    seekBytesRef.Append((byte)transition.Min);
                     // we found a loop, record it for faster enumeration
                     if (!linear && IsVisited(state))
                     {
-                        SetLinear(seekBytesRef.Length() - 1);
+                        SetLinear(seekBytesRef.Length - 1);
                     }
                 }
 
@@ -360,7 +360,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
             if (nextChar++ != 0xff)
             {
                 seekBytesRef.SetByteAt(position, (byte)nextChar);
-                seekBytesRef.SetLength(position + 1);
+                seekBytesRef.Length = position + 1;
                 return position;
             }
         }

@@ -69,7 +69,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         if (Asserts.Enabled && !(stream < streamCount))
             throw new InvalidOperationException("stream<streamCount");
         int streamStartOffset = postingsArray.addressOffset[termID];
-        int[] streamAddressBuffer = intPool.buffers[streamStartOffset >> IntBlockPool.IntBlockShift];
+        int[] streamAddressBuffer = intPool.Buffers[streamStartOffset >> IntBlockPool.IntBlockShift];
         int offsetInAddressBuffer = streamStartOffset & IntBlockPool.IntBlockMask;
         reader.Init(bytePool, postingsArray.byteStarts[termID] + stream * ByteSlicePool.FirstLevelSize, streamAddressBuffer[offsetInAddressBuffer + stream]);
     }
@@ -89,11 +89,14 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// <summary>
     /// Returns the sorted term IDs. <see cref="SortTerms()"/> must be called before
     /// </summary>
-    internal int[] GetSortedTermIDs()
+    internal int[] SortedTermIDs
     {
-        if (Asserts.Enabled && !(sortedTermIDs != null))
-            throw new InvalidOperationException("sortedTermIDs!=null");
-        return sortedTermIDs;
+        get
+        {
+            if (Asserts.Enabled && !(sortedTermIDs != null))
+                throw new InvalidOperationException("sortedTermIDs!=null");
+            return sortedTermIDs;
+        }
     }
 
     internal void ReinitHash()
@@ -131,30 +134,30 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     private void InitStreamSlices(int termID, int docID)
     {
         // Init stream slices
-        if (streamCount + intPool.intUpto > IntBlockPool.IntBlockSize)
+        if (streamCount + intPool.IntUpto > IntBlockPool.IntBlockSize)
         {
             // not enough space remaining in this buffer -- jump to next buffer and lose this remaining
             // piece
             intPool.NextBuffer();
         }
 
-        if (ByteBlockPool.ByteBlockSize - bytePool.byteUpto < (2 * streamCount) * ByteSlicePool.FirstLevelSize)
+        if (ByteBlockPool.ByteBlockSize - bytePool.ByteUpto < (2 * streamCount) * ByteSlicePool.FirstLevelSize)
         {
             // can we fit at least one byte per stream in the current buffer, if not allocate a new one
             bytePool.NextBuffer();
         }
 
-        termStreamAddressBuffer = intPool.buffer;
-        streamAddressOffset = intPool.intUpto;
+        termStreamAddressBuffer = intPool.Buffer;
+        streamAddressOffset = intPool.IntUpto;
         // advance the pool to reserve the N streams for this term
-        intPool.intUpto += streamCount;
-        postingsArray.addressOffset[termID] = streamAddressOffset + intPool.intOffset;
+        intPool.IntUpto += streamCount;
+        postingsArray.addressOffset[termID] = streamAddressOffset + intPool.IntOffset;
         for (int i = 0; i < streamCount; i++)
         {
             // initialize each stream with a slice we start with ByteBlockPool.FirstLevelSize)
             // and grow as we need more space. see ByteBlockPool.LevelSizeArray
             int upto = slicePool.NewSlice(ByteSlicePool.FirstLevelSize);
-            termStreamAddressBuffer[streamAddressOffset + i] = upto + bytePool.byteOffset;
+            termStreamAddressBuffer[streamAddressOffset + i] = upto + bytePool.ByteOffset;
         }
 
         postingsArray.byteStarts[termID] = termStreamAddressBuffer[streamAddressOffset];
@@ -209,7 +212,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     {
         termID = (-termID) - 1;
         int intStart = postingsArray.addressOffset[termID];
-        termStreamAddressBuffer = intPool.buffers[intStart >> IntBlockPool.IntBlockShift];
+        termStreamAddressBuffer = intPool.Buffers[intStart >> IntBlockPool.IntBlockShift];
         streamAddressOffset = intStart & IntBlockPool.IntBlockMask;
         AddTerm(termID, docID);
         return termID;
@@ -227,8 +230,8 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         {
             // End of slice; allocate a new one
             offset = slicePool.AllocSlice(bytes, offset);
-            bytes = bytePool.buffer;
-            termStreamAddressBuffer[streamAddress] = offset + bytePool.byteOffset;
+            bytes = bytePool.Buffer;
+            termStreamAddressBuffer[streamAddress] = offset + bytePool.ByteOffset;
         }
 
         bytes[offset] = b;
@@ -255,12 +258,12 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
             int offsetAndLength = slicePool.AllocKnownSizeSlice(slice, sliceOffset);
             sliceOffset = offsetAndLength >> 8;
             int sliceLength = offsetAndLength & 0xff;
-            slice = bytePool.buffer;
+            slice = bytePool.Buffer;
             int writeLength = Math.Min(sliceLength - 1, end - offset);
             Array.Copy(b, offset, slice, sliceOffset, writeLength);
             sliceOffset += writeLength;
             offset += writeLength;
-            termStreamAddressBuffer[streamAddress] = sliceOffset + bytePool.byteOffset;
+            termStreamAddressBuffer[streamAddress] = sliceOffset + bytePool.ByteOffset;
         }
     }
 
@@ -277,15 +280,9 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         WriteByte(stream, (byte)i);
     }
 
-    internal TermsHashPerField GetNextPerField()
-    {
-        return nextPerField;
-    }
+    internal TermsHashPerField NextPerField => nextPerField;
 
-    internal string GetFieldName()
-    {
-        return fieldName;
-    }
+    internal string FieldName => fieldName;
 
     private sealed class PostingsBytesStartArray : BytesRefHash.BytesStartArray
     {
@@ -331,10 +328,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
             return null;
         }
 
-        public override Counter BytesUsed()
-        {
-            return bytesUsed;
-        }
+        public override Counter BytesUsed => bytesUsed;
     }
 
     public int CompareTo(TermsHashPerField other)
@@ -353,10 +347,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         }
     }
 
-    internal int GetNumTerms()
-    {
-        return bytesHash.Size();
-    }
+    internal int NumTerms => bytesHash.Count;
 
     /// <summary>
     /// Start adding a new field instance; first is true if this is the first time this field name was

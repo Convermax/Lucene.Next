@@ -14,7 +14,7 @@ namespace Lucene.Index;
 /// </para>
 /// <code>
 ///  IndexWriterConfig iwc = new IndexWriterConfig(Version.LUCENE_XX, new KeywordAnalyzer());
-///  iwc.setMergePolicy(new UpgradeIndexMergePolicy(iwc.getMergePolicy()));
+///  iwc.setMergePolicy(new UpgradeIndexMergePolicy(iwc.MergePolicy));
 ///  IndexWriter w = new IndexWriter(dir, iwc);
 ///  w.forceMerge(1);
 ///  w.close();
@@ -39,12 +39,12 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
     }
 
     /// <summary>
-    /// Returns if the given segment should be upgraded. The default implementation will return <c>!Version.LATEST.equals(si.info.getVersion())</c>, so all segments created with a different version
+    /// Returns if the given segment should be upgraded. The default implementation will return <c>!Version.LATEST.equals(si.info.Version)</c>, so all segments created with a different version
     /// number than this Lucene version will get upgraded.
     /// </summary>
     protected virtual bool ShouldUpgradeSegment(SegmentCommitInfo si)
     {
-        return !Version.Latest.Equals(si.info.GetVersion());
+        return !Version.Latest.Equals(si.Info.Version);
     }
 
     public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, IMergeContext mergeContext)
@@ -65,7 +65,7 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
             }
         }
 
-        if (Verbose(mergeContext))
+        if (IsVerbose(mergeContext))
         {
             Message("findForcedMerges: segmentsToUpgrade=" + JavaText.Format(oldSegments), mergeContext);
         }
@@ -78,19 +78,19 @@ public class UpgradeIndexMergePolicy : FilterMergePolicy
             // remove all segments that are in merge specification from oldSegments,
             // the resulting set contains all segments that are left over
             // and will be merged to one additional segment:
-            foreach (MergePolicy.OneMerge om in spec.merges)
+            foreach (MergePolicy.OneMerge om in spec.Merges)
             {
                 // om.segments.forEach(::remove) is used here instead of oldSegments.keySet().removeAll()
                 // for performance reasons; when om.segments.size() == oldSegments.size()
                 // the AbstractSet#removeAll() implementation will iterate the set elements
                 // calling list.contains() for each of them, resulting in O(n^2) performance
-                om.segments.ForEach(v => oldSegments.Remove(v));
+                om.Segments.ForEach(v => oldSegments.Remove(v));
             }
         }
 
         if (!oldSegments.IsEmpty())
         {
-            if (Verbose(mergeContext))
+            if (IsVerbose(mergeContext))
             {
                 Message("findForcedMerges: " + @in.GetType().GetSimpleName() + " does not want to merge all old segments, merge remaining ones into new segment: " + JavaText.Format(oldSegments), mergeContext);
             }

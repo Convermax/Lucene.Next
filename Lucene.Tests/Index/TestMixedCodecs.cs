@@ -66,7 +66,7 @@ public class TestMixedCodecs : LuceneTestCase
                 if (Random().NextInt(17) == 6)
                 {
                     IndexReader r = w.GetReader();
-                    AssertEquals(NUM_DOCS - deleted.Count, r.NumDocs());
+                    AssertEquals(NUM_DOCS - deleted.Count, r.NumDocs);
                     r.Dispose();
                 }
             }

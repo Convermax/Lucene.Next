@@ -51,13 +51,13 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
     public virtual void TestPrefixQuery()
     {
         Query query = new PrefixQuery(new Term(FieldName, "tang"));
-        AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).totalHits.value);
+        AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).TotalHits.Value);
     }
 
     public virtual void TestTermQuery()
     {
         Query query = new TermQuery(new Term(FieldName, "tangfulin"));
-        AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).totalHits.value);
+        AssertEquals("Number of matched documents", 2, searcher.Search(query, 1000).TotalHits.Value);
     }
 
     public virtual void TestTermBooleanQuery()
@@ -65,7 +65,7 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(new TermQuery(new Term(FieldName, "tangfulin")), Occur.Should);
         query.Add(new TermQuery(new Term(FieldName, "notexistnames")), Occur.Should);
-        AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
+        AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).TotalHits.Value);
     }
 
     public virtual void TestPrefixBooleanQuery()
@@ -73,6 +73,6 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
         BooleanQuery.Builder query = new BooleanQuery.Builder();
         query.Add(new PrefixQuery(new Term(FieldName, "tang")), Occur.Should);
         query.Add(new TermQuery(new Term(FieldName, "notexistnames")), Occur.Should);
-        AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).totalHits.value);
+        AssertEquals("Number of matched documents", 2, searcher.Search(query.Build(), 1000).TotalHits.Value);
     }
 }

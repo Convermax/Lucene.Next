@@ -71,22 +71,22 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
     {
         BKDConfig config = CreateRandomConfig();
         int maxDoc = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(30));
-        int[] commonPrefixLengths = new int[config.numDims];
+        int[] commonPrefixLengths = new int[config.NumDims];
         Point[] points = CreateRandomPoints(config, maxDoc, commonPrefixLengths, false);
         DummyPointsReader reader = new DummyPointsReader(points);
-        int sortedDim = Random().NextInt(config.numIndexDims);
+        int sortedDim = Random().NextInt(config.NumIndexDims);
         MutablePointTreeReaderUtils.SortByDim(config, sortedDim, commonPrefixLengths, reader, 0, points.Length, new BytesRef(), new BytesRef());
         for (int i = 1; i < points.Length; ++i)
         {
-            int offset = sortedDim * config.bytesPerDim;
+            int offset = sortedDim * config.BytesPerDim;
             BytesRef previousValue = reader.points[i - 1].packedValue;
             BytesRef currentValue = reader.points[i].packedValue;
-            int cmp = Arrays.CompareUnsigned(previousValue.bytes, previousValue.offset + offset, previousValue.offset + offset + config.bytesPerDim, currentValue.bytes, currentValue.offset + offset, currentValue.offset + offset + config.bytesPerDim);
+            int cmp = Arrays.CompareUnsigned(previousValue.Bytes, previousValue.Offset + offset, previousValue.Offset + offset + config.BytesPerDim, currentValue.Bytes, currentValue.Offset + offset, currentValue.Offset + offset + config.BytesPerDim);
             if (cmp == 0)
             {
-                int dataDimOffset = config.PackedIndexBytesLength();
-                int dataDimsLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
-                cmp = Arrays.CompareUnsigned(previousValue.bytes, previousValue.offset + dataDimOffset, previousValue.offset + dataDimOffset + dataDimsLength, currentValue.bytes, currentValue.offset + dataDimOffset, currentValue.offset + dataDimOffset + dataDimsLength);
+                int dataDimOffset = config.PackedIndexBytesLength;
+                int dataDimsLength = (config.NumDims - config.NumIndexDims) * config.BytesPerDim;
+                cmp = Arrays.CompareUnsigned(previousValue.Bytes, previousValue.Offset + dataDimOffset, previousValue.Offset + dataDimOffset + dataDimsLength, currentValue.Bytes, currentValue.Offset + dataDimOffset, currentValue.Offset + dataDimOffset + dataDimsLength);
                 if (cmp == 0)
                 {
                     cmp = reader.points[i - 1].doc - reader.points[i].doc;
@@ -105,24 +105,24 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
     private void DoTestPartition()
     {
         BKDConfig config = CreateRandomConfig();
-        int[] commonPrefixLengths = new int[config.numDims];
+        int[] commonPrefixLengths = new int[config.NumDims];
         int maxDoc = TestUtil.NextInt(Random(), 1, 1 << Random().NextInt(30));
         Point[] points = CreateRandomPoints(config, maxDoc, commonPrefixLengths, false);
-        int splitDim = Random().NextInt(config.numIndexDims);
+        int splitDim = Random().NextInt(config.NumIndexDims);
         DummyPointsReader reader = new DummyPointsReader(points);
         int pivot = TestUtil.NextInt(Random(), 0, points.Length - 1);
         MutablePointTreeReaderUtils.Partition(config, maxDoc, splitDim, commonPrefixLengths[splitDim], reader, 0, points.Length, pivot, new BytesRef(), new BytesRef());
         BytesRef pivotValue = reader.points[pivot].packedValue;
-        int offset = splitDim * config.bytesPerDim;
+        int offset = splitDim * config.BytesPerDim;
         for (int i = 0; i < points.Length; ++i)
         {
             BytesRef value = reader.points[i].packedValue;
-            int cmp = Arrays.CompareUnsigned(value.bytes, value.offset + offset, value.offset + offset + config.bytesPerDim, pivotValue.bytes, pivotValue.offset + offset, pivotValue.offset + offset + config.bytesPerDim);
+            int cmp = Arrays.CompareUnsigned(value.Bytes, value.Offset + offset, value.Offset + offset + config.BytesPerDim, pivotValue.Bytes, pivotValue.Offset + offset, pivotValue.Offset + offset + config.BytesPerDim);
             if (cmp == 0)
             {
-                int dataDimOffset = config.PackedIndexBytesLength();
-                int dataDimsLength = (config.numDims - config.numIndexDims) * config.bytesPerDim;
-                cmp = Arrays.CompareUnsigned(value.bytes, value.offset + dataDimOffset, value.offset + dataDimOffset + dataDimsLength, pivotValue.bytes, pivotValue.offset + dataDimOffset, pivotValue.offset + dataDimOffset + dataDimsLength);
+                int dataDimOffset = config.PackedIndexBytesLength;
+                int dataDimsLength = (config.NumDims - config.NumIndexDims) * config.BytesPerDim;
+                cmp = Arrays.CompareUnsigned(value.Bytes, value.Offset + dataDimOffset, value.Offset + dataDimOffset + dataDimsLength, pivotValue.Bytes, pivotValue.Offset + dataDimOffset, pivotValue.Offset + dataDimOffset + dataDimsLength);
                 if (cmp == 0)
                 {
                     cmp = reader.points[i].doc - reader.points[pivot].doc;
@@ -155,68 +155,68 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 
     private static Point[] CreateRandomPoints(BKDConfig config, int maxDoc, int[] commonPrefixLengths, bool isDocIdIncremental)
     {
-        AssertTrue(commonPrefixLengths.Length == config.numDims);
+        AssertTrue(commonPrefixLengths.Length == config.NumDims);
         int numPoints = TestUtil.NextInt(Random(), 1, 100000);
         Point[] points = new Point[numPoints];
         if (Random().NextInt(10) != 0)
         {
             for (int i = 0; i < numPoints; ++i)
             {
-                byte[] value = new byte[config.PackedBytesLength()];
+                byte[] value = new byte[config.PackedBytesLength];
                 Random().NextBytes(value);
                 points[i] = new Point(value, isDocIdIncremental ? Math.Min(i, maxDoc - 1) : Random().NextInt(maxDoc));
             }
 
-            for (int i = 0; i < config.numDims; ++i)
+            for (int i = 0; i < config.NumDims; ++i)
             {
-                commonPrefixLengths[i] = TestUtil.NextInt(Random(), 0, config.bytesPerDim);
+                commonPrefixLengths[i] = TestUtil.NextInt(Random(), 0, config.BytesPerDim);
             }
 
             BytesRef firstValue = points[0].packedValue;
             for (int i = 1; i < points.Length; ++i)
             {
-                for (int dim = 0; dim < config.numDims; ++dim)
+                for (int dim = 0; dim < config.NumDims; ++dim)
                 {
-                    int offset = dim * config.bytesPerDim;
+                    int offset = dim * config.BytesPerDim;
                     BytesRef packedValue = points[i].packedValue;
-                    Array.Copy(firstValue.bytes, firstValue.offset + offset, packedValue.bytes, packedValue.offset + offset, commonPrefixLengths[dim]);
+                    Array.Copy(firstValue.Bytes, firstValue.Offset + offset, packedValue.Bytes, packedValue.Offset + offset, commonPrefixLengths[dim]);
                 }
             }
         }
         else
         {
             // index dim are equal, data dims different
-            int numDataDims = config.numDims - config.numIndexDims;
-            byte[] indexDims = new byte[config.PackedIndexBytesLength()];
+            int numDataDims = config.NumDims - config.NumIndexDims;
+            byte[] indexDims = new byte[config.PackedIndexBytesLength];
             Random().NextBytes(indexDims);
-            byte[] dataDims = new byte[numDataDims * config.bytesPerDim];
+            byte[] dataDims = new byte[numDataDims * config.BytesPerDim];
             for (int i = 0; i < numPoints; ++i)
             {
-                byte[] value = new byte[config.PackedBytesLength()];
-                Array.Copy(indexDims, 0, value, 0, config.PackedIndexBytesLength());
+                byte[] value = new byte[config.PackedBytesLength];
+                Array.Copy(indexDims, 0, value, 0, config.PackedIndexBytesLength);
                 Random().NextBytes(dataDims);
-                Array.Copy(dataDims, 0, value, config.PackedIndexBytesLength(), numDataDims * config.bytesPerDim);
+                Array.Copy(dataDims, 0, value, config.PackedIndexBytesLength, numDataDims * config.BytesPerDim);
                 points[i] = new Point(value, isDocIdIncremental ? Math.Min(i, maxDoc - 1) : Random().NextInt(maxDoc));
             }
 
-            for (int i = 0; i < config.numIndexDims; ++i)
+            for (int i = 0; i < config.NumIndexDims; ++i)
             {
-                commonPrefixLengths[i] = config.bytesPerDim;
+                commonPrefixLengths[i] = config.BytesPerDim;
             }
 
-            for (int i = config.numIndexDims; i < config.numDims; ++i)
+            for (int i = config.NumIndexDims; i < config.NumDims; ++i)
             {
-                commonPrefixLengths[i] = TestUtil.NextInt(Random(), 0, config.bytesPerDim);
+                commonPrefixLengths[i] = TestUtil.NextInt(Random(), 0, config.BytesPerDim);
             }
 
             BytesRef firstValue = points[0].packedValue;
             for (int i = 1; i < points.Length; ++i)
             {
-                for (int dim = config.numIndexDims; dim < config.numDims; ++dim)
+                for (int dim = config.NumIndexDims; dim < config.NumDims; ++dim)
                 {
-                    int offset = dim * config.bytesPerDim;
+                    int offset = dim * config.BytesPerDim;
                     BytesRef packedValue = points[i].packedValue;
-                    Array.Copy(firstValue.bytes, firstValue.offset + offset, packedValue.bytes, packedValue.offset + offset, commonPrefixLengths[dim]);
+                    Array.Copy(firstValue.Bytes, firstValue.Offset + offset, packedValue.Bytes, packedValue.Offset + offset, commonPrefixLengths[dim]);
                 }
             }
         }
@@ -232,10 +232,10 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
         {
             // use a non-null offset to make sure MutablePointsReaderUtils does not ignore it
             this.packedValue = new BytesRef(packedValue.Length + 1);
-            this.packedValue.bytes[0] = (byte)Random().NextInt(256);
-            this.packedValue.offset = 1;
-            this.packedValue.length = packedValue.Length;
-            Array.Copy(packedValue, 0, this.packedValue.bytes, 1, packedValue.Length);
+            this.packedValue.Bytes[0] = (byte)Random().NextInt(256);
+            this.packedValue.Offset = 1;
+            this.packedValue.Length = packedValue.Length;
+            Array.Copy(packedValue, 0, this.packedValue.Bytes, 1, packedValue.Length);
             this.doc = doc;
         }
 
@@ -272,15 +272,15 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
 
         public override void GetValue(int i, BytesRef packedValue)
         {
-            packedValue.bytes = points[i].packedValue.bytes;
-            packedValue.offset = points[i].packedValue.offset;
-            packedValue.length = points[i].packedValue.length;
+            packedValue.Bytes = points[i].packedValue.Bytes;
+            packedValue.Offset = points[i].packedValue.Offset;
+            packedValue.Length = points[i].packedValue.Length;
         }
 
         public override byte GetByteAt(int i, int k)
         {
             BytesRef packedValue = points[i].packedValue;
-            return packedValue.bytes[packedValue.offset + k];
+            return packedValue.Bytes[packedValue.Offset + k];
         }
 
         public override int GetDocID(int i)
@@ -311,9 +311,12 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
             }
         }
 
-        public override long Size()
+        public override long Count
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)

@@ -79,10 +79,10 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
     {
         if (Asserts.Enabled && !(tempDirBase == null))
             throw new InvalidOperationException("tempDirBase==null");
-        if (Asserts.Enabled && !(pathQueue.IsEmpty() && closeableQueue.IsEmpty()))
+        if (Asserts.Enabled && !(pathQueue.IsEmpty && closeableQueue.IsEmpty))
             throw new InvalidOperationException("pathQueue.IsEmpty()&&closeableQueue.IsEmpty()");
         fileSystem = InitializeFileSystem();
-        if (fileSystem != FileSystems.GetDefault())
+        if (fileSystem != FileSystems.Default)
         {
             RegisterToCloseAfterSuite(fileSystem);
         }
@@ -112,7 +112,7 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
             avoid.AddAll(Arrays.AsList(a.value));
         }
 
-        FileSystem fs = FileSystems.GetDefault();
+        FileSystem fs = FileSystems.Default;
         if (LuceneTestCase.Infostream && Allowed(avoid, typeof(VerboseFS)))
         {
             fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out)).GetFileSystem(null);
@@ -171,10 +171,10 @@ public sealed class TemporaryFilesSupplier : IBeforeAfterCallback
 
         if (LuceneTestCase.Verbose)
         {
-            JavaSystem.Out.Println("filesystem: " + fs.Provider());
+            JavaSystem.Out.Println("filesystem: " + fs.Provider);
         }
 
-        return fs.Provider().GetFileSystem(new Uri("file:///"));
+        return fs.Provider.GetFileSystem(new Uri("file:///"));
     }
 
     private FileSystemInfo InitializeJavaTempDir()

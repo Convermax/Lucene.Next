@@ -30,7 +30,7 @@ public class TestOmitPositions : LuceneTestCase
         PostingsEnum de = TestUtil.Docs(Random(), reader, "foo", new BytesRef("test"), null, PostingsEnum.Freqs);
         while (de.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
-            AssertEquals(2, de.Freq());
+            AssertEquals(2, de.Freq);
         }
 
         reader.Dispose();
@@ -65,13 +65,13 @@ public class TestOmitPositions : LuceneTestCase
         // flush
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        FieldInfos fi = reader.GetFieldInfos();
+        FieldInfos fi = reader.FieldInfos;
         // docs + docs = docs
-        AssertEquals(IndexOptions.Docs, fi.FieldInfo("f1").GetIndexOptions());
+        AssertEquals(IndexOptions.Docs, fi.GetFieldInfo("f1").IndexOptions);
         // docs/freqs + docs/freqs = docs/freqs
-        AssertEquals(IndexOptions.DocsAndFreqs, fi.FieldInfo("f2").GetIndexOptions());
+        AssertEquals(IndexOptions.DocsAndFreqs, fi.GetFieldInfo("f2").IndexOptions);
         // docs/freqs/pos + docs/freqs/pos = docs/freqs/pos
-        AssertEquals(IndexOptions.DocsAndFreqsAndPositions, fi.FieldInfo("f3").GetIndexOptions());
+        AssertEquals(IndexOptions.DocsAndFreqsAndPositions, fi.GetFieldInfo("f3").IndexOptions);
         reader.Dispose();
         ram.Dispose();
     }
@@ -92,9 +92,9 @@ public class TestOmitPositions : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
-        lmp.SetMergeFactor(2);
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        LogMergePolicy lmp = (LogMergePolicy)writer.Config.MergePolicy;
+        lmp.MergeFactor = 2;
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document d = new Document();
         FieldType ft = new FieldType(TextField.TypeNotStored);
         ft.SetIndexOptions(IndexOptions.DocsAndFreqs);

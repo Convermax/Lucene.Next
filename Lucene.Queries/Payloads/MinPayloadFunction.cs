@@ -5,7 +5,7 @@ namespace Lucene.Queries.Payloads;
 /// </summary>
 public class MinPayloadFunction : PayloadFunction
 {
-    public override float CurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore)
+    public override float GetCurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore)
     {
         if (numPayloadsSeen == 0)
         {
@@ -17,7 +17,7 @@ public class MinPayloadFunction : PayloadFunction
         }
     }
 
-    public override float DocScore(int docId, string field, int numPayloadsSeen, float payloadScore)
+    public override float GetDocScore(int docId, string field, int numPayloadsSeen, float payloadScore)
     {
         return numPayloadsSeen > 0 ? payloadScore : 1;
     }

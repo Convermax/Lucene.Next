@@ -23,7 +23,7 @@ public abstract class BloomFilterFactory
     /// <returns>null or a hopefully more densely packed, smaller bitset</returns>
     public virtual FuzzySet Downsize(FieldInfo fieldInfo, FuzzySet initialSet)
     {
-        float targetMaxSaturation = initialSet.GetTargetMaxSaturation();
+        float targetMaxSaturation = initialSet.TargetMaxSaturation;
         return initialSet.Downsize(targetMaxSaturation);
     }
 

@@ -21,8 +21,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         for (int numDocs = 10; numDocs < 500; numDocs += TestUtil.NextInt(Random(), incrMin, 5 * incrMin))
         {
             LogDocMergePolicy ldmp = new LogDocMergePolicy();
-            ldmp.SetMinMergeDocs(1);
-            ldmp.SetMergeFactor(5);
+            ldmp.MinMergeDocs = 1;
+            ldmp.MergeFactor = 5;
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Create).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
             for (int j = 0; j < numDocs; j++)
                 writer.AddDocument(doc);
@@ -30,7 +30,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
             int segCount = sis.Count();
             ldmp = new LogDocMergePolicy();
-            ldmp.SetMergeFactor(5);
+            ldmp.MergeFactor = 5;
             writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(ldmp));
             writer.ForceMerge(3);
             writer.Dispose();
@@ -51,8 +51,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         Document doc = new Document();
         doc.Add(NewStringField("content", "aaa", Field.Store.No));
         LogDocMergePolicy ldmp = new LogDocMergePolicy();
-        ldmp.SetMinMergeDocs(1);
-        ldmp.SetMergeFactor(4);
+        ldmp.MinMergeDocs = 1;
+        ldmp.MergeFactor = 4;
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(ldmp).SetMergeScheduler(new ConcurrentMergeScheduler()));
         for (int iter = 0; iter < 10; iter++)
         {
@@ -92,7 +92,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (Verbose)
         {
-            JavaSystem.Out.Println("TEST: config1=" + writer.GetConfig());
+            JavaSystem.Out.Println("TEST: config1=" + writer.Config);
         }
 
         for (int j = 0; j < 500; j++)
@@ -108,10 +108,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         long startDiskUsage = 0;
         foreach (string f in dir.ListAll())
         {
-            startDiskUsage += dir.FileLength(f);
+            startDiskUsage += dir.GetFileLength(f);
             if (Verbose)
             {
-                JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.Out.Println(f + ": " + dir.GetFileLength(f));
             }
         }
 
@@ -126,7 +126,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
         if (Verbose)
         {
-            JavaSystem.Out.Println("TEST: config2=" + writer.GetConfig());
+            JavaSystem.Out.Println("TEST: config2=" + writer.Config);
         }
 
         writer.ForceMerge(1);
@@ -134,10 +134,10 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         long finalDiskUsage = 0;
         foreach (string f in dir.ListAll())
         {
-            finalDiskUsage += dir.FileLength(f);
+            finalDiskUsage += dir.GetFileLength(f);
             if (Verbose)
             {
-                JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.Out.Println(f + ": " + dir.GetFileLength(f));
             }
         }
 
@@ -169,27 +169,27 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
         StringBuilder sb = new StringBuilder();
-        sb.Append(JavaSystem.LineSeparator());
+        sb.Append(JavaSystem.LineSeparator);
         foreach (SegmentCommitInfo info in infos)
         {
-            foreach (string file in info.Files())
+            foreach (string file in info.GetFiles())
             {
-                sb.Append(String.Format(Locale.Root, "{0,-20}{1}\n", file, dir.FileLength(file)));
+                sb.Append(String.Format(Locale.Root, "{0,-20}{1}\n", file, dir.GetFileLength(file)));
             }
 
-            if (info.info.GetUseCompoundFile())
+            if (info.Info.UseCompoundFile)
             {
-                using (Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info))
+                using (Directory cfs = info.Info.Codec.CompoundFormat.GetCompoundReader(dir, info.Info))
                 {
                     foreach (string file in cfs.ListAll())
                     {
-                        sb.Append(String.Format(Locale.Root, " |- (inside compound file) {0,-20}{1}\n", file, cfs.FileLength(file)));
+                        sb.Append(String.Format(Locale.Root, " |- (inside compound file) {0,-20}{1}\n", file, cfs.GetFileLength(file)));
                     }
                 }
             }
         }
 
-        sb.Append(JavaSystem.LineSeparator());
+        sb.Append(JavaSystem.LineSeparator);
         return sb.ToString();
     }
 
@@ -214,7 +214,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             {
                 writer.Dispose();
                 DirectoryReader reader = DirectoryReader.Open(dir);
-                AssertEquals(1, reader.Leaves().Count);
+                AssertEquals(1, reader.Leaves.Count);
                 reader.Dispose();
             }
             else
@@ -225,7 +225,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 writer.AddDocument(doc);
                 writer.Dispose();
                 DirectoryReader reader = DirectoryReader.Open(dir);
-                AssertTrue(reader.Leaves().Count > 1);
+                AssertTrue(reader.Leaves.Count > 1);
                 reader.Dispose();
                 SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(2, infos.Count());
@@ -244,7 +244,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         config.SetMergeScheduler(mergeScheduler);
         Codec codec = TestUtil.GetDefaultCodec();
         CyclicBarrier barrier = new CyclicBarrier(2);
-        config.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec, barrier));
+        config.SetCodec(new AnonymousFilterCodec(codec.Name, codec, barrier));
         using (Directory directory = NewDirectory())
         using (IndexWriter writer = new IndexWriter(directory, config))
         {
@@ -279,7 +279,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             writer.ForceMerge(1);
             using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
-                AssertEquals(numDocs, reader.NumDocs());
+                AssertEquals(numDocs, reader.NumDocs);
             }
         }
     }
@@ -332,30 +332,24 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             this.barrier = barrier;
         }
 
-        public override PostingsFormat PostingsFormat()
-        {
-            return new AnonymousPerFieldPostingsFormat(barrier);
-        }
+        public override PostingsFormat PostingsFormat => new AnonymousPerFieldPostingsFormat(barrier);
 
-        public override DocValuesFormat DocValuesFormat()
-        {
-            return new AnonymousPerFieldDocValuesFormat(barrier);
-        }
+        public override DocValuesFormat DocValuesFormat => new AnonymousPerFieldDocValuesFormat(barrier);
     }
 
     internal class BlockingOnMergePostingsFormat : PostingsFormat
     {
         private readonly PostingsFormat postingsFormat;
         private readonly CyclicBarrier barrier;
-        internal BlockingOnMergePostingsFormat(PostingsFormat postingsFormat, CyclicBarrier barrier) : base(postingsFormat.GetName())
+        internal BlockingOnMergePostingsFormat(PostingsFormat postingsFormat, CyclicBarrier barrier) : base(postingsFormat.Name)
         {
             this.postingsFormat = postingsFormat;
             this.barrier = barrier;
         }
 
-        public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+        public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
         {
-            var @in = postingsFormat.FieldsConsumer(state);
+            var @in = postingsFormat.GetFieldsConsumer(state);
             return new AnonymousFieldsConsumer(this, @in);
         }
 
@@ -394,9 +388,9 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
         }
 
-        public override FieldsProducer FieldsProducer(SegmentReadState state)
+        public override FieldsProducer GetFieldsProducer(SegmentReadState state)
         {
-            return postingsFormat.FieldsProducer(state);
+            return postingsFormat.GetFieldsProducer(state);
         }
     }
 
@@ -404,15 +398,15 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     {
         private readonly DocValuesFormat docValuesFormat;
         private readonly CyclicBarrier barrier;
-        internal BlockingOnMergeDocValuesFormat(DocValuesFormat docValuesFormat, CyclicBarrier barrier) : base(docValuesFormat.GetName())
+        internal BlockingOnMergeDocValuesFormat(DocValuesFormat docValuesFormat, CyclicBarrier barrier) : base(docValuesFormat.Name)
         {
             this.docValuesFormat = docValuesFormat;
             this.barrier = barrier;
         }
 
-        public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+        public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
         {
-            DocValuesConsumer @in = docValuesFormat.FieldsConsumer(state);
+            DocValuesConsumer @in = docValuesFormat.GetFieldsConsumer(state);
             return new AnonymousDocValuesConsumer(this, @in);
         }
 
@@ -471,9 +465,9 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
         }
 
-        public override DocValuesProducer FieldsProducer(SegmentReadState state)
+        public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
         {
-            return docValuesFormat.FieldsProducer(state);
+            return docValuesFormat.GetFieldsProducer(state);
         }
     }
 }

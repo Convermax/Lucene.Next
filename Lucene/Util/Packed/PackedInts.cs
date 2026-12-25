@@ -72,7 +72,7 @@ public class PackedInts
     /// <summary>
     /// Simple class that holds a format and a number of bits per value.
     /// </summary>
-    public record FormatAndBits(Format format, int bitsPerValue)
+    public record FormatAndBits(Format Format, int BitsPerValue)
     {
     }
 
@@ -135,19 +135,19 @@ public class PackedInts
         /// <summary>
         /// The minimum number of long blocks to encode in a single iteration, when using long encoding.
         /// </summary>
-        int LongBlockCount();
+        int LongBlockCount { get; }
         /// <summary>
-        /// The number of values that can be stored in <c>LongBlockCount()</c> long blocks.
+        /// The number of values that can be stored in <c>LongBlockCount</c> long blocks.
         /// </summary>
-        int LongValueCount();
+        int LongValueCount { get; }
         /// <summary>
         /// The minimum number of byte blocks to encode in a single iteration, when using byte encoding.
         /// </summary>
-        int ByteBlockCount();
+        int ByteBlockCount { get; }
         /// <summary>
-        /// The number of values that can be stored in <c>ByteBlockCount()</c> byte blocks.
+        /// The number of values that can be stored in <c>ByteBlockCount</c> byte blocks.
         /// </summary>
-        int ByteValueCount();
+        int ByteValueCount { get; }
         /// <summary>
         /// Read <c>iterations * blockCount()</c> blocks from <c>blocks</c>, decode them and
         /// write <c>iterations * valueCount()</c> values into <c>values</c>.
@@ -198,19 +198,19 @@ public class PackedInts
         /// <summary>
         /// The minimum number of long blocks to encode in a single iteration, when using long encoding.
         /// </summary>
-        int LongBlockCount();
+        int LongBlockCount { get; }
         /// <summary>
-        /// The number of values that can be stored in <c>LongBlockCount()</c> long blocks.
+        /// The number of values that can be stored in <c>LongBlockCount</c> long blocks.
         /// </summary>
-        int LongValueCount();
+        int LongValueCount { get; }
         /// <summary>
         /// The minimum number of byte blocks to encode in a single iteration, when using byte encoding.
         /// </summary>
-        int ByteBlockCount();
+        int ByteBlockCount { get; }
         /// <summary>
-        /// The number of values that can be stored in <c>ByteBlockCount()</c> byte blocks.
+        /// The number of values that can be stored in <c>ByteBlockCount</c> byte blocks.
         /// </summary>
-        int ByteValueCount();
+        int ByteValueCount { get; }
         /// <summary>
         /// Read <c>iterations * valueCount()</c> values from <c>values</c>, encode them and
         /// write <c>iterations * blockCount()</c> blocks into <c>blocks</c>.
@@ -271,11 +271,11 @@ public class PackedInts
         {
             if (Asserts.Enabled && !(len > 0))
                 throw new InvalidOperationException("len must be > 0 (got " + len + ")");
-            if (Asserts.Enabled && !(index >= 0 && index < Size()))
+            if (Asserts.Enabled && !(index >= 0 && index < Count))
                 throw new InvalidOperationException("index>=0&&index<Size()");
             if (Asserts.Enabled && !(off + len <= arr.Length))
                 throw new InvalidOperationException("off+len<=arr.length");
-            int gets = Math.Min(Size() - index, len);
+            int gets = Math.Min(Count - index, len);
             for (int i = index, o = off, end = index + gets; i < end; ++i, ++o)
             {
                 arr[o] = Get(i);
@@ -287,8 +287,8 @@ public class PackedInts
         /// <summary>
         /// </summary>
         /// <returns>the number of values.</returns>
-        public abstract int Size();
-        public abstract long RamBytesUsed();
+        public abstract int Count { get; }
+        public abstract long RamBytesUsed { get; }
         public long this[int index]
         {
             get
@@ -315,15 +315,15 @@ public class PackedInts
         /// <summary>
         /// Returns number of bits per value
         /// </summary>
-        int GetBitsPerValue();
+        int BitsPerValue { get; }
         /// <summary>
         /// Returns number of values
         /// </summary>
-        int Size();
+        int Count { get; }
         /// <summary>
         /// Returns the current position
         /// </summary>
-        int Ord();
+        int Ord { get; }
     }
 
     internal abstract class ReaderIteratorImpl : IReaderIterator
@@ -341,26 +341,20 @@ public class PackedInts
         public virtual long Next()
         {
             LongsRef nextValues = Next(1);
-            if (Asserts.Enabled && !(nextValues.length > 0))
+            if (Asserts.Enabled && !(nextValues.Length > 0))
                 throw new InvalidOperationException("nextValues.length>0");
-            long result = nextValues.longs[nextValues.offset];
-            ++nextValues.offset;
-            --nextValues.length;
+            long result = nextValues.Longs[nextValues.Offset];
+            ++nextValues.Offset;
+            --nextValues.Length;
             return result;
         }
 
-        public virtual int GetBitsPerValue()
-        {
-            return bitsPerValue;
-        }
+        public virtual int BitsPerValue => bitsPerValue;
 
-        public virtual int Size()
-        {
-            return valueCount;
-        }
+        public virtual int Count => valueCount;
 
         public abstract LongsRef Next(int count);
-        public abstract int Ord();
+        public abstract int Ord { get; }
     }
 
     /// <summary>
@@ -372,7 +366,7 @@ public class PackedInts
         /// <returns>the number of bits used to store any given value. Note: This does not imply that
         ///     memory usage is <c>bitsPerValue * #values</c> as implementations are free to use
         ///     non-space-optimal packing of bits.</returns>
-        public abstract int GetBitsPerValue();
+        public abstract int BitsPerValue { get; }
         /// <summary>
         /// Set the value at the given index in the array.
         /// </summary>
@@ -388,9 +382,9 @@ public class PackedInts
         {
             if (Asserts.Enabled && !(len > 0))
                 throw new InvalidOperationException("len must be > 0 (got " + len + ")");
-            if (Asserts.Enabled && !(index >= 0 && index < Size()))
+            if (Asserts.Enabled && !(index >= 0 && index < Count))
                 throw new InvalidOperationException("index>=0&&index<Size()");
-            len = Math.Min(len, Size() - index);
+            len = Math.Min(len, Count - index);
             if (Asserts.Enabled && !(off + len <= arr.Length))
                 throw new InvalidOperationException("off+len<=arr.length");
             for (int i = index, o = off, end = index + len; i < end; ++i, ++o)
@@ -407,7 +401,7 @@ public class PackedInts
         /// </summary>
         public virtual void Fill(int fromIndex, int toIndex, long val)
         {
-            if (Asserts.Enabled && !(val <= MaxValue(GetBitsPerValue())))
+            if (Asserts.Enabled && !(val <= GetMaxValue(BitsPerValue)))
                 throw new InvalidOperationException("val<=MaxValue(GetBitsPerValue())");
             if (Asserts.Enabled && !(fromIndex <= toIndex))
                 throw new InvalidOperationException("fromIndex<=toIndex");
@@ -422,7 +416,7 @@ public class PackedInts
         /// </summary>
         public virtual void Clear()
         {
-            Fill(0, Size(), 0);
+            Fill(0, Count, 0);
         }
 
         public new long this[int index]
@@ -445,10 +439,7 @@ public class PackedInts
         }
 
         public override abstract long Get(int index);
-        public override int Size()
-        {
-            return valueCount;
-        }
+        public override int Count => valueCount;
     }
 
     internal abstract class MutableImpl : PackedInts.Mutable
@@ -463,15 +454,9 @@ public class PackedInts
             this.bitsPerValue = bitsPerValue;
         }
 
-        public override int GetBitsPerValue()
-        {
-            return bitsPerValue;
-        }
+        public override int BitsPerValue => bitsPerValue;
 
-        public override int Size()
-        {
-            return valueCount;
-        }
+        public override int Count => valueCount;
 
         public override string ToString()
         {
@@ -520,15 +505,9 @@ public class PackedInts
             return len;
         }
 
-        public override int Size()
-        {
-            return valueCount;
-        }
+        public override int Count => valueCount;
 
-        public override long RamBytesUsed()
-        {
-            return valueCount == PackedLongValues.DefaultPageSize ? 0 : RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + sizeof(int));
-        }
+        public override long RamBytesUsed => valueCount == PackedLongValues.DefaultPageSize ? 0 : RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + sizeof(int));
     }
 
     /// <summary>
@@ -554,7 +533,7 @@ public class PackedInts
         /// <summary>
         /// The format used to serialize values.
         /// </summary>
-        protected internal abstract PackedInts.Format GetFormat();
+        protected internal abstract PackedInts.Format Format { get; }
         /// <summary>
         /// Add a value to the stream.
         /// </summary>
@@ -575,7 +554,7 @@ public class PackedInts
         /// Returns the current ord in the stream (number of values that have been written so far minus
         /// one).
         /// </summary>
-        public abstract int Ord();
+        public abstract int Ord { get; }
     }
 
     /// <summary>
@@ -646,7 +625,7 @@ public class PackedInts
     public static PackedInts.Mutable GetMutable(int valueCount, int bitsPerValue, float acceptableOverheadRatio)
     {
         FormatAndBits formatAndBits = FastestFormatAndBits(valueCount, bitsPerValue, acceptableOverheadRatio);
-        return GetMutable(valueCount, formatAndBits.bitsPerValue, formatAndBits.format);
+        return GetMutable(valueCount, formatAndBits.BitsPerValue, formatAndBits.Format);
     }
 
     /// <summary>
@@ -685,7 +664,7 @@ public class PackedInts
     /// later on:
     /// </para>
     /// <list type="bullet">
-    /// <item><description><c>format</c> (using <c>Format.GetId()</c>),</description></item>
+    /// <item><description><c>format</c> (using <c>Format.Id</c>),</description></item>
     /// <item><description><c>valueCount</c>,</description></item>
     /// <item><description><c>bitsPerValue</c>,</description></item>
     /// <item><description><see cref="VersionCurrent"/>.</description></item>
@@ -778,7 +757,7 @@ public class PackedInts
     /// <param name = "bitsPerValue">the number of bits available for any given value.</param>
     /// <returns>the maximum value for the given bits.</returns>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static long MaxValue(int bitsPerValue)
+    public static long GetMaxValue(int bitsPerValue)
     {
         return bitsPerValue == 64 ? long.MaxValue : ~(~0L << bitsPerValue);
     }
@@ -789,9 +768,9 @@ public class PackedInts
     /// </summary>
     public static void Copy(PackedInts.Reader src, int srcPos, PackedInts.Mutable dest, int destPos, int len, int mem)
     {
-        if (Asserts.Enabled && !(srcPos + len <= src.Size()))
+        if (Asserts.Enabled && !(srcPos + len <= src.Count))
             throw new InvalidOperationException("srcPos+len<=src.Count");
-        if (Asserts.Enabled && !(destPos + len <= dest.Size()))
+        if (Asserts.Enabled && !(destPos + len <= dest.Count))
             throw new InvalidOperationException("destPos+len<=dest.Count");
         int capacity = mem >>> 3;
         if (capacity == 0)
@@ -902,7 +881,7 @@ public static class PackedIntsFormatUtils
     /// /**
     /// Computes how many byte blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
     /// </summary>
-    public static long ByteCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
+    public static long GetByteCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
     {
         switch (format)
         {
@@ -911,14 +890,14 @@ public static class PackedIntsFormatUtils
         }
         //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
         // assume long-aligned
-        return 8L * format.LongCount(packedIntsVersion, valueCount, bitsPerValue);
+        return 8L * format.GetLongCount(packedIntsVersion, valueCount, bitsPerValue);
     }
 
     /// <summary>
     /// /**
     /// Computes how many long blocks are needed to store <c>values</c> values of size <c>bitsPerValue</c>.
     /// </summary>
-    public static int LongCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
+    public static int GetLongCount(this PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue)
     {
         switch (format)
         {
@@ -929,7 +908,7 @@ public static class PackedIntsFormatUtils
                 }
         }
         //assert bitsPerValue >= 0 && bitsPerValue <= 64 : bitsPerValue;
-        long byteCount = ByteCount(format, packedIntsVersion, valueCount, bitsPerValue);
+        long byteCount = GetByteCount(format, packedIntsVersion, valueCount, bitsPerValue);
         //assert byteCount< 8L * int.MaxValue;
         return (int)((byteCount + 7) >>> 3);
     }
@@ -952,7 +931,7 @@ public static class PackedIntsFormatUtils
     /// /**
     /// Returns the overhead per value, in bits.
     /// </summary>
-    public static float OverheadPerValue(this PackedInts.Format format, int bitsPerValue)
+    public static float GetOverheadPerValue(this PackedInts.Format format, int bitsPerValue)
     {
         switch (format)
         {
@@ -971,9 +950,9 @@ public static class PackedIntsFormatUtils
     /// /**
     /// Returns the overhead ratio (<c>overhead per value / bits per value</c>).
     /// </summary>
-    public static float OverheadRatio(this PackedInts.Format format, int bitsPerValue)
+    public static float GetOverheadRatio(this PackedInts.Format format, int bitsPerValue)
     {
         //assert isSupported(bitsPerValue);
-        return OverheadPerValue(format, bitsPerValue) / bitsPerValue;
+        return GetOverheadPerValue(format, bitsPerValue) / bitsPerValue;
     }
 }

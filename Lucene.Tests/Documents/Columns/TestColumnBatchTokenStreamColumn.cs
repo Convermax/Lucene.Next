@@ -29,30 +29,30 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             offset += terms[i].Length + 1;
         }
 
-        int finalOffset = terms.Length == 0 ? 0 : tokens[terms.Length - 1].EndOffset();
+        int finalOffset = terms.Length == 0 ? 0 : tokens[terms.Length - 1].EndOffset;
         return new CannedTokenStream(0, finalOffset, tokens);
     }
 
     private static IList<int> Positions(LeafReader leaf, string field, string term)
     {
         IList<int> all = new List<int>();
-        Terms terms = leaf.Terms(field);
+        Terms terms = leaf.GetTerms(field);
         if (terms == null)
         {
             return all;
         }
 
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         if (te.SeekExact(new BytesRef(term)) == false)
         {
             return all;
         }
 
-        PostingsEnum pe = te.Postings(null, PostingsEnum.Positions);
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.Positions);
         int doc;
         while ((doc = pe.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
-            int freq = pe.Freq();
+            int freq = pe.Freq;
             for (int i = 0; i < freq; i++)
             {
                 all.Add(doc * 1000 + pe.NextPosition());
@@ -179,11 +179,11 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // "brown" appears once in each of doc 0's two values → freq 2 in doc 0.
-        TermsEnum te = leaf.Terms("body").GetEnumerator();
+        TermsEnum te = leaf.GetTerms("body").GetIterator();
         AssertTrue(te.SeekExact(new BytesRef("brown")));
-        PostingsEnum pe = te.Postings(null, PostingsEnum.Freqs);
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.Freqs);
         AssertEquals(0, pe.NextDoc());
-        AssertEquals(2, pe.Freq());
+        AssertEquals(2, pe.Freq);
         AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "fox"))));
@@ -209,9 +209,9 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         AssertEquals(2, s.Count(new TermQuery(new Term("body", "world"))));
         NumericDocValues dv = leaf.GetNumericDocValues("num");
         AssertEquals(0, dv.NextDoc());
-        AssertEquals(10, dv.LongValue());
+        AssertEquals(10, dv.LongValue);
         AssertEquals(1, dv.NextDoc());
-        AssertEquals(20, dv.LongValue());
+        AssertEquals(20, dv.LongValue);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -249,7 +249,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         FieldType type = new FieldType();
         type.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
         type.SetTokenized(true);
-        type.SetDocValuesType(DocValuesType.Sorted);
+        type.DocValuesType = DocValuesType.Sorted;
         type.Freeze();
         AssertAddBatchRejected(type);
     }

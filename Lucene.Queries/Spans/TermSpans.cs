@@ -34,7 +34,7 @@ public class TermSpans : Spans
         doc = postings.NextDoc();
         if (doc != DocIdSetIterator.NoMoreDocs)
         {
-            freq = postings.Freq();
+            freq = postings.Freq;
             if (Asserts.Enabled && !(freq >= 1))
                 throw new InvalidOperationException("freq>=1");
             count = 0;
@@ -51,7 +51,7 @@ public class TermSpans : Spans
         doc = postings.Advance(target);
         if (doc != DocIdSetIterator.NoMoreDocs)
         {
-            freq = postings.Freq();
+            freq = postings.Freq;
             if (Asserts.Enabled && !(freq >= 1))
                 throw new InvalidOperationException("freq>=1");
             count = 0;
@@ -61,10 +61,7 @@ public class TermSpans : Spans
         return doc;
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
     public override int NextStartPosition()
     {
@@ -87,43 +84,25 @@ public class TermSpans : Spans
         return position;
     }
 
-    public override int StartPosition()
-    {
-        return position;
-    }
+    public override int StartPosition => position;
 
-    public override int EndPosition()
-    {
-        return (position == -1) ? -1 : (position != NoMorePositions) ? position + 1 : NoMorePositions;
-    }
+    public override int EndPosition => (position == -1) ? -1 : (position != NoMorePositions) ? position + 1 : NoMorePositions;
 
-    public override int Width()
-    {
-        return 0;
-    }
+    public override int Width => 0;
 
-    public override long Cost()
-    {
-        return postings.Cost();
-    }
+    public override long Cost => postings.Cost;
 
     public override void Collect(ISpanCollector collector)
     {
         collector.CollectLeaf(postings, position, term);
     }
 
-    public override float PositionsCost()
-    {
-        return positionsCost;
-    }
+    public override float PositionsCost => positionsCost;
 
     public override string ToString()
     {
         return "spans(" + term.ToString() + ")@" + (doc == -1 ? "START" : (doc == NoMoreDocs) ? "ENDDOC" : doc + " - " + (position == NoMorePositions ? "ENDPOS" : position));
     }
 
-    public virtual PostingsEnum GetPostings()
-    {
-        return postings;
-    }
+    public virtual PostingsEnum Postings => postings;
 }

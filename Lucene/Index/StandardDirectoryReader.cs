@@ -27,7 +27,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
     internal static DirectoryReader Open(Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
-        return Open(directory, Version.MinSupportedMajor, commit, leafSorter, executor);
+        return Open(directory, Lucene.Util.Version.MinSupportedMajor, commit, leafSorter, executor);
     }
 
     /// <summary>
@@ -42,9 +42,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
     {
         protected override DirectoryReader DoBody(string segmentFileName)
         {
-            if (minSupportedMajorVersion > Version.Latest.major || minSupportedMajorVersion < 0)
+            if (minSupportedMajorVersion > Lucene.Util.Version.Latest.Major || minSupportedMajorVersion < 0)
             {
-                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Version.Latest.major + " but was: " + minSupportedMajorVersion);
+                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Lucene.Util.Version.Latest.Major + " but was: " + minSupportedMajorVersion);
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
@@ -85,7 +85,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         // no need to process segments in reverse order
         int numSegments = infos.Count();
         IList<SegmentReader> readers = new List<SegmentReader>(numSegments);
-        Directory dir = writer.GetDirectory();
+        Directory dir = writer.Directory;
         SegmentInfos segmentInfos = infos.Clone();
         int infosUpto = 0;
         try
@@ -96,11 +96,11 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 // segmentInfos here, so that we are passing the
                 // actual instance of SegmentInfoPerCommit in
                 // IndexWriter's segmentInfos:
-                SegmentCommitInfo info = infos.Info(i);
-                if (Asserts.Enabled && !(info.info.dir == dir))
+                SegmentCommitInfo info = infos.GetInfo(i);
+                if (Asserts.Enabled && !(info.Info.Dir == dir))
                     throw new InvalidOperationException("info.info.dir==dir");
                 SegmentReader reader = readerFunction(info);
-                if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment(() => reader))
+                if (reader.NumDocs > 0 || writer.Config.mergePolicy.KeepFullyDeletedSegment(() => reader))
                 {
                     // Steal the ref:
                     readers.Add(reader);
@@ -114,7 +114,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             }
 
             writer.IncRefDeleter(segmentInfos);
-            return new StandardDirectoryReader(dir, readers.ToArray(), writer, segmentInfos, writer.GetConfig().GetLeafSorter(), applyAllDeletes, writeAllDeletes);
+            return new StandardDirectoryReader(dir, readers.ToArray(), writer, segmentInfos, writer.Config.LeafSorter, applyAllDeletes, writeAllDeletes);
         }
         catch (Exception t)
         {
@@ -156,9 +156,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
             IList<IFuture<SegmentReader>> futures = new List<IFuture<SegmentReader>>();
             for (int i = sis.Count() - 1; i >= 0; i--)
             {
-                SegmentCommitInfo commitInfo = sis.Info(i);
-                SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.info.name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
-                futures.Add(executor.Submit(() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor())));
+                SegmentCommitInfo commitInfo = sis.GetInfo(i);
+                SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.Info.Name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
+                futures.Add(executor.Submit(() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.IndexCreatedVersionMajor)));
             }
 
             Exception firstException = null;
@@ -200,9 +200,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
             {
                 for (int i = sis.Count() - 1; i >= 0; i--)
                 {
-                    SegmentCommitInfo commitInfo = sis.Info(i);
-                    SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.info.name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
-                    readers[i] = CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor());
+                    SegmentCommitInfo commitInfo = sis.GetInfo(i);
+                    SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.Info.Name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
+                    readers[i] = CreateOrReuseSegmentReader(commitInfo, oldReader, sis.IndexCreatedVersionMajor);
                 }
             }
             catch (Exception t)
@@ -225,7 +225,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             for (int i = 0, c = oldReaders.Count; i < c; i++)
             {
                 SegmentReader sr = (SegmentReader)oldReaders[i];
-                previousSegmentReaders.Put(sr.GetSegmentName(), i);
+                previousSegmentReaders.Put(sr.SegmentName, i);
             }
         }
 
@@ -248,9 +248,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
         // Make a best effort to detect when the app illegally "rm -rf" their
         // index while a reader was open, and then called openIfChanged:
-        if (oldReader != null && Arrays.Equals(commitInfo.info.GetId(), oldReader.GetSegmentInfo().info.GetId()) == false)
+        if (oldReader != null && Arrays.Equals(commitInfo.Info.Id, oldReader.SegmentInfo.Info.Id) == false)
         {
-            throw new InvalidOperationException("same segment " + commitInfo.info.name + " has invalid doc count change; likely you are re-opening a reader after illegally removing index files yourself and building a new index in their place.  Use IndexWriter.deleteAll or open a new IndexWriter using OpenMode.CREATE instead");
+            throw new InvalidOperationException("same segment " + commitInfo.Info.Name + " has invalid doc count change; likely you are re-opening a reader after illegally removing index files yourself and building a new index in their place.  Use IndexWriter.deleteAll or open a new IndexWriter using OpenMode.CREATE instead");
         }
 
         return oldReader;
@@ -259,7 +259,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
     private static SegmentReader CreateOrReuseSegmentReader(SegmentCommitInfo commitInfo, SegmentReader oldReader, int indexCreatedVersionMajor)
     {
         SegmentReader newReader;
-        if (oldReader == null || commitInfo.info.GetUseCompoundFile() != oldReader.GetSegmentInfo().info.GetUseCompoundFile())
+        if (oldReader == null || commitInfo.Info.UseCompoundFile != oldReader.SegmentInfo.Info.UseCompoundFile)
         {
             // this is a new reader; in case we hit an exception we can decRef it safely
             newReader = new SegmentReader(commitInfo, indexCreatedVersionMajor, IOContext.Default);
@@ -269,12 +269,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
             if (oldReader.isNRT)
             {
                 // We must load liveDocs/DV updates from disk:
-                IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.Readonce) : null;
-                newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
+                IBits liveDocs = commitInfo.HasDeletions ? commitInfo.Info.Codec.LiveDocsFormat.ReadLiveDocs(commitInfo.Info.Dir, commitInfo, IOContext.Readonce) : null;
+                newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.Info.MaxDoc - commitInfo.DelCount, false);
             }
             else
             {
-                if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen() && oldReader.GetSegmentInfo().GetFieldInfosGen() == commitInfo.GetFieldInfosGen())
+                if (oldReader.SegmentInfo.DelGen == commitInfo.DelGen && oldReader.SegmentInfo.FieldInfosGen == commitInfo.FieldInfosGen)
                 {
                     // No change; this reader will be shared between
                     // the old and the new one, so we must incRef
@@ -285,18 +285,18 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 else
                 {
                     // Steal the ref returned by SegmentReader ctor:
-                    if (Asserts.Enabled && !(commitInfo.info.dir == oldReader.GetSegmentInfo().info.dir))
+                    if (Asserts.Enabled && !(commitInfo.Info.Dir == oldReader.SegmentInfo.Info.Dir))
                         throw new InvalidOperationException("commitInfo.info.dir==oldReader.GetSegmentInfo().info.dir");
-                    if (oldReader.GetSegmentInfo().GetDelGen() == commitInfo.GetDelGen())
+                    if (oldReader.SegmentInfo.DelGen == commitInfo.DelGen)
                     {
                         // only DV updates
-                        newReader = new SegmentReader(commitInfo, oldReader, oldReader.GetLiveDocs(), oldReader.GetHardLiveDocs(), oldReader.NumDocs(), false); // this is not an NRT reader!
+                        newReader = new SegmentReader(commitInfo, oldReader, oldReader.LiveDocs, oldReader.HardLiveDocs, oldReader.NumDocs, false); // this is not an NRT reader!
                     }
                     else
                     {
                         // both DV and liveDocs have changed
-                        IBits liveDocs = commitInfo.HasDeletions() ? commitInfo.info.GetCodec().LiveDocsFormat().ReadLiveDocs(commitInfo.info.dir, commitInfo, IOContext.Readonce) : null;
-                        newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.info.MaxDoc() - commitInfo.GetDelCount(), false);
+                        IBits liveDocs = commitInfo.HasDeletions ? commitInfo.Info.Codec.LiveDocsFormat.ReadLiveDocs(commitInfo.Info.Dir, commitInfo, IOContext.Readonce) : null;
+                        newReader = new SegmentReader(commitInfo, oldReader, liveDocs, liveDocs, commitInfo.Info.MaxDoc - commitInfo.DelCount, false);
                     }
                 }
             }
@@ -329,10 +329,10 @@ public sealed class StandardDirectoryReader : DirectoryReader
         StringBuilder buffer = new StringBuilder();
         buffer.Append(GetType().GetSimpleName());
         buffer.Append('(');
-        string segmentsFile = segmentInfos.GetSegmentsFileName();
+        string segmentsFile = segmentInfos.SegmentsFileName;
         if (segmentsFile != null)
         {
-            buffer.Append(segmentsFile).Append(":").Append(segmentInfos.GetVersion());
+            buffer.Append(segmentsFile).Append(":").Append(segmentInfos.Version);
         }
 
         if (writer != null)
@@ -340,7 +340,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             buffer.Append(":nrt");
         }
 
-        foreach (LeafReader r in GetSequentialSubReaders())
+        foreach (LeafReader r in SequentialSubReaders)
         {
             buffer.Append(' ');
             buffer.Append(r);
@@ -430,7 +430,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
         DirectoryReader reader = writer.GetReader(applyAllDeletes, writeAllDeletes);
         // If in fact no changes took place, return null:
-        if (reader.GetVersion() == segmentInfos.GetVersion())
+        if (reader.Version == segmentInfos.Version)
         {
             reader.DecRef();
             return null;
@@ -450,12 +450,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
         }
         else
         {
-            if (directory != commit.GetDirectory())
+            if (directory != commit.Directory)
             {
                 throw new IOException("the specified commit does not match the specified Directory");
             }
 
-            if (segmentInfos != null && commit.GetSegmentsFileName().Equals(segmentInfos.GetSegmentsFileName()))
+            if (segmentInfos != null && commit.SegmentsFileName.Equals(segmentInfos.SegmentsFileName))
             {
                 return null;
             }
@@ -491,28 +491,28 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
     internal DirectoryReader DoOpenIfChanged(SegmentInfos infos, ExecutorService executorService)
     {
-        return StandardDirectoryReader.Open(directory, infos, GetSequentialSubReaders(), subReadersSorter, executorService);
+        return StandardDirectoryReader.Open(directory, infos, SequentialSubReaders, subReadersSorter, executorService);
     }
 
-    public override long GetVersion()
+    public override long Version
     {
-        EnsureOpen();
-        return segmentInfos.GetVersion();
+        get
+        {
+            EnsureOpen();
+            return segmentInfos.Version;
+        }
     }
 
     /// <summary>
     /// Return the <see cref="SegmentInfos"/> for this reader.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public SegmentInfos GetSegmentInfos()
-    {
-        return segmentInfos;
-    }
+    public SegmentInfos SegmentInfos => segmentInfos;
 
     public override bool IsCurrent()
     {
         EnsureOpen();
-        if (writer == null || writer.IsClosed())
+        if (writer == null || writer.IsClosed)
         {
             // Fully read the segments file: this ensures that it's
             // completely written so that if
@@ -521,7 +521,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             // current:
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(directory);
             // we loaded SegmentInfos from the directory
-            return sis.GetVersion() == segmentInfos.GetVersion();
+            return sis.Version == segmentInfos.Version;
         }
         else
         {
@@ -547,7 +547,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         try
         {
             // try to close each reader, even if an exception is thrown
-            IEnumerable<IndexReader> sequentialSubReaders = GetSequentialSubReaders();
+            IEnumerable<IndexReader> sequentialSubReaders = SequentialSubReaders;
             IOUtils.ApplyToAll(sequentialSubReaders, v => v.DecRef());
         }
         catch (Exception t)
@@ -559,10 +559,13 @@ public sealed class StandardDirectoryReader : DirectoryReader
         decRefDeleter.Dispose();
     }
 
-    public override IndexCommit GetIndexCommit()
+    public override IndexCommit IndexCommit
     {
-        EnsureOpen();
-        return new ReaderCommit(this, segmentInfos, directory);
+        get
+        {
+            EnsureOpen();
+            return new ReaderCommit(this, segmentInfos, directory);
+        }
     }
 
     internal sealed class ReaderCommit : IndexCommit
@@ -576,11 +579,11 @@ public sealed class StandardDirectoryReader : DirectoryReader
         private readonly StandardDirectoryReader reader;
         internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Directory dir)
         {
-            segmentsFileName = infos.GetSegmentsFileName();
+            segmentsFileName = infos.SegmentsFileName;
             this.dir = dir;
-            userData = infos.GetUserData();
-            files = Collections.UnmodifiableCollection(infos.Files(true));
-            generation = infos.GetGeneration();
+            userData = infos.UserData;
+            files = Collections.UnmodifiableCollection(infos.GetFiles(true));
+            generation = infos.Generation;
             segmentCount = infos.Count();
             // NOTE: we intentionally do not incRef this!  Else we'd need to make IndexCommit Closeable...
             this.reader = reader;
@@ -591,50 +594,26 @@ public sealed class StandardDirectoryReader : DirectoryReader
             return "StandardDirectoryReader.ReaderCommit(" + segmentsFileName + " files=" + JavaText.Format(files) + ")";
         }
 
-        public override int GetSegmentCount()
-        {
-            return segmentCount;
-        }
+        public override int SegmentCount => segmentCount;
 
-        public override string GetSegmentsFileName()
-        {
-            return segmentsFileName;
-        }
+        public override string SegmentsFileName => segmentsFileName;
 
-        public override ICollection<string> GetFileNames()
-        {
-            return files;
-        }
+        public override ICollection<string> FileNames => files;
 
-        public override Directory GetDirectory()
-        {
-            return dir;
-        }
+        public override Directory Directory => dir;
 
-        public override long GetGeneration()
-        {
-            return generation;
-        }
+        public override long Generation => generation;
 
-        public override bool IsDeleted()
-        {
-            return false;
-        }
+        public override bool IsDeleted => false;
 
-        public override IDictionary<string, string> GetUserData()
-        {
-            return userData;
-        }
+        public override IDictionary<string, string> UserData => userData;
 
         public override void Delete()
         {
             throw new NotSupportedException("This IndexCommit does not support deletions");
         }
 
-        internal override StandardDirectoryReader GetReader()
-        {
-            return reader;
-        }
+        internal override StandardDirectoryReader Reader => reader;
     }
 
     private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<IndexReader.ClosedListener>();
@@ -642,10 +621,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
     private sealed class AnonymousCacheHelper : ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public IndexReader.CacheKey GetKey()
-        {
-            return cacheKey;
-        }
+        public IndexReader.CacheKey Key => cacheKey;
 
         public void AddClosedListener(IndexReader.ClosedListener listener)
         {
@@ -664,12 +640,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.GetKey()));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.Key));
         }
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return cacheHelper;
-    }
+    public override ICacheHelper ReaderCacheHelper => cacheHelper;
 }

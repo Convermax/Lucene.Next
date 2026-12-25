@@ -13,7 +13,7 @@ namespace Lucene.Analysis.CommonGrams;
 /// <item><description>input:"the quick brown fox"</description></item>
 /// <item><description>output:|"the","the-quick"|"brown"|"fox"|</description></item>
 /// <item><description>"the-quick" has a position increment of 0 so it is in the same position as "the"
-///       "the-quick" has a term.type() of "gram"</description></item>
+///       "the-quick" has a term.Type of "gram"</description></item>
 /// </list>
 /// </summary>
 [IgnoreRandomChains(reason: "LUCENE-4983")]
@@ -120,7 +120,7 @@ public sealed class CommonGramsFilter : TokenFilter
         buffer.SetLength(0);
         buffer.Append(termAttribute.Buffer, 0, termAttribute.Length);
         buffer.Append(Separator);
-        lastStartOffset = offsetAttribute.StartOffset();
+        lastStartOffset = offsetAttribute.StartOffset;
         lastWasCommon = IsCommon();
     }
 
@@ -130,7 +130,7 @@ public sealed class CommonGramsFilter : TokenFilter
     private void GramToken()
     {
         buffer.Append(termAttribute.Buffer, 0, termAttribute.Length);
-        int endOffset = offsetAttribute.EndOffset();
+        int endOffset = offsetAttribute.EndOffset;
         ClearAttributes();
         int length = buffer.Length;
         char[] termText = termAttribute.Buffer;
@@ -141,11 +141,11 @@ public sealed class CommonGramsFilter : TokenFilter
 
         buffer.GetChars(0, length, termText, 0);
         termAttribute.SetLength(length);
-        posIncAttribute.SetPositionIncrement(0);
+        posIncAttribute.PositionIncrement = 0;
         // bigram
-        posLenAttribute.SetPositionLength(2);
+        posLenAttribute.PositionLength = 2;
         offsetAttribute.SetOffset(lastStartOffset, endOffset);
-        typeAttribute.SetType(GramType);
+        typeAttribute.Type = GramType;
         buffer.SetLength(0);
     }
 }

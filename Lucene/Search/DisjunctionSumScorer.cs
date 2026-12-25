@@ -20,9 +20,9 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
     protected override float Score(DisiWrapper topList)
     {
         double score = 0;
-        for (DisiWrapper w = topList; w != null; w = w.next)
+        for (DisiWrapper w = topList; w != null; w = w.Next)
         {
-            score += w.scorable.Score();
+            score += w.Scorable.Score();
         }
 
         return (float)score;
@@ -33,7 +33,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
         int min = DocIdSetIterator.NoMoreDocs;
         foreach (Scorer scorer in scorers)
         {
-            if (scorer.DocID() <= target)
+            if (scorer.DocID <= target)
             {
                 min = Math.Min(min, scorer.AdvanceShallow(target));
             }
@@ -47,7 +47,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
         double maxScore = 0;
         foreach (Scorer scorer in scorers)
         {
-            if (scorer.DocID() <= upTo)
+            if (scorer.DocID <= upTo)
             {
                 maxScore += scorer.GetMaxScore(upTo);
             }

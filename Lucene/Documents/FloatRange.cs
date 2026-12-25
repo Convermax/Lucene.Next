@@ -75,9 +75,9 @@ public class FloatRange : Field
     public virtual void SetRangeValues(float[] min, float[] max)
     {
         CheckArgs(min, max);
-        if (min.Length * 2 != type.PointDimensionCount() || max.Length * 2 != type.PointDimensionCount())
+        if (min.Length * 2 != type.PointDimensionCount || max.Length * 2 != type.PointDimensionCount)
         {
-            throw new ArgumentException("field (name=" + name + ") uses " + type.PointDimensionCount() / 2 + " dimensions; cannot change to (incoming) " + min.Length + " dimensions");
+            throw new ArgumentException("field (name=" + name + ") uses " + type.PointDimensionCount / 2 + " dimensions; cannot change to (incoming) " + min.Length + " dimensions");
         }
 
         byte[] bytes;
@@ -88,7 +88,7 @@ public class FloatRange : Field
         }
         else
         {
-            bytes = ((BytesRef)fieldsData).bytes;
+            bytes = ((BytesRef)fieldsData).Bytes;
         }
 
         VerifyAndEncode(min, max, bytes);
@@ -173,8 +173,8 @@ public class FloatRange : Field
     /// <returns>the decoded min value</returns>
     public virtual float GetMin(int dimension)
     {
-        Objects.CheckIndex(dimension, type.PointDimensionCount() / 2);
-        return DecodeMin(((BytesRef)fieldsData).bytes, dimension);
+        Objects.CheckIndex(dimension, type.PointDimensionCount / 2);
+        return DecodeMin(((BytesRef)fieldsData).Bytes, dimension);
     }
 
     /// <summary>
@@ -184,8 +184,8 @@ public class FloatRange : Field
     /// <returns>the decoded max value</returns>
     public virtual float GetMax(int dimension)
     {
-        Objects.CheckIndex(dimension, type.PointDimensionCount() / 2);
-        return DecodeMax(((BytesRef)fieldsData).bytes, dimension);
+        Objects.CheckIndex(dimension, type.PointDimensionCount / 2);
+        return DecodeMax(((BytesRef)fieldsData).Bytes, dimension);
     }
 
     /// <summary>
@@ -292,9 +292,9 @@ public class FloatRange : Field
         sb.Append(" <");
         sb.Append(name);
         sb.Append(':');
-        byte[] b = ((BytesRef)fieldsData).bytes;
+        byte[] b = ((BytesRef)fieldsData).Bytes;
         ToString(b, 0);
-        for (int d = 0; d < type.PointDimensionCount() / 2; ++d)
+        for (int d = 0; d < type.PointDimensionCount / 2; ++d)
         {
             sb.Append(' ');
             sb.Append(ToString(b, d));

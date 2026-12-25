@@ -30,19 +30,19 @@ public abstract class DocValuesSkipper
     /// <summary>
     /// Return the number of levels. This number may change when moving to a different interval.
     /// </summary>
-    public abstract int NumLevels();
+    public abstract int NumLevels { get; }
     /// <summary>
     /// Return the minimum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NoMoreDocs</c>
     /// if the iterator is exhausted. This method is non-increasing when <c>level</c> increases. Said
     /// otherwise <c>minDocID(level+1) &lt;= minDocId(level)</c>.
     /// </summary>
-    public abstract int MinDocID(int level);
+    public abstract int GetMinDocID(int level);
     /// <summary>
     /// Return the maximum doc ID of the interval on the given level, inclusive. This returns <c>-1</c> if <see cref="Advance(int)"/> has not been called yet and <c>DocIdSetIterator.NoMoreDocs</c>
     /// if the iterator is exhausted. This method is non-decreasing when <c>level</c> decreases. Said
     /// otherwise <c>maxDocID(level+1) &gt;= maxDocId(level)</c>.
     /// </summary>
-    public abstract int MaxDocID(int level);
+    public abstract int GetMaxDocID(int level);
     /// <summary>
     /// <para>
     /// Return the minimum value of the interval at the given level, inclusive.
@@ -52,7 +52,7 @@ public abstract class DocValuesSkipper
     /// the returned value. There is no guarantee that one document actually has this value.
     /// </para>
     /// </summary>
-    public abstract long MinValue(int level);
+    public abstract long GetMinValue(int level);
     /// <summary>
     /// <para>
     /// Return the maximum value of the interval at the given level, inclusive.
@@ -62,12 +62,12 @@ public abstract class DocValuesSkipper
     /// returned value. There is no guarantee that one document actually has this value.
     /// </para>
     /// </summary>
-    public abstract long MaxValue(int level);
+    public abstract long GetMaxValue(int level);
     /// <summary>
     /// Return the number of documents that have a value in the interval associated with the given
     /// level.
     /// </summary>
-    public abstract int DocCount(int level);
+    public abstract int GetDocCount(int level);
     /// <summary>
     /// <para>
     /// Return the global minimum value.
@@ -77,7 +77,7 @@ public abstract class DocValuesSkipper
     /// There is no guarantee that one document actually has this value.
     /// </para>
     /// </summary>
-    public abstract long MinValue();
+    public abstract long MinValue { get; }
     /// <summary>
     /// <para>
     /// Return the global maximum value.
@@ -87,11 +87,11 @@ public abstract class DocValuesSkipper
     /// There is no guarantee that one document actually has this value.
     /// </para>
     /// </summary>
-    public abstract long MaxValue();
+    public abstract long MaxValue { get; }
     /// <summary>
     /// Return the global number of documents with a value for the field.
     /// </summary>
-    public abstract int DocCount();
+    public abstract int DocCount { get; }
     /// <summary>
     /// <para>
     /// Return the global maximum number of values that any single document has for the field. Returns
@@ -99,14 +99,11 @@ public abstract class DocValuesSkipper
     /// that did not persist this metadata and it could not be inferred from other metadata).
     /// </para>
     /// <para>
-    /// This returns <c>0</c> if <see cref="DocCount()"/> is <c>0</c>. A field is known to be
+    /// This returns <c>0</c> if <see cref="DocCount"/> is <c>0</c>. A field is known to be
     /// single-valued if this method returns <c>1</c>.
     /// </para>
     /// </summary>
-    public virtual int MaxValueCount()
-    {
-        return DocCount() == 0 ? 0 : -1;
-    }
+    public virtual int MaxValueCount => DocCount == 0 ? 0 : -1;
 
     /// <summary>
     /// Advance this skipper so that all levels intersects the range given by <c>minValue</c> and
@@ -114,21 +111,21 @@ public abstract class DocValuesSkipper
     /// </summary>
     public void Advance(long minValue, long maxValue)
     {
-        if (MinDocID(0) == -1)
+        if (GetMinDocID(0) == -1)
         {
             // #advance has not been called yet
             Advance(0);
         }
 
         // check if the current interval intersects the provided range
-        while (MinDocID(0) != DocIdSetIterator.NoMoreDocs && (MinValue(0) > maxValue || MaxValue(0) < minValue))
+        while (GetMinDocID(0) != DocIdSetIterator.NoMoreDocs && (GetMinValue(0) > maxValue || GetMaxValue(0) < minValue))
         {
-            int maxDocID = MaxDocID(0);
+            int maxDocID = GetMaxDocID(0);
             int nextLevel = 1;
             // check if the next levels intersects to skip as many docs as possible
-            while (nextLevel < NumLevels() && (MinValue(nextLevel) > maxValue || MaxValue(nextLevel) < minValue))
+            while (nextLevel < NumLevels && (GetMinValue(nextLevel) > maxValue || GetMaxValue(nextLevel) < minValue))
             {
-                maxDocID = MaxDocID(nextLevel);
+                maxDocID = GetMaxDocID(nextLevel);
                 nextLevel++;
             }
 
@@ -142,18 +139,18 @@ public abstract class DocValuesSkipper
     /// </summary>
     /// <param name="reader">the index reader to be queried</param>
     /// <param name="field">the field to retrieve values for</param>
-    public static long GlobalMinValue(IndexReader reader, string field)
+    public static long GetGlobalMinValue(IndexReader reader, string field)
     {
         long minValue = long.MaxValue;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            if (ctx.Reader().GetFieldInfos().FieldInfo(field) == null)
+            if (ctx.Reader.FieldInfos.GetFieldInfo(field) == null)
             {
                 // no field values in this segment, so we can ignore it
                 continue;
             }
 
-            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper(field);
             if (skipper == null)
             {
                 // minimum cannot be computed correctly since skipper is not enabled for some leaf
@@ -161,7 +158,7 @@ public abstract class DocValuesSkipper
             }
             else
             {
-                minValue = Math.Min(minValue, skipper.MinValue());
+                minValue = Math.Min(minValue, skipper.MinValue);
             }
         }
 
@@ -174,18 +171,18 @@ public abstract class DocValuesSkipper
     /// </summary>
     /// <param name="reader">the index reader to be queried</param>
     /// <param name="field">the field to retrieve values for</param>
-    public static long GlobalMaxValue(IndexReader reader, string field)
+    public static long GetGlobalMaxValue(IndexReader reader, string field)
     {
         long maxValue = long.MinValue;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            if (ctx.Reader().GetFieldInfos().FieldInfo(field) == null)
+            if (ctx.Reader.FieldInfos.GetFieldInfo(field) == null)
             {
                 // no field values in this segment, so we can ignore it
                 continue;
             }
 
-            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper(field);
             if (skipper == null)
             {
                 // maximum cannot be computed correctly since skipper is not enabled for some leaf
@@ -193,7 +190,7 @@ public abstract class DocValuesSkipper
             }
             else
             {
-                maxValue = Math.Max(maxValue, skipper.MaxValue());
+                maxValue = Math.Max(maxValue, skipper.MaxValue);
             }
         }
 
@@ -205,15 +202,15 @@ public abstract class DocValuesSkipper
     /// </summary>
     /// <param name = "reader">the index reader to be queried</param>
     /// <param name = "field">the field to retrieve values for</param>
-    public static int GlobalDocCount(IndexReader reader, string field)
+    public static int GetGlobalDocCount(IndexReader reader, string field)
     {
         int docCount = 0;
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            DocValuesSkipper skipper = ctx.Reader().GetDocValuesSkipper(field);
+            DocValuesSkipper skipper = ctx.Reader.GetDocValuesSkipper(field);
             if (skipper != null)
             {
-                docCount += skipper.DocCount();
+                docCount += skipper.DocCount;
             }
         }
 

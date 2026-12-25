@@ -45,7 +45,7 @@ public class DocComparator : FieldComparator<int>
         topValueSet = true;
     }
 
-    public override int Value(int slot)
+    public override int GetValue(int slot)
     {
         return docIDs[slot];
     }
@@ -65,7 +65,7 @@ public class DocComparator : FieldComparator<int>
         public DocLeafComparator(DocComparator pclass, LeafReaderContext context)
         {
             this.pclass = pclass;
-            this.docBase = context.docBase;
+            this.docBase = context.DocBase;
             if (this.pclass.enableSkipping)
             {
                 // Skip docs before topValue, but include docs starting with topValue.
@@ -73,7 +73,7 @@ public class DocComparator : FieldComparator<int>
                 // in a distributed search where there are docs from different indices
                 // with the same docID.
                 this.minDoc = this.pclass.topValue;
-                this.maxDoc = context.Reader().MaxDoc();
+                this.maxDoc = context.Reader.MaxDoc;
                 this.competitiveIterator = new UpdateableDocIdSetIterator();
                 this.competitiveIterator.Update(DocIdSetIterator.All(maxDoc));
             }
@@ -115,7 +115,7 @@ public class DocComparator : FieldComparator<int>
             UpdateIterator();
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveIterator;
         }
@@ -148,7 +148,7 @@ public class DocComparator : FieldComparator<int>
                 }
                 else
                 {
-                    int segmentMinDoc = Math.Max(competitiveIterator.DocID(), minDoc - docBase);
+                    int segmentMinDoc = Math.Max(competitiveIterator.DocID, minDoc - docBase);
                     // The competitive iterator may not be positioned yet.
                     segmentMinDoc = Math.Max(0, segmentMinDoc);
                     competitiveIterator.Update(DocIdSetIterator.Range(segmentMinDoc, maxDoc));

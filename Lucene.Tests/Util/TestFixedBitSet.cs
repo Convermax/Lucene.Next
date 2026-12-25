@@ -23,7 +23,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet set = new FixedBitSet(TestUtil.NextInt(Random(), 100000, 200000));
         int first = Random().NextInt(10);
         int interval = TestUtil.NextInt(Random(), 10, 20);
-        for (int i = first; i < set.Length(); i += interval)
+        for (int i = first; i < set.Length; i += interval)
         {
             set.Set(i);
         }
@@ -36,7 +36,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     internal virtual void DoGet(JavaBitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int max = b.Length();
+        int max = b.Length;
         for (int i = 0; i < max; i++)
         {
             if (a[i] != b[i])
@@ -59,7 +59,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 aa = DocIdSetIterator.NoMoreDocs;
             }
 
-            bb = bb < b.Length() - 1 ? b.NextSetBit(bb + 1) : DocIdSetIterator.NoMoreDocs;
+            bb = bb < b.Length - 1 ? b.NextSetBit(bb + 1) : DocIdSetIterator.NoMoreDocs;
             AssertEquals(aa, bb);
         }
         while (aa != DocIdSetIterator.NoMoreDocs);
@@ -68,7 +68,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     internal virtual void DoNextClearBit(JavaBitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int len = b.Length();
+        int len = b.Length;
         int aa = -1;
         int bb = -1;
         do
@@ -93,7 +93,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     internal virtual void DoPrevSetBit(JavaBitSet a, FixedBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int aa = a.Count() + Random().NextInt(100);
+        int aa = a.Count + Random().NextInt(100);
         int bb = aa;
         do
         {
@@ -104,13 +104,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 aa--;
             }
 
-            if (b.Length() == 0)
+            if (b.Length == 0)
             {
                 bb = -1;
             }
-            else if (bb > b.Length() - 1)
+            else if (bb > b.Length - 1)
             {
-                bb = b.PrevSetBit(b.Length() - 1);
+                bb = b.PrevSetBit(b.Length - 1);
             }
             else if (bb < 1)
             {
@@ -211,7 +211,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             DoNextSetBit(aa, bb);
             DoNextClearBit(aa, bb);
             DoPrevSetBit(aa, bb);
-            if (b0 != null && b0.Length() <= b.Length())
+            if (b0 != null && b0.Length <= b.Length)
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
                 JavaBitSet a_and = (JavaBitSet)a.Clone();
@@ -406,7 +406,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         AssertFalse(newBits[1]);
         newBits.Set(1);
         // reuse
-        newBits = FixedBitSet.EnsureCapacity(newBits, newBits.Length() - 2);
+        newBits = FixedBitSet.EnsureCapacity(newBits, newBits.Length - 2);
         AssertTrue(newBits[1]);
         bits.Set(1);
         // grow beyond one word
@@ -588,10 +588,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             return fixedBitSet[index];
         }
 
-        public int Length()
-        {
-            return fixedBitSet.Length();
-        }
+        public int Length => fixedBitSet.Length;
 
         private readonly FixedBitSet fixedBitSet;
         public AnonymousBits(FixedBitSet fixedBitSet)
@@ -608,8 +605,8 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         set.Set(9);
         IBits bits = set.AsReadOnlyBits();
         AssertFalse(bits is FixedBitSet);
-        AssertEquals(set.Length(), bits.Length());
-        for (int i = 0; i < set.Length(); ++i)
+        AssertEquals(set.Length, bits.Length);
+        for (int i = 0; i < set.Length; ++i)
         {
             AssertEquals(set[i], bits[i]);
         }
@@ -647,7 +644,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     {
         FixedBitSet dest = new FixedBitSet(1000);
         FixedBitSet source = new FixedBitSet(10000);
-        for (int i = 0; i < source.Length(); i += 3)
+        for (int i = 0; i < source.Length; i += 3)
         {
             source.Set(i);
         }
@@ -667,13 +664,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 )
                 {
                     dest.Clear();
-                    for (int i = 0; i < dest.Length(); i += 10)
+                    for (int i = 0; i < dest.Length; i += 10)
                     {
                         dest.Set(i);
                     }
 
                     FixedBitSet.OrRange(source, sourceFrom, dest, destFrom, length);
-                    for (int i = 0; i < dest.Length(); ++i)
+                    for (int i = 0; i < dest.Length; ++i)
                     {
                         bool destSet = i % 10 == 0;
                         if (i < destFrom || i >= destFrom + length)
@@ -696,7 +693,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
     {
         FixedBitSet dest = new FixedBitSet(1000);
         FixedBitSet source = new FixedBitSet(10000);
-        for (int i = 0; i < source.Length(); i += 3)
+        for (int i = 0; i < source.Length; i += 3)
         {
             source.Set(i);
         }
@@ -716,13 +713,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 )
                 {
                     dest.Clear();
-                    for (int i = 0; i < dest.Length(); i += 2)
+                    for (int i = 0; i < dest.Length; i += 2)
                     {
                         dest.Set(i);
                     }
 
                     FixedBitSet.AndRange(source, sourceFrom, dest, destFrom, length);
-                    for (int i = 0; i < dest.Length(); ++i)
+                    for (int i = 0; i < dest.Length; ++i)
                     {
                         bool destSet = i % 2 == 0;
                         if (i < destFrom || i >= destFrom + length)
@@ -758,32 +755,32 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         FixedBitSet bitSet = new FixedBitSet(0);
         AssertEquals(0, bitSet.Cardinality(0, 0));
         bitSet = new FixedBitSet(TestUtil.NextInt(Random(), 64, 4096));
-        for (int i = 0; i < bitSet.Length(); i += TestUtil.NextInt(Random(), 1, 16))
+        for (int i = 0; i < bitSet.Length; i += TestUtil.NextInt(Random(), 1, 16))
         {
             bitSet.Set(i);
         }
 
         AssertEquals(0, bitSet.Cardinality(0, 0));
-        AssertEquals(0, bitSet.Cardinality(bitSet.Length(), bitSet.Length()));
+        AssertEquals(0, bitSet.Cardinality(bitSet.Length, bitSet.Length));
         AssertEquals(SlowCardinality(bitSet, 0, 1), bitSet.Cardinality(0, 1));
-        AssertEquals(SlowCardinality(bitSet, bitSet.Length() - 1, bitSet.Length()), bitSet.Cardinality(bitSet.Length() - 1, bitSet.Length()));
+        AssertEquals(SlowCardinality(bitSet, bitSet.Length - 1, bitSet.Length), bitSet.Cardinality(bitSet.Length - 1, bitSet.Length));
         AssertEquals(SlowCardinality(bitSet, 0, 63), bitSet.Cardinality(0, 63));
-        AssertEquals(SlowCardinality(bitSet, bitSet.Length() - 63, bitSet.Length()), bitSet.Cardinality(bitSet.Length() - 63, bitSet.Length()));
-        AssertEquals(SlowCardinality(bitSet, 1, bitSet.Length() - 1), bitSet.Cardinality(1, bitSet.Length() - 1));
+        AssertEquals(SlowCardinality(bitSet, bitSet.Length - 63, bitSet.Length), bitSet.Cardinality(bitSet.Length - 63, bitSet.Length));
+        AssertEquals(SlowCardinality(bitSet, 1, bitSet.Length - 1), bitSet.Cardinality(1, bitSet.Length - 1));
     }
 
     public virtual void TestForEach()
     {
         FixedBitSet bitSet = new FixedBitSet(TestUtil.NextInt(Random(), 64, 4096));
-        for (int i = 0; i < bitSet.Length(); i += TestUtil.NextInt(Random(), 1, 16))
+        for (int i = 0; i < bitSet.Length; i += TestUtil.NextInt(Random(), 1, 16))
         {
             bitSet.Set(i);
         }
 
         for (int iter = 0; iter < 100; ++iter)
         {
-            int from = TestUtil.NextInt(Random(), 0, bitSet.Length());
-            int to = TestUtil.NextInt(Random(), from, bitSet.Length());
+            int from = TestUtil.NextInt(Random(), 0, bitSet.Length);
+            int to = TestUtil.NextInt(Random(), from, bitSet.Length);
             DoTestForEach(bitSet, from, to);
         }
     }
@@ -812,7 +809,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             FixedBitSet bitSet = new FixedBitSet(numBits);
             while (bitSet.Cardinality() < numSetBits)
             {
-                bitSet.Set(Random().NextInt(bitSet.Length()));
+                bitSet.Set(Random().NextInt(bitSet.Length));
             }
 
             for (int innerIter = 0; innerIter < 100; ++innerIter)
@@ -824,12 +821,12 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             if (Random().NextBoolean())
             {
                 from = 0;
-                to = bitSet.Length();
+                to = bitSet.Length;
             }
             else
             {
-                from = Random().NextInt(bitSet.Length());
-                to = from + Random().NextInt(bitSet.Length() - from);
+                from = Random().NextInt(bitSet.Length);
+                to = from + Random().NextInt(bitSet.Length - from);
             }
 
             int @base = Random().NextInt(1000);

@@ -20,7 +20,7 @@ public abstract class StringHelper
     /// <returns>The number of common elements (from the start of each).</returns>
     public static int BytesDifference(BytesRef priorTerm, BytesRef currentTerm)
     {
-        int mismatch = Arrays.Mismatch(priorTerm.bytes, priorTerm.offset, priorTerm.offset + priorTerm.length, currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length);
+        int mismatch = Arrays.Mismatch(priorTerm.Bytes, priorTerm.Offset, priorTerm.Offset + priorTerm.Length, currentTerm.Bytes, currentTerm.Offset, currentTerm.Offset + currentTerm.Length);
         if (mismatch < 0)
         {
             throw new ArgumentException("terms out of order: priorTerm=" + priorTerm + ",currentTerm=" + currentTerm);
@@ -47,12 +47,12 @@ public abstract class StringHelper
     public static bool StartsWith(byte[] @ref, BytesRef prefix)
     {
         // not long enough to start with the prefix
-        if (@ref.Length < prefix.length)
+        if (@ref.Length < prefix.Length)
         {
             return false;
         }
 
-        return Arrays.Equals(@ref, 0, prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return Arrays.Equals(@ref, 0, prefix.Length, prefix.Bytes, prefix.Offset, prefix.Offset + prefix.Length);
     }
 
     /// <summary>
@@ -64,12 +64,12 @@ public abstract class StringHelper
     public static bool StartsWith(BytesRef @ref, BytesRef prefix)
     {
         // not long enough to start with the prefix
-        if (@ref.length < prefix.length)
+        if (@ref.Length < prefix.Length)
         {
             return false;
         }
 
-        return Arrays.Equals(@ref.bytes, @ref.offset, @ref.offset + prefix.length, prefix.bytes, prefix.offset, prefix.offset + prefix.length);
+        return Arrays.Equals(@ref.Bytes, @ref.Offset, @ref.Offset + prefix.Length, prefix.Bytes, prefix.Offset, prefix.Offset + prefix.Length);
     }
 
     /// <summary>
@@ -80,14 +80,14 @@ public abstract class StringHelper
     /// <returns>Returns <c>true</c> iff the ref ends with the given suffix. Otherwise <c>false</c>.</returns>
     public static bool EndsWith(BytesRef @ref, BytesRef suffix)
     {
-        int startAt = @ref.length - suffix.length;
+        int startAt = @ref.Length - suffix.Length;
         // not long enough to start with the suffix
         if (startAt < 0)
         {
             return false;
         }
 
-        return Arrays.Equals(@ref.bytes, @ref.offset + startAt, @ref.offset + startAt + suffix.length, suffix.bytes, suffix.offset, suffix.offset + suffix.length);
+        return Arrays.Equals(@ref.Bytes, @ref.Offset + startAt, @ref.Offset + startAt + suffix.Length, suffix.Bytes, suffix.Offset, suffix.Offset + suffix.Length);
     }
 
     // Poached from Guava: set a different salt/seed
@@ -169,7 +169,7 @@ public abstract class StringHelper
 
     public static int Murmurhash3_x86_32(BytesRef bytes, int seed)
     {
-        return Murmurhash3_x86_32(bytes.bytes, bytes.offset, bytes.length, seed);
+        return Murmurhash3_x86_32(bytes.Bytes, bytes.Offset, bytes.Length, seed);
     }
 
     /// <summary>
@@ -334,7 +334,7 @@ public abstract class StringHelper
     /// <returns>The 128-bit hash (2 longs)</returns>
     public static long[] Murmurhash3_x64_128(BytesRef data)
     {
-        return Murmurhash3_x64_128(data.bytes, data.offset, data.length, 104729);
+        return Murmurhash3_x64_128(data.Bytes, data.Offset, data.Length, 104729);
     }
 
     // Holds 128 bit unsigned value:
@@ -460,10 +460,10 @@ public abstract class StringHelper
     /// </summary>
     public static BytesRef IntsRefToBytesRef(IntsRef ints)
     {
-        byte[] bytes = new byte[ints.length];
-        for (int i = 0; i < ints.length; i++)
+        byte[] bytes = new byte[ints.Length];
+        for (int i = 0; i < ints.Length; i++)
         {
-            int x = ints.ints[ints.offset + i];
+            int x = ints.Ints[ints.Offset + i];
             if (x < 0 || x > 255)
             {
                 throw new ArgumentException("int at pos=" + i + " with value=" + x + " is out-of-bounds for byte");

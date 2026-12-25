@@ -302,7 +302,7 @@ public class CJKWidthCharFilter : BaseCharFilter
                     // successfully combined. returns the combined char immediately
                     prevChar = -1;
                     // offset needs to be corrected
-                    int prevCumulativeDiff = GetLastCumulativeDiff();
+                    int prevCumulativeDiff = LastCumulativeDiff;
                     AddOffCorrectMap(inputOff - 1 - prevCumulativeDiff, prevCumulativeDiff + 1);
                     return combinedChar;
                 }

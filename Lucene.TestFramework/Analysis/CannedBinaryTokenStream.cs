@@ -57,8 +57,8 @@ public sealed class CannedBinaryTokenStream : TokenStream
             // we get all attrs...?
             ClearAttributes();
             termAtt.SetBytesRef(token.term);
-            posIncrAtt.SetPositionIncrement(token.posInc);
-            posLengthAtt.SetPositionLength(token.posLen);
+            posIncrAtt.PositionIncrement = token.posInc;
+            posLengthAtt.PositionLength = token.posLen;
             offsetAtt.SetOffset(token.startOffset, token.endOffset);
             return true;
         }

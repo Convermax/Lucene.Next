@@ -31,29 +31,23 @@ public class FilterSortedSetDocValues : SortedSetDocValues
         return @in.NextOrd();
     }
 
-    public override int DocValueCount()
-    {
-        return @in.DocValueCount();
-    }
+    public override int DocValueCount => @in.DocValueCount;
 
     public override BytesRef LookupOrd(long ord)
     {
         return @in.LookupOrd(ord);
     }
 
-    public override long GetValueCount()
-    {
-        return @in.GetValueCount();
-    }
+    public override long ValueCount => @in.ValueCount;
 
     public override long LookupTerm(BytesRef key)
     {
         return @in.LookupTerm(key);
     }
 
-    public override TermsEnum TermsEnum()
+    public override TermsEnum GetTermsEnum()
     {
-        return @in.TermsEnum();
+        return @in.GetTermsEnum();
     }
 
     public override TermsEnum Intersect(CompiledAutomaton automaton)
@@ -61,10 +55,7 @@ public class FilterSortedSetDocValues : SortedSetDocValues
         return @in.Intersect(automaton);
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -76,8 +67,5 @@ public class FilterSortedSetDocValues : SortedSetDocValues
         return @in.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

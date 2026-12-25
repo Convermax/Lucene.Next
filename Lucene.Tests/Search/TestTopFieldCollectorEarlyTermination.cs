@@ -42,7 +42,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         terms = new List<string>(randomTerms);
         int seed = Random().NextInt();
         IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
-        if (iwc.GetMergePolicy() is MockRandomMergePolicy)
+        if (iwc.MergePolicy is MockRandomMergePolicy)
         {
             // MockRandomMP randomly wraps the leaf readers which makes merging angry
             iwc.SetMergePolicy(NewTieredMergePolicy());
@@ -80,7 +80,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         }
 
         reader = iw.GetReader();
-        if (reader.NumDocs() == 0)
+        if (reader.NumDocs == 0)
         {
             iw.AddDocument(new Document());
             reader.Dispose();
@@ -115,15 +115,15 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 int maxSliceSize = 0;
-                foreach (LeafSlice slice in searcher.GetSlices())
+                foreach (LeafSlice slice in searcher.Slices)
                 {
                     // number of live docs in the slice
                     int numDocs = 0;
-                    foreach (LeafReaderContextPartition partition in slice.partitions)
+                    foreach (LeafReaderContextPartition partition in slice.Partitions)
                     {
-                        IBits liveDocs = partition.ctx.Reader().GetLiveDocs();
-                        int maxDoc = Math.Min(partition.maxDocId, partition.ctx.Reader().MaxDoc());
-                        for (int doc = partition.minDocId; doc < maxDoc; ++doc)
+                        IBits liveDocs = partition.Ctx.Reader.LiveDocs;
+                        int maxDoc = Math.Min(partition.MaxDocId, partition.Ctx.Reader.MaxDoc);
+                        for (int doc = partition.MinDocId; doc < maxDoc; ++doc)
                         {
                             if (liveDocs == null || liveDocs[doc])
                             {
@@ -139,10 +139,10 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
                 FieldDoc after;
                 if (paging)
                 {
-                    if (Asserts.Enabled && !(searcher.GetIndexReader().NumDocs() > 0))
+                    if (Asserts.Enabled && !(searcher.IndexReader.NumDocs > 0))
                         throw new InvalidOperationException("searcher.GetIndexReader().NumDocs()>0");
                     TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-                    after = (FieldDoc)td.scoreDocs[td.scoreDocs.Length - 1];
+                    after = (FieldDoc)td.ScoreDocs[td.ScoreDocs.Length - 1];
                 }
                 else
                 {
@@ -163,24 +163,24 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
                 TopDocs td1 = searcher.Search(query, manager1);
                 TopDocs td2 = searcher.Search(query, manager2);
-                AssertNotEquals(TotalHitsRelation.GreaterThanOrEqualTo, td1.totalHits.relation);
+                AssertNotEquals(TotalHitsRelation.GreaterThanOrEqualTo, td1.TotalHits.Relation);
                 if (paging == false && maxSliceSize > numHits && query is MatchAllDocsQuery)
                 {
                     // Make sure that we sometimes early terminate
-                    AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td2.totalHits.relation);
+                    AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td2.TotalHits.Relation);
                 }
 
-                if (td2.totalHits.relation == TotalHitsRelation.GreaterThanOrEqualTo)
+                if (td2.TotalHits.Relation == TotalHitsRelation.GreaterThanOrEqualTo)
                 {
-                    AssertTrue(td2.totalHits.value >= td1.scoreDocs.Length);
-                    AssertTrue(td2.totalHits.value <= reader.MaxDoc());
+                    AssertTrue(td2.TotalHits.Value >= td1.ScoreDocs.Length);
+                    AssertTrue(td2.TotalHits.Value <= reader.MaxDoc);
                 }
                 else
                 {
-                    AssertEquals(td2.totalHits.value, td1.totalHits.value);
+                    AssertEquals(td2.TotalHits.Value, td1.TotalHits.Value);
                 }
 
-                CheckHits.CheckEqual(query, td1.scoreDocs, td2.scoreDocs);
+                CheckHits.CheckEqual(query, td1.ScoreDocs, td2.ScoreDocs);
             }
 
             CloseIndex();
@@ -289,8 +289,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             TopFieldCollectorManager manager = new TopFieldCollectorManager(ascSort, 1, null, 1);
             TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, manager);
 
-            AssertEquals(1, td.scoreDocs.Length);
-            long topValue = (long)((FieldDoc)td.scoreDocs[0]).fields.GetValue(0);
+            AssertEquals(1, td.ScoreDocs.Length);
+            long topValue = (long)((FieldDoc)td.ScoreDocs[0]).Fields.GetValue(0);
             AssertEquals("the smallest value (1, trailing docid of leaf B) must win", 1L, topValue);
         }
         finally
@@ -304,7 +304,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher(MultiReader multiReader) : IndexSearcher(multiReader)
     {
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
             IList<LeafReaderContextPartition> partitions = new List<LeafReaderContextPartition>();
             foreach (LeafReaderContext ctx in leaves)
@@ -357,20 +357,20 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // "a" is constant, so docs are really ordered by "b" and we can stop early
         Directory constant = IndexAB(indexSort, _ => 7, numDocs);
         TopFieldDocs td = Search(constant, searchSort, 5, null);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.totalHits.relation);
-        AssertTrue(td.totalHits.value < numDocs);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.TotalHits.Relation);
+        AssertTrue(td.TotalHits.Value < numDocs);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals((long)i, (long)((FieldDoc)td.scoreDocs[i]).fields.GetValue(0));
+            AssertEquals((long)i, (long)((FieldDoc)td.ScoreDocs[i]).Fields.GetValue(0));
         }
 
         // "a" varies, so "b" is not globally ordered and every doc has to be visited
         Directory varying = IndexAB(indexSort, i => i % 2, numDocs);
         td = Search(varying, searchSort, 5, null);
-        AssertEquals(numDocs, td.totalHits.value);
+        AssertEquals(numDocs, td.TotalHits.Value);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals((long)i, (long)((FieldDoc)td.scoreDocs[i]).fields.GetValue(0));
+            AssertEquals((long)i, (long)((FieldDoc)td.ScoreDocs[i]).Fields.GetValue(0));
         }
 
         IOUtils.Dispose(constant, varying);
@@ -383,11 +383,11 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         int numDocs = 500;
         Directory d = IndexAB(indexSort, i => i, numDocs);
         TopFieldDocs td = Search(d, searchSort, 5, null);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.totalHits.relation);
-        AssertTrue(td.totalHits.value < numDocs);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.TotalHits.Relation);
+        AssertTrue(td.TotalHits.Value < numDocs);
         for (int i = 0; i < 5; i++)
         {
-            AssertEquals(i, td.scoreDocs[i].doc);
+            AssertEquals(i, td.ScoreDocs[i].Doc);
         }
 
         d.Dispose();
@@ -424,13 +424,13 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         int[] expectedDocs = new int[] { 0, 1, 3, 4, 6 };
         for (int i = 0; i < expectedDocs.Length; i++)
         {
-            AssertEquals(expectedDocs[i], td.scoreDocs[i].doc);
+            AssertEquals(expectedDocs[i], td.ScoreDocs[i].Doc);
         }
 
         // doc id order is unaffected by blocks
         td = Search(d, new Sort(SortField.FieldDoc), 5, null);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.totalHits.relation);
-        AssertTrue(td.totalHits.value < numDocs);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.TotalHits.Relation);
+        AssertTrue(td.TotalHits.Value < numDocs);
         d.Dispose();
     }
 
@@ -459,14 +459,14 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // the leading docs are children with large values, so index-sort early termination would
         // miss the parents; value-based pruning through the competitive iterator is still correct
         TopFieldDocs td = Search(d, indexSort, 5, null);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.totalHits.relation);
-        AssertTrue(td.totalHits.value < numBlocks * 3);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.TotalHits.Relation);
+        AssertTrue(td.TotalHits.Value < numBlocks * 3);
         int[] expectedDocs = new int[] { 2, 5, 8, 11, 14 };
-        AssertEquals(expectedDocs.Length, td.scoreDocs.Length);
+        AssertEquals(expectedDocs.Length, td.ScoreDocs.Length);
         for (int i = 0; i < expectedDocs.Length; i++)
         {
-            AssertEquals(expectedDocs[i], td.scoreDocs[i].doc);
-            AssertEquals((long)i, ((FieldDoc)td.scoreDocs[i]).fields.GetValue(0));
+            AssertEquals(expectedDocs[i], td.ScoreDocs[i].Doc);
+            AssertEquals((long)i, ((FieldDoc)td.ScoreDocs[i]).Fields.GetValue(0));
         }
 
         d.Dispose();
@@ -482,13 +482,13 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         while (expected < numDocs)
         {
             TopFieldDocs td = Search(d, sort, 7, after);
-            AssertTrue(td.scoreDocs.Length > 0);
-            foreach (ScoreDoc sd in td.scoreDocs)
+            AssertTrue(td.ScoreDocs.Length > 0);
+            foreach (ScoreDoc sd in td.ScoreDocs)
             {
-                AssertEquals((long)expected++, (long)((FieldDoc)sd).fields.GetValue(0));
+                AssertEquals((long)expected++, (long)((FieldDoc)sd).Fields.GetValue(0));
             }
 
-            after = (FieldDoc)td.scoreDocs[td.scoreDocs.Length - 1];
+            after = (FieldDoc)td.ScoreDocs[td.ScoreDocs.Length - 1];
         }
 
         AssertEquals(numDocs, expected);
@@ -519,17 +519,17 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         using (DirectoryReader r = DirectoryReader.Open(d))
         {
-            int leaves = r.Leaves().Count;
+            int leaves = r.Leaves.Count;
             AssertTrue(leaves >= numSegments);
             IndexSearcher searcher = new IndexSearcher(r);
             TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, new TopFieldCollectorManager(sort, 5, null, 5));
-            AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.totalHits.relation);
+            AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, td.TotalHits.Relation);
             // each segment stops shortly after the threshold, rather than only the first one
-            AssertTrue(td.totalHits.value < leaves * 20);
+            AssertTrue(td.TotalHits.Value < leaves * 20);
             // every segment holds one 0 and one 1 first, so the best 5 are all among those
             for (int i = 0; i < 5; i++)
             {
-                AssertTrue((long)((FieldDoc)td.scoreDocs[i]).fields.GetValue(0) <= 1);
+                AssertTrue((long)((FieldDoc)td.ScoreDocs[i]).Fields.GetValue(0) <= 1);
             }
         }
 
@@ -573,13 +573,13 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         using (DirectoryReader r = DirectoryReader.Open(d))
         {
-            AssertEquals(2, r.Leaves().Count);
+            AssertEquals(2, r.Leaves.Count);
             IndexSearcher searcher = new IndexSearcher(r);
             TopFieldDocs td = searcher.Search(MatchAllDocsQuery.Instance, new TopFieldCollectorManager(sort, numHits, null, numHits));
-            AssertEquals(numHits, td.scoreDocs.Length);
+            AssertEquals(numHits, td.ScoreDocs.Length);
             for (int i = 0; i < numHits; i++)
             {
-                AssertEquals((long)i, (long)((FieldDoc)td.scoreDocs[i]).fields.GetValue(0));
+                AssertEquals((long)i, (long)((FieldDoc)td.ScoreDocs[i]).Fields.GetValue(0));
             }
         }
 

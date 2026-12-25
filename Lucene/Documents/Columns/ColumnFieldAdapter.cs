@@ -25,9 +25,9 @@ public abstract class ColumnFieldAdapter : Field
         return column switch
         {
             LongColumn lc => new LongColumnAdapter(lc),
-            BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().IsStored ? bc.StoredType() : (StoredValueType?)null, bc.Tuples()),
-            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().IsStored ? dc.StoredType() : (StoredValueType?)null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
-            TokenStreamColumn tsc => new BinaryColumnAdapter(tsc.Name(), tsc.FieldType(), tsc.Tuples()),
+            BinaryColumn bc => new BinaryColumnAdapter(bc.Name, bc.FieldType, bc.FieldType.IsStored ? bc.StoredType : (StoredValueType?)null, bc.GetTuples()),
+            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name, dc.FieldType, dc.FieldType.IsStored ? dc.StoredType : (StoredValueType?)null, DictionaryCursor(dc.GetTuples(), dc.Dictionary)),
+            TokenStreamColumn tsc => new BinaryColumnAdapter(tsc.Name, tsc.FieldType, tsc.GetTuples()),
             _ => throw new ArgumentException("Unknown column type: " + column.GetType().GetName())
         };
     }
@@ -44,10 +44,7 @@ public abstract class ColumnFieldAdapter : Field
             return ordinals.NextDoc();
         }
 
-        public override BytesRef Value()
-        {
-            return dictionary[ordinals.OrdValue()];
-        }
+        public override BytesRef Value => dictionary[ordinals.OrdValue];
 
         private readonly OrdinalsTupleCursor ordinals;
         private readonly IList<BytesRef> dictionary;
@@ -69,12 +66,12 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
     private readonly LongTupleCursor cursor;
     private readonly StoredValue? reusableStoredValue;
     private readonly StoredValueType? storedType;
-    internal LongColumnAdapter(LongColumn column) : base(column.Name(), column.FieldType())
+    internal LongColumnAdapter(LongColumn column) : base(column.Name, column.FieldType)
     {
-        this.cursor = column.Tuples();
-        if (column.FieldType().IsStored)
+        this.cursor = column.GetTuples();
+        if (column.FieldType.IsStored)
         {
-            this.storedType = column.StoredType();
+            this.storedType = column.StoredType;
             this.reusableStoredValue = NewReusableLongStoredValue(storedType);
         }
         else
@@ -101,46 +98,43 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         return cursor.NextDoc();
     }
 
-    public override Number NumericValue()
-    {
-        return cursor.LongValue();
-    }
+    public override Number NumericValue => cursor.LongValue;
 
-    public override StoredValue StoredValue()
+    public override StoredValue StoredValue
     {
-        if (reusableStoredValue == null)
+        get
         {
-            return null;
-        }
+            if (reusableStoredValue == null)
+            {
+                return null;
+            }
 
-        long raw = cursor.LongValue();
-        switch (storedType)
-        {
-            case StoredValueType.Integer:
-                reusableStoredValue.SetIntValue((int)raw);
-                break;
-            case StoredValueType.Long:
-                reusableStoredValue.SetLongValue(raw);
-                break;
-            case StoredValueType.Float:
-                reusableStoredValue.SetFloatValue(NumericUtils.SortableIntToFloat((int)raw));
-                break;
-            case StoredValueType.Double:
-                reusableStoredValue.SetDoubleValue(NumericUtils.SortableLongToDouble(raw));
-                break;
-            case StoredValueType.String:
-            case StoredValueType.Binary:
-            case StoredValueType.DataInput:
-                throw new ArgumentException("rejected by ColumnValidation.validateLongColumn");
-        }
+            long raw = cursor.LongValue;
+            switch (storedType)
+            {
+                case StoredValueType.Integer:
+                    reusableStoredValue.IntValue = (int)raw;
+                    break;
+                case StoredValueType.Long:
+                    reusableStoredValue.LongValue = raw;
+                    break;
+                case StoredValueType.Float:
+                    reusableStoredValue.FloatValue = NumericUtils.SortableIntToFloat((int)raw);
+                    break;
+                case StoredValueType.Double:
+                    reusableStoredValue.DoubleValue = NumericUtils.SortableLongToDouble(raw);
+                    break;
+                case StoredValueType.String:
+                case StoredValueType.Binary:
+                case StoredValueType.DataInput:
+                    throw new ArgumentException("rejected by ColumnValidation.validateLongColumn");
+            }
 
-        return reusableStoredValue;
+            return reusableStoredValue;
+        }
     }
 
-    public override InvertableType? InvertableType()
-    {
-        return null;
-    }
+    public override InvertableType? InvertableType => null;
 }
 
 internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
@@ -195,8 +189,8 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
             throw new InvalidOperationException("decodedString() unreachable in token-stream mode");
         if (cachedString == null)
         {
-            BytesRef @ref = cursor.Value();
-            cachedString = Encoding.UTF8.GetString(@ref.bytes, @ref.offset, @ref.length);
+            BytesRef @ref = cursor.Value;
+            cachedString = Encoding.UTF8.GetString(@ref.Bytes, @ref.Offset, @ref.Length);
         }
 
         return cachedString;
@@ -208,70 +202,76 @@ internal sealed class BinaryColumnAdapter : ColumnFieldAdapter
         return tokenStreamCursor != null ? tokenStreamCursor.NextDoc() : cursor.NextDoc();
     }
 
-    public override BytesRef BinaryValue()
+    public override BytesRef BinaryValue => tokenStreamCursor != null ? null : cursor.Value;
+
+    public override string StringValue
     {
-        return tokenStreamCursor != null ? null : cursor.Value();
+        get
+        {
+            if (tokenStreamCursor != null)
+            {
+                return null;
+            }
+
+            return tokenized ? DecodedString() : null;
+        }
     }
 
-    public override string StringValue()
+    public override StoredValue StoredValue
     {
-        if (tokenStreamCursor != null)
+        get
         {
-            return null;
-        }
+            if (reusableStoredValue == null)
+            {
+                return null;
+            }
 
-        return tokenized ? DecodedString() : null;
+            if (Asserts.Enabled && !(cursor != null))
+                throw new InvalidOperationException("storedValue() unreachable in token-stream mode");
+            switch (storedType)
+            {
+                case StoredValueType.String:
+                    reusableStoredValue.StringValue = DecodedString();
+                    break;
+                case StoredValueType.Binary:
+                    reusableStoredValue.BinaryValue = cursor.Value;
+                    break;
+                case StoredValueType.Integer:
+                case StoredValueType.Long:
+                case StoredValueType.Float:
+                case StoredValueType.Double:
+                case StoredValueType.DataInput:
+                    throw new ArgumentException("rejected by ColumnValidation");
+            }
+
+            return reusableStoredValue;
+        }
     }
 
-    public override StoredValue StoredValue()
+    public override InvertableType? InvertableType
     {
-        if (reusableStoredValue == null)
+        get
         {
-            return null;
-        }
+            if (indexed == false)
+            {
+                return null;
+            }
 
-        if (Asserts.Enabled && !(cursor != null))
-            throw new InvalidOperationException("storedValue() unreachable in token-stream mode");
-        switch (storedType)
-        {
-            case StoredValueType.String:
-                reusableStoredValue.SetStringValue(DecodedString());
-                break;
-            case StoredValueType.Binary:
-                reusableStoredValue.SetBinaryValue(cursor.Value());
-                break;
-            case StoredValueType.Integer:
-            case StoredValueType.Long:
-            case StoredValueType.Float:
-            case StoredValueType.Double:
-            case StoredValueType.DataInput:
-                throw new ArgumentException("rejected by ColumnValidation");
+            return tokenized ? Lucene.Documents.InvertableType.TokenStream : Lucene.Documents.InvertableType.Binary;
         }
-
-        return reusableStoredValue;
     }
 
-    public override InvertableType? InvertableType()
-    {
-        if (indexed == false)
-        {
-            return null;
-        }
-
-        return tokenized ? Lucene.Documents.InvertableType.TokenStream : Lucene.Documents.InvertableType.Binary;
-    }
-
-    public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+    public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
     {
         if (tokenStreamCursor != null)
         {
             // Caller-supplied token stream: hand it straight to the inverter, bypassing the analyzer.
-            return tokenStreamCursor.Value();
+            return tokenStreamCursor.Value;
         }
 
         if (tokenized)
         {
-            return analyzer.TokenStream(Name(), StringValue());
+            return analyzer.GetTokenStream(Name, StringValue);
         }
 
         return null;

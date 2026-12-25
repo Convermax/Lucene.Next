@@ -28,21 +28,21 @@ internal class VectorValuesConsumer
     {
         if (writer == null)
         {
-            KnnVectorsFormat fmt = codec.KnnVectorsFormat();
+            KnnVectorsFormat fmt = codec.KnnVectorsFormat;
             if (fmt == null)
             {
                 throw new InvalidOperationException("field=\"" + fieldName + "\" was indexed as vectors but codec does not support vectors");
             }
 
             SegmentWriteState initialWriteState = new SegmentWriteState(infoStream, directory, segmentInfo, null, null, IOContext.Default);
-            writer = fmt.FieldsWriter(initialWriteState);
+            writer = fmt.GetFieldsWriter(initialWriteState);
             accountable = writer;
         }
     }
 
     public virtual IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
-        InitKnnVectorsWriter(fieldInfo.name);
+        InitKnnVectorsWriter(fieldInfo.Name);
         return writer.AddField(fieldInfo);
     }
 
@@ -52,7 +52,7 @@ internal class VectorValuesConsumer
             return;
         try
         {
-            writer.Flush(state.segmentInfo.MaxDoc(), sortMap);
+            writer.Flush(state.SegmentInfo.MaxDoc, sortMap);
             writer.Finish();
         }
         finally
@@ -66,8 +66,5 @@ internal class VectorValuesConsumer
         IOUtils.CloseWhileHandlingException(writer);
     }
 
-    public virtual IAccountable GetAccountable()
-    {
-        return accountable;
-    }
+    public virtual IAccountable Accountable => accountable;
 }

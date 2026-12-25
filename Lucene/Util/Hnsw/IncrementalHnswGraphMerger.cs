@@ -37,11 +37,11 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     /// <summary>
     /// Represents a vector reader that contains graph info.
     /// </summary>
-    /// <param name = "reader">the vectors reader that provides the graph</param>
-    /// <param name = "initDocMap">maps the reader's doc IDs to doc IDs in the merged segment</param>
-    /// <param name = "graphSize">total number of nodes in the graph, including deleted ones</param>
-    /// <param name = "liveVectorCount">number of nodes in the graph whose documents are live</param>
-    protected internal record GraphReader(KnnVectorsReader reader, MergeState.DocMap initDocMap, int graphSize, int liveVectorCount)
+    /// <param name = "Reader">the vectors reader that provides the graph</param>
+    /// <param name = "InitDocMap">maps the reader's doc IDs to doc IDs in the merged segment</param>
+    /// <param name = "GraphSize">total number of nodes in the graph, including deleted ones</param>
+    /// <param name = "LiveVectorCount">number of nodes in the graph whose documents are live</param>
+    protected internal record GraphReader(KnnVectorsReader Reader, MergeState.DocMap InitDocMap, int GraphSize, int LiveVectorCount)
     {
     }
 
@@ -77,23 +77,23 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
             return this;
         }
 
-        HnswGraph graph = hgp.GetGraph(fieldInfo.name);
-        if (graph == null || graph.Size() == 0)
+        HnswGraph graph = hgp.GetGraph(fieldInfo.Name);
+        if (graph == null || graph.Count == 0)
         {
             return this;
         }
 
-        KnnVectorValues knnVectorValues = fieldInfo.GetVectorEncoding() switch
+        KnnVectorValues knnVectorValues = fieldInfo.VectorEncoding switch
         {
-            VectorEncoding.Byte => reader.GetByteVectorValues(fieldInfo.name),
-            VectorEncoding.Float16 => reader.GetFloat16VectorValues(fieldInfo.name),
-            VectorEncoding.Float32 => reader.GetFloatVectorValues(fieldInfo.name)
+            VectorEncoding.Byte => reader.GetByteVectorValues(fieldInfo.Name),
+            VectorEncoding.Float16 => reader.GetFloat16VectorValues(fieldInfo.Name),
+            VectorEncoding.Float32 => reader.GetFloatVectorValues(fieldInfo.Name)
         };
         int candidateVectorCount = CountLiveVectors(liveDocs, knnVectorValues);
-        int graphSize = graph.Size();
+        int graphSize = graph.Count;
         GraphReader graphReader = new GraphReader(reader, docMap, graphSize, candidateVectorCount);
         int deletePct = ((graphSize - candidateVectorCount) * 100) / graphSize;
-        if (deletePct <= DeletePctThreshold && (largestGraphReader == null || candidateVectorCount > largestGraphReader.liveVectorCount))
+        if (deletePct <= DeletePctThreshold && (largestGraphReader == null || candidateVectorCount > largestGraphReader.LiveVectorCount))
         {
             largestGraphReader = graphReader;
         }
@@ -118,14 +118,14 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     {
         if (largestGraphReader == null)
         {
-            return HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, HnswGraphBuilder.randSeed, maxOrd);
+            return HnswGraphBuilder.Create(scorerSupplier, M, beamWidth, HnswGraphBuilder.RandSeed, maxOrd);
         }
 
         HnswGraph[] graphs = OrderGraphReaders();
         BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
         int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
 
-        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
+        return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.RandSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
     }
 
     /// <summary>
@@ -143,14 +143,14 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
         }
         else
         {
-            graphReaders.Sort(Comparator.ComparingInt<GraphReader>(v => v.graphSize).Reversed());
+            graphReaders.Sort(Comparator.ComparingInt<GraphReader>(v => v.GraphSize).Reversed());
         }
 
         HnswGraph[] graphs = new HnswGraph[graphReaders.Count];
         for (int i = 0; i < graphReaders.Count; i++)
         {
-            HnswGraph graph = ((IHnswGraphProvider)graphReaders[i].reader).GetGraph(fieldInfo.name);
-            if (graph.Size() == 0)
+            HnswGraph graph = ((IHnswGraphProvider)graphReaders[i].Reader).GetGraph(fieldInfo.Name);
+            if (graph.Count == 0)
             {
                 throw new InvalidOperationException("Graph should not be empty");
             }
@@ -169,35 +169,35 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
         for (int i = 0; i < numGraphs; i++)
         {
             KnnVectorValues.DocIndexIterator vectorsIter = null;
-            switch (fieldInfo.GetVectorEncoding())
+            switch (fieldInfo.VectorEncoding)
             {
                 case VectorEncoding.Byte:
-                    vectorsIter = graphReaders[i].reader.GetByteVectorValues(fieldInfo.name).GetEnumerator();
+                    vectorsIter = graphReaders[i].Reader.GetByteVectorValues(fieldInfo.Name).GetIterator();
                     break;
                 case VectorEncoding.Float16:
-                    vectorsIter = graphReaders[i].reader.GetFloat16VectorValues(fieldInfo.name).GetEnumerator();
+                    vectorsIter = graphReaders[i].Reader.GetFloat16VectorValues(fieldInfo.Name).GetIterator();
                     break;
                 case VectorEncoding.Float32:
-                    vectorsIter = graphReaders[i].reader.GetFloatVectorValues(fieldInfo.name).GetEnumerator();
+                    vectorsIter = graphReaders[i].Reader.GetFloatVectorValues(fieldInfo.Name).GetIterator();
                     break;
             }
 
-            newDocIdToOldOrdinals[i] = new IntIntHashMap(graphReaders[i].graphSize);
-            MergeState.DocMap docMap = graphReaders[i].initDocMap;
+            newDocIdToOldOrdinals[i] = new IntIntHashMap(graphReaders[i].GraphSize);
+            MergeState.DocMap docMap = graphReaders[i].InitDocMap;
             for (int docId = vectorsIter.NextDoc(); docId != NoMoreDocs; docId = vectorsIter.NextDoc())
             {
                 int newDocId = docMap(docId);
-                newDocIdToOldOrdinals[i].Put(newDocId, vectorsIter.Index());
+                newDocIdToOldOrdinals[i].Put(newDocId, vectorsIter.Index);
             }
 
-            oldToNewOrdinalMap[i] = new int[graphReaders[i].graphSize];
+            oldToNewOrdinalMap[i] = new int[graphReaders[i].GraphSize];
             Arrays.Fill(oldToNewOrdinalMap[i], -1);
         }
 
-        KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator mergedVectorIterator = mergedVectorValues.GetIterator();
         for (int docId = mergedVectorIterator.NextDoc(); docId < NoMoreDocs; docId = mergedVectorIterator.NextDoc())
         {
-            int newOrd = mergedVectorIterator.Index();
+            int newOrd = mergedVectorIterator.Index;
             for (int i = 0; i < numGraphs; i++)
             {
                 int oldOrd = newDocIdToOldOrdinals[i].GetOrDefault(docId, -1);
@@ -233,11 +233,11 @@ public class IncrementalHnswGraphMerger : IHnswGraphMerger
     {
         if (liveDocs == null)
         {
-            return knnVectorValues.Size();
+            return knnVectorValues.Count;
         }
 
         int count = 0;
-        DocIdSetIterator docIdSetIterator = knnVectorValues.GetEnumerator();
+        DocIdSetIterator docIdSetIterator = knnVectorValues.GetIterator();
         for (int doc = docIdSetIterator.NextDoc(); doc != NoMoreDocs; doc = docIdSetIterator.NextDoc())
         {
             if (liveDocs[doc])

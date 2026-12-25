@@ -76,17 +76,17 @@ internal class NotContainedByIntervalsSource : DifferenceIntervalsSource
 
             while (a.NextInterval() != NoMoreIntervals)
             {
-                while (b.End() < a.End())
+                while (b.End < a.End)
                 {
                     if (b.NextInterval() == NoMoreIntervals)
                     {
-                        return a.Start();
+                        return a.Start;
                     }
                 }
 
-                if (a.Start() < b.Start())
+                if (a.Start < b.Start)
                 {
-                    return a.Start();
+                    return a.Start;
                 }
             }
 

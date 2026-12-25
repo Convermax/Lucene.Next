@@ -55,7 +55,7 @@ public class TestIndriAndQuery : LuceneTestCase
         r = GetOnlyLeafReader(writer.GetReader());
         writer.Dispose();
         s = new IndexSearcher(r);
-        s.SetSimilarity(sim);
+        s.Similarity = sim;
     }
 
     public override void Dispose()
@@ -70,7 +70,7 @@ public class TestIndriAndQuery : LuceneTestCase
         BooleanClause clause1 = new BooleanClause(Tq("body", "george"), Occur.Should);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.Should);
         IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("2 docs should match " + q.ToString(), 2, h.Length);
@@ -87,7 +87,7 @@ public class TestIndriAndQuery : LuceneTestCase
         BooleanClause clause1 = new BooleanClause(Tq("body", "president"), Occur.Should);
         BooleanClause clause2 = new BooleanClause(Tq("body", "washington"), Occur.Should);
         IndriAndQuery q = new IndriAndQuery(Arrays.AsList(clause1, clause2));
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         try
         {
             AssertEquals("all docs should match " + q.ToString(), 4, h.Length);
@@ -119,11 +119,11 @@ public class TestIndriAndQuery : LuceneTestCase
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
         JavaSystem.Err.Println("------- " + test + " -------");
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Document d = storedFields.Document(h[i].doc);
-            float score = h[i].score;
+            Document d = storedFields.GetDocument(h[i].Doc);
+            float score = h[i].Score;
             JavaSystem.Err.Println("#" + i + ": " + score + " - " + d["body"]);
         }
     }

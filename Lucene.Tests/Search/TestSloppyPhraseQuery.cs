@@ -123,8 +123,8 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     private float CheckPhraseQuery(Document doc, PhraseQuery query, int slop, int expectedNumResults)
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
-        Term[] terms = query.GetTerms();
-        int[] positions = query.GetPositions();
+        Term[] terms = query.Terms;
+        int[] positions = query.Positions;
         for (int i = 0; i < terms.Length; ++i)
         {
             builder.Add(terms[i], positions[i]);
@@ -144,7 +144,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         writer.Dispose();
         reader.Dispose();
         ramDir.Dispose();
-        // returns the max Scorer.freq() found, because even though norms are omitted, many index stats
+        // returns the max Scorer.Freq found, because even though norms are omitted, many index stats
         // are different
         // with these different tokens/distributions/lengths.. otherwise this test is very fragile.
         return result.max;
@@ -215,10 +215,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
             max = Math.Max(max, freq);
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     /// <summary>
@@ -243,10 +240,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
             AssertFalse(float.IsInfinity(scorer.Score()));
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
@@ -288,13 +282,13 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         builder.Add(new Term("lyrics", "drug"), 4);
         PhraseQuery pq = builder.Build();
         // "drug the drug"~1
-        AssertEquals(1, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(1, @is.Search(pq, 4).TotalHits.Value);
         builder.SetSlop(1);
         pq = builder.Build();
-        AssertEquals(3, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(3, @is.Search(pq, 4).TotalHits.Value);
         builder.SetSlop(2);
         pq = builder.Build();
-        AssertEquals(4, @is.Search(pq, 4).totalHits.value);
+        AssertEquals(4, @is.Search(pq, 4).TotalHits.Value);
         ir.Dispose();
         dir.Dispose();
     }

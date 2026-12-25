@@ -91,9 +91,9 @@ internal sealed class MultiLeafFieldComparator : ILeafFieldComparator
         firstComparator.SetHitsThresholdReached();
     }
 
-    public DocIdSetIterator CompetitiveIterator()
+    public DocIdSetIterator GetCompetitiveIterator()
     {
         // this is needed for skipping functionality that is only relevant for the 1st comparator
-        return firstComparator.CompetitiveIterator();
+        return firstComparator.GetCompetitiveIterator();
     }
 }

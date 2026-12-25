@@ -8,13 +8,13 @@ namespace Lucene.Analysis.TokenAttributes;
 /// used to customize the final byte[] encoding of terms.
 /// </para>
 /// <para>
-/// Consumers of this attribute call <c>GetBytesRef()</c> for each term. Example:
+/// Consumers of this attribute call <c>BytesRef</c> for each term. Example:
 /// </para>
 /// <code>
 ///   final TermToBytesRefAttribute termAtt = tokenStream.getAttribute(TermToBytesRefAttribute.class);
 ///
 ///   while (tokenStream.incrementToken() {
-///     final BytesRef bytes = termAtt.getBytesRef();
+///     final BytesRef bytes = termAtt.BytesRef;
 ///
 ///     if (isInteresting(bytes)) {
 ///
@@ -36,5 +36,5 @@ public interface ITermToBytesRefAttribute : Lucene.Util.IAttribute
     /// implementation may return a new instance or keep the previous one.
     /// </summary>
     /// <returns>a BytesRef to be indexed (only stays valid until token stream gets incremented)</returns>
-    BytesRef GetBytesRef();
+    BytesRef BytesRef { get; }
 }

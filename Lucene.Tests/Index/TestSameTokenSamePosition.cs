@@ -91,7 +91,7 @@ internal sealed class BugReproTokenStream : TokenStream
         {
             termAtt.SetEmpty().Append(terms[nextTokenIndex]);
             offsetAtt.SetOffset(starts[nextTokenIndex], ends[nextTokenIndex]);
-            posIncAtt.SetPositionIncrement(incs[nextTokenIndex]);
+            posIncAtt.PositionIncrement = incs[nextTokenIndex];
             nextTokenIndex++;
             return true;
         }

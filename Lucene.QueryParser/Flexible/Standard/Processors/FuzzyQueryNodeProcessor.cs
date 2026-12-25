@@ -39,27 +39,27 @@ public class FuzzyQueryNodeProcessor : QueryNodeProcessorImpl
     {
         if (node is FuzzyQueryNode fuzzyNode)
         {
-            QueryConfigHandler config = GetQueryConfigHandler();
-            Analyzer analyzer = GetQueryConfigHandler()[ConfigurationKeys.Analyzer];
+            QueryConfigHandler config = QueryConfigHandler;
+            Analyzer analyzer = QueryConfigHandler[ConfigurationKeys.Analyzer];
             if (analyzer != null)
             {
                 // because we call utf8ToString, this will only work with the default
                 // TermToBytesRefAttribute
-                string text = fuzzyNode.GetTextAsString();
-                text = analyzer.Normalize(fuzzyNode.GetFieldAsString(), text).Utf8ToString();
-                fuzzyNode.SetText(text);
+                string text = fuzzyNode.TextAsString;
+                text = analyzer.Normalize(fuzzyNode.FieldAsString, text).Utf8ToString();
+                fuzzyNode.Text = text;
             }
 
             FuzzyConfig fuzzyConfig = null;
             if ((fuzzyConfig = config[ConfigurationKeys.FuzzyConfig]) != null)
             {
-                fuzzyNode.SetPrefixLength(fuzzyConfig.GetPrefixLength());
-                if (fuzzyNode.GetSimilarity() < 0)
+                fuzzyNode.PrefixLength = fuzzyConfig.PrefixLength;
+                if (fuzzyNode.Similarity < 0)
                 {
-                    fuzzyNode.SetSimilarity(fuzzyConfig.GetMinSimilarity());
+                    fuzzyNode.Similarity = fuzzyConfig.MinSimilarity;
                 }
             }
-            else if (fuzzyNode.GetSimilarity() < 0)
+            else if (fuzzyNode.Similarity < 0)
             {
                 throw new ArgumentException("No FUZZY_CONFIG set in the config");
             }

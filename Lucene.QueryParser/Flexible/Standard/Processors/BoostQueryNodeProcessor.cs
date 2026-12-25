@@ -29,12 +29,12 @@ public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
 {
     protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is IFieldableNode fieldNode && (node.GetParent() == null || !(node.GetParent() is IFieldableNode)))
+        if (node is IFieldableNode fieldNode && (node.Parent == null || !(node.Parent is IFieldableNode)))
         {
-            QueryConfigHandler config = GetQueryConfigHandler();
+            QueryConfigHandler config = QueryConfigHandler;
             if (config != null)
             {
-                ICharSequence field = fieldNode.GetField();
+                ICharSequence field = fieldNode.Field;
                 FieldConfig fieldConfig = config.GetFieldConfig(StringUtils.ToString(field));
                 if (fieldConfig != null)
                 {

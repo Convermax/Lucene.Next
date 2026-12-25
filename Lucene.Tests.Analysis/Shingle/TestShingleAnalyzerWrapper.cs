@@ -50,7 +50,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         AssertEquals(ranks.Length, hits.Length);
         for (int i = 0; i < ranks.Length; i++)
         {
-            AssertEquals(ranks[i], hits[i].doc);
+            AssertEquals(ranks[i], hits[i].Doc);
         }
     }
 
@@ -60,7 +60,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
     public virtual void TestShingleAnalyzerWrapperPhraseQuery()
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
-        using (TokenStream ts = analyzer.TokenStream("content", "this sentence"))
+        using (TokenStream ts = analyzer.GetTokenStream("content", "this sentence"))
         {
             int j = -1;
             IPositionIncrementAttribute posIncrAtt = ts.AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute));
@@ -68,7 +68,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
             ts.Reset();
             while (ts.IncrementToken())
             {
-                j += posIncrAtt.GetPositionIncrement();
+                j += posIncrAtt.PositionIncrement;
                 string termText = termAtt.ToString();
                 builder.Add(new Term("content", termText), j);
             }
@@ -77,7 +77,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         }
 
         PhraseQuery q = builder.Build();
-        ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q, 1000).ScoreDocs;
         int[] ranks = new int[]
         {
             0
@@ -93,7 +93,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
     public virtual void TestShingleAnalyzerWrapperBooleanQuery()
     {
         BooleanQuery.Builder q = new BooleanQuery.Builder();
-        using (TokenStream ts = analyzer.TokenStream("content", "test sentence"))
+        using (TokenStream ts = analyzer.GetTokenStream("content", "test sentence"))
         {
             ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
             ts.Reset();
@@ -106,7 +106,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
             ts.End();
         }
 
-        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(q.Build(), 1000).ScoreDocs;
         int[] ranks = new int[]
         {
             1,

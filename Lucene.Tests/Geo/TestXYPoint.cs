@@ -62,11 +62,11 @@ public class TestXYPoint : LuceneTestCase
     public virtual void TestEqualsAndHashCode()
     {
         XYPoint point = new XYPoint(ShapeTestUtil.NextFloat(Random()), ShapeTestUtil.NextFloat(Random()));
-        XYPoint copy = new XYPoint(point.GetX(), point.GetY());
+        XYPoint copy = new XYPoint(point.X, point.Y);
         AssertEquals(point, copy);
         AssertEquals(point.GetHashCode(), copy.GetHashCode());
         XYPoint otherPoint = new XYPoint(ShapeTestUtil.NextFloat(Random()), ShapeTestUtil.NextFloat(Random()));
-        if (FloatUtils.Compare(point.GetX(), otherPoint.GetX()) != 0 || FloatUtils.Compare(point.GetY(), otherPoint.GetY()) != 0)
+        if (FloatUtils.Compare(point.X, otherPoint.X) != 0 || FloatUtils.Compare(point.Y, otherPoint.Y) != 0)
         {
             AssertNotEquals(point, otherPoint); // it is possible to have hashcode collisions
         }

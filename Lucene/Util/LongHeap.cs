@@ -87,10 +87,7 @@ public sealed class LongHeap
     /// that the heap is not empty; no checking is done, and if no elements have been added, 0 is
     /// returned.
     /// </summary>
-    public long Top()
-    {
-        return heap[1];
-    }
+    public long Top => heap[1];
 
     /// <summary>
     /// Removes and returns the least element of the PriorityQueue in log(size) time.
@@ -144,10 +141,7 @@ public sealed class LongHeap
     /// <summary>
     /// Returns the number of elements currently stored in the PriorityQueue.
     /// </summary>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     /// <summary>
     /// Removes all entries from the PriorityQueue.
@@ -226,8 +220,5 @@ public sealed class LongHeap
     /// This method returns the internal heap array.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    internal long[] GetHeapArray()
-    {
-        return heap;
-    }
+    internal long[] HeapArray => heap;
 }

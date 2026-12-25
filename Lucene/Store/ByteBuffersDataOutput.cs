@@ -34,7 +34,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
 
         public ByteBuffer Allocate(int size)
         {
-            while (!reuse.IsEmpty())
+            while (!reuse.IsEmpty)
             {
                 ByteBuffer bb = reuse.RemoveFirst();
                 // If we don't have a buffer of exactly the requested size, discard it.
@@ -219,7 +219,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     public List<ByteBuffer> ToBufferList()
     {
         List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
-        if (blocks.IsEmpty())
+        if (blocks.IsEmpty)
         {
             result.Add(Empty);
         }
@@ -254,7 +254,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     public List<ByteBuffer> ToWritableBufferList()
     {
         List<ByteBuffer> result = new List<ByteBuffer>(Math.Max(blocks.Count, 1));
-        if (blocks.IsEmpty())
+        if (blocks.IsEmpty)
         {
             result.Add(Empty);
         }
@@ -285,7 +285,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// always a copy (can be mutated).
     /// </para>
     /// <para>
-    /// If the <see cref="Size()"/> of the underlying buffers exceeds maximum size of Java array, an
+    /// If the <see cref="Count"/> of the underlying buffers exceeds maximum size of Java array, an
     /// <see cref="Exception"/> will be thrown.
     /// </para>
     /// </summary>
@@ -299,13 +299,13 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         // We could try to detect single-block, array-based ByteBuffer here
         // and use Arrays.copyOfRange, but I don't think it's worth the extra
         // instance checks.
-        long size = Size();
+        long size = Count;
         if (size > int.MaxValue)
         {
             throw new Exception("Data exceeds maximum size of a single byte array: " + size);
         }
 
-        byte[] arr = new byte[checked((int)Size())];
+        byte[] arr = new byte[checked((int)Count)];
         int offset = 0;
         foreach (ByteBuffer bb in ToBufferList())
         {
@@ -370,23 +370,26 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
     /// <summary>
     /// </summary>
     /// <returns>The number of bytes written to this output so far.</returns>
-    public long Size()
+    public long Count
     {
-        long size = 0;
-        int blockCount = blocks.Count;
-        if (blockCount >= 1)
+        get
         {
-            long fullBlockSize = (blockCount - 1L) * BlockSize();
-            long lastBlockSize = blocks.GetLast().Position;
-            size = fullBlockSize + lastBlockSize;
-        }
+            long size = 0;
+            int blockCount = blocks.Count;
+            if (blockCount >= 1)
+            {
+                long fullBlockSize = (blockCount - 1L) * BlockSize();
+                long lastBlockSize = blocks.Last.Position;
+                size = fullBlockSize + lastBlockSize;
+            }
 
-        return size;
+            return size;
+        }
     }
 
     public override string ToString()
     {
-        return String.Format(Locale.Root, "{0:N0} bytes, block size: {1:N0}, blocks: {2:N0}", Size(), BlockSize(), blocks.Count);
+        return String.Format(Locale.Root, "{0:N0} bytes, block size: {1:N0}, blocks: {2:N0}", Count, BlockSize(), blocks.Count);
     }
 
     public override void WriteShort(short v)
@@ -513,13 +516,16 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         }
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        // Return a rough estimation for allocated blocks. Note that we do not make
-        // any special distinction for direct memory buffers.
-        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)blocks.Count * RamUsageEstimator.NumBytesObjectRef))
-            throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
-        return ramBytesUsed;
+        get
+        {
+            // Return a rough estimation for allocated blocks. Note that we do not make
+            // any special distinction for direct memory buffers.
+            if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)blocks.Count * RamUsageEstimator.NumBytesObjectRef))
+                throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
+            return ramBytesUsed;
+        }
     }
 
     /// <summary>
@@ -563,7 +569,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
         if (blocks.Count >= MaxBlocksBeforeBlockExpansion && blockBits < maxBitsPerBlock)
         {
             RewriteToBlockSize(blockBits + 1);
-            if (blocks.GetLast().HasRemaining)
+            if (blocks.Last.HasRemaining)
             {
                 return;
             }
@@ -596,7 +602,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, IAccountable
             }
         }
 
-        if (Asserts.Enabled && !blocks.IsEmpty())
+        if (Asserts.Enabled && !blocks.IsEmpty)
             throw new InvalidOperationException("blocks.IsEmpty()");
         this.blockBits = targetBlockBits;
         blocks.AddAll(cloned.blocks);

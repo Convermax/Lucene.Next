@@ -120,8 +120,8 @@ public class TestShardSearching : ShardSearchingTestBase
                             throw new SearcherExpiredException("nodeID=" + nodeID + " version=" + subVersion);
                         }
 
-                        subs[nodeID] = sub.GetIndexReader();
-                        docCount += subs[nodeID].MaxDoc();
+                        subs[nodeID] = sub.IndexReader;
+                        docCount += subs[nodeID].MaxDoc;
                     }
                 }
                 catch (SearcherExpiredException see)
@@ -150,11 +150,11 @@ public class TestShardSearching : ShardSearchingTestBase
                     {
                         // TODO: try to "focus" on high freq terms sometimes too
                         // TODO: maybe also periodically reset the terms...?
-                        TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
+                        TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetIterator();
                         terms = new List<BytesRef>();
                         while (termsEnum.Next() != null)
                         {
-                            terms.Add(BytesRef.DeepCopyOf(termsEnum.Term()));
+                            terms.Add(BytesRef.DeepCopyOf(termsEnum.Term));
                         }
 
                         if (Verbose)
@@ -170,7 +170,7 @@ public class TestShardSearching : ShardSearchingTestBase
 
                     if (Verbose)
                     {
-                        JavaSystem.Out.Println("  maxDoc=" + mockReader.MaxDoc());
+                        JavaSystem.Out.Println("  maxDoc=" + mockReader.MaxDoc);
                     }
 
                     if (terms != null)
@@ -344,36 +344,36 @@ public class TestShardSearching : ShardSearchingTestBase
 
         int numNodes = shardSearcher.nodeVersions.Length;
         int[] @base = new int[numNodes];
-        IList<IndexReaderContext> subs = mockSearcher.GetTopReaderContext().Children();
+        IList<IndexReaderContext> subs = mockSearcher.TopReaderContext.Children;
         AssertEquals(numNodes, subs.Count);
         for (int nodeID = 0; nodeID < numNodes; nodeID++)
         {
-            @base[nodeID] = subs[nodeID].docBaseInParent;
+            @base[nodeID] = subs[nodeID].DocBaseInParent;
         }
 
         if (Verbose)
         {
             /*
              for(int shardID=0;shardID<shardSearchers.length;shardID++) {
-             System.out.println("  shard=" + shardID + " maxDoc=" + shardSearchers[shardID].searcher.getIndexReader().maxDoc());
+             System.out.println("  shard=" + shardID + " maxDoc=" + shardSearchers[shardID].searcher.IndexReader.maxDoc());
              }
              */
-            JavaSystem.Out.Println("  single searcher: " + hits.totalHits.value);
-            for (int i = 0; i < hits.scoreDocs.Length; i++)
+            JavaSystem.Out.Println("  single searcher: " + hits.TotalHits.Value);
+            for (int i = 0; i < hits.ScoreDocs.Length; i++)
             {
-                ScoreDoc sd = hits.scoreDocs[i];
-                JavaSystem.Out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                ScoreDoc sd = hits.ScoreDocs[i];
+                JavaSystem.Out.Println("    doc=" + sd.Doc + " score=" + sd.Score);
             }
 
-            JavaSystem.Out.Println("  shard searcher: " + shardHits.totalHits.value);
-            for (int i = 0; i < shardHits.scoreDocs.Length; i++)
+            JavaSystem.Out.Println("  shard searcher: " + shardHits.TotalHits.Value);
+            for (int i = 0; i < shardHits.ScoreDocs.Length; i++)
             {
-                ScoreDoc sd = shardHits.scoreDocs[i];
-                JavaSystem.Out.Println("    doc=" + sd.doc + " (rebased: " + (sd.doc + @base[sd.shardIndex]) + ") score=" + sd.score + " shard=" + sd.shardIndex);
+                ScoreDoc sd = shardHits.ScoreDocs[i];
+                JavaSystem.Out.Println("    doc=" + sd.Doc + " (rebased: " + (sd.Doc + @base[sd.ShardIndex]) + ") score=" + sd.Score + " shard=" + sd.ShardIndex);
             }
         }
 
-        int numHitsPaged = hits.scoreDocs.Length;
+        int numHitsPaged = hits.ScoreDocs.Length;
         if (state != null && state.searchAfterLocal != null)
         {
             numHitsPaged += state.numHitsPaged;
@@ -382,16 +382,16 @@ public class TestShardSearching : ShardSearchingTestBase
         bool moreHits;
         ScoreDoc bottomHit;
         ScoreDoc bottomHitShards;
-        if (numHitsPaged < hits.totalHits.value)
+        if (numHitsPaged < hits.TotalHits.Value)
         {
             // More hits to page through
             moreHits = true;
             if (sort == null)
             {
-                bottomHit = hits.scoreDocs[hits.scoreDocs.Length - 1];
-                ScoreDoc sd = shardHits.scoreDocs[shardHits.scoreDocs.Length - 1];
+                bottomHit = hits.ScoreDocs[hits.ScoreDocs.Length - 1];
+                ScoreDoc sd = shardHits.ScoreDocs[shardHits.ScoreDocs.Length - 1];
                 // Must copy because below we rebase:
-                bottomHitShards = new ScoreDoc(sd.doc, sd.score, sd.shardIndex);
+                bottomHitShards = new ScoreDoc(sd.Doc, sd.Score, sd.ShardIndex);
                 if (Verbose)
                 {
                     JavaSystem.Out.Println("  save bottomHit=" + bottomHit);
@@ -405,17 +405,17 @@ public class TestShardSearching : ShardSearchingTestBase
         }
         else
         {
-            AssertEquals(hits.totalHits.value, numHitsPaged);
+            AssertEquals(hits.TotalHits.Value, numHitsPaged);
             bottomHit = null;
             bottomHitShards = null;
             moreHits = false;
         }
 
         // Must rebase so assertEquals passes:
-        for (int hitID = 0; hitID < shardHits.scoreDocs.Length; hitID++)
+        for (int hitID = 0; hitID < shardHits.ScoreDocs.Length; hitID++)
         {
-            ScoreDoc sd = shardHits.scoreDocs[hitID];
-            sd.doc += @base[sd.shardIndex];
+            ScoreDoc sd = shardHits.ScoreDocs[hitID];
+            sd.Doc += @base[sd.ShardIndex];
         }
 
         TestUtil.AssertConsistent(hits, shardHits);

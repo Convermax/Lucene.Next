@@ -130,7 +130,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         a.AddTransition(state, state, 0, 0xff);
         a.FinishState();
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, true);
-        AssertEquals(CompiledAutomaton.AutomatonType.All, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.All, ca.Type);
     }
 
     // LUCENE-6367
@@ -142,7 +142,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         a.AddTransition(state, state, 0, Character.MaxCodePoint);
         a.FinishState();
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-        AssertEquals(CompiledAutomaton.AutomatonType.All, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.All, ca.Type);
     }
 
     // LUCENE-6367
@@ -151,7 +151,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         // This is just ascii so we can pretend it's binary:
         Automaton a = Automata.MakeString("foobar");
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, true);
-        AssertEquals(CompiledAutomaton.AutomatonType.Single, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.Single, ca.Type);
     }
 
     // LUCENE-6367
@@ -159,7 +159,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, false);
-        AssertEquals(CompiledAutomaton.AutomatonType.Single, ca.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.Single, ca.Type);
     }
 
     public virtual void TestNfaCompiledAutomatonEqualsAndHashCode()
@@ -169,8 +169,8 @@ public class TestCompiledAutomaton : LuceneTestCase
         AssertNotSame(nfa1, nfa2);
         CompiledAutomaton ca1 = new CompiledAutomaton(nfa1, false, true, true);
         CompiledAutomaton ca2 = new CompiledAutomaton(nfa2, false, true, true);
-        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca1.type);
-        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca2.type);
+        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca1.Type);
+        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca2.Type);
         AssertNotNull(ca1.nfaRunAutomaton);
         AssertNotNull(ca2.nfaRunAutomaton);
         AssertEquals(ca1, ca2);
@@ -199,8 +199,8 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         CompiledAutomaton ca1 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
         CompiledAutomaton ca2 = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
-        AssertNotNull(ca1.runAutomaton);
-        AssertNotNull(ca2.runAutomaton);
+        AssertNotNull(ca1.RunAutomaton);
+        AssertNotNull(ca2.RunAutomaton);
         AssertNull(ca1.nfaRunAutomaton);
         AssertNull(ca2.nfaRunAutomaton);
         AssertEquals(ca1, ca2);
@@ -218,9 +218,9 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         CompiledAutomaton dfa = new CompiledAutomaton(MakeDeterministicNormalAutomaton('a', 'b'), false, false, true);
         CompiledAutomaton nfa = new CompiledAutomaton(MakeSimpleNfa('a'), false, true, true);
-        AssertNotNull(dfa.runAutomaton);
+        AssertNotNull(dfa.RunAutomaton);
         AssertNull(dfa.nfaRunAutomaton);
-        AssertNull(nfa.runAutomaton);
+        AssertNull(nfa.RunAutomaton);
         AssertNotNull(nfa.nfaRunAutomaton);
         AssertNotEquals(dfa, nfa);
         AssertNotEquals(nfa, dfa);
@@ -255,9 +255,9 @@ public class TestCompiledAutomaton : LuceneTestCase
     {
         Automaton a = Operations.Determinize(new RegExp(".*foo.*bar.*baz.*").ToAutomaton(), int.MaxValue);
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
-        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca.type);
-        AssertNotNull(ca.runAutomaton);
-        long reported = ca.RamBytesUsed();
+        AssertEquals(CompiledAutomaton.AutomatonType.Normal, ca.Type);
+        AssertNotNull(ca.RunAutomaton);
+        long reported = ca.RamBytesUsed;
         long actual = RamUsageTester.RamUsed(ca);
         AssertEquals((double)actual, (double)reported, (double)actual * 0.10);
     }

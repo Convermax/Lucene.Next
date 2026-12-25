@@ -16,10 +16,10 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
             queueSaturationCollector.Collect(random.NextInt(numDocs), random.NextFloat(1.0F));
         }
 
-        AssertEquals(@delegate.K(), queueSaturationCollector.K());
-        AssertEquals(@delegate.VisitedCount(), queueSaturationCollector.VisitedCount());
-        AssertEquals(@delegate.VisitLimit(), queueSaturationCollector.VisitLimit());
-        AssertEquals(@delegate.MinCompetitiveSimilarity(), queueSaturationCollector.MinCompetitiveSimilarity(), 1E-3);
+        AssertEquals(@delegate.K, queueSaturationCollector.K);
+        AssertEquals(@delegate.VisitedCount, queueSaturationCollector.VisitedCount);
+        AssertEquals(@delegate.VisitLimit, queueSaturationCollector.VisitLimit);
+        AssertEquals(@delegate.MinCompetitiveSimilarity, queueSaturationCollector.MinCompetitiveSimilarity, 1E-3);
     }
 
     public virtual void TestEarlyExpectedExit()
@@ -36,7 +36,7 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
                 queueSaturationCollector.NextCandidate();
             }
 
-            if (queueSaturationCollector.EarlyTerminated())
+            if (queueSaturationCollector.EarlyTerminated)
             {
                 AssertEquals(120, i);
                 break;
@@ -59,8 +59,8 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
                 queueSaturationCollector.NextCandidate();
             }
 
-            bool earlyTerminatedSaturation = queueSaturationCollector.EarlyTerminated();
-            bool earlyTerminatedDelegate = @delegate.EarlyTerminated();
+            bool earlyTerminatedSaturation = queueSaturationCollector.EarlyTerminated;
+            bool earlyTerminatedDelegate = @delegate.EarlyTerminated;
             AssertTrue(earlyTerminatedSaturation || !earlyTerminatedDelegate);
         }
     }
@@ -80,10 +80,10 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
                 queueSaturationCollector.NextCandidate();
             }
 
-            if (queueSaturationCollector.EarlyTerminated())
+            if (queueSaturationCollector.EarlyTerminated)
             {
-                TopDocs topDocs = queueSaturationCollector.TopDocs();
-                AssertEquals(TotalHitsRelation.EqualTo, topDocs.totalHits.relation);
+                TopDocs topDocs = queueSaturationCollector.GetTopDocs();
+                AssertEquals(TotalHitsRelation.EqualTo, topDocs.TotalHits.Relation);
                 break;
             }
         }
@@ -106,9 +106,9 @@ public class TestHnswQueueSaturationCollector : LuceneTestCase
         queueSaturationCollector.NextCandidate();
         queueSaturationCollector.IncVisitedCount(visitLimit);
 
-        AssertTrue(@delegate.EarlyTerminated());
-        AssertTrue(queueSaturationCollector.EarlyTerminated());
-        TopDocs topDocs = queueSaturationCollector.TopDocs();
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.totalHits.relation);
+        AssertTrue(@delegate.EarlyTerminated);
+        AssertTrue(queueSaturationCollector.EarlyTerminated);
+        TopDocs topDocs = queueSaturationCollector.GetTopDocs();
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.TotalHits.Relation);
     }
 }

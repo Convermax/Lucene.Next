@@ -20,7 +20,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
-    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// of terms exceeds <see cref="IndexSearcher.MaxClauseCount"/>.
     /// </para>
     /// </summary>
     public static readonly ScoringRewrite<BooleanQuery.Builder> ScoringBooleanRewrite = new AnonymousScoringRewrite();
@@ -46,7 +46,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         [MethodImpl(MethodImplOptions.NoInlining)]
         protected override void CheckMaxClauseCount(int count)
         {
-            if (count > IndexSearcher.GetMaxClauseCount())
+            if (count > IndexSearcher.MaxClauseCount)
                 throw new IndexSearcher.TooManyClauses();
         }
     }
@@ -58,7 +58,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
-    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// of terms exceeds <see cref="IndexSearcher.MaxClauseCount"/>.
     /// </para>
     /// </summary>
     public static readonly RewriteMethod ConstantScoreBooleanRewrite = new AnonymousRewriteMethod();
@@ -79,11 +79,11 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     protected abstract void CheckMaxClauseCount(int count);
     public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
     {
-        IndexReader reader = indexSearcher.GetIndexReader();
+        IndexReader reader = indexSearcher.IndexReader;
         B builder = GetTopLevelBuilder();
         ParallelArraysTermCollector col = new ParallelArraysTermCollector(this);
         CollectTerms(reader, query, col);
-        int size = col.terms.Size();
+        int size = col.terms.Count;
         if (size > 0)
         {
             int[] sort = col.terms.Sort();
@@ -92,10 +92,10 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             for (int i = 0; i < size; i++)
             {
                 int pos = sort[i];
-                Term term = new Term(query.GetField(), col.terms.Get(pos, new BytesRef()));
-                if (Asserts.Enabled && !(reader.DocFreq(term) == termStates[pos].DocFreq()))
+                Term term = new Term(query.Field, col.terms.Get(pos, new BytesRef()));
+                if (Asserts.Enabled && !(reader.GetDocFreq(term) == termStates[pos].DocFreq))
                     throw new InvalidOperationException("reader.DocFreq(term)==termStates[pos].DocFreq()");
-                AddClause(builder, term, termStates[pos].DocFreq(), boost[pos], termStates[pos]);
+                AddClause(builder, term, termStates[pos].DocFreq, boost[pos], termStates[pos]);
             }
         }
 
@@ -119,29 +119,29 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
         public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            this.boostAtt = termsEnum.Attributes().AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
+            this.boostAtt = termsEnum.Attributes.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
         }
 
         public override bool Collect(BytesRef bytes)
         {
             int e = terms.Add(bytes);
-            TermState state = termsEnum.TermState();
+            TermState state = termsEnum.GetTermState();
             if (Asserts.Enabled && !(state != null))
                 throw new InvalidOperationException("state!=null");
             if (e < 0)
             {
                 // duplicate term: update docFreq
                 int pos = (-e) - 1;
-                array.termState[pos].Register(state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
-                if (Asserts.Enabled && !(array.boost[pos] == boostAtt.GetBoost()))
+                array.termState[pos].Register(state, readerContext.Ord, termsEnum.DocFreq, termsEnum.TotalTermFreq);
+                if (Asserts.Enabled && !(array.boost[pos] == boostAtt.Boost))
                     throw new InvalidOperationException("boost should be equal in all segment TermsEnums");
             }
             else
             {
                 // new entry: we populate the entry initially
-                array.boost[e] = boostAtt.GetBoost();
-                array.termState[e] = new TermStates(topReaderContext, state, readerContext.ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
-                this.pclass.CheckMaxClauseCount(terms.Size());
+                array.boost[e] = boostAtt.Boost;
+                array.termState[e] = new TermStates(topReaderContext, state, readerContext.Ord, termsEnum.DocFreq, termsEnum.TotalTermFreq);
+                this.pclass.CheckMaxClauseCount(terms.Count);
             }
 
             return true;

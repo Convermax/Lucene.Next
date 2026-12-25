@@ -53,26 +53,17 @@ public sealed class XYCircle : XYGeometry
     /// <summary>
     /// Returns the center's x
     /// </summary>
-    public float GetX()
-    {
-        return x;
-    }
+    public float X => x;
 
     /// <summary>
     /// Returns the center's y
     /// </summary>
-    public float GetY()
-    {
-        return y;
-    }
+    public float Y => y;
 
     /// <summary>
     /// Returns the radius
     /// </summary>
-    public float GetRadius()
-    {
-        return radius;
-    }
+    public float Radius => radius;
 
     protected internal override IComponent2D ToComponent2D()
     {

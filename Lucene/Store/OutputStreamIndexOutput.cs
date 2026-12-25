@@ -75,15 +75,15 @@ public class OutputStreamIndexOutput : IndexOutput
         }
     }
 
-    public override long GetFilePointer()
-    {
-        return bytesWritten;
-    }
+    public override long FilePointer => bytesWritten;
 
-    public override long GetChecksum()
+    public override long Checksum
     {
-        os.Flush();
-        return crc.GetValue();
+        get
+        {
+            os.Flush();
+            return crc.Value;
+        }
     }
 
     /// <summary>

@@ -173,7 +173,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
             }
             // overlays are disabled, so the update produced a dense column, not a sparse delta.
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertTrue(sis.Info(0).GetDocValuesOverlays().IsEmpty());
+            AssertTrue(sis.GetInfo(0).DocValuesOverlays.IsEmpty());
             TestUtil.CheckIndex(dir);
         }
     }
@@ -221,13 +221,13 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
             // The fold collapses the field back to one dense column, clearing the sparse overlay.
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Size());
-            AssertTrue("fold-to-dense should have cleared the overlay", sis.Info(0).GetDocValuesOverlays().IsEmpty());
+            AssertEquals(1, sis.Count);
+            AssertTrue("fold-to-dense should have cleared the overlay", sis.GetInfo(0).DocValuesOverlays.IsEmpty());
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IDictionary<string, long[]> values = Collect(reader);
-                foreach (KeyValuePair<string, long[]> e in expected.EntrySet())
+                foreach (KeyValuePair<string, long[]> e in expected.GetEntrySet())
                 {
                     AssertArrayEquals(e.Key, e.Value, values[e.Key]);
                 }
@@ -433,8 +433,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
             // The last fold over the dense base must stay sparse: an overlay whose base is a dense
             // generation (!= -1) with a folded delta, not a full-column rewrite that clears the overlay.
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Size());
-            IDictionary<int, long[]> overlays = sis.Info(0).GetDocValuesOverlays();
+            AssertEquals(1, sis.Count);
+            IDictionary<int, long[]> overlays = sis.GetInfo(0).DocValuesOverlays;
             AssertFalse("expected a sparse overlay over the dense base", overlays.IsEmpty());
             long[] packed = overlays.Values().GetEnumerator().Next();
             AssertTrue("base should be a dense generation, not the core column", packed[0] != -1);
@@ -492,7 +492,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             IDictionary<string, long[]> actual = Collect(reader);
-            foreach (KeyValuePair<string, long[]> e in expected.EntrySet())
+            foreach (KeyValuePair<string, long[]> e in expected.GetEntrySet())
             {
                 AssertArrayEquals(e.Key, e.Value, actual[e.Key]);
             }
@@ -553,7 +553,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             IDictionary<string, long[]> actual = Collect(reader);
-            foreach (KeyValuePair<string, long[]> e in expected.EntrySet())
+            foreach (KeyValuePair<string, long[]> e in expected.GetEntrySet())
             {
                 AssertArrayEquals(e.Key, e.Value, actual[e.Key]);
             }
@@ -617,8 +617,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader leaf = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader leaf = reader.Leaves[0].Reader;
             // "val" mixes multi-valued docs from the odd segments, so its merged column is not a
             // singleton.
             AssertFalse("val column should be multi-valued", DocValues.IsSingleton(leaf.GetSortedNumericDocValues("val")));
@@ -677,8 +677,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader leaf = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader leaf = reader.Leaves[0].Reader;
             AssertTrue("a merged column whose every doc holds a single value should be a singleton", DocValues.IsSingleton(leaf.GetSortedNumericDocValues("val")));
             IDictionary<string, long[]> actual = Collect(reader);
             for (int i = 0; i <= numDocs; i++)
@@ -717,9 +717,9 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             bool overlaid = false;
-            foreach (LeafReaderContext ctx in reader.Leaves())
+            foreach (LeafReaderContext ctx in reader.Leaves)
             {
-                overlaid |= ctx.Reader().GetSortedNumericDocValues("val") is OverlaySortedNumericDocValues;
+                overlaid |= ctx.Reader.GetSortedNumericDocValues("val") is OverlaySortedNumericDocValues;
             }
 
             AssertTrue("the update should be read through an overlay", overlaid);
@@ -780,9 +780,9 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                     Sort sort = new Sort(new SortedNumericSortField("val", SortFieldType.Long, reverse, selector));
                     TopFieldDocs top = searcher.Search(MatchAllDocsQuery.Instance, n, sort);
                     IList<long> actual = new List<long>();
-                    foreach (ScoreDoc hit in top.scoreDocs)
+                    foreach (ScoreDoc hit in top.ScoreDocs)
                     {
-                        actual.Add((long)((FieldDoc)hit).fields.GetValue(0));
+                        actual.Add((long)((FieldDoc)hit).Fields.GetValue(0));
                     }
 
                     AssertEquals(selector.Name() + " reverse=" + JavaText.Format(reverse), selected.SubList(0, n), actual);
@@ -851,14 +851,14 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     /// </summary>
     private static void AssertReadsSameDocAgain(DirectoryReader reader, Dictionary<string, long[]> expected)
     {
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            LeafReader leaf = ctx.Reader();
-            AssertNull(leaf.GetLiveDocs());
+            LeafReader leaf = ctx.Reader;
+            AssertNull(leaf.LiveDocs);
             Dictionary<int, string> ids = IdsByDoc(leaf);
 
             SortedNumericDocValues dv = leaf.GetSortedNumericDocValues("val");
-            for (int doc = 0; doc < leaf.MaxDoc(); doc++)
+            for (int doc = 0; doc < leaf.MaxDoc; doc++)
             {
                 AssertTrue(dv.AdvanceExact(doc));
                 AssertReadsDocAgain(dv, expected.GetValueOrDefault(ids.GetValueOrDefault(doc)));
@@ -872,14 +872,14 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                 count++;
             }
 
-            AssertEquals(leaf.MaxDoc(), count);
+            AssertEquals(leaf.MaxDoc, count);
         }
     }
 
     private static void AssertReadsDocAgain(SortedNumericDocValues dv, long[] expected)
     {
-        int doc = dv.DocID();
-        AssertEquals(expected.Length, dv.DocValueCount());
+        int doc = dv.DocID;
+        AssertEquals(expected.Length, dv.DocValueCount);
         int prefix = Random().NextInt(expected.Length + 1);
         for (int i = 0; i < prefix; i++)
         {
@@ -887,8 +887,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         }
 
         AssertTrue(dv.AdvanceExact(doc));
-        AssertEquals(expected.Length, dv.DocValueCount());
-        long[] actual = new long[dv.DocValueCount()];
+        AssertEquals(expected.Length, dv.DocValueCount);
+        long[] actual = new long[dv.DocValueCount];
         for (int i = 0; i < actual.Length; i++)
         {
             actual[i] = dv.NextValue();
@@ -903,17 +903,17 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     private static Dictionary<int, string> IdsByDoc(LeafReader leaf)
     {
         Dictionary<int, string> idByDoc = new Dictionary<int, string>();
-        Terms idTerms = leaf.Terms("id");
+        Terms idTerms = leaf.GetTerms("id");
         if (idTerms == null)
         {
             return idByDoc;
         }
 
-        TermsEnum te = idTerms.GetEnumerator();
+        TermsEnum te = idTerms.GetIterator();
         BytesRef term;
         while ((term = te.Next()) != null)
         {
-            PostingsEnum pe = te.Postings(null, PostingsEnum.None);
+            PostingsEnum pe = te.GetPostings(null, PostingsEnum.None);
             int d;
             while ((d = pe.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
@@ -938,9 +938,9 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     private static IDictionary<string, long[]> Collect(DirectoryReader reader, string field)
     {
         IDictionary<string, long[]> result = new TreeMap<string, long[]>(StringComparer.Ordinal);
-        foreach (LeafReaderContext ctx in reader.Leaves())
+        foreach (LeafReaderContext ctx in reader.Leaves)
         {
-            LeafReader lr = ctx.Reader();
+            LeafReader lr = ctx.Reader;
             SortedNumericDocValues dv = lr.GetSortedNumericDocValues(field);
             if (dv == null)
             {
@@ -953,7 +953,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                 continue;
             }
 
-            IBits liveDocs = lr.GetLiveDocs();
+            IBits liveDocs = lr.LiveDocs;
             int doc;
             while ((doc = dv.NextDoc()) != DocIdSetIterator.NoMoreDocs)
             {
@@ -962,7 +962,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
                     continue;
                 }
 
-                int count = dv.DocValueCount();
+                int count = dv.DocValueCount;
                 long[] arr = new long[count];
                 for (int i = 0; i < count; i++)
                 {

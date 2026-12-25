@@ -38,10 +38,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// Returns a set of default German-stopwords
     /// </summary>
     /// <returns>a set of default German-stopwords</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultSet;
 
     private class DefaultSetHolder
     {
@@ -66,7 +63,7 @@ public sealed class GermanAnalyzer : StopwordAnalyzerBase
     /// </summary>
     private readonly CharArraySet exclusionSet;
     /// <summary>
-    /// Builds an analyzer with the default stop words: <see cref="GetDefaultStopSet()"/>.
+    /// Builds an analyzer with the default stop words: <see cref="DefaultStopSet"/>.
     /// </summary>
     public GermanAnalyzer() : this(DefaultSetHolder.DefaultSet)
     {

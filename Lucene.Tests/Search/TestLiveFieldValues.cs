@@ -44,7 +44,7 @@ public class TestLiveFieldValues : LuceneTestCase
         }
 
         mgr.MaybeRefresh();
-        AssertEquals(0, rt.Size());
+        AssertEquals(0, rt.Count);
         rt.Dispose();
         mgr.Dispose();
         w.Dispose();
@@ -69,15 +69,15 @@ public class TestLiveFieldValues : LuceneTestCase
         {
             TermQuery tq = new TermQuery(new Term("id", id));
             TopDocs hits = s.Search(tq, 1);
-            AssertTrue(hits.totalHits.value <= 1);
-            if (hits.totalHits.value == 0)
+            AssertTrue(hits.TotalHits.Value <= 1);
+            if (hits.TotalHits.Value == 0)
             {
                 return null;
             }
             else
             {
-                Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
-                return (int)doc.GetField("field").NumericValue();
+                Document doc = s.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc);
+                return (int)doc.GetField("field").NumericValue;
             }
         }
     }
@@ -119,7 +119,7 @@ public class TestLiveFieldValues : LuceneTestCase
                         values.Put(randomID, missing);
                     }
 
-                    if (threadRandom.NextDouble() <= reopenChance || rt.Size() > 10000)
+                    if (threadRandom.NextDouble() <= reopenChance || rt.Count > 10000)
                     {
                         // System.out.println("refresh @ " + rt.size());
                         mgr.MaybeRefresh();

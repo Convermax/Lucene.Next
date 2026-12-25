@@ -60,7 +60,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         base.OnNewReader(reader, info);
         hardDeletes.OnNewReader(reader, info);
         // only re-calculate this if we haven't seen this generation
-        if (dvGeneration < info.GetDocValuesGen())
+        if (dvGeneration < info.DocValuesGen)
         {
             int newDelCount;
             var iterator = FieldExistsQuery.GetDocValuesDocIdSetIterator(field, reader);
@@ -77,13 +77,13 @@ public sealed class PendingSoftDeletes : PendingDeletes
                 newDelCount = 0;
             }
 
-            if (Asserts.Enabled && !(info.GetSoftDelCount() == newDelCount))
-                throw new InvalidOperationException("softDeleteCount doesn't match " + info.GetSoftDelCount() + " != " + newDelCount);
-            dvGeneration = info.GetDocValuesGen();
+            if (Asserts.Enabled && !(info.SoftDelCount == newDelCount))
+                throw new InvalidOperationException("softDeleteCount doesn't match " + info.SoftDelCount + " != " + newDelCount);
+            dvGeneration = info.DocValuesGen;
         }
 
-        if (Asserts.Enabled && !(GetDelCount() <= info.info.MaxDoc()))
-            throw new InvalidOperationException(GetDelCount() + " > " + info.info.MaxDoc());
+        if (Asserts.Enabled && !(DelCount <= info.Info.MaxDoc))
+            throw new InvalidOperationException(DelCount + " > " + info.Info.MaxDoc);
     }
 
     internal override bool WriteLiveDocs(Directory dir)
@@ -92,7 +92,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         // an assertion
         // when the hard deletes are set since we need to account for docs that used to be only
         // soft-delete but now hard-deleted
-        this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
+        this.info.SoftDelCount = this.info.SoftDelCount + pendingDeleteCount;
         base.DropChanges();
         // delegate the write to the hard deletes - it will only write if somebody used it.
         if (hardDeletes.WriteLiveDocs(dir))
@@ -126,7 +126,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)iterator : null;
         while ((docID = iterator.NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
-            if (hasValue == null || hasValue.HasValue())
+            if (hasValue == null || hasValue.HasValue)
             {
                 if (bits.GetAndClear(docID))
                 {
@@ -150,27 +150,27 @@ public sealed class PendingSoftDeletes : PendingDeletes
 
     internal override void OnDocValuesUpdate(FieldInfo info, DocValuesFieldUpdates.Iterator iterator)
     {
-        if (this.field.Equals(info.name))
+        if (this.field.Equals(info.Name))
         {
             pendingDeleteCount += ApplySoftDeletes(iterator, GetMutableBits());
             if (Asserts.Enabled && !AssertPendingDeletes())
                 throw new InvalidOperationException("AssertPendingDeletes()");
-            this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
+            this.info.SoftDelCount = this.info.SoftDelCount + pendingDeleteCount;
             base.DropChanges();
         }
 
-        if (Asserts.Enabled && !(dvGeneration < info.GetDocValuesGen()))
-            throw new InvalidOperationException("we have seen this generation update already: " + dvGeneration + " vs. " + info.GetDocValuesGen());
+        if (Asserts.Enabled && !(dvGeneration < info.DocValuesGen))
+            throw new InvalidOperationException("we have seen this generation update already: " + dvGeneration + " vs. " + info.DocValuesGen);
         if (Asserts.Enabled && !(dvGeneration != -2))
             throw new InvalidOperationException("docValues generation is still uninitialized");
-        dvGeneration = info.GetDocValuesGen();
+        dvGeneration = info.DocValuesGen;
     }
 
     private bool AssertPendingDeletes()
     {
-        if (Asserts.Enabled && !(pendingDeleteCount + info.GetSoftDelCount() >= 0))
-            throw new InvalidOperationException("illegal pending delete count: " + (pendingDeleteCount + info.GetSoftDelCount()));
-        if (Asserts.Enabled && !(info.info.MaxDoc() >= GetDelCount()))
+        if (Asserts.Enabled && !(pendingDeleteCount + info.SoftDelCount >= 0))
+            throw new InvalidOperationException("illegal pending delete count: " + (pendingDeleteCount + info.SoftDelCount));
+        if (Asserts.Enabled && !(info.Info.MaxDoc >= DelCount))
             throw new InvalidOperationException("info.info.MaxDoc()>=GetDelCount()");
         return true;
     }
@@ -186,11 +186,11 @@ public sealed class PendingSoftDeletes : PendingDeletes
         return sb.ToString();
     }
 
-    internal override int NumDeletesToMerge(MergePolicy policy, IOSupplier<CodecReader> readerIOSupplier)
+    internal override int GetNumDeletesToMerge(MergePolicy policy, IOSupplier<CodecReader> readerIOSupplier)
     {
         // initialize to ensure we have accurate counts
         EnsureInitialized(readerIOSupplier);
-        return base.NumDeletesToMerge(policy, readerIOSupplier);
+        return base.GetNumDeletesToMerge(policy, readerIOSupplier);
     }
 
     private void EnsureInitialized(IOSupplier<CodecReader> readerIOSupplier)
@@ -198,13 +198,13 @@ public sealed class PendingSoftDeletes : PendingDeletes
         if (dvGeneration == -2)
         {
             FieldInfos fieldInfos = ReadFieldInfos();
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(field);
             // we try to only open a reader if it's really necessary i.e. indices that are mainly append
             // only might have
             // big segments that don't even have any docs in the soft deletes field. In such a case it's
             // simply
             // enough to look at the FieldInfo for the field and check if the field has DocValues
-            if (fieldInfo != null && fieldInfo.GetDocValuesType() != DocValuesType.None)
+            if (fieldInfo != null && fieldInfo.DocValuesType != DocValuesType.None)
             {
                 // in order to get accurate numbers we need to have at least one reader see here.
                 OnNewReader(readerIOSupplier(), info);
@@ -213,7 +213,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             {
                 // we are safe here since we don't have any doc values for the soft-delete field on disk
                 // no need to open a new reader
-                dvGeneration = fieldInfo == null ? -1 : fieldInfo.GetDocValuesGen();
+                dvGeneration = fieldInfo == null ? -1 : fieldInfo.DocValuesGen;
             }
         }
     }
@@ -227,25 +227,25 @@ public sealed class PendingSoftDeletes : PendingDeletes
 
     private FieldInfos ReadFieldInfos()
     {
-        SegmentInfo segInfo = info.info;
-        Directory dir = segInfo.dir;
-        if (info.HasFieldUpdates() == false)
+        SegmentInfo segInfo = info.Info;
+        Directory dir = segInfo.Dir;
+        if (info.HasFieldUpdates == false)
         {
             // updates always outside of CFS
             IDisposable toClose;
-            if (segInfo.GetUseCompoundFile())
+            if (segInfo.UseCompoundFile)
             {
-                toClose = dir = segInfo.GetCodec().CompoundFormat().GetCompoundReader(segInfo.dir, segInfo);
+                toClose = dir = segInfo.Codec.CompoundFormat.GetCompoundReader(segInfo.Dir, segInfo);
             }
             else
             {
                 toClose = null;
-                dir = segInfo.dir;
+                dir = segInfo.Dir;
             }
 
             try
             {
-                return segInfo.GetCodec().FieldInfosFormat().Read(dir, segInfo, "", IOContext.Readonce);
+                return segInfo.Codec.FieldInfosFormat.Read(dir, segInfo, "", IOContext.Readonce);
             }
             finally
             {
@@ -254,16 +254,13 @@ public sealed class PendingSoftDeletes : PendingDeletes
         }
         else
         {
-            FieldInfosFormat fisFormat = segInfo.GetCodec().FieldInfosFormat();
-            string segmentSuffix = LongUtils.ToString(info.GetFieldInfosGen(), Character.MaxRadix);
+            FieldInfosFormat fisFormat = segInfo.Codec.FieldInfosFormat;
+            string segmentSuffix = LongUtils.ToString(info.FieldInfosGen, Character.MaxRadix);
             return fisFormat.Read(dir, segInfo, segmentSuffix, IOContext.Readonce);
         }
     }
 
-    internal override IBits GetHardLiveDocs()
-    {
-        return hardDeletes.GetLiveDocs();
-    }
+    internal override IBits HardLiveDocs => hardDeletes.GetLiveDocs();
 
     internal override bool MustInitOnDelete()
     {

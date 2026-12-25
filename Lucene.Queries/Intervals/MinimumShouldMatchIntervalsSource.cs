@@ -16,12 +16,12 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         this.minShouldMatch = minShouldMatch;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
         IList<IntervalIterator> iterators = new List<IntervalIterator>();
         foreach (IntervalsSource source in sources)
         {
-            IntervalIterator it = source.Intervals(field, ctx);
+            IntervalIterator it = source.GetIntervals(field, ctx);
             if (it != null)
             {
                 iterators.Add(it);
@@ -78,28 +78,28 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         }
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int[] subExtents = new int[sources.Length];
-        for (int i = 0; i < subExtents.Length; i++)
+        get
         {
-            subExtents[i] = sources[i].MinExtent();
-        }
+            int[] subExtents = new int[sources.Length];
+            for (int i = 0; i < subExtents.Length; i++)
+            {
+                subExtents[i] = sources[i].MinExtent;
+            }
 
-        Arrays.Sort(subExtents);
-        int minExtent = 0;
-        for (int i = 0; i < minShouldMatch; i++)
-        {
-            minExtent += subExtents[i];
-        }
+            Arrays.Sort(subExtents);
+            int minExtent = 0;
+            for (int i = 0; i < minShouldMatch; i++)
+            {
+                minExtent += subExtents[i];
+            }
 
-        return minExtent;
+            return minExtent;
+        }
     }
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
@@ -158,37 +158,28 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             foreach (IntervalIterator it in subs)
             {
                 this.disiQueue.Add(new DisiWrapper(it));
-                mc += it.MatchCost();
+                mc += it.MatchCost;
             }
 
             this.approximation = new DisjunctionDISIApproximation(disiQueue);
             this.matchCost = mc;
             this.minShouldMatch = minShouldMatch;
             this.onMatch = onMatch;
-            this.proximityQueue = PriorityQueue.UsingComparator(minShouldMatch, Comparator.ComparingInt<IntervalIterator>(it => it.Start()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End()).Reversed()));
-            this.backgroundQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End()).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start()).Reversed()));
+            this.proximityQueue = PriorityQueue.UsingComparator(minShouldMatch, Comparator.ComparingInt<IntervalIterator>(it => it.Start).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.End).Reversed()));
+            this.backgroundQueue = PriorityQueue.UsingComparator(subs.Count, Comparator.ComparingInt<IntervalIterator>(it => it.End).ThenComparing(Comparator.ComparingInt<IntervalIterator>(it => it.Start).Reversed()));
         }
 
-        public override int Start()
-        {
-            return start;
-        }
+        public override int Start => start;
 
-        public override int End()
-        {
-            return end;
-        }
+        public override int End => end;
 
-        public override int Gaps()
-        {
-            return slop;
-        }
+        public override int Gaps => slop;
 
         public override int NextInterval()
         {
             lead = null;
             // first, find a matching interval beyond the current start
-            while (this.proximityQueue.Count() == minShouldMatch && proximityQueue.Top().Start() == start)
+            while (this.proximityQueue.Count() == minShouldMatch && proximityQueue.Top.Start == start)
             {
                 IntervalIterator it = proximityQueue.Pop();
                 if (it != null && it.NextInterval() != IntervalIterator.NoMoreIntervals)
@@ -208,18 +199,18 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             // then, minimize it
             do
             {
-                start = proximityQueue.Top().Start();
+                start = proximityQueue.Top.Start;
                 end = queueEnd;
-                slop = Width();
+                slop = Width;
                 foreach (IntervalIterator it in proximityQueue)
                 {
-                    slop -= it.Width();
+                    slop -= it.Width;
                 }
 
                 // there is no limit on gaps, so every candidate is accepted
                 onMatch(slop);
 
-                if (proximityQueue.Top().End() == end)
+                if (proximityQueue.Top.End == end)
                 {
                     return start;
                 }
@@ -254,7 +245,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
             foreach (IntervalIterator it in this.proximityQueue)
             {
-                if (it.End() <= end)
+                if (it.End <= end)
                 {
                     currentIterators.Add(it);
                 }
@@ -268,11 +259,11 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             this.proximityQueue.Clear();
             this.backgroundQueue.Clear();
             // First we populate the background queue
-            for (DisiWrapper dw = disiQueue.TopList(); dw != null; dw = dw.next)
+            for (DisiWrapper dw = disiQueue.GetTopList(); dw != null; dw = dw.Next)
             {
-                if (dw.intervals.NextInterval() != NoMoreIntervals)
+                if (dw.Intervals.NextInterval() != NoMoreIntervals)
                 {
-                    this.backgroundQueue.Add(dw.intervals);
+                    this.backgroundQueue.Add(dw.Intervals);
                 }
             }
 
@@ -295,22 +286,16 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
 
         private void UpdateRightExtreme(IntervalIterator it)
         {
-            int itEnd = it.End();
+            int itEnd = it.End;
             if (itEnd > queueEnd)
             {
                 queueEnd = itEnd;
             }
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
-        public override int DocID()
-        {
-            return approximation.DocID();
-        }
+        public override int DocID => approximation.DocID;
 
         public override int NextDoc()
         {
@@ -326,10 +311,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return doc;
         }
 
-        public override long Cost()
-        {
-            return approximation.Cost();
-        }
+        public override long Cost => approximation.Cost;
     }
 
     internal class MinimumMatchesIterator : IIntervalMatchesIterator
@@ -354,49 +336,43 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
-        public virtual int StartPosition()
-        {
-            return iterator.Start();
-        }
+        public virtual int StartPosition => iterator.Start;
 
-        public virtual int EndPosition()
-        {
-            return iterator.End();
-        }
+        public virtual int EndPosition => iterator.End;
 
-        public virtual int StartOffset()
+        public virtual int StartOffset
         {
-            int start = int.MaxValue;
-            foreach (IntervalIterator it in iterator.GetCurrentIterators())
+            get
             {
-                CachingMatchesIterator cms = lookup[it];
-                start = Math.Min(start, cms.StartOffset());
-            }
+                int start = int.MaxValue;
+                foreach (IntervalIterator it in iterator.GetCurrentIterators())
+                {
+                    CachingMatchesIterator cms = lookup[it];
+                    start = Math.Min(start, cms.StartOffset);
+                }
 
-            return start;
+                return start;
+            }
         }
 
-        public virtual int EndOffset()
+        public virtual int EndOffset
         {
-            int end = 0;
-            foreach (IntervalIterator it in iterator.GetCurrentIterators())
+            get
             {
-                CachingMatchesIterator cms = lookup[it];
-                end = Math.Max(end, cms.EndOffset());
+                int end = 0;
+                foreach (IntervalIterator it in iterator.GetCurrentIterators())
+                {
+                    CachingMatchesIterator cms = lookup[it];
+                    end = Math.Max(end, cms.EndOffset);
+                }
+
+                return end;
             }
-
-            return end;
         }
 
-        public virtual int Gaps()
-        {
-            return iterator.Gaps();
-        }
+        public virtual int Gaps => iterator.Gaps;
 
-        public virtual int Width()
-        {
-            return iterator.Width();
-        }
+        public virtual int Width => iterator.Width;
 
         public virtual IMatchesIterator GetSubMatches()
         {
@@ -411,9 +387,6 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return MatchesUtils.Disjunction(mis);
         }
 
-        public virtual Query GetQuery()
-        {
-            return null;
-        }
+        public virtual Query Query => null;
     }
 }

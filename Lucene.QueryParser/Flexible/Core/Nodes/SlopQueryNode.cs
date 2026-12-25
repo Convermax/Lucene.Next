@@ -43,20 +43,14 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
         }
 
         this.value = value;
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
         Add(query);
     }
 
-    public virtual IQueryNode GetChild()
-    {
-        return GetChildren()[0];
-    }
+    public virtual IQueryNode Child => GetChildren()[0];
 
-    public virtual int GetValue()
-    {
-        return this.value;
-    }
+    public virtual int Value => this.value;
 
     private ICharSequence GetValueString()
     {
@@ -69,14 +63,14 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
 
     public override string ToString()
     {
-        return "<slop value='" + GetValueString() + "'>" + "\n" + GetChild().ToString() + "\n</slop>";
+        return "<slop value='" + GetValueString() + "'>" + "\n" + Child.ToString() + "\n</slop>";
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        if (GetChild() == null)
+        if (Child == null)
             return "";
-        return GetChild().ToQueryString(escapeSyntaxParser) + "~" + GetValueString();
+        return Child.ToQueryString(escapeSyntaxParser) + "~" + GetValueString();
     }
 
     public override IQueryNode CloneTree()
@@ -86,20 +80,23 @@ public class SlopQueryNode : QueryNodeImpl, IFieldableNode
         return clone;
     }
 
-    public virtual ICharSequence GetField()
+    public virtual ICharSequence Field
     {
-        IQueryNode child = GetChild();
-        if (child is IFieldableNode fieldableNode)
+        get
         {
-            return fieldableNode.GetField();
-        }
+            IQueryNode child = Child;
+            if (child is IFieldableNode fieldableNode)
+            {
+                return fieldableNode.Field;
+            }
 
-        return null;
+            return null;
+        }
     }
 
     public virtual void SetField(ICharSequence fieldName)
     {
-        IQueryNode child = GetChild();
+        IQueryNode child = Child;
         if (child is IFieldableNode fieldableNode)
         {
             fieldableNode.SetField(fieldName);

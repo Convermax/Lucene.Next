@@ -184,16 +184,16 @@ public class TestArrayUtil : LuceneTestCase
         }
     }
 
-    record Item(int val, int order) : IComparable<Item>
+    record Item(int Val, int Order) : IComparable<Item>
     {
         public virtual int CompareTo(Item other)
         {
-            return this.order - other.order;
+            return this.Order - other.Order;
         }
 
         public override string ToString()
         {
-            return Convert.ToString(val);
+            return Convert.ToString(Val);
         }
     }
 
@@ -221,13 +221,13 @@ public class TestArrayUtil : LuceneTestCase
         for (int i = 1; i < items.Length; i++)
         {
             Item act = items[i];
-            if (act.order == 0)
+            if (act.Order == 0)
             {
                 // order of "equal" items should be not mixed up
-                AssertThat(act.val, GreaterThan(last.val));
+                AssertThat(act.Val, GreaterThan(last.Val));
             }
 
-            AssertThat(act.order, GreaterThanOrEqualTo(last.order));
+            AssertThat(act.Order, GreaterThanOrEqualTo(last.Order));
             last = act;
         }
     }
@@ -256,13 +256,13 @@ public class TestArrayUtil : LuceneTestCase
         for (int i = 1; i < items.Length; i++)
         {
             Item act = items[i];
-            if (act.order == 0)
+            if (act.Order == 0)
             {
                 // order of "equal" items should be not mixed up
-                AssertThat(act.val, GreaterThan(last.val));
+                AssertThat(act.Val, GreaterThan(last.Val));
             }
 
-            AssertThat(act.order, GreaterThanOrEqualTo(last.order));
+            AssertThat(act.Order, GreaterThanOrEqualTo(last.Order));
             last = act;
         }
     }

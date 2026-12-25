@@ -8,29 +8,29 @@ public sealed class Impact
     /// <summary>
     /// Term frequency of the term in the document.
     /// </summary>
-    public int freq;
+    public int Freq;
     /// <summary>
     /// Norm factor of the document.
     /// </summary>
-    public long norm;
+    public long Norm;
     /// <summary>
     /// Constructor.
     /// </summary>
     public Impact(int freq, long norm)
     {
-        this.freq = freq;
-        this.norm = norm;
+        this.Freq = freq;
+        this.Norm = norm;
     }
 
     public override string ToString()
     {
-        return "{freq=" + freq + ",norm=" + norm + "}";
+        return "{freq=" + Freq + ",norm=" + Norm + "}";
     }
 
     public override int GetHashCode()
     {
-        int h = freq;
-        h = 31 * h + norm.GetHashCode();
+        int h = Freq;
+        h = 31 * h + Norm.GetHashCode();
         return h;
     }
 
@@ -39,6 +39,6 @@ public sealed class Impact
         if (obj == null || GetType() != obj.GetType())
             return false;
         Impact other = (Impact)obj;
-        return freq == other.freq && norm == other.norm;
+        return Freq == other.Freq && Norm == other.Norm;
     }
 }

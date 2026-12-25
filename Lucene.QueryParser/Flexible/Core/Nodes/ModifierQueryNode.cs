@@ -92,45 +92,48 @@ public class ModifierQueryNode : QueryNodeImpl
         }
 
         Allocate();
-        SetLeaf(false);
+        IsLeaf = false;
         Add(query);
         this.modifier = mod;
     }
 
-    public virtual IQueryNode GetChild()
+    public virtual IQueryNode Child
     {
-        return GetChildren()[0];
+        get => GetChildren()[0];
+        set
+        {
+            IList<IQueryNode> list = new List();
+            list.Add(value);
+            this.Set(list);
+        }
     }
 
-    public virtual Modifier GetModifier()
-    {
-        return this.modifier;
-    }
+    public virtual Modifier Modifier => this.modifier;
 
     public override string ToString()
     {
-        return "<modifier operation='" + this.modifier.Name() + "'>" + "\n" + GetChild().ToString() + "\n</modifier>";
+        return "<modifier operation='" + this.modifier.Name() + "'>" + "\n" + Child.ToString() + "\n</modifier>";
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escapeSyntaxParser)
     {
-        if (GetChild() == null)
+        if (Child == null)
             return "";
         string leftParenthensis = "";
         string rightParenthensis = "";
-        if (GetChild() != null && GetChild() is ModifierQueryNode)
+        if (Child != null && Child is ModifierQueryNode)
         {
             leftParenthensis = "(";
             rightParenthensis = ")";
         }
 
-        if (GetChild() is BooleanQueryNode)
+        if (Child is BooleanQueryNode)
         {
-            return this.modifier.ToLargeString() + leftParenthensis + GetChild().ToQueryString(escapeSyntaxParser) + rightParenthensis;
+            return this.modifier.ToLargeString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
         }
         else
         {
-            return this.modifier.ToDigitString() + leftParenthensis + GetChild().ToQueryString(escapeSyntaxParser) + rightParenthensis;
+            return this.modifier.ToDigitString() + leftParenthensis + Child.ToQueryString(escapeSyntaxParser) + rightParenthensis;
         }
     }
 
@@ -139,12 +142,5 @@ public class ModifierQueryNode : QueryNodeImpl
         ModifierQueryNode clone = (ModifierQueryNode)(base.CloneTree());
         clone.modifier = this.modifier;
         return clone;
-    }
-
-    public virtual void SetChild(IQueryNode child)
-    {
-        IList<IQueryNode> list = new List();
-        list.Add(child);
-        this.Set(list);
     }
 }

@@ -7,9 +7,9 @@ public class TestBytesRef : LuceneTestCase
     public virtual void TestEmpty()
     {
         BytesRef b = new BytesRef();
-        AssertEquals(BytesRef.EmptyBytes, b.bytes);
-        AssertEquals(0, b.offset);
-        AssertEquals(0, b.length);
+        AssertEquals(BytesRef.EmptyBytes, b.Bytes);
+        AssertEquals(0, b.Offset);
+        AssertEquals(0, b.Length);
     }
 
     public virtual void TestFromBytes()
@@ -22,9 +22,9 @@ public class TestBytesRef : LuceneTestCase
             (byte)'d'
         };
         BytesRef b = new BytesRef(bytes);
-        AssertEquals(bytes, b.bytes);
-        AssertEquals(0, b.offset);
-        AssertEquals(4, b.length);
+        AssertEquals(bytes, b.Bytes);
+        AssertEquals(0, b.Offset);
+        AssertEquals(4, b.Length);
         BytesRef b2 = new BytesRef(bytes, 1, 3);
         AssertEquals("bcd", b2.Utf8ToString());
         AssertFalse(b.Equals(b2));
@@ -47,7 +47,7 @@ public class TestBytesRef : LuceneTestCase
     {
         BytesRef from = new BytesRef(new byte[] { 1, 2 });
         // now invalid
-        from.offset += 1;
+        from.Offset += 1;
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             BytesRef.DeepCopyOf(from);

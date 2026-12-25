@@ -43,22 +43,22 @@ public class FSTTester<T> : JUnitAssert
         else
         {
             // utf32
-            return UnicodeUtil.NewString(term.ints, term.offset, term.length) + " " + term;
+            return UnicodeUtil.NewString(term.Ints, term.Offset, term.Length) + " " + term;
         }
     }
 
     private static BytesRef ToBytesRef(IntsRef ir)
     {
-        BytesRef br = new BytesRef(ir.length);
-        for (int i = 0; i < ir.length; i++)
+        BytesRef br = new BytesRef(ir.Length);
+        for (int i = 0; i < ir.Length; i++)
         {
-            int x = ir.ints[ir.offset + i];
+            int x = ir.Ints[ir.Offset + i];
             if (Asserts.Enabled && !(x >= 0 && x <= 255))
                 throw new InvalidOperationException("x>=0&&x<=255");
-            br.bytes[i] = (byte)x;
+            br.Bytes[i] = (byte)x;
         }
 
-        br.length = ir.length;
+        br.Length = ir.Length;
         return br;
     }
 
@@ -142,11 +142,11 @@ public class FSTTester<T> : JUnitAssert
 
     internal static IntsRef ToIntsRef(BytesRef br, IntsRefBuilder ir)
     {
-        ir.GrowNoCopy(br.length);
+        ir.GrowNoCopy(br.Length);
         ir.Clear();
-        for (int i = 0; i < br.length; i++)
+        for (int i = 0; i < br.Length; i++)
         {
-            ir.Append(br.bytes[br.offset + i] & 0xFF);
+            ir.Append(br.Bytes[br.Offset + i] & 0xFF);
         }
 
         return ir.Get();
@@ -155,11 +155,11 @@ public class FSTTester<T> : JUnitAssert
     /// <summary>
     /// Holds one input/output pair.
     /// </summary>
-    public record InputOutput<T>(IntsRef input, T output) : IComparable<InputOutput<T>>
+    public record InputOutput<T>(IntsRef Input, T Output) : IComparable<InputOutput<T>>
     {
         public virtual int CompareTo(InputOutput<T> other)
         {
-            return input.CompareTo(other.input);
+            return Input.CompareTo(other.Input);
         }
     }
 
@@ -172,23 +172,23 @@ public class FSTTester<T> : JUnitAssert
         if (Asserts.Enabled && !(prefixLength == null || prefixLength.Length == 1))
             throw new InvalidOperationException("prefixLength==null||prefixLength.length==1");
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
-        T output = fst.outputs.GetNoOutput();
+        T output = fst.Outputs.NoOutput;
         FST.BytesReader fstReader = fst.GetBytesReader();
-        for (int i = 0; i <= term.length; i++)
+        for (int i = 0; i <= term.Length; i++)
         {
             int label;
-            if (i == term.length)
+            if (i == term.Length)
             {
                 label = FST.EndLabel;
             }
             else
             {
-                label = term.ints[term.offset + i];
+                label = term.Ints[term.Offset + i];
             }
 
             // System.out.println("   loop i=" + i + " label=" + label + " output=" +
             // fst.outputs.outputToString(output) + " curArc: target=" + arc.target + " isFinal?=" +
-            // arc.isFinal());
+            // arc.IsFinal);
             if (fst.FindTargetArc(label, arc, arc, fstReader) == null)
             {
                 // System.out.println("    not found");
@@ -203,12 +203,12 @@ public class FSTTester<T> : JUnitAssert
                 }
             }
 
-            output = fst.outputs.Add(output, arc.Output());
+            output = fst.Outputs.Add(output, arc.Output);
         }
 
         if (prefixLength != null)
         {
-            prefixLength[0] = term.length;
+            prefixLength[0] = term.Length;
         }
 
         return output;
@@ -219,14 +219,14 @@ public class FSTTester<T> : JUnitAssert
         FST.Arc<T> arc = fst.GetFirstArc(new FST.Arc<T>());
         IList<FST.Arc<T>> arcs = new List<FST.Arc<T>>();
         @in.Clear();
-        T output = fst.outputs.GetNoOutput();
+        T output = fst.Outputs.NoOutput;
         FST.BytesReader fstReader = fst.GetBytesReader();
         while (true)
         {
             // read all arcs:
             fst.ReadFirstTargetArc(arc, arc, fstReader);
             arcs.Add(new FST.Arc<T>().CopyFrom(arc));
-            while (!arc.IsLast())
+            while (!arc.IsLast)
             {
                 fst.ReadNextArc(arc, fstReader);
                 arcs.Add(new FST.Arc<T>().CopyFrom(arc));
@@ -236,14 +236,14 @@ public class FSTTester<T> : JUnitAssert
             arc = arcs[random.NextInt(arcs.Count)];
             arcs.Clear();
             // accumulate output
-            output = fst.outputs.Add(output, arc.Output());
+            output = fst.Outputs.Add(output, arc.Output);
             // append label
-            if (arc.Label() == FST.EndLabel)
+            if (arc.Label == FST.EndLabel)
             {
                 break;
             }
 
-            @in.Append(arc.Label());
+            @in.Append(arc.Label);
         }
 
         return output;
@@ -263,16 +263,16 @@ public class FSTTester<T> : JUnitAssert
         FSTCompiler<T> fstCompiler = fstCompilerBuilder.Build();
         foreach (InputOutput<T> pair in pairs)
         {
-            if (pair.output is IList longValues)
+            if (pair.Output is IList longValues)
             {
                 foreach (object value in longValues)
                 {
-                    fstCompiler.Add(pair.input, (T)value);
+                    fstCompiler.Add(pair.Input, (T)value);
                 }
             }
             else
             {
-                fstCompiler.Add(pair.input, pair.output);
+                fstCompiler.Add(pair.Input, pair.Output);
             }
         }
 
@@ -302,7 +302,7 @@ public class FSTTester<T> : JUnitAssert
         }
         else if (fstMetadata != null)
         {
-            fst = FST.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstMetadata, fstCompiler.FSTReader);
             if (random.NextBoolean())
             {
                 IOContext context = LuceneTestCase.NewIOContext(random);
@@ -344,13 +344,13 @@ public class FSTTester<T> : JUnitAssert
             }
             else
             {
-                JavaSystem.Out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
+                JavaSystem.Out.Println("  fst has " + fstCompiler.NodeCount + " nodes and " + fstCompiler.ArcCount + " arcs");
             }
         }
 
         VerifyUnPruned(inputMode, fst);
-        nodeCount = fstCompiler.GetNodeCount();
-        arcCount = fstCompiler.GetArcCount();
+        nodeCount = fstCompiler.NodeCount;
+        arcCount = fstCompiler.ArcCount;
         return fst;
     }
 
@@ -385,9 +385,9 @@ public class FSTTester<T> : JUnitAssert
             foreach (InputOutput<T> pair in pairs)
             {
                 AssertNotNull(pair);
-                AssertNotNull(pair.input);
-                AssertNotNull(pair.output);
-                JavaSystem.Out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
+                AssertNotNull(pair.Input);
+                AssertNotNull(pair.Output);
+                JavaSystem.Out.Println("  " + InputToString(inputMode, pair.Input) + ": " + outputs.OutputToString(pair.Output));
             }
         }
 
@@ -404,20 +404,20 @@ public class FSTTester<T> : JUnitAssert
             IntsRefFSTEnum<T> reffstEnum = new IntsRefFSTEnum<T>(fst);
             foreach (InputOutput<T> pair in pairs)
             {
-                IntsRef term = pair.input;
+                IntsRef term = pair.Input;
                 if (LuceneTestCase.Verbose)
                 {
-                    JavaSystem.Out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
+                    JavaSystem.Out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.Outputs.OutputToString(pair.Output));
                 }
 
                 T output = Run(fst, term, null);
                 AssertNotNull("term " + InputToString(inputMode, term) + " is not accepted", output);
-                AssertTrue(OutputsEqual(pair.output, output));
+                AssertTrue(OutputsEqual(pair.Output, output));
                 // verify enum's next
                 IntsRefFSTEnum<T>.InputOutput<T> t = reffstEnum.Next();
                 AssertNotNull(t);
-                AssertEquals("expected input=" + InputToString(inputMode, term) + " but fstEnum returned " + InputToString(inputMode, t.input), term, t.input);
-                AssertTrue(OutputsEqual(pair.output, t.output));
+                AssertEquals("expected input=" + InputToString(inputMode, term) + " but fstEnum returned " + InputToString(inputMode, t.Input), term, t.Input);
+                AssertTrue(OutputsEqual(pair.Output, t.Output));
             }
 
             AssertNull(reffstEnum.Next());
@@ -426,7 +426,7 @@ public class FSTTester<T> : JUnitAssert
         Dictionary<IntsRef, T> termsMap = new Dictionary<IntsRef, T>();
         foreach (InputOutput<T> pair in pairs)
         {
-            termsMap[pair.input] = pair.output;
+            termsMap[pair.Input] = pair.Output;
         }
 
         // find random matching word and make sure it's valid
@@ -506,20 +506,20 @@ public class FSTTester<T> : JUnitAssert
                         {
                             // System.out.println("    got " + inputToString(inputMode,seekResult.input) + "
                             // output=" + fst.outputs.outputToString(seekResult.output));
-                            AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].input), seekResult);
+                            AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].Input), seekResult);
                             if (LuceneTestCase.Verbose)
                             {
-                                JavaSystem.Out.Println("    got " + InputToString(inputMode, seekResult.input));
+                                JavaSystem.Out.Println("    got " + InputToString(inputMode, seekResult.Input));
                             }
 
-                            AssertEquals("expected " + InputToString(inputMode, pairs[pos].input) + " but got " + InputToString(inputMode, seekResult.input), pairs[pos].input, seekResult.input);
-                            AssertTrue(OutputsEqual(pairs[pos].output, seekResult.output));
+                            AssertEquals("expected " + InputToString(inputMode, pairs[pos].Input) + " but got " + InputToString(inputMode, seekResult.Input), pairs[pos].Input, seekResult.Input);
+                            AssertTrue(OutputsEqual(pairs[pos].Output, seekResult.Output));
                         }
                         else
                         {
                             // seek()ed before start or beyond end
                             // System.out.println("seek=" + seekTerm);
-                            AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
+                            AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.Input)), seekResult);
                             if (LuceneTestCase.Verbose)
                             {
                                 JavaSystem.Out.Println("    got null");
@@ -539,33 +539,33 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (LuceneTestCase.Verbose)
                     {
-                        JavaSystem.Out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.Input));
                     }
 
-                    seekResult = fstEnum.SeekExact(pair.input);
+                    seekResult = fstEnum.SeekExact(pair.Input);
                 }
                 else if (random.NextBoolean())
                 {
                     if (LuceneTestCase.Verbose)
                     {
-                        JavaSystem.Out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekFloor " + InputToString(inputMode, pair.Input));
                     }
 
-                    seekResult = fstEnum.SeekFloor(pair.input);
+                    seekResult = fstEnum.SeekFloor(pair.Input);
                 }
                 else
                 {
                     if (LuceneTestCase.Verbose)
                     {
-                        JavaSystem.Out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekCeil " + InputToString(inputMode, pair.Input));
                     }
 
-                    seekResult = fstEnum.SeekCeil(pair.input);
+                    seekResult = fstEnum.SeekCeil(pair.Input);
                 }
 
                 AssertNotNull(seekResult);
-                AssertEquals("got " + InputToString(inputMode, seekResult.input) + " but expected " + InputToString(inputMode, pair.input), pair.input, seekResult.input);
-                AssertTrue(OutputsEqual(pair.output, seekResult.output));
+                AssertEquals("got " + InputToString(inputMode, seekResult.Input) + " but expected " + InputToString(inputMode, pair.Input), pair.Input, seekResult.Input);
+                AssertTrue(OutputsEqual(pair.Output, seekResult.Output));
             }
         }
 
@@ -606,7 +606,7 @@ public class FSTTester<T> : JUnitAssert
                     for (; attempt < 10; attempt++)
                     {
                         IntsRef term = ToIntsRef(GetRandomString(random), inputMode);
-                        if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].input) > 0)
+                        if (!termsMap.ContainsKey(term) && term.CompareTo(pairs[upto].Input) > 0)
                         {
                             int pos = pairs.BinarySearch(new InputOutput<T>(term, default));
                             if (Asserts.Enabled && !(pos < 0))
@@ -655,19 +655,19 @@ public class FSTTester<T> : JUnitAssert
                     {
                         if (LuceneTestCase.Verbose)
                         {
-                            JavaSystem.Out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.Out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].Input) + ")");
                         }
 
-                        isDone = fstEnum.SeekCeil(pairs[upto].input) == null;
+                        isDone = fstEnum.SeekCeil(pairs[upto].Input) == null;
                     }
                     else
                     {
                         if (LuceneTestCase.Verbose)
                         {
-                            JavaSystem.Out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.Out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].Input) + ")");
                         }
 
-                        isDone = fstEnum.SeekFloor(pairs[upto].input) == null;
+                        isDone = fstEnum.SeekFloor(pairs[upto].Input) == null;
                     }
                 }
 
@@ -675,7 +675,7 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (!isDone)
                     {
-                        JavaSystem.Out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
+                        JavaSystem.Out.Println("    got " + InputToString(inputMode, fstEnum.Current.Input));
                     }
                     else
                     {
@@ -691,8 +691,8 @@ public class FSTTester<T> : JUnitAssert
                 else
                 {
                     AssertFalse(isDone);
-                    AssertEquals(pairs[upto].input, fstEnum.Current().input);
-                    AssertTrue(OutputsEqual(pairs[upto].output, fstEnum.Current().output)); /*
+                    AssertEquals(pairs[upto].Input, fstEnum.Current.Input);
+                    AssertTrue(OutputsEqual(pairs[upto].Output, fstEnum.Current.Output)); /*
             if (upto < pairs.size()-1) {
             int tryCount = 0;
             while(tryCount < 10) {

@@ -20,26 +20,26 @@ public class Lucene90PointsReader : PointsReader
     public Lucene90PointsReader(SegmentReadState readState)
     {
         this.readState = readState;
-        string metaFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.MetaExtension);
-        string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.IndexExtension);
-        string dataFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, Lucene90PointsFormat.DataExtension);
+        string metaFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, Lucene90PointsFormat.MetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, Lucene90PointsFormat.IndexExtension);
+        string dataFileName = IndexFileNames.SegmentFileName(readState.SegmentInfo.Name, readState.SegmentSuffix, Lucene90PointsFormat.DataExtension);
         try
         {
-            indexIn = readState.directory.OpenInput(indexFileName, readState.context.WithHints(FileTypeHint.Index));
-            CodecUtil.CheckIndexHeader(indexIn, Lucene90PointsFormat.IndexCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
+            indexIn = readState.Directory.OpenInput(indexFileName, readState.Context.WithHints(FileTypeHint.Index));
+            CodecUtil.CheckIndexHeader(indexIn, Lucene90PointsFormat.IndexCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.SegmentInfo.Id, readState.SegmentSuffix);
             CodecUtil.RetrieveChecksum(indexIn);
             // Points read whole ranges of bytes at once, so pass ReadAdvice.NORMAL to perform readahead.
             // DATA
-            dataIn = readState.directory.OpenInput(dataFileName, readState.context.WithHints(FileTypeHint.Data));
-            CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DataCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
+            dataIn = readState.Directory.OpenInput(dataFileName, readState.Context.WithHints(FileTypeHint.Data));
+            CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DataCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.SegmentInfo.Id, readState.SegmentSuffix);
             CodecUtil.RetrieveChecksum(dataIn);
             long indexLength = -1, dataLength = -1;
-            using (ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput metaIn = readState.Directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
                 {
-                    CodecUtil.CheckIndexHeader(metaIn, Lucene90PointsFormat.MetaCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.segmentInfo.GetId(), readState.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(metaIn, Lucene90PointsFormat.MetaCodecName, Lucene90PointsFormat.VersionStart, Lucene90PointsFormat.VersionCurrent, readState.SegmentInfo.Id, readState.SegmentSuffix);
                     while (true)
                     {
                         int fieldNumber = metaIn.ReadInt();
@@ -87,18 +87,18 @@ public class Lucene90PointsReader : PointsReader
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public override PointValues GetValues(string fieldName)
     {
-        FieldInfo fieldInfo = readState.fieldInfos.FieldInfo(fieldName);
+        FieldInfo fieldInfo = readState.FieldInfos.GetFieldInfo(fieldName);
         if (fieldInfo == null)
         {
             throw new ArgumentException("field=\"" + fieldName + "\" is unrecognized");
         }
 
-        if (fieldInfo.GetPointDimensionCount() == 0)
+        if (fieldInfo.PointDimensionCount == 0)
         {
             throw new ArgumentException("field=\"" + fieldName + "\" did not index point values");
         }
 
-        return readers[fieldInfo.number];
+        return readers[fieldInfo.Number];
     }
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)

@@ -27,10 +27,7 @@ public class FieldsQuery : SrndQuery
         this.fieldOp = fieldOp;
     }
 
-    public override bool IsFieldsSubQueryAcceptable()
-    {
-        return false;
-    }
+    public override bool IsFieldsSubQueryAcceptable => false;
 
     public virtual Lucene.Search.Query MakeLuceneQueryNoBoost(BasicQueryFactory qf)
     {
@@ -68,10 +65,7 @@ public class FieldsQuery : SrndQuery
         return fieldNames;
     }
 
-    public virtual char GetFieldOperator()
-    {
-        return fieldOp;
-    }
+    public virtual char FieldOperator => fieldOp;
 
     public override string ToString()
     {
@@ -89,7 +83,7 @@ public class FieldsQuery : SrndQuery
         while (fni.MoveNext())
         {
             r.Append(fni.Current);
-            r.Append(GetFieldOperator());
+            r.Append(FieldOperator);
         }
     }
 }

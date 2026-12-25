@@ -8,7 +8,7 @@ using static Lucene.Tests.Util.LuceneTestCaseParent;
 
 namespace Lucene.Tests.Util;
 
-record TestEnvInfo(string codec, string similarity, string locale, string timeZone)
+record TestEnvInfo(string Codec, string Similarity, string Locale, string TimeZone)
 {
     internal static readonly string TestEnvLead = "NOTE: test environment is:";
     internal static readonly string TestReproLead = "NOTE: reproduce with:";
@@ -23,7 +23,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     {
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
-        pw.Println((TestEnvLead + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
+        pw.Println((TestEnvLead + " codec=" + Codec) + (", sim=" + Similarity) + (", locale=" + Locale) + (", timezone=" + TimeZone));
         pw.Println("NOTE: " + (JavaSystem.GetProperty("os.name") + " ") + (JavaSystem.GetProperty("os.version") + " ") + (JavaSystem.GetProperty("os.arch") + "/" + JavaSystem.GetProperty("java.vendor")) + (" " + JavaSystem.GetProperty("java.version")) + (" " + (Constants.JreIs64bit ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));
         pw.Flush();
         return sw.ToString();
@@ -65,14 +65,14 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
         // Environment.
         if (!TestLineDocsFile.Equals(DefaultLineDocsFile))
             AddVmOpt(b, "tests.linedocsfile", TestLineDocsFile);
-        if (locale != null)
+        if (Locale != null)
         {
-            AddVmOpt(b, "tests.locale", locale);
+            AddVmOpt(b, "tests.locale", Locale);
         }
 
-        if (timeZone != null)
+        if (TimeZone != null)
         {
-            AddVmOpt(b, "tests.timezone", timeZone);
+            AddVmOpt(b, "tests.timezone", TimeZone);
         }
 
         if (TestAssertsEnabled)

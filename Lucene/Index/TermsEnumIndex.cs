@@ -19,17 +19,17 @@ internal class TermsEnumIndex
     internal static long Prefix8ToComparableUnsignedLong(BytesRef term)
     {
         // Use Big Endian so that longs are comparable
-        if (term.length >= sizeof(long))
+        if (term.Length >= sizeof(long))
         {
-            return (long)BitUtil.VhBeLong.Get(term.bytes, term.offset);
+            return (long)BitUtil.VhBeLong.Get(term.Bytes, term.Offset);
         }
         else
         {
             long l;
             int o;
-            if (sizeof(int) <= term.length)
+            if (sizeof(int) <= term.Length)
             {
-                l = (int)BitUtil.VhBeInt.Get(term.bytes, term.offset);
+                l = (int)BitUtil.VhBeInt.Get(term.Bytes, term.Offset);
                 o = sizeof(int);
             }
             else
@@ -38,18 +38,18 @@ internal class TermsEnumIndex
                 o = 0;
             }
 
-            if (o + sizeof(short) <= term.length)
+            if (o + sizeof(short) <= term.Length)
             {
-                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)BitUtil.VhBeShort.Get(term.bytes, term.offset + o));
+                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)BitUtil.VhBeShort.Get(term.Bytes, term.Offset + o));
                 o += sizeof(short);
             }
 
-            if (o < term.length)
+            if (o < term.Length)
             {
-                l = (l << (sizeof(byte) * 8)) | (long)(ulong)term.bytes[term.offset + o];
+                l = (l << (sizeof(byte) * 8)) | (long)(ulong)term.Bytes[term.Offset + o];
             }
 
-            l <<= (sizeof(long) - term.length) << 3;
+            l <<= (sizeof(long) - term.Length) << 3;
             return l;
         }
     }
@@ -64,28 +64,27 @@ internal class TermsEnumIndex
         this.subIndex = subIndex;
     }
 
-    internal virtual BytesRef Term()
+    internal virtual BytesRef Term
     {
-        return currentTerm;
-    }
-
-    private void SetTerm(BytesRef term)
-    {
-        currentTerm = term;
-        if (currentTerm == null)
+        get => currentTerm;
+        private set
         {
-            currentTermPrefix8 = 0;
-        }
-        else
-        {
-            currentTermPrefix8 = Prefix8ToComparableUnsignedLong(currentTerm);
+            currentTerm = value;
+            if (currentTerm == null)
+            {
+                currentTermPrefix8 = 0;
+            }
+            else
+            {
+                currentTermPrefix8 = Prefix8ToComparableUnsignedLong(currentTerm);
+            }
         }
     }
 
     internal virtual BytesRef Next()
     {
         BytesRef term = termsEnum.Next();
-        SetTerm(term);
+        Term = term;
         return term;
     }
 
@@ -94,11 +93,11 @@ internal class TermsEnumIndex
         TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
         if (status == SeekStatus.End)
         {
-            SetTerm(null);
+            Term = null;
         }
         else
         {
-            SetTerm(termsEnum.Term());
+            Term = termsEnum.Term;
         }
 
         return status;
@@ -109,11 +108,11 @@ internal class TermsEnumIndex
         bool found = termsEnum.SeekExact(term);
         if (found)
         {
-            SetTerm(termsEnum.Term());
+            Term = termsEnum.Term;
         }
         else
         {
-            SetTerm(null);
+            Term = null;
         }
 
         return found;
@@ -122,7 +121,7 @@ internal class TermsEnumIndex
     internal virtual void SeekExact(long ord)
     {
         termsEnum.SeekExact(ord);
-        SetTerm(termsEnum.Term());
+        Term = termsEnum.Term;
     }
 
     internal virtual void Reset(TermsEnumIndex tei)
@@ -137,12 +136,12 @@ internal class TermsEnumIndex
         if (currentTermPrefix8 != that.currentTermPrefix8)
         {
             int cmp = LongUtils.CompareUnsigned(currentTermPrefix8, that.currentTermPrefix8);
-            if (Asserts.Enabled && !(Integer.Signum(cmp) == Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length))))
+            if (Asserts.Enabled && !(Integer.Signum(cmp) == Integer.Signum(Arrays.CompareUnsigned(currentTerm.Bytes, currentTerm.Offset, currentTerm.Offset + currentTerm.Length, that.currentTerm.Bytes, that.currentTerm.Offset, that.currentTerm.Offset + that.currentTerm.Length))))
                 throw new InvalidOperationException("Integer.Signum(cmp)==Integer.Signum(Arrays.CompareUnsigned(currentTerm.bytes,currentTerm.offset,currentTerm.offset+currentTerm.length,that.currentTerm.bytes,that.currentTerm.offset,that.currentTerm.offset+that.currentTerm.length))");
             return cmp;
         }
 
-        return Arrays.CompareUnsigned(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.currentTerm.bytes, that.currentTerm.offset, that.currentTerm.offset + that.currentTerm.length);
+        return Arrays.CompareUnsigned(currentTerm.Bytes, currentTerm.Offset, currentTerm.Offset + currentTerm.Length, that.currentTerm.Bytes, that.currentTerm.Offset, that.currentTerm.Offset + that.currentTerm.Length);
     }
 
     public override string ToString()
@@ -159,7 +158,7 @@ internal class TermsEnumIndex
         internal long termPrefix8;
         internal virtual void CopyFrom(TermsEnumIndex tei)
         {
-            term.CopyBytes(tei.Term());
+            term.CopyBytes(tei.Term);
             termPrefix8 = tei.currentTermPrefix8;
         }
     }
@@ -171,6 +170,6 @@ internal class TermsEnumIndex
             return false;
         }
 
-        return Arrays.Equals(currentTerm.bytes, currentTerm.offset, currentTerm.offset + currentTerm.length, that.term.Bytes(), 0, that.term.Length());
+        return Arrays.Equals(currentTerm.Bytes, currentTerm.Offset, currentTerm.Offset + currentTerm.Length, that.term.Bytes, 0, that.term.Length);
     }
 }

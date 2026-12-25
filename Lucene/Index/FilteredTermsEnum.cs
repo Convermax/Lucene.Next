@@ -123,25 +123,13 @@ public abstract class FilteredTermsEnum : TermsEnum
     /// Returns the related attributes, the returned <see cref="AttributeSource"/> is shared with the
     /// delegate <c>TermsEnum</c>.
     /// </summary>
-    public override AttributeSource Attributes()
-    {
-        return tenum.Attributes();
-    }
+    public override AttributeSource Attributes => tenum.Attributes;
 
-    public override BytesRef Term()
-    {
-        return tenum.Term();
-    }
+    public override BytesRef Term => tenum.Term;
 
-    public override int DocFreq()
-    {
-        return tenum.DocFreq();
-    }
+    public override int DocFreq => tenum.DocFreq;
 
-    public override long TotalTermFreq()
-    {
-        return tenum.TotalTermFreq();
-    }
+    public override long TotalTermFreq => tenum.TotalTermFreq;
 
     /// <summary>
     /// This enum does not support seeking!
@@ -179,19 +167,16 @@ public abstract class FilteredTermsEnum : TermsEnum
         throw new NotSupportedException(GetType().GetName() + " does not support seeking");
     }
 
-    public override long Ord()
+    public override long Ord => tenum.Ord;
+
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
-        return tenum.Ord();
+        return tenum.GetPostings(reuse, flags);
     }
 
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
-        return tenum.Postings(reuse, flags);
-    }
-
-    public override ImpactsEnum Impacts(int flags)
-    {
-        return tenum.Impacts(flags);
+        return tenum.GetImpacts(flags);
     }
 
     /// <summary>
@@ -206,11 +191,11 @@ public abstract class FilteredTermsEnum : TermsEnum
     /// <summary>
     /// Returns the filtered enums term state
     /// </summary>
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         if (Asserts.Enabled && !(tenum != null))
             throw new InvalidOperationException("tenum!=null");
-        return tenum.TermState();
+        return tenum.GetTermState();
     }
 
     public override BytesRef Next()
@@ -236,7 +221,7 @@ public abstract class FilteredTermsEnum : TermsEnum
                     return null;
                 }
 
-                actualTerm = tenum.Term(); // System.out.println("  got term=" + actualTerm.utf8ToString());
+                actualTerm = tenum.Term; // System.out.println("  got term=" + actualTerm.utf8ToString());
             }
             else
             {

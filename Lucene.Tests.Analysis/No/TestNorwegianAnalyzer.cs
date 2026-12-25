@@ -32,7 +32,7 @@ public class TestNorwegianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("havnedistriktene"), false);
-        Analyzer a = new NorwegianAnalyzer(NorwegianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new NorwegianAnalyzer(NorwegianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "havnedistriktene", "havnedistriktene");
         CheckOneTerm(a, "havnedistrikter", "havnedistrikt");
         a.Dispose();

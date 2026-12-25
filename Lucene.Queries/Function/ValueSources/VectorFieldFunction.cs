@@ -18,7 +18,7 @@ public abstract class VectorFieldFunction : FunctionValues
     protected abstract DocIdSetIterator GetVectorIterator();
     public override string ToString(int doc)
     {
-        return valueSource.Description() + StrVal(doc);
+        return valueSource.Description + StrVal(doc);
     }
 
     public override bool Exists(int doc)
@@ -29,7 +29,7 @@ public abstract class VectorFieldFunction : FunctionValues
         }
 
         lastDocID = doc;
-        int curDocID = GetVectorIterator().DocID();
+        int curDocID = GetVectorIterator().DocID;
         if (doc > curDocID)
         {
             curDocID = GetVectorIterator().Advance(doc);
@@ -47,10 +47,10 @@ public abstract class VectorFieldFunction : FunctionValues
     /// This API is experimental and might change in incompatible ways in the next release.</remarks>
     internal static void CheckField(LeafReader @in, string field, VectorEncoding expectedEncoding)
     {
-        FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = @in.FieldInfos.GetFieldInfo(field);
         if (fi != null)
         {
-            VectorEncoding? actual = fi.HasVectorValues() ? fi.GetVectorEncoding() : null;
+            VectorEncoding? actual = fi.HasVectorValues ? fi.VectorEncoding : null;
             if (expectedEncoding != actual)
             {
                 throw new InvalidOperationException("Unexpected vector encoding (" + actual?.Name() + ") for field " + field + "(expected=" + expectedEncoding.Name() + ")");

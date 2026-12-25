@@ -26,20 +26,20 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        int numDocs = reader.NumDocs();
+        int numDocs = reader.NumDocs;
         ScoreDoc[] results;
         IList<BytesRef> terms = new List<BytesRef>();
         terms.Add(new BytesRef("5"));
-        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
+        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).ScoreDocs;
         AssertEquals("Must match nothing", 0, results.Length);
         terms = new List<BytesRef>();
         terms.Add(new BytesRef("10"));
-        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
+        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).ScoreDocs;
         AssertEquals("Must match 1", 1, results.Length);
         terms = new List<BytesRef>();
         terms.Add(new BytesRef("10"));
         terms.Add(new BytesRef("20"));
-        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).scoreDocs;
+        results = searcher.Search(SortedDocValuesField.NewSlowSetQuery(fieldName, terms), numDocs).ScoreDocs;
         AssertEquals("Must match 2", 2, results.Length);
         reader.Dispose();
         rd.Dispose();
@@ -87,8 +87,8 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.No));
-                doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
+                doc.Add(new StringField(term.Field, term.Text, Field.Store.No));
+                doc.Add(new SortedDocValuesField(term.Field, new BytesRef(term.Text)));
                 iw.AddDocument(doc);
             }
 
@@ -101,7 +101,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             IndexReader reader = iw.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             iw.Dispose();
-            if (reader.NumDocs() == 0)
+            if (reader.NumDocs == 0)
             {
                 // may occasionally happen if all documents got the same term
                 IOUtils.Dispose(reader, dir);
@@ -128,7 +128,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 IList<BytesRef> bytesTerms = new List<BytesRef>();
                 foreach (Term term in queryTerms)
                 {
-                    bytesTerms.Add(term.Bytes());
+                    bytesTerms.Add(term.Bytes);
                 }
 
                 Query q2 = new BoostQuery(SortedDocValuesField.NewSlowSetQuery("f", bytesTerms), boost);
@@ -160,8 +160,8 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             {
                 Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
-                doc.Add(new StringField(term.Field(), term.Text(), Field.Store.No));
-                doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
+                doc.Add(new StringField(term.Field, term.Text, Field.Store.No));
+                doc.Add(new SortedDocValuesField(term.Field, new BytesRef(term.Text)));
                 iw.AddDocument(doc);
             }
 
@@ -174,7 +174,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
             IndexReader reader = iw.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             iw.Dispose();
-            if (reader.NumDocs() == 0)
+            if (reader.NumDocs == 0)
             {
                 // may occasionally happen if all documents got the same term
                 IOUtils.Dispose(reader, dir);
@@ -201,7 +201,7 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 IList<BytesRef> bytesTerms = new List<BytesRef>();
                 foreach (Term term in queryTerms)
                 {
-                    bytesTerms.Add(term.Bytes());
+                    bytesTerms.Add(term.Bytes);
                 }
 
                 Query q2 = new BoostQuery(SortedDocValuesField.NewSlowSetQuery("f", bytesTerms), boost);
@@ -221,16 +221,16 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
 
     private void AssertSameMatches(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+        for (int i = 0; i < td1.ScoreDocs.Length; ++i)
         {
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
+                AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-7);
             }
         }
     }

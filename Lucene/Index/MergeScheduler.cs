@@ -67,18 +67,15 @@ public abstract class MergeScheduler : IDisposable
     /// with <see cref="Message(string)"/>:
     ///
     /// <code>
-    /// if (verbose()) {
+    /// if (IsVerbose) {
     ///   message(&quot;your message&quot;);
     /// }
     /// </code>
     /// </summary>
-    internal virtual bool Verbose()
-    {
-        return infoStream != null && infoStream.IsEnabled("MS");
-    }
+    internal virtual bool IsVerbose => infoStream != null && infoStream.IsEnabled("MS");
 
     /// <summary>
-    /// Outputs the given message - this method assumes <see cref="Verbose()"/> was called and returned
+    /// Outputs the given message - this method assumes <see cref="IsVerbose"/> was called and returned
     /// true.
     /// </summary>
     internal virtual void Message(string message)
@@ -104,7 +101,7 @@ public abstract class MergeScheduler : IDisposable
         /// <summary>
         /// Expert: returns true if there are merges waiting to be scheduled.
         /// </summary>
-        bool HasPendingMerges();
+        bool HasPendingMerges { get; }
         /// <summary>
         /// Merges the indicated segments, replacing them in the stack with a single segment.
         /// </summary>

@@ -37,14 +37,14 @@ internal class TermVectorsConsumer : TermsHash
     {
         if (writer != null)
         {
-            int numDocs = state.segmentInfo.MaxDoc();
+            int numDocs = state.SegmentInfo.MaxDoc;
             if (Asserts.Enabled && !(numDocs > 0))
                 throw new InvalidOperationException("numDocs>0");
             // At least one doc in this run had term vectors enabled
             try
             {
                 Fill(numDocs);
-                if (Asserts.Enabled && !(state.segmentInfo != null))
+                if (Asserts.Enabled && !(state.SegmentInfo != null))
                     throw new InvalidOperationException("state.segmentInfo!=null");
                 writer.Finish(numDocs);
             }
@@ -73,7 +73,7 @@ internal class TermVectorsConsumer : TermsHash
         if (writer == null)
         {
             IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
-            writer = codec.TermVectorsFormat().VectorsWriter(directory, info, context);
+            writer = codec.TermVectorsFormat.GetVectorsWriter(directory, info, context);
             lastDocID = 0;
             accountable = writer;
         }

@@ -23,7 +23,7 @@ public class IntervalQueryNodeBuilder : IStandardQueryBuilder
 {
     public virtual Query Build(IQueryNode queryNode)
     {
-        return ((IntervalQueryNode)(queryNode)).GetQuery();
+        return ((IntervalQueryNode)(queryNode)).Query;
     }
 
     object Lucene.QueryParsers.Flexible.Core.Builders.IQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

@@ -50,7 +50,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
 
     protected override Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
-        FileSystemInfo lockDir = dir.GetDirectory();
+        FileSystemInfo lockDir = dir.Directory;
         // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
@@ -86,7 +86,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
 
         // used as a best-effort check, to see if the underlying file has changed
-        FileTime creationTime = Files.ReadAttributes(realPath, typeof(BasicFileAttributes)).CreationTime();
+        FileTime creationTime = Files.ReadAttributes(realPath, typeof(BasicFileAttributes)).CreationTime;
         if (LockHeld.Add(realPath.ToString()))
         {
             NativeFSLock @lock = null;
@@ -176,14 +176,14 @@ public sealed class NativeFSLockFactory : FSLockFactory
             }
 
             // check our lock wasn't invalidated.
-            if (!@lock.IsValid())
+            if (!@lock.IsValid)
             {
                 throw new ObjectDisposedException("FileLock invalidated by an external force: " + this);
             }
 
             // try to validate the underlying file descriptor.
             // this will throw IOException if something is wrong.
-            long size = channel.Count();
+            long size = channel.Count;
             if (size != 0)
             {
                 throw new ObjectDisposedException("Unexpected lock file size: " + size + ", (lock=" + this + ")");
@@ -192,7 +192,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
             // try to validate the backing file name, that it still exists,
             // and has the same creation time as when we obtained the lock.
             // if it differs, someone deleted our lock file (and we are ineffective)
-            FileTime ctime = Files.ReadAttributes(path, typeof(BasicFileAttributes)).CreationTime();
+            FileTime ctime = Files.ReadAttributes(path, typeof(BasicFileAttributes)).CreationTime;
             if (!creationTime.Equals(ctime))
             {
                 throw new ObjectDisposedException("Underlying file changed by an external force at " + ctime + ", (lock=" + this + ")");

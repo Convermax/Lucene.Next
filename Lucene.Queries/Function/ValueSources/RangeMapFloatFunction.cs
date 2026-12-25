@@ -29,10 +29,7 @@ public class RangeMapFloatFunction : ValueSource
         this.defaultVal = def;
     }
 
-    public override string Description()
-    {
-        return "map(" + source.Description() + "," + JavaText.Format(min) + "," + JavaText.Format(max) + "," + target.Description() + "," + (defaultVal == null ? "null" : defaultVal.Description()) + ")";
-    }
+    public override string Description => "map(" + source.Description + "," + JavaText.Format(min) + "," + JavaText.Format(max) + "," + target.Description + "," + (defaultVal == null ? "null" : defaultVal.Description) + ")";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {

@@ -12,7 +12,7 @@ namespace Lucene.Tests.Index;
 
 public class RandomIndexWriter : IDisposable
 {
-    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.IndexWriterAccess;
     public readonly IndexWriter w;
     private readonly Random r;
     internal int docCount;
@@ -54,9 +54,9 @@ public class RandomIndexWriter : IDisposable
     /// </summary>
     public static IndexWriter MockIndexWriter(Random r, Directory dir, IndexWriterConfig conf, TestPoint testPoint)
     {
-        conf.SetInfoStream(new TestPointInfoStream(conf.GetInfoStream(), testPoint));
+        conf.SetInfoStream(new TestPointInfoStream(conf.InfoStream, testPoint));
         DirectoryReader reader = null;
-        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.GetOpenMode() != OpenMode.Create)
+        if (r.NextBoolean() && DirectoryReader.IndexExists(dir) && conf.OpenMode != OpenMode.Create)
         {
             if (LuceneTestCase.Verbose)
             {
@@ -64,7 +64,7 @@ public class RandomIndexWriter : IDisposable
             }
 
             reader = DirectoryReader.Open(dir);
-            conf.SetIndexCommit(reader.GetIndexCommit());
+            conf.SetIndexCommit(reader.IndexCommit);
         }
 
         IndexWriter iw;
@@ -98,10 +98,7 @@ public class RandomIndexWriter : IDisposable
         {
         }
 
-        protected override bool IsEnableTestPoints()
-        {
-            return true;
-        }
+        protected override bool IsEnableTestPoints => true;
     }
 
     /// <summary>
@@ -147,11 +144,11 @@ public class RandomIndexWriter : IDisposable
         }
 
         w = MockIndexWriter(dir, c, r);
-        config = w.GetConfig();
+        config = w.Config;
         flushAt = TestUtil.NextInt(r, 10, 1000);
         if (closeAnalyzer)
         {
-            analyzer = w.GetAnalyzer();
+            analyzer = w.Analyzer;
         }
         else
         {
@@ -165,7 +162,7 @@ public class RandomIndexWriter : IDisposable
 
         // Make sure we sometimes test indices that don't get
         // any forced merges:
-        doRandomForceMerge = !(c.GetMergePolicy() is NoMergePolicy) && r.NextBoolean();
+        doRandomForceMerge = !(c.MergePolicy is NoMergePolicy) && r.NextBoolean();
     }
 
     /// <summary>
@@ -317,7 +314,7 @@ public class RandomIndexWriter : IDisposable
         long seqNo;
         if (UseSoftDeletes())
         {
-            seqNo = w.SoftUpdateDocuments(delTerm, docs, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+            seqNo = w.SoftUpdateDocuments(delTerm, docs, new NumericDocValuesField(config.SoftDeletesField, 1));
         }
         else
         {
@@ -354,11 +351,11 @@ public class RandomIndexWriter : IDisposable
         {
             if (r.NextInt(5) == 3)
             {
-                seqNo = w.SoftUpdateDocuments(t, (IEnumerable<IEnumerable<IIndexableField>>)Arrays.AsList(doc), new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocuments(t, (IEnumerable<IEnumerable<IIndexableField>>)Arrays.AsList(doc), new NumericDocValuesField(config.SoftDeletesField, 1));
             }
             else
             {
-                seqNo = w.SoftUpdateDocument(t, (IEnumerable<IIndexableField>)doc, new NumericDocValuesField(config.GetSoftDeletesField(), 1));
+                seqNo = w.SoftUpdateDocument(t, (IEnumerable<IIndexableField>)doc, new NumericDocValuesField(config.SoftDeletesField, 1));
             }
         }
         else
@@ -561,7 +558,7 @@ public class RandomIndexWriter : IDisposable
                 }
 
                 w.ForceMerge(limit);
-                if (limit == 1 || (config.GetMergePolicy() is TieredMergePolicy) == false)
+                if (limit == 1 || (config.MergePolicy is TieredMergePolicy) == false)
                 {
                     if (Asserts.Enabled && !(!doRandomForceMergeAssert || IndexWriterAccess.GetSegmentCount(w) <= limit))
                         throw new InvalidOperationException("limit=" + limit + " actual=" + IndexWriterAccess.GetSegmentCount(w));
@@ -613,10 +610,10 @@ public class RandomIndexWriter : IDisposable
             w.Commit();
             if (r.NextBoolean())
             {
-                DirectoryReader reader = DirectoryReader.Open(w.GetDirectory());
-                if (config.GetSoftDeletesField() != null)
+                DirectoryReader reader = DirectoryReader.Open(w.Directory);
+                if (config.SoftDeletesField != null)
                 {
-                    return new SoftDeletesDirectoryReaderWrapper(reader, config.GetSoftDeletesField());
+                    return new SoftDeletesDirectoryReaderWrapper(reader, config.SoftDeletesField);
                 }
                 else
                 {
@@ -649,7 +646,7 @@ public class RandomIndexWriter : IDisposable
             if (getReaderCalled == false && r.NextInt(8) == 2 && IndexWriterAccess.IsClosed(w) == false)
             {
                 DoRandomForceMerge();
-                if (config.GetCommitOnClose() == false)
+                if (config.CommitOnClose == false)
                 {
                     // index may have changed, must commit the changes, or otherwise they are discarded by the
                     // call to close()

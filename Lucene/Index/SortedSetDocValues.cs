@@ -24,7 +24,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
 
     /// <summary>
     /// Returns the next ordinal for the current document. It is illegal to call this method after
-    /// <c>AdvanceExact(int)</c> returned <c>false</c>. It is illegal to call this more than <see cref="DocValueCount()"/> times for the currently-positioned doc.
+    /// <c>AdvanceExact(int)</c> returned <c>false</c>. It is illegal to call this more than <see cref="DocValueCount"/> times for the currently-positioned doc.
     /// </summary>
     /// <returns>next ordinal for the document. ordinals are dense, start at 0, then increment by 1 for
     ///     the next value in sorted order.</returns>
@@ -33,7 +33,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
     /// Retrieves the number of unique ords for the current document. This must always be greater than
     /// zero. It is illegal to call this method after <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>
-    public abstract int DocValueCount();
+    public abstract int DocValueCount { get; }
     /// <summary>
     /// Retrieves the value for the specified ordinal. The returned <see cref="BytesRef"/> may be re-used
     /// across calls to lookupOrd so make sure to copy it if you
@@ -47,7 +47,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
     /// </summary>
     /// <returns>number of unique values in this SortedDocValues. This is also equivalent to one plus
     ///     the maximum ordinal.</returns>
-    public abstract long GetValueCount();
+    public abstract long ValueCount { get; }
     /// <summary>
     /// If <c>key</c> exists, returns its ordinal, else returns <c>-insertionPoint-1</c>, like <c>Arrays.binarySearch</c>.
     /// </summary>
@@ -55,7 +55,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
     public virtual long LookupTerm(BytesRef key)
     {
         long low = 0;
-        long high = GetValueCount() - 1;
+        long high = ValueCount - 1;
         while (low <= high)
         {
             long mid = (low + high) >>> 1;
@@ -81,29 +81,29 @@ public abstract class SortedSetDocValues : DocValuesIterator
     }
 
     /// <summary>
-    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values. The enum supports <see cref="Lucene.Index.TermsEnum.Ord()"/> and
+    /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values. The enum supports <see cref="Lucene.Index.TermsEnum.Ord"/> and
     /// <see cref="Lucene.Index.TermsEnum.SeekExact(long)"/>.
     /// </summary>
-    public virtual TermsEnum TermsEnum()
+    public virtual TermsEnum GetTermsEnum()
     {
         return new SortedSetDocValuesTermsEnum(this);
     }
 
     /// <summary>
     /// Returns a <see cref="Lucene.Index.TermsEnum"/> over the values, filtered by a <see cref="CompiledAutomaton"/> The enum
-    /// supports <see cref="Lucene.Index.TermsEnum.Ord()"/>.
+    /// supports <see cref="Lucene.Index.TermsEnum.Ord"/>.
     /// </summary>
     public virtual TermsEnum Intersect(CompiledAutomaton automaton)
     {
-        TermsEnum @in = TermsEnum();
-        switch (automaton.type)
+        TermsEnum @in = GetTermsEnum();
+        switch (automaton.Type)
         {
             case CompiledAutomaton.AutomatonType.None:
                 return Index.TermsEnum.Empty;
             case CompiledAutomaton.AutomatonType.All:
                 return @in;
             case CompiledAutomaton.AutomatonType.Single:
-                return new SingleTermsEnum(@in, automaton.term);
+                return new SingleTermsEnum(@in, automaton.Term);
             case CompiledAutomaton.AutomatonType.Normal:
                 return new AutomatonTermsEnum(@in, automaton);
             default:

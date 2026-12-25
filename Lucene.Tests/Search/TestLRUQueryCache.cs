@@ -93,8 +93,8 @@ public class TestLRUQueryCache : LuceneTestCase
         public override IndexSearcher NewSearcher(IndexReader reader, IndexReader previous)
         {
             IndexSearcher searcher = new IndexSearcher(reader);
-            searcher.SetQueryCachingPolicy(MaybeCachePolicy);
-            searcher.SetQueryCache(queryCache);
+            searcher.QueryCachingPolicy = MaybeCachePolicy;
+            searcher.QueryCache = queryCache;
             return searcher;
         }
 
@@ -166,10 +166,13 @@ public class TestLRUQueryCache : LuceneTestCase
         {
         }
 
-        public override ScoreMode ScoreMode()
+        public override ScoreMode ScoreMode
         {
-            // will not use the cache because of scores
-            return Lucene.Search.ScoreMode.Complete;
+            get
+            {
+                // will not use the cache because of scores
+                return Lucene.Search.ScoreMode.Complete;
+            }
         }
     }
 
@@ -246,8 +249,8 @@ public class TestLRUQueryCache : LuceneTestCase
         using DirectoryReader reader = w.GetReader();
         using LRUQueryCache queryCache = new LRUQueryCache(int.MaxValue, long.MaxValue, (_) => true, Float.PositiveInfinity, 4, null);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         int numIterations = 200;
         int numQueryThreads = 4;
         CountDownLatch startLatch = new CountDownLatch(1);
@@ -311,11 +314,11 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertTrue(queryDoneLatch.Await(60, TimeUnit.Seconds));
         running.Set(false);
         cleanupThread.Join(5000);
-        AssertFalse("cleanup thread should have stopped", cleanupThread.IsAlive());
+        AssertFalse("cleanup thread should have stopped", cleanupThread.IsAlive);
         foreach (ThreadWrapper thread in queryThreads)
         {
             thread.Join(5000);
-            AssertFalse("query thread should have stopped", thread.IsAlive());
+            AssertFalse("query thread should have stopped", thread.IsAlive);
         }
 
         if (error.Get() != null)
@@ -325,8 +328,8 @@ public class TestLRUQueryCache : LuceneTestCase
 
         // Sanity check: entries were cached, and cleanUp() removed the cleared ones
         queryCache.CleanUp();
-        AssertTrue("nothing was cached", queryCache.GetCacheCount() > 0);
-        AssertTrue("cleanUp removed nothing", queryCache.GetEvictionCount() > 0);
+        AssertTrue("nothing was cached", queryCache.CacheCount > 0);
+        AssertTrue("cleanUp removed nothing", queryCache.EvictionCount > 0);
         queryCache.AssertConsistent();
     }
 
@@ -345,7 +348,7 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(doc);
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        int segmentCount = reader.Leaves().Count;
+        int segmentCount = reader.Leaves.Count;
         ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, new DefaultCleanUpThreadFactory());
         LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters = new LRUQueryCache.CacheCleanUpParameters(1000000, scheduledThreadPoolExecutor);
         LRUQueryCache queryCache = new LRUQueryCache(segmentCount * 2, 100000, (_) => true, Float.PositiveInfinity, 1, cacheCleanUpParameters);
@@ -353,12 +356,12 @@ public class TestLRUQueryCache : LuceneTestCase
         Query red = new TermQuery(new Term("color", "red"));
         Query green = new TermQuery(new Term("color", "green"));
         AssertEquals(Collections.EmptyList<Query>(), queryCache.CachedQueries());
-        searcher.SetQueryCache(queryCache);
+        searcher.QueryCache = queryCache;
         // the filter is not cached on any segment: no changes
-        searcher.SetQueryCachingPolicy(NeverCache);
+        searcher.QueryCachingPolicy = NeverCache;
         searcher.Search(new ConstantScoreQuery(green), 1);
         AssertEquals(Collections.EmptyList<Query>(), queryCache.CachedQueries());
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         searcher.Search(new ConstantScoreQuery(red), 1);
         if (!Objects.Equals(queryCache.CachedQueries(), Collections.EmptyList<Query>()))
         {
@@ -411,7 +414,7 @@ public class TestLRUQueryCache : LuceneTestCase
             AssertEquals(Arrays.AsList(blue, green), queryCache.CachedQueries());
         }
 
-        searcher.SetQueryCachingPolicy(NeverCache);
+        searcher.QueryCachingPolicy = NeverCache;
         searcher.Search(new ConstantScoreQuery(red), 1);
         AssertEquals(Arrays.AsList(blue, green), queryCache.CachedQueries());
         reader.Dispose();
@@ -440,8 +443,8 @@ public class TestLRUQueryCache : LuceneTestCase
         // different instance yet equal
         Query query2 = new TermQuery(new Term("color", "blue"));
         LRUQueryCache queryCache = new LRUQueryCache(int.MaxValue, long.MaxValue, (_) => true, 1);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         searcher.Search(new BoostQuery(new ConstantScoreQuery(query1), Random().NextFloat()), 1);
         AssertEquals(1, queryCache.CachedQueries().Count);
         queryCache.ClearQuery(query2);
@@ -483,8 +486,8 @@ public class TestLRUQueryCache : LuceneTestCase
             using (DirectoryReader reader = w.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                searcher.SetQueryCache(queryCache);
-                searcher.SetQueryCachingPolicy(MaybeCachePolicy);
+                searcher.QueryCache = queryCache;
+                searcher.QueryCachingPolicy = MaybeCachePolicy;
                 for (int i = 0; i < 3; ++i)
                 {
                     Query query = new TermQuery(new Term("color", RandomPicks.RandomFrom(Random(), colors)));
@@ -493,7 +496,7 @@ public class TestLRUQueryCache : LuceneTestCase
             }
 
             queryCache.AssertConsistent();
-            AssertEquals(RamUsageTester.RamUsed(queryCache, acc), queryCache.RamBytesUsed());
+            AssertEquals(RamUsageTester.RamUsed(queryCache, acc), queryCache.RamBytesUsed);
         }
 
         w.Dispose();
@@ -507,7 +510,7 @@ public class TestLRUQueryCache : LuceneTestCase
         {
             if (o is DocIdSet)
             {
-                return ((DocIdSet)o).RamBytesUsed();
+                return ((DocIdSet)o).RamBytesUsed;
             }
 
             if (o is Query)
@@ -575,7 +578,7 @@ public class TestLRUQueryCache : LuceneTestCase
             {
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 return null;
             }
@@ -626,8 +629,8 @@ public class TestLRUQueryCache : LuceneTestCase
 
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         int numQueries = AtLeast(1000);
         for (int i = 0; i < numQueries; ++i)
         {
@@ -635,9 +638,9 @@ public class TestLRUQueryCache : LuceneTestCase
             searcher.Search(new ConstantScoreQuery(query), 1);
         }
 
-        AssertTrue(queryCache.GetCacheCount() > 0);
+        AssertTrue(queryCache.CacheCount > 0);
         long actualRamBytesUsed = RamUsageTester.RamUsed(queryCache, acc);
-        long expectedRamBytesUsed = queryCache.RamBytesUsed();
+        long expectedRamBytesUsed = queryCache.RamBytesUsed;
         // error < 30%
         AssertEquals((double)actualRamBytesUsed, (double)expectedRamBytesUsed, 30.0D * actualRamBytesUsed / 100.0D);
         reader.Dispose();
@@ -652,7 +655,7 @@ public class TestLRUQueryCache : LuceneTestCase
         {
             if (o is DocIdSet)
             {
-                return ((DocIdSet)o).RamBytesUsed();
+                return ((DocIdSet)o).RamBytesUsed;
             }
 
             if (o is Query)
@@ -675,10 +678,7 @@ public class TestLRUQueryCache : LuceneTestCase
     /// </summary>
     private class AccountableDummyQuery : DummyQuery, IAccountable
     {
-        public virtual long RamBytesUsed()
-        {
-            return 10 * QueryDefaultRamBytesUsed;
-        }
+        public virtual long RamBytesUsed => 10 * QueryDefaultRamBytesUsed;
     }
 
     public virtual void TestCachingAccountableQuery()
@@ -695,8 +695,8 @@ public class TestLRUQueryCache : LuceneTestCase
 
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         int numQueries = Random().NextInt(100) + 100;
         for (int i = 0; i < numQueries; ++i)
         {
@@ -706,7 +706,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
         long queryRamBytesUsed = numQueries * (10 * QueryDefaultRamBytesUsed);
         // make sure the query cache reflects the big queries
-        AssertTrue(queryCache.RamBytesUsed() > queryRamBytesUsed);
+        AssertTrue(queryCache.RamBytesUsed > queryRamBytesUsed);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -720,26 +720,26 @@ public class TestLRUQueryCache : LuceneTestCase
         writer.AddDocument(new Document());
         var reader = writer.GetReader();
         var searcher = new IndexSearcher(reader);
-        var queryCache = new LRUQueryCache(16 * reader.Leaves().Count, 10000000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        var queryCache = new LRUQueryCache(16 * reader.Leaves.Count, 10000000, (_) => true, Float.PositiveInfinity);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         queryCache.AssertConsistent();
         var accountableQuery = new AccountableDummyQuery();
         searcher.Count(accountableQuery);
-        LRUQueryCache.QueryCacheKey queryCacheKey = new LRUQueryCache.QueryCacheKey(reader.GetReaderCacheHelper().GetKey(), accountableQuery);
-        var expectedRamBytesUsed = HashtableRamBytesPerEntry + queryCacheKey.RamBytesUsed() +
+        LRUQueryCache.QueryCacheKey queryCacheKey = new LRUQueryCache.QueryCacheKey(reader.ReaderCacheHelper.Key, accountableQuery);
+        var expectedRamBytesUsed = HashtableRamBytesPerEntry + queryCacheKey.RamBytesUsed +
             // The query object is accounted once per distinct query, separately from the per-entry
             // key overhead (here there is a single segment, so a single entry).
-            RamUsageEstimator.SizeOf(accountableQuery, 32) + queryCache.GetChildResources().GetEnumerator().Next().RamBytesUsed();
-        AssertEquals(expectedRamBytesUsed, queryCache.RamBytesUsed());
+            RamUsageEstimator.SizeOf(accountableQuery, 32) + queryCache.GetChildResources().GetEnumerator().Next().RamBytesUsed;
+        AssertEquals(expectedRamBytesUsed, queryCache.RamBytesUsed);
         queryCache.AssertConsistent();
         queryCache.ClearQuery(accountableQuery);
         queryCache.CleanUp();
-        AssertEquals(0, queryCache.RamBytesUsed());
+        AssertEquals(0, queryCache.RamBytesUsed);
         queryCache.AssertConsistent();
-        queryCache.ClearCoreCacheKey(reader.GetContext().Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        queryCache.ClearCoreCacheKey(reader.Context.Leaves[0].Reader.CoreCacheHelper.Key);
         queryCache.CleanUp();
-        AssertEquals(0, queryCache.RamBytesUsed());
+        AssertEquals(0, queryCache.RamBytesUsed);
         queryCache.AssertConsistent();
         reader.Dispose();
         writer.Dispose();
@@ -777,8 +777,8 @@ public class TestLRUQueryCache : LuceneTestCase
             queries[i] = new BoostQuery(new TermQuery(new Term("color", RandomPicks.RandomFrom(Random(), Arrays.AsList("red", "blue", "green", "yellow")))), Random().NextFloat());
         }
 
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(countingPolicy);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = countingPolicy;
         for (int i = 0; i < 20; ++i)
         {
             int idx = Random().NextInt(queries.Length);
@@ -786,7 +786,7 @@ public class TestLRUQueryCache : LuceneTestCase
             Query cacheKey = queries[idx];
             while (cacheKey is BoostQuery)
             {
-                cacheKey = ((BoostQuery)cacheKey).GetQuery();
+                cacheKey = ((BoostQuery)cacheKey).Query;
             }
 
             actualCounts.Put(cacheKey, 1 + actualCounts.GetOrDefault(cacheKey, 0));
@@ -843,75 +843,75 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         DirectoryReader reader = w.GetReader();
-        int segmentCount = reader.Leaves().Count;
+        int segmentCount = reader.Leaves.Count;
         IndexSearcher searcher = new IndexSearcher(reader);
         Query query = new TermQuery(new Term("color", "red"));
         Query query2 = new TermQuery(new Term("color", "blue"));
-        LRUQueryCache.LRUQueryCachePartition[] lruQueryCachePartitions = queryCache.GetLruQueryCacheSegments();
+        LRUQueryCache.LRUQueryCachePartition[] lruQueryCachePartitions = queryCache.LruQueryCacheSegments;
         lruQueryCachePartitions[0].SetMaxSize(segmentCount);
-        searcher.SetQueryCache(queryCache);
+        searcher.QueryCache = queryCache;
         // first pass, lookups without caching that all miss
-        searcher.SetQueryCachingPolicy(NeverCache);
+        searcher.QueryCachingPolicy = NeverCache;
         for (int i = 0; i < 10; ++i)
         {
             searcher.Search(new ConstantScoreQuery(query), 1);
         }
 
-        AssertEquals(10 * segmentCount, queryCache.GetTotalCount());
-        AssertEquals(0, queryCache.GetHitCount());
-        AssertEquals(10 * segmentCount, queryCache.GetMissCount());
-        AssertEquals(0, queryCache.GetCacheCount());
-        AssertEquals(0, queryCache.GetEvictionCount());
-        AssertEquals(0, queryCache.GetCacheSize());
+        AssertEquals(10 * segmentCount, queryCache.TotalCount);
+        AssertEquals(0, queryCache.HitCount);
+        AssertEquals(10 * segmentCount, queryCache.MissCount);
+        AssertEquals(0, queryCache.CacheCount);
+        AssertEquals(0, queryCache.EvictionCount);
+        AssertEquals(0, queryCache.CacheSize);
         // second pass, lookups + caching, only the first one is a miss
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         for (int i = 0; i < 10; ++i)
         {
             searcher.Search(new ConstantScoreQuery(query), 1);
         }
 
-        AssertEquals(20 * segmentCount, queryCache.GetTotalCount());
-        AssertEquals(9 * segmentCount, queryCache.GetHitCount());
-        AssertEquals(11 * segmentCount, queryCache.GetMissCount());
-        AssertEquals(1 * segmentCount, queryCache.GetCacheCount());
-        AssertEquals(0, queryCache.GetEvictionCount());
-        AssertEquals(1 * segmentCount, queryCache.GetCacheSize());
+        AssertEquals(20 * segmentCount, queryCache.TotalCount);
+        AssertEquals(9 * segmentCount, queryCache.HitCount);
+        AssertEquals(11 * segmentCount, queryCache.MissCount);
+        AssertEquals(1 * segmentCount, queryCache.CacheCount);
+        AssertEquals(0, queryCache.EvictionCount);
+        AssertEquals(1 * segmentCount, queryCache.CacheSize);
         // third pass lookups without caching, we only have hits
-        searcher.SetQueryCachingPolicy(NeverCache);
+        searcher.QueryCachingPolicy = NeverCache;
         for (int i = 0; i < 10; ++i)
         {
             searcher.Search(new ConstantScoreQuery(query), 1);
         }
 
-        AssertEquals(30 * segmentCount, queryCache.GetTotalCount());
-        AssertEquals(19 * segmentCount, queryCache.GetHitCount());
-        AssertEquals(11 * segmentCount, queryCache.GetMissCount());
-        AssertEquals(1 * segmentCount, queryCache.GetCacheCount());
-        AssertEquals(0, queryCache.GetEvictionCount());
-        AssertEquals(1 * segmentCount, queryCache.GetCacheSize());
+        AssertEquals(30 * segmentCount, queryCache.TotalCount);
+        AssertEquals(19 * segmentCount, queryCache.HitCount);
+        AssertEquals(11 * segmentCount, queryCache.MissCount);
+        AssertEquals(1 * segmentCount, queryCache.CacheCount);
+        AssertEquals(0, queryCache.EvictionCount);
+        AssertEquals(1 * segmentCount, queryCache.CacheSize);
         // fourth pass with a different filter which will trigger evictions since the size is 1
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         for (int i = 0; i < 10; ++i)
         {
             searcher.Search(new ConstantScoreQuery(query2), 1);
         }
 
-        AssertEquals(40 * segmentCount, queryCache.GetTotalCount());
-        AssertEquals(28 * segmentCount, queryCache.GetHitCount());
-        AssertEquals(12 * segmentCount, queryCache.GetMissCount());
-        AssertEquals(2 * segmentCount, queryCache.GetCacheCount());
-        AssertEquals(1 * segmentCount, queryCache.GetEvictionCount());
-        AssertEquals(1 * segmentCount, queryCache.GetCacheSize());
+        AssertEquals(40 * segmentCount, queryCache.TotalCount);
+        AssertEquals(28 * segmentCount, queryCache.HitCount);
+        AssertEquals(12 * segmentCount, queryCache.MissCount);
+        AssertEquals(2 * segmentCount, queryCache.CacheCount);
+        AssertEquals(1 * segmentCount, queryCache.EvictionCount);
+        AssertEquals(1 * segmentCount, queryCache.CacheSize);
         // now close, causing evictions due to the closing of segment cores
         reader.Dispose();
         w.Dispose();
         queryCache.CleanUp();
-        AssertEquals(40 * segmentCount, queryCache.GetTotalCount());
-        AssertEquals(28 * segmentCount, queryCache.GetHitCount());
-        AssertEquals(12 * segmentCount, queryCache.GetMissCount());
-        AssertEquals(2 * segmentCount, queryCache.GetCacheCount());
-        AssertEquals(2 * segmentCount, queryCache.GetEvictionCount());
-        AssertEquals(0, queryCache.GetCacheSize());
+        AssertEquals(40 * segmentCount, queryCache.TotalCount);
+        AssertEquals(28 * segmentCount, queryCache.HitCount);
+        AssertEquals(12 * segmentCount, queryCache.MissCount);
+        AssertEquals(2 * segmentCount, queryCache.CacheCount);
+        AssertEquals(2 * segmentCount, queryCache.EvictionCount);
+        AssertEquals(0, queryCache.CacheSize);
         dir.Dispose();
         queryCache.Dispose();
     }
@@ -940,20 +940,20 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         DirectoryReader reader1 = w1.GetReader();
-        int segmentCount1 = reader1.Leaves().Count;
+        int segmentCount1 = reader1.Leaves.Count;
         IndexSearcher searcher1 = new IndexSearcher(reader1);
         DirectoryReader reader2 = w2.GetReader();
-        int segmentCount2 = reader2.Leaves().Count;
+        int segmentCount2 = reader2.Leaves.Count;
         IndexSearcher searcher2 = new IndexSearcher(reader2);
         Dictionary<IndexReader.CacheKey, int> indexId = new Dictionary<IndexReader.CacheKey, int>();
-        foreach (LeafReaderContext ctx in reader1.Leaves())
+        foreach (LeafReaderContext ctx in reader1.Leaves)
         {
-            indexId.Put(ctx.Reader().GetCoreCacheHelper().GetKey(), 1);
+            indexId.Put(ctx.Reader.CoreCacheHelper.Key, 1);
         }
 
-        foreach (LeafReaderContext ctx in reader2.Leaves())
+        foreach (LeafReaderContext ctx in reader2.Leaves)
         {
-            indexId.Put(ctx.Reader().GetCoreCacheHelper().GetKey(), 2);
+            indexId.Put(ctx.Reader.CoreCacheHelper.Key, 2);
         }
 
         AtomicInt64 hitCount1 = new AtomicInt64();
@@ -965,15 +965,15 @@ public class TestLRUQueryCache : LuceneTestCase
         ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, new DefaultCleanUpThreadFactory());
         LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters = new LRUQueryCache.CacheCleanUpParameters(10000000, scheduledThreadPoolExecutor);
         LRUQueryCache queryCache = new AnonymousLRUQueryCache(10000, 10000000, (_) => true, 1, 1, cacheCleanUpParameters, indexId, hitCount1, hitCount2, missCount1, missCount2, ramBytesUsage, cacheSize);
-        LRUQueryCache.LRUQueryCachePartition[] lruQueryCachePartitions = queryCache.GetLruQueryCacheSegments();
+        LRUQueryCache.LRUQueryCachePartition[] lruQueryCachePartitions = queryCache.LruQueryCacheSegments;
         lruQueryCachePartitions[0].SetMaxSize(segmentCount1 + segmentCount2);
         Query query = new TermQuery(new Term("color", "red"));
         Query query2 = new TermQuery(new Term("color", "blue"));
         Query query3 = new TermQuery(new Term("color", "green"));
         foreach (IndexSearcher searcher in Arrays.AsList(searcher1, searcher2))
         {
-            searcher.SetQueryCache(queryCache);
-            searcher.SetQueryCachingPolicy(AlwaysCache);
+            searcher.QueryCache = queryCache;
+            searcher.QueryCachingPolicy = AlwaysCache;
         }
 
         // search on searcher1
@@ -982,46 +982,46 @@ public class TestLRUQueryCache : LuceneTestCase
             searcher1.Search(new ConstantScoreQuery(query), 1);
         }
 
-        AssertEquals(9 * segmentCount1, hitCount1.LongValue());
-        AssertEquals(0, hitCount2.LongValue());
-        AssertEquals(segmentCount1, missCount1.LongValue());
-        AssertEquals(0, missCount2.LongValue());
+        AssertEquals(9 * segmentCount1, hitCount1.LongValue);
+        AssertEquals(0, hitCount2.LongValue);
+        AssertEquals(segmentCount1, missCount1.LongValue);
+        AssertEquals(0, missCount2.LongValue);
         // then on searcher2
         for (int i = 0; i < 20; ++i)
         {
             searcher2.Search(new ConstantScoreQuery(query2), 1);
         }
 
-        AssertEquals(9 * segmentCount1, hitCount1.LongValue());
-        AssertEquals(19 * segmentCount2, hitCount2.LongValue());
-        AssertEquals(segmentCount1, missCount1.LongValue());
-        AssertEquals(segmentCount2, missCount2.LongValue());
+        AssertEquals(9 * segmentCount1, hitCount1.LongValue);
+        AssertEquals(19 * segmentCount2, hitCount2.LongValue);
+        AssertEquals(segmentCount1, missCount1.LongValue);
+        AssertEquals(segmentCount2, missCount2.LongValue);
         // now on searcher1 again to trigger evictions
         for (int i = 0; i < 30; ++i)
         {
             searcher1.Search(new ConstantScoreQuery(query3), 1);
         }
 
-        AssertEquals(segmentCount1, queryCache.GetEvictionCount());
-        AssertEquals(38 * segmentCount1, hitCount1.LongValue());
-        AssertEquals(19 * segmentCount2, hitCount2.LongValue());
-        AssertEquals(2 * segmentCount1, missCount1.LongValue());
-        AssertEquals(segmentCount2, missCount2.LongValue());
+        AssertEquals(segmentCount1, queryCache.EvictionCount);
+        AssertEquals(38 * segmentCount1, hitCount1.LongValue);
+        AssertEquals(19 * segmentCount2, hitCount2.LongValue);
+        AssertEquals(2 * segmentCount1, missCount1.LongValue);
+        AssertEquals(segmentCount2, missCount2.LongValue);
         // check that the recomputed stats are the same as those reported by the cache
         // TODO:
-        AssertEquals(queryCache.RamBytesUsed(), +ramBytesUsage.LongValue());
-        AssertEquals(queryCache.GetCacheSize(), cacheSize.LongValue());
+        AssertEquals(queryCache.RamBytesUsed, +ramBytesUsage.LongValue);
+        AssertEquals(queryCache.CacheSize, cacheSize.LongValue);
         reader1.Dispose();
         reader2.Dispose();
         w1.Dispose();
         w2.Dispose();
         queryCache.CleanUp();
-        AssertEquals(queryCache.RamBytesUsed(), ramBytesUsage.LongValue());
-        AssertEquals(0, cacheSize.LongValue());
+        AssertEquals(queryCache.RamBytesUsed, ramBytesUsage.LongValue);
+        AssertEquals(0, cacheSize.LongValue);
         // TODO: fix this
         queryCache.Clear();
-        AssertEquals(0, ramBytesUsage.LongValue());
-        AssertEquals(0, cacheSize.LongValue());
+        AssertEquals(0, ramBytesUsage.LongValue);
+        AssertEquals(0, cacheSize.LongValue);
         dir1.Dispose();
         dir2.Dispose();
         queryCache.Dispose();
@@ -1131,8 +1131,8 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         w.Dispose();
         IQueryCachingPolicy policy = new AnonymousQueryCachingPolicy3(expectedCacheKey);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(policy);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = policy;
         searcher.Search(query.Build(), DummyTotalHitCountCollector.CreateManager());
         reader.Dispose();
         dir.Dispose();
@@ -1172,8 +1172,8 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         w.Dispose();
         LRUQueryCache queryCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
         TermQuery must = new TermQuery(new Term("foo", "bar"));
         TermQuery filter = new TermQuery(new Term("foo", "quux"));
@@ -1205,15 +1205,15 @@ public class TestLRUQueryCache : LuceneTestCase
         int minDocId = Random().NextInt(0, maxDoc - 1);
         int maxDocId = Random().NextInt(minDocId + 1, maxDoc);
         LRUQueryCache.CacheAndCount cacheAndCount = queryCache.CacheImpl(new AnonymousBulkScorer(minDocId, maxDocId), 1000000);
-        AssertEquals(maxDocId - minDocId, cacheAndCount.Count());
-        DocIdSetIterator iterator = cacheAndCount.GetEnumerator();
+        AssertEquals(maxDocId - minDocId, cacheAndCount.Count);
+        DocIdSetIterator iterator = cacheAndCount.GetIterator();
         AssertEquals(minDocId, iterator.Advance(0));
         // docIDRunEnd may return a prefix of the run
-        int runEnd = iterator.DocIDRunEnd();
+        int runEnd = iterator.DocIDRunEnd;
         while (runEnd < maxDocId)
         {
             AssertEquals(runEnd, iterator.Advance(runEnd));
-            runEnd = iterator.DocIDRunEnd();
+            runEnd = iterator.DocIDRunEnd;
         }
 
         AssertEquals(maxDocId, runEnd);
@@ -1238,10 +1238,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return max;
         }
 
-        public override long Cost()
-        {
-            return maxDocId - minDocId;
-        }
+        public override long Cost => maxDocId - minDocId;
     }
 
     public virtual void TestQuerySizeBytesAreCached()
@@ -1257,18 +1254,18 @@ public class TestLRUQueryCache : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             LRUQueryCache queryCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-            searcher.SetQueryCache(queryCache);
-            searcher.SetQueryCachingPolicy(AlwaysCache);
+            searcher.QueryCache = queryCache;
+            searcher.QueryCachingPolicy = AlwaysCache;
             StringBuilder sb = new StringBuilder();
             sb.Append("a".Repeat(100));
             string term = sb.ToString();
             TermQuery termQuery = new TermQuery(new Term("foo", term));
-            LRUQueryCache.QueryCacheKey queryCacheKey = new LRUQueryCache.QueryCacheKey(reader.GetReaderCacheHelper().GetKey(), termQuery);
-            long expectedQueryInBytes = queryCacheKey.RamBytesUsed();
+            LRUQueryCache.QueryCacheKey queryCacheKey = new LRUQueryCache.QueryCacheKey(reader.ReaderCacheHelper.Key, termQuery);
+            long expectedQueryInBytes = queryCacheKey.RamBytesUsed;
             searcher.Search(new ConstantScoreQuery(termQuery), 1);
             Dictionary<LRUQueryCache.QueryCacheKey, LRUQueryCache.QueryMetadata> map = queryCache.GetUniqueQueries();
             AssertEquals(1, map.Count);
-            long actualBytes = map.Values().GetEnumerator().Next().queryRamBytesUsed;
+            long actualBytes = map.Values().GetEnumerator().Next().QueryRamBytesUsed;
             AssertEquals(expectedQueryInBytes, actualBytes);
             reader.Dispose();
             queryCache.Dispose();
@@ -1288,8 +1285,8 @@ public class TestLRUQueryCache : LuceneTestCase
             IndexReader reader = w.GetReader();
             IndexSearcher searcher = NewSearcher(reader);
             LRUQueryCache queryCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-            searcher.SetQueryCache(queryCache);
-            searcher.SetQueryCachingPolicy(AlwaysCache);
+            searcher.QueryCache = queryCache;
+            searcher.QueryCachingPolicy = AlwaysCache;
             StringBuilder sb = new StringBuilder();
             // Create a large string for the field value so it certainly exceeds the default query size we
             // use ie 1024 bytes.
@@ -1300,7 +1297,7 @@ public class TestLRUQueryCache : LuceneTestCase
             AssertTrue(queryInBytes > QueryDefaultRamBytesUsed);
             searcher.Search(new ConstantScoreQuery(must), 1);
             AssertEquals(1, queryCache.CachedQueries().Count);
-            AssertTrue(queryCache.RamBytesUsed() >= queryInBytes);
+            AssertTrue(queryCache.RamBytesUsed >= queryInBytes);
             reader.Dispose();
             queryCache.Dispose();
         }
@@ -1343,7 +1340,7 @@ public class TestLRUQueryCache : LuceneTestCase
             case 2:
                 Term t1 = RandomTerm();
                 Term t2 = RandomTerm();
-                PhraseQuery pq = new PhraseQuery(Random().NextInt(2), t1.Field(), t1.Bytes(), t2.Bytes());
+                PhraseQuery pq = new PhraseQuery(Random().NextInt(2), t1.Field, t1.Bytes, t2.Bytes);
                 return pq;
             case 3:
                 return MatchAllDocsQuery.Instance;
@@ -1407,10 +1404,10 @@ public class TestLRUQueryCache : LuceneTestCase
 
                 reader = w.GetReader();
                 uncachedSearcher = NewSearcher(reader);
-                uncachedSearcher.SetQueryCache(null);
+                uncachedSearcher.QueryCache = null;
                 cachedSearcher = NewSearcher(reader);
-                cachedSearcher.SetQueryCache(queryCache);
-                cachedSearcher.SetQueryCachingPolicy(AlwaysCache);
+                cachedSearcher.QueryCache = queryCache;
+                cachedSearcher.QueryCachingPolicy = AlwaysCache;
             }
 
             Query q = BuildRandomQuery(0);
@@ -1424,7 +1421,7 @@ public class TestLRUQueryCache : LuceneTestCase
              * same docs are returned in the same order.
              */
             int size = 1 + Random().NextInt(1000);
-            CheckHits.CheckEqual(q, uncachedSearcher.Search(q, size).scoreDocs, cachedSearcher.Search(q, size).scoreDocs);
+            CheckHits.CheckEqual(q, uncachedSearcher.Search(q, size).ScoreDocs, cachedSearcher.Search(q, size).ScoreDocs);
             if (Rarely())
             {
                 queryCache.AssertConsistent();
@@ -1439,7 +1436,7 @@ public class TestLRUQueryCache : LuceneTestCase
         dir.Dispose();
         // All segments are closed now, so cleaning up evicts every remaining query
         queryCache.CleanUp();
-        AssertEquals(0, queryCache.GetCacheSize());
+        AssertEquals(0, queryCache.CacheSize);
         AssertEquals(queryCache.queryCacheCalls.Count, queryCache.queryEvictionCalls.Count);
         queryCache.AssertLiveQueriesMatchCache();
         queryCache.AssertConsistent();
@@ -1464,7 +1461,7 @@ public class TestLRUQueryCache : LuceneTestCase
             {
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 return null;
             }
@@ -1486,7 +1483,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
         public override int GetHashCode()
         {
-            return ClassHash() ^ i[0];
+            return ClassHash ^ i[0];
         }
 
         public override bool Equals(Query other)
@@ -1505,8 +1502,8 @@ public class TestLRUQueryCache : LuceneTestCase
         // size of 1 so that 2nd query evicts from the cache
         LRUQueryCache queryCache = new LRUQueryCache(1, 10000, (_) => true, Float.PositiveInfinity);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         BadQuery query = new BadQuery();
         searcher.Search(query, DummyTotalHitCountCollector.CreateManager());
         // change the hashCode!
@@ -1544,11 +1541,11 @@ public class TestLRUQueryCache : LuceneTestCase
         // size of 1 byte
         LRUQueryCache queryCache = new LRUQueryCache(1, 1, (_) => Random().NextBoolean(), Float.PositiveInfinity);
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         searcher.Count(MatchAllDocsQuery.Instance);
-        AssertEquals(0, queryCache.GetCacheCount());
-        AssertEquals(0, queryCache.GetEvictionCount());
+        AssertEquals(0, queryCache.CacheCount);
+        AssertEquals(0, queryCache.EvictionCount);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1556,7 +1553,7 @@ public class TestLRUQueryCache : LuceneTestCase
     }
 
     /// <summary>
-    /// Tests CachingWrapperWeight.scorer() propagation of {@link QueryCachingPolicy#onUse(Query)} when
+    /// Tests CachingWrapperWeight.GetScorer() propagation of {@link QueryCachingPolicy#onUse(Query)} when
     /// the first segment is skipped.
     ///
     /// <p>#f:foo #f:bar causes all frequencies to increment #f:bar #f:foo does not increment the
@@ -1588,8 +1585,8 @@ public class TestLRUQueryCache : LuceneTestCase
                 FrequencyCountingPolicy policy = new FrequencyCountingPolicy();
                 IndexSearcher indexSearcher = new IndexSearcher(indexReader);
                 LRUQueryCache queryCache = new LRUQueryCache(100, 10240, (_) => Random().NextBoolean(), Float.PositiveInfinity);
-                indexSearcher.SetQueryCache(queryCache);
-                indexSearcher.SetQueryCachingPolicy(policy);
+                indexSearcher.QueryCache = queryCache;
+                indexSearcher.QueryCachingPolicy = policy;
                 Query foo = new TermQuery(new Term("f", "foo"));
                 Query bar = new TermQuery(new Term("f", "bar"));
                 BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -1654,9 +1651,9 @@ public class TestLRUQueryCache : LuceneTestCase
             this.bulkScorerCalled = bulkScorerCalled;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            var scorerSupplier = @in.ScorerSupplier(context);
+            var scorerSupplier = @in.GetScorerSupplier(context);
             if (scorerSupplier == null)
             {
                 return null;
@@ -1674,16 +1671,13 @@ public class TestLRUQueryCache : LuceneTestCase
                 return scorer;
             }
 
-            public override BulkScorer BulkScorer()
+            public override BulkScorer GetBulkScorer()
             {
                 this.pclass.bulkScorerCalled.Set(true);
-                return this.pclass.@in.BulkScorer(context);
+                return this.pclass.@in.GetBulkScorer(context);
             }
 
-            public override long Cost()
-            {
-                return scorer.GetEnumerator().Cost();
-            }
+            public override long Cost => scorer.GetIterator().Cost;
 
             private readonly WeightWrapper pclass;
             private readonly Scorer scorer;
@@ -1705,7 +1699,7 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        LeafReaderContext leaf = searcher.GetIndexReader().Leaves()[0];
+        LeafReaderContext leaf = searcher.IndexReader.Leaves[0];
         AtomicBoolean scorerCalled = new AtomicBoolean();
         AtomicBoolean bulkScorerCalled = new AtomicBoolean();
         LRUQueryCache cache = new LRUQueryCache(1, long.MaxValue, (_) => true, Float.PositiveInfinity);
@@ -1713,11 +1707,11 @@ public class TestLRUQueryCache : LuceneTestCase
         Weight weight = searcher.CreateWeight(MatchAllDocsQuery.Instance, ScoreMode.CompleteNoScores, 1);
         weight = new WeightWrapper(weight, scorerCalled, bulkScorerCalled);
         weight = cache.DoCache(weight, NeverCache);
-        weight.BulkScorer(leaf);
+        weight.GetBulkScorer(leaf);
         AssertTrue(bulkScorerCalled.Get());
         AssertFalse(scorerCalled.Get());
-        AssertEquals(0, cache.GetCacheCount());
-        searcher.GetIndexReader().Dispose();
+        AssertEquals(0, cache.CacheCount);
+        searcher.IndexReader.Dispose();
         dir.Dispose();
         cache.Dispose();
     }
@@ -1731,9 +1725,9 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, new DefaultCleanUpThreadFactory());
         LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters = new LRUQueryCache.CacheCleanUpParameters(1000000, scheduledThreadPoolExecutor);
-        LRUQueryCache queryCache = new AnonymousLRUQueryCache1(2 * reader.Leaves().Count, 100000, (_) => true, Float.PositiveInfinity, 1, cacheCleanUpParameters);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        LRUQueryCache queryCache = new AnonymousLRUQueryCache1(2 * reader.Leaves.Count, 100000, (_) => true, Float.PositiveInfinity, 1, cacheCleanUpParameters);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         Query query = new DummyQuery();
         searcher.Count(query);
         AssertEquals(Collections.SingletonList(query), queryCache.CachedQueries());
@@ -1793,12 +1787,12 @@ public class TestLRUQueryCache : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             var predicate = new LRUQueryCache.MinSegmentSizePredicate(RandomNumbers.RandomIntBetween(Random(), 1, int.MaxValue));
-            AssertFalse(predicate.Test(reader.Leaves()[i]));
+            AssertFalse(predicate.Test(reader.Leaves[i]));
         }
 
-        for (int i = 3; i < reader.Leaves().Count; i++)
+        for (int i = 3; i < reader.Leaves.Count; i++)
         {
-            var leaf = reader.Leaves()[i];
+            var leaf = reader.Leaves[i];
             var small = new LRUQueryCache.MinSegmentSizePredicate(RandomNumbers.RandomIntBetween(Random(), 60, int.MaxValue));
             AssertFalse(small.Test(leaf));
             var big = new LRUQueryCache.MinSegmentSizePredicate(RandomNumbers.RandomIntBetween(Random(), 10, 30));
@@ -1823,15 +1817,9 @@ public class TestLRUQueryCache : LuceneTestCase
             {
             }
 
-            public override ICacheHelper GetCoreCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper CoreCacheHelper => null;
 
-            public override ICacheHelper GetReaderCacheHelper()
-            {
-                return null;
-            }
+            public override ICacheHelper ReaderCacheHelper => null;
         }
 
         private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
@@ -1847,10 +1835,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return new DummyDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 
     public virtual void TestReaderNotSuitedForCaching()
@@ -1861,13 +1846,13 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(new Document());
         DirectoryReader reader = new DummyDirectoryReader(w.GetReader());
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         // don't cache if the reader does not expose a cache helper
-        AssertNull(reader.Leaves()[0].Reader().GetCoreCacheHelper());
+        AssertNull(reader.Leaves[0].Reader.CoreCacheHelper);
         LRUQueryCache cache = new LRUQueryCache(2, 10000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCache = cache;
         AssertEquals(0, searcher.Count(new DummyQuery()));
-        AssertEquals(0, cache.GetCacheCount());
+        AssertEquals(0, cache.CacheCount);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1893,8 +1878,8 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         DirectoryReader reader = DirectoryReader.Open(w);
-        AssertThat(reader.Leaves(), HasSize(1));
-        LeafReaderContext singleLeaf = reader.Leaves()[0];
+        AssertThat(reader.Leaves, HasSize(1));
+        LeafReaderContext singleLeaf = reader.Leaves[0];
         AtomicInt32 visited = new AtomicInt32(0);
         Weight weight = new AnonymousConstantScoreWeight2(MatchAllDocsQuery.Instance, 1.0F, numDocs, visited);
         CountDownLatch latch = new CountDownLatch(numThreads);
@@ -1909,7 +1894,7 @@ public class TestLRUQueryCache : LuceneTestCase
             {
                 try
                 {
-                    BulkScorer bulkScorer = cachingWeight.ScorerSupplier(singleLeaf).BulkScorer();
+                    BulkScorer bulkScorer = cachingWeight.GetScorerSupplier(singleLeaf).GetBulkScorer();
                     bulkScorer.Score(new AnonymousLeafCollector(), null, from, to);
                 }
                 catch (Exception e)
@@ -1943,23 +1928,17 @@ public class TestLRUQueryCache : LuceneTestCase
             this.visited = visited;
         }
 
-        public override int DocID()
-        {
-            return scorer.DocID();
-        }
+        public override int DocID => scorer.DocID;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
-            DocIdSetIterator disi = scorer.GetEnumerator();
+            DocIdSetIterator disi = scorer.GetIterator();
             return new AnonymousDocIdSetIterator(disi, numDocs, visited);
         }
 
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return disi.DocID();
-            }
+            public override int DocID => disi.DocID;
 
             public override int NextDoc()
             {
@@ -1983,10 +1962,7 @@ public class TestLRUQueryCache : LuceneTestCase
                 return docId;
             }
 
-            public override long Cost()
-            {
-                return disi.Cost();
-            }
+            public override long Cost => disi.Cost;
 
             private readonly DocIdSetIterator disi;
             private readonly int numDocs;
@@ -2038,10 +2014,7 @@ public class TestLRUQueryCache : LuceneTestCase
             return max;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
     }
 
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
@@ -2061,15 +2034,12 @@ public class TestLRUQueryCache : LuceneTestCase
             return new TrackingScorer(scorer, numDocs, visited);
         }
 
-        public override BulkScorer BulkScorer()
+        public override BulkScorer GetBulkScorer()
         {
             return new AnonymousBulkScorer1(numDocs, visited);
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
     }
 
     private sealed class AnonymousConstantScoreWeight2 : ConstantScoreWeight
@@ -2083,7 +2053,7 @@ public class TestLRUQueryCache : LuceneTestCase
             this.visited = visited;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             return new AnonymousScorerSupplier1(numDocs, visited);
         }
@@ -2095,7 +2065,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
         public override int Count(LeafReaderContext context)
         {
-            return context.Reader().NumDocs();
+            return context.Reader.NumDocs;
         }
     }
 
@@ -2161,7 +2131,7 @@ public class TestLRUQueryCache : LuceneTestCase
                 return null;
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 return null;
             }
@@ -2200,15 +2170,15 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(new Document());
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         LRUQueryCache cache = new LRUQueryCache(2, 10000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCache = cache;
         AssertEquals(0, searcher.Count(new NoCacheQuery()));
-        AssertEquals(0, cache.GetCacheCount());
+        AssertEquals(0, cache.CacheCount);
         // BooleanQuery wrapping an uncacheable query should also not be cached
         BooleanQuery bq = new BooleanQuery.Builder().Add(new NoCacheQuery(), Occur.Must).Add(new TermQuery(new Term("field", "term")), Occur.Must).Build();
         AssertEquals(0, searcher.Count(bq));
-        AssertEquals(0, cache.GetCacheCount());
+        AssertEquals(0, cache.CacheCount);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2236,10 +2206,7 @@ public class TestLRUQueryCache : LuceneTestCase
                 return scorer;
             }
 
-            public override long Cost()
-            {
-                return 1;
-            }
+            public override long Cost => 1;
 
             private readonly AnonymousConstantScoreWeight3 pclass;
             private readonly ConstantScoreScorer scorer;
@@ -2257,7 +2224,7 @@ public class TestLRUQueryCache : LuceneTestCase
                 return true;
             }
 
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new ConstantScoreScorer(boost, scoreMode, DocIdSetIterator.All(1));
                 return new AnonymousScorerSupplier2(this, scorer);
@@ -2302,13 +2269,13 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(new Document());
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCachingPolicy(NeverCache);
+        searcher.QueryCachingPolicy = NeverCache;
         LRUQueryCache cache = new LRUQueryCache(1, 1000);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCache = cache;
         AtomicBoolean scorerCreated = new AtomicBoolean(false);
         Query query = new DummyQuery2(scorerCreated);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.CompleteNoScores, 1);
-        ScorerSupplier supplier = weight.ScorerSupplier(searcher.GetIndexReader().Leaves()[0]);
+        ScorerSupplier supplier = weight.GetScorerSupplier(searcher.IndexReader.Leaves[0]);
         AssertFalse(scorerCreated.Get());
         Scorer dummy = supplier[Random().NextLong() & 0x7FFFFFFFFFFFFFFFL];
         AssertTrue(scorerCreated.Get());
@@ -2352,13 +2319,10 @@ public class TestLRUQueryCache : LuceneTestCase
             public override Scorer Get(long leadCost)
             {
                 this.pclass.pclass.scorerCreatedCount.IncrementAndGet();
-                return new ConstantScoreScorer(1, scoreMode, DocIdSetIterator.All(context.Reader().MaxDoc()));
+                return new ConstantScoreScorer(1, scoreMode, DocIdSetIterator.All(context.Reader.MaxDoc));
             }
 
-            public override long Cost()
-            {
-                return context.Reader().MaxDoc();
-            }
+            public override long Cost => context.Reader.MaxDoc;
 
             private readonly AnonymousConstantScoreWeight4 pclass;
             private readonly LeafReaderContext context;
@@ -2373,7 +2337,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
         private sealed class AnonymousConstantScoreWeight4 : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 return new AnonymousScorerSupplier3(this, context, scoreMode);
             }
@@ -2410,10 +2374,10 @@ public class TestLRUQueryCache : LuceneTestCase
         // we need to be single threaded to ensure that LRUQueryCache doesn't skip the cache
         // due to thread contention
         IndexSearcher searcher = new AssertingIndexSearcher(Random(), reader);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         // 160 so that each partition(total 16 by default) can hold 10 keys at max.
         LRUQueryCache cache = new LRUQueryCache(160, 10000, (_) => true, Float.PositiveInfinity, 1, null);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCache = cache;
         DVCacheQuery query = new DVCacheQuery("field");
         AssertEquals(1, searcher.Count(query));
         AssertEquals(1, query.scorerCreatedCount.Get());
@@ -2427,16 +2391,16 @@ public class TestLRUQueryCache : LuceneTestCase
         reader.Dispose();
         reader = DirectoryReader.Open(w);
         searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
-        searcher.SetQueryCachingPolicy(AlwaysCache);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCachingPolicy = AlwaysCache;
+        searcher.QueryCache = cache;
         AssertEquals(2, searcher.Count(query));
         // first segment cached
         AssertEquals(2, query.scorerCreatedCount.Get());
         reader.Dispose();
         reader = DirectoryReader.Open(w);
         searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
-        searcher.SetQueryCachingPolicy(AlwaysCache);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCachingPolicy = AlwaysCache;
+        searcher.QueryCache = cache;
         AssertEquals(2, searcher.Count(query));
         // both segments cached
         AssertEquals(2, query.scorerCreatedCount.Get());
@@ -2444,8 +2408,8 @@ public class TestLRUQueryCache : LuceneTestCase
         reader.Dispose();
         reader = DirectoryReader.Open(w);
         searcher = new AssertingIndexSearcher(Random(), reader); // no newSearcher(reader) - see comment above
-        searcher.SetQueryCachingPolicy(AlwaysCache);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCachingPolicy = AlwaysCache;
+        searcher.QueryCache = cache;
         AssertEquals(2, searcher.Count(query));
         AssertEquals(3, query.scorerCreatedCount.Get()); // second segment no longer cached due to DV update
         AssertEquals(2, searcher.Count(query));
@@ -2463,8 +2427,8 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig().SetSoftDeletesField("soft_delete");
         IndexWriter w = new IndexWriter(dir, iwc);
         LRUQueryCache queryCache = new LRUQueryCache(10000, 1000 * 1000, (_) => true, Float.PositiveInfinity);
-        IndexSearcher.SetDefaultQueryCache(queryCache);
-        IndexSearcher.SetDefaultQueryCachingPolicy(AlwaysCache);
+        IndexSearcher.DefaultQueryCache = queryCache;
+        IndexSearcher.DefaultQueryCachingPolicy = AlwaysCache;
         SearcherManager sm = new SearcherManager(w, new SearcherFactory());
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.Yes));
@@ -2476,8 +2440,8 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexSearcher searcher = sm.Acquire();
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("id", "1")), Occur.Filter).Build();
         searcher.Search(query, 10);
-        AssertEquals(1, queryCache.GetCacheSize());
-        AssertEquals(0, queryCache.GetEvictionCount());
+        AssertEquals(1, queryCache.CacheSize);
+        AssertEquals(0, queryCache.EvictionCount);
         bool softDelete = true;
         if (softDelete)
         {
@@ -2496,8 +2460,8 @@ public class TestLRUQueryCache : LuceneTestCase
         // All docs in the first segment are deleted - we should drop it with the default merge policy.
         sm.Release(searcher);
         queryCache.CleanUp();
-        AssertEquals(0, queryCache.GetCacheSize());
-        AssertEquals(1, queryCache.GetEvictionCount());
+        AssertEquals(0, queryCache.CacheSize);
+        AssertEquals(1, queryCache.EvictionCount);
         sm.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2543,13 +2507,13 @@ public class TestLRUQueryCache : LuceneTestCase
         DirectoryReader noCacheReader = new DummyDirectoryReader(reader);
         LRUQueryCache cache = new LRUQueryCache(1, 100000, (_) => true, Float.PositiveInfinity);
         IndexSearcher searcher = new AssertingIndexSearcher(Random(), reader);
-        searcher.SetQueryCache(cache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = cache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         Query query = new ConstantScoreQuery(new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("field", "foo")), 3), Occur.Should).Add(new BoostQuery(new TermQuery(new Term("field", "bar")), 3), Occur.Should).Add(new BoostQuery(new TermQuery(new Term("field", "baz")), 3), Occur.Should).Build());
         searcher.Search(query, 1);
         IndexSearcher noCacheHelperSearcher = new AssertingIndexSearcher(Random(), noCacheReader);
-        noCacheHelperSearcher.SetQueryCache(cache);
-        noCacheHelperSearcher.SetQueryCachingPolicy(AlwaysCache);
+        noCacheHelperSearcher.QueryCache = cache;
+        noCacheHelperSearcher.QueryCachingPolicy = AlwaysCache;
         noCacheHelperSearcher.Search(query, 1);
         ThreadWrapper t = new ThreadWrapper(() =>
         {
@@ -2588,7 +2552,7 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocuments(Arrays.AsList(doc1, doc2, doc3));
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         w.Dispose();
         // lead cost is 1, cost of subQuery1 is 1, cost of subQuery2 is 2
         BooleanQuery.Builder bq = new BooleanQuery.Builder();
@@ -2598,13 +2562,13 @@ public class TestLRUQueryCache : LuceneTestCase
         HashSet<Query> cacheSet = new HashSet<Query>();
         // only term query is cached
         LRUQueryCache partCache = new LRUQueryCache(1000000, 10000000, (_) => true, 1);
-        searcher.SetQueryCache(partCache);
+        searcher.QueryCache = partCache;
         searcher.Search(query, 1);
         cacheSet.Add(subQuery1);
         AssertEquals(cacheSet, new HashSet<Query>(partCache.CachedQueries()));
         // both queries are cached
         LRUQueryCache allCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(allCache);
+        searcher.QueryCache = allCache;
         searcher.Search(query, 1);
         cacheSet.Add(subQuery2);
         AssertEquals(cacheSet, new HashSet<Query>(allCache.CachedQueries()));
@@ -2628,12 +2592,12 @@ public class TestLRUQueryCache : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         Query q = new TermQuery(new Term("foo", "bar"));
         // add to cache
         searcher.Count(q);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.CompleteNoScores, 1);
-        AssertNotEquals(-1, weight.Count(searcher.reader.Leaves()[0]));
+        AssertNotEquals(-1, weight.Count(searcher.reader.Leaves[0]));
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2656,7 +2620,7 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         IQueryCachingPolicy policy = new AnonymousQueryCachingPolicy4();
-        searcher.SetQueryCachingPolicy(policy);
+        searcher.QueryCachingPolicy = policy;
         w.Dispose();
         // lead cost is 2, cost of subQuery1 is 3, cost of subQuery2 is 2
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
@@ -2669,12 +2633,12 @@ public class TestLRUQueryCache : LuceneTestCase
         HashSet<Query> cacheSet = new HashSet<Query>();
         // both queries are not cached
         LRUQueryCache partCache = new LRUQueryCache(1000000, 10000000, (_) => true, 1);
-        searcher.SetQueryCache(partCache);
+        searcher.QueryCache = partCache;
         searcher.Search(query, 1);
         AssertEquals(cacheSet, new HashSet<Query>(partCache.CachedQueries()));
         // only subQuery1 is cached
         LRUQueryCache allCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(allCache);
+        searcher.QueryCache = allCache;
         searcher.Search(query, 1);
         cacheSet.Add(subQuery1);
         AssertEquals(cacheSet, new HashSet<Query>(allCache.CachedQueries()));
@@ -2712,15 +2676,15 @@ public class TestLRUQueryCache : LuceneTestCase
         using (IndexReader reader = w.GetReader())
         {
             IndexSearcher searcher = NewSearcher(reader);
-            searcher.SetQueryCachingPolicy(AlwaysCache);
+            searcher.QueryCachingPolicy = AlwaysCache;
             LRUQueryCache allCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-            searcher.SetQueryCache(allCache);
+            searcher.QueryCache = allCache;
             Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
-            LeafReaderContext context = GetOnlyLeafReader(reader).GetContext();
+            LeafReaderContext context = GetOnlyLeafReader(reader).Context;
             // We don't have a fast count before the cache is filled
             AssertEquals(-1, weight.Count(context));
             // Fetch the scorer to populate the cache
-            weight.Scorer(context);
+            weight.GetScorer(context);
             AssertEquals(ListUtils.Of(query), allCache.CachedQueries());
             // Now we *do* have a fast count
             AssertEquals(2, weight.Count(context));
@@ -2731,15 +2695,15 @@ public class TestLRUQueryCache : LuceneTestCase
         using (IndexReader reader = w.GetReader())
         {
             IndexSearcher searcher = NewSearcher(reader);
-            searcher.SetQueryCachingPolicy(AlwaysCache);
+            searcher.QueryCachingPolicy = AlwaysCache;
             LRUQueryCache allCache = new LRUQueryCache(1000000, 10000000, (_) => true, Float.PositiveInfinity);
-            searcher.SetQueryCache(allCache);
+            searcher.QueryCache = allCache;
             Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
-            LeafReaderContext context = GetOnlyLeafReader(reader).GetContext();
+            LeafReaderContext context = GetOnlyLeafReader(reader).Context;
             // We don't have a fast count before the cache is filled
             AssertEquals(-1, weight.Count(context));
             // Fetch the scorer to populate the cache
-            weight.Scorer(context);
+            weight.GetScorer(context);
             AssertEquals(ListUtils.Of(query), allCache.CachedQueries());
             // We still don't have a fast count because we have deleted documents
             AssertEquals(-1, weight.Count(context));
@@ -2767,7 +2731,7 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         IQueryCachingPolicy policy = new AnonymousQueryCachingPolicy5();
-        searcher.SetQueryCachingPolicy(policy);
+        searcher.QueryCachingPolicy = policy;
         w.Dispose();
         // lead cost is 2, cost of subQuery1 is 3, cost of subQuery2 is 2
         BooleanQuery.Builder inner = new BooleanQuery.Builder();
@@ -2780,15 +2744,15 @@ public class TestLRUQueryCache : LuceneTestCase
         HashSet<Query> cacheSet = new HashSet<Query>();
         // Define skip cache factor to be 1, so that query is not cached.
         LRUQueryCache cache = new LRUQueryCache(1000000, 10000000, (_) => true, 1.0F);
-        searcher.SetQueryCache(cache);
+        searcher.QueryCache = cache;
         searcher.Search(query, 1);
         AssertEquals(cacheSet, new HashSet<Query>(cache.CachedQueries()));
-        AssertEquals(1.0, cache.GetSkipCacheFactor(), 0);
+        AssertEquals(1.0, cache.SkipCacheFactor, 0);
         // Now change the skipCacheFactor to 3.0f, now same query should get cached.
-        cache.SetSkipCacheFactor(3.0F);
+        cache.SkipCacheFactor = 3.0F;
         searcher.Search(query, 1);
         AssertEquals(new HashSet<Query>(ListUtils.Of<Query>(subQuery1)), new HashSet<Query>(cache.CachedQueries()));
-        AssertEquals(3.0, cache.GetSkipCacheFactor(), 0);
+        AssertEquals(3.0, cache.SkipCacheFactor, 0);
         reader.Dispose();
         dir.Dispose();
         cache.Dispose();
@@ -2816,22 +2780,22 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(doc);
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        int segmentCount = reader.Leaves().Count;
+        int segmentCount = reader.Leaves.Count;
         ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, new DefaultCleanUpThreadFactory());
         LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters = new LRUQueryCache.CacheCleanUpParameters(1000000, scheduledThreadPoolExecutor);
         LRUQueryCache queryCache = new LRUQueryCache(segmentCount * 2, 100000, (_) => true, Float.PositiveInfinity, 1, cacheCleanUpParameters);
         Query blue = new TermQuery(new Term("color", "blue"));
         AssertEquals(Collections.EmptyList<Query>(), queryCache.CachedQueries());
-        searcher.SetQueryCache(queryCache);
+        searcher.QueryCache = queryCache;
         // the filter is not cached on any segment: no changes
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCachingPolicy = AlwaysCache;
         searcher.Search(new ConstantScoreQuery(blue), 1);
         AssertEquals(1, queryCache.CachedQueries().Count);
         queryCache.ClearQuery(blue);
-        queryCache.ClearCoreCacheKey(reader.GetContext().Leaves()[0].Reader().GetCoreCacheHelper().GetKey());
+        queryCache.ClearCoreCacheKey(reader.Context.Leaves[0].Reader.CoreCacheHelper.Key);
         queryCache.CleanUp();
-        AssertEquals(0, queryCache.GetCacheSize());
-        AssertEquals(0, queryCache.RamBytesUsed());
+        AssertEquals(0, queryCache.CacheSize);
+        AssertEquals(0, queryCache.RamBytesUsed);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -2877,7 +2841,7 @@ public class TestLRUQueryCache : LuceneTestCase
         foreach (int maxSize in new int[] { 1, 2, 3, 10, 15, 16, 17, 1000 })
         {
             LRUQueryCache cache = new LRUQueryCache(maxSize, 10000, _ => true, 1);
-            int numberOfPartitions = cache.GetLruQueryCacheSegments().Length;
+            int numberOfPartitions = cache.LruQueryCacheSegments.Length;
             AssertEquals(1, Integer.BitCount(numberOfPartitions));
             AssertTrue(numberOfPartitions <= Math.Min(maxSize, 16));
             AssertTrue(numberOfPartitions * 2 > Math.Min(maxSize, 16));
@@ -2913,10 +2877,10 @@ public class TestLRUQueryCache : LuceneTestCase
         iw.AddDocument(doc);
         iw.Commit();
         DirectoryReader reader = DirectoryReader.Open(iw);
-        AssertEquals("Expected exactly 1 segment", 1, reader.Leaves().Count);
+        AssertEquals("Expected exactly 1 segment", 1, reader.Leaves.Count);
         IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         Query query1 = new TermQuery(new Term("color", "red"));
         Query query2 = new TermQuery(new Term("color", "blue"));
         Query query3 = new TermQuery(new Term("color", "green"));
@@ -2942,7 +2906,7 @@ public class TestLRUQueryCache : LuceneTestCase
         iw.Dispose();
         queryCache.CleanUp();
         // After full eviction, all inserted RAM should be accounted for in evicted RAM
-        AssertEquals(0, queryCache.RamBytesUsed());
+        AssertEquals(0, queryCache.RamBytesUsed);
         AssertEquals("Total inserted RAM should equal total evicted RAM after full cleanup", queryCacheRam.Get() + docIdSetCacheRam.Get(), queryEvictionRam.Get() + docIdSetEvictionRam.Get());
         dir.Dispose();
         queryCache.Dispose();
@@ -2995,7 +2959,7 @@ public class TestLRUQueryCache : LuceneTestCase
 
     private static void AssertRamMatchesCallbacks(LRUQueryCache queryCache, AtomicInt64 queryCacheRam, AtomicInt64 docIdSetCacheRam, AtomicInt64 queryEvictionRam, AtomicInt64 docIdSetEvictionRam)
     {
-        AssertEquals(queryCacheRam.Get() + docIdSetCacheRam.Get() - queryEvictionRam.Get() - docIdSetEvictionRam.Get(), queryCache.RamBytesUsed());
+        AssertEquals(queryCacheRam.Get() + docIdSetCacheRam.Get() - queryEvictionRam.Get() - docIdSetEvictionRam.Get(), queryCache.RamBytesUsed);
     }
 
     public virtual void TestReQueryWithEqualButDistinctQueryInstanceHits()
@@ -3007,20 +2971,20 @@ public class TestLRUQueryCache : LuceneTestCase
         w.AddDocument(doc);
         w.ForceMerge(1);
         using IndexReader reader = w.GetReader();
-        AssertEquals(1, reader.Leaves().Count);
+        AssertEquals(1, reader.Leaves.Count);
         IndexSearcher searcher = NewSearcher(reader);
         AtomicInt64 hitCount = new AtomicInt64();
         AtomicInt64 missCount = new AtomicInt64();
         LRUQueryCache queryCache = new AnonymousLRUQueryCache4(1000000, 10000000, (_) => true, Float.PositiveInfinity, hitCount, missCount);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         searcher.Search(new ConstantScoreQuery(new TermQuery(new Term("color", "red"))), 1);
-        AssertEquals(0, hitCount.LongValue());
-        AssertEquals(1, missCount.LongValue());
+        AssertEquals(0, hitCount.LongValue);
+        AssertEquals(1, missCount.LongValue);
         // second request uses a distinct-but-value-equal Query instance
         searcher.Search(new ConstantScoreQuery(new TermQuery(new Term("color", "red"))), 1);
-        AssertEquals(1, hitCount.LongValue());
-        AssertEquals(1, missCount.LongValue());
+        AssertEquals(1, hitCount.LongValue);
+        AssertEquals(1, missCount.LongValue);
         queryCache.Dispose();
     }
 
@@ -3057,7 +3021,7 @@ public class TestLRUQueryCache : LuceneTestCase
         }
 
         IndexReader reader = DirectoryReader.Open(w);
-        AssertEquals(numSegments, reader.Leaves().Count);
+        AssertEquals(numSegments, reader.Leaves.Count);
         return reader;
     }
 
@@ -3069,14 +3033,14 @@ public class TestLRUQueryCache : LuceneTestCase
         using IndexReader reader = TwoSegmentIndex(dir, bigTerm);
         IndexSearcher searcher = new IndexSearcher(reader);
         LRUQueryCache queryCache = new LRUQueryCache(100, 100_000_000, (_) => true, Float.PositiveInfinity);
-        searcher.SetQueryCache(queryCache);
-        searcher.SetQueryCachingPolicy(AlwaysCache);
+        searcher.QueryCache = queryCache;
+        searcher.QueryCachingPolicy = AlwaysCache;
         TermQuery query = new TermQuery(new Term("f", bigTerm));
         long queryBytes = RamUsageEstimator.SizeOf(query, 32);
         searcher.Search(new ConstantScoreQuery(query), 1);
-        AssertEquals("cached on both segments", 2, queryCache.GetCacheSize());
-        AssertTrue("query bytes should be counted at least once", queryCache.RamBytesUsed() >= queryBytes);
-        AssertTrue("query bytes must not be double-counted across segments: " + queryCache.RamBytesUsed() + " should be < 2x " + queryBytes, queryCache.RamBytesUsed() < 2 * queryBytes);
+        AssertEquals("cached on both segments", 2, queryCache.CacheSize);
+        AssertTrue("query bytes should be counted at least once", queryCache.RamBytesUsed >= queryBytes);
+        AssertTrue("query bytes must not be double-counted across segments: " + queryCache.RamBytesUsed + " should be < 2x " + queryBytes, queryCache.RamBytesUsed < 2 * queryBytes);
         queryCache.AssertConsistent();
         queryCache.Dispose();
     }
@@ -3086,8 +3050,8 @@ public class TestLRUQueryCache : LuceneTestCase
         using Directory dir = NewDirectory();
         using IndexReader reader = TwoSegmentIndex(dir, "red");
         LRUQueryCache queryCache = new LRUQueryCache(100, 100_000_000, (_) => true, Float.PositiveInfinity);
-        IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-        IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+        IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+        IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
         Query qA = new TermQuery(new Term("f", "red"));
         Query qB = new TermQuery(new Term("f", "red"));
         AssertNotSame(qA, qB);
@@ -3111,13 +3075,13 @@ public class TestLRUQueryCache : LuceneTestCase
                 AtomicInt64 docIdSetCacheCalls = new AtomicInt64();
                 LRUQueryCache queryCache = new AnonymousLRUQueryCache6(queryCacheCalls, queryEvictionCalls, docIdSetCacheCalls);
                 IndexSearcher searcher = new IndexSearcher(reader);
-                searcher.SetQueryCache(queryCache);
-                searcher.SetQueryCachingPolicy(AlwaysCache);
+                searcher.QueryCache = queryCache;
+                searcher.QueryCachingPolicy = AlwaysCache;
 
                 Query query = new TermQuery(new Term("f", "red"));
                 searcher.Search(new ConstantScoreQuery(query), 1);
 
-                AssertEquals(2, queryCache.GetCacheSize()); // cached on both segments
+                AssertEquals(2, queryCache.CacheSize); // cached on both segments
                 AssertEquals("query cached once, not once per segment", 1, queryCacheCalls.Get());
                 AssertEquals("doc-id set cached per segment", 2, docIdSetCacheCalls.Get());
 
@@ -3154,9 +3118,9 @@ public class TestLRUQueryCache : LuceneTestCase
         {
             // 1 partition with room for 2 entries, so the LRU eviction order is deterministic
             QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(2, 1);
-            IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h2 = reader.Leaves()[2].Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h2 = reader.Leaves[2].Reader.CoreCacheHelper;
             Query a = new TermQuery(new Term("f", "a"));
             Query b = new TermQuery(new Term("f", "b"));
             Query c = new TermQuery(new Term("f", "c"));
@@ -3167,13 +3131,13 @@ public class TestLRUQueryCache : LuceneTestCase
 
             // B evicts A's entry on h0 (the LRU entry), but A is still cached on h1
             PutEmpty(queryCache, b, h2);
-            AssertEquals(1, queryCache.GetEvictionCount());
+            AssertEquals(1, queryCache.EvictionCount);
             AssertEquals(ListUtils.Of(a, b), queryCache.queryCacheCalls);
             AssertEquals("A still has an entry", ListUtils.Of(), queryCache.queryEvictionCalls);
 
             // C evicts A's entry on h1, which is A's last entry
             PutEmpty(queryCache, c, h0);
-            AssertEquals(2, queryCache.GetEvictionCount());
+            AssertEquals(2, queryCache.EvictionCount);
             AssertEquals(ListUtils.Of(a, b, c), queryCache.queryCacheCalls);
             AssertEquals(ListUtils.Of(a), queryCache.queryEvictionCalls);
 
@@ -3194,10 +3158,7 @@ public class TestLRUQueryCache : LuceneTestCase
     /// </summary>
     private class ZeroRamAccountableQuery : DummyQuery, IAccountable
     {
-        public long RamBytesUsed()
-        {
-            return 0;
-        }
+        public long RamBytesUsed => 0;
     }
 
     public virtual void TestOnQueryEvictionFiresForZeroRamQuery()
@@ -3207,9 +3168,9 @@ public class TestLRUQueryCache : LuceneTestCase
         {
             // 1 partition with room for 2 entries, so the LRU eviction order is deterministic
             QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(2, 1);
-            IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h2 = reader.Leaves()[2].Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h2 = reader.Leaves[2].Reader.CoreCacheHelper;
             Query zero = new ZeroRamAccountableQuery();
             Query b = new TermQuery(new Term("f", "b"));
             Query c = new TermQuery(new Term("f", "c"));
@@ -3248,8 +3209,8 @@ public class TestLRUQueryCache : LuceneTestCase
         using (IndexReader reader = TwoSegmentIndex(dir, "red"))
         {
             QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(100, 1);
-            IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
             Query a = new TermQuery(new Term("f", "a"));
             Query b = new TermQuery(new Term("f", "b"));
 
@@ -3259,18 +3220,18 @@ public class TestLRUQueryCache : LuceneTestCase
             AssertEquals(ListUtils.Of(a, b), queryCache.queryCacheCalls);
 
             // Clearing segment 0 removes B's only entry and one of A's two entries
-            queryCache.ClearCoreCacheKey(h0.GetKey());
+            queryCache.ClearCoreCacheKey(h0.Key);
             queryCache.CleanUp();
-            AssertEquals(1, queryCache.GetCacheSize());
+            AssertEquals(1, queryCache.CacheSize);
             AssertEquals(ListUtils.Of(b), queryCache.queryEvictionCalls);
             queryCache.AssertLiveQueriesMatchCache();
 
             // Clearing segment 1 removes A's last entry
-            queryCache.ClearCoreCacheKey(h1.GetKey());
+            queryCache.ClearCoreCacheKey(h1.Key);
             queryCache.CleanUp();
-            AssertEquals(0, queryCache.GetCacheSize());
+            AssertEquals(0, queryCache.CacheSize);
             AssertEquals(ListUtils.Of(b, a), queryCache.queryEvictionCalls);
-            AssertEquals(0, queryCache.RamBytesUsed());
+            AssertEquals(0, queryCache.RamBytesUsed);
             queryCache.AssertLiveQueriesMatchCache();
             queryCache.Dispose();
         }
@@ -3282,22 +3243,22 @@ public class TestLRUQueryCache : LuceneTestCase
         using (IndexReader reader = TwoSegmentIndex(dir, "red"))
         {
             QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(100, 1);
-            IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
             Query a1 = new TermQuery(new Term("f", "red"));
             Query a2 = new TermQuery(new Term("f", "red"));
             AssertNotSame(a1, a2);
 
             PutEmpty(queryCache, a1, h0);
             PutEmpty(queryCache, a2, h1);
-            AssertEquals(2, queryCache.GetCacheSize());
+            AssertEquals(2, queryCache.CacheSize);
             AssertEquals("equal queries are one distinct query", 1, queryCache.queryCacheCalls.Count);
             AssertSame(a1, queryCache.queryCacheCalls[0]);
 
             // Clear with a third, equal instance
             queryCache.ClearQuery(new TermQuery(new Term("f", "red")));
             queryCache.CleanUp();
-            AssertEquals(0, queryCache.GetCacheSize());
+            AssertEquals(0, queryCache.CacheSize);
             AssertEquals(1, queryCache.queryEvictionCalls.Count);
             AssertSame("evicted query is the canonical instance", a1, queryCache.queryEvictionCalls[0]);
             queryCache.AssertLiveQueriesMatchCache();
@@ -3311,8 +3272,8 @@ public class TestLRUQueryCache : LuceneTestCase
         using (IndexReader reader = TwoSegmentIndex(dir, "red"))
         {
             QueryCallbackRecordingCache queryCache = new QueryCallbackRecordingCache(1000, 16);
-            IndexReader.ICacheHelper h0 = reader.Leaves()[0].Reader().GetCoreCacheHelper();
-            IndexReader.ICacheHelper h1 = reader.Leaves()[1].Reader().GetCoreCacheHelper();
+            IndexReader.ICacheHelper h0 = reader.Leaves[0].Reader.CoreCacheHelper;
+            IndexReader.ICacheHelper h1 = reader.Leaves[1].Reader.CoreCacheHelper;
             int numQueries = AtLeast(50);
             HashSet<Query> queries = new HashSet<Query>();
             for (int i = 0; i < numQueries; i++)
@@ -3323,22 +3284,22 @@ public class TestLRUQueryCache : LuceneTestCase
                 PutEmpty(queryCache, query, h1);
             }
 
-            AssertEquals(2 * numQueries, queryCache.GetCacheSize());
-            long nonEmptyPartitions = Arrays.Stream(queryCache.GetLruQueryCacheSegments()).Filter(p => p.Keys().IsEmpty() == false).Count();
+            AssertEquals(2 * numQueries, queryCache.CacheSize);
+            long nonEmptyPartitions = Arrays.Stream(queryCache.LruQueryCacheSegments).Filter(p => p.Keys.IsEmpty() == false).Count();
             AssertTrue("queries should span several partitions", nonEmptyPartitions > 1);
             AssertEquals(numQueries, queryCache.queryCacheCalls.Count);
             AssertEquals(queries, new HashSet<Query>(queryCache.queryCacheCalls));
 
             // Each query still has an entry on segment 1
-            queryCache.ClearCoreCacheKey(h0.GetKey());
+            queryCache.ClearCoreCacheKey(h0.Key);
             queryCache.CleanUp();
             AssertEquals(ListUtils.Of(), queryCache.queryEvictionCalls);
 
-            queryCache.ClearCoreCacheKey(h1.GetKey());
+            queryCache.ClearCoreCacheKey(h1.Key);
             queryCache.CleanUp();
             AssertEquals(numQueries, queryCache.queryEvictionCalls.Count);
             AssertEquals(queries, new HashSet<Query>(queryCache.queryEvictionCalls));
-            AssertEquals(0, queryCache.RamBytesUsed());
+            AssertEquals(0, queryCache.RamBytesUsed);
             queryCache.AssertLiveQueriesMatchCache();
             queryCache.Dispose();
         }
@@ -3410,7 +3371,7 @@ public class TestLRUQueryCache : LuceneTestCase
             thread.SetPriority(ThreadPriority.Normal);
             thread.SetUncaughtExceptionHandler((t, e) =>
             {
-                JavaSystem.Err.Println("Uncaught exception in thread " + t.GetName() + ": " + e.GetMessage());
+                JavaSystem.Err.Println("Uncaught exception in thread " + t.Name + ": " + e.GetMessage());
                 e.PrintStackTrace();
             });
             return thread;

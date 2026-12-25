@@ -34,20 +34,17 @@ public abstract class LongValuesCursor
     /// <summary>
     /// Total number of values this cursor will produce.
     /// </summary>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     /// <summary>
-    /// Returns the next long value. Must not be called more than <see cref="Size()"/> times.
+    /// Returns the next long value. Must not be called more than <see cref="Count"/> times.
     /// </summary>
     public abstract long NextLong();
     /// <summary>
     /// <para>
     /// Bulk-fill <c>length</c> values into <c>dst</c> starting at <c>offset</c>, advancing the
     /// cursor by <c>length</c>. Combined <see cref="NextLong()"/> and <c>fill</c> calls must not consume
-    /// more than <see cref="Size()"/> values; implementations must throw if they do.
+    /// more than <see cref="Count"/> values; implementations must throw if they do.
     /// </para>
     /// <para>
     /// The default implementation calls <see cref="NextLong()"/> in a loop. Override to provide a more
@@ -66,7 +63,7 @@ public abstract class LongValuesCursor
     /// <para>
     /// Bulk-encode <c>length</c> values as 8-byte big-endian sortable long points (sign-flipped so
     /// negatives sort before positives) into <c>dst</c> starting at byte <c>offset</c>, advancing
-    /// the cursor by <c>length</c>. Combined consumption across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c> variants must not exceed <see cref="Size()"/>.
+    /// the cursor by <c>length</c>. Combined consumption across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c> variants must not exceed <see cref="Count"/>.
     /// </para>
     /// <para>
     /// Values are read in doc-values orientation: callers using this for DOUBLE columns are responsible
@@ -92,7 +89,7 @@ public abstract class LongValuesCursor
     /// negatives sort before positives) into <c>dst</c> starting at byte <c>offset</c>, advancing
     /// the cursor by <c>length</c>. Each value is narrowed via <c>(int) nextLong()</c>. Combined
     /// consumption across <see cref="NextLong()"/>, <see cref="FillDocValues"/>, and the <c>fillPoints</c>
-    /// variants must not exceed <see cref="Size()"/>.
+    /// variants must not exceed <see cref="Count"/>.
     /// </para>
     /// <para>
     /// Values are read in doc-values orientation: callers using this for FLOAT columns are responsible

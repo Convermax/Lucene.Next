@@ -24,19 +24,19 @@ internal sealed class MultiSorter
         for (int j = 0; j < leafCount; j++)
         {
             CodecReader codecReader = readers[j];
-            FieldInfos fieldInfos = codecReader.GetFieldInfos();
-            LeafMetaData metaData = codecReader.GetMetaData();
-            if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
+            FieldInfos fieldInfos = codecReader.FieldInfos;
+            LeafMetaData metaData = codecReader.MetaData;
+            if (metaData.HasBlocks && fieldInfos.ParentField != null)
             {
-                NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
+                NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.ParentField);
                 if (Asserts.Enabled && !(parentDocs != null))
-                    throw new InvalidOperationException("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
-                parents[j] = BitSet.Of(parentDocs, codecReader.MaxDoc());
+                    throw new InvalidOperationException("parent field: " + fieldInfos.ParentField + " must be present if index sorting is used with blocks");
+                parents[j] = BitSet.Of(parentDocs, codecReader.MaxDoc);
             }
 
-            if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.Lucene10_0_0.major)
+            if (metaData.HasBlocks && fieldInfos.ParentField == null && metaData.CreatedVersionMajor >= Version.Lucene10_0_0.Major)
             {
-                throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "IndexingChain");
+                throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.CreatedVersionMajor, "IndexingChain");
             }
         }
 
@@ -51,7 +51,7 @@ internal sealed class MultiSorter
             }
 
             comparables[i] = sorter.GetComparableValues(readers);
-            reverseMuls[i] = fields[i].GetReverse() ? -1 : 1;
+            reverseMuls[i] = fields[i].Reverse ? -1 : 1;
         }
 
         PriorityQueue<LeafAndDocID> queue = PriorityQueue<LeafAndDocID>.UsingComparator(leafCount, WrapperUtils.Create<LeafAndDocID>((a, b) =>
@@ -83,7 +83,7 @@ internal sealed class MultiSorter
         for (int i = 0; i < leafCount; i++)
         {
             CodecReader reader = readers[i];
-            LeafAndDocID leaf = new LeafAndDocID(i, reader.GetLiveDocs(), reader.MaxDoc());
+            LeafAndDocID leaf = new LeafAndDocID(i, reader.LiveDocs, reader.MaxDoc);
             SkipDeleted(leaf, builders[i], mappedDocID);
             if (leaf.docID < leaf.maxDoc)
             {
@@ -95,9 +95,9 @@ internal sealed class MultiSorter
         // merge sort:
         int lastReaderIndex = 0;
         bool isSorted = true;
-        while (queue.Size() != 0)
+        while (queue.Count != 0)
         {
-            LeafAndDocID top = queue.Top();
+            LeafAndDocID top = queue.Top;
             if (lastReaderIndex > top.readerIndex)
             {
                 // merge sort is needed
@@ -130,7 +130,7 @@ internal sealed class MultiSorter
         for (int i = 0; i < leafCount; i++)
         {
             PackedLongValues remapped = builders[i].Build();
-            IBits liveDocs = readers[i].GetLiveDocs();
+            IBits liveDocs = readers[i].LiveDocs;
             docMaps[i] = (docID) =>
             {
                 if (liveDocs == null || liveDocs[docID])

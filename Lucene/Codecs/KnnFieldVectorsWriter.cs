@@ -44,7 +44,7 @@ public abstract class KnnFieldVectorsWriter<T> : IKnnFieldVectorsWriter, IAccoun
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public virtual void AddDenseValues(int firstDocID, VectorValuesCursor<T> values)
     {
-        int size = values.Size();
+        int size = values.Count;
         for (int i = 0; i < size; i++)
         {
             AddValue(firstDocID + i, values.Next());
@@ -57,7 +57,7 @@ public abstract class KnnFieldVectorsWriter<T> : IKnnFieldVectorsWriter, IAccoun
     /// <param name = "vectorValue">an array containing the vector value to add</param>
     /// <returns>a copy of the value; a new array</returns>
     public abstract T CopyValue(T vectorValue);
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
 }
 
 /// <summary>

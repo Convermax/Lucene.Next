@@ -1797,6 +1797,6 @@ public abstract class LZ4TestCase : LuceneTestCase
         LZ4.CompressWithDictionary(b, dictOff, dictLen, len, @out, NewHashTable());
         // The compressed output is smaller than the original input despite being incompressible on its
         // own
-        AssertTrue(@out.Size() < len);
+        AssertTrue(@out.Count < len);
     }
 }

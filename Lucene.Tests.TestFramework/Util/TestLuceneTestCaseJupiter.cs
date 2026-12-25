@@ -353,12 +353,12 @@ public class TestLuceneTestCaseJupiter
         {
             try
             {
-                AlterIndexSearcher.expectedValue = IndexSearcher.GetMaxClauseCount();
+                AlterIndexSearcher.expectedValue = IndexSearcher.MaxClauseCount;
                 TestKitBuilder(typeof(AlterIndexSearcher)).Execute().AllEvents().AssertThatEvents().DoNotHave(Event(FinishedWithFailure()));
             }
             finally
             {
-                IndexSearcher.SetMaxClauseCount(AlterIndexSearcher.expectedValue);
+                IndexSearcher.MaxClauseCount = AlterIndexSearcher.expectedValue;
             }
         }
 
@@ -368,15 +368,15 @@ public class TestLuceneTestCaseJupiter
             [Test]
             public virtual void T1()
             {
-                Assertions.AssertThat(IndexSearcher.GetMaxClauseCount()).IsEqualTo(expectedValue);
-                IndexSearcher.SetMaxClauseCount(expectedValue + 1);
+                Assertions.AssertThat(IndexSearcher.MaxClauseCount).IsEqualTo(expectedValue);
+                IndexSearcher.MaxClauseCount = expectedValue + 1;
             }
 
             [Test]
             public virtual void T2()
             {
-                Assertions.AssertThat(IndexSearcher.GetMaxClauseCount()).IsEqualTo(expectedValue);
-                IndexSearcher.SetMaxClauseCount(expectedValue + 1);
+                Assertions.AssertThat(IndexSearcher.MaxClauseCount).IsEqualTo(expectedValue);
+                IndexSearcher.MaxClauseCount = expectedValue + 1;
             }
         }
     }

@@ -17,21 +17,15 @@ namespace Lucene.Search;
 public interface IMaxNonCompetitiveBoostAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// This is the maximum boost that would not be competitive.
-    /// </summary>
-    void SetMaxNonCompetitiveBoost(float maxNonCompetitiveBoost);
-    /// <summary>
     /// This is the maximum boost that would not be competitive. Default is negative infinity, which
     /// means every term is competitive.
+    /// <para>This is the maximum boost that would not be competitive.</para>
     /// </summary>
-    float GetMaxNonCompetitiveBoost();
-    /// <summary>
-    /// This is the term or <c>null</c> of the term that triggered the boost change.
-    /// </summary>
-    void SetCompetitiveTerm(BytesRef competitiveTerm);
+    float MaxNonCompetitiveBoost { get; set; }
     /// <summary>
     /// This is the term or <c>null</c> of the term that triggered the boost change. Default is
     /// <c>null</c>, which means every term is competitoive.
+    /// <para>This is the term or <c>null</c> of the term that triggered the boost change.</para>
     /// </summary>
-    BytesRef GetCompetitiveTerm();
+    BytesRef CompetitiveTerm { get; set; }
 }

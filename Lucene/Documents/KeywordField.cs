@@ -30,7 +30,7 @@ public class KeywordField : Field
         fieldType.SetIndexOptions(IndexOptions.Docs);
         fieldType.SetOmitNorms(true);
         fieldType.SetTokenized(false);
-        fieldType.SetDocValuesType(DocValuesType.SortedSet);
+        fieldType.DocValuesType = DocValuesType.SortedSet;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
         FieldTypeStored.SetStored(true);
@@ -79,15 +79,9 @@ public class KeywordField : Field
         }
     }
 
-    public override BytesRef BinaryValue()
-    {
-        return binaryValue;
-    }
+    public override BytesRef BinaryValue => binaryValue;
 
-    public override InvertableType? InvertableType()
-    {
-        return Lucene.Documents.InvertableType.Binary;
-    }
+    public override InvertableType? InvertableType => Lucene.Documents.InvertableType.Binary;
 
     public override void SetStringValue(string value)
     {
@@ -95,7 +89,7 @@ public class KeywordField : Field
         binaryValue = new BytesRef(value);
         if (storedValue != null)
         {
-            storedValue.SetStringValue(value);
+            storedValue.StringValue = value;
         }
     }
 
@@ -105,14 +99,11 @@ public class KeywordField : Field
         binaryValue = value;
         if (storedValue != null)
         {
-            storedValue.SetBinaryValue(value);
+            storedValue.BinaryValue = value;
         }
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 
     /// <summary>
     /// Create a query for matching an exact <see cref="BytesRef"/> value.

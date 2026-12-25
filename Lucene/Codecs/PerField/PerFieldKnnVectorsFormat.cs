@@ -47,14 +47,14 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     {
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new FieldsWriterClass(this, state);
+        return new FieldsWriter(this, state);
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new FieldsReaderClass(state);
+        return new FieldsReader(state);
     }
 
     public override int GetMaxDimensions(string fieldName)
@@ -72,13 +72,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
     /// </para>
     /// </summary>
     public abstract KnnVectorsFormat GetKnnVectorsFormatForField(string field);
-    private class FieldsWriterClass : KnnVectorsWriter
+    private class FieldsWriter : KnnVectorsWriter
     {
         private readonly PerFieldKnnVectorsFormat pclass;
         private readonly Dictionary<KnnVectorsFormat, WriterAndSuffix> formats;
         private readonly Dictionary<string, int> suffixes = new Dictionary<string, int>();
         private readonly SegmentWriteState segmentWriteState;
-        internal FieldsWriterClass(PerFieldKnnVectorsFormat pclass, SegmentWriteState segmentWriteState)
+        internal FieldsWriter(PerFieldKnnVectorsFormat pclass, SegmentWriteState segmentWriteState)
         {
             this.pclass = pclass;
             this.segmentWriteState = segmentWriteState;
@@ -95,7 +95,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         {
             foreach (WriterAndSuffix was in formats.Values())
             {
-                was.writer.Flush(maxDoc, sortMap);
+                was.Writer.Flush(maxDoc, sortMap);
             }
         }
 
@@ -108,7 +108,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         {
             foreach (WriterAndSuffix was in formats.Values())
             {
-                was.writer.Finish();
+                was.Writer.Finish();
             }
         }
 
@@ -119,13 +119,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         private KnnVectorsWriter GetInstance(FieldInfo field)
         {
-            KnnVectorsFormat format = this.pclass.GetKnnVectorsFormatForField(field.name);
+            KnnVectorsFormat format = this.pclass.GetKnnVectorsFormatForField(field.Name);
             if (format == null)
             {
-                throw new InvalidOperationException("invalid null KnnVectorsFormat for field=\"" + field.name + "\"");
+                throw new InvalidOperationException("invalid null KnnVectorsFormat for field=\"" + field.Name + "\"");
             }
 
-            string formatName = format.GetName();
+            string formatName = format.Name;
             int? suffix;
             WriterAndSuffix writerAndSuffix = formats.GetValueOrDefault(format);
             if (writerAndSuffix == null)
@@ -141,8 +141,8 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 }
 
                 suffixes.Put(formatName, suffix.Value);
-                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.segmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
-                writerAndSuffix = new WriterAndSuffix(format.FieldsWriter(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix.Value);
+                string segmentSuffix = GetFullSegmentSuffix(segmentWriteState.SegmentSuffix, GetSuffix(formatName, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
+                writerAndSuffix = new WriterAndSuffix(format.GetFieldsWriter(new SegmentWriteState(segmentWriteState, segmentSuffix)), suffix.Value);
                 formats.Put(format, writerAndSuffix);
             }
             else
@@ -150,29 +150,32 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                 // we've already seen this format, so just grab its suffix
                 if (Asserts.Enabled && !suffixes.ContainsKey(formatName))
                     throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
-                suffix = writerAndSuffix.suffix;
+                suffix = writerAndSuffix.Suffix;
             }
 
             field.PutAttributes(Map.Of(PerFieldFormatKey, formatName, PerFieldSuffixKey, Convert.ToString(suffix, CultureInfo.InvariantCulture)));
-            return writerAndSuffix.writer;
+            return writerAndSuffix.Writer;
         }
 
-        public override long RamBytesUsed()
+        public override long RamBytesUsed
         {
-            long total = 0;
-            foreach (WriterAndSuffix was in formats.Values())
+            get
             {
-                total += was.writer.RamBytesUsed();
-            }
+                long total = 0;
+                foreach (WriterAndSuffix was in formats.Values())
+                {
+                    total += was.Writer.RamBytesUsed;
+                }
 
-            return total;
+                return total;
+            }
         }
     }
 
     /// <summary>
     /// VectorReader that can wrap multiple delegate readers, selected by field.
     /// </summary>
-    public class FieldsReaderClass : KnnVectorsReader, IHnswGraphProvider
+    public class FieldsReader : KnnVectorsReader, IHnswGraphProvider
     {
         private readonly IntObjectHashMap<KnnVectorsReader> fields = new IntObjectHashMap<KnnVectorsReader>();
         private readonly FieldInfos fieldInfos;
@@ -182,19 +185,19 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         /// </summary>
         /// <param name = "readState">defines the fields</param>
         /// <exception cref = "IOException">if one of the delegate readers throws</exception>
-        public FieldsReaderClass(SegmentReadState readState)
+        public FieldsReader(SegmentReadState readState)
         {
-            this.fieldInfos = readState.fieldInfos;
+            this.fieldInfos = readState.FieldInfos;
             // Init each unique format:
             Dictionary<string, KnnVectorsReader> formats = new Dictionary<string, KnnVectorsReader>();
             try
             {
                 // Read field name -> format name
-                foreach (FieldInfo fi in readState.fieldInfos)
+                foreach (FieldInfo fi in readState.FieldInfos)
                 {
-                    if (fi.HasVectorValues())
+                    if (fi.HasVectorValues)
                     {
-                        string fieldName = fi.name;
+                        string fieldName = fi.Name;
                         string formatName = fi.GetAttribute(PerFieldFormatKey);
                         if (formatName != null)
                         {
@@ -206,13 +209,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
                             }
 
                             KnnVectorsFormat format = KnnVectorsFormat.ForName(formatName);
-                            string segmentSuffix = GetFullSegmentSuffix(readState.segmentSuffix, GetSuffix(formatName, suffix));
+                            string segmentSuffix = GetFullSegmentSuffix(readState.SegmentSuffix, GetSuffix(formatName, suffix));
                             if (!formats.ContainsKey(segmentSuffix))
                             {
-                                formats.Put(segmentSuffix, format.FieldsReader(new SegmentReadState(readState, segmentSuffix)));
+                                formats.Put(segmentSuffix, format.GetFieldsReader(new SegmentReadState(readState, segmentSuffix)));
                             }
 
-                            fields.Put(fi.number, formats[segmentSuffix]);
+                            fields.Put(fi.Number, formats[segmentSuffix]);
                         }
                     }
                 }
@@ -224,26 +227,26 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             }
         }
 
-        private FieldsReaderClass(FieldsReaderClass fieldsReader)
+        private FieldsReader(FieldsReader fieldsReader)
         {
             this.fieldInfos = fieldsReader.fieldInfos;
             foreach (FieldInfo fi in this.fieldInfos)
             {
-                if (fi.HasVectorValues() && fieldsReader.fields.ContainsKey(fi.number))
+                if (fi.HasVectorValues && fieldsReader.fields.ContainsKey(fi.Number))
                 {
-                    this.fields.Put(fi.number, fieldsReader.fields[fi.number].GetMergeInstance());
+                    this.fields.Put(fi.Number, fieldsReader.fields[fi.Number].GetMergeInstance());
                 }
             }
         }
 
         public override KnnVectorsReader GetMergeInstance()
         {
-            return new FieldsReaderClass(this);
+            return new FieldsReader(this);
         }
 
         public override void FinishMerge()
         {
-            foreach (ObjectCursor<KnnVectorsReader> knnVectorReader in fields.Values())
+            foreach (ObjectCursor<KnnVectorsReader> knnVectorReader in fields.Values)
             {
                 knnVectorReader.value.FinishMerge();
             }
@@ -251,13 +254,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override KnnVectorsReader UnwrapReaderForField(string field)
         {
-            FieldInfo fi = fieldInfos.FieldInfo(field);
-            return fi != null ? fields[fi.number] : this;
+            FieldInfo fi = fieldInfos.GetFieldInfo(field);
+            return fi != null ? fields[fi.Number] : this;
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
-            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
+            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values)
             {
                 cursor.value.CheckIntegrity(merge);
             }
@@ -265,9 +268,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override FloatVectorValues GetFloatVectorValues(string field)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields[info.number]) == null)
+            if (info == null || (reader = fields[info.Number]) == null)
             {
                 return null;
             }
@@ -277,9 +280,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override FloatVectorValues GetFloatVectorValues(string field, DataAccessHint access)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields.Get(info.number)) == null)
+            if (info == null || (reader = fields.Get(info.Number)) == null)
             {
                 return null;
             }
@@ -289,9 +292,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override ByteVectorValues GetByteVectorValues(string field)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields[info.number]) == null)
+            if (info == null || (reader = fields[info.Number]) == null)
             {
                 return null;
             }
@@ -301,9 +304,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override Float16VectorValues GetFloat16VectorValues(string field)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields.Get(info.number)) == null)
+            if (info == null || (reader = fields.Get(info.Number)) == null)
             {
                 return null;
             }
@@ -313,9 +316,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override void Search(string field, float[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields[info.number]) == null)
+            if (info == null || (reader = fields[info.Number]) == null)
             {
                 return;
             }
@@ -325,9 +328,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override void Search(string field, byte[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields.Get(info.number)) == null)
+            if (info == null || (reader = fields.Get(info.Number)) == null)
             {
                 return;
             }
@@ -337,9 +340,9 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override void Search(string field, short[] target, IKnnCollector knnCollector, AcceptDocs acceptDocs)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             KnnVectorsReader reader;
-            if (info == null || (reader = fields[info.number]) == null)
+            if (info == null || (reader = fields[info.Number]) == null)
             {
                 return;
             }
@@ -349,13 +352,13 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public virtual HnswGraph GetGraph(string field)
         {
-            FieldInfo info = fieldInfos.FieldInfo(field);
+            FieldInfo info = fieldInfos.GetFieldInfo(field);
             if (info == null)
             {
                 return null;
             }
 
-            KnnVectorsReader knnVectorsReader = fields[info.number];
+            KnnVectorsReader knnVectorsReader = fields[info.Number];
             if (knnVectorsReader is IHnswGraphProvider hnswGraphProvider)
             {
                 return hnswGraphProvider.GetGraph(field);
@@ -368,16 +371,16 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override Dictionary<string, long> GetOffHeapByteSize(FieldInfo fieldInfo)
         {
-            KnnVectorsReader knnVectorsReader = fields[fieldInfo.number];
+            KnnVectorsReader knnVectorsReader = fields[fieldInfo.Number];
             return knnVectorsReader.GetOffHeapByteSize(fieldInfo);
         }
 
         public override int GetVectorCount(FieldInfo fieldInfo)
         {
-            KnnVectorsReader knnVectorsReader = fields.Get(fieldInfo.number);
+            KnnVectorsReader knnVectorsReader = fields.Get(fieldInfo.Number);
             if (knnVectorsReader == null)
             {
-                throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+                throw new ArgumentException("field=\"" + fieldInfo.Name + "\" not found");
             }
 
             return knnVectorsReader.GetVectorCount(fieldInfo);
@@ -385,8 +388,8 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
 
         public override void Dispose()
         {
-            IList<KnnVectorsReader> readers = new List<KnnVectorsReader>(fields.Size());
-            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values())
+            IList<KnnVectorsReader> readers = new List<KnnVectorsReader>(fields.Count);
+            foreach (ObjectCursor<KnnVectorsReader> cursor in fields.Values)
             {
                 readers.Add(cursor.value);
             }
@@ -412,11 +415,11 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
         }
     }
 
-    private record WriterAndSuffix(KnnVectorsWriter writer, int suffix) : IDisposable
+    private record WriterAndSuffix(KnnVectorsWriter Writer, int Suffix) : IDisposable
     {
         public virtual void Dispose()
         {
-            writer.Dispose();
+            Writer.Dispose();
         }
     }
 }

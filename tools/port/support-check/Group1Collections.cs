@@ -73,7 +73,7 @@ internal static class Group1Collections
             sm.Put(strs[i], i);
             o.Count();
         }
-        o.Line("strOrder", FmtMapEntries(sm.EntrySet()));
+        o.Line("strOrder", FmtMapEntries(sm.GetEntrySet()));
 
         var dm = new TreeMap<double, int>();
         double[] dvals = [double.NaN, double.PositiveInfinity, 1.0, 0.0, -0.0, -1.0, double.NegativeInfinity];
@@ -83,7 +83,7 @@ internal static class Group1Collections
             o.Count();
         }
         o.Line("dblCount", dm.Count);
-        o.Line("dblOrder", FmtMapEntries(dm.EntrySet()));
+        o.Line("dblOrder", FmtMapEntries(dm.GetEntrySet()));
 
         var fm = new TreeMap<float, int>();
         float[] fvals = [float.NaN, float.PositiveInfinity, 1.0f, 0.0f, -0.0f, -1.0f, float.NegativeInfinity];
@@ -93,21 +93,21 @@ internal static class Group1Collections
             o.Count();
         }
         o.Line("fltCount", fm.Count);
-        o.Line("fltOrder", FmtMapEntries(fm.EntrySet()));
+        o.Line("fltOrder", FmtMapEntries(fm.GetEntrySet()));
 
         var seed = new Dictionary<string, int> { ["b"] = 2, ["A"] = 1, ["c"] = 3 };
         var fromDict = new TreeMap<string, int>(seed);
-        o.Line("fromDict", FmtMapEntries(fromDict.EntrySet()));
+        o.Line("fromDict", FmtMapEntries(fromDict.GetEntrySet()));
 
         var rev = new TreeMap<int, string>(Collections.ReverseOrder<int>());
         rev.Put(1, "one");
         rev.Put(3, "three");
         rev.Put(2, "two");
-        o.Line("revOrder", FmtMapEntries(rev.EntrySet()));
+        o.Line("revOrder", FmtMapEntries(rev.GetEntrySet()));
         var rle = rev.LowerEntry(2);
         o.Line("revLower2", rle.HasValue ? $"{rle.Value.Key}={rle.Value.Value}" : "null");
-        o.Line("revTail2T", FmtMapEntries(rev.TailMap(2, true).EntrySet()));
-        o.Line("revTail2F", FmtMapEntries(rev.TailMap(2, false).EntrySet()));
+        o.Line("revTail2T", FmtMapEntries(rev.TailMap(2, true).GetEntrySet()));
+        o.Line("revTail2F", FmtMapEntries(rev.TailMap(2, false).GetEntrySet()));
 
         var empty = new TreeMap<int, string>();
         o.Line("emptyFirst", o.CatchVal(() => empty.FirstKey(), x => x.ToString()));
@@ -131,7 +131,7 @@ internal static class Group1Collections
         var tmLive = new TreeMap<int, string>();
         tmLive[1] = "a"; tmLive[2] = "b"; tmLive[3] = "c";
         var tail = tmLive.TailMap(2, true);
-        o.Line("tailCopy", FmtMapEntries(tail.EntrySet()));
+        o.Line("tailCopy", FmtMapEntries(tail.GetEntrySet()));
         o.Count();
 
         var rng = new Rng(101);
@@ -225,7 +225,7 @@ internal static class Group1Collections
         o.Line("emptyPollLast", CheckOut.FmtNullable(empty.PollLast()));
         o.Line("emptyLast", o.CatchVal(() => empty.Last(), x => x));
         o.Line("emptyCeil", CheckOut.FmtNullable(empty.Ceiling("a")));
-        o.Line("emptyIsEmpty", empty.IsEmpty());
+        o.Line("emptyIsEmpty", empty.IsEmpty);
         o.Count(4);
 
         var hsBase = new TreeSet<int>(new[] { 1, 2, 3, 4, 5 });
@@ -278,7 +278,7 @@ internal static class Group1Collections
             if ((i & 1023) == 1023)
             {
                 o.Mix(s.Count);
-                o.Mix(s.IsEmpty() ? -999 : s.Last()!.Value);
+                o.Mix(s.IsEmpty ? -999 : s.Last()!.Value);
                 foreach (var x in s) o.Mix(x!.Value);
             }
         }
@@ -348,8 +348,8 @@ internal static class Group1Collections
         o.Line("emptyPollFirst", CheckOut.FmtNullable(dq.PollFirst()));
         o.Line("emptyPop", o.Catch(() => dq.Pop()));
         o.Line("emptyRemove", o.Catch(() => dq.Remove()));
-        o.Line("emptyGetFirst", o.Catch(() => dq.GetFirst()));
-        o.Line("emptyGetLast", o.Catch(() => dq.GetLast()));
+        o.Line("emptyGetFirst", o.Catch(() => _ = dq.First));
+        o.Line("emptyGetLast", o.Catch(() => _ = dq.Last));
         o.Line("emptyRemoveFirst", o.Catch(() => dq.RemoveFirst()));
         o.Line("emptyRemoveLast", o.Catch(() => dq.RemoveLast()));
         o.Line("nullLast", o.Catch(() => dq.AddLast(null!)));
@@ -378,18 +378,18 @@ internal static class Group1Collections
             else if (op < 7)
                 d.Push(v);
             else if (op == 7)
-                o.Mix(d.IsEmpty() ? -1 : d.PollFirst());
-            else if (op == 8 && !d.IsEmpty())
+                o.Mix(d.IsEmpty ? -1 : d.PollFirst());
+            else if (op == 8 && !d.IsEmpty)
                 o.Mix(d.RemoveLast());
-            else if (op == 9 && !d.IsEmpty())
+            else if (op == 9 && !d.IsEmpty)
                 o.Mix(d.Pop());
             else if (op == 10)
                 o.Mix(d.Remove(v));
-            else if (op == 11 && !d.IsEmpty())
+            else if (op == 11 && !d.IsEmpty)
             {
                 o.Mix(d.Contains(v));
-                o.Mix(d.GetFirst());
-                o.Mix(d.GetLast());
+                o.Mix(d.First);
+                o.Mix(d.Last);
                 o.Mix(d.Peek());
             }
 
@@ -423,7 +423,7 @@ internal static class Group1Collections
             spq.Offer(s);
         }
         var sOut = new List<string>();
-        while (!spq.IsEmpty()) sOut.Add(spq.Poll());
+        while (!spq.IsEmpty) sOut.Add(spq.Poll());
         o.Count(sOut.Count);
         o.Line("strOrder", FmtIter(sOut));
 
@@ -433,7 +433,7 @@ internal static class Group1Collections
             dpq.Offer(d);
         }
         var dOut = new List<double>();
-        while (!dpq.IsEmpty()) dOut.Add(dpq.Poll());
+        while (!dpq.IsEmpty) dOut.Add(dpq.Poll());
         o.Count(dOut.Count);
         o.Line("dblOrder", FmtIter(dOut));
 
@@ -443,7 +443,7 @@ internal static class Group1Collections
             fpq.Offer(f);
         }
         var fOut = new List<float>();
-        while (!fpq.IsEmpty()) fOut.Add(fpq.Poll());
+        while (!fpq.IsEmpty) fOut.Add(fpq.Poll());
         o.Count(fOut.Count);
         o.Line("fltOrder", FmtIter(fOut));
 
@@ -460,7 +460,7 @@ internal static class Group1Collections
         Array.Sort(arr);
         o.Line("revToArraySorted", FmtIter(arr));
         var drained = new List<int>();
-        while (!rev.IsEmpty()) drained.Add(rev.Poll());
+        while (!rev.IsEmpty) drained.Add(rev.Poll());
         o.Line("revDrain", FmtIter(drained));
         o.Count(4);
 
@@ -484,7 +484,7 @@ internal static class Group1Collections
                 int? v = pq.Poll();
                 o.Mix(v ?? -999);
             }
-            o.Mix(pq.Count());
+            o.Mix(pq.Count);
         }
         o.DigestLine("rand30k");
         o.EndSection("JavaPriorityQueue");
@@ -497,7 +497,7 @@ internal static class Group1Collections
         foreach (int n in new[] { 0, 1, 63, 64, 65, 128 })
         {
             var bs = new JavaBitSet(n);
-            o.Line("size_" + n, bs.Count());
+            o.Line("size_" + n, bs.Count);
             o.Count();
         }
         // Java throws NegativeArraySizeException; .NET throws ArgumentOutOfRangeException.
@@ -543,10 +543,10 @@ internal static class Group1Collections
         sa.Or(sa);
         o.Line("selfOr", sa.Cardinality());
         sa.Xor(sa);
-        o.Line("selfXor", $"{sa.Cardinality()},{(sa.IsEmpty() ? "true" : "false")}");
+        o.Line("selfXor", $"{sa.Cardinality()},{(sa.IsEmpty ? "true" : "false")}");
         sa.Set(5, 70);
         sa.AndNot(sa);
-        o.Line("selfAndNot", $"{sa.Cardinality()},{(sa.IsEmpty() ? "true" : "false")}");
+        o.Line("selfAndNot", $"{sa.Cardinality()},{(sa.IsEmpty ? "true" : "false")}");
         o.Count(4);
 
         var rng = new Rng(505);
@@ -591,7 +591,7 @@ internal static class Group1Collections
                 case 14:
                     if (i % 200 == 0) x.Clear();
                     o.Mix(x.Cardinality());
-                    o.Mix(x.IsEmpty());
+                    o.Mix(x.IsEmpty);
                     o.Mix(x.Equals(y));
                     o.Mix(x.GetHashCode());
                     break;

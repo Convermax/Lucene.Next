@@ -45,7 +45,7 @@ public interface IIndexableFieldType
     /// This option is illegal if term vectors are not enabled for the field (<c>StoreTermVectors()</c> is false)
     /// </para>
     /// </summary>
-    bool StoreTermVectorOffsets();
+    bool StoreTermVectorOffsets { get; }
     /// <summary>
     /// <para>
     /// True if this field's token positions should also be stored into the term vectors.
@@ -64,7 +64,7 @@ public interface IIndexableFieldType
     /// This option is illegal if term vector positions are not enabled for the field (<c>StoreTermVectors()</c> is false).
     /// </para>
     /// </summary>
-    bool StoreTermVectorPayloads();
+    bool StoreTermVectorPayloads { get; }
     /// <summary>
     /// <para>
     /// True if normalization values should be omitted for the field.
@@ -84,36 +84,36 @@ public interface IIndexableFieldType
     /// <summary>
     /// DocValues <see cref="DocValuesType"/>: how the field's value will be indexed into docValues.
     /// </summary>
-    DocValuesType DocValuesType();
+    DocValuesType DocValuesType { get; }
     /// <summary>
     /// Whether a skip index for doc values should be created on this field.
     /// </summary>
-    DocValuesSkipIndexType DocValuesSkipIndexType();
+    DocValuesSkipIndexType DocValuesSkipIndexType { get; }
     /// <summary>
     /// If this is positive (representing the number of point dimensions), the field is indexed as a
     /// point.
     /// </summary>
-    int PointDimensionCount();
+    int PointDimensionCount { get; }
     /// <summary>
     /// The number of dimensions used for the index key
     /// </summary>
-    int PointIndexDimensionCount();
+    int PointIndexDimensionCount { get; }
     /// <summary>
     /// The number of bytes in each dimension's values.
     /// </summary>
-    int PointNumBytes();
+    int PointNumBytes { get; }
     /// <summary>
     /// The number of dimensions of the field's vector value
     /// </summary>
-    int VectorDimension();
+    int VectorDimension { get; }
     /// <summary>
     /// The <see cref="VectorEncoding"/> of the field's vector value
     /// </summary>
-    VectorEncoding VectorEncoding();
+    VectorEncoding VectorEncoding { get; }
     /// <summary>
     /// The <see cref="VectorSimilarityFunction"/> of the field's vector value
     /// </summary>
-    VectorSimilarityFunction VectorSimilarityFunction();
+    VectorSimilarityFunction VectorSimilarityFunction { get; }
     /// <summary>
     /// <para>
     /// Attributes for the field type.
@@ -124,5 +124,5 @@ public interface IIndexableFieldType
     /// </para>
     /// </summary>
     /// <returns>Map</returns>
-    Dictionary<string, string> GetAttributes();
+    Dictionary<string, string> Attributes { get; }
 }

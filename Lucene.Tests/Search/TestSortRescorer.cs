@@ -35,7 +35,7 @@ public class TestSortRescorer : LuceneTestCase
         reader = iw.GetReader();
         searcher = new IndexSearcher(reader);
         // TODO: fix this test to not be so flaky and use newSearcher
-        searcher.SetSimilarity(new ClassicSimilarity());
+        searcher.Similarity = new ClassicSimilarity();
         iw.Dispose();
     }
 
@@ -50,22 +50,22 @@ public class TestSortRescorer : LuceneTestCase
     {
         // create a sort field and sort by it (reverse order)
         Query query = new TermQuery(new Term("body", "contents"));
-        IndexReader r = searcher.GetIndexReader();
+        IndexReader r = searcher.IndexReader;
         // Just first pass query
         TopDocs hits = searcher.Search(query, 10);
-        AssertEquals(3, hits.totalHits.value);
-        AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
-        AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
+        AssertEquals(3, hits.TotalHits.Value);
+        AssertEquals("3", r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", r.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
+        AssertEquals("2", r.GetStoredFields().GetDocument(hits.ScoreDocs[2].Doc)["id"]);
         // Now, rescore:
         Sort sort = new Sort(new SortField("popularity", SortFieldType.Int, true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
-        AssertEquals(3, hits.totalHits.value);
-        AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
-        AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
-        string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.scoreDocs[0].doc), hits.scoreDocs[0].doc).ToString();
+        AssertEquals(3, hits.TotalHits.Value);
+        AssertEquals("2", r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", r.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
+        AssertEquals("3", r.GetStoredFields().GetDocument(hits.ScoreDocs[2].Doc)["id"]);
+        string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.ScoreDocs[0].Doc), hits.ScoreDocs[0].Doc).ToString();
         // Confirm the explanation breaks out the individual
         // sort fields:
         AssertTrue(expl, expl.Contains("= sort field <int: \"popularity\">! value=20"));
@@ -78,23 +78,23 @@ public class TestSortRescorer : LuceneTestCase
     {
         // create a sort field and sort by it (reverse order)
         Query query = new TermQuery(new Term("body", "contents"));
-        IndexReader r = searcher.GetIndexReader();
+        IndexReader r = searcher.IndexReader;
         // Just first pass query
         TopDocs hits = searcher.Search(query, 10);
-        AssertEquals(3, hits.totalHits.value);
-        AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
-        AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
+        AssertEquals(3, hits.TotalHits.Value);
+        AssertEquals("3", r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", r.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
+        AssertEquals("2", r.GetStoredFields().GetDocument(hits.ScoreDocs[2].Doc)["id"]);
         DoubleValuesSource source = DoubleValuesSource.FromLongField("popularity");
         // Now, rescore:
         Sort sort = new Sort(source.GetSortField(true));
         Rescorer rescorer = new SortRescorer(sort);
         hits = rescorer.Rescore(searcher, hits, 10);
-        AssertEquals(3, hits.totalHits.value);
-        AssertEquals("2", r.StoredFields().Document(hits.scoreDocs[0].doc)["id"]);
-        AssertEquals("1", r.StoredFields().Document(hits.scoreDocs[1].doc)["id"]);
-        AssertEquals("3", r.StoredFields().Document(hits.scoreDocs[2].doc)["id"]);
-        string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.scoreDocs[0].doc), hits.scoreDocs[0].doc).ToString();
+        AssertEquals(3, hits.TotalHits.Value);
+        AssertEquals("2", r.GetStoredFields().GetDocument(hits.ScoreDocs[0].Doc)["id"]);
+        AssertEquals("1", r.GetStoredFields().GetDocument(hits.ScoreDocs[1].Doc)["id"]);
+        AssertEquals("3", r.GetStoredFields().GetDocument(hits.ScoreDocs[2].Doc)["id"]);
+        string expl = rescorer.Explain(searcher, searcher.Explain(query, hits.ScoreDocs[0].Doc), hits.ScoreDocs[0].Doc).ToString();
         // Confirm the explanation breaks out the individual
         // sort fields:
         AssertTrue(expl, expl.Contains("= sort field <double(popularity)>! value=20.0"));
@@ -138,12 +138,12 @@ public class TestSortRescorer : LuceneTestCase
         int[] expected = new int[numHits];
         for (int i = 0; i < numHits; i++)
         {
-            expected[i] = hits.scoreDocs[i].doc;
+            expected[i] = hits.ScoreDocs[i].Doc;
         }
 
         int reverseInt = reverse ? -1 : 1;
         Arrays.Sort(expected, new AnonymousIComparer(reverseInt, r, idToNum));
-        int[] rescored = hits2.scoreDocs.Select(d => d.doc).ToArray();
+        int[] rescored = hits2.ScoreDocs.Select(d => d.Doc).ToArray();
         AssertArrayEquals(expected, rescored);
         r.Dispose();
         dir.Dispose();
@@ -166,8 +166,8 @@ public class TestSortRescorer : LuceneTestCase
         {
             try
             {
-                int av = idToNum[int.Parse(r.StoredFields().Document(a)["id"])];
-                int bv = idToNum[int.Parse(r.StoredFields().Document(b)["id"])];
+                int av = idToNum[int.Parse(r.GetStoredFields().GetDocument(a)["id"])];
+                int bv = idToNum[int.Parse(r.GetStoredFields().GetDocument(b)["id"])];
                 if (av < bv)
                 {
                     return -reverseInt;

@@ -30,14 +30,14 @@ public sealed class TestBloomFilteredLucenePostings : PostingsFormat
         @delegate = new BloomFilteringPostingsFormat(TestUtil.GetDefaultPostingsFormat(), new LowMemoryBloomFactory());
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
-        return @delegate.FieldsConsumer(state);
+        return @delegate.GetFieldsConsumer(state);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
-        return @delegate.FieldsProducer(state);
+        return @delegate.GetFieldsProducer(state);
     }
 
     public override string ToString()

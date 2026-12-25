@@ -83,10 +83,10 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                 return () => RandomBytes(random.NextInt(maxLength + 1));
             case Shape.SharedPrefix:
                 {
-                    byte[] prefix = RandomBytes(random.NextInt(1, 41)).bytes;
+                    byte[] prefix = RandomBytes(random.NextInt(1, 41)).Bytes;
                     return () =>
                     {
-                        byte[] suffix = RandomBytes(random.NextInt(9)).bytes;
+                        byte[] suffix = RandomBytes(random.NextInt(9)).Bytes;
                         byte[] value = new byte[prefix.Length + suffix.Length];
                         Array.Copy(prefix, 0, value, 0, prefix.Length);
                         Array.Copy(suffix, 0, value, prefix.Length, suffix.Length);
@@ -319,7 +319,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                 long maxOrd = Math.Max(ordA, ordB);
                 FixedBitSet preset = NewPresetBitSet(range);
                 FixedBitSet actual = preset.Clone();
-                sorted.OrdinalRangeIntoBitSet(range.fromDoc, range.toDoc, minOrd, maxOrd, actual, range.offset);
+                sorted.OrdinalRangeIntoBitSet(range.FromDoc, range.ToDoc, minOrd, maxOrd, actual, range.Offset);
                 AssertMatches("ordinalRangeIntoBitSet [" + minOrd + ", " + maxOrd + "]", range, preset, actual, doc =>
                 {
                     long ord = OrdOf(outer.values[ids[doc]][0]);

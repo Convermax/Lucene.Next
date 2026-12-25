@@ -131,7 +131,7 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
     /// <summary>
     /// The format for storing, reading, and merging vectors on disk.
     /// </summary>
-    private static readonly FlatVectorsFormat flatVectorsFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.GetLucene99FlatVectorsScorer());
+    private static readonly FlatVectorsFormat flatVectorsFormat = new Lucene99FlatVectorsFormat(FlatVectorScorerUtil.Lucene99FlatVectorsScorer);
     private readonly int numMergeWorkers;
     private readonly TaskExecutor mergeExec;
     /// <summary>
@@ -246,14 +246,14 @@ public sealed class Lucene99HnswVectorsFormat : KnnVectorsFormat
         }
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), numMergeWorkers, mergeExec, tinySegmentsThreshold, writeVersion);
+        return new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.GetFieldsWriter(state), numMergeWorkers, mergeExec, tinySegmentsThreshold, writeVersion);
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.GetFieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
     }
 
     public override int GetMaxDimensions(string fieldName)

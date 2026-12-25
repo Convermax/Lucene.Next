@@ -12,7 +12,7 @@ internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
     public override Lucene.Search.Query Rewrite(IndexSearcher indexSearcher)
     {
         IList<Lucene.Search.Query> luceneSubQueries = new List<Lucene.Search.Query>();
-        srndQuery.VisitMatchingTerms(indexSearcher.GetIndexReader(), fieldName, new AnonymousMatchingTermVisitor(this, luceneSubQueries));
+        srndQuery.VisitMatchingTerms(indexSearcher.IndexReader, fieldName, new AnonymousMatchingTermVisitor(this, luceneSubQueries));
         return (luceneSubQueries.Count == 0) ? MatchNoDocsQuery.Instance : (luceneSubQueries.Count == 1) ? luceneSubQueries[0] : SrndBooleanQuery.MakeBooleanQuery(luceneSubQueries, Occur.Should); /* OR the subquery terms */
     }
 

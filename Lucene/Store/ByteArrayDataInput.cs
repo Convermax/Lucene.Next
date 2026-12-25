@@ -39,14 +39,10 @@ public sealed class ByteArrayDataInput : DataInput
         pos = 0;
     }
 
-    public int GetPosition()
+    public int Position
     {
-        return pos;
-    }
-
-    public void SetPosition(int pos)
-    {
-        this.pos = pos;
+        get => pos;
+        set => this.pos = value;
     }
 
     public void Reset(byte[] bytes, int offset, int len)
@@ -56,15 +52,9 @@ public sealed class ByteArrayDataInput : DataInput
         limit = offset + len;
     }
 
-    public int Length()
-    {
-        return limit;
-    }
+    public int Length => limit;
 
-    public bool Eof()
-    {
-        return pos == limit;
-    }
+    public bool Eof => pos == limit;
 
     public override void SkipBytes(long count)
     {

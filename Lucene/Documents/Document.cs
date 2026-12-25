@@ -72,7 +72,7 @@ public sealed class Document : IEnumerable<IIndexableField>
         while (it.MoveNext())
         {
             IIndexableField field = it.Current;
-            if (field.Name().Equals(name))
+            if (field.Name.Equals(name))
             {
                 fields.Remove(field);
                 //it.Remove();
@@ -95,7 +95,7 @@ public sealed class Document : IEnumerable<IIndexableField>
     /// </summary>
     public void RemoveFields(string name)
     {
-        fields.RemoveIf<IIndexableField>((field) => field.Name().Equals(name));
+        fields.RemoveIf<IIndexableField>((field) => field.Name.Equals(name));
     }
 
     /// <summary>
@@ -110,9 +110,9 @@ public sealed class Document : IEnumerable<IIndexableField>
         IList<BytesRef> result = new List<BytesRef>();
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name))
+            if (field.Name.Equals(name))
             {
-                BytesRef bytes = field.BinaryValue();
+                BytesRef bytes = field.BinaryValue;
                 if (bytes != null)
                 {
                     result.Add(bytes);
@@ -134,9 +134,9 @@ public sealed class Document : IEnumerable<IIndexableField>
     {
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name))
+            if (field.Name.Equals(name))
             {
-                BytesRef bytes = field.BinaryValue();
+                BytesRef bytes = field.BinaryValue;
                 if (bytes != null)
                 {
                     return bytes;
@@ -155,7 +155,7 @@ public sealed class Document : IEnumerable<IIndexableField>
     {
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name))
+            if (field.Name.Equals(name))
             {
                 return field;
             }
@@ -175,7 +175,7 @@ public sealed class Document : IEnumerable<IIndexableField>
         IList<IIndexableField> result = new List<IIndexableField>();
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name))
+            if (field.Name.Equals(name))
             {
                 result.Add(field);
             }
@@ -194,16 +194,13 @@ public sealed class Document : IEnumerable<IIndexableField>
     /// </para>
     /// </summary>
     /// <returns>an immutable <c>List&lt;Field&gt;</c></returns>
-    public IList<IIndexableField> GetFields()
-    {
-        return Collections.UnmodifiableList(fields);
-    }
+    public IList<IIndexableField> Fields => Collections.UnmodifiableList(fields);
 
     private static readonly string[] NoStrings = new string[0];
     /// <summary>
     /// Returns an array of values of the field specified as the method parameter. This method returns
     /// an empty array when there are no matching fields. It never returns null. For a numeric <see cref="StoredField"/> it returns the string value of the number. If you want the actual numeric field
-    /// instances back, use <see cref="GetFields()"/>.
+    /// instances back, use <see cref="Fields"/>.
     /// </summary>
     /// <param name="name">the name of the field</param>
     /// <returns>a <c>String[]</c> of field values</returns>
@@ -212,9 +209,9 @@ public sealed class Document : IEnumerable<IIndexableField>
         IList<string> result = new List<string>();
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name, comparison) && field.StringValue() != null)
+            if (field.Name.Equals(name, comparison) && field.StringValue != null)
             {
-                result.Add(field.StringValue());
+                result.Add(field.StringValue);
             }
         }
 
@@ -237,9 +234,9 @@ public sealed class Document : IEnumerable<IIndexableField>
     {
         foreach (IIndexableField field in fields)
         {
-            if (field.Name().Equals(name, comparison) && field.StringValue() != null)
+            if (field.Name.Equals(name, comparison) && field.StringValue != null)
             {
-                return field.StringValue();
+                return field.StringValue;
             }
         }
 

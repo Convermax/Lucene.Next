@@ -19,10 +19,7 @@ public class MapOfSets<K, V>
     /// <summary>
     /// </summary>
     /// <returns>direct access to the map backing this object.</returns>
-    public virtual Dictionary<K, HashSet<V>> GetMap()
-    {
-        return theMap;
-    }
+    public virtual Dictionary<K, HashSet<V>> Map => theMap;
 
     /// <summary>
     /// Adds val to the Set associated with key in the Map. If key is not already in the map, a new Set

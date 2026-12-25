@@ -19,7 +19,7 @@ public class TestSegmentReader : LuceneTestCase
         dir = NewDirectory();
         DocHelper.SetupDoc(testDoc);
         SegmentCommitInfo info = DocHelper.WriteDoc(Random(), dir, testDoc);
-        reader = new SegmentReader(info, Version.Latest.major, IOContext.Default);
+        reader = new SegmentReader(info, Version.Latest.Major, IOContext.Default);
     }
 
     public override void Dispose()
@@ -39,17 +39,17 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestDocument()
     {
-        AssertTrue(reader.NumDocs() == 1);
-        AssertTrue(reader.MaxDoc() >= 1);
-        Document result = reader.StoredFields().Document(0);
+        AssertTrue(reader.NumDocs == 1);
+        AssertTrue(reader.MaxDoc >= 1);
+        Document result = reader.GetStoredFields().GetDocument(0);
         AssertTrue(result != null);
         // There are 2 unstored fields on the document that are not preserved across writing
         AssertTrue(DocHelper.NumFields(result) == DocHelper.NumFields(testDoc) - DocHelper.unstored.Count);
-        IList<IIndexableField> fields = result.GetFields();
+        IList<IIndexableField> fields = result.Fields;
         foreach (IIndexableField field in fields)
         {
             AssertTrue(field != null);
-            AssertTrue(DocHelper.nameValues.ContainsKey(field.Name()));
+            AssertTrue(DocHelper.nameValues.ContainsKey(field.Name));
         }
     }
 
@@ -60,11 +60,11 @@ public class TestSegmentReader : LuceneTestCase
         ICollection<string> notIndexedFieldNames = new HashSet<string>();
         ICollection<string> tvFieldNames = new HashSet<string>();
         ICollection<string> noTVFieldNames = new HashSet<string>();
-        foreach (FieldInfo fieldInfo in reader.GetFieldInfos())
+        foreach (FieldInfo fieldInfo in reader.FieldInfos)
         {
-            string name = fieldInfo.name;
+            string name = fieldInfo.Name;
             allFieldNames.Add(name);
-            if (fieldInfo.GetIndexOptions() != IndexOptions.None)
+            if (fieldInfo.IndexOptions != IndexOptions.None)
             {
                 indexedFieldNames.Add(name);
             }
@@ -73,11 +73,11 @@ public class TestSegmentReader : LuceneTestCase
                 notIndexedFieldNames.Add(name);
             }
 
-            if (fieldInfo.HasTermVectors())
+            if (fieldInfo.HasTermVectors)
             {
                 tvFieldNames.Add(name);
             }
-            else if (fieldInfo.GetIndexOptions() != IndexOptions.None)
+            else if (fieldInfo.IndexOptions != IndexOptions.None)
             {
                 noTVFieldNames.Add(name);
             }
@@ -108,10 +108,10 @@ public class TestSegmentReader : LuceneTestCase
         {
             Terms terms = MultiTerms.GetTerms(reader, field);
             AssertNotNull(terms);
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             while (termsEnum.Next() != null)
             {
-                BytesRef term = termsEnum.Term();
+                BytesRef term = termsEnum.Term;
                 AssertTrue(term != null);
                 string fieldValue = (string)DocHelper.nameValues[field];
                 AssertTrue(fieldValue.IndexOf(term.Utf8ToString()) != -1);
@@ -126,7 +126,7 @@ public class TestSegmentReader : LuceneTestCase
         // NOTE: prior rev of this test was failing to first
         // call next here:
         AssertTrue(positions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertTrue(positions.DocID() == 0);
+        AssertTrue(positions.DocID == 0);
         AssertTrue(positions.NextPosition() >= 0);
     }
 
@@ -141,14 +141,14 @@ public class TestSegmentReader : LuceneTestCase
         for (int i = 0; i < DocHelper.fields.Length; i++)
         {
             IIndexableField f = DocHelper.fields[i];
-            if (f.FieldType().IndexOptions != IndexOptions.None)
+            if (f.FieldType.IndexOptions != IndexOptions.None)
             {
-                AssertEquals(reader.GetNormValues(f.Name()) != null, !f.FieldType().OmitNorms);
-                AssertEquals(reader.GetNormValues(f.Name()) != null, !DocHelper.noNorms.ContainsKey(f.Name()));
-                if (reader.GetNormValues(f.Name()) == null)
+                AssertEquals(reader.GetNormValues(f.Name) != null, !f.FieldType.OmitNorms);
+                AssertEquals(reader.GetNormValues(f.Name) != null, !DocHelper.noNorms.ContainsKey(f.Name));
+                if (reader.GetNormValues(f.Name) == null)
                 {
                     // test for norms of null
-                    NumericDocValues norms = MultiDocValues.GetNormValues(reader, f.Name());
+                    NumericDocValues norms = MultiDocValues.GetNormValues(reader, f.Name);
                     AssertNull(norms);
                 }
             }
@@ -157,41 +157,41 @@ public class TestSegmentReader : LuceneTestCase
 
     public virtual void TestTermVectors()
     {
-        Terms result = reader.TermVectors()[0].Terms(DocHelper.TextField2Key);
+        Terms result = reader.GetTermVectors()[0].GetTerms(DocHelper.TextField2Key);
         AssertNotNull(result);
-        AssertEquals(3, result.Size());
-        TermsEnum termsEnum = result.GetEnumerator();
+        AssertEquals(3, result.Count);
+        TermsEnum termsEnum = result.GetIterator();
         while (termsEnum.Next() != null)
         {
-            string term = termsEnum.Term().Utf8ToString();
-            int freq = (int)termsEnum.TotalTermFreq();
+            string term = termsEnum.Term.Utf8ToString();
+            int freq = (int)termsEnum.TotalTermFreq;
             AssertTrue(DocHelper.Field2Text.IndexOf(term) != -1);
             AssertTrue(freq > 0);
         }
 
-        Fields results = reader.TermVectors()[0];
+        Fields results = reader.GetTermVectors()[0];
         AssertTrue(results != null);
         AssertEquals("We do not have 3 term freq vectors", 3, results.Count());
     }
 
     public virtual void TestOutOfBoundsAccess()
     {
-        int numDocs = reader.MaxDoc();
+        int numDocs = reader.MaxDoc;
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            reader.StoredFields().Document(-1);
+            reader.GetStoredFields().GetDocument(-1);
         });
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            Fields? dummy = reader.TermVectors()[-1];
+            Fields? dummy = reader.GetTermVectors()[-1];
         });
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            reader.StoredFields().Document(numDocs);
+            reader.GetStoredFields().GetDocument(numDocs);
         });
         ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
-            Fields? dummy = reader.TermVectors()[numDocs];
+            Fields? dummy = reader.GetTermVectors()[numDocs];
         });
     }
 }

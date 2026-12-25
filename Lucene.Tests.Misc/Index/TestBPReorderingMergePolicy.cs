@@ -69,21 +69,21 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         w2.ForceMerge(1);
         IndexReader reader1 = DirectoryReader.Open(w1);
         IndexReader reader2 = DirectoryReader.Open(w2);
-        AssertEquals(reader1.MaxDoc(), reader2.MaxDoc());
-        StoredFields storedFields1 = reader1.StoredFields();
-        StoredFields storedFields2 = reader2.StoredFields();
+        AssertEquals(reader1.MaxDoc, reader2.MaxDoc);
+        StoredFields storedFields1 = reader1.GetStoredFields();
+        StoredFields storedFields2 = reader2.GetStoredFields();
         // Check that data is consistent
-        for (int i = 0; i < reader1.MaxDoc(); ++i)
+        for (int i = 0; i < reader1.MaxDoc; ++i)
         {
-            Document doc1 = storedFields1.Document(i);
+            Document doc1 = storedFields1.GetDocument(i);
             string id = doc1["id"];
             string body = doc1["body"];
-            PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
+            PostingsEnum pe = reader2.Leaves[0].Reader.GetPostings(new Term("id", id));
             AssertNotNull(pe);
             int docID2 = pe.NextDoc();
             AssertNotEquals(DocIdSetIterator.NoMoreDocs, docID2);
             AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
-            Document doc2 = storedFields2.Document(docID2);
+            Document doc2 = storedFields2.GetDocument(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
         }
@@ -92,9 +92,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         // it uses a log merge-policy under the hood, which only merges adjacent segments.
         bool reordered = false;
         int previousId = -1;
-        for (int i = 0; i < reader2.MaxDoc(); ++i)
+        for (int i = 0; i < reader2.MaxDoc; ++i)
         {
-            Document doc2 = storedFields2.Document(i);
+            Document doc2 = storedFields2.GetDocument(i);
             string idString = doc2["id"];
             int id = int.Parse(idString);
             if (id < previousId)
@@ -107,8 +107,8 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         }
 
         AssertTrue(reordered);
-        SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
-        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.Reordered];
+        SegmentReader sr = (SegmentReader)reader2.Leaves[0].Reader;
+        string reorderedString = sr.SegmentInfo.Info.Diagnostics[BPReorderingMergePolicy.Reordered];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
@@ -149,7 +149,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         IndexReader reader1 = DirectoryReader.Open(w1);
-        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v => v.Reader()).Map((t) =>
+        CodecReader[] codecReaders = reader1.Leaves.Stream().Map(v => v.Reader).Map((t) =>
         {
             try
             {
@@ -165,22 +165,22 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         reader1.Dispose();
         reader1 = DirectoryReader.Open(w1);
         IndexReader reader2 = DirectoryReader.Open(w2);
-        AssertEquals(1, reader2.Leaves().Count);
-        AssertEquals(reader1.MaxDoc(), reader2.MaxDoc());
-        StoredFields storedFields1 = reader1.StoredFields();
-        StoredFields storedFields2 = reader2.StoredFields();
+        AssertEquals(1, reader2.Leaves.Count);
+        AssertEquals(reader1.MaxDoc, reader2.MaxDoc);
+        StoredFields storedFields1 = reader1.GetStoredFields();
+        StoredFields storedFields2 = reader2.GetStoredFields();
         // Check that data is consistent
-        for (int i = 0; i < reader1.MaxDoc(); ++i)
+        for (int i = 0; i < reader1.MaxDoc; ++i)
         {
-            Document doc1 = storedFields1.Document(i);
+            Document doc1 = storedFields1.GetDocument(i);
             string id = doc1["id"];
             string body = doc1["body"];
-            PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
+            PostingsEnum pe = reader2.Leaves[0].Reader.GetPostings(new Term("id", id));
             AssertNotNull(pe);
             int docID2 = pe.NextDoc();
             AssertNotEquals(DocIdSetIterator.NoMoreDocs, docID2);
             AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
-            Document doc2 = storedFields2.Document(docID2);
+            Document doc2 = storedFields2.GetDocument(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
         }
@@ -189,9 +189,9 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         // it uses a log merge-policy under the hood, which only merges adjacent segments.
         bool reordered = false;
         int previousId = -1;
-        for (int i = 0; i < reader2.MaxDoc(); ++i)
+        for (int i = 0; i < reader2.MaxDoc; ++i)
         {
-            Document doc2 = storedFields2.Document(i);
+            Document doc2 = storedFields2.GetDocument(i);
             string idString = doc2["id"];
             int id = int.Parse(idString);
             if (id < previousId)
@@ -204,8 +204,8 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         }
 
         AssertTrue(reordered);
-        SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
-        string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.Reordered];
+        SegmentReader sr = (SegmentReader)reader2.Leaves[0].Reader;
+        string reorderedString = sr.SegmentInfo.Info.Diagnostics[BPReorderingMergePolicy.Reordered];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
     }
@@ -237,12 +237,12 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
 
         w.ForceMerge(1);
         DirectoryReader reader = DirectoryReader.Open(w);
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         // This test fails if exceptions get thrown due to lack of RAM
         // We expect BP to not run, so the doc ID order should not be modified
-        for (int i = 0; i < reader.MaxDoc(); ++i)
+        for (int i = 0; i < reader.MaxDoc; ++i)
         {
-            Document storedDoc = storedFields.Document(i);
+            Document storedDoc = storedFields.GetDocument(i);
             string id = storedDoc["id"];
             AssertEquals(Convert.ToString(i), id);
         }

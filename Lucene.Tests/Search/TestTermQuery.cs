@@ -17,7 +17,7 @@ public class TestTermQuery : LuceneTestCase
         CompositeReaderContext context;
         using (MultiReader multiReader = new MultiReader())
         {
-            context = multiReader.GetContext();
+            context = multiReader.Context;
             IndexSearcher searcher = new IndexSearcher(context);
             QueryUtils.CheckUnequal(new TermQuery(new Term("foo", "bar")), new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true)));
         }
@@ -82,14 +82,14 @@ public class TestTermQuery : LuceneTestCase
         Query testQuery = new TermQuery(new Term("foo", "bar"));
         AssertEquals(searcher.Count(testQuery), numMatchingDocs);
         Weight weight = searcher.CreateWeight(testQuery, ScoreMode.Complete, 1);
-        AssertEquals(weight.Count(reader.Leaves()[0]), numMatchingDocs);
+        AssertEquals(weight.Count(reader.Leaves[0]), numMatchingDocs);
         IOUtils.Dispose(reader, w, dir);
     }
 
     public virtual void TestGetTermStates()
     {
         // no term states:
-        AssertNull(new TermQuery(new Term("foo", "bar")).GetTermStates());
+        AssertNull(new TermQuery(new Term("foo", "bar")).TermStates);
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.Instance));
         // segment that contains the term
@@ -107,7 +107,7 @@ public class TestTermQuery : LuceneTestCase
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         TermQuery queryWithContext = new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true));
-        AssertNotNull(queryWithContext.GetTermStates());
+        AssertNotNull(queryWithContext.TermStates);
         IOUtils.Dispose(reader, w, dir);
     }
 
@@ -122,12 +122,12 @@ public class TestTermQuery : LuceneTestCase
         w.GetReader().Dispose();
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
-        Similarity existingSimilarity = searcher.GetSimilarity();
+        Similarity existingSimilarity = searcher.Similarity;
         foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
         {
             AtomicInt32 scoreModeInWeight = new AtomicInt32(-1);
             AtomicBoolean scorerCalled = new AtomicBoolean();
-            searcher.SetSimilarity(new AnonymousSimilarity(existingSimilarity, scorerCalled));
+            searcher.Similarity = new AnonymousSimilarity(existingSimilarity, scorerCalled);
             TermQuery termQuery = new AnonymousTermQuery(new Term("foo", "bar"), scoreModeInWeight);
             termQuery.CreateWeight(searcher, scoreMode, 1F);
             AssertEquals(scoreMode, (ScoreMode)scoreModeInWeight.Get());
@@ -153,10 +153,10 @@ public class TestTermQuery : LuceneTestCase
             return existingSimilarity.ComputeNorm(state);
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             scorerCalled.Set(true);
-            return existingSimilarity.Scorer(boost, fieldStats, termStats);
+            return existingSimilarity.GetScorer(boost, fieldStats, termStats);
         }
     }
 
@@ -194,10 +194,7 @@ public class TestTermQuery : LuceneTestCase
             return new NoSeekDirectoryReader(@in);
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 
     private class NoSeekLeafReader : FilterLeafReader
@@ -206,9 +203,9 @@ public class TestTermQuery : LuceneTestCase
         {
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = base.Terms(field);
+            Terms terms = base.GetTerms(field);
             return terms == null ? null : new AnonymousFilterTerms(terms);
         }
 
@@ -250,20 +247,14 @@ public class TestTermQuery : LuceneTestCase
             {
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
-                return new AnonymousFilterTermsEnum(base.GetEnumerator());
+                return new AnonymousFilterTermsEnum(base.GetIterator());
             }
         }
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return @in.GetReaderCacheHelper();
-        }
+        public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
     }
 }

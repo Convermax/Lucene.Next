@@ -61,17 +61,17 @@ public sealed class CommonGramsQueryFilter : TokenFilter
         while (!exhausted && input.IncrementToken())
         {
             State current = CaptureState();
-            if (previous != null && !IsGramType())
+            if (previous != null && !IsGramType)
             {
                 RestoreState(previous);
                 previous = current;
-                previousType = typeAttribute.Type();
-                if (IsGramType())
+                previousType = typeAttribute.Type;
+                if (IsGramType)
                 {
-                    posIncAttribute.SetPositionIncrement(1);
+                    posIncAttribute.PositionIncrement = 1;
                     // We must set this back to 1 (from e.g. 2 or higher) otherwise the token graph is
                     // disconnected:
-                    posLengthAttribute.SetPositionLength(1);
+                    posLengthAttribute.PositionLength = 1;
                 }
 
                 return true;
@@ -88,12 +88,12 @@ public sealed class CommonGramsQueryFilter : TokenFilter
 
         RestoreState(previous);
         previous = null;
-        if (IsGramType())
+        if (IsGramType)
         {
-            posIncAttribute.SetPositionIncrement(1);
+            posIncAttribute.PositionIncrement = 1;
             // We must set this back to 1 (from e.g. 2 or higher) otherwise the token graph is
             // disconnected:
-            posLengthAttribute.SetPositionLength(1);
+            posLengthAttribute.PositionLength = 1;
         }
 
         return true;
@@ -103,8 +103,5 @@ public sealed class CommonGramsQueryFilter : TokenFilter
     /// Convenience method to check if the current type is a gram type
     /// </summary>
     /// <returns><c>true</c> if the current type is a gram type, <c>false</c> otherwise</returns>
-    public bool IsGramType()
-    {
-        return GramType.Equals(typeAttribute.Type());
-    }
+    public bool IsGramType => GramType.Equals(typeAttribute.Type);
 }

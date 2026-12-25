@@ -87,7 +87,7 @@ public sealed class Tessellator
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
         // then filter instances of intersections.
-        Node outerNode = CreateDoublyLinkedList(polygon.GetPolyLons(), polygon.GetPolyLats(), polygon.GetWindingOrder(), true, 0, WindingOrder.Cw);
+        Node outerNode = CreateDoublyLinkedList(polygon.PolyLons, polygon.PolyLats, polygon.WindingOrder, true, 0, WindingOrder.Cw);
         // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
@@ -101,7 +101,7 @@ public sealed class Tessellator
         }
 
         // Determine if the specified list of points contains holes
-        if (polygon.NumHoles() > 0)
+        if (polygon.NumHoles > 0)
         {
             // Eliminate the hole triangulation.
             outerNode = EliminateHoles(polygon, outerNode);
@@ -110,10 +110,10 @@ public sealed class Tessellator
         // If the shape crosses VertexThreshold, use z-order curve hashing:
         bool mortonOptimized;
         {
-            int threshold = VertexThreshold - polygon.NumPoints();
-            for (int i = 0; threshold >= 0 && i < polygon.NumHoles(); ++i)
+            int threshold = VertexThreshold - polygon.NumPoints;
+            for (int i = 0; threshold >= 0 && i < polygon.NumHoles; ++i)
             {
-                threshold -= polygon.GetHole(i).NumPoints();
+                threshold -= polygon.GetHole(i).NumPoints;
             }
 
             // Link polygon nodes in Z-Order
@@ -151,7 +151,7 @@ public sealed class Tessellator
         // Attempt to establish a doubly-linked list of the provided shell points (should be CCW, but
         // this will correct);
         // then filter instances of intersections.0
-        Node outerNode = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), polygon.GetWindingOrder(), false, 0, WindingOrder.Cw);
+        Node outerNode = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyX), XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyY), polygon.WindingOrder, false, 0, WindingOrder.Cw);
         // If an outer node hasn't been detected, the shape is malformed. (must comply with OGC SFA
         // specification)
         if (outerNode == null)
@@ -165,7 +165,7 @@ public sealed class Tessellator
         }
 
         // Determine if the specified list of points contains holes
-        if (polygon.NumHoles() > 0)
+        if (polygon.NumHoles > 0)
         {
             // Eliminate the hole triangulation.
             outerNode = EliminateHoles(polygon, outerNode);
@@ -174,10 +174,10 @@ public sealed class Tessellator
         // If the shape crosses VertexThreshold, use z-order curve hashing:
         bool mortonOptimized;
         {
-            int threshold = VertexThreshold - polygon.NumPoints();
-            for (int i = 0; threshold >= 0 && i < polygon.NumHoles(); ++i)
+            int threshold = VertexThreshold - polygon.NumPoints;
+            for (int i = 0; threshold >= 0 && i < polygon.NumHoles; ++i)
             {
-                threshold -= polygon.GetHole(i).NumPoints();
+                threshold -= polygon.GetHole(i).NumPoints;
             }
 
             // Link polygon nodes in Z-Order
@@ -246,12 +246,12 @@ public sealed class Tessellator
         // keep a reference to the hole
         Dictionary<Node, XYPolygon> holeListPolygons = new Dictionary<Node, XYPolygon>();
         // Iterate through each array of hole vertices.
-        XYPolygon[] holes = polygon.GetHoles();
-        int nodeIndex = polygon.NumPoints();
-        for (int i = 0; i < polygon.NumHoles(); ++i)
+        XYPolygon[] holes = polygon.Holes;
+        int nodeIndex = polygon.NumPoints;
+        for (int i = 0; i < polygon.NumHoles; ++i)
         {
             // create the doubly-linked hole list
-            Node list = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(holes[i].GetPolyY()), holes[i].GetWindingOrder(), false, nodeIndex, WindingOrder.Ccw);
+            Node list = CreateDoublyLinkedList(XYEncodingUtils.FloatArrayToDoubleArray(holes[i].PolyX), XYEncodingUtils.FloatArrayToDoubleArray(holes[i].PolyY), holes[i].WindingOrder, false, nodeIndex, WindingOrder.Ccw);
             // Determine if the resulting hole polygon was successful.
             if (list != null)
             {
@@ -261,7 +261,7 @@ public sealed class Tessellator
                 holeListPolygons.Put(leftMost, holes[i]);
             }
 
-            nodeIndex += holes[i].NumPoints();
+            nodeIndex += holes[i].NumPoints;
         }
 
         return EliminateHoles(holeList, holeListPolygons, outerNode);
@@ -277,12 +277,12 @@ public sealed class Tessellator
         // keep a reference to the hole
         Dictionary<Node, Polygon> holeListPolygons = new Dictionary<Node, Polygon>();
         // Iterate through each array of hole vertices.
-        Polygon[] holes = polygon.GetHoles();
-        int nodeIndex = polygon.NumPoints();
-        for (int i = 0; i < polygon.NumHoles(); ++i)
+        Polygon[] holes = polygon.Holes;
+        int nodeIndex = polygon.NumPoints;
+        for (int i = 0; i < polygon.NumHoles; ++i)
         {
             // create the doubly-linked hole list
-            Node list = CreateDoublyLinkedList(holes[i].GetPolyLons(), holes[i].GetPolyLats(), holes[i].GetWindingOrder(), true, nodeIndex, WindingOrder.Ccw);
+            Node list = CreateDoublyLinkedList(holes[i].PolyLons, holes[i].PolyLats, holes[i].WindingOrder, true, nodeIndex, WindingOrder.Ccw);
             if (list == list.next)
             {
                 throw new ArgumentException("Points are all coplanar in hole: " + holes[i]);
@@ -292,7 +292,7 @@ public sealed class Tessellator
             Node leftMost = FetchLeftmost(list);
             holeList.Add(leftMost);
             holeListPolygons.Put(leftMost, holes[i]);
-            nodeIndex += holes[i].NumPoints();
+            nodeIndex += holes[i].NumPoints;
         }
 
         return EliminateHoles(holeList, holeListPolygons, outerNode);
@@ -303,15 +303,15 @@ public sealed class Tessellator
         // Sort the hole vertices by x coordinate
         holeList.Sort(WrapperUtils.Create<Node>((Node pNodeA, Node pNodeB) =>
         {
-            double diff = pNodeA.GetX() - pNodeB.GetX();
+            double diff = pNodeA.X - pNodeB.X;
             if (diff == 0)
             {
-                diff = pNodeA.GetY() - pNodeB.GetY();
+                diff = pNodeA.Y - pNodeB.Y;
                 if (diff == 0)
                 {
                     // same hole node
-                    double a = Math.Min(pNodeA.previous.GetY(), pNodeA.next.GetY());
-                    double b = Math.Min(pNodeB.previous.GetY(), pNodeB.next.GetY());
+                    double a = Math.Min(pNodeA.previous.Y, pNodeA.next.Y);
+                    double b = Math.Min(pNodeB.previous.Y, pNodeB.next.Y);
                     diff = a - b;
                 }
             }
@@ -327,18 +327,18 @@ public sealed class Tessellator
             object h = holeListPolygons[holeNode];
             if (h is Polygon holePoly)
             {
-                holeMinX = holePoly.minLon;
-                holeMaxX = holePoly.maxLon;
-                holeMinY = holePoly.minLat;
-                holeMaxY = holePoly.maxLat;
+                holeMinX = holePoly.MinLon;
+                holeMaxX = holePoly.MaxLon;
+                holeMinY = holePoly.MinLat;
+                holeMaxY = holePoly.MaxLat;
             }
             else
             {
                 XYPolygon xyholePoly = (XYPolygon)h;
-                holeMinX = xyholePoly.minX;
-                holeMaxX = xyholePoly.maxX;
-                holeMinY = xyholePoly.minY;
-                holeMaxY = xyholePoly.maxY;
+                holeMinX = xyholePoly.MinX;
+                holeMaxX = xyholePoly.MaxX;
+                holeMinY = xyholePoly.MinY;
+                holeMaxY = xyholePoly.MaxY;
             }
 
             Node result = EliminateHole(holeNode, outerNode, holeMinX, holeMaxX, holeMinY, holeMaxY);
@@ -355,12 +355,12 @@ public sealed class Tessellator
                 string polygon;
                 if (h is Polygon altholePoly)
                 {
-                    polygon = Polygon.VerticesToGeoJSON(altholePoly.GetPolyLats(), altholePoly.GetPolyLons());
+                    polygon = Polygon.VerticesToGeoJSON(altholePoly.PolyLats, altholePoly.PolyLons);
                 }
                 else
                 {
                     XYPolygon xyholePoly = (XYPolygon)h;
-                    polygon = XYPolygon.VerticesToGeoJSON(xyholePoly.GetPolyX(), xyholePoly.GetPolyY());
+                    polygon = XYPolygon.VerticesToGeoJSON(xyholePoly.PolyX, xyholePoly.PolyY);
                 }
 
                 if (polygon.Length > 100)
@@ -424,7 +424,7 @@ public sealed class Tessellator
         Node next = outerNode;
         do
         {
-            if (Rectangle.ContainsPoint(next.GetY(), next.GetX(), holeMinY, holeMaxY, holeMinX, holeMaxX))
+            if (Rectangle.ContainsPoint(next.Y, next.X, holeMinY, holeMaxY, holeMinX, holeMaxX))
             {
                 Node newSharedVertex = GetSharedVertex(holeNode, next);
                 if (newSharedVertex != null)
@@ -510,8 +510,8 @@ public sealed class Tessellator
         // we are joining candidate.prevNode -> holeVertex.node -> holeVertex.nextNode.
         // A negative area means a convex angle. if both are convex/reflex choose the point of
         // minimum angle
-        double a1 = Area(candidateA.previous.GetX(), candidateA.previous.GetY(), holeVertex.GetX(), holeVertex.GetY(), holeVertex.next.GetX(), holeVertex.next.GetY());
-        double a2 = Area(candidateB.previous.GetX(), candidateB.previous.GetY(), holeVertex.GetX(), holeVertex.GetY(), holeVertex.next.GetX(), holeVertex.next.GetY());
+        double a1 = Area(candidateA.previous.X, candidateA.previous.Y, holeVertex.X, holeVertex.Y, holeVertex.next.X, holeVertex.next.Y);
+        double a2 = Area(candidateB.previous.X, candidateB.previous.Y, holeVertex.X, holeVertex.Y, holeVertex.next.X, holeVertex.next.Y);
         if (a1 < 0 != a2 < 0)
         {
             // one is convex, the other reflex, get the convex one
@@ -528,10 +528,10 @@ public sealed class Tessellator
 
     private static double Angle(Node a, Node b, Node c)
     {
-        double ax = a.GetX() - b.GetX();
-        double ay = a.GetY() - b.GetY();
-        double cx = c.GetX() - b.GetX();
-        double cy = c.GetY() - b.GetY();
+        double ax = a.X - b.X;
+        double ay = a.Y - b.Y;
+        double cx = c.X - b.X;
+        double cy = c.Y - b.Y;
         double dotProduct = ax * cx + ay * cy;
         double aLength = Math.Sqrt(ax * ax + ay * ay);
         double bLength = Math.Sqrt(cx * cx + cy * cy);
@@ -550,29 +550,29 @@ public sealed class Tessellator
     {
         Node p = outerNode;
         double qx = double.NegativeInfinity;
-        double hx = holeNode.GetX();
-        double hy = holeNode.GetY();
+        double hx = holeNode.X;
+        double hy = holeNode.Y;
         Node connection = null;
         // 1. find a segment intersected by a ray from the hole's leftmost point to the left;
         // segment's endpoint with lesser x will be potential connection point
         {
             do
             {
-                if (hy <= p.GetY() && hy >= p.next.GetY() && p.next.GetY() != p.GetY())
+                if (hy <= p.Y && hy >= p.next.Y && p.next.Y != p.Y)
                 {
-                    double x = p.GetX() + (hy - p.GetY()) * (p.next.GetX() - p.GetX()) / (p.next.GetY() - p.GetY());
+                    double x = p.X + (hy - p.Y) * (p.next.X - p.X) / (p.next.Y - p.Y);
                     if (x <= hx && x > qx)
                     {
                         qx = x;
                         if (x == hx)
                         {
-                            if (hy == p.GetY())
+                            if (hy == p.Y)
                                 return p;
-                            if (hy == p.next.GetY())
+                            if (hy == p.next.Y)
                                 return p.next;
                         }
 
-                        connection = p.GetX() < p.next.GetX() ? p : p.next;
+                        connection = p.X < p.next.X ? p : p.next;
                     }
                 }
 
@@ -595,18 +595,18 @@ public sealed class Tessellator
         // its a valid connection iff there are no points found;
         // otherwise choose the point of the minimum angle with the ray as the connection point
         Node stop = connection;
-        double mx = connection.GetX();
-        double my = connection.GetY();
+        double mx = connection.X;
+        double my = connection.Y;
         double tanMin = double.PositiveInfinity;
         double tan;
         p = connection;
         do
         {
-            if (hx >= p.GetX() && p.GetX() >= mx && hx != p.GetX() && PointInEar(p.GetX(), p.GetY(), hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy))
+            if (hx >= p.X && p.X >= mx && hx != p.X && PointInEar(p.X, p.Y, hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy))
             {
                 // tangential
-                tan = Math.Abs(hy - p.GetY()) / (hx - p.GetX());
-                if ((tan < tanMin || (tan == tanMin && p.GetX() > connection.GetX())) && IsLocallyInside(p, holeNode))
+                tan = Math.Abs(hy - p.Y) / (hx - p.X);
+                if ((tan < tanMin || (tan == tanMin && p.X > connection.X)) && IsLocallyInside(p, holeNode))
                 {
                     connection = p;
                     tanMin = tan;
@@ -629,7 +629,7 @@ public sealed class Tessellator
         do
         {
             // Determine if the current node possesses a lesser X position.
-            if (node.GetX() < leftMost.GetX() || (node.GetX() == leftMost.GetX() && node.GetY() < leftMost.GetY()))
+            if (node.X < leftMost.X || (node.X == leftMost.X && node.Y < leftMost.Y))
             {
                 // Maintain a reference to this Node.
                 leftMost = node;
@@ -666,7 +666,7 @@ public sealed class Tessellator
                 prevNode = currEar.previous;
                 nextNode = currEar.next;
                 // Determine whether the current triangle must be cut off.
-                bool isReflex = Area(prevNode.GetX(), prevNode.GetY(), currEar.GetX(), currEar.GetY(), nextNode.GetX(), nextNode.GetY()) >= 0;
+                bool isReflex = Area(prevNode.X, prevNode.Y, currEar.X, currEar.Y, nextNode.X, nextNode.Y) >= 0;
                 if (isReflex == false && IsEar(currEar, mortonOptimized) == true)
                 {
                     // Compute if edges belong to the polygon
@@ -737,7 +737,7 @@ public sealed class Tessellator
         Node node = ear.next.next;
         while (node != ear.previous)
         {
-            if (PointInEar(node.GetX(), node.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(node.previous.GetX(), node.previous.GetY(), node.GetX(), node.GetY(), node.next.GetX(), node.next.GetY()) >= 0)
+            if (PointInEar(node.X, node.Y, ear.previous.X, ear.previous.Y, ear.X, ear.Y, ear.next.X, ear.next.Y) && Area(node.previous.X, node.previous.Y, node.X, node.Y, node.next.X, node.next.Y) >= 0)
             {
                 return false;
             }
@@ -768,10 +768,10 @@ public sealed class Tessellator
         Node n = ear.nextZ;
         while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0 && n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
-            if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.GetX(), p.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(p.previous.GetX(), p.previous.GetY(), p.GetX(), p.GetY(), p.next.GetX(), p.next.GetY()) >= 0)
+            if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.X, p.Y, ear.previous.X, ear.previous.Y, ear.X, ear.Y, ear.next.X, ear.next.Y) && Area(p.previous.X, p.previous.Y, p.X, p.Y, p.next.X, p.next.Y) >= 0)
                 return false;
             p = p.previousZ;
-            if (n.idx != ear.previous.idx && n.idx != ear.next.idx && PointInEar(n.GetX(), n.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(n.previous.GetX(), n.previous.GetY(), n.GetX(), n.GetY(), n.next.GetX(), n.next.GetY()) >= 0)
+            if (n.idx != ear.previous.idx && n.idx != ear.next.idx && PointInEar(n.X, n.Y, ear.previous.X, ear.previous.Y, ear.X, ear.Y, ear.next.X, ear.next.Y) && Area(n.previous.X, n.previous.Y, n.X, n.Y, n.next.X, n.next.Y) >= 0)
                 return false;
             n = n.nextZ;
         }
@@ -779,7 +779,7 @@ public sealed class Tessellator
         // first look for points inside the triangle in decreasing z-order
         while (p != null && LongUtils.CompareUnsigned(p.morton, minZ) >= 0)
         {
-            if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.GetX(), p.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(p.previous.GetX(), p.previous.GetY(), p.GetX(), p.GetY(), p.next.GetX(), p.next.GetY()) >= 0)
+            if (p.idx != ear.previous.idx && p.idx != ear.next.idx && PointInEar(p.X, p.Y, ear.previous.X, ear.previous.Y, ear.X, ear.Y, ear.next.X, ear.next.Y) && Area(p.previous.X, p.previous.Y, p.X, p.Y, p.next.X, p.next.Y) >= 0)
             {
                 return false;
             }
@@ -790,7 +790,7 @@ public sealed class Tessellator
         // then look for points in increasing z-order
         while (n != null && LongUtils.CompareUnsigned(n.morton, maxZ) <= 0)
         {
-            if (n.idx != ear.previous.idx && n.idx != ear.next.idx && PointInEar(n.GetX(), n.GetY(), ear.previous.GetX(), ear.previous.GetY(), ear.GetX(), ear.GetY(), ear.next.GetX(), ear.next.GetY()) && Area(n.previous.GetX(), n.previous.GetY(), n.GetX(), n.GetY(), n.next.GetX(), n.next.GetY()) >= 0)
+            if (n.idx != ear.previous.idx && n.idx != ear.next.idx && PointInEar(n.X, n.Y, ear.previous.X, ear.previous.Y, ear.X, ear.Y, ear.next.X, ear.next.Y) && Area(n.previous.X, n.previous.Y, n.X, n.Y, n.next.X, n.next.Y) >= 0)
             {
                 return false;
             }
@@ -814,7 +814,7 @@ public sealed class Tessellator
             Node a = node.previous;
             Node b = nextNode.next;
             // a self-intersection where edge (v[i-1],v[i]) intersects (v[i+1],v[i+2])
-            if (IsVertexEquals(a, b) == false && LinesIntersect(a.GetX(), a.GetY(), node.GetX(), node.GetY(), nextNode.GetX(), nextNode.GetY(), b.GetX(), b.GetY()) && IsLocallyInside(a, b) && IsLocallyInside(b, a) && IsIntersectingPolygon(a, a.GetX(), a.GetY(), b.GetX(), b.GetY()) == false)
+            if (IsVertexEquals(a, b) == false && LinesIntersect(a.X, a.Y, node.X, node.Y, nextNode.X, nextNode.Y, b.X, b.Y) && IsLocallyInside(a, b) && IsLocallyInside(b, a) && IsIntersectingPolygon(a, a.X, a.Y, b.X, b.Y) == false)
             {
                 // compute edges from polygon
                 bool abFromPolygon = (a.next == node) ? a.isNextEdgeFromPolygon : IsEdgeFromPolygon(a, node, mortonOptimized);
@@ -957,21 +957,21 @@ public sealed class Tessellator
             return;
         }
 
-        if (Math.Max(a.GetY(), a.next.GetY()) <= Math.Min(b.GetY(), b.next.GetY()) || Math.Min(a.GetY(), a.next.GetY()) >= Math.Max(b.GetY(), b.next.GetY()) || Math.Max(a.GetX(), a.next.GetX()) <= Math.Min(b.GetX(), b.next.GetX()) || Math.Min(a.GetX(), a.next.GetX()) >= Math.Max(b.GetX(), b.next.GetX()))
+        if (Math.Max(a.Y, a.next.Y) <= Math.Min(b.Y, b.next.Y) || Math.Min(a.Y, a.next.Y) >= Math.Max(b.Y, b.next.Y) || Math.Max(a.X, a.next.X) <= Math.Min(b.X, b.next.X) || Math.Min(a.X, a.next.X) >= Math.Max(b.X, b.next.X))
         {
             return;
         }
 
-        if (LineCrossesLine(a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY(), b.GetX(), b.GetY(), b.next.GetX(), b.next.GetY()))
+        if (LineCrossesLine(a.X, a.Y, a.next.X, a.next.Y, b.X, b.Y, b.next.X, b.next.Y))
         {
             // Line AB represented as a1x + b1y = c1
-            double a1 = a.next.GetY() - a.GetY();
-            double b1 = a.GetX() - a.next.GetX();
-            double c1 = a1 * a.GetX() + b1 * a.GetY();
+            double a1 = a.next.Y - a.Y;
+            double b1 = a.X - a.next.X;
+            double c1 = a1 * a.X + b1 * a.Y;
             // Line CD represented as a2x + b2y = c2
-            double a2 = b.next.GetY() - b.GetY();
-            double b2 = b.GetX() - b.next.GetX();
-            double c2 = a2 * b.GetX() + b2 * b.GetY();
+            double a2 = b.next.Y - b.Y;
+            double b2 = b.X - b.next.X;
+            double c2 = a2 * b.X + b2 * b.Y;
             double determinant = a1 * b2 - a2 * b1;
             if (Asserts.Enabled && !(determinant != 0))
                 throw new InvalidOperationException("determinant!=0");
@@ -980,9 +980,9 @@ public sealed class Tessellator
             throw new ArgumentException("Polygon self-intersection at lat=" + y + " lon=" + x);
         }
 
-        if (a.isNextEdgeFromPolygon && b.isNextEdgeFromPolygon && LineOverlapLine(a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY(), b.GetX(), b.GetY(), b.next.GetX(), b.next.GetY()))
+        if (a.isNextEdgeFromPolygon && b.isNextEdgeFromPolygon && LineOverlapLine(a.X, a.Y, a.next.X, a.next.Y, b.X, b.Y, b.next.X, b.next.Y))
         {
-            throw new ArgumentException("Polygon ring self-intersection at lat=" + a.GetY() + " lon=" + a.GetX());
+            throw new ArgumentException("Polygon ring self-intersection at lat=" + a.Y + " lon=" + a.X);
         }
     }
 
@@ -1096,7 +1096,7 @@ public sealed class Tessellator
 
     private static bool IsPointInLine(Node a, Node b, Node point)
     {
-        return IsPointInLine(a, b, point.GetX(), point.GetY());
+        return IsPointInLine(a, b, point.X, point.Y);
     }
 
     /// <summary>
@@ -1104,19 +1104,19 @@ public sealed class Tessellator
     /// </summary>
     private static bool IsPointInLine(Node a, Node b, double lon, double lat)
     {
-        double dxc = lon - a.GetX();
-        double dyc = lat - a.GetY();
-        double dxl = b.GetX() - a.GetX();
-        double dyl = b.GetY() - a.GetY();
+        double dxc = lon - a.X;
+        double dyc = lat - a.Y;
+        double dxl = b.X - a.X;
+        double dyl = b.Y - a.Y;
         if (dxc * dyl - dyc * dxl == 0)
         {
             if (Math.Abs(dxl) >= Math.Abs(dyl))
             {
-                return dxl > 0 ? a.GetX() <= lon && lon <= b.GetX() : b.GetX() <= lon && lon <= a.GetX();
+                return dxl > 0 ? a.X <= lon && lon <= b.X : b.X <= lon && lon <= a.X;
             }
             else
             {
-                return dyl > 0 ? a.GetY() <= lat && lat <= b.GetY() : b.GetY() <= lat && lat <= a.GetY();
+                return dyl > 0 ? a.Y <= lat && lat <= b.Y : b.Y <= lat && lat <= a.Y;
             }
         }
 
@@ -1167,7 +1167,7 @@ public sealed class Tessellator
             return true;
         }
 
-        return IsLocallyInside(a, b) && IsLocallyInside(b, a) && MiddleInsert(a, a.GetX(), a.GetY(), b.GetX(), b.GetY()) && Area(a.previous.GetX(), a.previous.GetY(), a.GetX(), a.GetY(), b.GetX(), b.GetY()) != 0 && Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), b.next.GetX(), b.next.GetY()) != 0 && Area(a.next.GetX(), a.next.GetY(), a.GetX(), a.GetY(), b.GetX(), b.GetY()) != 0 && Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), b.previous.GetX(), b.previous.GetY()) != 0 && IsIntersectingPolygon(a, a.GetX(), a.GetY(), b.GetX(), b.GetY()) == false;
+        return IsLocallyInside(a, b) && IsLocallyInside(b, a) && MiddleInsert(a, a.X, a.Y, b.X, b.Y) && Area(a.previous.X, a.previous.Y, a.X, a.Y, b.X, b.Y) != 0 && Area(a.X, a.Y, b.X, b.Y, b.next.X, b.next.Y) != 0 && Area(a.next.X, a.next.Y, a.X, a.Y, b.X, b.Y) != 0 && Area(a.X, a.Y, b.X, b.Y, b.previous.X, b.previous.Y) != 0 && IsIntersectingPolygon(a, a.X, a.Y, b.X, b.Y) == false;
     }
 
     /// <summary>
@@ -1189,7 +1189,7 @@ public sealed class Tessellator
         do
         {
             // compute signed area
-            windingSum += Area(next.GetX(), next.GetY(), next.next.GetX(), next.next.GetY(), end.GetX(), end.GetY());
+            windingSum += Area(next.X, next.Y, next.next.X, next.next.Y, end.X, end.Y);
             next = next.next;
         }
         while (next.next != end);
@@ -1198,7 +1198,7 @@ public sealed class Tessellator
 
     private static bool IsLocallyInside(Node a, Node b)
     {
-        double area = Area(a.previous.GetX(), a.previous.GetY(), a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY());
+        double area = Area(a.previous.X, a.previous.Y, a.X, a.Y, a.next.X, a.next.Y);
         if (area == 0)
         {
             // parallel
@@ -1207,12 +1207,12 @@ public sealed class Tessellator
         else if (area < 0)
         {
             // if a is cw
-            return Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), a.next.GetX(), a.next.GetY()) >= 0 && Area(a.GetX(), a.GetY(), a.previous.GetX(), a.previous.GetY(), b.GetX(), b.GetY()) >= 0;
+            return Area(a.X, a.Y, b.X, b.Y, a.next.X, a.next.Y) >= 0 && Area(a.X, a.Y, a.previous.X, a.previous.Y, b.X, b.Y) >= 0;
         }
         else
         {
             // ccw
-            return Area(a.GetX(), a.GetY(), b.GetX(), b.GetY(), a.previous.GetX(), a.previous.GetY()) <= 0 || Area(a.GetX(), a.GetY(), a.next.GetX(), a.next.GetY(), b.GetX(), b.GetY()) <= 0;
+            return Area(a.X, a.Y, b.X, b.Y, a.previous.X, a.previous.Y) <= 0 || Area(a.X, a.Y, a.next.X, a.next.Y, b.X, b.Y) <= 0;
         }
     }
 
@@ -1229,7 +1229,7 @@ public sealed class Tessellator
         do
         {
             nextNode = node.next;
-            if (node.GetY() > lDy != nextNode.GetY() > lDy && lDx < (nextNode.GetX() - node.GetX()) * (lDy - node.GetY()) / (nextNode.GetY() - node.GetY()) + node.GetX())
+            if (node.Y > lDy != nextNode.Y > lDy && lDx < (nextNode.X - node.X) * (lDy - node.Y) / (nextNode.Y - node.Y) + node.X)
             {
                 lIsInside = !lIsInside;
             }
@@ -1252,7 +1252,7 @@ public sealed class Tessellator
             nextNode = node.next;
             if (IsVertexEquals(node, x0, y0) == false && IsVertexEquals(node, x1, y1) == false)
             {
-                if (LinesIntersect(node.GetX(), node.GetY(), nextNode.GetX(), nextNode.GetY(), x0, y0, x1, y1))
+                if (LinesIntersect(node.X, node.Y, nextNode.X, nextNode.Y, x0, y0, x1, y1))
                 {
                     return true;
                 }
@@ -1400,7 +1400,7 @@ public sealed class Tessellator
             // 2.- each one starts and ends in each other
             // 3.- they are collinear and both edges have the same value in .isNextEdgeFromPolygon
             // 4.-  they are collinear and second edge returns over the first edge
-            if (IsVertexEquals(node, nextNode) || IsVertexEquals(prevNode, nextNode) || ((prevNode.isNextEdgeFromPolygon == node.isNextEdgeFromPolygon || IsPointInLine(prevNode, node, nextNode.GetX(), nextNode.GetY())) && Area(prevNode.GetX(), prevNode.GetY(), node.GetX(), node.GetY(), nextNode.GetX(), nextNode.GetY()) == 0))
+            if (IsVertexEquals(node, nextNode) || IsVertexEquals(prevNode, nextNode) || ((prevNode.isNextEdgeFromPolygon == node.isNextEdgeFromPolygon || IsPointInLine(prevNode, node, nextNode.X, nextNode.Y)) && Area(prevNode.X, prevNode.Y, node.X, node.Y, nextNode.X, nextNode.Y) == 0))
             {
                 // Remove the node
                 RemoveNode(node, prevNode.isNextEdgeFromPolygon);
@@ -1473,7 +1473,7 @@ public sealed class Tessellator
     /// </summary>
     private static bool IsVertexEquals(Node a, Node b)
     {
-        return IsVertexEquals(a, b.GetX(), b.GetY());
+        return IsVertexEquals(a, b.X, b.Y);
     }
 
     /// <summary>
@@ -1481,7 +1481,7 @@ public sealed class Tessellator
     /// </summary>
     private static bool IsVertexEquals(Node a, double x, double y)
     {
-        return a.GetX() == x && a.GetY() == y;
+        return a.X == x && a.Y == y;
     }
 
     /// <summary>
@@ -1531,7 +1531,7 @@ public sealed class Tessellator
         List<Point> points = new List<Point>();
         do
         {
-            points.Add(new Point(node.GetY(), node.GetX()));
+            points.Add(new Point(node.Y, node.X));
             node = node.next;
         }
         while (node != start);
@@ -1646,18 +1646,12 @@ public sealed class Tessellator
         /// <summary>
         /// get the x value
         /// </summary>
-        public virtual double GetX()
-        {
-            return polyX[vrtxIdx];
-        }
+        public virtual double X => polyX[vrtxIdx];
 
         /// <summary>
         /// get the y value
         /// </summary>
-        public virtual double GetY()
-        {
-            return polyY[vrtxIdx];
-        }
+        public virtual double Y => polyY[vrtxIdx];
 
         public override string ToString()
         {
@@ -1719,7 +1713,7 @@ public sealed class Tessellator
         /// </summary>
         public double GetY(int vertex)
         {
-            return this.vertex[vertex].GetY();
+            return this.vertex[vertex].Y;
         }
 
         /// <summary>
@@ -1727,7 +1721,7 @@ public sealed class Tessellator
         /// </summary>
         public double GetX(int vertex)
         {
-            return this.vertex[vertex].GetX();
+            return this.vertex[vertex].X;
         }
 
         /// <summary>

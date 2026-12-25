@@ -38,7 +38,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             entries.Add(new BytesRef(b));
         }
 
-        long size = BuildFST(entries).NumBytes();
+        long size = BuildFST(entries).NumBytes;
         // Size is 1648 when we use only list-encoding. We were previously failing to ever de-dup
         // direct addressing, which led this case to blow up.
         // This test will fail if there is more than 1% size increase with direct addressing.
@@ -72,11 +72,11 @@ public class TestFSTDirectAddressing : LuceneTestCase
         // Disable direct addressing and measure the FST size.
         FSTCompiler<object> fstCompiler = CreateFSTCompiler(-1F);
         FST<object> fst = BuildFST(wordList, fstCompiler);
-        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed();
+        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed;
         // Enable direct addressing and measure the FST size.
         fstCompiler = CreateFSTCompiler(FSTCompiler<object>.DefaultDirectAddressingMaxOversizingFactor);
         fst = BuildFST(wordList, fstCompiler);
-        long ramBytesUsed = fst.RamBytesUsed();
+        long ramBytesUsed = fst.RamBytesUsed;
         // Compute the size increase in percents.
         double directAddressingMemoryIncreasePercent = ((double)ramBytesUsed / ramBytesUsedNoDirectAddressing - 1) * 100;
         //    printStats(builder, ramBytesUsed, directAddressingMemoryIncreasePercent);
@@ -86,7 +86,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static void PrintStats(FSTCompiler<object> fstCompiler, long ramBytesUsed, double directAddressingMemoryIncreasePercent)
     {
-        JavaSystem.Out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.GetDirectAddressingMaxOversizingFactor());
+        JavaSystem.Out.Println("directAddressingMaxOversizingFactor = " + fstCompiler.DirectAddressingMaxOversizingFactor);
         JavaSystem.Out.Println("ramBytesUsed = " + String.Format(Locale.English, "{0:F2} MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.English, " ({0:F2} % increase with direct addressing)", directAddressingMemoryIncreasePercent));
         JavaSystem.Out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
@@ -98,7 +98,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
     {
-        return new FSTCompiler.Builder<object>(FST.InputType.Byte1, NoOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
+        return new FSTCompiler.Builder<object>(FST.InputType.Byte1, NoOutputs.Singleton).DirectAddressingMaxOversizingFactor(directAddressingMaxOversizingFactor).Build();
     }
 
     private FST<object> BuildFST(IList<BytesRef> entries)
@@ -113,13 +113,13 @@ public class TestFSTDirectAddressing : LuceneTestCase
         {
             if (entry.Equals(last) == false)
             {
-                fstCompiler.Add(Util.ToIntsRef(entry, new IntsRefBuilder()), NoOutputs.GetSingleton().GetNoOutput());
+                fstCompiler.Add(Util.ToIntsRef(entry, new IntsRefBuilder()), NoOutputs.Singleton.NoOutput);
             }
 
             last = entry;
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
     }
 
     public static void Entry(params string[] args)
@@ -149,20 +149,20 @@ public class TestFSTDirectAddressing : LuceneTestCase
     {
         byte[] buf = Files.ReadAllBytes(new DirectoryInfo(fstFilePath));
         DataInput @in = new ByteArrayDataInput(buf);
-        FST<BytesRef> fst = new FST<BytesRef>(FST.ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
+        FST<BytesRef> fst = new FST<BytesRef>(FST.ReadMetadata(@in, ByteSequenceOutputs.Singleton), @in);
         BytesRefFSTEnum<BytesRef> fstEnum = new BytesRefFSTEnum<BytesRef>(fst);
         int binarySearchArcCount = 0, directAddressingArcCount = 0, listArcCount = 0, continuousArcCount = 0;
         while (fstEnum.Next() != null)
         {
-            if (fstEnum.arcs[fstEnum.upto].BytesPerArc() == 0)
+            if (fstEnum.arcs[fstEnum.upto].BytesPerArc == 0)
             {
                 listArcCount++;
             }
-            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ArcsForDirectAddressing)
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags == FST.ArcsForDirectAddressing)
             {
                 directAddressingArcCount++;
             }
-            else if (fstEnum.arcs[fstEnum.upto].NodeFlags() == FST.ArcsForContinuous)
+            else if (fstEnum.arcs[fstEnum.upto].NodeFlags == FST.ArcsForContinuous)
             {
                 continuousArcCount++;
             }
@@ -198,11 +198,11 @@ public class TestFSTDirectAddressing : LuceneTestCase
         // Disable direct addressing and measure the FST size.
         FSTCompiler<object> fstCompiler = CreateFSTCompiler(-1F);
         FST<object> fst = BuildFST(wordList, fstCompiler);
-        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed();
+        long ramBytesUsedNoDirectAddressing = fst.RamBytesUsed;
         // Enable direct addressing and measure the FST size.
         fstCompiler = CreateFSTCompiler(FSTCompiler<object>.DefaultDirectAddressingMaxOversizingFactor);
         fst = BuildFST(wordList, fstCompiler);
-        long ramBytesUsed = fst.RamBytesUsed();
+        long ramBytesUsed = fst.RamBytesUsed;
         // Compute the size increase in percents.
         double directAddressingMemoryIncreasePercent = ((double)ramBytesUsed / ramBytesUsedNoDirectAddressing - 1) * 100;
         PrintStats(fstCompiler, ramBytesUsed, directAddressingMemoryIncreasePercent);
@@ -214,7 +214,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         {
             JavaSystem.Out.Println("Reading FST");
             long startTimeMs = JavaSystem.NanoTime();
-            FST<CharsRef> originalFst = new FST<CharsRef>(FST.ReadMetadata(@in, CharSequenceOutputs.GetSingleton()), @in);
+            FST<CharsRef> originalFst = new FST<CharsRef>(FST.ReadMetadata(@in, CharSequenceOutputs.Singleton), @in);
             long endTimeMs = JavaSystem.NanoTime();
             JavaSystem.Out.Println("time = " + TimeUnit.Nanoseconds.ToMillis(endTimeMs - startTimeMs) + " ms");
             foreach (float oversizingFactor in ListUtils.Of(0F, 0F, 0F, 1F, 1F, 1F))
@@ -224,7 +224,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
                 FST<CharsRef> fst = Recompile(originalFst, oversizingFactor);
                 endTimeMs = JavaSystem.NanoTime();
                 JavaSystem.Out.Println("time = " + TimeUnit.Nanoseconds.ToMillis(endTimeMs - startTimeMs) + " ms");
-                JavaSystem.Out.Println("FST RAM = " + fst.RamBytesUsed() + " B");
+                JavaSystem.Out.Println("FST RAM = " + fst.RamBytesUsed + " B");
                 JavaSystem.Out.Println("FST enum");
                 startTimeMs = JavaSystem.NanoTime();
                 Walk(fst);
@@ -248,15 +248,15 @@ public class TestFSTDirectAddressing : LuceneTestCase
 
     private static FST<CharsRef> Recompile(FST<CharsRef> fst, float oversizingFactor)
     {
-        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.Byte4, CharSequenceOutputs.GetSingleton()).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
+        FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.Byte4, CharSequenceOutputs.Singleton).DirectAddressingMaxOversizingFactor(oversizingFactor).Build();
         IntsRefFSTEnum<CharsRef> fstEnum = new IntsRefFSTEnum<CharsRef>(fst);
         IntsRefFSTEnum<CharsRef>.InputOutput<CharsRef> inputOutput;
         while ((inputOutput = fstEnum.Next()) != null)
         {
-            fstCompiler.Add(inputOutput.input, CharsRef.DeepCopyOf(inputOutput.output));
+            fstCompiler.Add(inputOutput.Input, CharsRef.DeepCopyOf(inputOutput.Output));
         }
 
-        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        return FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
     }
 
     private static int Walk(FST<CharsRef> read)
@@ -266,8 +266,8 @@ public class TestFSTDirectAddressing : LuceneTestCase
         int terms = 0;
         while ((inputOutput = fstEnum.Next()) != null)
         {
-            terms += inputOutput.input.length;
-            terms += inputOutput.output.length;
+            terms += inputOutput.Input.Length;
+            terms += inputOutput.Output.Length;
         }
 
         return terms;

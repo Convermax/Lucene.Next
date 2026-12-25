@@ -243,10 +243,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         /// <summary>
         /// Get the constant value.
         /// </summary>
-        public virtual long GetValue()
-        {
-            return value;
-        }
+        public virtual long Value => value;
     }
 
     private class FieldValuesSource : LongValuesSource
@@ -279,7 +276,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
 
         public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            NumericDocValues values = DocValues.GetNumeric(ctx.Reader(), field);
+            NumericDocValues values = DocValues.GetNumeric(ctx.Reader, field);
             return ToLongValues(values);
         }
 
@@ -307,15 +304,12 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
             this.producer = producer;
         }
 
-        public override bool NeedsScores()
-        {
-            return producer.NeedsScores();
-        }
+        public override bool NeedsScores => producer.NeedsScores();
 
         public override string ToString()
         {
             StringBuilder buffer = new StringBuilder("<");
-            buffer.Append(GetField()).Append(">");
+            buffer.Append(Field).Append(">");
             if (reverse)
                 buffer.Append("!");
             return buffer.ToString();
@@ -329,7 +323,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 return this;
             }
 
-            return new LongValuesSortField(rewrittenSource, reverse, ((LongValuesComparatorSource)GetComparatorSource()).missingValue);
+            return new LongValuesSortField(rewrittenSource, reverse, ((LongValuesComparatorSource)ComparatorSource).missingValue);
         }
     }
 
@@ -404,7 +398,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
     {
         public override long LongValue()
         {
-            return @in.LongValue();
+            return @in.LongValue;
         }
 
         public override bool AdvanceExact(int target)
@@ -426,19 +420,19 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
 
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return @in.values.LongValue();
-        }
+        public override long LongValue => @in.values.LongValue();
 
         public override bool AdvanceExact(int target)
         {
             return @in.values.AdvanceExact(target);
         }
 
-        public override int DocID()
+        public override int DocID
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override int NextDoc()
@@ -451,9 +445,12 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
             throw new NotSupportedException();
         }
 
-        public override long Cost()
+        public override long Cost
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         private readonly LongValuesHolder @in;

@@ -66,11 +66,11 @@ public class BlockTermsReader : FieldsProducer
     public BlockTermsReader(TermsIndexReaderBase indexReader, PostingsReaderBase postingsReader, SegmentReadState state)
     {
         this.postingsReader = postingsReader;
-        string filename = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BlockTermsWriter.TermsExtension);
-        @in = state.directory.OpenInput(filename, state.context);
+        string filename = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, BlockTermsWriter.TermsExtension);
+        @in = state.Directory.OpenInput(filename, state.Context);
         try
         {
-            CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CodecName, BlockTermsWriter.VersionStart, BlockTermsWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.CheckIndexHeader(@in, BlockTermsWriter.CodecName, BlockTermsWriter.VersionStart, BlockTermsWriter.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             // Have PostingsReader init itself
             postingsReader.Init(@in, state);
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
@@ -93,15 +93,15 @@ public class BlockTermsReader : FieldsProducer
                 if (Asserts.Enabled && !(numTerms >= 0))
                     throw new InvalidOperationException("numTerms>=0");
                 long termsStartPointer = @in.ReadVLong();
-                FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
+                FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
                 long sumTotalTermFreq = @in.ReadVLong();
                 // when frequencies are omitted, sumDocFreq=totalTermFreq and we only write one value
-                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
+                long sumDocFreq = fieldInfo.IndexOptions == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
-                if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
+                if (docCount < 0 || docCount > state.SegmentInfo.MaxDoc)
                 {
                     // #docs with field must be <= #docs
-                    throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                    throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.SegmentInfo.MaxDoc, @in);
                 }
 
                 if (sumDocFreq < docCount)
@@ -116,10 +116,10 @@ public class BlockTermsReader : FieldsProducer
                     throw new CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
-                FieldReader previous = fields.Put(fieldInfo.name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount, this));
+                FieldReader previous = fields.Put(fieldInfo.Name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount, this));
                 if (previous != null)
                 {
-                    throw new CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
+                    throw new CorruptIndexException("duplicate fields: " + fieldInfo.Name, @in);
                 }
             }
         }
@@ -134,7 +134,7 @@ public class BlockTermsReader : FieldsProducer
 
     private void SeekDir(IndexInput input)
     {
-        input.Seek(input.Length() - CodecUtil.FooterLength() - 8);
+        input.Seek(input.Length - CodecUtil.FooterLength - 8);
         long dirOffset = input.ReadLong();
         input.Seek(dirOffset);
     }
@@ -167,17 +167,14 @@ public class BlockTermsReader : FieldsProducer
         return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         return fields.GetValueOrDefault(field);
     }
 
-    public override int Size()
-    {
-        return fields.Count();
-    }
+    public override int Count => fields.Count();
 
     private static readonly long FieldReaderRamBytesUsed = RamUsageEstimator.ShallowSizeOfInstance(typeof(FieldReader));
     private class FieldReader : Terms, IAccountable
@@ -201,55 +198,28 @@ public class BlockTermsReader : FieldsProducer
             this.docCount = docCount;
         }
 
-        public virtual long RamBytesUsed()
-        {
-            return FieldReaderRamBytesUsed;
-        }
+        public virtual long RamBytesUsed => FieldReaderRamBytesUsed;
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return new SegmentTermsEnum(this);
         }
 
-        public override bool HasFreqs()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasOffsets()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasPositions()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
+        public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPayloads()
-        {
-            return fieldInfo.HasPayloads();
-        }
+        public override bool HasPayloads => fieldInfo.HasPayloads;
 
-        public override long Size()
-        {
-            return numTerms;
-        }
+        public override long Count => numTerms;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return sumTotalTermFreq;
-        }
+        public override long SumTotalTermFreq => sumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return sumDocFreq;
-        }
+        public override long SumDocFreq => sumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
         // Iterates through terms in this field
         private sealed class SegmentTermsEnum : BaseTermsEnum
@@ -291,11 +261,11 @@ public class BlockTermsReader : FieldsProducer
                 @in = this.pclass.pclass.@in.Clone();
                 @in.Seek(this.pclass.termsStartPointer);
                 indexEnum = this.pclass.pclass.indexReader.GetFieldEnum(this.pclass.fieldInfo);
-                doOrd = this.pclass.pclass.indexReader.SupportsOrd();
-                fieldTerm.field = this.pclass.fieldInfo.name;
+                doOrd = this.pclass.pclass.indexReader.SupportsOrd;
+                fieldTerm.field = this.pclass.fieldInfo.Name;
                 state = this.pclass.pclass.postingsReader.NewTermState();
-                state.totalTermFreq = -1;
-                state.ord = -1;
+                state.TotalTermFreq = -1;
+                state.Ord = -1;
                 termSuffixes = new byte[128];
                 docFreqBytes = new byte[64]; // System.out.println("BTR.enum init this=" + this + " postingsReader=" + postingsReader);
             }
@@ -335,7 +305,7 @@ public class BlockTermsReader : FieldsProducer
                             }
                             else
                             {
-                                nextIndexTerm = indexEnum.Term();
+                                nextIndexTerm = indexEnum.Term;
                             }
 
                             // System.out.println("  now do index next() nextIndexTerm=" + (nextIndexTerm == null
@@ -369,15 +339,15 @@ public class BlockTermsReader : FieldsProducer
                     didIndexNext = false;
                     if (doOrd)
                     {
-                        state.ord = indexEnum.Ord() - 1;
+                        state.Ord = indexEnum.Ord - 1;
                     }
 
-                    term.CopyBytes(indexEnum.Term()); // System.out.println("  seek: term=" + term.utf8ToString());
+                    term.CopyBytes(indexEnum.Term); // System.out.println("  seek: term=" + term.utf8ToString());
                 }
                 else
                 {
                     // System.out.println("  skip seek");
-                    if (state.termBlockOrd == blockTermCount && !NextBlock())
+                    if (state.TermBlockOrd == blockTermCount && !NextBlock())
                     {
                         indexIsCurrent = false;
                         return SeekStatus.End;
@@ -392,7 +362,7 @@ public class BlockTermsReader : FieldsProducer
                     // in this block:
                     if (common < termBlockPrefix)
                     {
-                        int cmp = (term.ByteAt(common) & 0xFF) - (target.bytes[target.offset + common] & 0xFF);
+                        int cmp = (term.ByteAt(common) & 0xFF) - (target.Bytes[target.Offset + common] & 0xFF);
                         if (cmp < 0)
                         {
                             // TODO: maybe we should store common prefix
@@ -403,22 +373,22 @@ public class BlockTermsReader : FieldsProducer
                             // but it could be in next block.  We
                             // must scan to end-of-block to set common
                             // prefix for next block:
-                            if (state.termBlockOrd < blockTermCount)
+                            if (state.TermBlockOrd < blockTermCount)
                             {
-                                while (state.termBlockOrd < blockTermCount - 1)
+                                while (state.TermBlockOrd < blockTermCount - 1)
                                 {
-                                    state.termBlockOrd++;
-                                    state.ord++;
+                                    state.TermBlockOrd++;
+                                    state.Ord++;
                                     termSuffixesReader.SkipBytes(termSuffixesReader.ReadVInt());
                                 }
 
                                 int suffix = termSuffixesReader.ReadVInt();
-                                term.SetLength(termBlockPrefix + suffix);
-                                term.Grow(term.Length());
-                                termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
+                                term.Length = termBlockPrefix + suffix;
+                                term.Grow(term.Length);
+                                termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
                             }
 
-                            state.ord++;
+                            state.Ord++;
                             if (!NextBlock())
                             {
                                 indexIsCurrent = false;
@@ -432,12 +402,12 @@ public class BlockTermsReader : FieldsProducer
                             // Target's prefix is before the common prefix
                             // of this block, so we position to start of
                             // block and return NotFound:
-                            if (Asserts.Enabled && !(state.termBlockOrd == 0))
+                            if (Asserts.Enabled && !(state.TermBlockOrd == 0))
                                 throw new InvalidOperationException("state.termBlockOrd==0");
                             int suffix = termSuffixesReader.ReadVInt();
-                            term.SetLength(termBlockPrefix + suffix);
-                            term.Grow(term.Length());
-                            termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
+                            term.Length = termBlockPrefix + suffix;
+                            term.Grow(term.Length);
+                            termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
                             return SeekStatus.NotFound;
                         }
                         else
@@ -451,18 +421,18 @@ public class BlockTermsReader : FieldsProducer
                     // Test every term in this block
                     while (true)
                     {
-                        state.termBlockOrd++;
-                        state.ord++;
+                        state.TermBlockOrd++;
+                        state.Ord++;
                         int suffix = termSuffixesReader.ReadVInt();
                         // We know the prefix matches, so just compare the new suffix:
                         int termLen = termBlockPrefix + suffix;
-                        int bytePos = termSuffixesReader.GetPosition();
+                        int bytePos = termSuffixesReader.Position;
                         bool next = false;
-                        int limit = target.offset + (termLen < target.length ? termLen : target.length);
-                        int targetPos = target.offset + termBlockPrefix;
+                        int limit = target.Offset + (termLen < target.Length ? termLen : target.Length);
+                        int targetPos = target.Offset + termBlockPrefix;
                         while (targetPos < limit)
                         {
-                            int cmp = (termSuffixes[bytePos++] & 0xFF) - (target.bytes[targetPos++] & 0xFF);
+                            int cmp = (termSuffixes[bytePos++] & 0xFF) - (target.Bytes[targetPos++] & 0xFF);
                             if (cmp < 0)
                             {
                                 // Current term is still before the target;
@@ -474,20 +444,20 @@ public class BlockTermsReader : FieldsProducer
                             {
                                 // Done!  Current term is after target. Stop
                                 // here, fill in real term, return NotFound.
-                                term.SetLength(termBlockPrefix + suffix);
-                                term.Grow(term.Length());
-                                termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
+                                term.Length = termBlockPrefix + suffix;
+                                term.Grow(term.Length);
+                                termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
                                 // System.out.println("  NOT_FOUND");
                                 return SeekStatus.NotFound;
                             }
                         }
 
-                        if (!next && target.length <= termLen)
+                        if (!next && target.Length <= termLen)
                         {
-                            term.SetLength(termBlockPrefix + suffix);
-                            term.Grow(term.Length());
-                            termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
-                            if (target.length == termLen)
+                            term.Length = termBlockPrefix + suffix;
+                            term.Grow(term.Length);
+                            termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
+                            if (target.Length == termLen)
                             {
                                 // Done!  Exact match.  Stop here, fill in
                                 // real term, return FOUND.
@@ -501,12 +471,12 @@ public class BlockTermsReader : FieldsProducer
                             }
                         }
 
-                        if (state.termBlockOrd == blockTermCount)
+                        if (state.TermBlockOrd == blockTermCount)
                         {
                             // Must pre-fill term for next block's common prefix
-                            term.SetLength(termBlockPrefix + suffix);
-                            term.Grow(term.Length());
-                            termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
+                            term.Length = termBlockPrefix + suffix;
+                            term.Grow(term.Length);
+                            termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
                             break;
                         }
                         else
@@ -541,16 +511,16 @@ public class BlockTermsReader : FieldsProducer
                 {
                     if (Asserts.Enabled && !(!indexIsCurrent))
                         throw new InvalidOperationException("!indexIsCurrent");
-                    @in.Seek(state.blockFilePointer);
-                    int pendingSeekCount = state.termBlockOrd;
+                    @in.Seek(state.BlockFilePointer);
+                    int pendingSeekCount = state.TermBlockOrd;
                     bool result = NextBlock();
-                    long savOrd = state.ord;
+                    long savOrd = state.Ord;
                     // Block must exist since seek(TermState) was called w/ a
                     // TermState previously returned by this enum when positioned
                     // on a real term:
                     if (Asserts.Enabled && !result)
                         throw new InvalidOperationException("result");
-                    while (state.termBlockOrd < pendingSeekCount)
+                    while (state.TermBlockOrd < pendingSeekCount)
                     {
                         BytesRef nextResult = _next();
                         if (Asserts.Enabled && !(nextResult != null))
@@ -558,7 +528,7 @@ public class BlockTermsReader : FieldsProducer
                     }
 
                     seekPending = false;
-                    state.ord = savOrd;
+                    state.Ord = savOrd;
                 }
 
                 return _next();
@@ -571,7 +541,7 @@ public class BlockTermsReader : FieldsProducer
             {
                 // System.out.println("BTR._next seg=" + segment + " this=" + this + " termCount=" +
                 // state.termBlockOrd + " (vs " + blockTermCount + ")");
-                if (state.termBlockOrd == blockTermCount && !NextBlock())
+                if (state.TermBlockOrd == blockTermCount && !NextBlock())
                 {
                     // System.out.println("  eof");
                     indexIsCurrent = false;
@@ -580,48 +550,51 @@ public class BlockTermsReader : FieldsProducer
 
                 // TODO: cutover to something better for these ints!  simple64?
                 int suffix = termSuffixesReader.ReadVInt();
-                term.SetLength(termBlockPrefix + suffix);
-                term.Grow(term.Length());
-                termSuffixesReader.ReadBytes(term.Bytes(), termBlockPrefix, suffix);
-                state.termBlockOrd++;
+                term.Length = termBlockPrefix + suffix;
+                term.Grow(term.Length);
+                termSuffixesReader.ReadBytes(term.Bytes, termBlockPrefix, suffix);
+                state.TermBlockOrd++;
                 // NOTE: meaningless in the non-ord case
-                state.ord++;
+                state.Ord++;
                 // System.out.println("  return term=" + fieldInfo.name + ":" + term.utf8ToString() + " " +
                 // term + " tbOrd=" + state.termBlockOrd);
                 return term.Get();
             }
 
-            public override BytesRef Term()
+            public override BytesRef Term => term.Get();
+
+            public override int DocFreq
             {
-                return term.Get();
+                get
+                {
+                    // System.out.println("BTR.docFreq");
+                    DecodeMetaData();
+                    // System.out.println("  return " + state.docFreq);
+                    return state.DocFreq;
+                }
             }
 
-            public override int DocFreq()
+            public override long TotalTermFreq
             {
-                // System.out.println("BTR.docFreq");
-                DecodeMetaData();
-                // System.out.println("  return " + state.docFreq);
-                return state.docFreq;
+                get
+                {
+                    DecodeMetaData();
+                    return state.TotalTermFreq;
+                }
             }
 
-            public override long TotalTermFreq()
-            {
-                DecodeMetaData();
-                return state.totalTermFreq;
-            }
-
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
                 // System.out.println("BTR.docs this=" + this);
                 DecodeMetaData();
                 // System.out.println("BTR.docs:  state.docFreq=" + state.docFreq);
-                return this.pclass.pclass.postingsReader.Postings(this.pclass.fieldInfo, state, reuse, flags);
+                return this.pclass.pclass.postingsReader.GetPostings(this.pclass.fieldInfo, state, reuse, flags);
             }
 
-            public override ImpactsEnum Impacts(int flags)
+            public override ImpactsEnum GetImpacts(int flags)
             {
                 DecodeMetaData();
-                return this.pclass.pclass.postingsReader.Impacts(this.pclass.fieldInfo, state, flags);
+                return this.pclass.pclass.postingsReader.GetImpacts(this.pclass.fieldInfo, state, flags);
             }
 
             public override void SeekExact(BytesRef target, TermState otherState)
@@ -630,7 +603,7 @@ public class BlockTermsReader : FieldsProducer
                 // target + " this=" + this);
                 if (Asserts.Enabled && !(otherState != null && otherState is BlockTermState))
                     throw new InvalidOperationException("otherState!=null&&otherStateisBlockTermState");
-                if (Asserts.Enabled && !(!doOrd || ((BlockTermState)otherState).ord < this.pclass.numTerms))
+                if (Asserts.Enabled && !(!doOrd || ((BlockTermState)otherState).Ord < this.pclass.numTerms))
                     throw new InvalidOperationException("!doOrd||((BlockTermState)(otherState)).ord<numTerms");
                 state.CopyFrom(otherState);
                 seekPending = true;
@@ -638,7 +611,7 @@ public class BlockTermsReader : FieldsProducer
                 term.CopyBytes(target);
             }
 
-            public override TermState TermState()
+            public override TermState GetTermState()
             {
                 // System.out.println("BTR.termState this=" + this);
                 DecodeMetaData();
@@ -668,12 +641,12 @@ public class BlockTermsReader : FieldsProducer
                 indexIsCurrent = true;
                 didIndexNext = false;
                 seekPending = false;
-                state.ord = indexEnum.Ord() - 1;
-                if (Asserts.Enabled && !(state.ord >= -1))
-                    throw new InvalidOperationException("ord=" + state.ord);
-                term.CopyBytes(indexEnum.Term());
+                state.Ord = indexEnum.Ord - 1;
+                if (Asserts.Enabled && !(state.Ord >= -1))
+                    throw new InvalidOperationException("ord=" + state.Ord);
+                term.CopyBytes(indexEnum.Term);
                 // Now, scan:
-                int left = (int)(ord - state.ord);
+                int left = (int)(ord - state.Ord);
                 while (left > 0)
                 {
                     BytesRef term = _next();
@@ -685,14 +658,17 @@ public class BlockTermsReader : FieldsProducer
                 }
             }
 
-            public override long Ord()
+            public override long Ord
             {
-                if (!doOrd)
+                get
                 {
-                    throw new NotSupportedException();
-                }
+                    if (!doOrd)
+                    {
+                        throw new NotSupportedException();
+                    }
 
-                return state.ord;
+                    return state.Ord;
+                }
             }
 
             /* Does initial decode of next block of terms; this
@@ -710,8 +686,8 @@ public class BlockTermsReader : FieldsProducer
                 // term (the suffix), but, if we decoded
                 // all N terms up front then seeking could do a fast
                 // bsearch w/in the block...
-                // System.out.println("BTR.nextBlock() fp=" + in.getFilePointer() + " this=" + this);
-                state.blockFilePointer = @in.GetFilePointer();
+                // System.out.println("BTR.nextBlock() fp=" + in.FilePointer + " this=" + this);
+                state.BlockFilePointer = @in.FilePointer;
                 blockTermCount = @in.ReadVInt();
                 // System.out.println("  blockTermCount=" + blockTermCount);
                 if (blockTermCount == 0)
@@ -755,7 +731,7 @@ public class BlockTermsReader : FieldsProducer
                 @in.ReadBytes(bytes, 0, len);
                 bytesReader.Reset(bytes, 0, len);
                 metaDataUpto = 0;
-                state.termBlockOrd = 0;
+                state.TermBlockOrd = 0;
                 indexIsCurrent = false;
                 return true;
             }
@@ -771,7 +747,7 @@ public class BlockTermsReader : FieldsProducer
                     // wasted term metadata just to get to the N+1th
                     // that we really need...
                     // lazily catch up on metadata decode:
-                    int limit = state.termBlockOrd;
+                    int limit = state.TermBlockOrd;
                     bool absolute = metaDataUpto == 0;
                     // TODO: better API would be "jump straight to term=N"???
                     while (metaDataUpto < limit)
@@ -785,16 +761,16 @@ public class BlockTermsReader : FieldsProducer
                         // TODO: if docFreq were bulk decoded we could
                         // just skipN here:
                         // docFreq, totalTermFreq
-                        state.docFreq = freqReader.ReadVInt();
+                        state.DocFreq = freqReader.ReadVInt();
                         // System.out.println("    dF=" + state.docFreq);
-                        if (this.pclass.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
+                        if (this.pclass.fieldInfo.IndexOptions == IndexOptions.Docs)
                         {
                             // all postings have tf=1
-                            state.totalTermFreq = state.docFreq;
+                            state.TotalTermFreq = state.DocFreq;
                         }
                         else
                         {
-                            state.totalTermFreq = state.docFreq + freqReader.ReadVLong(); // System.out.println("    totTF=" + state.totalTermFreq);
+                            state.TotalTermFreq = state.DocFreq + freqReader.ReadVLong(); // System.out.println("    totTF=" + state.totalTermFreq);
                         }
 
                         this.pclass.pclass.// metadata

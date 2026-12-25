@@ -74,15 +74,15 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("a").AddField("f", 1F).AddField("g", 1F).Build();
-        TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs(), int.MaxValue), int.MaxValue);
+        TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(Math.Min(reader.NumDocs, int.MaxValue), int.MaxValue);
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        AssertEquals(new TotalHits(11, TotalHitsRelation.EqualTo), topDocs.totalHits);
+        AssertEquals(new TotalHits(11, TotalHitsRelation.EqualTo), topDocs.TotalHits);
         // All docs must have the same score
-        for (int i = 0; i < topDocs.scoreDocs.Length; ++i)
+        for (int i = 0; i < topDocs.ScoreDocs.Length; ++i)
         {
-            AssertEquals(topDocs.scoreDocs[0].score, topDocs.scoreDocs[i].score, 0.0F);
+            AssertEquals(topDocs.ScoreDocs[0].Score, topDocs.ScoreDocs[i].Score, 0.0F);
         }
 
         reader.Dispose();
@@ -152,7 +152,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         ICollectorManager<TopScoreDocCollector, TopDocs> completeManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         searcher.Search(query, completeManager);
@@ -181,11 +181,11 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Similarity searchSimilarity = RandomCompatibleSimilarity();
-        searcher.SetSimilarity(searchSimilarity);
+        searcher.Similarity = searchSimilarity;
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(10, 10);
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("value").AddField("a", 1.0F).AddField("b", 1.0F).Build();
         TopDocs topDocs = searcher.Search(query, collectorManager);
-        AssertEquals(new TotalHits(2, TotalHitsRelation.EqualTo), topDocs.totalHits);
+        AssertEquals(new TotalHits(2, TotalHitsRelation.EqualTo), topDocs.TotalHits);
         CombinedFieldQuery invalidQuery = new CombinedFieldQuery.Builder("value").AddField("b", 1.0F).AddField("c", 1.0F).Build();
         ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => searcher.Search(invalidQuery, collectorManager));
         AssertTrue(e.GetMessage().Contains("requires norms to be consistent across fields"));
@@ -243,7 +243,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("ab", "foo")));
         reader.Dispose();
@@ -280,7 +280,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("b", "foo")));
         reader.Dispose();
@@ -325,7 +325,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("ab", "foo")));
         reader.Dispose();
@@ -342,10 +342,10 @@ public class TestCombinedFieldQuery : LuceneTestCase
     {
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         TopDocs firstTopDocs = searcher.Search(firstQuery, collectorManager);
-        AssertEquals(numHits, firstTopDocs.totalHits.value);
+        AssertEquals(numHits, firstTopDocs.TotalHits.Value);
         collectorManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         TopDocs secondTopDocs = searcher.Search(secondQuery, collectorManager);
-        CheckHits.CheckEqual(firstQuery, secondTopDocs.scoreDocs, firstTopDocs.scoreDocs);
+        CheckHits.CheckEqual(firstQuery, secondTopDocs.ScoreDocs, firstTopDocs.ScoreDocs);
     }
 
     public virtual void TestDocWithNegativeNorms()
@@ -362,10 +362,10 @@ public class TestCombinedFieldQuery : LuceneTestCase
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
         CombinedFieldQuery query = new CombinedFieldQuery.Builder(queryString).AddField("f").AddField("g").Build();
         TopDocs topDocs = searcher.Search(query, 10);
-        CheckHits.CheckDocIds("queried docs do not match", new int[] { 0 }, topDocs.scoreDocs);
+        CheckHits.CheckDocIds("queried docs do not match", new int[] { 0 }, topDocs.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -389,11 +389,11 @@ public class TestCombinedFieldQuery : LuceneTestCase
         w.AddDocument(doc1);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
         CombinedFieldQuery query = new CombinedFieldQuery.Builder(queryString).AddField("f").AddField("g").Build();
         TopDocs topDocs = searcher.Search(query, 10);
         // Return doc1 ahead of doc0 since its tf is higher
-        CheckHits.CheckDocIds("queried docs do not match", new int[] { 1, 0 }, topDocs.scoreDocs);
+        CheckHits.CheckDocIds("queried docs do not match", new int[] { 1, 0 }, topDocs.ScoreDocs);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -406,9 +406,9 @@ public class TestCombinedFieldQuery : LuceneTestCase
             return -128;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            return new BM25Similarity().Scorer(boost, fieldStats, termStats);
+            return new BM25Similarity().GetScorer(boost, fieldStats, termStats);
         }
     }
 
@@ -465,7 +465,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         int extraSumTotalTermFreqB = extraSumDocFreq + RandomIntBetween(0, 10);
         int extraSumTotalTermFreqAB = extraSumTotalTermFreqA + extraSumTotalTermFreqB;
         IndexSearcher searcher = new AnonymousIndexSearcher(reader, extraSumTotalTermFreqA, extraSumTotalTermFreqB, extraSumTotalTermFreqAB, extraMaxDoc, extraDocCount, extraSumDocFreq);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a").AddField("b").Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("ab", "foo")));
         reader.Dispose();
@@ -475,9 +475,9 @@ public class TestCombinedFieldQuery : LuceneTestCase
 
     private sealed class AnonymousIndexSearcher : IndexSearcher
     {
-        public override FieldStats FieldStats(string field)
+        public override FieldStats GetFieldStats(string field)
         {
-            FieldStats shardStatistics = base.FieldStats(field);
+            FieldStats shardStatistics = base.GetFieldStats(field);
             int extraSumTotalTermFreq;
             if (field.Equals("a"))
             {
@@ -496,7 +496,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
                 throw new InvalidOperationException("should never be called");
             }
 
-            return new FieldStats(field, shardStatistics.maxDoc + extraMaxDoc, shardStatistics.docCount + extraDocCount, shardStatistics.sumTotalTermFreq + extraSumTotalTermFreq, shardStatistics.sumDocFreq + extraSumDocFreq);
+            return new FieldStats(field, shardStatistics.MaxDoc + extraMaxDoc, shardStatistics.DocCount + extraDocCount, shardStatistics.SumTotalTermFreq + extraSumTotalTermFreq, shardStatistics.SumDocFreq + extraSumDocFreq);
         }
 
         private readonly int extraSumTotalTermFreqA;
@@ -578,45 +578,45 @@ public class TestCombinedFieldQuery : LuceneTestCase
         w.ForceMerge(1);
         IndexReader reader = GetOnlyLeafReader(w.GetReader());
         IndexSearcher searcher = NewSearcher(reader, false);
-        searcher.SetSimilarity(similarity);
+        searcher.Similarity = similarity;
         CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.TopScores, 1F);
-        LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
-        IBits liveDocs = context.Reader().GetLiveDocs();
-        Scorer scorer1 = weight.Scorer(context);
-        Scorer scorer2 = weight.Scorer(context);
-        scorer1.GetEnumerator().NextDoc();
-        scorer2.GetEnumerator().NextDoc();
+        LeafReaderContext context = searcher.IndexReader.Leaves[0];
+        IBits liveDocs = context.Reader.LiveDocs;
+        Scorer scorer1 = weight.GetScorer(context);
+        Scorer scorer2 = weight.GetScorer(context);
+        scorer1.GetIterator().NextDoc();
+        scorer2.GetIterator().NextDoc();
         DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
         while (true)
         {
-            int curDoc = scorer2.GetEnumerator().DocID();
+            int curDoc = scorer2.GetIterator().DocID;
             int upTo = TestUtil.NextInt(Random(), curDoc, (int)Math.Min(int.MaxValue, curDoc + 512L));
             scorer1.NextDocsAndScores(upTo, liveDocs, buffer);
-            AssertEquals(buffer.size == 0, curDoc >= upTo);
-            for (int i = 0; i < buffer.size; ++i)
+            AssertEquals(buffer.Size == 0, curDoc >= upTo);
+            for (int i = 0; i < buffer.Size; ++i)
             {
-                while (liveDocs != null && liveDocs[scorer2.GetEnumerator().DocID()] == false)
+                while (liveDocs != null && liveDocs[scorer2.GetIterator().DocID] == false)
                 {
-                    scorer2.GetEnumerator().NextDoc();
+                    scorer2.GetIterator().NextDoc();
                 }
 
-                AssertEquals(scorer2.GetEnumerator().DocID(), buffer.docs[i]);
-                AssertEquals(scorer2.Score(), buffer.features[i], 0F);
-                scorer2.GetEnumerator().NextDoc();
+                AssertEquals(scorer2.GetIterator().DocID, buffer.Docs[i]);
+                AssertEquals(scorer2.Score(), buffer.Features[i], 0F);
+                scorer2.GetIterator().NextDoc();
             }
 
-            AssertEquals(scorer2.GetEnumerator().DocID(), scorer1.GetEnumerator().DocID());
-            if (scorer1.GetEnumerator().DocID() == DocIdSetIterator.NoMoreDocs)
+            AssertEquals(scorer2.GetIterator().DocID, scorer1.GetIterator().DocID);
+            if (scorer1.GetIterator().DocID == DocIdSetIterator.NoMoreDocs)
             {
                 break;
             }
         }
 
-        Scorer scorer3 = weight.Scorer(context);
-        scorer3.GetEnumerator().NextDoc();
-        scorer3.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, new IBits.MatchNoBits(context.Reader().MaxDoc()), buffer);
-        AssertEquals(0, buffer.size);
+        Scorer scorer3 = weight.GetScorer(context);
+        scorer3.GetIterator().NextDoc();
+        scorer3.NextDocsAndScores(DocIdSetIterator.NoMoreDocs, new IBits.MatchNoBits(context.Reader.MaxDoc), buffer);
+        AssertEquals(0, buffer.Size);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();

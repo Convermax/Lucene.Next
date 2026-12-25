@@ -35,7 +35,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         public override CodecReader WrapForMerge(CodecReader reader)
         {
             CodecReader wrapped = toWrap.WrapForMerge(reader);
-            IBits liveDocs = reader.GetLiveDocs();
+            IBits liveDocs = reader.LiveDocs;
             if (liveDocs == null)
             {
                 // no deletes - just keep going
@@ -61,10 +61,10 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     {
         CodecReader reader = readerIOSupplier();
         /* we only need a single hit to keep it no need for soft deletes to be checked*/
-        Scorer scorer = GetScorer(retentionQuerySupplier.Get(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc()));
+        Scorer scorer = GetScorer(retentionQuerySupplier.Get(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc));
         if (scorer != null)
         {
-            DocIdSetIterator iterator = scorer.GetEnumerator();
+            DocIdSetIterator iterator = scorer.GetIterator();
             bool atLeastOneHit = iterator.NextDoc() != DocIdSetIterator.NoMoreDocs;
             return atLeastOneHit;
         }
@@ -75,14 +75,14 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     // pkg private for testing
     internal static CodecReader ApplyRetentionQuery(string softDeleteField, Query retentionQuery, CodecReader reader)
     {
-        IBits liveDocs = reader.GetLiveDocs();
+        IBits liveDocs = reader.LiveDocs;
         if (liveDocs == null)
         {
             // no deletes - just keep going
             return reader;
         }
 
-        CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(liveDocs), reader.MaxDoc() - reader.NumDocs());
+        CodecReader wrappedReader = FilterCodecReader.WrapLiveDocs(reader, new AnonymousBits(liveDocs), reader.MaxDoc - reader.NumDocs);
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         builder.Add(new FieldExistsQuery(softDeleteField), Occur.Filter);
         builder.Add(retentionQuery, Occur.Filter);
@@ -90,20 +90,20 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         if (scorer != null)
         {
             FixedBitSet cloneLiveDocs = FixedBitSet.CopyOf(liveDocs);
-            DocIdSetIterator iterator = scorer.GetEnumerator();
+            DocIdSetIterator iterator = scorer.GetIterator();
             int numExtraLiveDocs = 0;
             while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                if (cloneLiveDocs.GetAndSet(iterator.DocID()) == false)
+                if (cloneLiveDocs.GetAndSet(iterator.DocID) == false)
                 {
                     // if we bring one back to live we need to account for it
                     numExtraLiveDocs++;
                 }
             }
 
-            if (Asserts.Enabled && !(reader.NumDocs() + numExtraLiveDocs <= reader.MaxDoc()))
-                throw new InvalidOperationException("numDocs: " + reader.NumDocs() + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc());
-            return FilterCodecReader.WrapLiveDocs(reader, cloneLiveDocs, reader.NumDocs() + numExtraLiveDocs);
+            if (Asserts.Enabled && !(reader.NumDocs + numExtraLiveDocs <= reader.MaxDoc))
+                throw new InvalidOperationException("numDocs: " + reader.NumDocs + " numExtraLiveDocs: " + numExtraLiveDocs + " maxDoc: " + reader.MaxDoc);
+            return FilterCodecReader.WrapLiveDocs(reader, cloneLiveDocs, reader.NumDocs + numExtraLiveDocs);
         }
         else
         {
@@ -125,40 +125,37 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
             return liveDocs[index] == false;
         }
 
-        public int Length()
-        {
-            return liveDocs.Length();
-        }
+        public int Length => liveDocs.Length;
     }
 
     private static Scorer GetScorer(Query query, CodecReader reader)
     {
         IndexSearcher s = new IndexSearcher(reader);
-        s.SetQueryCache(null);
+        s.QueryCache = null;
         Weight weight = s.CreateWeight(s.Rewrite(query), ScoreMode.CompleteNoScores, 1.0F);
-        return weight.Scorer(reader.GetContext());
+        return weight.GetScorer(reader.Context);
     }
 
-    public override int NumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
+    public override int GetNumDeletesToMerge(SegmentCommitInfo info, int delCount, IOSupplier<CodecReader> readerSupplier)
     {
-        int numDeletesToMerge = base.NumDeletesToMerge(info, delCount, readerSupplier);
-        if (numDeletesToMerge != 0 && info.GetSoftDelCount() > 0)
+        int numDeletesToMerge = base.GetNumDeletesToMerge(info, delCount, readerSupplier);
+        if (numDeletesToMerge != 0 && info.SoftDelCount > 0)
         {
             CodecReader reader = readerSupplier();
-            if (reader.GetLiveDocs() != null)
+            if (reader.LiveDocs != null)
             {
                 BooleanQuery.Builder builder = new BooleanQuery.Builder();
                 builder.Add(new FieldExistsQuery(field), Occur.Filter);
                 builder.Add(retentionQuerySupplier.Get(), Occur.Filter);
-                Scorer scorer = GetScorer(builder.Build(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc()));
+                Scorer scorer = GetScorer(builder.Build(), FilterCodecReader.WrapLiveDocs(reader, null, reader.MaxDoc));
                 if (scorer != null)
                 {
-                    DocIdSetIterator iterator = scorer.GetEnumerator();
-                    IBits liveDocs = reader.GetLiveDocs();
-                    int numDeletedDocs = reader.NumDeletedDocs();
+                    DocIdSetIterator iterator = scorer.GetIterator();
+                    IBits liveDocs = reader.LiveDocs;
+                    int numDeletedDocs = reader.NumDeletedDocs;
                     while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
                     {
-                        if (liveDocs[iterator.DocID()] == false)
+                        if (liveDocs[iterator.DocID] == false)
                         {
                             numDeletedDocs--;
                         }
@@ -171,8 +168,8 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
 
         if (Asserts.Enabled && !(numDeletesToMerge >= 0))
             throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge);
-        if (Asserts.Enabled && !(numDeletesToMerge <= info.info.MaxDoc()))
-            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.info.MaxDoc());
+        if (Asserts.Enabled && !(numDeletesToMerge <= info.Info.MaxDoc))
+            throw new InvalidOperationException("numDeletesToMerge: " + numDeletesToMerge + " maxDoc:" + info.Info.MaxDoc);
         return numDeletesToMerge;
     }
 }

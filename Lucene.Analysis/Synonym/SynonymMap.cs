@@ -20,20 +20,20 @@ public class SynonymMap
     /// <summary>
     /// map&lt;input word, list&lt;ord&gt; &gt;
     /// </summary>
-    public readonly FST<BytesRef> fst;
+    public readonly FST<BytesRef> Fst;
     /// <summary>
     /// map&lt;ord, outputword&gt;
     /// </summary>
-    public readonly BytesRefHash words;
+    public readonly BytesRefHash Words;
     /// <summary>
     /// maxHorizontalContext: maximum context we need on the tokenstream
     /// </summary>
-    public readonly int maxHorizontalContext;
+    public readonly int MaxHorizontalContext;
     public SynonymMap(FST<BytesRef> fst, BytesRefHash words, int maxHorizontalContext)
     {
-        this.fst = fst;
-        this.words = words;
-        this.maxHorizontalContext = maxHorizontalContext;
+        this.Fst = fst;
+        this.Words = words;
+        this.MaxHorizontalContext = maxHorizontalContext;
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public class SynonymMap
         public static CharsRef Join(string[] words, CharsRefBuilder reuse)
         {
             int upto = 0;
-            char[] buffer = reuse.Chars();
+            char[] buffer = reuse.Chars;
             foreach (string word in words)
             {
                 int wordLen = word.Length;
@@ -90,7 +90,7 @@ public class SynonymMap
                 if (needed > buffer.Length)
                 {
                     reuse.Grow(needed);
-                    buffer = reuse.Chars();
+                    buffer = reuse.Chars;
                 }
 
                 if (upto > 0)
@@ -102,7 +102,7 @@ public class SynonymMap
                 upto += wordLen;
             }
 
-            reuse.SetLength(upto);
+            reuse.Length = upto;
             return reuse.Get();
         }
 
@@ -111,21 +111,21 @@ public class SynonymMap
         /// </summary>
         private bool HasHoles(CharsRef chars)
         {
-            int end = chars.offset + chars.length;
-            for (int idx = chars.offset + 1; idx < end; idx++)
+            int end = chars.Offset + chars.Length;
+            for (int idx = chars.Offset + 1; idx < end; idx++)
             {
-                if (chars.chars[idx] == SynonymMap.WordSeparator && chars.chars[idx - 1] == SynonymMap.WordSeparator)
+                if (chars.Chars[idx] == SynonymMap.WordSeparator && chars.Chars[idx - 1] == SynonymMap.WordSeparator)
                 {
                     return true;
                 }
             }
 
-            if (chars.chars[chars.offset] == '\0')
+            if (chars.Chars[chars.Offset] == '\0')
             {
                 return true;
             }
 
-            if (chars.chars[chars.offset + chars.length - 1] == '\0')
+            if (chars.Chars[chars.Offset + chars.Length - 1] == '\0')
             {
                 return true;
             }
@@ -146,9 +146,9 @@ public class SynonymMap
                 throw new ArgumentException("numInputWords must be > 0 (got " + numInputWords + ")");
             }
 
-            if (input.length <= 0)
+            if (input.Length <= 0)
             {
-                throw new ArgumentException("input.length must be > 0 (got " + input.length + ")");
+                throw new ArgumentException("input.length must be > 0 (got " + input.Length + ")");
             }
 
             if (numOutputWords <= 0)
@@ -156,9 +156,9 @@ public class SynonymMap
                 throw new ArgumentException("numOutputWords must be > 0 (got " + numOutputWords + ")");
             }
 
-            if (output.length <= 0)
+            if (output.Length <= 0)
             {
-                throw new ArgumentException("output.length must be > 0 (got " + output.length + ")");
+                throw new ArgumentException("output.length must be > 0 (got " + output.Length + ")");
             }
 
             if (Asserts.Enabled && !(!HasHoles(input)))
@@ -167,7 +167,7 @@ public class SynonymMap
                 throw new InvalidOperationException("output has holes: " + output);
             // System.out.println("fmap.add input=" + input + " numInputWords=" + numInputWords + "
             // output=" + output + " numOutputWords=" + numOutputWords);
-            utf8Scratch.CopyChars(output.chars, output.offset, output.length);
+            utf8Scratch.CopyChars(output.Chars, output.Offset, output.Length);
             // lookup in hash
             int ord = words.Add(utf8Scratch.Get());
             if (ord < 0)
@@ -197,14 +197,14 @@ public class SynonymMap
         /// </summary>
         internal static int CompareCodePoints(CharsRef a, CharsRef b)
         {
-            int aEnd = a.offset + a.length;
-            int bEnd = b.offset + b.length;
-            int i = a.offset;
-            int j = b.offset;
+            int aEnd = a.Offset + a.Length;
+            int bEnd = b.Offset + b.Length;
+            int i = a.Offset;
+            int j = b.Offset;
             while (i < aEnd && j < bEnd)
             {
-                int aCp = Character.CodePointAt(a.chars, i, aEnd);
-                int bCp = Character.CodePointAt(b.chars, j, bEnd);
+                int aCp = Character.CodePointAt(a.Chars, i, aEnd);
+                int bCp = Character.CodePointAt(b.Chars, j, bEnd);
                 if (aCp != bCp)
                 {
                     return aCp.CompareTo(bCp);
@@ -220,11 +220,11 @@ public class SynonymMap
         private int CountWords(CharsRef chars)
         {
             int wordCount = 1;
-            int upto = chars.offset;
-            int limit = chars.offset + chars.length;
+            int upto = chars.Offset;
+            int limit = chars.Offset + chars.Length;
             while (upto < limit)
             {
-                if (chars.chars[upto++] == SynonymMap.WordSeparator)
+                if (chars.Chars[upto++] == SynonymMap.WordSeparator)
                 {
                     wordCount++;
                 }
@@ -251,7 +251,7 @@ public class SynonymMap
         /// </summary>
         public virtual SynonymMap Build()
         {
-            ByteSequenceOutputs outputs = ByteSequenceOutputs.GetSingleton();
+            ByteSequenceOutputs outputs = ByteSequenceOutputs.Singleton;
             // TODO: are we using the best sharing options?
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.InputType.Byte4, outputs).Build();
             BytesRefBuilder scratch = new BytesRefBuilder();
@@ -281,7 +281,7 @@ public class SynonymMap
                 // numEntries + one ord for each entry
                 int estimatedSize = 5 + numEntries * 5;
                 scratch.Grow(estimatedSize);
-                scratchOutput.Reset(scratch.Bytes());
+                scratchOutput.Reset(scratch.Bytes);
                 // now write our output data:
                 int count = 0;
                 for (int i = 0; i < numEntries; i++)
@@ -301,26 +301,26 @@ public class SynonymMap
                     count++;
                 }
 
-                int pos = scratchOutput.GetPosition();
+                int pos = scratchOutput.Position;
                 scratchOutput.WriteVInt(count << 1 | (output.includeOrig ? 0 : 1));
-                int pos2 = scratchOutput.GetPosition();
+                int pos2 = scratchOutput.Position;
                 int vIntLen = pos2 - pos;
                 // Move the count + includeOrig to the front of the byte[]:
-                Array.Copy(scratch.Bytes(), pos, spare, 0, vIntLen);
-                Array.Copy(scratch.Bytes(), 0, scratch.Bytes(), vIntLen, pos);
-                Array.Copy(spare, 0, scratch.Bytes(), 0, vIntLen);
+                Array.Copy(scratch.Bytes, pos, spare, 0, vIntLen);
+                Array.Copy(scratch.Bytes, 0, scratch.Bytes, vIntLen, pos);
+                Array.Copy(spare, 0, scratch.Bytes, 0, vIntLen);
                 if (dedupSet != null)
                 {
                     dedupSet.Clear();
                 }
 
-                scratch.SetLength(scratchOutput.GetPosition());
+                scratch.Length = scratchOutput.Position;
                 // System.out.println("  add input=" + input + " output=" + scratch + " offset=" +
                 // scratch.offset + " length=" + scratch.length + " count=" + count);
                 fstCompiler.Add(Lucene.Util.Fst.Util.ToUTF32(input, scratchIntsRef), scratch.ToBytesRef());
             }
 
-            FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
             return new SynonymMap(fst, words, maxHorizontalContext);
         }
     }
@@ -347,7 +347,7 @@ public class SynonymMap
         /// </summary>
         public virtual CharsRef Analyze(string text, CharsRefBuilder reuse)
         {
-            TokenStream ts = analyzer.TokenStream("", text);
+            TokenStream ts = analyzer.GetTokenStream("", text);
             try
             {
                 ICharTermAttribute termAtt = ts.AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
@@ -362,22 +362,22 @@ public class SynonymMap
                         throw new ArgumentException("term: " + text + " analyzed to a zero-length token");
                     }
 
-                    if (posIncAtt.GetPositionIncrement() != 1)
+                    if (posIncAtt.PositionIncrement != 1)
                     {
-                        throw new ArgumentException("term: " + text + " analyzed to a token (" + termAtt + ") with position increment != 1 (got: " + posIncAtt.GetPositionIncrement() + ")");
+                        throw new ArgumentException("term: " + text + " analyzed to a token (" + termAtt + ") with position increment != 1 (got: " + posIncAtt.PositionIncrement + ")");
                     }
 
-                    reuse.Grow(reuse.Length() + length + 1);
+                    reuse.Grow(reuse.Length + length + 1);
                     /* current + word + separator */
-                    int end = reuse.Length();
-                    if (reuse.Length() > 0)
+                    int end = reuse.Length;
+                    if (reuse.Length > 0)
                     {
                         reuse.SetCharAt(end++, SynonymMap.WordSeparator);
-                        reuse.SetLength(reuse.Length() + 1);
+                        reuse.Length = reuse.Length + 1;
                     }
 
-                    Array.Copy(termAtt.Buffer, 0, reuse.Chars(), end, length);
-                    reuse.SetLength(reuse.Length() + length);
+                    Array.Copy(termAtt.Buffer, 0, reuse.Chars, end, length);
+                    reuse.Length = reuse.Length + length;
                 }
 
                 ts.End();
@@ -390,7 +390,7 @@ public class SynonymMap
 
             ts.Dispose();
 
-            if (reuse.Length() == 0)
+            if (reuse.Length == 0)
             {
                 throw new ArgumentException("term: " + text + " was completely eliminated by analyzer");
             }

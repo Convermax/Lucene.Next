@@ -30,8 +30,8 @@ public class TestLatLonPointShapeQueries : BaseLatLonShapeTestCase
                 Point p = (Point)shapes[i];
                 if (Random().NextBoolean() && p != null)
                 {
-                    lats[j] = p.GetLat();
-                    lons[j] = p.GetLon();
+                    lats[j] = p.Lat;
+                    lons[j] = p.Lon;
                 }
                 else
                 {
@@ -49,7 +49,7 @@ public class TestLatLonPointShapeQueries : BaseLatLonShapeTestCase
     protected override Field[] CreateIndexableFields(string field, object point)
     {
         Point p = (Point)point;
-        return LatLonShape.CreateIndexableFields(field, p.GetLat(), p.GetLon());
+        return LatLonShape.CreateIndexableFields(field, p.Lat, p.Lon);
     }
 
     protected override Validator GetValidator()
@@ -68,10 +68,10 @@ public class TestLatLonPointShapeQueries : BaseLatLonShapeTestCase
             Point p = (Point)shape;
             if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == IComponent2D.WithinRelation.Candidate;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.Lat, p.Lon)) == IComponent2D.WithinRelation.Candidate;
             }
 
-            return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon()));
+            return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.Lat, p.Lon));
         }
     }
 }

@@ -65,17 +65,20 @@ public class MultiReader : BaseCompositeReader<IndexReader>
         }
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
+    public override ICacheHelper ReaderCacheHelper
     {
-        // MultiReader instances can be short-lived, which would make caching trappy
-        // so we do not cache on them, unless they wrap a single reader in which
-        // case we delegate
-        if (GetSequentialSubReaders().Count == 1)
+        get
         {
-            return GetSequentialSubReaders()[0].GetReaderCacheHelper();
-        }
+            // MultiReader instances can be short-lived, which would make caching trappy
+            // so we do not cache on them, unless they wrap a single reader in which
+            // case we delegate
+            if (SequentialSubReaders.Count == 1)
+            {
+                return SequentialSubReaders[0].ReaderCacheHelper;
+            }
 
-        return null;
+            return null;
+        }
     }
 
     protected internal override void DoClose()
@@ -83,7 +86,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
         lock (this)
         {
             IOException ioe = null;
-            foreach (IndexReader r in GetSequentialSubReaders())
+            foreach (IndexReader r in SequentialSubReaders)
             {
                 try
                 {

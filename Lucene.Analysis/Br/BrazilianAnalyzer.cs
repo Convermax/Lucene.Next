@@ -28,10 +28,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultStopSet;
 
     private class DefaultSetHolder
     {
@@ -56,7 +53,7 @@ public sealed class BrazilianAnalyzer : StopwordAnalyzerBase
     /// </summary>
     private CharArraySet excltable = CharArraySet.EmptySet;
     /// <summary>
-    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>).
+    /// Builds an analyzer with the default stop words (<see cref="DefaultStopSet"/>).
     /// </summary>
     public BrazilianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {

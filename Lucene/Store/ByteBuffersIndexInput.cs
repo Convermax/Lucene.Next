@@ -16,10 +16,13 @@ public sealed class ByteBuffersIndexInput : IndexInput, IRandomAccessInput
         @in = null;
     }
 
-    public override long GetFilePointer()
+    public override long FilePointer
     {
-        EnsureOpen();
-        return @in.Position();
+        get
+        {
+            EnsureOpen();
+            return @in.Position;
+        }
     }
 
     public override void Seek(long pos)
@@ -28,10 +31,13 @@ public sealed class ByteBuffersIndexInput : IndexInput, IRandomAccessInput
         @in.Seek(pos);
     }
 
-    public override long Length()
+    public override long Length
     {
-        EnsureOpen();
-        return @in.Length();
+        get
+        {
+            EnsureOpen();
+            return @in.Length;
+        }
     }
 
     public override ByteBuffersIndexInput Slice(string sliceDescription, long offset, long length)
@@ -52,7 +58,7 @@ public sealed class ByteBuffersIndexInput : IndexInput, IRandomAccessInput
         @in.ReadBytes(b, offset, len);
     }
 
-    public override IRandomAccessInput RandomAccessSlice(long offset, long length)
+    public override IRandomAccessInput GetRandomAccessSlice(long offset, long length)
     {
         EnsureOpen();
         return Slice("", offset, length);
@@ -175,10 +181,10 @@ public sealed class ByteBuffersIndexInput : IndexInput, IRandomAccessInput
     public override IndexInput Clone()
     {
         EnsureOpen();
-        ByteBuffersIndexInput cloned = new ByteBuffersIndexInput(@in.Slice(0, @in.Length()), "(clone of) " + ToString());
+        ByteBuffersIndexInput cloned = new ByteBuffersIndexInput(@in.Slice(0, @in.Length), "(clone of) " + ToString());
         try
         {
-            cloned.Seek(GetFilePointer());
+            cloned.Seek(FilePointer);
         }
         catch (IOException e)
         {

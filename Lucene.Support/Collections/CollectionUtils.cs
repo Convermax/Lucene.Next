@@ -269,7 +269,7 @@ public static class CollectionUtils
         }
     }
 
-    public static IEnumerable<KeyValuePair<TK, TV>> EntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
+    public static IEnumerable<KeyValuePair<TK, TV>> GetEntrySet<TK, TV>(this IEnumerable<KeyValuePair<TK, TV>> dic)
     {
         return dic;
     }

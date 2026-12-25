@@ -31,8 +31,8 @@ public class TestStandardQPEnhancements : LuceneTestCase
     {
         var analyzer = new AnonymousAnalyzer();
         var qp = new StandardQueryParser(analyzer);
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
-        qp.SetMultiFields(new string[] { });
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
+        qp.MultiFields = new string[] { };
         return qp;
     }
 
@@ -47,7 +47,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
     public virtual void TestMinShouldMatchOperator()
     {
         Query parsed = ParsedQuery(String.Format(Locale.Root, "({0}:foo OR {1}:bar OR {2}:baz)@2", FldWhitespace, FldWhitespace, FldWhitespace));
-        MatcherAssert.AssertThat(((BooleanQuery)(parsed)).GetMinimumNumberShouldMatch(), Matchers.EqualTo(2));
+        MatcherAssert.AssertThat(((BooleanQuery)(parsed)).MinimumNumberShouldMatch, Matchers.EqualTo(2));
     }
 
     public virtual void TestAtLeast()
@@ -176,7 +176,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
         Query parsedQuery;
         if (RandomizedTest.RandomBoolean())
         {
-            queryParser.SetMultiFields(new string[] { FldDefault });
+            queryParser.MultiFields = new string[] { FldDefault };
             parsedQuery = queryParser.Parse(query, null);
         }
         else
@@ -187,7 +187,7 @@ public class TestStandardQPEnhancements : LuceneTestCase
         MatcherAssert.AssertThat(parsedQuery, Matchers.NotNullValue());
         // Emit toString() for visual diagnostics.
         IntervalQueryNode intervalQueryNode = (IntervalQueryNode)(queryNode);
-        intervalQueryNode.SetAnalyzer(queryParser.GetAnalyzer());
+        intervalQueryNode.SetAnalyzer(queryParser.Analyzer);
         System.@out.Printf(Locale.Root, "query: %s%n  node: %s%n  query: %s%n", query, queryNode, parsedQuery);
     }
 

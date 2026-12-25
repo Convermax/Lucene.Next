@@ -25,27 +25,21 @@ public class SpanPositionRangeQuery : SpanPositionCheckQuery
 
     protected override AcceptStatus AcceptPosition(Spans spans)
     {
-        if (Asserts.Enabled && !(spans.StartPosition() != spans.EndPosition()))
+        if (Asserts.Enabled && !(spans.StartPosition != spans.EndPosition))
             throw new InvalidOperationException("spans.StartPosition()!=spans.EndPosition()");
-        AcceptStatus res = (spans.StartPosition() >= end) ? AcceptStatus.NoMoreInCurrentDoc : (spans.StartPosition() >= start && spans.EndPosition() <= end) ? AcceptStatus.Yes : AcceptStatus.No;
+        AcceptStatus res = (spans.StartPosition >= end) ? AcceptStatus.NoMoreInCurrentDoc : (spans.StartPosition >= start && spans.EndPosition <= end) ? AcceptStatus.Yes : AcceptStatus.No;
         return res;
     }
 
     /// <summary>
     /// </summary>
     /// <returns>The minimum position permitted in a match</returns>
-    public virtual int GetStart()
-    {
-        return start;
-    }
+    public virtual int Start => start;
 
     /// <summary>
     /// </summary>
     /// <returns>the maximum end position permitted in a match.</returns>
-    public virtual int GetEnd()
-    {
-        return end;
-    }
+    public virtual int End => end;
 
     public override string ToString(string field)
     {

@@ -33,12 +33,9 @@ public sealed class IntArrayDocIdSet : DocIdSet
         return true;
     }
 
-    public override long RamBytesUsed()
-    {
-        return BaseRamBytesUsed + RamUsageEstimator.SizeOf(docs);
-    }
+    public override long RamBytesUsed => BaseRamBytesUsed + RamUsageEstimator.SizeOf(docs);
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return new IntArrayDocIdSetIterator(docs, length);
     }
@@ -95,9 +92,6 @@ public sealed class IntArrayDocIdSet : DocIdSet
             i = to + 1;
         }
 
-        public override long Cost()
-        {
-            return length;
-        }
+        public override long Cost => length;
     }
 }

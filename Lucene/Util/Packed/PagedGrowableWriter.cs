@@ -44,8 +44,5 @@ public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWrit
         return new PagedGrowableWriter(newSize, PageSize(), bitsPerValue, acceptableOverheadRatio, false);
     }
 
-    public override long BaseRamBytesUsed()
-    {
-        return base.BaseRamBytesUsed() + sizeof(float);
-    }
+    public override long BaseRamBytesUsed => base.BaseRamBytesUsed + sizeof(float);
 }

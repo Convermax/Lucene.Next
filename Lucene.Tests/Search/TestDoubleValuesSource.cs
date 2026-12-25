@@ -74,12 +74,12 @@ public class TestDoubleValuesSource : LuceneTestCase
         DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
         // sort decreasing
         TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(true)));
-        FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastDoubleValue, first.fields.GetValue(0));
+        FieldDoc first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastDoubleValue, first.Fields.GetValue(0));
         // sort increasing
         results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(onefield.GetSortField(false)));
-        first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(0D, first.fields.GetValue(0));
+        first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(0D, first.Fields.GetValue(0));
     }
 
     public virtual void TestSortMissingExplicit()
@@ -88,13 +88,13 @@ public class TestDoubleValuesSource : LuceneTestCase
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true, double.Epsilon);
         TopDocs results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
-        FieldDoc first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastDoubleValue, first.fields.GetValue(0));
+        FieldDoc first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastDoubleValue, first.Fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, double.MaxValue);
         results = searcher.Search(MatchAllDocsQuery.Instance, 1, new Sort(oneFieldSort));
-        first = (FieldDoc)results.scoreDocs[0];
-        AssertEquals(LeastDoubleValue, first.fields.GetValue(0));
+        first = (FieldDoc)results.ScoreDocs[0];
+        AssertEquals(LeastDoubleValue, first.Fields.GetValue(0));
     }
 
     public virtual void TestSimpleFieldEquivalences()
@@ -157,20 +157,20 @@ public class TestDoubleValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortFieldType.Score || s.GetReverse();
+                bool reverse = s.GetType() == SortFieldType.Score || s.Reverse;
                 switch (s.GetType())
                 {
                     case SortFieldType.Int:
-                        mutated[i] = DoubleValuesSource.FromIntField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = DoubleValuesSource.FromIntField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Long:
-                        mutated[i] = DoubleValuesSource.FromLongField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = DoubleValuesSource.FromLongField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Float:
-                        mutated[i] = DoubleValuesSource.FromFloatField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = DoubleValuesSource.FromFloatField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Double:
-                        mutated[i] = DoubleValuesSource.FromDoubleField(s.GetField()).GetSortField(reverse);
+                        mutated[i] = DoubleValuesSource.FromDoubleField(s.Field).GetSortField(reverse);
                         break;
                     case SortFieldType.Score:
                         mutated[i] = DoubleValuesSource.Scores.GetSortField(reverse);
@@ -196,16 +196,16 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     internal virtual void CheckSorts(Query query, Sort sort)
     {
-        int size = TestUtil.NextInt(Random(), 1, searcher.GetIndexReader().MaxDoc() / 5);
+        int size = TestUtil.NextInt(Random(), 1, searcher.IndexReader.MaxDoc / 5);
         TopDocs expected = searcher.Search(query, size, sort, Random().NextBoolean());
         Sort mutatedSort = ConvertSortToSortable(sort);
         TopDocs actual = searcher.Search(query, size, mutatedSort, Random().NextBoolean());
-        CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
-        if (size < actual.totalHits.value)
+        CheckHits.CheckEqual(query, expected.ScoreDocs, actual.ScoreDocs);
+        if (size < actual.TotalHits.Value)
         {
-            expected = searcher.SearchAfter(expected.scoreDocs[size - 1], query, size, sort);
-            actual = searcher.SearchAfter(actual.scoreDocs[size - 1], query, size, mutatedSort);
-            CheckHits.CheckEqual(query, expected.scoreDocs, actual.scoreDocs);
+            expected = searcher.SearchAfter(expected.ScoreDocs[size - 1], query, size, sort);
+            actual = searcher.SearchAfter(actual.ScoreDocs[size - 1], query, size, mutatedSort);
+            CheckHits.CheckEqual(query, expected.ScoreDocs, actual.ScoreDocs);
         }
     }
 
@@ -262,21 +262,18 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         public override void Collect(int doc)
         {
-            Explanation scoreExpl = searcher.Explain(q, ctx.docBase + doc);
+            Explanation scoreExpl = searcher.Explain(q, ctx.DocBase + doc);
             if (this.v.AdvanceExact(doc))
             {
                 CheckHits.VerifyExplanation("", doc, (float)v.DoubleValue(), true, rewritten.Explain(ctx, doc, scoreExpl));
             }
             else
             {
-                AssertFalse(rewritten.Explain(ctx, doc, scoreExpl).IsMatch());
+                AssertFalse(rewritten.Explain(ctx, doc, scoreExpl).IsMatch);
             }
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return vs.NeedsScores() ? Search.ScoreMode.Complete : Search.ScoreMode.CompleteNoScores;
-        }
+        public override ScoreMode ScoreMode => vs.NeedsScores() ? Search.ScoreMode.Complete : Search.ScoreMode.CompleteNoScores;
     }
 
     private sealed class AnonymousCollectorManager : ICollectorManager<SimpleCollector, JavaVoid>
@@ -352,10 +349,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             AssertEquals(scorer.Score(), v.DoubleValue(), 0.00001);
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Search.ScoreMode.Complete;
     }
 
     private sealed class AnonymousCollectorManager1 : ICollectorManager<SimpleCollector, JavaVoid>
@@ -401,7 +395,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     private static DoubleValues SkipIndexValues()
     {
-        LeafReaderContext context = skipIndexReader.Leaves()[0];
+        LeafReaderContext context = skipIndexReader.Leaves[0];
         return DoubleValuesSource.FromLongField("field").GetValues(context, null);
     }
 
@@ -442,7 +436,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                DoubleValues values = DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves()[0], null);
+                DoubleValues values = DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves[0], null);
                 int upTo = values.AdvanceShallow(0);
                 AssertTrue(values.AdvanceExact(0));
                 double value = values.DoubleValue();
@@ -477,7 +471,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                DoubleValues values = DoubleValues.WithDefault(DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves()[0], null), 1000);
+                DoubleValues values = DoubleValues.WithDefault(DoubleValuesSource.FromLongField("field").GetValues(reader.Leaves[0], null), 1000);
                 values.AdvanceShallow(0);
                 float maxScore = values.GetMaxScore(2);
                 for (int doc = 0; doc < 3; ++doc)

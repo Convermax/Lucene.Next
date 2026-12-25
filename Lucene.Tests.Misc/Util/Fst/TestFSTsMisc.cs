@@ -111,7 +111,7 @@ public class TestFSTsMisc : LuceneTestCase
                 JavaSystem.Out.Println("TEST: now test OneOrMoreOutputs");
             }
 
-            PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
+            PositiveIntOutputs _outputs = PositiveIntOutputs.Singleton;
             ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
             IList<FSTTester<object>.InputOutput<object>> pairs = new List<FSTTester<object>.InputOutput<object>>(terms.Length);
             long lastOutput = 0;
@@ -159,11 +159,11 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (output1 is TwoLongs t1 && output2 is IList list2)
             {
-                return list2.Count == 2 && object.Equals(t1.first, list2[0]) && object.Equals(t1.second, list2[1]);
+                return list2.Count == 2 && object.Equals(t1.First, list2[0]) && object.Equals(t1.Second, list2[1]);
             }
             else if (output2 is TwoLongs t2 && output1 is IList list1)
             {
-                return list1.Count == 2 && object.Equals(t2.first, list1[0]) && object.Equals(t2.second, list1[1]);
+                return list1.Count == 2 && object.Equals(t2.First, list1[0]) && object.Equals(t2.Second, list1[1]);
             }
 
             return base.OutputsEqual(output1, output2);
@@ -172,7 +172,7 @@ public class TestFSTsMisc : LuceneTestCase
 
     public virtual void TestListOfOutputs()
     {
-        PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
+        PositiveIntOutputs _outputs = PositiveIntOutputs.Singleton;
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
         FSTCompiler<object> fstCompiler = new FSTCompiler<object>.Builder<object>(FST.InputType.Byte1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -182,7 +182,7 @@ public class TestFSTsMisc : LuceneTestCase
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("a"), scratch), 3L);
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("a"), scratch), 0L);
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("b"), scratch), 17L);
-        FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
         object output = Lucene.Util.Fst.Util.Get(fst, new BytesRef("a"));
         AssertNotNull(output);
         IList<Long> outputList = outputs.AsList(output);
@@ -199,7 +199,7 @@ public class TestFSTsMisc : LuceneTestCase
 
     public virtual void TestListOfOutputsEmptyString()
     {
-        PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();
+        PositiveIntOutputs _outputs = PositiveIntOutputs.Singleton;
         ListOfOutputs<Long> outputs = new ListOfOutputs<Long>(_outputs);
         FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.InputType.Byte1, outputs).Build();
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -211,7 +211,7 @@ public class TestFSTsMisc : LuceneTestCase
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("a"), scratch), 3L);
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("a"), scratch), 0L);
         fstCompiler.Add(Lucene.Util.Fst.Util.ToIntsRef(new BytesRef("b"), scratch), 0L);
-        FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+        FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
         object output = Lucene.Util.Fst.Util.Get(fst, new BytesRef(""));
         AssertNotNull(output);
         IList<Long> outputList = outputs.AsList(output);

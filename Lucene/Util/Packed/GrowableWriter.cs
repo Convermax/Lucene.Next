@@ -27,12 +27,12 @@ public class GrowableWriter : PackedInts.Mutable
     {
         this.acceptableOverheadRatio = acceptableOverheadRatio;
         current = PackedInts.GetMutable(valueCount, startBitsPerValue, this.acceptableOverheadRatio);
-        currentMask = Mask(current.GetBitsPerValue());
+        currentMask = Mask(current.BitsPerValue);
     }
 
     private static long Mask(int bitsPerValue)
     {
-        return bitsPerValue == 64 ? ~0L : PackedInts.MaxValue(bitsPerValue);
+        return bitsPerValue == 64 ? ~0L : PackedInts.GetMaxValue(bitsPerValue);
     }
 
     public override long Get(int index)
@@ -40,20 +40,11 @@ public class GrowableWriter : PackedInts.Mutable
         return current[index];
     }
 
-    public override int Size()
-    {
-        return current.Size();
-    }
+    public override int Count => current.Count;
 
-    public override int GetBitsPerValue()
-    {
-        return current.GetBitsPerValue();
-    }
+    public override int BitsPerValue => current.BitsPerValue;
 
-    public virtual PackedInts.Mutable GetMutable()
-    {
-        return current;
-    }
+    public virtual PackedInts.Mutable Mutable => current;
 
     private void EnsureCapacity(long value)
     {
@@ -63,13 +54,13 @@ public class GrowableWriter : PackedInts.Mutable
         }
 
         int bitsRequired = PackedInts.UnsignedBitsRequired(value);
-        if (Asserts.Enabled && !(bitsRequired > current.GetBitsPerValue()))
+        if (Asserts.Enabled && !(bitsRequired > current.BitsPerValue))
             throw new InvalidOperationException("bitsRequired>current.GetBitsPerValue()");
-        int valueCount = Size();
+        int valueCount = Count;
         PackedInts.Mutable next = PackedInts.GetMutable(valueCount, bitsRequired, acceptableOverheadRatio);
         PackedInts.Copy(current, 0, next, 0, valueCount, PackedInts.DefaultBufferSize);
         current = next;
-        currentMask = Mask(current.GetBitsPerValue());
+        currentMask = Mask(current.BitsPerValue);
     }
 
     public override void Set(int index, long value)
@@ -85,8 +76,8 @@ public class GrowableWriter : PackedInts.Mutable
 
     public virtual GrowableWriter Resize(int newSize)
     {
-        GrowableWriter next = new GrowableWriter(GetBitsPerValue(), newSize, acceptableOverheadRatio);
-        int limit = Math.Min(Size(), newSize);
+        GrowableWriter next = new GrowableWriter(BitsPerValue, newSize, acceptableOverheadRatio);
+        int limit = Math.Min(Count, newSize);
         PackedInts.Copy(current, 0, next, 0, limit, PackedInts.DefaultBufferSize);
         return next;
     }
@@ -118,10 +109,7 @@ public class GrowableWriter : PackedInts.Mutable
         current.Fill(fromIndex, toIndex, val);
     }
 
-    public override long RamBytesUsed()
-    {
-        return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + sizeof(float)) + current.RamBytesUsed();
-    }
+    public override long RamBytesUsed => RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.NumBytesObjectRef + sizeof(long) + sizeof(float)) + current.RamBytesUsed;
 
     public new long this[int index]
     {

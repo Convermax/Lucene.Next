@@ -20,10 +20,10 @@ internal class ConvTable
         lastCharHashes = new FixedBitSet(mod);
         try
         {
-            Outputs<CharsRef> outputs = CharSequenceOutputs.GetSingleton();
+            Outputs<CharsRef> outputs = CharSequenceOutputs.Singleton;
             FSTCompiler<CharsRef> fstCompiler = new FSTCompiler.Builder<CharsRef>(FST.InputType.Byte2, outputs).Build();
             IntsRefBuilder scratchInts = new IntsRefBuilder();
-            foreach (KeyValuePair<string, string> entry in mappings.EntrySet())
+            foreach (KeyValuePair<string, string> entry in mappings.GetEntrySet())
             {
                 string key = entry.GetKey();
                 if (Asserts.Enabled && !(key.Length > 0))
@@ -34,7 +34,7 @@ internal class ConvTable
                 fstCompiler.Add(scratchInts.Get(), new CharsRef(entry.GetValue()));
             }
 
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
         }
         catch (IOException bogus)
         {
@@ -64,7 +64,7 @@ internal class ConvTable
             }
 
             arc.CopyFrom(firstArc);
-            CharsRef output = fst.outputs.GetNoOutput();
+            CharsRef output = fst.Outputs.NoOutput;
             longestMatch = -1;
             longestOutput = null;
             for (int j = i; j < sb.Length; j++)
@@ -77,16 +77,16 @@ internal class ConvTable
                         break;
                     }
 
-                    output = fst.outputs.Add(output, arc.Output());
+                    output = fst.Outputs.Add(output, arc.Output);
                 }
                 catch (IOException bogus)
                 {
                     throw new Exception(nameof(IOException), bogus);
                 }
 
-                if (arc.IsFinal())
+                if (arc.IsFinal)
                 {
-                    longestOutput = fst.outputs.Add(output, arc.NextFinalOutput());
+                    longestOutput = fst.Outputs.Add(output, arc.NextFinalOutput);
                     longestMatch = j;
                 }
             }
@@ -95,7 +95,7 @@ internal class ConvTable
             {
                 sb.Delete(i, longestMatch + 1 - i);
                 sb.Insert(i, longestOutput);
-                i += (longestOutput.length - 1);
+                i += (longestOutput.Length - 1);
             }
         }
     }

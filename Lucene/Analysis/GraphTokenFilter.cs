@@ -140,23 +140,20 @@ public abstract class GraphTokenFilter : TokenFilter
     /// NB this should only be called after <see cref="IncrementGraphToken()"/> has returned <c>false</c>
     /// </para>
     /// </summary>
-    public virtual int GetTrailingPositions()
-    {
-        return trailingPositions;
-    }
+    public virtual int TrailingPositions => trailingPositions;
 
     public override void End()
     {
         if (trailingPositions == -1)
         {
             input.End();
-            trailingPositions = posIncAtt.GetPositionIncrement();
-            finalOffsets = offsetAtt.EndOffset();
+            trailingPositions = posIncAtt.PositionIncrement;
+            finalOffsets = offsetAtt.EndOffset;
         }
         else
         {
             EndAttributes();
-            this.posIncAtt.SetPositionIncrement(trailingPositions);
+            this.posIncAtt.PositionIncrement = trailingPositions;
             this.offsetAtt.SetOffset(finalOffsets, finalOffsets);
         }
     }
@@ -207,7 +204,7 @@ public abstract class GraphTokenFilter : TokenFilter
 
     private Token NextTokenInGraph(Token token)
     {
-        int remaining = token.Length();
+        int remaining = token.Length;
         do
         {
             token = NextTokenInStream(token);
@@ -245,8 +242,8 @@ public abstract class GraphTokenFilter : TokenFilter
         if (input.IncrementToken() == false)
         {
             input.End();
-            trailingPositions = posIncAtt.GetPositionIncrement();
-            finalOffsets = offsetAtt.EndOffset();
+            trailingPositions = posIncAtt.PositionIncrement;
+            finalOffsets = offsetAtt.EndOffset;
             return null;
         }
 
@@ -275,17 +272,20 @@ public abstract class GraphTokenFilter : TokenFilter
 
         internal virtual int PosInc()
         {
-            return this.posIncAtt.GetPositionIncrement();
+            return this.posIncAtt.PositionIncrement;
         }
 
-        internal virtual int Length()
+        internal virtual int Length
         {
-            if (this.lengthAtt == null)
+            get
             {
-                return 1;
-            }
+                if (this.lengthAtt == null)
+                {
+                    return 1;
+                }
 
-            return this.lengthAtt.GetPositionLength();
+                return this.lengthAtt.PositionLength;
+            }
         }
 
         internal virtual void Reset(AttributeSource attSource)

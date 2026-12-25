@@ -78,10 +78,7 @@ public abstract class LiveFieldValues<S, T> : ReferenceManager<S>.IRefreshListen
     /// <summary>
     /// Returns the [approximate] number of id/value pairs buffered in RAM.
     /// </summary>
-    public virtual int Size()
-    {
-        return current.Count + old.Count;
-    }
+    public virtual int Count => current.Count + old.Count;
 
     /// <summary>
     /// Returns the current value for this id, or null if the id isn't in the index or was deleted.

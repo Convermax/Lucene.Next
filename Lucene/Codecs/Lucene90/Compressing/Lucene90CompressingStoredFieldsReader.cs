@@ -78,9 +78,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     public Lucene90CompressingStoredFieldsReader(Directory d, SegmentInfo si, string segmentSuffix, FieldInfos fn, IOContext context, string formatName, CompressionMode compressionMode)
     {
         this.compressionMode = compressionMode;
-        string segment = si.name;
+        string segment = si.Name;
         fieldInfos = fn;
-        numDocs = si.MaxDoc();
+        numDocs = si.MaxDoc;
         this.directory = d;
         this.dataContext = context.OverrideHints(FileTypeHint.Data, DataAccessHint.Random, NoReuseHint.Instance);
         this.original = this;
@@ -91,12 +91,12 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         {
             // Open the data file
             fieldsStream = d.OpenInput(fieldsStreamFN, dataContext);
-            version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VersionStart, VersionCurrent, si.GetId(), segmentSuffix);
-            if (Asserts.Enabled && !(CodecUtil.IndexHeaderLength(formatName, segmentSuffix) == fieldsStream.GetFilePointer()))
+            version = CodecUtil.CheckIndexHeader(fieldsStream, formatName, VersionStart, VersionCurrent, si.Id, segmentSuffix);
+            if (Asserts.Enabled && !(CodecUtil.GetIndexHeaderLength(formatName, segmentSuffix) == fieldsStream.FilePointer))
                 throw new InvalidOperationException("CodecUtil.IndexHeaderLength(formatName,segmentSuffix)==fieldsStream.GetFilePointer()");
             string metaStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, MetaExtension);
             metaIn = d.OpenChecksumInput(metaStreamFN);
-            CodecUtil.CheckIndexHeader(metaIn, IndexCodecName + "Meta", MetaVersionStart, version, si.GetId(), segmentSuffix);
+            CodecUtil.CheckIndexHeader(metaIn, IndexCodecName + "Meta", MetaVersionStart, version, si.Id, segmentSuffix);
             chunkSize = metaIn.ReadVInt();
             decompressor = compressionMode.NewDecompressor();
             this.prefetchedBlockIDCache = new long[PrefetchCacheSize];
@@ -110,9 +110,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             CodecUtil.RetrieveChecksum(fieldsStream);
             long maxPointer = -1;
             FieldsIndex indexReader = null;
-            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.name, segmentSuffix, IndexExtension, IndexCodecName, si.GetId(), metaIn, context);
+            FieldsIndexReader fieldsIndexReader = new FieldsIndexReader(d, si.Name, segmentSuffix, IndexExtension, IndexCodecName, si.Id, metaIn, context);
             indexReader = fieldsIndexReader;
-            maxPointer = fieldsIndexReader.GetMaxPointer();
+            maxPointer = fieldsIndexReader.MaxPointer;
             this.maxPointer = maxPointer;
             this.indexReader = indexReader;
             numChunks = metaIn.ReadVLong();
@@ -451,21 +451,21 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 }
             }
 
-            startPointer = this.pclass.fieldsStream.GetFilePointer();
+            startPointer = this.pclass.fieldsStream.FilePointer;
             if (this.pclass.merging)
             {
                 int totalLength = checked((int)offsets[chunkDocs]);
                 // decompress eagerly
                 if (sliced)
                 {
-                    bytes.offset = bytes.length = 0;
+                    bytes.Offset = bytes.Length = 0;
                     for (int decompressed = 0; decompressed < totalLength;)
                     {
                         int toDecompress = Math.Min(totalLength - decompressed, this.pclass.chunkSize);
                         this.pclass.decompressor.Decompress(this.pclass.fieldsStream, toDecompress, 0, toDecompress, spare);
-                        bytes.bytes = ArrayUtil.Grow(bytes.bytes, bytes.length + spare.length);
-                        Array.Copy(spare.bytes, spare.offset, bytes.bytes, bytes.length, spare.length);
-                        bytes.length += spare.length;
+                        bytes.Bytes = ArrayUtil.Grow(bytes.Bytes, bytes.Length + spare.Length);
+                        Array.Copy(spare.Bytes, spare.Offset, bytes.Bytes, bytes.Length, spare.Length);
+                        bytes.Length += spare.Length;
                         decompressed += toDecompress;
                     }
                 }
@@ -474,9 +474,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, 0, totalLength, bytes);
                 }
 
-                if (bytes.length != totalLength)
+                if (bytes.Length != totalLength)
                 {
-                    throw new CorruptIndexException("Corrupted: expected chunk size = " + totalLength + ", got " + bytes.length, this.pclass.fieldsStream);
+                    throw new CorruptIndexException("Corrupted: expected chunk size = " + totalLength + ", got " + bytes.Length, this.pclass.fieldsStream);
                 }
             }
         }
@@ -485,7 +485,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         /// Get the serialized representation of the given docID. This docID has to be contained in the
         /// current block.
         /// </summary>
-        internal virtual SerializedDocument Document(int docID)
+        internal virtual SerializedDocument GetDocument(int docID)
         {
             if (Contains(docID) == false)
             {
@@ -516,7 +516,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             else if (this.pclass.merging)
             {
                 // already decompressed
-                documentInput = new ByteArrayDataInput(bytes.bytes, bytes.offset + offset, length);
+                documentInput = new ByteArrayDataInput(bytes.Bytes, bytes.Offset + offset, length);
             }
             else if (sliced)
             {
@@ -533,9 +533,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 this.pclass.decompressor.Decompress(this.pclass.fieldsStream, totalLength, offset, length, bytes, reuseIfPossible);
                 // reset the decompressed state
                 dictDecompressed = true;
-                if (Asserts.Enabled && !(bytes.length == length))
+                if (Asserts.Enabled && !(bytes.Length == length))
                     throw new InvalidOperationException("bytes.length==length");
-                documentInput = new ByteArrayDataInput(bytes.bytes, bytes.offset, bytes.length);
+                documentInput = new ByteArrayDataInput(bytes.Bytes, bytes.Offset, bytes.Length);
             }
 
             return new SerializedDocument(documentInput, length, numStoredFields);
@@ -560,28 +560,28 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
             public override byte ReadByte()
             {
-                if (bytes.length == 0)
+                if (bytes.Length == 0)
                 {
                     FillBuffer();
                 }
 
-                --bytes.length;
-                return bytes.bytes[bytes.offset++];
+                --bytes.Length;
+                return bytes.Bytes[bytes.Offset++];
             }
 
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                while (len > bytes.length)
+                while (len > bytes.Length)
                 {
-                    Array.Copy(bytes.bytes, bytes.offset, b, offset, bytes.length);
-                    len -= bytes.length;
-                    offset += bytes.length;
+                    Array.Copy(bytes.Bytes, bytes.Offset, b, offset, bytes.Length);
+                    len -= bytes.Length;
+                    offset += bytes.Length;
                     FillBuffer();
                 }
 
-                Array.Copy(bytes.bytes, bytes.offset, b, offset, len);
-                bytes.offset += len;
-                bytes.length -= len;
+                Array.Copy(bytes.Bytes, bytes.Offset, b, offset, len);
+                bytes.Offset += len;
+                bytes.Length -= len;
             }
 
             public override void SkipBytes(long numBytes)
@@ -591,14 +591,14 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
                 }
 
-                while (numBytes > bytes.length)
+                while (numBytes > bytes.Length)
                 {
-                    numBytes -= bytes.length;
+                    numBytes -= bytes.Length;
                     FillBuffer();
                 }
 
-                bytes.offset += (int)numBytes;
-                bytes.length -= (int)numBytes;
+                bytes.Offset += (int)numBytes;
+                bytes.Length -= (int)numBytes;
             }
 
             private readonly BlockState pclass;
@@ -610,7 +610,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 this.pclass = pclass;
                 this.length = length;
                 this.bytes = bytes;
-                decompressed = bytes.length;
+                decompressed = bytes.Length;
             }
         }
 
@@ -644,7 +644,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
         if (Asserts.Enabled && !state.Contains(docID))
             throw new InvalidOperationException("state.Contains(docID)");
-        return state.Document(docID);
+        return state.GetDocument(docID);
     }
 
     /// <summary>
@@ -665,14 +665,14 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         return state.Contains(docID);
     }
 
-    public override void Document(int docID, StoredFieldVisitor visitor)
+    public override void VisitDocument(int docID, StoredFieldVisitor visitor)
     {
         SerializedDocument doc = DoSerializedDocument(docID);
         for (int fieldIDX = 0; fieldIDX < doc.numStoredFields; fieldIDX++)
         {
             long infoAndBits = doc.@in.ReadVLong();
             int fieldNumber = (int)(infoAndBits >>> TypeBits);
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(fieldNumber);
             if (fieldInfo == null)
             {
                 throw new CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
@@ -757,76 +757,64 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         return IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.Sequential]);
     }
 
-    internal int GetVersion()
-    {
-        return version;
-    }
+    internal int Version => version;
 
-    internal CompressionMode GetCompressionMode()
-    {
-        return compressionMode;
-    }
+    internal CompressionMode CompressionMode => compressionMode;
 
-    internal FieldsIndex GetIndexReader()
-    {
-        return indexReader;
-    }
+    internal FieldsIndex IndexReader => indexReader;
 
-    internal long GetMaxPointer()
-    {
-        return maxPointer;
-    }
+    internal long MaxPointer => maxPointer;
 
-    internal IndexInput GetFieldsStream()
-    {
-        return fieldsStream;
-    }
+    internal IndexInput FieldsStream => fieldsStream;
 
-    internal int GetChunkSize()
-    {
-        return chunkSize;
-    }
+    internal int ChunkSize => chunkSize;
 
-    internal long GetNumDirtyDocs()
+    internal long NumDirtyDocs
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
-        }
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumDirtyDocs should only ever get called when the reader is on the current version");
+            }
 
-        if (Asserts.Enabled && !(numDirtyDocs >= 0))
-            throw new InvalidOperationException("numDirtyDocs>=0");
-        return numDirtyDocs;
+            if (Asserts.Enabled && !(numDirtyDocs >= 0))
+                throw new InvalidOperationException("numDirtyDocs>=0");
+            return numDirtyDocs;
+        }
     }
 
-    internal long GetNumDirtyChunks()
+    internal long NumDirtyChunks
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
-        }
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumDirtyChunks should only ever get called when the reader is on the current version");
+            }
 
-        if (Asserts.Enabled && !(numDirtyChunks >= 0))
-            throw new InvalidOperationException("numDirtyChunks>=0");
-        return numDirtyChunks;
+            if (Asserts.Enabled && !(numDirtyChunks >= 0))
+                throw new InvalidOperationException("numDirtyChunks>=0");
+            return numDirtyChunks;
+        }
     }
 
-    internal long GetNumChunks()
+    internal long NumChunks
     {
-        if (version != VersionCurrent)
+        get
         {
-            throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
+            if (version != VersionCurrent)
+            {
+                throw new InvalidOperationException("getNumChunks should only ever get called when the reader is on the current version");
+            }
+
+            if (Asserts.Enabled && !(numChunks >= 0))
+                throw new InvalidOperationException("numChunks>=0");
+            return numChunks;
         }
-
-        if (Asserts.Enabled && !(numChunks >= 0))
-            throw new InvalidOperationException("numChunks>=0");
-        return numChunks;
     }
 
-    internal int GetNumDocs()
-    {
-        return numDocs;
-    }
+    internal int NumDocs => numDocs;
 
     public override void CheckIntegrity(MergePolicy.OneMerge merge)
     {

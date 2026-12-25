@@ -178,7 +178,7 @@ public class TestHnswMergeAbort : LuceneTestCase
             finally
             {
                 merger.Join(TimeUnit.Minutes.ToMillis(5));
-                AssertFalse("merge thread did not terminate", merger.IsAlive());
+                AssertFalse("merge thread did not terminate", merger.IsAlive);
             }
 
             AssertEquals("a temporary file outlived the aborted merge, which had " + JavaText.Format(midMerge) + " mid-build", ListUtils.Of<string>(), TempFiles(dir));
@@ -196,7 +196,7 @@ public class TestHnswMergeAbort : LuceneTestCase
                     hnswMessages.Add(message);
                 }
 
-                if (message.StartsWith("build graph") && buildStarted.GetCount() > 0)
+                if (message.StartsWith("build graph") && buildStarted.Count > 0)
                 {
                     buildStarted.CountDown();
                     // hold the merge thread until the merge is marked aborted, so the abort

@@ -266,8 +266,8 @@ public abstract class DataOutput
     public virtual void WriteString(string s)
     {
         BytesRef utf8Result = new BytesRef(s);
-        WriteVInt(utf8Result.length);
-        WriteBytes(utf8Result.bytes, utf8Result.offset, utf8Result.length);
+        WriteVInt(utf8Result.Length);
+        WriteBytes(utf8Result.Bytes, utf8Result.Offset, utf8Result.Length);
     }
 
     private static readonly int CopyBufferSize = 16384;
@@ -309,7 +309,7 @@ public abstract class DataOutput
     public virtual void WriteMapOfStrings(IDictionary<string, string> map)
     {
         WriteVInt(map.Count);
-        foreach (KeyValuePair<string, string> entry in map.EntrySet())
+        foreach (KeyValuePair<string, string> entry in map.GetEntrySet())
         {
             WriteString(entry.GetKey());
             WriteString(entry.GetValue());

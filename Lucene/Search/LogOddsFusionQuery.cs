@@ -144,24 +144,18 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public IEnumerator<Query> GetEnumerator()
     {
-        return GetClauses().GetEnumerator();
+        return Clauses.GetEnumerator();
     }
 
     /// <summary>
     /// Returns the clauses.
     /// </summary>
-    public ICollection<Query> GetClauses()
-    {
-        return Collections.UnmodifiableCollection(orderedClauses);
-    }
+    public ICollection<Query> Clauses => Collections.UnmodifiableCollection(orderedClauses);
 
     /// <summary>
     /// Returns the alpha (confidence scaling exponent).
     /// </summary>
-    public float GetAlpha()
-    {
-        return alpha;
-    }
+    public float Alpha => alpha;
 
     /// <summary>
     /// <para>
@@ -169,13 +163,10 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// </para>
     /// <para>
     /// When non-null, the i-th element is the weight for the i-th clause in the order returned by
-    /// <see cref="GetClauses()"/>.
+    /// <see cref="Clauses"/>.
     /// </para>
     /// </summary>
-    public float[] GetWeights()
-    {
-        return signalWeights != null ? (float[])signalWeights.Clone() : null;
-    }
+    public float[] Weights => signalWeights != null ? (float[])signalWeights.Clone() : null;
 
     /// <summary>
     /// Weight for LogOddsFusionQuery.
@@ -195,12 +186,12 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             this.scoreMode = scoreMode;
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
             IList<IMatches> mis = new List<IMatches>();
             foreach (Weight weight in weights)
             {
-                IMatches mi = weight.Matches(context, doc);
+                IMatches mi = weight.GetMatches(context, doc);
                 if (mi != null)
                 {
                     mis.Add(mi);
@@ -210,7 +201,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             return MatchesUtils.FromSubMatches(mis);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             IList<ScorerSupplier> scorerSuppliers = new List<ScorerSupplier>();
             IList<float> activeWeightsList = this.pclass.signalWeights != null ? new List<float>() : null;
@@ -218,7 +209,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             IList<float> activeLogitMaxList = this.pclass.logitMax != null ? new List<float>() : null;
             for (int i = 0; i < weights.Count; i++)
             {
-                ScorerSupplier ss = weights[i].ScorerSupplier(context);
+                ScorerSupplier ss = weights[i].GetScorerSupplier(context);
                 if (ss != null)
                 {
                     scorerSuppliers.Add(ss);
@@ -267,20 +258,23 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
                 return new LogOddsFusionScorer(scorers, totalClauses, this.pclass.pclass.alpha, activeWeights, activeMin, activeMax, this.pclass.scoreMode, leadCost);
             }
 
-            public override long Cost()
+            public override long Cost
             {
-                if (cost == -1)
+                get
                 {
-                    long cost = 0;
-                    foreach (ScorerSupplier ss in scorerSuppliers)
+                    if (cost == -1)
                     {
-                        cost += ss.Cost();
+                        long cost = 0;
+                        foreach (ScorerSupplier ss in scorerSuppliers)
+                        {
+                            cost += ss.Cost;
+                        }
+
+                        this.cost = cost;
                     }
 
-                    this.cost = cost;
+                    return cost;
                 }
-
-                return cost;
             }
 
             public override void SetTopLevelScoringClause()
@@ -334,11 +328,11 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             for (int i = 0; i < weights.Count; i++)
             {
                 Explanation e = weights[i].Explain(context, doc);
-                if (e.IsMatch())
+                if (e.IsMatch)
                 {
                     match = true;
                     subsOnMatch.Add(e);
-                    float subScore = e.GetValue().FloatValue();
+                    float subScore = e.Value.FloatValue;
                     float rawLogit = LogOddsFusionScorer.Logit(subScore);
                     float gated;
                     if (this.pclass.logitMin != null)
@@ -401,7 +395,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        if (clauses.IsEmpty())
+        if (clauses.IsEmpty)
         {
             return new MatchNoDocsQuery("empty LogOddsFusionQuery");
         }
@@ -517,7 +511,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + FloatUtils.FloatToIntBits(alpha);
         h = 31 * h + Objects.GetHashCode(clauses);
         h = 31 * h + Arrays.GetHashCode(signalWeights);

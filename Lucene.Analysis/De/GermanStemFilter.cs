@@ -42,7 +42,7 @@ public sealed class GermanStemFilter : TokenFilter
         if (input.IncrementToken())
         {
             string term = termAtt.ToString();
-            if (!keywordAttr.IsKeyword())
+            if (!keywordAttr.IsKeyword)
             {
                 string s = stemmer.Stem(term);
                 // If not stemmed, don't waste the time adjusting the token.

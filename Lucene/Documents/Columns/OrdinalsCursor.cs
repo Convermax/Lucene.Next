@@ -6,7 +6,7 @@ namespace Lucene.Documents.Columns;
 /// for consecutive batch-local doc-ids starting at 0, one per call to <c>NextOrd()</c>.
 /// </para>
 /// <para>
-/// Each ordinal must be in <c>[0, column.dictionary().length)</c>.
+/// Each ordinal must be in <c>[0, column.Dictionary.length)</c>.
 /// </para>
 /// <para>
 /// Implementations must throw an exception if <c>NextOrd()</c> is called more than <c>Size()</c> times.
@@ -28,14 +28,11 @@ public abstract class OrdinalsCursor
     /// <summary>
     /// Total number of ordinals this cursor will produce.
     /// </summary>
-    public int Size()
-    {
-        return size;
-    }
+    public int Count => size;
 
     /// <summary>
     /// <para>
-    /// Returns the next ordinal. Must not be called more than <see cref="Size()"/> times.
+    /// Returns the next ordinal. Must not be called more than <see cref="Count"/> times.
     /// </para>
     /// <para>
     /// The returned value must be in <c>[0, dictionary.length)</c> where <c>dictionary</c> is the

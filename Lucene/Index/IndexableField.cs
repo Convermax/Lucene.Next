@@ -14,11 +14,11 @@ public interface IIndexableField
     /// <summary>
     /// Field name
     /// </summary>
-    string Name();
+    string Name { get; }
     /// <summary>
     /// <see cref="IIndexableFieldType"/> describing the properties of this field.
     /// </summary>
-    IIndexableFieldType FieldType();
+    IIndexableFieldType FieldType { get; }
     /// <summary>
     /// Creates the TokenStream used for indexing this field. If appropriate, implementations should
     /// use the given Analyzer to create the TokenStreams.
@@ -31,39 +31,36 @@ public interface IIndexableField
     ///     implementation to check.</param>
     /// <returns>TokenStream value for indexing the document. Should always return a non-null value if
     ///     the field is to be indexed</returns>
-    TokenStream TokenStream(Analyzer analyzer, TokenStream reuse);
+    TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse);
     /// <summary>
     /// Non-null if this field has a binary value
     /// </summary>
-    BytesRef BinaryValue();
+    BytesRef BinaryValue { get; }
     /// <summary>
     /// Non-null if this field has a string value
     /// </summary>
-    string StringValue();
+    string StringValue { get; }
     /// <summary>
     /// Non-null if this field has a string value
     /// </summary>
-    ICharSequence GetCharSequenceValue()
-    {
-        return CharBuffer.Wrap(StringValue());
-    }
+    ICharSequence CharSequenceValue => CharBuffer.Wrap(StringValue);
 
     /// <summary>
     /// Non-null if this field has a Reader value
     /// </summary>
-    TextReader ReaderValue();
+    TextReader ReaderValue { get; }
     /// <summary>
     /// Non-null if this field has a numeric value
     /// </summary>
-    Number NumericValue();
+    Number NumericValue { get; }
     /// <summary>
     /// Stored value. This method is called to populate stored fields and must return a non-null value
     /// if the field stored.
     /// </summary>
-    StoredValue StoredValue();
+    StoredValue StoredValue { get; }
     /// <summary>
     /// Describes how this field should be inverted. This must return a non-null value if the field
     /// indexes terms and postings.
     /// </summary>
-    InvertableType? InvertableType();
+    InvertableType? InvertableType { get; }
 }

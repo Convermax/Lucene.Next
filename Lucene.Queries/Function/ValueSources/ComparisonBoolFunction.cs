@@ -26,16 +26,13 @@ public abstract class ComparisonBoolFunction : BoolFunction
     /// <summary>
     /// Uniquely identify the operation (ie "gt", "lt" "gte", etc)
     /// </summary>
-    public virtual string Name()
-    {
-        return this.name;
-    }
+    public virtual string Name => this.name;
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         FunctionValues lhsVal = this.lhs.GetValues(context, readerContext);
         FunctionValues rhsVal = this.rhs.GetValues(context, readerContext);
-        string compLabel = this.Name();
+        string compLabel = this.Name;
         return new AnonymousBoolDocValues(this, lhsVal, rhsVal, compLabel);
     }
 
@@ -74,22 +71,19 @@ public abstract class ComparisonBoolFunction : BoolFunction
         if (this.GetType() != o.GetType())
             return false;
         ComparisonBoolFunction other = (ComparisonBoolFunction)o;
-        return Name().Equals(other.Name()) && lhs.Equals(other.lhs) && rhs.Equals(other.rhs);
+        return Name.Equals(other.Name) && lhs.Equals(other.lhs) && rhs.Equals(other.rhs);
     }
 
     public override int GetHashCode()
     {
         int h = this.GetType().GetHashCode();
-        h = h * 31 + this.Name().GetHashCode();
+        h = h * 31 + this.Name.GetHashCode();
         h = h * 31 + lhs.GetHashCode();
         h = h * 31 + rhs.GetHashCode();
         return h;
     }
 
-    public override string Description()
-    {
-        return Name() + "(" + lhs.Description() + "," + rhs.Description() + ")";
-    }
+    public override string Description => Name + "(" + lhs.Description + "," + rhs.Description + ")";
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {

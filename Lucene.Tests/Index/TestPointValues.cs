@@ -367,28 +367,28 @@ public class TestPointValues : LuceneTestCase
     {
         IntPoint field = new IntPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetIntValue(14));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = field.NumericValue);
     }
 
     public virtual void TestInvalidLongPointUsage()
     {
         LongPoint field = new LongPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetLongValue(14));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = field.NumericValue);
     }
 
     public virtual void TestInvalidFloatPointUsage()
     {
         FloatPoint field = new FloatPoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetFloatValue(14));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = field.NumericValue);
     }
 
     public virtual void TestInvalidDoublePointUsage()
     {
         DoublePoint field = new DoublePoint("field", 17, 42);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetDoubleValue(14));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = field.NumericValue);
     }
 
     public virtual void TestTieBreakByDocID()
@@ -409,9 +409,9 @@ public class TestPointValues : LuceneTestCase
         }
 
         IndexReader r = DirectoryReader.Open(w);
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            PointValues points = ctx.Reader().GetPointValues("int");
+            PointValues points = ctx.Reader.GetPointValues("int");
             points.Intersect(new AnonymousIntersectVisitor());
         }
 
@@ -465,7 +465,7 @@ public class TestPointValues : LuceneTestCase
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
-        AssertNull(r.Leaves()[0].Reader().GetPointValues("int"));
+        AssertNull(r.Leaves[0].Reader.GetPointValues("int"));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -526,13 +526,13 @@ public class TestPointValues : LuceneTestCase
             int docCount = 0;
             int size = 0;
             string fieldName = "int" + field;
-            foreach (LeafReaderContext ctx in r.Leaves())
+            foreach (LeafReaderContext ctx in r.Leaves)
             {
-                PointValues points = ctx.Reader().GetPointValues(fieldName);
+                PointValues points = ctx.Reader.GetPointValues(fieldName);
                 if (points != null)
                 {
-                    docCount += points.GetDocCount();
-                    size += (int)points.Size();
+                    docCount += points.DocCount;
+                    size += (int)points.Count;
                 }
             }
 
@@ -559,12 +559,12 @@ public class TestPointValues : LuceneTestCase
         w.Dispose();
         MemoryStream output = new MemoryStream();
         CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndexLevel.MinLevelForIntegrityChecks, true, true, output);
-        AssertEquals(1, status.segmentInfos.Count);
-        CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
+        AssertEquals(1, status.SegmentInfos.Count);
+        CheckIndex.Status.SegmentInfoStatus segStatus = status.SegmentInfos[0];
         // total 3 point values were index:
-        AssertEquals(3, segStatus.pointsStatus.totalValuePoints);
+        AssertEquals(3, segStatus.PointsStatus.TotalValuePoints);
         // ... across 2 fields:
-        AssertEquals(2, segStatus.pointsStatus.totalValueFields);
+        AssertEquals(2, segStatus.PointsStatus.TotalValueFields);
         // Make sure CheckIndex in fact declares that it is testing points!
         AssertTrue(output.ToString(Encoding.UTF8).Contains("test: points..."));
         dir.Dispose();
@@ -576,7 +576,7 @@ public class TestPointValues : LuceneTestCase
         AssertNull(PointValues.GetMinPackedValue(reader, "field"));
         AssertNull(PointValues.GetMaxPackedValue(reader, "field"));
         AssertEquals(0, PointValues.GetDocCount(reader, "field"));
-        AssertEquals(0, PointValues.Size(reader, "field"));
+        AssertEquals(0, PointValues.GetSize(reader, "field"));
     }
 
     public virtual void TestMergedStatsOneSegmentWithoutPoints()
@@ -592,11 +592,11 @@ public class TestPointValues : LuceneTestCase
         AssertArrayEquals(new byte[4], PointValues.GetMinPackedValue(reader, "field"));
         AssertArrayEquals(new byte[4], PointValues.GetMaxPackedValue(reader, "field"));
         AssertEquals(1, PointValues.GetDocCount(reader, "field"));
-        AssertEquals(1, PointValues.Size(reader, "field"));
+        AssertEquals(1, PointValues.GetSize(reader, "field"));
         AssertNull(PointValues.GetMinPackedValue(reader, "field2"));
         AssertNull(PointValues.GetMaxPackedValue(reader, "field2"));
         AssertEquals(0, PointValues.GetDocCount(reader, "field2"));
-        AssertEquals(0, PointValues.Size(reader, "field2"));
+        AssertEquals(0, PointValues.GetSize(reader, "field2"));
     }
 
     public virtual void TestMergedStatsAllPointsDeleted()
@@ -616,7 +616,7 @@ public class TestPointValues : LuceneTestCase
         AssertNull(PointValues.GetMinPackedValue(reader, "field"));
         AssertNull(PointValues.GetMaxPackedValue(reader, "field"));
         AssertEquals(0, PointValues.GetDocCount(reader, "field"));
-        AssertEquals(0, PointValues.Size(reader, "field"));
+        AssertEquals(0, PointValues.GetSize(reader, "field"));
     }
 
     public virtual void TestMergedStats()
@@ -672,14 +672,14 @@ public class TestPointValues : LuceneTestCase
             AssertNull(PointValues.GetMinPackedValue(reader1, "field"));
             AssertNull(PointValues.GetMaxPackedValue(reader1, "field"));
             AssertEquals(0, PointValues.GetDocCount(reader1, "field"));
-            AssertEquals(0, PointValues.Size(reader1, "field"));
+            AssertEquals(0, PointValues.GetSize(reader1, "field"));
         }
         else
         {
-            AssertArrayEquals(expected.GetMinPackedValue(), PointValues.GetMinPackedValue(reader1, "field"));
-            AssertArrayEquals(expected.GetMaxPackedValue(), PointValues.GetMaxPackedValue(reader1, "field"));
-            AssertEquals(expected.GetDocCount(), PointValues.GetDocCount(reader1, "field"));
-            AssertEquals(expected.Size(), PointValues.Size(reader1, "field"));
+            AssertArrayEquals(expected.MinPackedValue, PointValues.GetMinPackedValue(reader1, "field"));
+            AssertArrayEquals(expected.MaxPackedValue, PointValues.GetMaxPackedValue(reader1, "field"));
+            AssertEquals(expected.DocCount, PointValues.GetDocCount(reader1, "field"));
+            AssertEquals(expected.Count, PointValues.GetSize(reader1, "field"));
         }
 
         IOUtils.Dispose(w, reader1, reader2, dir);

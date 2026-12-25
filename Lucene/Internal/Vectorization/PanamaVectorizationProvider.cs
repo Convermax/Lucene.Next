@@ -46,26 +46,17 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
         log.Info(String.Format(Locale.English, "Java vector incubator API enabled; uses preferredBitSize={0}{1}{2}", PanamaVectorConstants.PreferredVectorBitsize, Constants.HasFastVectorFma ? "; FMA enabled" : "", VectorizationProvider.TestsVectorSize.IsPresent() ? "; testMode enabled" : ""));
     }
 
-    public override IVectorUtilSupport GetVectorUtilSupport()
-    {
-        return vectorUtilSupport;
-    }
+    public override IVectorUtilSupport VectorUtilSupport => vectorUtilSupport;
 
-    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
-    {
-        return Lucene99MemorySegmentFlatVectorsScorer.Instance;
-    }
+    public override IFlatVectorsScorer Lucene99FlatVectorsScorer => Lucene99MemorySegmentFlatVectorsScorer.Instance;
 
-    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
-    {
-        return Lucene99MemorySegmentScalarQuantizedVectorScorer.Instance;
-    }
+    public override IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => Lucene99MemorySegmentScalarQuantizedVectorScorer.Instance;
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
         if (input is IMemorySegmentAccessInput msai)
         {
-            MemorySegment ms = msai.SegmentSliceOrNull(0, input.Length());
+            MemorySegment ms = msai.SegmentSliceOrNull(0, input.Length);
             if (ms != null)
             {
                 return new MemorySegmentPostingDecodingUtil(input, ms);
@@ -75,13 +66,7 @@ internal sealed class PanamaVectorizationProvider : VectorizationProvider
         return new PostingDecodingUtil(input);
     }
 
-    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
-    {
-        return PanamaDocValuesRangeSupport.Instance;
-    }
+    public override IDocValuesRangeSupport DocValuesRangeSupport => PanamaDocValuesRangeSupport.Instance;
 
-    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
-    {
-        return PanamaDocValuesBulkDecodeSupport.Instance;
-    }
+    public override IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport => PanamaDocValuesBulkDecodeSupport.Instance;
 }

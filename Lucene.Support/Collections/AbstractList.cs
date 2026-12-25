@@ -4,8 +4,6 @@ namespace Lucene.Support;
 
 public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
 {
-    public int Count => Size();
-
     public bool IsReadOnly => true;
 
     public T1 this[int index] => Get(index);
@@ -16,13 +14,13 @@ public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
         set => throw new NotSupportedException();
     }
 
-    public abstract int Size();
+    public abstract int Count { get; }
     public abstract T1 Get(int index);
 
     public int IndexOf(T1 item)
     {
         var comparer = EqualityComparer<T1>.Default;
-        int n = Size();
+        int n = Count;
         for (int i = 0; i < n; i++)
         {
             if (comparer.Equals(Get(i), item))
@@ -35,7 +33,7 @@ public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
 
     public void CopyTo(T1[] array, int arrayIndex)
     {
-        int n = Size();
+        int n = Count;
         for (int i = 0; i < n; i++)
             array[arrayIndex + i] = Get(i);
     }

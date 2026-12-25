@@ -154,8 +154,8 @@ public class BlockWriter
         int minMdpEndIndex = 0;
         for (int i = deltaStart; i < numLines; i++)
         {
-            TermBytes term = blockLines[i].GetTermBytes();
-            int mdpLength = term.GetMdpLength();
+            TermBytes term = blockLines[i].TermBytes;
+            int mdpLength = term.MdpLength;
             if (mdpLength <= minMdpLength)
             {
                 minMdpLength = mdpLength;
@@ -177,7 +177,7 @@ public class BlockWriter
     /// </summary>
     protected virtual void WriteBlock(IList<BlockLine> blockLines, IIndexDictionary.IBuilder dictionaryBuilder)
     {
-        long blockStartFP = blockOutput.GetFilePointer();
+        long blockStartFP = blockOutput.FilePointer;
         AddBlockKey(blockLines, dictionaryBuilder);
         int middle = blockLines.Count >> 1;
         int middleOffset = -1;
@@ -187,7 +187,7 @@ public class BlockWriter
             bool isIncrementalEncodingSeed = i == 0;
             if (i == middle)
             {
-                middleOffset = checked((int)blockLinesWriteBuffer.Size());
+                middleOffset = checked((int)blockLinesWriteBuffer.Count);
                 isIncrementalEncodingSeed = true;
             }
 
@@ -196,19 +196,19 @@ public class BlockWriter
             previousLine = line;
         }
 
-        reusableBlockHeader.Reset(blockLines.Count, termStateSerializer.GetBaseDocStartFP(), termStateSerializer.GetBasePosStartFP(), termStateSerializer.GetBasePayStartFP(), checked((int)blockLinesWriteBuffer.Size()), middleOffset);
+        reusableBlockHeader.Reset(blockLines.Count, termStateSerializer.BaseDocStartFP, termStateSerializer.BasePosStartFP, termStateSerializer.BasePayStartFP, checked((int)blockLinesWriteBuffer.Count), middleOffset);
         blockHeaderWriter.Write(blockWriteBuffer, reusableBlockHeader);
         blockLinesWriteBuffer.CopyTo(blockWriteBuffer);
         termStatesWriteBuffer.CopyTo(blockWriteBuffer);
         if (blockEncoder == null)
         {
-            blockOutput.WriteVInt(checked((int)blockWriteBuffer.Size()));
+            blockOutput.WriteVInt(checked((int)blockWriteBuffer.Count));
             blockWriteBuffer.CopyTo(blockOutput);
         }
         else
         {
-            IWritableBytes encodedBytes = blockEncoder(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Size()));
-            blockOutput.WriteVInt(checked((int)encodedBytes.Size()));
+            IWritableBytes encodedBytes = blockEncoder(blockWriteBuffer.ToDataInput(), checked((int)blockWriteBuffer.Count));
+            blockOutput.WriteVInt(checked((int)encodedBytes.Count));
             encodedBytes.WriteTo(blockOutput);
         }
 
@@ -226,12 +226,12 @@ public class BlockWriter
     {
         if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
-        if (fieldMetadata.GetFirstBlockStartFP() == -1)
+        if (fieldMetadata.FirstBlockStartFP == -1)
         {
-            fieldMetadata.SetFirstBlockStartFP(blockStartFP);
+            fieldMetadata.FirstBlockStartFP = blockStartFP;
         }
 
-        fieldMetadata.SetLastBlockStartFP(blockStartFP);
+        fieldMetadata.LastBlockStartFP = blockStartFP;
     }
 
     internal virtual void SetField(FieldMetadata fieldMetadata)
@@ -243,8 +243,8 @@ public class BlockWriter
     {
         if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
-        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
-        blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.GetFieldInfo(), termStateSerializer);
+        blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Count), isIncrementalEncodingSeed);
+        blockLineWriter.WriteLineTermState(termStatesWriteBuffer, line, fieldMetadata.FieldInfo, termStateSerializer);
     }
 
     /// <summary>
@@ -257,13 +257,13 @@ public class BlockWriter
             throw new InvalidOperationException("!blockLines.IsEmpty()");
         if (Asserts.Enabled && !(dictionaryBuilder != null))
             throw new InvalidOperationException("dictionaryBuilder!=null");
-        TermBytes firstTerm = blockLines[0].GetTermBytes();
-        if (Asserts.Enabled && !(firstTerm.GetTerm().offset == 0))
+        TermBytes firstTerm = blockLines[0].TermBytes;
+        if (Asserts.Enabled && !(firstTerm.Term.Offset == 0))
             throw new InvalidOperationException("firstTerm.GetTerm().offset==0");
-        if (Asserts.Enabled && !(scratchBytesRef.offset == 0))
+        if (Asserts.Enabled && !(scratchBytesRef.Offset == 0))
             throw new InvalidOperationException("scratchBytesRef.offset==0");
-        scratchBytesRef.bytes = firstTerm.GetTerm().bytes;
-        scratchBytesRef.length = firstTerm.GetMdpLength();
-        dictionaryBuilder.Add(scratchBytesRef, blockOutput.GetFilePointer());
+        scratchBytesRef.Bytes = firstTerm.Term.Bytes;
+        scratchBytesRef.Length = firstTerm.MdpLength;
+        dictionaryBuilder.Add(scratchBytesRef, blockOutput.FilePointer);
     }
 }

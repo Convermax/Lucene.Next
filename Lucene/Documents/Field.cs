@@ -221,7 +221,7 @@ public class Field : IIndexableField
             throw new ArgumentException("type must not be null");
         }
 
-        if (type.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) || type.StoreTermVectorOffsets())
+        if (type.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets) || type.StoreTermVectorOffsets)
         {
             throw new ArgumentException("It doesn't make sense to index offsets on binary fields");
         }
@@ -231,7 +231,7 @@ public class Field : IIndexableField
             throw new ArgumentException("cannot set a BytesRef value on a tokenized field");
         }
 
-        if (type.IndexOptions == IndexOptions.None && type.PointDimensionCount() == 0 && type.DocValuesType() == DocValuesType.None && type.IsStored == false)
+        if (type.IndexOptions == IndexOptions.None && type.PointDimensionCount == 0 && type.DocValuesType == DocValuesType.None && type.IsStored == false)
         {
             throw new ArgumentException("it doesn't make sense to have a field that is neither indexed, nor doc-valued, nor stored");
         }
@@ -316,62 +316,56 @@ public class Field : IIndexableField
 
     /// <summary>
     /// The value of the field as a String, or null. If null, the Reader value or binary value is used.
-    /// Exactly one of stringValue(), readerValue(), and binaryValue() must be set.
+    /// Exactly one of StringValue, ReaderValue, and BinaryValue must be set.
     /// </summary>
-    public virtual string StringValue()
+    public virtual string StringValue
     {
-        if (fieldsData is string sfd)
+        get
         {
-            return sfd;
-        }
-        else if (fieldsData is ICharSequence || fieldsData is Number)
-        {
-            return fieldsData.ToString();
-        }
-        else if (fieldsData is long l)
-        {
-            return l.ToString(CultureInfo.InvariantCulture);
-        }
-        else if (fieldsData is int i)
-        {
-            return i.ToString(CultureInfo.InvariantCulture);
-        }
-        else if (fieldsData is float f)
-        {
-            return JavaText.Format(f);
-        }
-        else if (fieldsData is double d)
-        {
-            return JavaText.Format(d);
-        }
-        else
-        {
-            return null;
+            if (fieldsData is string sfd)
+            {
+                return sfd;
+            }
+            else if (fieldsData is ICharSequence || fieldsData is Number)
+            {
+                return fieldsData.ToString();
+            }
+            else if (fieldsData is long l)
+            {
+                return l.ToString(CultureInfo.InvariantCulture);
+            }
+            else if (fieldsData is int i)
+            {
+                return i.ToString(CultureInfo.InvariantCulture);
+            }
+            else if (fieldsData is float f)
+            {
+                return JavaText.Format(f);
+            }
+            else if (fieldsData is double d)
+            {
+                return JavaText.Format(d);
+            }
+            else
+            {
+                return null;
+            }
         }
     }
 
-    public virtual ICharSequence GetCharSequenceValue()
-    {
-        return fieldsData is ICharSequence ? (ICharSequence)fieldsData : CharBuffer.Wrap(StringValue());
-    }
+    public virtual ICharSequence CharSequenceValue => fieldsData is ICharSequence ? (ICharSequence)fieldsData : CharBuffer.Wrap(StringValue);
 
     /// <summary>
     /// The value of the field as a Reader, or null. If null, the String value or binary value is used.
-    /// Exactly one of stringValue(), readerValue(), and binaryValue() must be set.
+    /// Exactly one of StringValue, ReaderValue, and BinaryValue must be set.
     /// </summary>
-    public virtual TextReader ReaderValue()
-    {
-        return fieldsData is TextReader ? (TextReader)fieldsData : null;
-    }
+    public virtual TextReader ReaderValue => fieldsData is TextReader ? (TextReader)fieldsData : null;
 
     /// <summary>
     /// The TokenStream for this field to be used when indexing, or null. If null, the Reader value or
     /// String value is analyzed to produce the indexed tokens.
     /// </summary>
-    public virtual TokenStream TokenStreamValue()
-    {
-        return fieldsData is TokenStream ? (TokenStream)fieldsData : null;
-    }
+    public virtual TokenStream TokenStreamValue => fieldsData is TokenStream ? (TokenStream)fieldsData : null;
 
     /// <summary>
     /// <para>
@@ -537,48 +531,51 @@ public class Field : IIndexableField
         this.fieldsData = tokenStream;
     }
 
-    public virtual string Name()
+    public virtual string Name => name;
+
+    public virtual Number NumericValue
     {
-        return name;
+        get
+        {
+            if (fieldsData is Number n)
+            {
+                return n;
+            }
+            else if (fieldsData is long l)
+            {
+                return (Number)l;
+            }
+            else if (fieldsData is int i)
+            {
+                return (Number)i;
+            }
+            else if (fieldsData is float f)
+            {
+                return (Number)f;
+            }
+            else if (fieldsData is double d)
+            {
+                return (Number)d;
+            }
+            else
+            {
+                return null;
+            }
+        }
     }
 
-    public virtual Number NumericValue()
+    public virtual BytesRef BinaryValue
     {
-        if (fieldsData is Number n)
+        get
         {
-            return n;
-        }
-        else if (fieldsData is long l)
-        {
-            return (Number)l;
-        }
-        else if (fieldsData is int i)
-        {
-            return (Number)i;
-        }
-        else if (fieldsData is float f)
-        {
-            return (Number)f;
-        }
-        else if (fieldsData is double d)
-        {
-            return (Number)d;
-        }
-        else
-        {
-            return null;
-        }
-    }
-
-    public virtual BytesRef BinaryValue()
-    {
-        if (fieldsData is BytesRef br)
-        {
-            return br;
-        }
-        else
-        {
-            return null;
+            if (fieldsData is BytesRef br)
+            {
+                return br;
+            }
+            else
+            {
+                return null;
+            }
         }
     }
 
@@ -604,27 +601,21 @@ public class Field : IIndexableField
     /// <summary>
     /// Returns the <see cref="Lucene.Documents.FieldType"/> for this field.
     /// </summary>
-    public virtual IIndexableFieldType FieldType()
-    {
-        return type;
-    }
+    public virtual IIndexableFieldType FieldType => type;
 
-    public virtual InvertableType? InvertableType()
-    {
-        return Lucene.Documents.InvertableType.TokenStream;
-    }
+    public virtual InvertableType? InvertableType => Lucene.Documents.InvertableType.TokenStream;
 
-    public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+    public virtual TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
     {
-        if (FieldType().IndexOptions == IndexOptions.None)
+        if (FieldType.IndexOptions == IndexOptions.None)
         {
             // Not indexed
             return null;
         }
 
-        if (!FieldType().IsTokenized)
+        if (!FieldType.IsTokenized)
         {
-            if (StringValue() != null)
+            if (StringValue != null)
             {
                 if (!(reuse is StringTokenStream))
                 {
@@ -633,10 +624,10 @@ public class Field : IIndexableField
                     reuse = new StringTokenStream();
                 }
 
-                ((StringTokenStream)reuse).SetValue(StringValue());
+                ((StringTokenStream)reuse).SetValue(StringValue);
                 return reuse;
             }
-            else if (BinaryValue() != null)
+            else if (BinaryValue != null)
             {
                 if (!(reuse is BinaryTokenStream))
                 {
@@ -645,7 +636,7 @@ public class Field : IIndexableField
                     reuse = new BinaryTokenStream();
                 }
 
-                ((BinaryTokenStream)reuse).SetValue(BinaryValue());
+                ((BinaryTokenStream)reuse).SetValue(BinaryValue);
                 return reuse;
             }
             else
@@ -654,17 +645,17 @@ public class Field : IIndexableField
             }
         }
 
-        if (TokenStreamValue() != null)
+        if (TokenStreamValue != null)
         {
-            return TokenStreamValue();
+            return TokenStreamValue;
         }
-        else if (ReaderValue() != null)
+        else if (ReaderValue != null)
         {
-            return analyzer.TokenStream(Name(), ReaderValue());
+            return analyzer.GetTokenStream(Name, ReaderValue);
         }
-        else if (StringValue() != null)
+        else if (StringValue != null)
         {
-            return analyzer.TokenStream(Name(), StringValue());
+            return analyzer.GetTokenStream(Name, StringValue);
         }
 
         throw new ArgumentException("Field must have either TokenStream, String, Reader or Number value; got " + this);
@@ -796,24 +787,27 @@ public class Field : IIndexableField
         No
     }
 
-    public virtual StoredValue StoredValue()
+    public virtual StoredValue StoredValue
     {
-        if (FieldType().IsStored == false)
+        get
         {
-            return null;
-        }
+            if (FieldType.IsStored == false)
+            {
+                return null;
+            }
 
-        return fieldsData switch
-        {
-            null => throw new ArgumentException("fieldsData is unset"),
-            int i => new StoredValue(i),
-            long l => new StoredValue(l),
-            float f => new StoredValue(f),
-            double d => new StoredValue(d),
-            BytesRef br => new StoredValue(br),
-            StoredFieldDataInput sfdi => new StoredValue(sfdi),
-            string s => new StoredValue(s),
-            _ => throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())
-        };
+            return fieldsData switch
+            {
+                null => throw new ArgumentException("fieldsData is unset"),
+                int i => new StoredValue(i),
+                long l => new StoredValue(l),
+                float f => new StoredValue(f),
+                double d => new StoredValue(d),
+                BytesRef br => new StoredValue(br),
+                StoredFieldDataInput sfdi => new StoredValue(sfdi),
+                string s => new StoredValue(s),
+                _ => throw new InvalidOperationException("Cannot store value of type " + fieldsData.GetType())
+            };
+        }
     }
 }

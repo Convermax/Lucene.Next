@@ -82,7 +82,7 @@ public class LineFileDocs : IDisposable
             {
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
                 FileSystemInfo file = new DirectoryInfo(path);
-                size = Files.Size(file);
+                size = Files.GetSize(file);
                 if (path.EndsWith(".gz", StringComparison.Ordinal))
                 {
                     // if it is a gzip file, we need to use InputStream and seek to one of the pre-computed skip
@@ -100,7 +100,7 @@ public class LineFileDocs : IDisposable
                         JavaSystem.Out.Println("TEST: LineFileDocs: file seek to fp=" + seekTo + " on open");
                     }
 
-                    channel.Position(seekTo);
+                    channel.SetPosition(seekTo);
                     @is = Channels.NewInputStream(channel);
                     // read until newline char, otherwise we may hit "java.nio.charset.MalformedInputException:
                     // Input length = 1"
@@ -207,7 +207,7 @@ public class LineFileDocs : IDisposable
             FieldType ft = new FieldType(TextField.TypeStored);
             ft.SetIndexOptions(IndexOptions.DocsAndFreqsAndPositions);
             ft.SetStoreTermVectors(true);
-            ft.SetStoreTermVectorOffsets(true);
+            ft.StoreTermVectorOffsets = true;
             ft.SetStoreTermVectorPositions(true);
             titleTokenized = new Field("titleTokenized", "", ft);
             doc.Add(titleTokenized);

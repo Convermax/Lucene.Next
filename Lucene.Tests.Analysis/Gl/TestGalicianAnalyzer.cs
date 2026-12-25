@@ -32,7 +32,7 @@ public class TestGalicianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("correspondente"), false);
-        Analyzer a = new GalicianAnalyzer(GalicianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new GalicianAnalyzer(GalicianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "correspondente", "correspondente");
         CheckOneTerm(a, "corresponderá", "correspond");
         a.Dispose();

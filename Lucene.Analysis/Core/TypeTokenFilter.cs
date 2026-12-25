@@ -37,6 +37,6 @@ public sealed class TypeTokenFilter : FilteringTokenFilter
     /// </summary>
     protected override bool Accept()
     {
-        return useWhiteList == stopTypes.Contains(typeAttribute.Type());
+        return useWhiteList == stopTypes.Contains(typeAttribute.Type);
     }
 }

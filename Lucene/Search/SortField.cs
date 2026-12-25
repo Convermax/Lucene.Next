@@ -296,10 +296,7 @@ public class SortField : IEquatable<object>
     /// Return the value to use for documents that don't have a value. A value of <c>null</c>
     /// indicates that default should be used.
     /// </summary>
-    public virtual object GetMissingValue()
-    {
-        return missingValue;
-    }
+    public virtual object MissingValue => missingValue;
 
     // Sets field & type, and ensures field is not NULL unless
     // type is SCORE or DOC
@@ -326,10 +323,7 @@ public class SortField : IEquatable<object>
     /// Returns the name of the field. Could return <c>null</c> if the sort is by SCORE or DOC.
     /// </summary>
     /// <returns>Name of field, possibly <c>null</c>.</returns>
-    public virtual string GetField()
-    {
-        return field;
-    }
+    public virtual string Field => this.field;
 
     /// <summary>
     /// Returns the type of contents in the field.
@@ -344,18 +338,12 @@ public class SortField : IEquatable<object>
     /// Returns whether the sort should be reversed.
     /// </summary>
     /// <returns>True if natural order should be reversed.</returns>
-    public virtual bool GetReverse()
-    {
-        return reverse;
-    }
+    public virtual bool Reverse => reverse;
 
     /// <summary>
     /// Returns the <see cref="IFieldComparatorSource"/> used for custom sorting
     /// </summary>
-    public virtual IFieldComparatorSource GetComparatorSource()
-    {
-        return comparatorSource;
-    }
+    public virtual IFieldComparatorSource ComparatorSource => comparatorSource;
 
     public override string ToString()
     {
@@ -500,10 +488,7 @@ public class SortField : IEquatable<object>
     /// <summary>
     /// Whether the relevance score is needed to sort documents.
     /// </summary>
-    public virtual bool NeedsScores()
-    {
-        return type == SortFieldType.Score;
-    }
+    public virtual bool NeedsScores => type == SortFieldType.Score;
 
     /// <summary>
     /// <para>

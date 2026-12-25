@@ -45,7 +45,7 @@ public class TestSimilarity : LuceneTestCase
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new SimpleSimilarity());
+        searcher.Similarity = new SimpleSimilarity();
         Term a = new Term("field", "a");
         Term b = new Term("field", "b");
         Term c = new Term("field", "c");
@@ -55,10 +55,10 @@ public class TestSimilarity : LuceneTestCase
         bq.Add(new TermQuery(b), Occur.Should);
         // System.out.println(bq.toString("field"));
         searcher.Search(bq.Build(), new AnonymousCollectorManager());
-        PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
+        PhraseQuery pq = new PhraseQuery(a.Field, a.Bytes, c.Bytes);
         // System.out.println(pq.toString("field"));
         AssertScore(searcher, pq, 1.0F);
-        pq = new PhraseQuery(2, a.Field(), a.Bytes(), b.Bytes());
+        pq = new PhraseQuery(2, a.Field, a.Bytes, b.Bytes);
         // System.out.println(pq.toString("field"));
         AssertScore(searcher, pq, 0.5F);
         reader.Dispose();
@@ -76,7 +76,7 @@ public class TestSimilarity : LuceneTestCase
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            @base = context.docBase;
+            @base = context.DocBase;
         }
     }
 
@@ -108,7 +108,7 @@ public class TestSimilarity : LuceneTestCase
         IndexReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new SimpleSimilarity());
+        searcher.Similarity = new SimpleSimilarity();
         Term a = new Term("field", "a");
         Term b = new Term("field", "b");
         Term c = new Term("field", "c");
@@ -136,7 +136,7 @@ public class TestSimilarity : LuceneTestCase
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            @base = context.docBase;
+            @base = context.DocBase;
         }
 
         private readonly // score is the sum(1) for each matching term in the doc
@@ -191,7 +191,7 @@ public class TestSimilarity : LuceneTestCase
             {
                 writer.Dispose();
                 IndexSearcher searcher = NewSearcher(reader);
-                searcher.SetSimilarity(new SimpleSimilarity());
+                searcher.Similarity = new SimpleSimilarity();
                 Term a = new Term("field", "a");
                 Term b = new Term("field", "b");
                 Term c = new Term("field", "c");
@@ -250,7 +250,7 @@ public class TestSimilarity : LuceneTestCase
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            @base = context.docBase;
+            @base = context.DocBase;
         }
     }
 
@@ -270,7 +270,7 @@ public class TestSimilarity : LuceneTestCase
 
         public int Reduce(ICollection<SimpleCollector> collectors)
         {
-            return count.IntValue();
+            return count.IntValue;
         }
     }
 
@@ -323,9 +323,6 @@ public class TestSimilarity : LuceneTestCase
             this.scorer = scorer;
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 }

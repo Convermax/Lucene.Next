@@ -81,10 +81,10 @@ public class TestLazyDocument : LuceneTestCase
         {
             Query q = new TermQuery(new Term("docid", "" + id));
             IndexSearcher searcher = NewSearcher(reader);
-            ScoreDoc[] hits = searcher.Search(q, 100).scoreDocs;
+            ScoreDoc[] hits = searcher.Search(q, 100).ScoreDocs;
             AssertEquals("Too many docs", 1, hits.Length);
-            LazyTestingStoredFieldVisitor visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].doc), fields);
-            reader.StoredFields().Document(hits[0].doc, visitor);
+            LazyTestingStoredFieldVisitor visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].Doc), fields);
+            reader.GetStoredFields().VisitDocument(hits[0].Doc, visitor);
             Document d = visitor.doc;
             int numFieldValues = 0;
             Dictionary<string, int> fieldValueCounts = new Dictionary<string, int>();
@@ -92,28 +92,28 @@ public class TestLazyDocument : LuceneTestCase
             foreach (IIndexableField f in d)
             {
                 numFieldValues++;
-                if (f.Name().Equals("never_load"))
+                if (f.Name.Equals("never_load"))
                 {
                     Fail("never_load was loaded");
                 }
 
-                if (f.Name().Equals("load_later"))
+                if (f.Name.Equals("load_later"))
                 {
                     Fail("load_later was loaded on first pass");
                 }
 
-                if (f.Name().Equals("docid"))
+                if (f.Name.Equals("docid"))
                 {
-                    AssertFalse(f.Name(), f is LazyDocument.LazyField);
+                    AssertFalse(f.Name, f is LazyDocument.LazyField);
                 }
                 else
                 {
-                    int count = fieldValueCounts.ContainsKey(f.Name()) ? fieldValueCounts[f.Name()] : 0;
+                    int count = fieldValueCounts.ContainsKey(f.Name) ? fieldValueCounts[f.Name] : 0;
                     count++;
-                    fieldValueCounts.Put(f.Name(), count);
-                    AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
+                    fieldValueCounts.Put(f.Name, count);
+                    AssertTrue(f.Name + " is " + f.GetType(), f is LazyDocument.LazyField);
                     LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
-                    AssertFalse(f.Name() + " is loaded", lf.HasBeenLoaded());
+                    AssertFalse(f.Name + " is loaded", lf.HasBeenLoaded);
                 }
             }
 
@@ -130,55 +130,55 @@ public class TestLazyDocument : LuceneTestCase
             IIndexableField[] fieldValues = d.GetFields(fieldName);
             AssertEquals("#vals in field: " + fieldName, NumValues, fieldValues.Length);
             int valNum = Random().NextInt(fieldValues.Length);
-            AssertEquals(id + "_" + fieldName + "_" + valNum, fieldValues[valNum].StringValue());
+            AssertEquals(id + "_" + fieldName + "_" + valNum, fieldValues[valNum].StringValue);
             // now every value of fieldName should be loaded
             foreach (IIndexableField f in d)
             {
-                if (f.Name().Equals("never_load"))
+                if (f.Name.Equals("never_load"))
                 {
                     Fail("never_load was loaded");
                 }
 
-                if (f.Name().Equals("load_later"))
+                if (f.Name.Equals("load_later"))
                 {
                     Fail("load_later was loaded too soon");
                 }
 
-                if (f.Name().Equals("docid"))
+                if (f.Name.Equals("docid"))
                 {
-                    AssertFalse(f.Name(), f is LazyDocument.LazyField);
+                    AssertFalse(f.Name, f is LazyDocument.LazyField);
                 }
                 else
                 {
-                    AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
+                    AssertTrue(f.Name + " is " + f.GetType(), f is LazyDocument.LazyField);
                     LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
-                    AssertEquals(f.Name() + " is loaded?", lf.Name().Equals(fieldName), lf.HasBeenLoaded());
+                    AssertEquals(f.Name + " is loaded?", lf.Name.Equals(fieldName), lf.HasBeenLoaded);
                 }
             }
 
             // use the same LazyDoc to ask for one more lazy field
-            visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].doc), "load_later");
-            reader.StoredFields().Document(hits[0].doc, visitor);
+            visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].Doc), "load_later");
+            reader.GetStoredFields().VisitDocument(hits[0].Doc, visitor);
             d = visitor.doc;
             // ensure we have all the values we expect now, and that
             // adding one more lazy field didn't "unload" the existing LazyField's
             // we already loaded.
             foreach (IIndexableField f in d)
             {
-                if (f.Name().Equals("never_load"))
+                if (f.Name.Equals("never_load"))
                 {
                     Fail("never_load was loaded");
                 }
 
-                if (f.Name().Equals("docid"))
+                if (f.Name.Equals("docid"))
                 {
-                    AssertFalse(f.Name(), f is LazyDocument.LazyField);
+                    AssertFalse(f.Name, f is LazyDocument.LazyField);
                 }
                 else
                 {
-                    AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
+                    AssertTrue(f.Name + " is " + f.GetType(), f is LazyDocument.LazyField);
                     LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
-                    AssertEquals(f.Name() + " is loaded?", lf.Name().Equals(fieldName), lf.HasBeenLoaded());
+                    AssertEquals(f.Name + " is loaded?", lf.Name.Equals(fieldName), lf.HasBeenLoaded);
                 }
             }
 
@@ -204,17 +204,17 @@ public class TestLazyDocument : LuceneTestCase
 
         public override Status NeedsField(FieldInfo fieldInfo)
         {
-            if (fieldInfo.name.Equals("docid"))
+            if (fieldInfo.Name.Equals("docid"))
             {
                 return Status.Yes;
             }
-            else if (fieldInfo.name.Equals("never_load"))
+            else if (fieldInfo.Name.Equals("never_load"))
             {
                 return Status.No;
             }
             else
             {
-                if (lazyFieldNames.Contains(fieldInfo.name))
+                if (lazyFieldNames.Contains(fieldInfo.Name))
                 {
                     doc.Add(lazyDoc.GetField(fieldInfo));
                 }
@@ -226,11 +226,11 @@ public class TestLazyDocument : LuceneTestCase
         public override void StringField(FieldInfo fieldInfo, string value)
         {
             FieldType ft = new FieldType(TextField.TypeStored);
-            ft.SetStoreTermVectors(fieldInfo.HasTermVectors());
-            ft.SetOmitNorms(fieldInfo.OmitsNorms());
-            ft.SetIndexOptions(fieldInfo.GetIndexOptions());
+            ft.SetStoreTermVectors(fieldInfo.HasTermVectors);
+            ft.SetOmitNorms(fieldInfo.OmitsNorms);
+            ft.SetIndexOptions(fieldInfo.IndexOptions);
             Objects.RequireNonNull(value, "String value should not be null");
-            doc.Add(new Field(fieldInfo.name, value, ft));
+            doc.Add(new Field(fieldInfo.Name, value, ft));
         }
     }
 }

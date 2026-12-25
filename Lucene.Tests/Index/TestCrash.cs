@@ -17,7 +17,7 @@ public class TestCrash : LuceneTestCase
     private IndexWriter InitIndex(Random random, MockDirectoryWrapper dir, bool initialCommit, bool commitOnClose)
     {
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(commitOnClose));
-        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
+        ((ConcurrentMergeScheduler)writer.Config.MergeScheduler).SetSuppressExceptions();
         if (initialCommit)
         {
             writer.Commit();
@@ -33,8 +33,8 @@ public class TestCrash : LuceneTestCase
 
     private void Crash(IndexWriter writer)
     {
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
-        ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler();
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.Directory;
+        ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)writer.Config.MergeScheduler;
         cms.Sync();
         dir.Crash();
         cms.Sync();
@@ -47,13 +47,13 @@ public class TestCrash : LuceneTestCase
         // happened, so we must create an initial commit just to allow that, but
         // before any documents were added.
         IndexWriter writer = InitIndex(Random(), true);
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.Directory;
         // We create leftover files because merging could be
         // running when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         Crash(writer);
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertTrue(reader.NumDocs() < 157);
+        AssertTrue(reader.NumDocs < 157);
         reader.Dispose();
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
@@ -80,7 +80,7 @@ public class TestCrash : LuceneTestCase
             JavaSystem.Out.Println("TEST: done initIndex");
         }
 
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.Directory;
         // We create leftover files because merging could be
         // running / store files could be open when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
@@ -93,7 +93,7 @@ public class TestCrash : LuceneTestCase
         writer = InitIndex(Random(), dir, false, true);
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertTrue(reader.NumDocs() < 314);
+        AssertTrue(reader.NumDocs < 314);
         reader.Dispose();
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
@@ -107,16 +107,16 @@ public class TestCrash : LuceneTestCase
     public virtual void TestCrashAfterReopen()
     {
         IndexWriter writer = InitIndex(Random(), false);
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.Directory;
         // We create leftover files because merging could be
         // running when we crash:
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         writer.Dispose();
         writer = InitIndex(Random(), dir, false, true);
-        AssertEquals(314, writer.GetDocStats().maxDoc);
+        AssertEquals(314, writer.GetDocStats().MaxDoc);
         Crash(writer);
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertTrue(reader.NumDocs() >= 157);
+        AssertTrue(reader.NumDocs >= 157);
         reader.Dispose();
         // Make a new dir, copying from the crashed dir, and
         // open IW on it, to confirm IW "recovers" after a
@@ -130,11 +130,11 @@ public class TestCrash : LuceneTestCase
     public virtual void TestCrashAfterClose()
     {
         IndexWriter writer = InitIndex(Random(), false);
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.Directory;
         writer.Dispose();
         dir.Crash();
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(157, reader.NumDocs());
+        AssertEquals(157, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }
@@ -161,7 +161,7 @@ public class TestCrash : LuceneTestCase
          System.out.println("file " + i + " = " + l[i] + " " + dir.fileLength(l[i]) + " bytes");
          */
         IndexReader reader = DirectoryReader.Open(dir);
-        AssertEquals(157, reader.NumDocs());
+        AssertEquals(157, reader.NumDocs);
         reader.Dispose();
         dir.Dispose();
     }

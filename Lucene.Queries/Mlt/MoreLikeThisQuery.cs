@@ -32,16 +32,16 @@ public class MoreLikeThisQuery : Query
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        MoreLikeThis mlt = new MoreLikeThis(indexSearcher.GetIndexReader());
+        MoreLikeThis mlt = new MoreLikeThis(indexSearcher.IndexReader);
         mlt.SetFieldNames(moreLikeFields);
-        mlt.SetAnalyzer(analyzer);
-        mlt.SetMinTermFreq(minTermFrequency);
+        mlt.Analyzer = analyzer;
+        mlt.MinTermFreq = minTermFrequency;
         if (minDocFreq >= 0)
         {
-            mlt.SetMinDocFreq(minDocFreq);
+            mlt.MinDocFreq = minDocFreq;
         }
 
-        mlt.SetMaxQueryTerms(maxQueryTerms);
+        mlt.MaxQueryTerms = maxQueryTerms;
         mlt.SetStopWords(stopWords);
         BooleanQuery bq = (BooleanQuery)mlt.Like(fieldName, new StringReader(likeText));
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
@@ -51,7 +51,7 @@ public class MoreLikeThisQuery : Query
         }
 
         // make at least half the terms match
-        newBq.SetMinimumNumberShouldMatch((int)(bq.Clauses().Count * percentTermsToMatch));
+        newBq.SetMinimumNumberShouldMatch((int)(bq.Clauses.Count * percentTermsToMatch));
         return newBq.Build();
     }
 
@@ -63,64 +63,40 @@ public class MoreLikeThisQuery : Query
         return "like:" + likeText;
     }
 
-    public virtual float GetPercentTermsToMatch()
+    public virtual float PercentTermsToMatch
     {
-        return percentTermsToMatch;
+        get => percentTermsToMatch;
+        set => this.percentTermsToMatch = value;
     }
 
-    public virtual void SetPercentTermsToMatch(float percentTermsToMatch)
+    public virtual Analyzer Analyzer
     {
-        this.percentTermsToMatch = percentTermsToMatch;
+        get => analyzer;
+        set => this.analyzer = value;
     }
 
-    public virtual Analyzer GetAnalyzer()
+    public virtual string LikeText
     {
-        return analyzer;
+        get => likeText;
+        set => this.likeText = value;
     }
 
-    public virtual void SetAnalyzer(Analyzer analyzer)
+    public virtual int MaxQueryTerms
     {
-        this.analyzer = analyzer;
+        get => maxQueryTerms;
+        set => this.maxQueryTerms = value;
     }
 
-    public virtual string GetLikeText()
+    public virtual int MinTermFrequency
     {
-        return likeText;
+        get => minTermFrequency;
+        set => this.minTermFrequency = value;
     }
 
-    public virtual void SetLikeText(string likeText)
+    public virtual string[] MoreLikeFields
     {
-        this.likeText = likeText;
-    }
-
-    public virtual int GetMaxQueryTerms()
-    {
-        return maxQueryTerms;
-    }
-
-    public virtual void SetMaxQueryTerms(int maxQueryTerms)
-    {
-        this.maxQueryTerms = maxQueryTerms;
-    }
-
-    public virtual int GetMinTermFrequency()
-    {
-        return minTermFrequency;
-    }
-
-    public virtual void SetMinTermFrequency(int minTermFrequency)
-    {
-        this.minTermFrequency = minTermFrequency;
-    }
-
-    public virtual string[] GetMoreLikeFields()
-    {
-        return moreLikeFields;
-    }
-
-    public virtual void SetMoreLikeFields(string[] moreLikeFields)
-    {
-        this.moreLikeFields = moreLikeFields;
+        get => moreLikeFields;
+        set => this.moreLikeFields = value;
     }
 
     public virtual HashSet<object> GetStopWords()
@@ -133,20 +109,16 @@ public class MoreLikeThisQuery : Query
         this.stopWords = stopWords;
     }
 
-    public virtual int GetMinDocFreq()
+    public virtual int MinDocFreq
     {
-        return minDocFreq;
-    }
-
-    public virtual void SetMinDocFreq(int minDocFreq)
-    {
-        this.minDocFreq = minDocFreq;
+        get => minDocFreq;
+        set => this.minDocFreq = value;
     }
 
     public override int GetHashCode()
     {
         int prime = 31;
-        int result = ClassHash();
+        int result = ClassHash;
         result = prime * result + Objects.Hash(analyzer, fieldName, likeText, stopWords);
         result = prime * result + maxQueryTerms;
         result = prime * result + minDocFreq;

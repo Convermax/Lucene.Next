@@ -44,10 +44,7 @@ public abstract class KnnSearchStrategy
             this.filteredSearchThreshold = filteredSearchThreshold;
         }
 
-        public virtual int FilteredSearchThreshold()
-        {
-            return filteredSearchThreshold;
-        }
+        public virtual int FilteredSearchThreshold => filteredSearchThreshold;
 
         /// <summary>
         /// Whether to use filtered search based on the ratio of vectors that pass the filter
@@ -111,28 +108,19 @@ public abstract class KnnSearchStrategy
         /// Iterator of valid entry points for the kNN search
         /// </summary>
         /// <returns>DocIdSetIterator of entry points</returns>
-        public virtual DocIdSetIterator EntryPoints()
-        {
-            return entryPoints;
-        }
+        public virtual DocIdSetIterator EntryPoints => entryPoints;
 
         /// <summary>
         /// Number of valid entry points for the kNN search
         /// </summary>
         /// <returns>number of entry points</returns>
-        public virtual int NumberOfEntryPoints()
-        {
-            return numberOfEntryPoints;
-        }
+        public virtual int NumberOfEntryPoints => numberOfEntryPoints;
 
         /// <summary>
         /// Original strategy to use after seeding
         /// </summary>
         /// <returns>original strategy</returns>
-        public virtual KnnSearchStrategy OriginalStrategy()
-        {
-            return originalStrategy;
-        }
+        public virtual KnnSearchStrategy OriginalStrategy => originalStrategy;
 
         public override bool Equals(object o)
         {

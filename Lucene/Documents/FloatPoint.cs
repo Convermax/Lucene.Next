@@ -76,9 +76,9 @@ public sealed class FloatPoint : Field
     /// </summary>
     public void SetFloatValues(params float[] point)
     {
-        if (type.PointDimensionCount() != point.Length)
+        if (type.PointDimensionCount != point.Length)
         {
-            throw new ArgumentException("this field (name=" + name + ") uses " + type.PointDimensionCount() + " dimensions; cannot change to (incoming) " + point.Length + " dimensions");
+            throw new ArgumentException("this field (name=" + name + ") uses " + type.PointDimensionCount + " dimensions; cannot change to (incoming) " + point.Length + " dimensions");
         }
 
         fieldsData = Pack(point);
@@ -89,17 +89,20 @@ public sealed class FloatPoint : Field
         throw new ArgumentException("cannot change value type from float to BytesRef");
     }
 
-    public override Number NumericValue()
+    public override Number NumericValue
     {
-        if (type.PointDimensionCount() != 1)
+        get
         {
-            throw new InvalidOperationException("this field (name=" + name + ") uses " + type.PointDimensionCount() + " dimensions; cannot convert to a single numeric value");
-        }
+            if (type.PointDimensionCount != 1)
+            {
+                throw new InvalidOperationException("this field (name=" + name + ") uses " + type.PointDimensionCount + " dimensions; cannot convert to a single numeric value");
+            }
 
-        BytesRef bytes = (BytesRef)fieldsData;
-        if (Asserts.Enabled && !(bytes.length == sizeof(float)))
-            throw new InvalidOperationException("bytes.length==sizeof(float)");
-        return DecodeDimension(bytes.bytes, bytes.offset);
+            BytesRef bytes = (BytesRef)fieldsData;
+            if (Asserts.Enabled && !(bytes.Length == sizeof(float)))
+                throw new InvalidOperationException("bytes.length==sizeof(float)");
+            return DecodeDimension(bytes.Bytes, bytes.Offset);
+        }
     }
 
     /// <summary>
@@ -150,14 +153,14 @@ public sealed class FloatPoint : Field
         result.Append(name);
         result.Append(':');
         BytesRef bytes = (BytesRef)fieldsData;
-        for (int dim = 0; dim < type.PointDimensionCount(); dim++)
+        for (int dim = 0; dim < type.PointDimensionCount; dim++)
         {
             if (dim > 0)
             {
                 result.Append(',');
             }
 
-            result.Append(JavaText.Format(DecodeDimension(bytes.bytes, bytes.offset + dim * sizeof(float))));
+            result.Append(JavaText.Format(DecodeDimension(bytes.Bytes, bytes.Offset + dim * sizeof(float))));
         }
 
         result.Append('>');
@@ -253,7 +256,7 @@ public sealed class FloatPoint : Field
     public static Query NewRangeQuery(string field, float[] lowerValue, float[] upperValue)
     {
         PointRangeQuery.CheckArgs(field, lowerValue, upperValue);
-        return new AnonymousPointRangeQuery(field, Pack(lowerValue).bytes, Pack(upperValue).bytes, lowerValue.Length);
+        return new AnonymousPointRangeQuery(field, Pack(lowerValue).Bytes, Pack(upperValue).Bytes, lowerValue.Length);
     }
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
@@ -316,7 +319,7 @@ public sealed class FloatPoint : Field
             }
             else
             {
-                EncodeDimension(sortedValues[upto], encoded.bytes, 0);
+                EncodeDimension(sortedValues[upto], encoded.Bytes, 0);
                 upto++;
                 return encoded;
             }

@@ -64,17 +64,17 @@ internal class FieldToType : IBeforeAfterCallback
                         newType.SetStoreTermVectorPositions(random.NextBoolean());
                         if (newType.StoreTermVectorPositions)
                         {
-                            if (!newType.StoreTermVectorPayloads())
+                            if (!newType.StoreTermVectorPayloads)
                             {
-                                newType.SetStoreTermVectorPayloads(random.NextBoolean());
+                                newType.StoreTermVectorPayloads = random.NextBoolean();
                             }
                         }
                     }
 
                     // Check for strings as offsets are disallowed on binary fields
-                    if (value is string && !newType.StoreTermVectorOffsets())
+                    if (value is string && !newType.StoreTermVectorOffsets)
                     {
-                        newType.SetStoreTermVectorOffsets(random.NextBoolean());
+                        newType.StoreTermVectorOffsets = random.NextBoolean();
                     }
 
                     if (LuceneTestCaseParent.Verbose)

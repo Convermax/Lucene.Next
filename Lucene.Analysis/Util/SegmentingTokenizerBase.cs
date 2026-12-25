@@ -207,7 +207,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
             return false;
         while (true)
         {
-            int start = iterator.Current();
+            int start = iterator.Current;
             // BreakIterator exhausted
             if (start == BreakIterator.Done)
                 return false;

@@ -29,10 +29,7 @@ public sealed class DutchAnalyzer : Analyzer
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultStopSet;
 
     private class DefaultSetHolder
     {
@@ -71,7 +68,7 @@ public sealed class DutchAnalyzer : Analyzer
     private readonly CharArraySet excltable;
     private readonly StemmerOverrideMap stemdict;
     /// <summary>
-    /// Builds an analyzer with the default stop words (<see cref="GetDefaultStopSet()"/>) and a few default
+    /// Builds an analyzer with the default stop words (<see cref="DefaultStopSet"/>) and a few default
     /// entries for the stem exclusion table.
     /// </summary>
     public DutchAnalyzer() : this(DefaultSetHolder.DefaultStopSet, CharArraySet.EmptySet, DefaultSetHolder.DefaultStemDict)
@@ -90,7 +87,7 @@ public sealed class DutchAnalyzer : Analyzer
     {
         this.stoptable = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stopwords));
         this.excltable = CharArraySet.UnmodifiableSet(CharArraySet.Copy(stemExclusionTable));
-        if (stemOverrideDict.IsEmpty())
+        if (stemOverrideDict.IsEmpty)
         {
             this.stemdict = null;
         }
@@ -98,13 +95,13 @@ public sealed class DutchAnalyzer : Analyzer
         {
             // we don't need to ignore case here since we lowercase in this analyzer anyway
             StemmerOverrideFilter.Builder builder = new StemmerOverrideFilter.Builder(false);
-            CharArrayMap<String>.EntryIterator iter = stemOverrideDict.EntrySet().GetEnumerator();
+            CharArrayMap<String>.EntryIterator iter = stemOverrideDict.GetEntrySet().GetEnumerator();
             CharsRefBuilder spare = new CharsRefBuilder();
             while (iter.HasNext())
             {
                 char[] nextKey = iter.NextKey();
                 spare.CopyChars(nextKey, 0, nextKey.Length);
-                builder.Add(spare.Get(), CharBuffer.Wrap(iter.CurrentValue()));
+                builder.Add(spare.Get(), CharBuffer.Wrap(iter.CurrentValue));
             }
 
             try

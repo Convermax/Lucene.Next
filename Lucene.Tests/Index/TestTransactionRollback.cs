@@ -19,7 +19,7 @@ public class TestTransactionRollback : LuceneTestCase
         for (IEnumerator<IndexCommit> iterator = commits.GetEnumerator(); iterator.MoveNext();)
         {
             IndexCommit commit = iterator.Current;
-            IDictionary<string, string> ud = commit.GetUserData();
+            IDictionary<string, string> ud = commit.UserData;
             if (ud.Count > 0)
             {
                 if (ud["index"].EndsWith(ids))
@@ -37,7 +37,7 @@ public class TestTransactionRollback : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
         Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("index", "Rolled back to 1-" + id);
-        w.SetLiveCommitData(data.EntrySet());
+        w.SetLiveCommitData(data.GetEntrySet());
         w.Dispose();
     }
 
@@ -60,12 +60,12 @@ public class TestTransactionRollback : LuceneTestCase
         // Perhaps not the most efficient approach but meets our
         // needs here.
         IBits liveDocs = MultiBits.GetLiveDocs(r);
-        StoredFields storedFields = r.StoredFields();
-        for (int i = 0; i < r.MaxDoc(); i++)
+        StoredFields storedFields = r.GetStoredFields();
+        for (int i = 0; i < r.MaxDoc; i++)
         {
             if (liveDocs == null || liveDocs[i])
             {
-                string sval = storedFields.Document(i)[FieldRecordId];
+                string sval = storedFields.GetDocument(i)[FieldRecordId];
                 if (sval != null)
                 {
                     int val = int.Parse(sval);
@@ -95,7 +95,7 @@ public class TestTransactionRollback : LuceneTestCase
             {
                 Dictionary<string, string> data = new Dictionary<string, string>();
                 data.Put("index", "records 1-" + currentRecordId);
-                w.SetLiveCommitData(data.EntrySet());
+                w.SetLiveCommitData(data.GetEntrySet());
                 w.Commit();
             }
         }
@@ -126,7 +126,7 @@ public class TestTransactionRollback : LuceneTestCase
         {
             foreach (IndexCommit commit in commits)
             {
-                IDictionary<string, string> userData = commit.GetUserData();
+                IDictionary<string, string> userData = commit.UserData;
                 if (userData.Count > 0)
                 {
                     // Label for a commit point is "Records 1-30"
@@ -164,7 +164,7 @@ public class TestTransactionRollback : LuceneTestCase
             // should not work:
             new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
             IndexReader r = DirectoryReader.Open(dir);
-            AssertEquals(100, r.NumDocs());
+            AssertEquals(100, r.NumDocs);
             r.Dispose();
         }
     }

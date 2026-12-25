@@ -80,18 +80,15 @@ public class ExtendableQueryParser : QueryParser
     /// Returns the extension field delimiter character.
     /// </summary>
     /// <returns>the extension field delimiter character.</returns>
-    public virtual char GetExtensionFieldDelimiter()
-    {
-        return extensions.GetExtensionFieldDelimiter();
-    }
+    public virtual char ExtensionFieldDelimiter => extensions.ExtensionFieldDelimiter;
 
     protected override Query GetFieldQuery(string field, string queryText, bool quoted)
     {
         Pair<string, string> splitExtensionField = this.extensions.SplitExtensionField(defaultField, field);
-        ParserExtension extension = this.extensions.GetExtension(splitExtensionField.cud);
+        ParserExtension extension = this.extensions.GetExtension(splitExtensionField.Cud);
         if (extension != null)
         {
-            return extension.Parse(new ExtensionQuery(this, splitExtensionField.cur, queryText));
+            return extension.Parse(new ExtensionQuery(this, splitExtensionField.Cur, queryText));
         }
 
         return base.GetFieldQuery(field, queryText, quoted);

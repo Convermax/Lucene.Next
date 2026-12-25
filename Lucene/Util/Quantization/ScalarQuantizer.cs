@@ -142,25 +142,13 @@ public class ScalarQuantizer
         }
     }
 
-    public virtual float GetLowerQuantile()
-    {
-        return minQuantile;
-    }
+    public virtual float LowerQuantile => minQuantile;
 
-    public virtual float GetUpperQuantile()
-    {
-        return maxQuantile;
-    }
+    public virtual float UpperQuantile => maxQuantile;
 
-    public virtual float GetConstantMultiplier()
-    {
-        return alpha * alpha;
-    }
+    public virtual float ConstantMultiplier => alpha * alpha;
 
-    public virtual byte GetBits()
-    {
-        return bits;
-    }
+    public virtual byte Bits => bits;
 
     public override string ToString()
     {
@@ -212,14 +200,14 @@ public class ScalarQuantizer
             return new ScalarQuantizer(0F, 0F, bits);
         }
 
-        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetIterator();
         if (confidenceInterval == 1F)
         {
             float min = float.PositiveInfinity;
             float max = float.NegativeInfinity;
             while (iterator.NextDoc() != NoMoreDocs)
             {
-                foreach (float v in floatVectorValues.VectorValue(iterator.Index()))
+                foreach (float v in floatVectorValues.GetVectorValue(iterator.Index))
                 {
                     min = Math.Min(min, v);
                     max = Math.Max(max, v);
@@ -229,7 +217,7 @@ public class ScalarQuantizer
             return new ScalarQuantizer(min, max, bits);
         }
 
-        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(ScratchSize, totalVectorCount)];
+        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension * Math.Min(ScratchSize, totalVectorCount)];
         int count = 0;
         double[] upperSum = new double[1];
         double[] lowerSum = new double[1];
@@ -243,7 +231,7 @@ public class ScalarQuantizer
             int i = 0;
             while (iterator.NextDoc() != NoMoreDocs)
             {
-                float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
+                float[] vectorValue = floatVectorValues.GetVectorValue(iterator.Index);
                 Array.Copy(vectorValue, 0, quantileGatheringScratch, i * vectorValue.Length, vectorValue.Length);
                 i++;
                 if (i == scratchSize)
@@ -272,9 +260,9 @@ public class ScalarQuantizer
                 index++;
             }
 
-            if (Asserts.Enabled && !(iterator.DocID() != NoMoreDocs))
+            if (Asserts.Enabled && !(iterator.DocID != NoMoreDocs))
                 throw new InvalidOperationException("iterator.DocID()!=NO_MORE_DOCS");
-            float[] vectorValue = floatVectorValues.VectorValue(iterator.Index());
+            float[] vectorValue = floatVectorValues.GetVectorValue(iterator.Index);
             Array.Copy(vectorValue, 0, quantileGatheringScratch, idx * vectorValue.Length, vectorValue.Length);
             idx++;
             if (idx == ScratchSize)
@@ -298,24 +286,24 @@ public class ScalarQuantizer
         }
 
         int sampleSize = Math.Min(totalVectorCount, 1000);
-        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension() * Math.Min(ScratchSize, totalVectorCount)];
+        float[] quantileGatheringScratch = new float[floatVectorValues.Dimension * Math.Min(ScratchSize, totalVectorCount)];
         int count = 0;
         double[] upperSum = new double[2];
         double[] lowerSum = new double[2];
         IList<float[]> sampledDocs = new List<float[]>(sampleSize);
         float[] confidenceIntervals = new float[]
         {
-            1 - Math.Min(32, floatVectorValues.Dimension() / 10F) / (floatVectorValues.Dimension() + 1),
-            1 - 1F / (floatVectorValues.Dimension() + 1)
+            1 - Math.Min(32, floatVectorValues.Dimension / 10F) / (floatVectorValues.Dimension + 1),
+            1 - 1F / (floatVectorValues.Dimension + 1)
         };
-        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetEnumerator();
+        KnnVectorValues.DocIndexIterator iterator = floatVectorValues.GetIterator();
         if (totalVectorCount <= sampleSize)
         {
             int scratchSize = Math.Min(ScratchSize, totalVectorCount);
             int i = 0;
             while (iterator.NextDoc() != NoMoreDocs)
             {
-                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, i);
+                GatherSample(floatVectorValues.GetVectorValue(iterator.Index), quantileGatheringScratch, sampledDocs, i);
                 i++;
                 if (i == scratchSize)
                 {
@@ -341,9 +329,9 @@ public class ScalarQuantizer
                     index++;
                 }
 
-                if (Asserts.Enabled && !(iterator.DocID() != NoMoreDocs))
+                if (Asserts.Enabled && !(iterator.DocID != NoMoreDocs))
                     throw new InvalidOperationException("iterator.DocID()!=NO_MORE_DOCS");
-                GatherSample(floatVectorValues.VectorValue(iterator.Index()), quantileGatheringScratch, sampledDocs, docidx);
+                GatherSample(floatVectorValues.GetVectorValue(iterator.Index), quantileGatheringScratch, sampledDocs, docidx);
                 docidx++;
                 if (docidx == ScratchSize)
                 {
@@ -517,13 +505,13 @@ public class ScalarQuantizer
         for (int i = 0; i < vectors.Count; i++)
         {
             HitQueue queue = queues[i];
-            ScoreDoc[] scoreDocs = new ScoreDoc[queue.Size()];
-            for (int j = queue.Size() - 1; j >= 0; j--)
+            ScoreDoc[] scoreDocs = new ScoreDoc[queue.Count];
+            for (int j = queue.Count - 1; j >= 0; j--)
             {
                 scoreDocs[j] = queue.Pop();
                 if (Asserts.Enabled && !(scoreDocs[j] != null))
                     throw new InvalidOperationException("scoreDocs[j]!=null");
-                meanAndVar.Add(scoreDocs[j].score);
+                meanAndVar.Add(scoreDocs[j].Score);
             }
 
             result.Add(new ScoreDocsAndScoreVariance(scoreDocs, meanAndVar.Var()));
@@ -607,7 +595,7 @@ public class ScalarQuantizer
         }
     }
 
-    private record ScoreDocsAndScoreVariance(ScoreDoc[] scoreDocs, float scoreVariance)
+    private record ScoreDocsAndScoreVariance(ScoreDoc[] ScoreDocs, float ScoreVariance)
     {
     }
 
@@ -665,21 +653,21 @@ public class ScalarQuantizer
         {
             corr.Reset();
             ScalarQuantizer quantizer = new ScalarQuantizer(lowerQuantile, upperQuantile, bits);
-            IScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(function, quantizer.GetConstantMultiplier(), quantizer.bits);
+            IScalarQuantizedVectorSimilarity scalarQuantizedVectorSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(function, quantizer.ConstantMultiplier, quantizer.bits);
             for (int i = 0; i < nearestNeighbors.Count; i++)
             {
                 float queryCorrection = quantizer.Quantize(vectors[i], query, function);
                 ScoreDocsAndScoreVariance scoreDocsAndScoreVariance = nearestNeighbors[i];
-                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.scoreDocs;
-                float scoreVariance = scoreDocsAndScoreVariance.scoreVariance;
+                ScoreDoc[] scoreDocs = scoreDocsAndScoreVariance.ScoreDocs;
+                float scoreVariance = scoreDocsAndScoreVariance.ScoreVariance;
                 // calculate the score for the vector against its nearest neighbors but with quantized
                 // scores now
                 errors.Reset();
                 foreach (ScoreDoc scoreDoc in scoreDocs)
                 {
-                    float vectorCorrection = quantizer.Quantize(vectors[scoreDoc.doc], vector, function);
+                    float vectorCorrection = quantizer.Quantize(vectors[scoreDoc.Doc], vector, function);
                     float qScore = scalarQuantizedVectorSimilarity.Score(query, queryCorrection, vector, vectorCorrection);
-                    errors.Add(qScore - scoreDoc.score);
+                    errors.Add(qScore - scoreDoc.Score);
                 }
 
                 corr.Add(1 - errors.Var() / scoreVariance);

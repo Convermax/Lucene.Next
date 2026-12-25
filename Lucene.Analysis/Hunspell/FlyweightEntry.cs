@@ -14,17 +14,17 @@ public abstract class FlyweightEntry
     /// <summary>
     /// whether this entry's root is title-cased
     /// </summary>
-    public abstract bool HasTitleCase();
+    public abstract bool HasTitleCase { get; }
 
     /// <summary>
     /// the dictionary root
     /// </summary>
-    public abstract CharsRef Root();
+    public abstract CharsRef Root { get; }
 
     /// <summary>
     /// the lower-case dictionary root
     /// </summary>
-    public abstract ICharSequence LowerCaseRoot();
+    public abstract ICharSequence LowerCaseRoot { get; }
 
     /// <summary>
     /// encoded form data for this entry

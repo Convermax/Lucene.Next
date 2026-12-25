@@ -61,19 +61,13 @@ internal class PorterStemmer
     /// <summary>
     /// Returns the length of the word resulting from the stemming process.
     /// </summary>
-    public virtual int GetResultLength()
-    {
-        return i;
-    }
+    public virtual int ResultLength => i;
 
     /// <summary>
     /// Returns a reference to a character buffer containing the results of the stemming process. You
-    /// also need to consult getResultLength() to determine the length of the result.
+    /// also need to consult ResultLength to determine the length of the result.
     /// </summary>
-    public virtual char[] GetResultBuffer()
-    {
-        return b;
-    }
+    public virtual char[] ResultBuffer => b;
 
     private bool Cons(int i)
     {
@@ -553,7 +547,7 @@ internal class PorterStemmer
 
     /// <summary>
     /// Stem a word contained in a char[]. Returns true if the stemming process resulted in a word
-    /// different from the input. You can retrieve the result with getResultLength()/getResultBuffer()
+    /// different from the input. You can retrieve the result with ResultLength/ResultBuffer
     /// or toString().
     /// </summary>
     public virtual bool Stem(char[] word)
@@ -564,7 +558,7 @@ internal class PorterStemmer
     /// <summary>
     /// Stem a word contained in a portion of a char[] array. Returns true if the stemming process
     /// resulted in a word different from the input. You can retrieve the result with
-    /// getResultLength()/getResultBuffer() or toString().
+    /// ResultLength/ResultBuffer or toString().
     /// </summary>
     public virtual bool Stem(char[] wordBuffer, int offset, int wordLen)
     {
@@ -582,7 +576,7 @@ internal class PorterStemmer
     /// <summary>
     /// Stem a word contained in a leading portion of a char[] array. Returns true if the stemming
     /// process resulted in a word different from the input. You can retrieve the result with
-    /// getResultLength()/getResultBuffer() or toString().
+    /// ResultLength/ResultBuffer or toString().
     /// </summary>
     public virtual bool Stem(char[] word, int wordLen)
     {
@@ -592,7 +586,7 @@ internal class PorterStemmer
     /// <summary>
     /// Stem the word placed into the Stemmer buffer through calls to add(). Returns true if the
     /// stemming process resulted in a word different from the input. You can retrieve the result with
-    /// getResultLength()/getResultBuffer() or toString().
+    /// ResultLength/ResultBuffer or toString().
     /// </summary>
     public virtual bool Stem()
     {

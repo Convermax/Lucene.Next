@@ -18,7 +18,7 @@ public class BaseTestCheckIndex : LuceneTestCase
             FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
-            customType.SetStoreTermVectorOffsets(true);
+            customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("field", "aaa" + i, customType));
             writer.AddDocument(doc);
         }
@@ -32,41 +32,41 @@ public class BaseTestCheckIndex : LuceneTestCase
         var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
-        checker.SetLevel(CheckIndexLevel.MinLevelForIntegrityChecks);
+        checker.Level = CheckIndexLevel.MinLevelForIntegrityChecks;
         if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
-        if (indexStatus.clean == false)
+        if (indexStatus.Clean == false)
         {
             JavaSystem.Out.Println("CheckIndex failed");
             JavaSystem.Out.Println(bos.ToString(Encoding.UTF8));
             Fail();
         }
 
-        CheckIndex.Status.SegmentInfoStatus seg = indexStatus.segmentInfos[0];
-        AssertTrue(seg.openReaderPassed);
-        AssertNotNull(seg.diagnostics);
-        AssertNotNull(seg.fieldNormStatus);
-        AssertNull(seg.fieldNormStatus.error);
-        AssertEquals(1, seg.fieldNormStatus.totFields);
-        AssertNotNull(seg.termIndexStatus);
-        AssertNull(seg.termIndexStatus.error);
-        AssertEquals(18, seg.termIndexStatus.termCount);
-        AssertEquals(18, seg.termIndexStatus.totFreq);
-        AssertEquals(18, seg.termIndexStatus.totPos);
-        AssertNotNull(seg.storedFieldStatus);
-        AssertNull(seg.storedFieldStatus.error);
-        AssertEquals(18, seg.storedFieldStatus.docCount);
-        AssertEquals(18, seg.storedFieldStatus.totFields);
-        AssertNotNull(seg.termVectorStatus);
-        AssertNull(seg.termVectorStatus.error);
-        AssertEquals(18, seg.termVectorStatus.docCount);
-        AssertEquals(18, seg.termVectorStatus.totVectors);
-        AssertNotNull(seg.diagnostics["java.runtime.version"]);
-        AssertTrue(seg.diagnostics.Count > 0);
+        CheckIndex.Status.SegmentInfoStatus seg = indexStatus.SegmentInfos[0];
+        AssertTrue(seg.OpenReaderPassed);
+        AssertNotNull(seg.Diagnostics);
+        AssertNotNull(seg.FieldNormStatus);
+        AssertNull(seg.FieldNormStatus.Error);
+        AssertEquals(1, seg.FieldNormStatus.TotFields);
+        AssertNotNull(seg.TermIndexStatus);
+        AssertNull(seg.TermIndexStatus.Error);
+        AssertEquals(18, seg.TermIndexStatus.TermCount);
+        AssertEquals(18, seg.TermIndexStatus.TotFreq);
+        AssertEquals(18, seg.TermIndexStatus.TotPos);
+        AssertNotNull(seg.StoredFieldStatus);
+        AssertNull(seg.StoredFieldStatus.Error);
+        AssertEquals(18, seg.StoredFieldStatus.DocCount);
+        AssertEquals(18, seg.StoredFieldStatus.TotFields);
+        AssertNotNull(seg.TermVectorStatus);
+        AssertNull(seg.TermVectorStatus.Error);
+        AssertEquals(18, seg.TermVectorStatus.DocCount);
+        AssertEquals(18, seg.TermVectorStatus.TotVectors);
+        AssertNotNull(seg.Diagnostics["java.runtime.version"]);
+        AssertTrue(seg.Diagnostics.Count > 0);
         IList<string> onlySegments = new List<string>();
         onlySegments.Add("_0");
-        AssertTrue(checker.DoCheckIndex(onlySegments).clean);
+        AssertTrue(checker.DoCheckIndex(onlySegments).Clean);
         checker.Dispose();
     }
 
@@ -93,7 +93,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
-        AssertTrue(indexStatus.clean);
+        AssertTrue(indexStatus.Clean);
         checker.Dispose();
         analyzer.Dispose();
     }
@@ -121,7 +121,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         if (Verbose)
             checker.SetInfoStream(JavaSystem.Out);
         CheckIndex.Status indexStatus = checker.DoCheckIndex();
-        AssertTrue(indexStatus.clean);
+        AssertTrue(indexStatus.Clean);
         checker.Dispose();
         analyzer.Dispose();
     }

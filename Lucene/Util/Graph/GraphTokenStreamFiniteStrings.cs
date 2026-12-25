@@ -32,8 +32,8 @@ public sealed class GraphTokenStreamFiniteStrings
                 throw new InvalidOperationException("ids!=null");
             this.pclass = pclass;
             this.ids = ids;
-            this.offset = ids.offset;
-            this.end = ids.offset + ids.length;
+            this.offset = ids.Offset;
+            this.end = ids.Offset + ids.Length;
         }
 
         public override bool IncrementToken()
@@ -41,7 +41,7 @@ public sealed class GraphTokenStreamFiniteStrings
             if (offset < end)
             {
                 ClearAttributes();
-                int id = ids.ints[offset];
+                int id = ids.Ints[offset];
                 this.pclass.tokens[id].CopyTo(this);
                 offset++;
                 return true;
@@ -72,11 +72,11 @@ public sealed class GraphTokenStreamFiniteStrings
         }
 
         det.GetNextTransition(transition);
-        int dest = transition.dest;
+        int dest = transition.Dest;
         for (int i = 1; i < numT; i++)
         {
             det.GetNextTransition(transition);
-            if (dest != transition.dest)
+            if (dest != transition.Dest)
             {
                 return true;
             }
@@ -95,7 +95,7 @@ public sealed class GraphTokenStreamFiniteStrings
         for (int i = 0; i < numT; i++)
         {
             det.GetNextTransition(transition);
-            tokens.AddAll(Arrays.AsList(this.tokens).SubList(transition.min, transition.max + 1));
+            tokens.AddAll(Arrays.AsList(this.tokens).SubList(transition.Min, transition.Max + 1));
         }
 
         return tokens;
@@ -106,7 +106,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public Term[] GetTerms(string field, int state)
     {
-        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)).GetBytesRef())).ToArray();
+        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute)).BytesRef)).ToArray();
     }
 
     /// <summary>
@@ -172,7 +172,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public int[] ArticulationPoints()
     {
-        if (det.GetNumStates() == 0)
+        if (det.NumStates == 0)
         {
             return new int[0];
         }
@@ -180,21 +180,21 @@ public sealed class GraphTokenStreamFiniteStrings
         //
         Automaton.Automaton.Builder undirect = new Automaton.Automaton.Builder();
         undirect.Copy(det);
-        for (int i = 0; i < det.GetNumStates(); i++)
+        for (int i = 0; i < det.NumStates; i++)
         {
             int numT = det.InitTransition(i, transition);
             for (int j = 0; j < numT; j++)
             {
                 det.GetNextTransition(transition);
-                undirect.AddTransition(transition.dest, i, transition.min);
+                undirect.AddTransition(transition.Dest, i, transition.Min);
             }
         }
 
-        int numStates = det.GetNumStates();
+        int numStates = det.NumStates;
         JavaBitSet visited = new JavaBitSet(numStates);
-        int[] depth = new int[det.GetNumStates()];
-        int[] low = new int[det.GetNumStates()];
-        int[] parent = new int[det.GetNumStates()];
+        int[] depth = new int[det.NumStates];
+        int[] low = new int[det.NumStates];
+        int[] parent = new int[det.NumStates];
         Arrays.Fill(parent, -1);
         IntArrayList points = new IntArrayList();
         ArticulationPointsRecurse(undirect.Finish(), 0, 0, depth, low, parent, visited, points);
@@ -217,7 +217,7 @@ public sealed class GraphTokenStreamFiniteStrings
         int gap = 0;
         while (@in.IncrementToken())
         {
-            int currentIncr = posIncAtt.GetPositionIncrement();
+            int currentIncr = posIncAtt.PositionIncrement;
             if (pos == -1 && currentIncr < 1)
             {
                 throw new InvalidOperationException("Malformed TokenStream, start token can't have increment less than 1");
@@ -236,7 +236,7 @@ public sealed class GraphTokenStreamFiniteStrings
                 gap = currentIncr - 1;
             }
 
-            int endPos = pos + posLengthAtt.GetPositionLength() + gap;
+            int endPos = pos + posLengthAtt.PositionLength + gap;
             while (state < endPos)
             {
                 state = builder.CreateState();
@@ -253,11 +253,11 @@ public sealed class GraphTokenStreamFiniteStrings
             pos += gap;
             // we always produce linear token graphs from getFiniteStrings(), so we need to adjust
             // posLength and posIncrement accordingly
-            tokens[id].AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)).SetPositionLength(1);
+            tokens[id].AddAttribute<IPositionLengthAttribute>(typeof(IPositionLengthAttribute)).PositionLength = 1;
             if (currentIncr == 0)
             {
                 // stacked token should have the same increment as original token at this position
-                tokens[id].AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)).SetPositionIncrement(prevIncr);
+                tokens[id].AddAttribute<IPositionIncrementAttribute>(typeof(IPositionIncrementAttribute)).PositionIncrement = prevIncr;
             }
 
             // only save last increment on non-zero increment in case we have multiple stacked tokens
@@ -288,12 +288,12 @@ public sealed class GraphTokenStreamFiniteStrings
         for (int i = 0; i < numT; i++)
         {
             a.GetNextTransition(t);
-            if (visited[t.dest] == false)
+            if (visited[t.Dest] == false)
             {
-                parent[t.dest] = state;
+                parent[t.Dest] = state;
                 if (d < MaxRecursionLevel)
                 {
-                    ArticulationPointsRecurse(a, t.dest, d + 1, depth, low, parent, visited, points);
+                    ArticulationPointsRecurse(a, t.Dest, d + 1, depth, low, parent, visited, points);
                 }
                 else
                 {
@@ -301,16 +301,16 @@ public sealed class GraphTokenStreamFiniteStrings
                 }
 
                 childCount++;
-                if (low[t.dest] >= depth[state])
+                if (low[t.Dest] >= depth[state])
                 {
                     isArticulation = true;
                 }
 
-                low[state] = Math.Min(low[state], low[t.dest]);
+                low[state] = Math.Min(low[state], low[t.Dest]);
             }
-            else if (t.dest != parent[state])
+            else if (t.Dest != parent[state])
             {
-                low[state] = Math.Min(low[state], depth[t.dest]);
+                low[state] = Math.Min(low[state], depth[t.Dest]);
             }
         }
 

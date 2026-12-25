@@ -43,10 +43,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
         this.manageSingleton = false;
     }
 
-    public virtual Directory GetDirectory()
-    {
-        return directory;
-    }
+    public virtual Directory Directory => directory;
 
     public virtual CombinedMergeScheduler GetCombinedMergeScheduler()
     {
@@ -152,10 +149,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                 this.directory = directory;
             }
 
-            public virtual Directory GetDirectory()
-            {
-                return this.directory;
-            }
+            public virtual Directory Directory => this.directory;
 
             public virtual MergePolicy.OneMerge GetNextMerge()
             {
@@ -167,10 +161,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                 this.@in.OnMergeFinished(merge);
             }
 
-            public virtual bool HasPendingMerges()
-            {
-                return this.@in.HasPendingMerges();
-            }
+            public virtual bool HasPendingMerges => this.@in.HasPendingMerges;
 
             public virtual void Merge(MergePolicy.OneMerge merge)
             {
@@ -197,7 +188,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                         {
                             // In case a merge thread is calling us, don't try to sync on
                             // itself, since that will never finish!
-                            if (t.IsAlive() && t != Thread.CurrentThread && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)t.mergeSource).GetDirectory().Equals(directory))
+                            if (t.IsAlive && t != Thread.CurrentThread && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)t.mergeSource).Directory.Equals(directory))
                             {
                                 toSync = t;
                                 break;

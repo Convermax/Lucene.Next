@@ -18,10 +18,7 @@ public class DoubleConstValueSource : ConstNumberSource
         this.lv = (long)constant;
     }
 
-    public override string Description()
-    {
-        return "const(" + JavaText.Format(constant) + ")";
-    }
+    public override string Description => "const(" + JavaText.Format(constant) + ")";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -62,7 +59,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description();
+            return this.pclass.Description;
         }
 
         private readonly DoubleConstValueSource pclass;
@@ -105,10 +102,7 @@ public class DoubleConstValueSource : ConstNumberSource
         return constant;
     }
 
-    public override Number GetNumber()
-    {
-        return constant;
-    }
+    public override Number Number => constant;
 
     public override bool GetBool()
     {

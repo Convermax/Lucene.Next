@@ -81,7 +81,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         }
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
         EnsureOpen();
         if (!files.TryGetValue(name, out FileEntry? file))
@@ -89,7 +89,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             throw new FileNotFoundException(name);
         }
 
-        return file.Length();
+        return file.Length;
     }
 
     public bool FileExists(string name)
@@ -192,10 +192,13 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             this.pclass = pclass;
         }
 
-        public long Length()
+        public long Length
         {
-            // We return 0 length until the IndexOutput is closed and flushed.
-            return Volatile.Read(ref cachedLength);
+            get
+            {
+                // We return 0 length until the IndexOutput is closed and flushed.
+                return Volatile.Read(ref cachedLength);
+            }
         }
 
         public IndexInput OpenInput()
@@ -221,7 +224,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), (output) =>
             {
                 content = outputToInput.Apply(fileName, output);
-                Volatile.Write(ref cachedLength, output.Size());
+                Volatile.Write(ref cachedLength, output.Count);
             });
         }
 

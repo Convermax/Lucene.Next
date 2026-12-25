@@ -84,10 +84,7 @@ public abstract class DocIdSetIterator
             return doc;
         }
 
-        public override long Cost()
-        {
-            return maxDoc - minDoc;
-        }
+        public override long Cost => maxDoc - minDoc;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
@@ -101,14 +98,11 @@ public abstract class DocIdSetIterator
             }
         }
 
-        public override int DocIDRunEnd()
-        {
-            return maxDoc;
-        }
+        public override int DocIDRunEnd => maxDoc;
     }
 
     /// <summary>
-    /// When returned by <see cref="NextDoc()"/>, <see cref="Advance(int)"/> and <see cref="DocID()"/> it means there
+    /// When returned by <see cref="NextDoc()"/>, <see cref="Advance(int)"/> and <see cref="DocID"/> it means there
     /// are no more docs in the iterator.
     /// </summary>
     public const int NoMoreDocs = int.MaxValue;
@@ -122,7 +116,7 @@ public abstract class DocIdSetIterator
     /// </list>
     /// </summary>
     /// <remarks>Since: 2.9</remarks>
-    public abstract int DocID();
+    public abstract int DocID { get; }
     /// <summary>
     /// Advances to the next document in the set and returns the doc it is currently on, or <see cref="NoMoreDocs"/> if there are no more docs in the set.<br/>
     /// <b>NOTE:</b> after the iterator has exhausted you should not call this method, as it may result
@@ -166,7 +160,7 @@ public abstract class DocIdSetIterator
     /// </summary>
     protected int SlowAdvance(int target)
     {
-        if (Asserts.Enabled && !(DocID() < target))
+        if (Asserts.Enabled && !(DocID < target))
             throw new InvalidOperationException("DocID()<target");
         int doc;
         do
@@ -186,7 +180,7 @@ public abstract class DocIdSetIterator
     /// may be a rough heuristic, hardcoded value, or otherwise completely inaccurate.
     /// </para>
     /// </summary>
-    public abstract long Cost();
+    public abstract long Cost { get; }
     /// <summary>
     /// <para>
     /// Load doc IDs into a <see cref="FixedBitSet"/>. This should behave exactly as if implemented as below,
@@ -198,7 +192,7 @@ public abstract class DocIdSetIterator
     /// }
     /// </code>
     /// <para>
-    /// <b>Note</b>: <c>offset</c> must be less than or equal to the <see cref="DocID()">current doc ID</see>. Behaviour is undefined if this iterator is unpositioned.
+    /// <b>Note</b>: <c>offset</c> must be less than or equal to the <see cref="DocID">current doc ID</see>. Behaviour is undefined if this iterator is unpositioned.
     /// </para>
     /// <para>
     /// <b>Note</b>: It is important not to clear bits from <c>bitSet</c> that may be already set.
@@ -210,9 +204,9 @@ public abstract class DocIdSetIterator
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
     public virtual void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
-        if (Asserts.Enabled && !(offset <= DocID()))
-            throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID() + " upTo=" + upTo);
-        for (int doc = DocID(); doc < upTo; doc = NextDoc())
+        if (Asserts.Enabled && !(offset <= DocID))
+            throw new InvalidOperationException("offset=" + offset + " docID()=" + DocID + " upTo=" + upTo);
+        for (int doc = DocID; doc < upTo; doc = NextDoc())
         {
             bitSet.Set(doc - offset);
         }
@@ -220,7 +214,7 @@ public abstract class DocIdSetIterator
 
     /// <summary>
     /// <para>
-    /// Copy doc IDs of this iterator into the given array, starting at the current <see cref="DocID()"/>
+    /// Copy doc IDs of this iterator into the given array, starting at the current <see cref="DocID"/>
     /// and stopping before <c>upTo</c>, and return the number of copied doc IDs. At most <c>docs.length</c> doc IDs are copied, so callers must call this method repeatedly in order to
     /// consume all doc IDs below <c>upTo</c>. Upon return, this iterator is positioned on the first
     /// doc ID that has not been copied.
@@ -248,7 +242,7 @@ public abstract class DocIdSetIterator
     public virtual int IntoArray(int upTo, int[] docs)
     {
         int size = 0;
-        for (int doc = DocID(); doc < upTo && size < docs.Length; doc = NextDoc())
+        for (int doc = DocID; doc < upTo && size < docs.Length; doc = NextDoc())
         {
             docs[size++] = doc;
         }
@@ -259,24 +253,21 @@ public abstract class DocIdSetIterator
     /// <summary>
     /// <para>
     /// Returns the end of the run of consecutive doc IDs that match this <see cref="DocIdSetIterator"/> and
-    /// that contains the current <see cref="DocID()"/>, that is: one plus the last doc ID of the run.
+    /// that contains the current <see cref="DocID"/>, that is: one plus the last doc ID of the run.
     /// </para>
     /// <list type="number">
-    /// <item><description>The returned doc is greater than <see cref="DocID()"/>.</description></item>
-    /// <item><description>All docs in range <c>[docID(), docIDRunEnd())</c> match this iterator.</description></item>
-    /// <item><description>The current position of this iterator is not affected by calling <see cref="DocIDRunEnd()"/>.</description></item>
+    /// <item><description>The returned doc is greater than <see cref="DocID"/>.</description></item>
+    /// <item><description>All docs in range <c>[docID(), DocIDRunEnd)</c> match this iterator.</description></item>
+    /// <item><description>The current position of this iterator is not affected by calling <see cref="DocIDRunEnd"/>.</description></item>
     /// </list>
     /// <para>
     /// <b>Note</b>: It is illegal to call this method when the iterator is exhausted or not
     /// positioned.
     /// </para>
     /// <para>
-    /// The default implementation assumes runs of a single doc ID and returns <see cref="DocID()"/>) +
+    /// The default implementation assumes runs of a single doc ID and returns <see cref="DocID"/>) +
     /// 1.
     /// </para>
     /// </summary>
-    public virtual int DocIDRunEnd()
-    {
-        return DocID() + 1;
-    }
+    public virtual int DocIDRunEnd => DocID + 1;
 }

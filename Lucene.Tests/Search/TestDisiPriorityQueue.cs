@@ -12,30 +12,30 @@ public class TestDisiPriorityQueue : LuceneTestCase
         DisiWrapper w2 = Wrapper(RandomDisi(r));
         DisiWrapper w3 = Wrapper(RandomDisi(r));
         DisiPriorityQueue pq = DisiPriorityQueue.OfMaxSize(2);
-        w1.doc = 1;
-        w2.doc = 0;
-        AssertNull(pq.Top());
-        AssertEquals(0, pq.Size());
+        w1.Doc = 1;
+        w2.Doc = 0;
+        AssertNull(pq.Top);
+        AssertEquals(0, pq.Count);
         AssertSame(w1, pq.Add(w1));
-        AssertSame(w1, pq.Top());
-        AssertEquals(1, pq.Size());
+        AssertSame(w1, pq.Top);
+        AssertEquals(1, pq.Count);
         AssertSame(w2, pq.Add(w2));
-        AssertSame(w2, pq.Top());
-        AssertEquals(2, pq.Size());
+        AssertSame(w2, pq.Top);
+        AssertEquals(2, pq.Count);
         ExpectThrows(typeof(InvalidOperationException), () => pq.Add(w3));
-        w2.doc = 1;
+        w2.Doc = 1;
         AssertSame(w2, pq.UpdateTop());
-        DisiWrapper topList = pq.TopList();
+        DisiWrapper topList = pq.GetTopList();
         AssertSame(w1, topList);
-        AssertSame(w2, topList.next);
-        AssertNull(topList.next.next);
-        w2.doc = 2;
+        AssertSame(w2, topList.Next);
+        AssertNull(topList.Next.Next);
+        w2.Doc = 2;
         AssertSame(w1, pq.UpdateTop());
-        topList = pq.TopList();
+        topList = pq.GetTopList();
         AssertSame(w1, topList);
-        AssertNull(topList.next);
+        AssertNull(topList.Next);
         AssertSame(w1, pq.Pop());
-        AssertSame(w2, pq.Top());
+        AssertSame(w2, pq.Top);
     }
 
     public virtual void TestRandom()
@@ -78,11 +78,11 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         while (pq.Count() > 0)
         {
-            Arrays.Sort(all, Comparator.ComparingInt<DisiWrapper>((w) => w.doc));
-            DisiWrapper top = pq.Top();
-            AssertEquals(all[0].doc, top.doc);
-            top.doc = top.iterator.NextDoc();
-            if (top.doc == DocIdSetIterator.NoMoreDocs)
+            Arrays.Sort(all, Comparator.ComparingInt<DisiWrapper>((w) => w.Doc));
+            DisiWrapper top = pq.Top;
+            AssertEquals(all[0].Doc, top.Doc);
+            top.Doc = top.Iterator.NextDoc();
+            if (top.Doc == DocIdSetIterator.NoMoreDocs)
             {
                 pq.Pop();
             }
@@ -96,7 +96,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     private static DisiWrapper Wrapper(DocIdSetIterator iterator)
     {
         Query q = new DummyQuery(iterator);
-        Scorer s = q.CreateWeight(null, ScoreMode.CompleteNoScores, 1.0F).Scorer(null);
+        Scorer s = q.CreateWeight(null, ScoreMode.CompleteNoScores, 1.0F).GetScorer(null);
         return new DisiWrapper(s, Random().NextBoolean());
     }
 
@@ -110,10 +110,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
         private int doc = -1;
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
@@ -137,10 +134,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
             return doc;
         }
 
-        public override long Cost()
-        {
-            return maxSize;
-        }
+        public override long Cost => maxSize;
 
         private readonly IEnumerator<int> randomInts;
         private readonly int maxSize;
@@ -178,7 +172,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
         {
-            public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+            public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
             {
                 var scorer = new ConstantScoreScorer(Score(), scoreMode, this.pclass.disi);
                 return new DefaultScorerSupplier(scorer);

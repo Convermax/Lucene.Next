@@ -25,18 +25,12 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// <summary>
     /// Returns how many sub-reader slices contain the current term. See <c>GetMatchArray</c>.
     /// </summary>
-    public int GetMatchCount()
-    {
-        return numTop;
-    }
+    public int MatchCount => numTop;
 
     /// <summary>
     /// Returns sub-reader slices positioned to the current term.
     /// </summary>
-    internal TermsEnumWithSlice[] GetMatchArray()
-    {
-        return top;
-    }
+    internal TermsEnumWithSlice[] MatchArray => top;
 
     /// <summary>
     /// Sole constructor.
@@ -52,16 +46,13 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         {
             subs[i] = new TermsEnumWithSlice(i, slices[i]);
             subDocs[i] = new MultiPostingsEnum.EnumWithSlice();
-            subDocs[i].slice = slices[i];
+            subDocs[i].Slice = slices[i];
         }
 
         currentSubs = new TermsEnumWithSlice[slices.Length];
     }
 
-    public override BytesRef Term()
-    {
-        return current;
-    }
+    public override BytesRef Term => current;
 
     /// <summary>
     /// The terms array must be newly created TermsEnum, ie <see cref="TermsEnum.Next"/> has not yet been
@@ -92,7 +83,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             }
         }
 
-        if (queue.Size() == 0)
+        if (queue.Count == 0)
         {
             return TermsEnum.Empty;
         }
@@ -125,7 +116,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // seek to the same spot.
             if (seekOpt)
             {
-                BytesRef curTerm = currentSubs[i].Term();
+                BytesRef curTerm = currentSubs[i].Term;
                 if (curTerm != null)
                 {
                     int cmp = term.CompareTo(curTerm);
@@ -155,8 +146,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             if (status)
             {
                 top[numTop++] = currentSubs[i];
-                current = currentSubs[i].Term();
-                if (Asserts.Enabled && !term.Equals(currentSubs[i].Term()))
+                current = currentSubs[i].Term;
+                if (Asserts.Enabled && !term.Equals(currentSubs[i].Term))
                     throw new InvalidOperationException("term.Equals(currentSubs[i].Term())");
             }
         }
@@ -190,7 +181,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // seek to the same spot.
             if (seekOpt)
             {
-                BytesRef curTerm = currentSubs[i].Term();
+                BytesRef curTerm = currentSubs[i].Term;
                 if (curTerm != null)
                 {
                     int cmp = term.CompareTo(curTerm);
@@ -220,14 +211,14 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             if (status == SeekStatus.Found)
             {
                 top[numTop++] = currentSubs[i];
-                current = currentSubs[i].Term();
+                current = currentSubs[i].Term;
                 queue.Add(currentSubs[i]);
             }
             else
             {
                 if (status == SeekStatus.NotFound)
                 {
-                    if (Asserts.Enabled && !(currentSubs[i].Term() != null))
+                    if (Asserts.Enabled && !(currentSubs[i].Term != null))
                         throw new InvalidOperationException("currentSubs[i].Term()!=null");
                     queue.Add(currentSubs[i]);
                 }
@@ -244,7 +235,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // at least one sub had exact match to the requested term
             return SeekStatus.Found;
         }
-        else if (queue.Size() > 0)
+        else if (queue.Count > 0)
         {
             // no sub had exact match, but at least one sub found
             // a term after the requested term -- advance to that
@@ -263,9 +254,12 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override long Ord()
+    public override long Ord
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private void PullTop()
@@ -275,7 +269,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         if (Asserts.Enabled && !(numTop == 0))
             throw new InvalidOperationException("numTop==0");
         numTop = queue.FillTop(top);
-        current = top[0].Term();
+        current = top[0].Term;
     }
 
     private void PushTop()
@@ -283,7 +277,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         // call next() on each top, and reorder queue
         for (int i = 0; i < numTop; i++)
         {
-            TermsEnumWithSlice top = queue.Top();
+            TermsEnumWithSlice top = queue.Top;
             if (top.Next() == null)
             {
                 queue.Pop();
@@ -317,7 +311,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         // restore queue
         PushTop();
         // gather equal top fields
-        if (queue.Size() > 0)
+        if (queue.Count > 0)
         {
             // TODO: we could maybe defer this somewhat costly operation until one of the APIs that
             // needs to see the top is invoked (docFreq, postings, etc.)
@@ -331,32 +325,38 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         return current;
     }
 
-    public override int DocFreq()
+    public override int DocFreq
     {
-        int sum = 0;
-        for (int i = 0; i < numTop; i++)
+        get
         {
-            sum += top[i].termsEnum.DocFreq();
-        }
+            int sum = 0;
+            for (int i = 0; i < numTop; i++)
+            {
+                sum += top[i].termsEnum.DocFreq;
+            }
 
-        return sum;
+            return sum;
+        }
     }
 
-    public override long TotalTermFreq()
+    public override long TotalTermFreq
     {
-        long sum = 0;
-        for (int i = 0; i < numTop; i++)
+        get
         {
-            long v = top[i].termsEnum.TotalTermFreq();
-            if (Asserts.Enabled && !(v != -1))
-                throw new InvalidOperationException("v!=-1");
-            sum += v;
-        }
+            long sum = 0;
+            for (int i = 0; i < numTop; i++)
+            {
+                long v = top[i].termsEnum.TotalTermFreq;
+                if (Asserts.Enabled && !(v != -1))
+                    throw new InvalidOperationException("v!=-1");
+                sum += v;
+            }
 
-        return sum;
+            return sum;
+        }
     }
 
-    public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+    public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
     {
         MultiPostingsEnum docsEnum;
         // Can only reuse if incoming enum is also a MultiDocsEnum
@@ -381,22 +381,22 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             TermsEnumWithSlice entry = top[i];
             if (Asserts.Enabled && !(entry.subIndex < docsEnum.subPostingsEnums.Length))
                 throw new InvalidOperationException(entry.subIndex + " vs " + docsEnum.subPostingsEnums.Length + "; " + subs.Length);
-            PostingsEnum subPostingsEnum = entry.termsEnum.Postings(docsEnum.subPostingsEnums[entry.subIndex], flags);
+            PostingsEnum subPostingsEnum = entry.termsEnum.GetPostings(docsEnum.subPostingsEnums[entry.subIndex], flags);
             if (Asserts.Enabled && !(subPostingsEnum != null))
                 throw new InvalidOperationException("subPostingsEnum!=null");
             docsEnum.subPostingsEnums[entry.subIndex] = subPostingsEnum;
-            subDocs[upto].postingsEnum = subPostingsEnum;
-            subDocs[upto].slice = entry.subSlice;
+            subDocs[upto].PostingsEnum = subPostingsEnum;
+            subDocs[upto].Slice = entry.subSlice;
             upto++;
         }
 
         return docsEnum.Reset(subDocs, upto);
     }
 
-    public override ImpactsEnum Impacts(int flags)
+    public override ImpactsEnum GetImpacts(int flags)
     {
         // implemented to not fail CheckIndex, but you shouldn't be using impacts on a slow reader
-        return new SlowImpactsEnum(Postings(null, flags));
+        return new SlowImpactsEnum(GetPostings(null, flags));
     }
 
     internal sealed class TermsEnumWithSlice : TermsEnumIndex
@@ -405,8 +405,8 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         public TermsEnumWithSlice(int index, ReaderSlice subSlice) : base(null, index)
         {
             this.subSlice = subSlice;
-            if (Asserts.Enabled && !(subSlice.length >= 0))
-                throw new InvalidOperationException("length=" + subSlice.length);
+            if (Asserts.Enabled && !(subSlice.Length >= 0))
+                throw new InvalidOperationException("length=" + subSlice.Length);
         }
 
         public override string ToString()
@@ -424,18 +424,18 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         }
 
         /// <summary>
-        /// Add the <c>Top()</c> slice as well as all slices that are positioned on the same term to
+        /// Add the <c>Top</c> slice as well as all slices that are positioned on the same term to
         /// <c>tops</c> and return how many of them there are.
         /// </summary>
         internal int FillTop(TermsEnumWithSlice[] tops)
         {
-            int size = Size();
+            int size = Count;
             if (size == 0)
             {
                 return 0;
             }
 
-            tops[0] = Top();
+            tops[0] = Top;
             int numTop = 1;
             stack[0] = 1;
             int stackLen = 1;
@@ -445,7 +445,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 int leftChild = index << 1;
                 for (int child = leftChild, end = Math.Min(size, leftChild + 1); child <= end; ++child)
                 {
-                    TermsEnumWithSlice te = (TermsEnumWithSlice)GetHeapArray()[child];
+                    TermsEnumWithSlice te = (TermsEnumWithSlice)HeapArray[child];
                     if (te.CompareTermTo(tops[0]) == 0)
                     {
                         tops[numTop++] = te;

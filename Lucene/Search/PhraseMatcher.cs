@@ -22,7 +22,7 @@ public abstract class PhraseMatcher
     /// <summary>
     /// Approximation that only matches documents that have all terms.
     /// </summary>
-    internal abstract DocIdSetIterator Approximation();
+    internal abstract DocIdSetIterator Approximation { get; }
     /// <summary>
     /// Approximation that is aware of impacts.
     /// </summary>
@@ -33,7 +33,7 @@ public abstract class PhraseMatcher
     /// </para>
     /// <para>
     /// This may be called before <see cref="ResetPositions()"/> to enable early termination of
-    /// non-competitive documents in <see cref="ScoreMode.TopScores"/> mode, as long as the <see cref="Approximation()"/> has been advanced to the target document. Implementations must lazily load
+    /// non-competitive documents in <see cref="ScoreMode.TopScores"/> mode, as long as the <see cref="Approximation"/> has been advanced to the target document. Implementations must lazily load
     /// any required state (e.g. term frequencies) on first access per document.
     /// </para>
     /// </summary>
@@ -58,25 +58,22 @@ public abstract class PhraseMatcher
     /// <summary>
     /// The start position of the current match
     /// </summary>
-    internal abstract int StartPosition();
+    internal abstract int StartPosition { get; }
     /// <summary>
     /// The end position of the current match
     /// </summary>
-    internal abstract int EndPosition();
+    internal abstract int EndPosition { get; }
     /// <summary>
     /// The start offset of the current match
     /// </summary>
-    internal abstract int StartOffset();
+    internal abstract int StartOffset { get; }
     /// <summary>
     /// The end offset of the current match
     /// </summary>
-    internal abstract int EndOffset();
+    internal abstract int EndOffset { get; }
     /// <summary>
     /// An estimate of the average cost of finding all matches on a document
     /// </summary>
-    /// <seealso cref="TwoPhaseIterator.MatchCost()"/>
-    public virtual float GetMatchCost()
-    {
-        return matchCost;
-    }
+    /// <seealso cref="TwoPhaseIterator.MatchCost"/>
+    public virtual float MatchCost => matchCost;
 }

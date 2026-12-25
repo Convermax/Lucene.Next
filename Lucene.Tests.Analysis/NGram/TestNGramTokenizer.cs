@@ -178,18 +178,18 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
                 AssertTrue(grams.IncrementToken());
                 AssertArrayEquals(ArrayUtil.CopyOfSubArray(codePoints, start, end), ToCodePoints(termAtt));
-                AssertEquals(1, posIncAtt.GetPositionIncrement());
-                AssertEquals(1, posLenAtt.GetPositionLength());
-                AssertEquals(offsets[start], offsetAtt.StartOffset());
-                AssertEquals(offsets[end], offsetAtt.EndOffset());
+                AssertEquals(1, posIncAtt.PositionIncrement);
+                AssertEquals(1, posLenAtt.PositionLength);
+                AssertEquals(offsets[start], offsetAtt.StartOffset);
+                AssertEquals(offsets[end], offsetAtt.EndOffset);
             continueNextGram:;
             }
         }
 
         AssertFalse(grams.IncrementToken());
         grams.End();
-        AssertEquals(s.Length, offsetAtt.StartOffset());
-        AssertEquals(s.Length, offsetAtt.EndOffset());
+        AssertEquals(s.Length, offsetAtt.StartOffset);
+        AssertEquals(s.Length, offsetAtt.EndOffset);
     }
 
     private sealed class AnonymousNGramTokenizer : NGramTokenizer

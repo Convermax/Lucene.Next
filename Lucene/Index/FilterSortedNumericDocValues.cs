@@ -28,15 +28,9 @@ public abstract class FilterSortedNumericDocValues : SortedNumericDocValues
         return @in.NextValue();
     }
 
-    public override int DocValueCount()
-    {
-        return @in.DocValueCount();
-    }
+    public override int DocValueCount => @in.DocValueCount;
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -48,8 +42,5 @@ public abstract class FilterSortedNumericDocValues : SortedNumericDocValues
         return @in.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

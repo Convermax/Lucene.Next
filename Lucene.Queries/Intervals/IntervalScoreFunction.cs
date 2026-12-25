@@ -30,7 +30,7 @@ internal abstract class IntervalScoreFunction
         return new SigmoidFunctionClass(pivot, exp);
     }
 
-    public abstract Similarity.SimScorer Scorer(float weight);
+    public abstract Similarity.SimScorer GetScorer(float weight);
     public abstract Explanation Explain(string interval, float weight, float sloppyFreq);
     public abstract override bool Equals(object other);
     public abstract override int GetHashCode();
@@ -43,7 +43,7 @@ internal abstract class IntervalScoreFunction
             this.pivot = pivot;
         }
 
-        public override Similarity.SimScorer Scorer(float weight)
+        public override Similarity.SimScorer GetScorer(float weight)
         {
             return new AnonymousSimScorer(this, weight);
         }
@@ -69,7 +69,7 @@ internal abstract class IntervalScoreFunction
 
         public override Explanation Explain(string interval, float weight, float sloppyFreq)
         {
-            float score = Scorer(weight).Score(sloppyFreq, 1L);
+            float score = GetScorer(weight).Score(sloppyFreq, 1L);
             return Explanation.Match(score, "Saturation function on interval frequency, computed as w * S / (S + k) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(sloppyFreq, "S, the sloppy frequency of the interval query " + interval));
         }
 
@@ -105,7 +105,7 @@ internal abstract class IntervalScoreFunction
             this.pivotPa = Math.Pow(pivot, a);
         }
 
-        public override Similarity.SimScorer Scorer(float weight)
+        public override Similarity.SimScorer GetScorer(float weight)
         {
             return new AnonymousSimScorer1(this, weight);
         }
@@ -131,7 +131,7 @@ internal abstract class IntervalScoreFunction
 
         public override Explanation Explain(string interval, float weight, float sloppyFreq)
         {
-            float score = Scorer(weight).Score(sloppyFreq, 1L);
+            float score = GetScorer(weight).Score(sloppyFreq, 1L);
             return Explanation.Match(score, "Sigmoid function on interval frequency, computed as w * S^a / (S^a + k^a) from:", Explanation.Match(weight, "w, weight of this function"), Explanation.Match(pivot, "k, pivot feature value that would give a score contribution equal to w/2"), Explanation.Match(a, "a, exponent, higher values make the function grow slower before k and faster after k"), Explanation.Match(sloppyFreq, "S, the sloppy frequency of the interval query " + interval));
         }
 

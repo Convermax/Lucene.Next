@@ -37,7 +37,7 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
 
     public override IQueryNode Process(IQueryNode queryTree)
     {
-        bool allowsLeadingWildcard = GetQueryConfigHandler()[ConfigurationKeys.AllowLeadingWildcard];
+        bool allowsLeadingWildcard = QueryConfigHandler[ConfigurationKeys.AllowLeadingWildcard];
         if (allowsLeadingWildcard != null)
         {
             if (!allowsLeadingWildcard)
@@ -53,12 +53,12 @@ public class AllowLeadingWildcardProcessor : QueryNodeProcessorImpl
     {
         if (node is WildcardQueryNode wildcardNode)
         {
-            if (!wildcardNode.GetText().IsEmpty())
+            if (!wildcardNode.Text.IsEmpty())
             {
                 // Validate if the wildcard was escaped
-                if (UnescapedCharSequence.WasEscaped(wildcardNode.GetText(), 0))
+                if (UnescapedCharSequence.WasEscaped(wildcardNode.Text, 0))
                     return node;
-                switch (wildcardNode.GetText().CharAt(0))
+                switch (wildcardNode.Text.CharAt(0))
                 {
                     case '*':
                     case '?':

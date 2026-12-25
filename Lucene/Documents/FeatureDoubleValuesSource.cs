@@ -32,11 +32,11 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
 
     public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
     {
-        Terms terms = Terms.GetTerms(ctx.Reader(), field);
-        TermsEnum termsEnum = terms.GetEnumerator();
+        Terms terms = Terms.GetTerms(ctx.Reader, field);
+        TermsEnum termsEnum = terms.GetIterator();
         if (termsEnum.SeekExact(featureName))
         {
-            PostingsEnum currentReaderPostingsValues = termsEnum.Postings(null, PostingsEnum.Freqs);
+            PostingsEnum currentReaderPostingsValues = termsEnum.GetPostings(null, PostingsEnum.Freqs);
             return new FeatureDoubleValues(currentReaderPostingsValues);
         }
         else
@@ -91,12 +91,12 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
 
         public override double DoubleValue()
         {
-            return FeatureField.DecodeFeatureValue(currentReaderPostingsValues.Freq());
+            return FeatureField.DecodeFeatureValue(currentReaderPostingsValues.Freq);
         }
 
         public override bool AdvanceExact(int doc)
         {
-            if (doc >= currentReaderPostingsValues.DocID() && (currentReaderPostingsValues.DocID() == doc || currentReaderPostingsValues.Advance(doc) == doc))
+            if (doc >= currentReaderPostingsValues.DocID && (currentReaderPostingsValues.DocID == doc || currentReaderPostingsValues.Advance(doc) == doc))
             {
                 return true;
             }

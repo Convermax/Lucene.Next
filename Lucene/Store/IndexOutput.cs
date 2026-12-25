@@ -41,10 +41,7 @@ public abstract class IndexOutput : DataOutput, IDisposable
     /// Returns the name used to create this <c>IndexOutput</c>. This is especially useful when using
     /// <see cref="Directory.CreateTempOutput"/>.
     /// </summary>
-    public virtual string GetName()
-    {
-        return name;
-    }
+    public virtual string Name => name;
 
     /// <summary>
     /// Closes this stream to further operations.
@@ -53,11 +50,11 @@ public abstract class IndexOutput : DataOutput, IDisposable
     /// <summary>
     /// Returns the current position in this file, where the next write will occur.
     /// </summary>
-    public abstract long GetFilePointer();
+    public abstract long FilePointer { get; }
     /// <summary>
     /// Returns the current checksum of bytes written so far
     /// </summary>
-    public abstract long GetChecksum();
+    public abstract long Checksum { get; }
     public override string ToString()
     {
         return resourceDescription;
@@ -73,7 +70,7 @@ public abstract class IndexOutput : DataOutput, IDisposable
     /// <seealso cref="AlignOffset(long, int)"/>
     public long AlignFilePointer(int alignmentBytes)
     {
-        long offset = GetFilePointer(), alignedOffset = AlignOffset(offset, alignmentBytes);
+        long offset = FilePointer, alignedOffset = AlignOffset(offset, alignmentBytes);
         int count = (int)(alignedOffset - offset);
         for (int i = 0; i < count; i++)
         {

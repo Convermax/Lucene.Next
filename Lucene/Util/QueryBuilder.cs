@@ -37,8 +37,8 @@ public class QueryBuilder
     /// </summary>
     public record TermAndBoost
     {
-        public BytesRef term;
-        public float boost;
+        public BytesRef Term;
+        public float Boost;
         /// <summary>
         /// Creates a new TermAndBoost
         /// </summary>
@@ -46,8 +46,8 @@ public class QueryBuilder
         /// <param name = "boost">the boost</param>
         public TermAndBoost(BytesRef term, float boost)
         {
-            this.boost = boost;
-            this.term = BytesRef.DeepCopyOf(term);
+            this.Boost = boost;
+            this.Term = BytesRef.DeepCopyOf(term);
         }
     }
 
@@ -155,7 +155,7 @@ public class QueryBuilder
     private BooleanQuery AddMinShouldMatchToBoolean(BooleanQuery query, float fraction)
     {
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.SetMinimumNumberShouldMatch((int)(fraction * query.Clauses().Count));
+        builder.SetMinimumNumberShouldMatch((int)(fraction * query.Clauses.Count));
         foreach (BooleanClause clause in query)
         {
             builder.Add(clause);
@@ -165,34 +165,17 @@ public class QueryBuilder
     }
 
     /// <summary>
-    /// Returns the analyzer.
+    /// Gets or sets the analyzer used to tokenize text.
     /// </summary>
-    /// <seealso cref="SetAnalyzer(Analyzer)"/>
-    public virtual Analyzer GetAnalyzer()
+    public virtual Analyzer Analyzer
     {
-        return analyzer;
-    }
-
-    /// <summary>
-    /// Sets the analyzer used to tokenize text.
-    /// </summary>
-    public virtual void SetAnalyzer(Analyzer analyzer)
-    {
-        this.analyzer = analyzer;
-    }
-
-    /// <summary>
-    /// Returns true if position increments are enabled.
-    /// </summary>
-    /// <seealso cref="SetEnablePositionIncrements(bool)"/>
-    public virtual bool GetEnablePositionIncrements()
-    {
-        return enablePositionIncrements;
+        get => analyzer;
+        set => this.analyzer = value;
     }
 
     /// <summary>
     /// <para>
-    /// Set to <c>true</c> to enable position increments in result query.
+    /// Gets or sets whether to enable position increments in result query.
     /// </para>
     /// <para>
     /// When set, result phrase and multi-phrase queries will be aware of position increments.
@@ -203,27 +186,20 @@ public class QueryBuilder
     /// Default: true.
     /// </para>
     /// </summary>
-    public virtual void SetEnablePositionIncrements(bool enable)
+    public virtual bool EnablePositionIncrements
     {
-        this.enablePositionIncrements = enable;
-    }
-
-    /// <summary>
-    /// Returns true if phrase query should be automatically generated for multi terms synonyms.
-    /// </summary>
-    /// <seealso cref="SetAutoGenerateMultiTermSynonymsPhraseQuery(bool)"/>
-    public virtual bool GetAutoGenerateMultiTermSynonymsPhraseQuery()
-    {
-        return autoGenerateMultiTermSynonymsPhraseQuery;
+        get => enablePositionIncrements;
+        set => this.enablePositionIncrements = value;
     }
 
     /// <summary>
     /// Set to <c>true</c> if phrase queries should be automatically generated for multi terms
     /// synonyms. Default: false.
     /// </summary>
-    public virtual void SetAutoGenerateMultiTermSynonymsPhraseQuery(bool enable)
+    public virtual bool AutoGenerateMultiTermSynonymsPhraseQuery
     {
-        this.autoGenerateMultiTermSynonymsPhraseQuery = enable;
+        get => autoGenerateMultiTermSynonymsPhraseQuery;
+        set => this.autoGenerateMultiTermSynonymsPhraseQuery = value;
     }
 
     /// <summary>
@@ -251,7 +227,7 @@ public class QueryBuilder
         // query based on the analysis chain.
         try
         {
-            TokenStream source = analyzer.TokenStream(field, queryText);
+            TokenStream source = analyzer.GetTokenStream(field, queryText);
             Query result;
             try
             {
@@ -276,18 +252,10 @@ public class QueryBuilder
     /// Enable or disable graph TokenStream processing (enabled by default).
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual void SetEnableGraphQueries(bool v)
+    public virtual bool EnableGraphQueries
     {
-        enableGraphQueries = v;
-    }
-
-    /// <summary>
-    /// Returns true if graph TokenStream processing is enabled (default).
-    /// </summary>
-    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual bool GetEnableGraphQueries()
-    {
-        return enableGraphQueries;
+        get => enableGraphQueries;
+        set => enableGraphQueries = value;
     }
 
     /// <summary>
@@ -325,7 +293,7 @@ public class QueryBuilder
                 while (stream.IncrementToken())
                 {
                     numTokens++;
-                    int positionIncrement = posIncAtt.GetPositionIncrement();
+                    int positionIncrement = posIncAtt.PositionIncrement;
                     if (positionIncrement != 0)
                     {
                         positionCount += positionIncrement;
@@ -335,7 +303,7 @@ public class QueryBuilder
                         hasSynonyms = true;
                     }
 
-                    int positionLength = posLenAtt.GetPositionLength();
+                    int positionLength = posLenAtt.PositionLength;
                     if (enableGraphQueries && positionLength > 1)
                     {
                         isGraph = true;
@@ -425,7 +393,7 @@ public class QueryBuilder
             throw new InvalidOperationException();
         }
 
-        return NewTermQuery(new Term(field, termAtt.GetBytesRef()), boostAtt.GetBoost());
+        return NewTermQuery(new Term(field, termAtt.BytesRef), boostAtt.Boost);
     }
 
     /// <summary>
@@ -439,7 +407,7 @@ public class QueryBuilder
         IList<TermAndBoost> terms = new List<TermAndBoost>();
         while (stream.IncrementToken())
         {
-            terms.Add(new TermAndBoost(termAtt.GetBytesRef(), boostAtt.GetBoost()));
+            terms.Add(new TermAndBoost(termAtt.BytesRef, boostAtt.Boost));
         }
 
         return NewSynonymQuery(field, terms.ToArray());
@@ -454,7 +422,7 @@ public class QueryBuilder
 
         if (current.Count == 1)
         {
-            q.Add(NewTermQuery(new Term(field, current[0].term), current[0].boost), @operator);
+            q.Add(NewTermQuery(new Term(field, current[0].Term), current[0].Boost), @operator);
         }
         else
         {
@@ -475,13 +443,13 @@ public class QueryBuilder
         stream.Reset();
         while (stream.IncrementToken())
         {
-            if (posIncrAtt.GetPositionIncrement() != 0)
+            if (posIncrAtt.PositionIncrement != 0)
             {
                 Add(field, q, currentQuery, @operator);
                 currentQuery.Clear();
             }
 
-            currentQuery.Add(new TermAndBoost(termAtt.GetBytesRef(), boostAtt.GetBoost()));
+            currentQuery.Add(new TermAndBoost(termAtt.BytesRef, boostAtt.Boost));
         }
 
         Add(field, q, currentQuery, @operator);
@@ -505,15 +473,15 @@ public class QueryBuilder
         {
             if (enablePositionIncrements)
             {
-                position += posIncrAtt.GetPositionIncrement();
+                position += posIncrAtt.PositionIncrement;
             }
             else
             {
                 position += 1;
             }
 
-            builder.Add(new Term(field, termAtt.GetBytesRef()), position);
-            phraseBoost *= boostAtt.GetBoost();
+            builder.Add(new Term(field, termAtt.BytesRef), position);
+            phraseBoost *= boostAtt.Boost;
         }
 
         PhraseQuery query = builder.Build();
@@ -539,7 +507,7 @@ public class QueryBuilder
         stream.Reset();
         while (stream.IncrementToken())
         {
-            int positionIncrement = posIncrAtt.GetPositionIncrement();
+            int positionIncrement = posIncrAtt.PositionIncrement;
             if (positionIncrement > 0 && multiTerms.Count > 0)
             {
                 if (enablePositionIncrements)
@@ -555,7 +523,7 @@ public class QueryBuilder
             }
 
             position += positionIncrement;
-            multiTerms.Add(new Term(field, termAtt.GetBytesRef()));
+            multiTerms.Add(new Term(field, termAtt.BytesRef));
         }
 
         if (enablePositionIncrements)
@@ -606,13 +574,13 @@ public class QueryBuilder
                 {
                     ITermToBytesRefAttribute t = s.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
                     IBoostAttribute b = s.AddAttribute<IBoostAttribute>(typeof(IBoostAttribute));
-                    return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
+                    return new TermAndBoost(t.BytesRef, b.Boost);
                 }).ToArray();
                 if (Asserts.Enabled && !(terms.Length > 0))
                     throw new InvalidOperationException("terms.length>0");
                 if (terms.Length == 1)
                 {
-                    positionalQuery = NewTermQuery(new Term(field, terms[0].term), terms[0].boost);
+                    positionalQuery = NewTermQuery(new Term(field, terms[0].Term), terms[0].Boost);
                 }
                 else
                 {
@@ -639,7 +607,7 @@ public class QueryBuilder
         public override Query Next()
         {
             TokenStream sidePath = sidePathsIterator.Next();
-            return this.pclass.CreateFieldQuery(sidePath, Occur.Must, field, this.pclass.GetAutoGenerateMultiTermSynonymsPhraseQuery(), 0);
+            return this.pclass.CreateFieldQuery(sidePath, Occur.Must, field, this.pclass.AutoGenerateMultiTermSynonymsPhraseQuery, 0);
         }
 
         private readonly QueryBuilder pclass;
@@ -706,7 +674,7 @@ public class QueryBuilder
         SynonymQuery.Builder builder = new SynonymQuery.Builder(field);
         foreach (TermAndBoost t in terms)
         {
-            builder.AddTerm(t.term, t.boost);
+            builder.AddTerm(t.Term, t.Boost);
         }
 
         return builder.Build();
@@ -730,9 +698,9 @@ public class QueryBuilder
         }
 
         BooleanQuery bq = builder.Build();
-        if (bq.Clauses().Count == 1)
+        if (bq.Clauses.Count == 1)
         {
-            return bq.Clauses()[0].query;
+            return bq.Clauses[0].Query;
         }
 
         return bq;

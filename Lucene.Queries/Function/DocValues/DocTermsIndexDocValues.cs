@@ -33,7 +33,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
         }
 
         lastDocID = doc;
-        int curDocID = termsIndex.DocID();
+        int curDocID = termsIndex.DocID;
         if (doc > curDocID)
         {
             curDocID = termsIndex.Advance(doc);
@@ -41,7 +41,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
 
         if (doc == curDocID)
         {
-            return termsIndex.OrdValue();
+            return termsIndex.OrdValue;
         }
         else
         {
@@ -60,10 +60,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
         return GetOrdForDoc(doc);
     }
 
-    public override int NumOrd()
-    {
-        return termsIndex.GetValueCount();
-    }
+    public override int NumOrd => termsIndex.ValueCount;
 
     public override bool BytesVal(int doc, BytesRefBuilder target)
     {
@@ -74,7 +71,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
         }
         else
         {
-            target.CopyBytes(termsIndex.LookupOrd(termsIndex.OrdValue()));
+            target.CopyBytes(termsIndex.LookupOrd(termsIndex.OrdValue));
             return true;
         }
     }
@@ -86,7 +83,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
             return null;
         }
 
-        BytesRef term = termsIndex.LookupOrd(termsIndex.OrdValue());
+        BytesRef term = termsIndex.LookupOrd(termsIndex.OrdValue);
         spareChars.CopyUTF8Bytes(term);
         return spareChars.ToString();
     }
@@ -158,7 +155,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + '=' + StrVal(doc);
+        return vs.Description + '=' + StrVal(doc);
     }
 
     public override ValueFiller GetValueFiller()
@@ -169,19 +166,16 @@ public abstract class DocTermsIndexDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueStr mval = new MutableValueStr();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
             int ord = this.pclass.GetOrdForDoc(doc);
-            mval.value.Clear();
-            mval.exists = ord >= 0;
-            if (mval.exists)
+            mval.Value.Clear();
+            mval.Exists = ord >= 0;
+            if (mval.Exists)
             {
-                mval.value.CopyBytes(this.pclass.termsIndex.LookupOrd(ord));
+                mval.Value.CopyBytes(this.pclass.termsIndex.LookupOrd(ord));
             }
         }
 
@@ -197,7 +191,7 @@ public abstract class DocTermsIndexDocValues : FunctionValues
     {
         try
         {
-            return Index.DocValues.GetSorted(context.Reader(), field);
+            return Index.DocValues.GetSorted(context.Reader, field);
         }
         catch (Exception e)
         {

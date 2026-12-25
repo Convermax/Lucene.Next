@@ -82,7 +82,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            Tokenizer tokenizer = new MockTokenizer(AttributeFactory(fieldName));
+            Tokenizer tokenizer = new MockTokenizer(GetAttributeFactory(fieldName));
             return new TokenStreamComponents(tokenizer);
         }
     }

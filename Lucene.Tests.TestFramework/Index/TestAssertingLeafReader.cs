@@ -21,9 +21,9 @@ public class TestAssertingLeafReader : LuceneTestCase
         w.DeleteDocuments(new Term("id", "0"));
         w.Dispose();
         IndexReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.Leaves().Count);
-        AssertEquals(2, r.MaxDoc());
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.Leaves.Count);
+        AssertEquals(2, r.MaxDoc);
+        AssertEquals(1, r.NumDocs);
         r = new AssertingDirectoryReader((DirectoryReader)r);
         IndexReader r2 = r;
         ThreadWrapper thread = new AnonymousThreadWrapper(r2);
@@ -36,9 +36,9 @@ public class TestAssertingLeafReader : LuceneTestCase
     {
         public override void Run()
         {
-            foreach (LeafReaderContext context in r2.Leaves())
+            foreach (LeafReaderContext context in r2.Leaves)
             {
-                bool dummy = context.Reader().GetLiveDocs()[0];
+                bool dummy = context.Reader.LiveDocs[0];
             }
         }
 

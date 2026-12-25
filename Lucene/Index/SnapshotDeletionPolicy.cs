@@ -61,9 +61,9 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             primary.OnInit(WrapCommits(commits));
             foreach (IndexCommit commit in commits)
             {
-                if (refCounts.ContainsKey(commit.GetGeneration()))
+                if (refCounts.ContainsKey(commit.Generation))
                 {
-                    indexCommits.Put(commit.GetGeneration(), commit);
+                    indexCommits.Put(commit.Generation, commit);
                 }
             }
 
@@ -82,7 +82,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     {
         lock (this)
         {
-            long gen = commit.GetGeneration();
+            long gen = commit.Generation;
             ReleaseGen(gen);
         }
     }
@@ -125,7 +125,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     {
         lock (this)
         {
-            long gen = ic.GetGeneration();
+            long gen = ic.Generation;
             int? refCount = refCounts.GetValueOrDefaultNullable(gen);
             int refCountInt;
             if (refCount == null)
@@ -191,17 +191,20 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
     /// <summary>
     /// Returns the total number of snapshots currently held.
     /// </summary>
-    public virtual int GetSnapshotCount()
+    public virtual int SnapshotCount
     {
-        lock (this)
+        get
         {
-            int total = 0;
-            foreach (int refCount in refCounts.Values())
+            lock (this)
             {
-                total += refCount;
-            }
+                int total = 0;
+                foreach (int refCount in refCounts.Values())
+                {
+                    total += refCount;
+                }
 
-            return total;
+                return total;
+            }
         }
     }
 
@@ -260,47 +263,26 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             {
                 // Suppress the delete request if this commit point is
                 // currently snapshotted.
-                if (!this.pclass.refCounts.ContainsKey(cp.GetGeneration()))
+                if (!this.pclass.refCounts.ContainsKey(cp.Generation))
                 {
                     cp.Delete();
                 }
             }
         }
 
-        public override Directory GetDirectory()
-        {
-            return cp.GetDirectory();
-        }
+        public override Directory Directory => cp.Directory;
 
-        public override ICollection<string> GetFileNames()
-        {
-            return cp.GetFileNames();
-        }
+        public override ICollection<string> FileNames => cp.FileNames;
 
-        public override long GetGeneration()
-        {
-            return cp.GetGeneration();
-        }
+        public override long Generation => cp.Generation;
 
-        public override string GetSegmentsFileName()
-        {
-            return cp.GetSegmentsFileName();
-        }
+        public override string SegmentsFileName => cp.SegmentsFileName;
 
-        public override IDictionary<string, string> GetUserData()
-        {
-            return cp.GetUserData();
-        }
+        public override IDictionary<string, string> UserData => cp.UserData;
 
-        public override bool IsDeleted()
-        {
-            return cp.IsDeleted();
-        }
+        public override bool IsDeleted => cp.IsDeleted;
 
-        public override int GetSegmentCount()
-        {
-            return cp.GetSegmentCount();
-        }
+        public override int SegmentCount => cp.SegmentCount;
 
         private readonly SnapshotDeletionPolicy pclass;
     }

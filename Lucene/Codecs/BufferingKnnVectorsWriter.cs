@@ -22,7 +22,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     public override IKnnFieldVectorsWriter AddField(FieldInfo fieldInfo)
     {
         IFieldWriter newField;
-        switch (fieldInfo.GetVectorEncoding())
+        switch (fieldInfo.VectorEncoding)
         {
             case VectorEncoding.Float32:
                 newField = new AnonymousFieldWriter(fieldInfo);
@@ -49,7 +49,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
         public override float[] CopyValue(float[] vectorValue)
         {
-            return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
+            return ArrayUtil.CopyOfSubArray(vectorValue, 0, FieldInfo.VectorDimension);
         }
     }
 
@@ -61,7 +61,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
 
         public override byte[] CopyValue(byte[] vectorValue)
         {
-            return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
+            return ArrayUtil.CopyOfSubArray(vectorValue, 0, FieldInfo.VectorDimension);
         }
     }
 
@@ -69,7 +69,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         public override short[] CopyValue(short[] vectorValue)
         {
-            return ArrayUtil.CopyOfSubArray(vectorValue, 0, fieldInfo.GetVectorDimension());
+            return ArrayUtil.CopyOfSubArray(vectorValue, 0, FieldInfo.VectorDimension);
         }
     }
 
@@ -77,22 +77,22 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     {
         foreach (IFieldWriter fieldData in fields)
         {
-            switch (fieldData.fieldInfo.GetVectorEncoding())
+            switch (fieldData.FieldInfo.VectorEncoding)
             {
                 case VectorEncoding.Float32:
-                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues(((FieldWriter<float[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
-                    FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
-                    WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
+                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues(((FieldWriter<float[]>)fieldData).vectors, fieldData.FieldInfo.VectorDimension, fieldData.DocsWithField);
+                    FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.DocsWithField, sortMap) : bufferedFloatVectorValues;
+                    WriteField(fieldData.FieldInfo, floatVectorValues, maxDoc);
                     break;
                 case VectorEncoding.Byte:
-                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues(((FieldWriter<byte[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
-                    ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
-                    WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
+                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues(((FieldWriter<byte[]>)fieldData).vectors, fieldData.FieldInfo.VectorDimension, fieldData.DocsWithField);
+                    ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.DocsWithField, sortMap) : bufferedByteVectorValues;
+                    WriteField(fieldData.FieldInfo, byteVectorValues, maxDoc);
                     break;
                 case VectorEncoding.Float16:
-                    BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues(((FieldWriter<short[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
-                    Float16VectorValues float16VectorValues = sortMap != null ? new SortingFloat16VectorValues(bufferedFloat16VectorValues, fieldData.docsWithField, sortMap) : bufferedFloat16VectorValues;
-                    WriteField(fieldData.fieldInfo, float16VectorValues, maxDoc);
+                    BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues(((FieldWriter<short[]>)fieldData).vectors, fieldData.FieldInfo.VectorDimension, fieldData.DocsWithField);
+                    Float16VectorValues float16VectorValues = sortMap != null ? new SortingFloat16VectorValues(bufferedFloat16VectorValues, fieldData.DocsWithField, sortMap) : bufferedFloat16VectorValues;
+                    WriteField(fieldData.FieldInfo, float16VectorValues, maxDoc);
                     break;
             }
         }
@@ -111,27 +111,21 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
         }
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return @delegate.Size();
-        }
+        public override int Count => @delegate.Count;
 
         public override SortingFloatVectorValues Copy()
         {
             throw new NotSupportedException();
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier();
         }
@@ -151,27 +145,21 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
         }
 
-        public override short[] VectorValue(int ord)
+        public override short[] GetVectorValue(int ord)
         {
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return @delegate.Size();
-        }
+        public override int Count => @delegate.Count;
 
         public override SortingFloat16VectorValues Copy()
         {
             throw new NotSupportedException();
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier.Get();
         }
@@ -190,58 +178,55 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             iteratorSupplier = SortingCodecReader.IteratorSupplier(@delegate, sortMap).Get;
         }
 
-        public override byte[] VectorValue(int ord)
+        public override byte[] GetVectorValue(int ord)
         {
-            return @delegate.VectorValue(ord);
+            return @delegate.GetVectorValue(ord);
         }
 
-        public override int Dimension()
-        {
-            return @delegate.Dimension();
-        }
+        public override int Dimension => @delegate.Dimension;
 
-        public override int Size()
-        {
-            return @delegate.Size();
-        }
+        public override int Count => @delegate.Count;
 
         public override SortingByteVectorValues Copy()
         {
             throw new NotSupportedException();
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iteratorSupplier.Get();
         }
     }
 
-    public override long RamBytesUsed()
+    public override long RamBytesUsed
     {
-        long total = 0;
-        foreach (IFieldWriter field in fields)
+        get
         {
-            total += field.RamBytesUsed();
-        }
+            long total = 0;
+            foreach (IFieldWriter @field in fields)
+            {
+                total += @field.RamBytesUsed;
+            }
 
-        return total;
+            return total;
+        }
     }
 
     public override IORunnable MergeOneField(FieldInfo fieldInfo, MergeState mergeState)
     {
-        switch (fieldInfo.GetVectorEncoding())
+        switch (fieldInfo.VectorEncoding)
         {
             case VectorEncoding.Float32:
                 FloatVectorValues floatVectorValues = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
-                WriteField(fieldInfo, floatVectorValues, mergeState.segmentInfo.MaxDoc());
+                WriteField(fieldInfo, floatVectorValues, mergeState.SegmentInfo.MaxDoc);
                 break;
             case VectorEncoding.Byte:
                 ByteVectorValues byteVectorValues = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
-                WriteField(fieldInfo, byteVectorValues, mergeState.segmentInfo.MaxDoc());
+                WriteField(fieldInfo, byteVectorValues, mergeState.SegmentInfo.MaxDoc);
                 break;
             case VectorEncoding.Float16:
                 Float16VectorValues float16VectorValues = MergedVectorValues.MergeFloat16VectorValues(fieldInfo, mergeState);
-                WriteField(fieldInfo, float16VectorValues, mergeState.segmentInfo.MaxDoc());
+                WriteField(fieldInfo, float16VectorValues, mergeState.SegmentInfo.MaxDoc);
                 break;
         }
 
@@ -264,16 +249,16 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
     protected abstract void WriteField(FieldInfo fieldInfo, ByteVectorValues byteVectorValues, int maxDoc);
     private abstract class FieldWriter<T> : KnnFieldVectorsWriter<T>, IFieldWriter
     {
-        public FieldInfo fieldInfo { get; private set; }
+        public FieldInfo FieldInfo { get; private set; }
         private readonly int dim;
-        public DocsWithFieldSet docsWithField { get; private set; }
+        public DocsWithFieldSet DocsWithField { get; private set; }
         internal readonly IList<T> vectors;
         private int lastDocID = -1;
         internal FieldWriter(FieldInfo fieldInfo)
         {
-            this.fieldInfo = fieldInfo;
-            this.dim = fieldInfo.GetVectorDimension();
-            this.docsWithField = new DocsWithFieldSet();
+            this.FieldInfo = fieldInfo;
+            this.dim = fieldInfo.VectorDimension;
+            this.DocsWithField = new DocsWithFieldSet();
             vectors = new List<T>();
         }
 
@@ -281,33 +266,36 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
         {
             if (docID == lastDocID)
             {
-                throw new ArgumentException("VectorValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+                throw new ArgumentException("VectorValuesField \"" + FieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
             }
 
             if (Asserts.Enabled && !(docID > lastDocID))
                 throw new InvalidOperationException("docID>lastDocID");
-            docsWithField.Add(docID);
+            DocsWithField.Add(docID);
             vectors.Add(CopyValue(value));
             lastDocID = docID;
         }
 
         public abstract override T CopyValue(T vectorValue);
-        public override long RamBytesUsed()
+        public override long RamBytesUsed
         {
-            if (vectors.IsEmpty())
+            get
             {
-                return 0;
-            }
+                if (vectors.IsEmpty())
+                {
+                    return 0;
+                }
 
-            return docsWithField.RamBytesUsed() + vectors.Count * (long)(RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + vectors.Count * (long)dim * fieldInfo.GetVectorEncoding().ByteSize();
+                return DocsWithField.RamBytesUsed + vectors.Count * (long)(RamUsageEstimator.NumBytesObjectRef + RamUsageEstimator.NumBytesArrayHeader) + vectors.Count * (long)dim * FieldInfo.VectorEncoding.ByteSize();
+            }
         }
     }
 
     private interface IFieldWriter : IKnnFieldVectorsWriter
     {
-        FieldInfo fieldInfo { get; }
-        DocsWithFieldSet docsWithField { get; }
-        long RamBytesUsed();
+        FieldInfo FieldInfo { get; }
+        DocsWithFieldSet DocsWithField { get; }
+        long RamBytesUsed { get; }
     }
 
     private class BufferedFloatVectorValues : FloatVectorValues
@@ -322,30 +310,24 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             this.vectors = vectors;
             this.dimension = dimension;
             this.docsWithField = docsWithField;
-            this.iterator = FromDISI(docsWithField.GetEnumerator());
+            this.iterator = FromDISI(docsWithField.GetIterator());
         }
 
-        public override int Dimension()
-        {
-            return dimension;
-        }
+        public override int Dimension => dimension;
 
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
         public override int OrdToDoc(int ord)
         {
             return ord;
         }
 
-        public override float[] VectorValue(int targetOrd)
+        public override float[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iterator;
         }
@@ -369,30 +351,24 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             this.vectors = vectors;
             this.dimension = dimension;
             this.docsWithField = docsWithField;
-            this.iterator = FromDISI(docsWithField.GetEnumerator());
+            this.iterator = FromDISI(docsWithField.GetIterator());
         }
 
-        public override int Dimension()
-        {
-            return dimension;
-        }
+        public override int Dimension => dimension;
 
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
         public override int OrdToDoc(int ord)
         {
             return ord;
         }
 
-        public override short[] VectorValue(int targetOrd)
+        public override short[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iterator;
         }
@@ -415,25 +391,19 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             this.vectors = vectors;
             this.dimension = dimension;
             this.docsWithField = docsWithField;
-            iterator = FromDISI(docsWithField.GetEnumerator());
+            iterator = FromDISI(docsWithField.GetIterator());
         }
 
-        public override int Dimension()
-        {
-            return dimension;
-        }
+        public override int Dimension => dimension;
 
-        public override int Size()
-        {
-            return vectors.Count;
-        }
+        public override int Count => vectors.Count;
 
-        public override byte[] VectorValue(int targetOrd)
+        public override byte[] GetVectorValue(int targetOrd)
         {
             return vectors[targetOrd];
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return iterator;
         }

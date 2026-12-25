@@ -12,7 +12,7 @@ public abstract class DocValuesIterator : DocIdSetIterator
     /// returns <c>target</c>.
     /// </para>
     /// <para>
-    /// Note: it is illegal to call <c>DocIdSetIterator.IntoBitSet</c> or <c>DocIdSetIterator.DocIDRunEnd()</c> when this method returns false.
+    /// Note: it is illegal to call <c>DocIdSetIterator.IntoBitSet</c> or <c>DocIdSetIterator.DocIDRunEnd</c> when this method returns false.
     /// </para>
     /// </summary>
     public abstract bool AdvanceExact(int target);

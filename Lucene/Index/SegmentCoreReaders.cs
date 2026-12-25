@@ -32,16 +32,16 @@ internal sealed class SegmentCoreReaders
     private readonly ISet<IndexReader.ClosedListener> coreClosedListeners = Collections.SynchronizedSet(new LinkedHashSet<IndexReader.ClosedListener>());
     internal SegmentCoreReaders(Directory dir, SegmentCommitInfo si, IOContext context)
     {
-        Codec codec = si.info.GetCodec();
+        Codec codec = si.Info.Codec;
         // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory:
         Directory cfsDir;
         try
         {
             try
             {
-                if (si.info.GetUseCompoundFile())
+                if (si.Info.UseCompoundFile)
                 {
-                    cfsDir = cfsReader = codec.CompoundFormat().GetCompoundReader(dir, si.info);
+                    cfsDir = cfsReader = codec.CompoundFormat.GetCompoundReader(dir, si.Info);
                 }
                 else
                 {
@@ -49,14 +49,14 @@ internal sealed class SegmentCoreReaders
                     cfsDir = dir;
                 }
 
-                segment = si.info.name;
-                coreFieldInfos = codec.FieldInfosFormat().Read(cfsDir, si.info, "", context);
-                SegmentReadState segmentReadState = new SegmentReadState(cfsDir, si.info, coreFieldInfos, context);
-                if (coreFieldInfos.HasPostings())
+                segment = si.Info.Name;
+                coreFieldInfos = codec.FieldInfosFormat.Read(cfsDir, si.Info, "", context);
+                SegmentReadState segmentReadState = new SegmentReadState(cfsDir, si.Info, coreFieldInfos, context);
+                if (coreFieldInfos.HasPostings)
                 {
-                    PostingsFormat format = codec.PostingsFormat();
+                    PostingsFormat format = codec.PostingsFormat;
                     // Ask codec for its Fields
-                    fields = format.FieldsProducer(segmentReadState);
+                    fields = format.GetFieldsProducer(segmentReadState);
                     if (Asserts.Enabled && !(fields != null))
                         throw new InvalidOperationException("fields!=null");
                 }
@@ -65,9 +65,9 @@ internal sealed class SegmentCoreReaders
                     fields = null;
                 }
 
-                if (coreFieldInfos.HasNorms())
+                if (coreFieldInfos.HasNorms)
                 {
-                    normsProducer = codec.NormsFormat().NormsProducer(segmentReadState);
+                    normsProducer = codec.NormsFormat.GetNormsProducer(segmentReadState);
                     if (Asserts.Enabled && !(normsProducer != null))
                         throw new InvalidOperationException("normsProducer!=null");
                 }
@@ -76,29 +76,29 @@ internal sealed class SegmentCoreReaders
                     normsProducer = null;
                 }
 
-                fieldsReaderOrig = si.info.GetCodec().StoredFieldsFormat().FieldsReader(cfsDir, si.info, coreFieldInfos, context);
-                if (coreFieldInfos.HasTermVectors())
+                fieldsReaderOrig = si.Info.Codec.StoredFieldsFormat.GetFieldsReader(cfsDir, si.Info, coreFieldInfos, context);
+                if (coreFieldInfos.HasTermVectors)
                 {
                     // open term vector files only as needed
-                    termVectorsReaderOrig = si.info.GetCodec().TermVectorsFormat().VectorsReader(cfsDir, si.info, coreFieldInfos, context);
+                    termVectorsReaderOrig = si.Info.Codec.TermVectorsFormat.GetVectorsReader(cfsDir, si.Info, coreFieldInfos, context);
                 }
                 else
                 {
                     termVectorsReaderOrig = null;
                 }
 
-                if (coreFieldInfos.HasPointValues())
+                if (coreFieldInfos.HasPointValues)
                 {
-                    pointsReader = codec.PointsFormat().FieldsReader(segmentReadState);
+                    pointsReader = codec.PointsFormat.GetFieldsReader(segmentReadState);
                 }
                 else
                 {
                     pointsReader = null;
                 }
 
-                if (coreFieldInfos.HasVectorValues())
+                if (coreFieldInfos.HasVectorValues)
                 {
-                    knnVectorsReader = codec.KnnVectorsFormat().FieldsReader(segmentReadState);
+                    knnVectorsReader = codec.KnnVectorsFormat.GetFieldsReader(segmentReadState);
                 }
                 else
                 {
@@ -122,10 +122,7 @@ internal sealed class SegmentCoreReaders
         cacheHelper = new AnonymousCacheHelper(this);
     }
 
-    internal int GetRefCount()
-    {
-        return @ref.Get();
-    }
+    internal int RefCount => @ref.Get();
 
     internal void IncRef()
     {
@@ -156,10 +153,7 @@ internal sealed class SegmentCoreReaders
     private sealed class AnonymousCacheHelper : IndexReader.ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public IndexReader.CacheKey GetKey()
-        {
-            return cacheKey;
-        }
+        public IndexReader.CacheKey Key => cacheKey;
 
         public void AddClosedListener(IndexReader.ClosedListener listener)
         {
@@ -173,16 +167,13 @@ internal sealed class SegmentCoreReaders
         }
     }
 
-    internal IndexReader.ICacheHelper GetCacheHelper()
-    {
-        return cacheHelper;
-    }
+    internal IndexReader.ICacheHelper CacheHelper => cacheHelper;
 
     private void NotifyCoreClosedListeners()
     {
         // Java holds the lock of the set meanwhile. A listener takes the lock of the query cache, which adds
         // listeners while it holds that lock, so the two could wait for each other.
-        IOUtils.ApplyToAll(coreClosedListeners, (l) => l(cacheHelper.GetKey()));
+        IOUtils.ApplyToAll(coreClosedListeners, (l) => l(cacheHelper.Key));
     }
 
     public override string ToString()

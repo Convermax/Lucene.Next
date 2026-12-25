@@ -21,7 +21,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         using (Directory dir = NewDirectory())
         {
             IndexWriterConfig iwc = new IndexWriterConfig();
-            Codec codec = iwc.GetCodec();
+            Codec codec = iwc.Codec;
             SegmentInfo si = new SegmentInfo(dir, Version.Latest, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
             AtomicInt32 numSeeks = new AtomicInt32();
             Directory trackingDir = new AnonymousFilterDirectory(dir, numSeeks);
@@ -34,18 +34,18 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             }
 
             consumer.Finish(numDocs);
-            si.SetMaxDoc(numDocs);
+            si.MaxDoc = numDocs;
             SegmentWriteState state = new SegmentWriteState(null, dir, si, new FieldInfos(new FieldInfo[0]), null, IOContext.Flush(new FlushInfo(numDocs, 10)));
             // Identity mapping: doc order is unchanged
             Sorter.DocMap identityMap = new AnonymousDocMap(numDocs);
             consumer.Flush(state, identityMap);
-            using (StoredFieldsReader reader = codec.StoredFieldsFormat().FieldsReader(dir, si, state.fieldInfos, IOContext.Readonce))
+            using (StoredFieldsReader reader = codec.StoredFieldsFormat.GetFieldsReader(dir, si, state.FieldInfos, IOContext.Readonce))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Document document = reader.Document(i);
+                    Document document = reader.GetDocument(i);
                     AssertNotNull(document);
-                    AssertTrue(document.GetFields().IsEmpty());
+                    AssertTrue(document.Fields.IsEmpty());
                 }
             }
 
@@ -101,10 +101,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             return docID;
         }
 
-        public override int Size()
-        {
-            return numDocs;
-        }
+        public override int Count => numDocs;
 
         private readonly int numDocs;
         public AnonymousDocMap(int numDocs)
@@ -143,7 +140,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         AssertEquals(4, tempIndexOpens.Count); // fdx, fdt, tvx and tvd
         foreach (IOContext context in tempIndexOpens)
         {
-            AssertThat(context.Hints(), HasItems<object>(ReadOnceHint.Instance, DataAccessHint.Random));
+            AssertThat(context.Hints, HasItems<object>(ReadOnceHint.Instance, DataAccessHint.Random));
         }
     }
 

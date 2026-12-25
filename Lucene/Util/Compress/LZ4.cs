@@ -368,8 +368,8 @@ public sealed class LZ4
     {
         internal abstract void Set(int offset, int value);
         internal abstract int GetAndSet(int offset, int value);
-        internal abstract int GetBitsPerValue();
-        internal abstract int Size();
+        internal abstract int BitsPerValue { get; }
+        internal abstract int Count { get; }
         internal int this[int index]
         {
             set { Set(index, value); }
@@ -402,15 +402,9 @@ public sealed class LZ4
             return prev;
         }
 
-        internal override int GetBitsPerValue()
-        {
-            return (sizeof(short) * 8);
-        }
+        internal override int BitsPerValue => (sizeof(short) * 8);
 
-        internal override int Size()
-        {
-            return table.Length;
-        }
+        internal override int Count => table.Length;
     }
 
     /// <summary>
@@ -436,15 +430,9 @@ public sealed class LZ4
             return prev;
         }
 
-        internal override int GetBitsPerValue()
-        {
-            return (sizeof(int) * 8);
-        }
+        internal override int BitsPerValue => (sizeof(int) * 8);
 
-        internal override int Size()
-        {
-            return table.Length;
-        }
+        internal override int Count => table.Length;
     }
 
     /// <summary>
@@ -483,7 +471,7 @@ public sealed class LZ4
 
             int bitsPerOffsetLog = 32 - Integer.NumberOfLeadingZeros(bitsPerOffset - 1);
             hashLog = MemoryUsage + 3 - bitsPerOffsetLog;
-            if (hashTable == null || hashTable.Size() < 1 << hashLog || hashTable.GetBitsPerValue() < bitsPerOffset)
+            if (hashTable == null || hashTable.Count < 1 << hashLog || hashTable.BitsPerValue < bitsPerOffset)
             {
                 if (bitsPerOffset > (sizeof(short) * 8))
                 {

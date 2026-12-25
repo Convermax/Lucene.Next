@@ -84,7 +84,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// </summary>
     public virtual void SetAccept(int state, bool accept)
     {
-        Objects.CheckIndex(state, GetNumStates());
+        Objects.CheckIndex(state, NumStates);
         isAccept[state] = accept;
     }
 
@@ -94,7 +94,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// </summary>
     public virtual Transition[][] GetSortedTransitions()
     {
-        int numStates = GetNumStates();
+        int numStates = NumStates;
         Transition[][] transitions = new Transition[numStates][];
         for (int s = 0; s < numStates; s++)
         {
@@ -120,10 +120,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// </para>
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release. This method signature may change in the future</remarks>
-    public virtual JavaBitSet GetAcceptStates()
-    {
-        return isAccept;
-    }
+    public virtual JavaBitSet AcceptStates => isAccept;
 
     /// <summary>
     /// Returns true if this state is an accept state.
@@ -189,7 +186,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         for (int i = 0; i < count; i++)
         {
             GetNextTransition(t);
-            AddTransition(source, t.dest, t.min, t.max);
+            AddTransition(source, t.Dest, t.Min, t.Max);
         }
 
         if (IsAccept(dest))
@@ -205,7 +202,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     public virtual void Copy(Automaton other)
     {
         // Bulk copy and then fixup the state pointers:
-        int stateOffset = GetNumStates();
+        int stateOffset = NumStates;
         states = ArrayUtil.Grow(states, nextState + other.nextState);
         Array.Copy(other.states, 0, states, nextState, other.nextState);
         for (int i = 0; i < other.nextState; i += 2)
@@ -217,8 +214,8 @@ public class Automaton : IAccountable, ITransitionAccessor
         }
 
         nextState += other.nextState;
-        int otherNumStates = other.GetNumStates();
-        JavaBitSet otherAcceptStates = other.GetAcceptStates();
+        int otherNumStates = other.NumStates;
+        JavaBitSet otherAcceptStates = other.AcceptStates;
         int state = 0;
         while (state < otherNumStates && (state = otherAcceptStates.NextSetBit(state)) != -1)
         {
@@ -335,10 +332,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// Returns true if this automaton is deterministic (for ever state there is only one transition
     /// for each label).
     /// </summary>
-    public virtual bool IsDeterministic()
-    {
-        return deterministic;
-    }
+    public virtual bool IsDeterministic => deterministic;
 
     /// <summary>
     /// Finishes the current state; call this once you are done adding transitions for a state. This is
@@ -358,24 +352,18 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// <summary>
     /// How many states this automaton has.
     /// </summary>
-    public virtual int GetNumStates()
-    {
-        return nextState / 2;
-    }
+    public virtual int NumStates => nextState / 2;
 
     /// <summary>
     /// How many transitions this automaton has.
     /// </summary>
-    public virtual int GetNumTransitions()
-    {
-        return nextTransition / 3;
-    }
+    public virtual int NumTransitions => nextTransition / 3;
 
     public virtual int GetNumTransitions(int state)
     {
         if (Asserts.Enabled && !(state >= 0))
             throw new InvalidOperationException("state>=0");
-        if (Asserts.Enabled && !(state < GetNumStates()))
+        if (Asserts.Enabled && !(state < NumStates))
             throw new InvalidOperationException("state<GetNumStates()");
         int count = states[2 * state + 1];
         if (count == -1)
@@ -587,7 +575,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     {
         if (Asserts.Enabled && !(state < nextState / 2))
             throw new InvalidOperationException("state=" + state + " nextState=" + nextState);
-        t.source = state;
+        t.Source = state;
         t.transitionUpto = states[2 * state];
         return GetNumTransitions(state);
     }
@@ -595,20 +583,20 @@ public class Automaton : IAccountable, ITransitionAccessor
     public virtual void GetNextTransition(Transition t)
     {
         // Make sure there is still a transition left:
-        if (Asserts.Enabled && !((t.transitionUpto + 3 - states[2 * t.source]) <= 3 * states[2 * t.source + 1]))
+        if (Asserts.Enabled && !((t.transitionUpto + 3 - states[2 * t.Source]) <= 3 * states[2 * t.Source + 1]))
             throw new InvalidOperationException("(t.transitionUpto+3-states[2*t.source])<=3*states[2*t.source+1]");
         // Make sure transitions are in fact sorted:
         if (Asserts.Enabled && !TransitionSorted(t))
             throw new InvalidOperationException("TransitionSorted(t)");
-        t.dest = transitions[t.transitionUpto++];
-        t.min = transitions[t.transitionUpto++];
-        t.max = transitions[t.transitionUpto++];
+        t.Dest = transitions[t.transitionUpto++];
+        t.Min = transitions[t.transitionUpto++];
+        t.Max = transitions[t.transitionUpto++];
     }
 
     private bool TransitionSorted(Transition t)
     {
         int upto = t.transitionUpto;
-        if (upto == states[2 * t.source])
+        if (upto == states[2 * t.Source])
         {
             // Transition isn't initialized yet (this is the first transition); don't check:
             return true;
@@ -617,31 +605,31 @@ public class Automaton : IAccountable, ITransitionAccessor
         int nextDest = transitions[upto];
         int nextMin = transitions[upto + 1];
         int nextMax = transitions[upto + 2];
-        if (nextMin > t.min)
+        if (nextMin > t.Min)
         {
             return true;
         }
-        else if (nextMin < t.min)
+        else if (nextMin < t.Min)
         {
             return false;
         }
 
         // Min is equal, now test max:
-        if (nextMax > t.max)
+        if (nextMax > t.Max)
         {
             return true;
         }
-        else if (nextMax < t.max)
+        else if (nextMax < t.Max)
         {
             return false;
         }
 
         // Max is also equal, now test dest:
-        if (nextDest > t.dest)
+        if (nextDest > t.Dest)
         {
             return true;
         }
-        else if (nextDest < t.dest)
+        else if (nextDest < t.Dest)
         {
             return false;
         }
@@ -653,10 +641,10 @@ public class Automaton : IAccountable, ITransitionAccessor
     public virtual void GetTransition(int state, int index, Transition t)
     {
         int i = states[2 * state] + 3 * index;
-        t.source = state;
-        t.dest = transitions[i++];
-        t.min = transitions[i++];
-        t.max = transitions[i++];
+        t.Source = state;
+        t.Dest = transitions[i++];
+        t.Min = transitions[i++];
+        t.Max = transitions[i++];
     }
 
     internal static void AppendCharString(int c, StringBuilder b)
@@ -710,7 +698,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         b.Append("digraph Automaton {\n");
         b.Append("  rankdir = LR\n");
         b.Append("  node [width=0.2, height=0.2, fontsize=8]\n");
-        int numStates = GetNumStates();
+        int numStates = NumStates;
         if (numStates > 0)
         {
             b.Append("  initial [shape=plaintext,label=\"\"]\n");
@@ -738,18 +726,18 @@ public class Automaton : IAccountable, ITransitionAccessor
             {
                 GetNextTransition(t);
                 // System.out.println("  t.nextTrans=" + t.transitionUpto + " t=" + t);
-                if (Asserts.Enabled && !(t.max >= t.min))
+                if (Asserts.Enabled && !(t.Max >= t.Min))
                     throw new InvalidOperationException("t.max>=t.min");
                 b.Append("  ");
                 b.Append(state);
                 b.Append(" -> ");
-                b.Append(t.dest);
+                b.Append(t.Dest);
                 b.Append(" [label=\"");
-                AppendCharString(t.min, b);
-                if (t.max != t.min)
+                AppendCharString(t.Min, b);
+                if (t.Max != t.Min)
                 {
                     b.Append('-');
-                    AppendCharString(t.max, b);
+                    AppendCharString(t.Max, b);
                 }
 
                 b.Append("\"]\n"); // System.out.println("  t=" + t);
@@ -821,7 +809,7 @@ public class Automaton : IAccountable, ITransitionAccessor
     /// <returns>The destination state; or -1 if no matching outgoing transition.</returns>
     public virtual int Next(Transition transition, int label)
     {
-        return Next(transition.source, transition.transitionUpto, label, transition);
+        return Next(transition.Source, transition.transitionUpto, label, transition);
     }
 
     /// <summary>
@@ -868,9 +856,9 @@ public class Automaton : IAccountable, ITransitionAccessor
                     int trdestState = transitions[transitionIndex];
                     if (transition != null)
                     {
-                        transition.dest = trdestState;
-                        transition.min = minLabel;
-                        transition.max = maxLabel;
+                        transition.Dest = trdestState;
+                        transition.Min = minLabel;
+                        transition.Max = maxLabel;
                         transition.transitionUpto = mid;
                     }
 
@@ -882,7 +870,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         int destState = -1;
         if (transition != null)
         {
-            transition.dest = destState;
+            transition.Dest = destState;
             transition.transitionUpto = low;
         }
 
@@ -1143,7 +1131,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         /// </summary>
         public virtual void SetAccept(int state, bool accept)
         {
-            Objects.CheckIndex(state, GetNumStates());
+            Objects.CheckIndex(state, NumStates);
             this.isAccept[state] = accept;
         }
 
@@ -1158,18 +1146,15 @@ public class Automaton : IAccountable, ITransitionAccessor
         /// <summary>
         /// How many states this automaton has.
         /// </summary>
-        public virtual int GetNumStates()
-        {
-            return nextState;
-        }
+        public virtual int NumStates => nextState;
 
         /// <summary>
         /// Copies over all states/transitions from other.
         /// </summary>
         public virtual void Copy(Automaton other)
         {
-            int offset = GetNumStates();
-            int otherNumStates = other.GetNumStates();
+            int offset = NumStates;
+            int otherNumStates = other.NumStates;
             // Copy all states
             CopyStates(other);
             // Copy all transitions
@@ -1180,7 +1165,7 @@ public class Automaton : IAccountable, ITransitionAccessor
                 for (int i = 0; i < count; i++)
                 {
                     other.GetNextTransition(t);
-                    AddTransition(offset + s, offset + t.dest, t.min, t.max);
+                    AddTransition(offset + s, offset + t.Dest, t.Min, t.Max);
                 }
             }
         }
@@ -1190,7 +1175,7 @@ public class Automaton : IAccountable, ITransitionAccessor
         /// </summary>
         public virtual void CopyStates(Automaton other)
         {
-            int otherNumStates = other.GetNumStates();
+            int otherNumStates = other.NumStates;
             for (int s = 0; s < otherNumStates; s++)
             {
                 int newState = CreateState();
@@ -1199,9 +1184,12 @@ public class Automaton : IAccountable, ITransitionAccessor
         }
     }
 
-    public virtual long RamBytesUsed()
+    public virtual long RamBytesUsed
     {
-        // TODO: BitSet RAM usage (isAccept.size()/8) isn't fully accurate...
-        return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.SizeOf(states) + RamUsageEstimator.SizeOf(transitions) + RamUsageEstimator.NumBytesObjectHeader + (isAccept.Count() / 8) + RamUsageEstimator.NumBytesObjectRef + 2L * RamUsageEstimator.NumBytesObjectRef + 3 * sizeof(int) + 1;
+        get
+        {
+            // TODO: BitSet RAM usage (isAccept.size()/8) isn't fully accurate...
+            return RamUsageEstimator.NumBytesObjectHeader + RamUsageEstimator.SizeOf(states) + RamUsageEstimator.SizeOf(transitions) + RamUsageEstimator.NumBytesObjectHeader + (isAccept.Count / 8) + RamUsageEstimator.NumBytesObjectRef + 2L * RamUsageEstimator.NumBytesObjectRef + 3 * sizeof(int) + 1;
+        }
     }
 }

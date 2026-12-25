@@ -28,19 +28,19 @@ public class Line : LatLonGeometry
     /// <summary>
     /// minimum latitude of this line's bounding box
     /// </summary>
-    public readonly double minLat;
+    public readonly double MinLat;
     /// <summary>
     /// maximum latitude of this line's bounding box
     /// </summary>
-    public readonly double maxLat;
+    public readonly double MaxLat;
     /// <summary>
     /// minimum longitude of this line's bounding box
     /// </summary>
-    public readonly double minLon;
+    public readonly double MinLon;
     /// <summary>
     /// maximum longitude of this line's bounding box
     /// </summary>
-    public readonly double maxLon;
+    public readonly double MaxLon;
     /// <summary>
     /// Creates a new Line from the supplied latitude/longitude array.
     /// </summary>
@@ -83,19 +83,16 @@ public class Line : LatLonGeometry
 
         this.lats = (double[])lats.Clone();
         this.lons = (double[])lons.Clone();
-        this.minLat = minLat;
-        this.maxLat = maxLat;
-        this.minLon = minLon;
-        this.maxLon = maxLon;
+        this.MinLat = minLat;
+        this.MaxLat = maxLat;
+        this.MinLon = minLon;
+        this.MaxLon = maxLon;
     }
 
     /// <summary>
     /// returns the number of vertex points
     /// </summary>
-    public virtual int NumPoints()
-    {
-        return lats.Length;
-    }
+    public virtual int NumPoints => lats.Length;
 
     /// <summary>
     /// Returns latitude value at given index
@@ -116,18 +113,12 @@ public class Line : LatLonGeometry
     /// <summary>
     /// Returns a copy of the internal latitude array
     /// </summary>
-    public virtual double[] GetLats()
-    {
-        return (double[])lats.Clone();
-    }
+    public virtual double[] Lats => (double[])lats.Clone();
 
     /// <summary>
     /// Returns a copy of the internal longitude array
     /// </summary>
-    public virtual double[] GetLons()
-    {
-        return (double[])lons.Clone();
-    }
+    public virtual double[] Lons => (double[])lons.Clone();
 
     protected internal override IComponent2D ToComponent2D()
     {

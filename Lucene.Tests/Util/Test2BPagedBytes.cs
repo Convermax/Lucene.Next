@@ -27,7 +27,7 @@ public class Test2BPagedBytes : LuceneTestCase
             byte[] bytes = new byte[numBytes];
             r2.NextBytes(bytes);
             dataOutput.WriteBytes(bytes, bytes.Length);
-            long fp = dataOutput.GetFilePointer();
+            long fp = dataOutput.FilePointer;
             if (Asserts.Enabled && !(fp == lastFP + numBytes))
                 throw new InvalidOperationException("fp==lastFP+numBytes");
             lastFP = fp;
@@ -36,7 +36,7 @@ public class Test2BPagedBytes : LuceneTestCase
 
         dataOutput.Dispose();
         IndexInput input = dir.OpenInput("foo", IOContext.Default);
-        pb.Copy(input, input.Length());
+        pb.Copy(input, input.Length);
         input.Dispose();
         PagedBytes.Reader reader = pb.Freeze(true);
         r2 = new Random(seed);

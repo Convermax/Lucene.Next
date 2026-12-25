@@ -7,7 +7,7 @@ namespace Lucene.Queries.Spans;
 /// <para>
 /// Wrapper to allow <see cref="SpanQuery"/> objects participate in composite single-field SpanQueries by
 /// 'lying' about their search field. That is, the masked SpanQuery will function as normal, but
-/// <see cref="SpanQuery.GetField()"/> simply hands back the value supplied in this class's constructor.
+/// <see cref="SpanQuery.Field"/> simply hands back the value supplied in this class's constructor.
 /// </para>
 /// <para>
 /// This can be used to support Queries like <see cref="SpanNearQuery"/> or <see cref="SpanOrQuery"/> across
@@ -43,7 +43,7 @@ namespace Lucene.Queries.Spans;
 /// teacherid 2 (which has a 'james' in position 0 and 'jones' in position 1).
 /// </para>
 /// <para>
-/// Note: as <c>GetField()</c> returns the masked field, scoring will be done using the
+/// Note: as <c>Field</c> returns the masked field, scoring will be done using the
 /// Similarity and field statistics of the field name supplied, but with the term statistics of the
 /// real field. This may lead to exceptions, poor performance, and unexpected scoring behavior.
 /// </para>
@@ -58,15 +58,9 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
         this.field = Objects.RequireNonNull(maskedField);
     }
 
-    public override string GetField()
-    {
-        return field;
-    }
+    public override string Field => this.field;
 
-    public SpanQuery GetMaskedQuery()
-    {
-        return maskedQuery;
-    }
+    public SpanQuery MaskedQuery => maskedQuery;
 
     public override SpanWeight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
     {
@@ -110,11 +104,11 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
 
     private bool EqualsTo(FieldMaskingSpanQuery other)
     {
-        return GetField().Equals(other.GetField()) && GetMaskedQuery().Equals(other.GetMaskedQuery());
+        return Field.Equals(other.Field) && MaskedQuery.Equals(other.MaskedQuery);
     }
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ GetMaskedQuery().GetHashCode() ^ GetField().GetHashCode();
+        return ClassHash ^ MaskedQuery.GetHashCode() ^ Field.GetHashCode();
     }
 }

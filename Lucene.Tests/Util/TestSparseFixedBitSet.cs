@@ -42,7 +42,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         SparseFixedBitSet set = new SparseFixedBitSet(10000);
         int first = Random().NextInt(1000);
         int interval = 200 + Random().NextInt(1000);
-        for (int i = first; i < set.Length(); i += interval)
+        for (int i = first; i < set.Length; i += interval)
         {
             set.Set(i);
         }
@@ -56,7 +56,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         // all longs are different than 0, in which case we divide by zero
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         SparseFixedBitSet set = new SparseFixedBitSet(numDocs);
-        for (int i = 0; i < set.Length(); ++i)
+        for (int i = 0; i < set.Length; ++i)
         {
             set.Set(i);
         }
@@ -73,7 +73,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
             original.Set(Random().NextInt(size));
         }
 
-        AssertTrue(original.RamBytesUsed() > 0);
+        AssertTrue(original.RamBytesUsed > 0);
         // Take union with a random sparse iterator, then check memory usage
         BitSet copy = CopyOf(original, size);
         BitSet otherBitSet = new SparseFixedBitSet(size);
@@ -84,19 +84,19 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         }
 
         copy.Or(new BitSetIterator(otherBitSet, size));
-        AssertTrue(copy.RamBytesUsed() > original.RamBytesUsed());
+        AssertTrue(copy.RamBytesUsed > original.RamBytesUsed);
         // Take union with a dense iterator, then check memory usage
         copy = CopyOf(original, size);
         copy.Or(DocIdSetIterator.All(size));
-        AssertTrue(copy.RamBytesUsed() > original.RamBytesUsed());
-        AssertTrue(copy.RamBytesUsed() > size / (sizeof(byte) * 8));
+        AssertTrue(copy.RamBytesUsed > original.RamBytesUsed);
+        AssertTrue(copy.RamBytesUsed > size / (sizeof(byte) * 8));
         // Check that both "copy" strategies result in bit sets with
         // (roughly) same memory usage as original
         BitSet setCopy = CopyOf(original, size);
-        AssertEquals(setCopy.RamBytesUsed(), original.RamBytesUsed());
+        AssertEquals(setCopy.RamBytesUsed, original.RamBytesUsed);
         BitSet orCopy = new SparseFixedBitSet(size);
         orCopy.Or(new BitSetIterator(original, size));
-        AssertTrue(Math.Abs(original.RamBytesUsed() - orCopy.RamBytesUsed()) <= 64L);
+        AssertTrue(Math.Abs(original.RamBytesUsed - orCopy.RamBytesUsed) <= 64L);
     }
 
     private static int BruteNextUnset(SparseFixedBitSet set, int from, int upperBound)
@@ -223,13 +223,13 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
     private static void AssertAndNotRange(SparseFixedBitSet source, int sourceFrom, int destFrom, int length, int destLength)
     {
         FixedBitSet dest = new FixedBitSet(destLength);
-        for (int i = 0; i < dest.Length(); i += 2)
+        for (int i = 0; i < dest.Length; i += 2)
         {
             dest.Set(i);
         }
 
         SparseFixedBitSet.AndNotRange(source, sourceFrom, dest, destFrom, length);
-        for (int i = 0; i < dest.Length(); ++i)
+        for (int i = 0; i < dest.Length; ++i)
         {
             bool destSet = i % 2 == 0;
             bool expected;

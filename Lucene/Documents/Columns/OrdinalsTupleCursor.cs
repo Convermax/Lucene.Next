@@ -7,7 +7,7 @@ namespace Lucene.Documents.Columns;
 /// multi-valued fields (e.g. SortedSet).
 /// </para>
 /// <para>
-/// Each ordinal must be in <c>[0, column.dictionary().length)</c>.
+/// Each ordinal must be in <c>[0, column.Dictionary.length)</c>.
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
@@ -33,5 +33,5 @@ public abstract class OrdinalsTupleCursor
     /// enclosing column's dictionary.
     /// </para>
     /// </summary>
-    public abstract int OrdValue();
+    public abstract int OrdValue { get; }
 }

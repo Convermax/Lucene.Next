@@ -29,16 +29,16 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
     internal static readonly BytesRef Payload = new BytesRef("        payload ");
     public SimpleTextFieldsWriter(SegmentWriteState writeState)
     {
-        string fileName = SimpleTextPostingsFormat.GetPostingsFileName(writeState.segmentInfo.name, writeState.segmentSuffix);
-        segment = writeState.segmentInfo.name;
-        @out = writeState.directory.CreateOutput(fileName, writeState.context);
+        string fileName = SimpleTextPostingsFormat.GetPostingsFileName(writeState.SegmentInfo.Name, writeState.SegmentSuffix);
+        segment = writeState.SegmentInfo.Name;
+        @out = writeState.Directory.CreateOutput(fileName, writeState.Context);
         this.writeState = writeState;
         this.skipWriter = new SimpleTextSkipWriter(writeState);
     }
 
     public override void Write(Fields fields, NormsProducer norms)
     {
-        Write(writeState.fieldInfos, fields, norms);
+        Write(writeState.FieldInfos, fields, norms);
     }
 
     public virtual void Write(FieldInfos fieldInfos, Fields fields, NormsProducer normsProducer)
@@ -46,20 +46,20 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
         // for each field
         foreach (string field in fields)
         {
-            Terms terms = fields.Terms(field);
+            Terms terms = fields.GetTerms(field);
             if (terms == null)
             {
                 // Annoyingly, this can happen!
                 continue;
             }
 
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(field);
             bool wroteField = false;
-            bool hasPositions = terms.HasPositions();
-            bool hasFreqs = terms.HasFreqs();
-            bool hasPayloads = fieldInfo.HasPayloads();
-            bool hasOffsets = terms.HasOffsets();
-            bool fieldHasNorms = fieldInfo.HasNorms();
+            bool hasPositions = terms.HasPositions;
+            bool hasFreqs = terms.HasFreqs;
+            bool hasPayloads = fieldInfo.HasPayloads;
+            bool hasOffsets = terms.HasOffsets;
+            bool fieldHasNorms = fieldInfo.HasNorms;
             NumericDocValues norms = null;
             if (fieldHasNorms && normsProducer != null)
             {
@@ -88,7 +88,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 }
             }
 
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             PostingsEnum postingsEnum = null;
             // for each term in field
             while (true)
@@ -103,7 +103,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 skipWriter.ResetSkip();
                 competitiveImpactAccumulator.Clear();
                 lastDocFilePointer = -1;
-                postingsEnum = termsEnum.Postings(postingsEnum, flags);
+                postingsEnum = termsEnum.GetPostings(postingsEnum, flags);
                 if (Asserts.Enabled && !(postingsEnum != null))
                     throw new InvalidOperationException("termsEnum=" + termsEnum + " hasPos=" + hasPositions + " flags=" + flags);
                 bool wroteTerm = false;
@@ -138,7 +138,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
 
                     if (lastDocFilePointer == -1)
                     {
-                        lastDocFilePointer = @out.GetFilePointer();
+                        lastDocFilePointer = @out.FilePointer;
                     }
 
                     Write(Doc);
@@ -146,7 +146,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                     Newline();
                     if (hasFreqs)
                     {
-                        int freq = postingsEnum.Freq();
+                        int freq = postingsEnum.Freq;
                         Write(Freq);
                         Write(Convert.ToString(freq, CultureInfo.InvariantCulture));
                         Newline();
@@ -163,8 +163,8 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 Newline();
                                 if (hasOffsets)
                                 {
-                                    int startOffset = postingsEnum.StartOffset();
-                                    int endOffset = postingsEnum.EndOffset();
+                                    int startOffset = postingsEnum.StartOffset;
+                                    int endOffset = postingsEnum.EndOffset;
                                     if (Asserts.Enabled && !(endOffset >= startOffset))
                                         throw new InvalidOperationException("endOffset>=startOffset");
                                     if (Asserts.Enabled && !(startOffset >= lastStartOffset))
@@ -179,9 +179,9 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                                 }
 
                                 BytesRef payload = postingsEnum.GetPayload();
-                                if (payload != null && payload.length > 0)
+                                if (payload != null && payload.Length > 0)
                                 {
-                                    if (Asserts.Enabled && !(payload.length != 0))
+                                    if (Asserts.Enabled && !(payload.Length != 0))
                                         throw new InvalidOperationException("payload.length!=0");
                                     Write(Payload);
                                     Write(payload);
@@ -260,6 +260,6 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
             return 1L;
         }
 
-        return norms.LongValue();
+        return norms.LongValue;
     }
 }

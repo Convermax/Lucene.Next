@@ -75,7 +75,7 @@ public abstract class Viterbi<T, U>
         while (buffer[pos] != -1)
         {
             Position posData = positions[pos];
-            bool isFrontier = positions.GetNextPos() == pos + 1;
+            bool isFrontier = positions.NextPos == pos + 1;
             if (posData.count == 0)
             {
                 // No arcs arrive here; move to next position:
@@ -132,7 +132,7 @@ public abstract class Viterbi<T, U>
                 int leastIDX = -1;
                 int leastCost = int.MaxValue;
                 Position leastPosData = null;
-                for (int pos2 = pos; pos2 < positions.GetNextPos(); pos2++)
+                for (int pos2 = pos; pos2 < positions.NextPos; pos2++)
                 {
                     Position posData2 = positions[pos2];
                     for (int idx = 0; idx < posData2.count; idx++)
@@ -157,7 +157,7 @@ public abstract class Viterbi<T, U>
                 }
 
                 // Second pass: prune all but the best path:
-                for (int pos2 = pos; pos2 < positions.GetNextPos(); pos2++)
+                for (int pos2 = pos; pos2 < positions.NextPos; pos2++)
                 {
                     Position posData2 = positions[pos2];
                     if (posData2 != leastPosData)
@@ -253,17 +253,17 @@ public abstract class Viterbi<T, U>
                         break;
                     }
 
-                    output += arc.Output().IntValue();
-                    if (arc.IsFinal())
+                    output += arc.Output.IntValue;
+                    if (arc.IsFinal)
                     {
                         maxPosAhead = posAhead;
                         outputMaxPosAhead = output;
-                        arcFinalOutMaxPosAhead = arc.NextFinalOutput().IntValue();
+                        arcFinalOutMaxPosAhead = arc.NextFinalOutput.IntValue;
                         anyMatches = true;
                         if (!outputLongestUserEntryOnly)
                         {
                             // add all matched user entries.
-                            Add(userDictionary.GetMorphAttributes(), posData, pos, posAhead + 1, output + arc.NextFinalOutput().IntValue(), TokenType.User, false);
+                            Add(userDictionary.MorphAttributes, posData, pos, posAhead + 1, output + arc.NextFinalOutput.IntValue, TokenType.User, false);
                         }
                     }
                 }
@@ -278,7 +278,7 @@ public abstract class Viterbi<T, U>
                             JavaSystem.Out.Println("    USER word " + new string(buffer.Get(pos, maxPosAhead + 1)) + " toPos=" + (maxPosAhead + 1));
                         }
 
-                        Add(userDictionary.GetMorphAttributes(), posData, pos, maxPosAhead + 1, outputMaxPosAhead + arcFinalOutMaxPosAhead, TokenType.User, false);
+                        Add(userDictionary.MorphAttributes, posData, pos, maxPosAhead + 1, outputMaxPosAhead + arcFinalOutMaxPosAhead, TokenType.User, false);
                     }
 
                     userWordMaxPosAhead = Math.Max(userWordMaxPosAhead, maxPosAhead);
@@ -303,18 +303,18 @@ public abstract class Viterbi<T, U>
                         break;
                     }
 
-                    output += arc.Output().IntValue();
-                    if (arc.IsFinal())
+                    output += arc.Output.IntValue;
+                    if (arc.IsFinal)
                     {
-                        dictionary.LookupWordIds(output + arc.NextFinalOutput().IntValue(), wordIdRef);
+                        dictionary.LookupWordIds(output + arc.NextFinalOutput.IntValue, wordIdRef);
                         if (Verbose)
                         {
-                            JavaSystem.Out.Println("    KNOWN word " + new string(buffer.Get(pos, posAhead - pos + 1)) + " toPos=" + (posAhead + 1) + " " + wordIdRef.length + " wordIDs");
+                            JavaSystem.Out.Println("    KNOWN word " + new string(buffer.Get(pos, posAhead - pos + 1)) + " toPos=" + (posAhead + 1) + " " + wordIdRef.Length + " wordIDs");
                         }
 
-                        for (int ofs = 0; ofs < wordIdRef.length; ofs++)
+                        for (int ofs = 0; ofs < wordIdRef.Length; ofs++)
                         {
-                            Add(dictionary.GetMorphAttributes(), posData, pos, posAhead + 1, wordIdRef.ints[wordIdRef.offset + ofs], TokenType.Known, false);
+                            Add(dictionary.MorphAttributes, posData, pos, posAhead + 1, wordIdRef.Ints[wordIdRef.Offset + ofs], TokenType.Known, false);
                             anyMatches = true;
                         }
                     }
@@ -477,25 +477,13 @@ public abstract class Viterbi<T, U>
         return 0;
     }
 
-    public virtual int GetPos()
-    {
-        return pos;
-    }
+    public virtual int Pos => pos;
 
-    public virtual bool IsEnd()
-    {
-        return end;
-    }
+    public virtual bool IsEnd => end;
 
-    public virtual IList<T> GetPending()
-    {
-        return pending;
-    }
+    public virtual IList<T> Pending => pending;
 
-    public virtual bool IsOutputNBest()
-    {
-        return outputNBest;
-    }
+    public virtual bool IsOutputNBest => outputNBest;
 
     public virtual void ResetBuffer(TextReader reader)
     {
@@ -586,19 +574,12 @@ public abstract class Viterbi
             count = 0;
         }
 
-        public virtual int GetPos()
-        {
-            return pos;
-        }
+        public virtual int Pos => pos;
 
-        public virtual int GetCount()
+        public virtual int Count
         {
-            return count;
-        }
-
-        public virtual void SetCount(int count)
-        {
-            this.count = count;
+            get => count;
+            set => this.count = value;
         }
 
         public virtual int GetCost(int index)
@@ -743,10 +724,7 @@ public abstract class Viterbi
             return positions[index];
         }
 
-        internal int GetNextPos()
-        {
-            return nextPos;
-        }
+        internal int NextPos => nextPos;
 
         // For assert:
         private bool InBounds(int pos)

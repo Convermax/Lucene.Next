@@ -55,10 +55,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
             this.end = end;
         }
 
-        internal int DocID()
-        {
-            return doc;
-        }
+        internal int DocID => doc;
 
         internal int NextDoc()
         {
@@ -105,10 +102,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     {
         internal readonly RangeCursor cursor = new RangeCursor(values, pclass.start, pclass.end);
 
-        public override int DocID()
-        {
-            return cursor.DocID();
-        }
+        public override int DocID => cursor.DocID;
 
         public override int NextDoc()
         {
@@ -141,10 +135,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     {
         internal readonly RangeCursor cursor = new RangeCursor(values, pclass.start, pclass.end);
 
-        public override int DocID()
-        {
-            return cursor.DocID();
-        }
+        public override int DocID => cursor.DocID;
 
         public override int NextDoc()
         {
@@ -177,10 +168,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     {
         internal readonly RangeCursor cursor = new RangeCursor(values, pclass.start, pclass.end);
 
-        public override int DocID()
-        {
-            return cursor.DocID();
-        }
+        public override int DocID => cursor.DocID;
 
         public override int NextDoc()
         {
@@ -213,10 +201,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     {
         internal readonly RangeCursor cursor = new RangeCursor(values, pclass.start, pclass.end);
 
-        public override int DocID()
-        {
-            return cursor.DocID();
-        }
+        public override int DocID => cursor.DocID;
 
         public override int NextDoc()
         {
@@ -249,10 +234,7 @@ internal sealed class DocRangeDocValuesProducer : DocValuesProducer
     {
         internal readonly RangeCursor cursor = new RangeCursor(values, pclass.start, pclass.end);
 
-        public override int DocID()
-        {
-            return cursor.DocID();
-        }
+        public override int DocID => cursor.DocID;
 
         public override int NextDoc()
         {

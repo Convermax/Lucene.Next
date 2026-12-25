@@ -56,11 +56,14 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         this.pos = offset;
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        // Return a rough estimation for allocated blocks. Note that we do not make
-        // any special distinction for what the type of buffer is (direct vs. heap-based).
-        return (long)RamUsageEstimator.NumBytesObjectRef * blocks.Length + Arrays.Stream(blocks).MapToLong((buf) => buf.Capacity).Sum();
+        get
+        {
+            // Return a rough estimation for allocated blocks. Note that we do not make
+            // any special distinction for what the type of buffer is (direct vs. heap-based).
+            return (long)RamUsageEstimator.NumBytesObjectRef * blocks.Length + Arrays.Stream(blocks).MapToLong((buf) => buf.Capacity).Sum();
+        }
     }
 
     public override byte ReadByte()
@@ -74,7 +77,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (IndexOutOfRangeException)
         {
-            if (pos >= Length())
+            if (pos >= Length)
             {
                 throw new EndOfStreamException();
             }
@@ -119,7 +122,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
-            if (pos >= Length())
+            if (pos >= Length)
             {
                 throw new EndOfStreamException();
             }
@@ -154,7 +157,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
-            if (pos >= Length())
+            if (pos >= Length)
             {
                 throw new EndOfStreamException();
             }
@@ -211,10 +214,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
     }
 
-    public long Length()
-    {
-        return length;
-    }
+    public long Length => length;
 
     public byte ReadByte(long pos)
     {
@@ -248,7 +248,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
-            if (absPos >= Length())
+            if (absPos >= Length)
             {
                 throw new EndOfStreamException();
             }
@@ -338,7 +338,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
-            if (pos - offset + sizeof(float) > Length())
+            if (pos - offset + sizeof(float) > Length)
             {
                 throw new EndOfStreamException();
             }
@@ -378,7 +378,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         }
         catch (Exception e) when (e is BufferUnderflowException or IndexOutOfRangeException)
         {
-            if (pos - offset + sizeof(long) > Length())
+            if (pos - offset + sizeof(long) > Length)
             {
                 throw new EndOfStreamException();
             }
@@ -422,17 +422,14 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
         return longBuffers[longBufferIndex];
     }
 
-    public long Position()
-    {
-        return pos - offset;
-    }
+    public long Position => pos - offset;
 
     public void Seek(long position)
     {
         this.pos = position + offset;
-        if (position > Length())
+        if (position > Length)
         {
-            this.pos = Length();
+            this.pos = Length;
             throw new EndOfStreamException();
         }
     }
@@ -444,7 +441,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
             throw new ArgumentException("numBytes must be >= 0, got " + numBytes);
         }
 
-        long skipTo = Position() + numBytes;
+        long skipTo = Position + numBytes;
         Seek(skipTo);
     }
 
@@ -460,7 +457,7 @@ public sealed class ByteBuffersDataInput : DataInput, IAccountable, IRandomAcces
 
     public override string ToString()
     {
-        return String.Format(Locale.Root, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length(), BlockSize(), blocks.Length, Position(), offset == 0 ? "" : String.Format(Locale.Root, " [offset: {0:N0}]", offset));
+        return String.Format(Locale.Root, "{0} bytes, block size: {1}, blocks: {2}, position: {3}{4}", Length, BlockSize(), blocks.Length, Position, offset == 0 ? "" : String.Format(Locale.Root, " [offset: {0:N0}]", offset));
     }
 
     private int BlockIndex(long pos)

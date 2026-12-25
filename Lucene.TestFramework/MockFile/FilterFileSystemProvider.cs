@@ -24,7 +24,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
     {
         this.scheme = Objects.RequireNonNull(scheme);
         Objects.RequireNonNull(delegateInstance);
-        this.@delegate = delegateInstance.Provider();
+        this.@delegate = delegateInstance.Provider;
         this.fileSystem = new FilterFileSystem(this, delegateInstance);
     }
 
@@ -226,7 +226,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         {
             if (fp.fileSystem != fileSystem)
             {
-                throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider().GetType() + ", got: " + fp.fileSystem.Provider().GetType());
+                throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider.GetType() + ", got: " + fp.fileSystem.Provider.GetType());
             }
 
             return fp.@delegate;

@@ -17,15 +17,9 @@ public class SumTotalTermFreqValueSource : ValueSource
         this.indexedField = indexedField;
     }
 
-    public virtual string Name()
-    {
-        return "sumtotaltermfreq";
-    }
+    public virtual string Name => "sumtotaltermfreq";
 
-    public override string Description()
-    {
-        return Name() + '(' + indexedField + ')';
-    }
+    public override string Description => Name + '(' + indexedField + ')';
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -35,10 +29,10 @@ public class SumTotalTermFreqValueSource : ValueSource
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
         long sumTotalTermFreq = 0;
-        foreach (LeafReaderContext readerContext in searcher.GetTopReaderContext().Leaves())
+        foreach (LeafReaderContext readerContext in searcher.TopReaderContext.Leaves)
         {
-            Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
-            long v = terms.GetSumTotalTermFreq();
+            Terms terms = Terms.GetTerms(readerContext.Reader, indexedField);
+            long v = terms.SumTotalTermFreq;
             if (Asserts.Enabled && !(v != -1))
                 throw new InvalidOperationException("v!=-1");
             sumTotalTermFreq += v;

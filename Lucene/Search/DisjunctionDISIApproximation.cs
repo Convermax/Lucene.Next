@@ -32,7 +32,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     {
         DisiWrapper[] wrappers = subIterators.ToArray();
         // Sort by descending cost.
-        Arrays.Sort(wrappers, Comparator.ComparingLong<DisiWrapper>((w) => w.cost).Reversed());
+        Arrays.Sort(wrappers, Comparator.ComparingLong<DisiWrapper>((w) => w.Cost).Reversed());
         long reorderThreshold = leadCost + (leadCost >> 1);
         if (reorderThreshold < 0)
         {
@@ -48,7 +48,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         int lastIdx = wrappers.Length - 1;
         for (; lastIdx >= 0; lastIdx--)
         {
-            long lastCost = wrappers[lastIdx].cost;
+            long lastCost = wrappers[lastIdx].Cost;
             long inc = Math.Min(lastCost, leadCost);
             if (reorderCost + inc < 0 || reorderCost + inc > reorderThreshold)
             {
@@ -63,7 +63,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         // rarely tested.
         if (lastIdx == wrappers.Length - 1)
         {
-            cost += wrappers[lastIdx].cost;
+            cost += wrappers[lastIdx].Cost;
             lastIdx--;
         }
 
@@ -78,31 +78,28 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         minOtherDoc = int.MaxValue;
         foreach (DisiWrapper w in otherIterators)
         {
-            cost += w.cost;
-            minOtherDoc = Math.Min(minOtherDoc, w.doc);
+            cost += w.Cost;
+            minOtherDoc = Math.Min(minOtherDoc, w.Doc);
         }
 
         this.cost = cost;
-        leadTop = leadIterators.Top();
+        leadTop = leadIterators.Top;
     }
 
-    public override long Cost()
-    {
-        return cost;
-    }
+    public override long Cost => cost;
 
     public override int NextDoc()
     {
-        if (leadTop.doc < minOtherDoc)
+        if (leadTop.Doc < minOtherDoc)
         {
-            int curDoc = leadTop.doc;
+            int curDoc = leadTop.Doc;
             do
             {
-                leadTop.doc = leadTop.approximation.NextDoc();
+                leadTop.Doc = leadTop.Approximation.NextDoc();
                 leadTop = leadIterators.UpdateTop();
             }
-            while (leadTop.doc == curDoc);
-            return doc = Math.Min(leadTop.doc, minOtherDoc);
+            while (leadTop.Doc == curDoc);
+            return doc = Math.Min(leadTop.Doc, minOtherDoc);
         }
         else
         {
@@ -112,44 +109,44 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 
     public override int Advance(int target)
     {
-        while (leadTop.doc < target)
+        while (leadTop.Doc < target)
         {
-            leadTop.doc = leadTop.approximation.Advance(target);
+            leadTop.Doc = leadTop.Approximation.Advance(target);
             leadTop = leadIterators.UpdateTop();
         }
 
         minOtherDoc = int.MaxValue;
         foreach (DisiWrapper w in otherIterators)
         {
-            if (w.doc < target)
+            if (w.Doc < target)
             {
-                w.doc = w.approximation.Advance(target);
+                w.Doc = w.Approximation.Advance(target);
             }
 
-            minOtherDoc = Math.Min(minOtherDoc, w.doc);
+            minOtherDoc = Math.Min(minOtherDoc, w.Doc);
         }
 
-        return doc = Math.Min(leadTop.doc, minOtherDoc);
+        return doc = Math.Min(leadTop.Doc, minOtherDoc);
     }
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
     {
-        while (leadTop.doc < upTo)
+        while (leadTop.Doc < upTo)
         {
-            leadTop.approximation.IntoBitSet(upTo, bitSet, offset);
-            leadTop.doc = leadTop.approximation.DocID();
+            leadTop.Approximation.IntoBitSet(upTo, bitSet, offset);
+            leadTop.Doc = leadTop.Approximation.DocID;
             leadTop = leadIterators.UpdateTop();
         }
 
         minOtherDoc = int.MaxValue;
         foreach (DisiWrapper w in otherIterators)
         {
-            w.approximation.IntoBitSet(upTo, bitSet, offset);
-            w.doc = w.approximation.DocID();
-            minOtherDoc = Math.Min(minOtherDoc, w.doc);
+            w.Approximation.IntoBitSet(upTo, bitSet, offset);
+            w.Doc = w.Approximation.DocID;
+            minOtherDoc = Math.Min(minOtherDoc, w.Doc);
         }
 
-        doc = Math.Min(leadTop.doc, minOtherDoc);
+        doc = Math.Min(leadTop.Doc, minOtherDoc);
     }
 
     public override int IntoArray(int upTo, int[] docs)
@@ -189,11 +186,11 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     /// <summary>
     /// Return the linked list of iterators positioned on the current doc.
     /// </summary>
-    public DisiWrapper TopList()
+    public DisiWrapper GetTopList()
     {
-        if (leadTop.doc < minOtherDoc)
+        if (leadTop.Doc < minOtherDoc)
         {
-            return leadIterators.TopList();
+            return leadIterators.GetTopList();
         }
         else
         {
@@ -203,19 +200,19 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
 
     private DisiWrapper ComputeTopList()
     {
-        if (Asserts.Enabled && !(leadTop.doc >= minOtherDoc))
+        if (Asserts.Enabled && !(leadTop.Doc >= minOtherDoc))
             throw new InvalidOperationException("leadTop.doc>=minOtherDoc");
         DisiWrapper topList = null;
-        if (leadTop.doc == minOtherDoc)
+        if (leadTop.Doc == minOtherDoc)
         {
-            topList = leadIterators.TopList();
+            topList = leadIterators.GetTopList();
         }
 
         foreach (DisiWrapper w in otherIterators)
         {
-            if (w.doc == minOtherDoc)
+            if (w.Doc == minOtherDoc)
             {
-                w.next = topList;
+                w.Next = topList;
                 topList = w;
             }
         }
@@ -223,21 +220,24 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         return topList;
     }
 
-    public override int DocIDRunEnd()
+    public override int DocIDRunEnd
     {
-        // Trade off longer run detection for a cheaper per-doc call: only inspect heap-led clauses
-        // that are already positioned on the current doc. Other iterators may be coincident with the
-        // current doc and have longer runs, or be the only clauses on the current doc, but scanning
-        // them here would cost O(N) on every call.
-        int maxDocIDRunEnd = base.DocIDRunEnd();
-        if (leadTop.doc == doc)
+        get
         {
-            for (DisiWrapper w = leadIterators.TopList(); w != null; w = w.next)
+            // Trade off longer run detection for a cheaper per-doc call: only inspect heap-led clauses
+            // that are already positioned on the current doc. Other iterators may be coincident with the
+            // current doc and have longer runs, or be the only clauses on the current doc, but scanning
+            // them here would cost O(N) on every call.
+            int maxDocIDRunEnd = base.DocIDRunEnd;
+            if (leadTop.Doc == doc)
             {
-                maxDocIDRunEnd = Math.Max(maxDocIDRunEnd, w.approximation.DocIDRunEnd());
+                for (DisiWrapper w = leadIterators.GetTopList(); w != null; w = w.Next)
+                {
+                    maxDocIDRunEnd = Math.Max(maxDocIDRunEnd, w.Approximation.DocIDRunEnd);
+                }
             }
-        }
 
-        return maxDocIDRunEnd;
+            return maxDocIDRunEnd;
+        }
     }
 }

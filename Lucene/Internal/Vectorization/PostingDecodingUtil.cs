@@ -10,13 +10,13 @@ public class PostingDecodingUtil
     /// <summary>
     /// The wrapper <see cref="IndexInput"/>.
     /// </summary>
-    public readonly IndexInput @in;
+    public readonly IndexInput In;
     /// <summary>
     /// Sole constructor, called by sub-classes.
     /// </summary>
     internal PostingDecodingUtil(IndexInput @in)
     {
-        this.@in = @in;
+        this.In = @in;
     }
 
     /// <summary>
@@ -30,7 +30,7 @@ public class PostingDecodingUtil
     /// </summary>
     public virtual void SplitInts(int count, int[] b, int bShift, int dec, int bMask, int[] c, int cIndex, int cMask)
     {
-        @in.ReadInts(c, cIndex, count);
+        In.ReadInts(c, cIndex, count);
         int maxIter = (bShift - 1) / dec;
         // Process each shift level across all elements (better for vectorization)
         for (int j = 0; j <= maxIter; ++j)

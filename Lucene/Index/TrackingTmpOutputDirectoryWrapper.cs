@@ -13,7 +13,7 @@ internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
     public override IndexOutput CreateOutput(string name, IOContext context)
     {
         IndexOutput output = base.CreateTempOutput(name, "", context);
-        fileNames.Put(name, output.GetName());
+        fileNames.Put(name, output.Name);
         return output;
     }
 
@@ -33,7 +33,7 @@ internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
             using (IndexInput @is = from.OpenInput(src, IOContext.Readonce))
             using (IndexOutput os = CreateOutput(dest, context))
             {
-                os.CopyBytes(@is, @is.Length());
+                os.CopyBytes(@is, @is.Length);
             }
         }
         catch (Exception t)
@@ -48,8 +48,5 @@ internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
         }
     }
 
-    public Dictionary<string, string> GetTemporaryFiles()
-    {
-        return fileNames;
-    }
+    public Dictionary<string, string> TemporaryFiles => fileNames;
 }

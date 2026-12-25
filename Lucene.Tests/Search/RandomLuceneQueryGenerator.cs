@@ -135,7 +135,7 @@ internal class RandomLuceneQueryGenerator
     private Query RandomLeafFromField()
     {
         FieldSpec f = RandomPicks.RandomFrom(random, fields);
-        return f.kind switch
+        return f.Kind switch
         {
             FieldSpec.FieldKind.IndexedKeyword => RandomIndexedKeywordLeaf(f),
             FieldSpec.FieldKind.DvKeyword => RandomDvKeywordLeaf(f),
@@ -149,7 +149,7 @@ internal class RandomLuceneQueryGenerator
     {
         return random.NextInt(3) switch
         {
-            0 => new TermQuery(new Term(f.name, RandomTerm(f))),
+            0 => new TermQuery(new Term(f.Name, RandomTerm(f))),
             1 => RandomTermInSet(f),
             2 => RandomTermRange(f),
             _ => throw new InvalidOperationException()
@@ -158,14 +158,14 @@ internal class RandomLuceneQueryGenerator
 
     private Query RandomTermInSet(FieldSpec f)
     {
-        int n = TestUtil.NextInt(random, 1, Math.Min(3, f.terms.Count));
+        int n = TestUtil.NextInt(random, 1, Math.Min(3, f.Terms.Count));
         IList<BytesRef> set = new List<BytesRef>(n);
         for (int i = 0; i < n; i++)
         {
             set.Add(RandomTerm(f));
         }
 
-        return new TermInSetQuery(f.name, set);
+        return new TermInSetQuery(f.Name, set);
     }
 
     private Query RandomTermRange(FieldSpec f)
@@ -179,14 +179,14 @@ internal class RandomLuceneQueryGenerator
             hi = tmp;
         }
 
-        return new TermRangeQuery(f.name, lo, hi, random.NextBoolean(), random.NextBoolean());
+        return new TermRangeQuery(f.Name, lo, hi, random.NextBoolean(), random.NextBoolean());
     }
 
     private Query RandomDvKeywordLeaf(FieldSpec f)
     {
         return random.NextInt(3) switch
         {
-            0 => SortedSetDocValuesField.NewSlowExactQuery(f.name, RandomTerm(f)),
+            0 => SortedSetDocValuesField.NewSlowExactQuery(f.Name, RandomTerm(f)),
             1 => RandomDvKeywordRangeLeaf(f),
             2 => RandomDvKeywordSetLeaf(f),
             _ => throw new InvalidOperationException()
@@ -198,19 +198,19 @@ internal class RandomLuceneQueryGenerator
         BytesRef a = RandomTerm(f);
         BytesRef b = RandomTerm(f);
         bool ordered = a.CompareTo(b) <= 0;
-        return SortedSetDocValuesField.NewSlowRangeQuery(f.name, ordered ? a : b, ordered ? b : a, true, true);
+        return SortedSetDocValuesField.NewSlowRangeQuery(f.Name, ordered ? a : b, ordered ? b : a, true, true);
     }
 
     /// <summary>
     /// Picks every other term so there is always an ordinal gap, forcing the non-contiguous ordinal
-    /// set iterator whose {@code docIDRunEnd()} had the GH#16450 bug.
+    /// set iterator whose {@code DocIDRunEnd} had the GH#16450 bug.
     /// </summary>
     private Query RandomDvKeywordSetLeaf(FieldSpec f)
     {
-        IList<BytesRef> all = f.terms;
+        IList<BytesRef> all = f.Terms;
         if (all.Count < 3)
         {
-            return SortedSetDocValuesField.NewSlowExactQuery(f.name, RandomTerm(f));
+            return SortedSetDocValuesField.NewSlowExactQuery(f.Name, RandomTerm(f));
         }
 
         int start = random.NextInt(2);
@@ -225,19 +225,19 @@ internal class RandomLuceneQueryGenerator
             subset.Add(all[all.Count - 1]);
         }
 
-        return SortedSetDocValuesField.NewSlowSetQuery(f.name, subset);
+        return SortedSetDocValuesField.NewSlowSetQuery(f.Name, subset);
     }
 
     private Query RandomDvNumericLeaf(FieldSpec f)
     {
         if (random.NextBoolean())
         {
-            return SortedNumericDocValuesField.NewSlowExactQuery(f.name, RandomLong(f));
+            return SortedNumericDocValuesField.NewSlowExactQuery(f.Name, RandomLong(f));
         }
 
         long a = RandomLong(f);
         long b = RandomLong(f);
-        return SortedNumericDocValuesField.NewSlowRangeQuery(f.name, Math.Min(a, b), Math.Max(a, b));
+        return SortedNumericDocValuesField.NewSlowRangeQuery(f.Name, Math.Min(a, b), Math.Max(a, b));
     }
 
     private Query RandomPointLongLeaf(FieldSpec f)
@@ -246,8 +246,8 @@ internal class RandomLuceneQueryGenerator
         long b = RandomLong(f);
         long lo = Math.Min(a, b);
         long hi = Math.Max(a, b);
-        Query pointQuery = LongPoint.NewRangeQuery(f.name + "_point", lo, hi);
-        Query dvQuery = SortedNumericDocValuesField.NewSlowRangeQuery(f.name + "_dv", lo, hi);
+        Query pointQuery = LongPoint.NewRangeQuery(f.Name + "_point", lo, hi);
+        Query dvQuery = SortedNumericDocValuesField.NewSlowRangeQuery(f.Name + "_dv", lo, hi);
         if (random.NextBoolean())
         {
             return new IndexOrDocValuesQuery(pointQuery, dvQuery);
@@ -258,12 +258,12 @@ internal class RandomLuceneQueryGenerator
 
     private BytesRef RandomTerm(FieldSpec f)
     {
-        if (random.NextInt(5) == 0 || f.terms.Count == 0)
+        if (random.NextInt(5) == 0 || f.Terms.Count == 0)
         {
             return new BytesRef("zzz_outside_" + random.NextInt(100));
         }
 
-        return RandomPicks.RandomFrom(random, f.terms);
+        return RandomPicks.RandomFrom(random, f.Terms);
     }
 
     private BytesRef RandomTermOrNull(FieldSpec f)
@@ -275,9 +275,9 @@ internal class RandomLuceneQueryGenerator
     {
         if (random.NextInt(5) == 0)
         {
-            return f.maxValue + TestUtil.NextInt(random, 1, 10);
+            return f.MaxValue + TestUtil.NextInt(random, 1, 10);
         }
 
-        return TestUtil.NextLong(random, f.minValue, f.maxValue);
+        return TestUtil.NextLong(random, f.MinValue, f.MaxValue);
     }
 }

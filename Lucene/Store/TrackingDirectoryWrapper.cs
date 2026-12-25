@@ -26,7 +26,7 @@ public sealed class TrackingDirectoryWrapper : FilterDirectory
     public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         IndexOutput tempOutput = @in.CreateTempOutput(prefix, suffix, context);
-        createdFileNames.Add(tempOutput.GetName());
+        createdFileNames.Add(tempOutput.Name);
         return tempOutput;
     }
 

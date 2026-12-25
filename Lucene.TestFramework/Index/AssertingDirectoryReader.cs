@@ -21,8 +21,5 @@ public class AssertingDirectoryReader : FilterDirectoryReader
         return new AssertingDirectoryReader(@in);
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return @in.GetReaderCacheHelper();
-    }
+    public override ICacheHelper ReaderCacheHelper => @in.ReaderCacheHelper;
 }

@@ -54,16 +54,16 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         writer.ForceMerge(1, true);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        int finalSegmentCount = reader.Leaves().Count;
-        for (int i = 0; i < reader.Leaves().Count; i++)
+        int finalSegmentCount = reader.Leaves.Count;
+        for (int i = 0; i < reader.Leaves.Count; i++)
         {
-            LeafReaderContext ctx = reader.Leaves()[i];
+            LeafReaderContext ctx = reader.Leaves[i];
             PointValues pointValues;
-            pointValues = ctx.Reader().GetPointValues("timestamp_tl");
+            pointValues = ctx.Reader.GetPointValues("timestamp_tl");
             if (pointValues != null)
             {
-                byte[] minValue = pointValues.GetMinPackedValue();
-                byte[] maxValue = pointValues.GetMaxPackedValue();
+                byte[] minValue = pointValues.MinPackedValue;
+                byte[] maxValue = pointValues.MaxPackedValue;
                 long minTimestamp = LongPoint.DecodeDimension(minValue, 0) / 1000;
                 long maxTimestamp = LongPoint.DecodeDimension(maxValue, 0) / 1000;
                 long minYearBucket = (minTimestamp / 1000) / TimeUnit.Days.ToSeconds(365);
@@ -118,7 +118,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         writer.ForceMerge(1, true);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        int finalSegmentCount = reader.Leaves().Count;
+        int finalSegmentCount = reader.Leaves.Count;
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -182,7 +182,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         writer.Commit();
         // Check final segment count
         DirectoryReader reader = DirectoryReader.Open(dir);
-        int finalSegmentCount = reader.Leaves().Count;
+        int finalSegmentCount = reader.Leaves.Count;
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -219,7 +219,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         writer.ForceMerge(1, true);
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        int finalSegmentCount = reader.Leaves().Count;
+        int finalSegmentCount = reader.Leaves.Count;
         reader.Dispose();
         writer.Dispose();
         dir.Dispose();

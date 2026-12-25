@@ -37,11 +37,11 @@ public class TestGeoUtils : LuceneTestCase
                 bool haversinSays = distanceMeters <= radiusMeters;
                 // BBox says its within the box:
                 bool bboxSays;
-                if (bbox.CrossesDateline())
+                if (bbox.CrossesDateline)
                 {
-                    if (lat >= bbox.minLat && lat <= bbox.maxLat)
+                    if (lat >= bbox.MinLat && lat <= bbox.MaxLat)
                     {
-                        bboxSays = lon <= bbox.maxLon || lon >= bbox.minLon;
+                        bboxSays = lon <= bbox.MaxLon || lon >= bbox.MinLon;
                     }
                     else
                     {
@@ -50,7 +50,7 @@ public class TestGeoUtils : LuceneTestCase
                 }
                 else
                 {
-                    bboxSays = lat >= bbox.minLat && lat <= bbox.maxLat && lon >= bbox.minLon && lon <= bbox.maxLon;
+                    bboxSays = lat >= bbox.MinLat && lat <= bbox.MaxLat && lon >= bbox.MinLon && lon <= bbox.MaxLon;
                 }
 
                 if (haversinSays)
@@ -58,7 +58,7 @@ public class TestGeoUtils : LuceneTestCase
                     if (bboxSays == false)
                     {
                         JavaSystem.Out.Println("centerLat=" + centerLat + " centerLon=" + centerLon + " radiusMeters=" + radiusMeters);
-                        JavaSystem.Out.Println("  bbox: lat=" + bbox.minLat + " to " + bbox.maxLat + " lon=" + bbox.minLon + " to " + bbox.maxLon);
+                        JavaSystem.Out.Println("  bbox: lat=" + bbox.MinLat + " to " + bbox.MaxLat + " lon=" + bbox.MinLon + " to " + bbox.MaxLon);
                         JavaSystem.Out.Println("  point: lat=" + lat + " lon=" + lon);
                         JavaSystem.Out.Println("  haversin: " + distanceMeters);
                         Fail("point was within the distance according to haversin, but the bbox doesn't contain it");
@@ -83,10 +83,10 @@ public class TestGeoUtils : LuceneTestCase
             Rectangle box = Rectangle.FromPointDistance(lat, lon, radius);
             Rectangle box1;
             Rectangle box2;
-            if (box.CrossesDateline())
+            if (box.CrossesDateline)
             {
-                box1 = new Rectangle(box.minLat, box.maxLat, -180, box.maxLon);
-                box2 = new Rectangle(box.minLat, box.maxLat, box.minLon, 180);
+                box1 = new Rectangle(box.MinLat, box.MaxLat, -180, box.MaxLon);
+                box2 = new Rectangle(box.MinLat, box.MaxLat, box.MinLon, 180);
             }
             else
             {
@@ -102,8 +102,8 @@ public class TestGeoUtils : LuceneTestCase
                 // if the point is within radius, then it should be in our bounding box
                 if (SloppyMath.HaversinMeters(lat, lon, lat2, lon2) <= radius)
                 {
-                    AssertTrue(lat >= box.minLat && lat <= box.maxLat);
-                    AssertTrue(lon >= box1.minLon && lon <= box1.maxLon || (box2 != null && lon >= box2.minLon && lon <= box2.maxLon));
+                    AssertTrue(lat >= box.MinLat && lat <= box.MaxLat);
+                    AssertTrue(lon >= box1.MinLon && lon <= box1.MaxLon || (box2 != null && lon >= box2.MinLon && lon <= box2.MaxLon));
                 }
             }
         }
@@ -119,9 +119,9 @@ public class TestGeoUtils : LuceneTestCase
             double lon = GeoTestUtil.NextLongitude();
             double radius = 50000000 * Random().NextDouble();
             Rectangle box = Rectangle.FromPointDistance(lat, lon, radius);
-            if (box.maxLon - lon < 90 && lon - box.minLon < 90)
+            if (box.MaxLon - lon < 90 && lon - box.MinLon < 90)
             {
-                double minPartialDistance = Math.Max(SloppyMath.HaversinSortKey(lat, lon, lat, box.maxLon), SloppyMath.HaversinSortKey(lat, lon, box.maxLat, lon));
+                double minPartialDistance = Math.Max(SloppyMath.HaversinSortKey(lat, lon, lat, box.MaxLon), SloppyMath.HaversinSortKey(lat, lon, box.MaxLat, lon));
                 for (int j = 0; j < 10000; j++)
                 {
                     double[] point = GeoTestUtil.NextPointNear(box);
@@ -147,11 +147,11 @@ public class TestGeoUtils : LuceneTestCase
             double centerLat = GeoTestUtil.NextLatitude();
             double centerLon = GeoTestUtil.NextLongitude();
             Rectangle rect = Rectangle.FromPointDistance(centerLat, centerLon, double.PositiveInfinity);
-            AssertEquals(-180.0, rect.minLon, 0.0D);
-            AssertEquals(180.0, rect.maxLon, 0.0D);
-            AssertEquals(-90.0, rect.minLat, 0.0D);
-            AssertEquals(90.0, rect.maxLat, 0.0D);
-            AssertFalse(rect.CrossesDateline());
+            AssertEquals(-180.0, rect.MinLon, 0.0D);
+            AssertEquals(180.0, rect.MaxLon, 0.0D);
+            AssertEquals(-90.0, rect.MinLat, 0.0D);
+            AssertEquals(90.0, rect.MaxLat, 0.0D);
+            AssertFalse(rect.CrossesDateline);
         }
     }
 
@@ -169,7 +169,7 @@ public class TestGeoUtils : LuceneTestCase
             {
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
                 Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
-                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
+                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.MaxLon);
                 if (nextAxisLat < GeoUtils.MaxLatIncl)
                 {
                     AssertEquals("lat = " + lat, dist, radius, 0.1D);
@@ -184,7 +184,7 @@ public class TestGeoUtils : LuceneTestCase
             {
                 double nextAxisLat = Rectangle.AxisLat(lat, radius);
                 Rectangle bbox = Rectangle.FromPointDistance(lat, 180D, radius);
-                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.maxLon);
+                double dist = SloppyMath.HaversinMeters(lat, 180D, nextAxisLat, bbox.MaxLon);
                 if (nextAxisLat > GeoUtils.MinLatIncl)
                 {
                     AssertEquals("lat = " + lat, dist, radius, 0.1D);
@@ -210,7 +210,7 @@ public class TestGeoUtils : LuceneTestCase
             double radius = 50000000D * random.NextDouble();
             Rectangle box = Rectangle.FromPointDistance(centerLat, centerLon, radius);
             // TODO: remove this leniency!
-            if (box.CrossesDateline())
+            if (box.CrossesDateline)
             {
                 // try again...
                 --i;
@@ -224,17 +224,17 @@ public class TestGeoUtils : LuceneTestCase
                 double[] latBounds = new[]
                 {
                     -90,
-                    box.minLat,
+                    box.MinLat,
                     axisLat,
-                    box.maxLat,
+                    box.MaxLat,
                     90
                 };
                 double[] lonBounds = new[]
                 {
                     -180,
-                    box.minLon,
+                    box.MinLon,
                     centerLon,
-                    box.maxLon,
+                    box.MaxLon,
                     180
                 };
                 // first choose an upper left corner

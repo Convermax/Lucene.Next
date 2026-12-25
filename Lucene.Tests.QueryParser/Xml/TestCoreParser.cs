@@ -109,7 +109,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestCustomFieldUserQueryXML()
     {
         Query q = Parse("UserInputQueryCustomField.xml");
-        long h = Searcher().Search(q, 1000).totalHits.Value();
+        long h = Searcher().Search(q, 1000).TotalHits.Value();
         AssertEquals("UserInputQueryCustomField should produce 0 result ", 0, h);
     }
 
@@ -131,7 +131,7 @@ public class TestCoreParser : LuceneTestCase
     public virtual void TestSpanPositionRangeQueryXML()
     {
         Query q = Parse("SpanPositionRangeQuery.xml");
-        long h = Searcher().Search(q, 10).totalHits.Value();
+        long h = Searcher().Search(q, 10).TotalHits.Value();
         AssertEquals("SpanPositionRangeQuery should produce 2 result ", 2, h);
         SpanQuery sq = ParseAsSpan("SpanPositionRangeQuery.xml");
         DumpResults("SpanPositionRangeQuery", sq, 5);
@@ -316,7 +316,7 @@ public class TestCoreParser : LuceneTestCase
 
         IndexSearcher searcher = Searcher();
         TopDocs hits = searcher.Search(q, numDocs);
-        bool producedResults = (hits.totalHits.Value() > 0);
+        bool producedResults = (hits.TotalHits.Value() > 0);
         if (!producedResults)
         {
             System.@out.Println("TEST: qType=" + qType + " numDocs=" + numDocs + " " + q.GetType().GetCanonicalName() + " query=" + q);
@@ -324,11 +324,11 @@ public class TestCoreParser : LuceneTestCase
 
         if (Verbose)
         {
-            ScoreDoc[] scoreDocs = hits.scoreDocs;
-            StoredFields storedFields = searcher.StoredFields();
-            for (int i = 0; i < Math.Min(numDocs, hits.totalHits.Value()); i++)
+            ScoreDoc[] scoreDocs = hits.ScoreDocs;
+            StoredFields storedFields = searcher.GetStoredFields();
+            for (int i = 0; i < Math.Min(numDocs, hits.TotalHits.Value()); i++)
             {
-                Lucene.Documents.Document ldoc = storedFields.Document(scoreDocs[i].doc);
+                Lucene.Documents.Document ldoc = storedFields.GetDocument(scoreDocs[i].Doc);
                 System.@out.Println("[" + ldoc["date"] + "]" + ldoc["contents"]);
             }
 

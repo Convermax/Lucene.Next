@@ -40,9 +40,9 @@ public class TestSTBlockReader : LuceneTestCase
 
     private sealed class AnonymousBrowserSupplier /*: IndexDictionary.BrowserSupplier*/
     {
-        public IIndexDictionary.BrowserInterface Get()
+        public IIndexDictionary.IBrowserInterface Get()
         {
-            return indexDictionary.Browser();
+            return indexDictionary.GetBrowser();
         }
 
         private readonly IIndexDictionary indexDictionary;
@@ -68,50 +68,50 @@ public class TestSTBlockReader : LuceneTestCase
     public virtual void TestSeekExactIgnoreFieldF1()
     {
         // when block reader for field 1 -> f1
-        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.FieldInfo("f1"), fieldInfos);
+        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.GetFieldInfo("f1"), fieldInfos);
         // when seekCeil
         blockReader.SeekCeil(new BytesRef("arco2"));
         // then
-        AssertNull(blockReader.Term());
+        AssertNull(blockReader.Term);
         // when seekCeilIgnoreField
         blockReader.SeekCeilIgnoreField(new BytesRef("arco2"));
         // then
-        AssertEquals("bloom", blockReader.Term().Utf8ToString());
+        AssertEquals("bloom", blockReader.Term.Utf8ToString());
     }
 
     public virtual void TestSeekExactIgnoreFieldF2()
     {
-        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.FieldInfo("f2"), fieldInfos);
+        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.GetFieldInfo("f2"), fieldInfos);
         // when seekCeil
         blockReader.SeekCeilIgnoreField(new BytesRef("arco2"));
         // then
-        AssertEquals("bloom", blockReader.Term().Utf8ToString());
+        AssertEquals("bloom", blockReader.Term.Utf8ToString());
     }
 
     public virtual void TestSeekExactIgnoreFieldF3()
     {
-        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.FieldInfo("f3"), fieldInfos);
+        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.GetFieldInfo("f3"), fieldInfos);
         // when seekCeilIgnoreField
         blockReader.SeekCeilIgnoreField(new BytesRef("arco2"));
         // then
-        AssertEquals("bloom", blockReader.Term().Utf8ToString());
+        AssertEquals("bloom", blockReader.Term.Utf8ToString());
         // when seekCeil
         blockReader.SeekCeil(new BytesRef("arco2"));
         // then
-        AssertEquals("frienchies", blockReader.Term().Utf8ToString());
+        AssertEquals("frienchies", blockReader.Term.Utf8ToString());
     }
 
     public virtual void TestSeekExactIgnoreFieldF4()
     {
-        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.FieldInfo("f4"), fieldInfos);
+        MockSTBlockReader blockReader = new MockSTBlockReader(supplier, blockLines, directory, fieldInfos.GetFieldInfo("f4"), fieldInfos);
         // when seekCeilIgnoreField
         blockReader.SeekCeilIgnoreField(new BytesRef("abaco"));
         // then
-        AssertEquals("abaco", blockReader.Term().Utf8ToString());
+        AssertEquals("abaco", blockReader.Term.Utf8ToString());
         // when seekCeil
         blockReader.SeekCeil(new BytesRef("abaco"));
         // then
-        AssertEquals("amiga", blockReader.Term().Utf8ToString());
+        AssertEquals("amiga", blockReader.Term.Utf8ToString());
     }
 
     private static FieldInfos MockFieldInfos()
@@ -134,13 +134,13 @@ public class TestSTBlockReader : LuceneTestCase
         IList<MockSTBlockLine> lines = new List<MockSTBlockLine>();
         foreach (BlockLineDefinition blockLineDefinition in blockLineDefinitions)
         {
-            lines.Add(new MockSTBlockLine(blockLineDefinition.termBytes, blockLineDefinition.fields));
+            lines.Add(new MockSTBlockLine(blockLineDefinition.TermBytes, blockLineDefinition.Fields));
         }
 
         return lines;
     }
 
-    private record BlockLineDefinition(TermBytes termBytes, IList<string> fields)
+    private record BlockLineDefinition(TermBytes TermBytes, IList<string> Fields)
     {
     }
 
@@ -165,7 +165,7 @@ public class TestSTBlockReader : LuceneTestCase
     private class MockSTBlockReader : STBlockReader
     {
         internal IList<MockSTBlockLine> lines;
-        internal MockSTBlockReader(IIndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MockBlockOutputName, IOContext.Default), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
+        internal MockSTBlockReader(IIndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MockBlockOutputName, IOContext.Default), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.Name)), null, fieldInfos)
         {
             this.lines = lines;
         }
@@ -190,12 +190,12 @@ public class TestSTBlockReader : LuceneTestCase
             {
             }
 
-            public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags)
             {
                 return null;
             }
 
-            public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
+            public override ImpactsEnum GetImpacts(FieldInfo fieldInfo, BlockTermState state, int flags)
             {
                 return null;
             }
@@ -212,8 +212,8 @@ public class TestSTBlockReader : LuceneTestCase
         internal static FieldMetadata MockFieldMetadata(FieldInfo fieldInfo, BytesRef lastTerm)
         {
             FieldMetadata fieldMetadata = new FieldMetadata(fieldInfo, 1);
-            fieldMetadata.SetLastTerm(lastTerm);
-            fieldMetadata.SetLastBlockStartFP(1);
+            fieldMetadata.LastTerm = lastTerm;
+            fieldMetadata.LastBlockStartFP = 1;
             return fieldMetadata;
         }
 
@@ -224,7 +224,7 @@ public class TestSTBlockReader : LuceneTestCase
             {
                 if (line.GetFields().Contains(fieldName))
                 {
-                    lastTerm = line.GetTermBytes().GetTerm();
+                    lastTerm = line.TermBytes.Term;
                 }
             }
 
@@ -233,14 +233,14 @@ public class TestSTBlockReader : LuceneTestCase
 
         protected override BlockTermState ReadTermState()
         {
-            return termState = lines[lineIndexInBlock - 1].termStates.GetValueOrDefault(fieldMetadata.GetFieldInfo().name);
+            return termState = lines[lineIndexInBlock - 1].termStates.GetValueOrDefault(fieldMetadata.FieldInfo.Name);
         }
 
         protected override int CompareToMiddleAndJump(BytesRef searchedTerm)
         {
             blockLine = lines[lines.Count >> 1];
-            lineIndexInBlock = blockHeader.GetMiddleLineIndex();
-            int compare = searchedTerm.CompareTo(Term());
+            lineIndexInBlock = blockHeader.MiddleLineIndex;
+            int compare = searchedTerm.CompareTo(Term);
             if (compare < 0)
             {
                 lineIndexInBlock = 0;

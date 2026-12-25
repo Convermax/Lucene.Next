@@ -86,11 +86,11 @@ public class TestWindowsFS : MockFileSystemTestCase
                 }
                 catch (FileNotFoundException)
                 {
-                    AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider()).openFiles.Count);
+                    AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider).openFiles.Count);
                     AssertFalse("caught FNF on close", opened);
                 }
 
-                AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider()).openFiles.Count);
+                AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider).openFiles.Count);
                 Files.DeleteIfExists(file);
             }
         }

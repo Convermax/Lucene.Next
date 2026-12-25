@@ -14,14 +14,7 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface IFlagsAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Get the bitset for any bits that have been set.
+    /// Gets or sets the flags to a new bitset.
     /// </summary>
-    /// <returns>The bits</returns>
-    /// <remarks>See <c>GetFlags()</c></remarks>
-    int GetFlags();
-    /// <summary>
-    /// Set the flags to a new bitset.
-    /// </summary>
-    /// <remarks>See <c>GetFlags()</c></remarks>
-    void SetFlags(int flags);
+    int Flags { get; set; }
 }

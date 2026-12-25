@@ -6,16 +6,12 @@ namespace Lucene.Util.Mutable;
 /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
 public abstract class MutableValue : IComparable<MutableValue>
 {
-    public bool exists = true;
+    public bool Exists = true;
     public abstract void Copy(MutableValue source);
     public abstract MutableValue Duplicate();
     public abstract bool EqualsSameType(object other);
     public abstract int CompareSameType(object other);
     public abstract object ToObject();
-    public virtual bool Exists()
-    {
-        return exists;
-    }
 
     public virtual int CompareTo(MutableValue other)
     {
@@ -43,6 +39,6 @@ public abstract class MutableValue : IComparable<MutableValue>
     public abstract override int GetHashCode();
     public override string ToString()
     {
-        return Exists() ? ToObject().ToString() : "(null)";
+        return Exists ? ToObject().ToString() : "(null)";
     }
 }

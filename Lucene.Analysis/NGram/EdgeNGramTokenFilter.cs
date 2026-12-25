@@ -80,11 +80,11 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                 state = CaptureState();
                 curTermLength = termAtt.Length;
                 curTermCodePointCount = Character.CodePointCount(termAtt, 0, curTermLength);
-                curPosIncr += posIncrAtt.GetPositionIncrement();
+                curPosIncr += posIncrAtt.PositionIncrement;
                 if (preserveOriginal && curTermCodePointCount < minGram)
                 {
                     // Token is shorter than minGram, but we'd still like to keep it.
-                    posIncrAtt.SetPositionIncrement(curPosIncr);
+                    posIncrAtt.PositionIncrement = curPosIncr;
                     curPosIncr = 0;
                     return true;
                 }
@@ -100,7 +100,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                     // curGramSize is between minGram and maxGram
                     RestoreState(state);
                     // first ngram gets increment, others don't
-                    posIncrAtt.SetPositionIncrement(curPosIncr);
+                    posIncrAtt.PositionIncrement = curPosIncr;
                     curPosIncr = 0;
                     int charLength = Character.OffsetByCodePoints(curTermBuffer, 0, curTermLength, 0, curGramSize);
                     termAtt.CopyBuffer(curTermBuffer, 0, charLength);
@@ -111,7 +111,7 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
                 {
                     // Token is longer than maxGram, but we'd still like to keep it.
                     RestoreState(state);
-                    posIncrAtt.SetPositionIncrement(0);
+                    posIncrAtt.PositionIncrement = 0;
                     termAtt.CopyBuffer(curTermBuffer, 0, curTermLength);
                     curTermBuffer = null;
                     return true;
@@ -133,6 +133,6 @@ public sealed class EdgeNGramTokenFilter : TokenFilter
     public override void End()
     {
         base.End();
-        posIncrAtt.SetPositionIncrement(curPosIncr);
+        posIncrAtt.PositionIncrement = curPosIncr;
     }
 }

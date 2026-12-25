@@ -15,13 +15,13 @@ public class DefaultBloomFilterFactory : BloomFilterFactory
         // false-positive rate of 10%. If the "all docs have a unique term" assumptions ends up false,
         // the underlying bitset may be downsized in a way that reduces the memory footprint while
         // still maintaining the target max 10% false-positive probability.
-        return FuzzySet.CreateOptimalSet(state.segmentInfo.MaxDoc(), 0.1023F);
+        return FuzzySet.CreateOptimalSet(state.SegmentInfo.MaxDoc, 0.1023F);
     }
 
     public override bool IsSaturated(FuzzySet bloomFilter, FieldInfo fieldInfo)
     {
         // Don't bother saving bitsets if >90% of bits are set - we don't want to
         // throw any more memory at this problem.
-        return bloomFilter.GetSaturation() > 0.9F;
+        return bloomFilter.Saturation > 0.9F;
     }
 }

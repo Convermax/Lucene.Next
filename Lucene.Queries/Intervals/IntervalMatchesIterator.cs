@@ -7,7 +7,7 @@ namespace Lucene.Queries.Intervals;
 /// An extension of MatchesIterator that allows it to be treated as an IntervalIterator
 /// </para>
 /// <para>
-/// This is necessary to get access to <see cref="IntervalIterator.Gaps()"/> and <see cref="IntervalIterator.Width()"/> when constructing matches
+/// This is necessary to get access to <see cref="IntervalIterator.Gaps"/> and <see cref="IntervalIterator.Width"/> when constructing matches
 /// </para>
 /// </summary>
 public interface IIntervalMatchesIterator : IMatchesIterator
@@ -15,11 +15,11 @@ public interface IIntervalMatchesIterator : IMatchesIterator
     /// <summary>
     /// The number of top-level gaps inside the current match
     /// </summary>
-    /// <seealso cref="IntervalIterator.Gaps()"/>
-    int Gaps();
+    /// <seealso cref="IntervalIterator.Gaps"/>
+    int Gaps { get; }
     /// <summary>
     /// The width of the current match
     /// </summary>
-    /// <seealso cref="IntervalIterator.Width()"/>
-    int Width();
+    /// <seealso cref="IntervalIterator.Width"/>
+    int Width { get; }
 }

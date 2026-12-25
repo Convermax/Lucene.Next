@@ -30,7 +30,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     private readonly VectorValuesCursor<T> @in;
     private int consumed;
 
-    private ValidatingVectorValuesCursor(VectorColumn column, VectorValuesCursor<T> @in) : base(@in.Size(), @in.Dimension())
+    private ValidatingVectorValuesCursor(VectorColumn column, VectorValuesCursor<T> @in) : base(@in.Count, @in.Dimension)
     {
         this.column = column;
         this.@in = @in;
@@ -53,7 +53,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
 
         internal override void CheckValue(byte[] data, int offset, int batchDocID)
         {
-            ColumnValidation.CheckByteVectorValue(column, data, offset, Dimension(), similarityFunction, batchDocID);
+            ColumnValidation.CheckByteVectorValue(column, data, offset, Dimension, similarityFunction, batchDocID);
         }
     }
 
@@ -75,7 +75,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
 
         internal override void CheckValue(short[] data, int offset, int batchDocID)
         {
-            ColumnValidation.CheckFloat16VectorValue(column, data, offset, Dimension(), similarityFunction, batchDocID);
+            ColumnValidation.CheckFloat16VectorValue(column, data, offset, Dimension, similarityFunction, batchDocID);
         }
     }
 
@@ -97,7 +97,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
 
         internal override void CheckValue(float[] data, int offset, int batchDocID)
         {
-            ColumnValidation.CheckFloatVectorValue(column, data, offset, Dimension(), similarityFunction, batchDocID);
+            ColumnValidation.CheckFloatVectorValue(column, data, offset, Dimension, similarityFunction, batchDocID);
         }
     }
 
@@ -108,16 +108,13 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     /// <summary>
     /// Number of vectors consumed so far through <see cref="Next()"/> and <see cref="Fill"/>.
     /// </summary>
-    public virtual int Consumed()
-    {
-        return consumed;
-    }
+    public virtual int Consumed => consumed;
 
     private void CheckRemaining(int count)
     {
-        if (count < 0 || count > Size() - consumed)
+        if (count < 0 || count > Count - consumed)
         {
-            throw new InvalidOperationException("cannot consume " + count + " vectors from dense column \"" + column.Name() + "\": " + consumed + " of " + Size() + " already consumed");
+            throw new InvalidOperationException("cannot consume " + count + " vectors from dense column \"" + column.Name + "\": " + consumed + " of " + Count + " already consumed");
         }
     }
 
@@ -125,7 +122,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     {
         CheckRemaining(1);
         T vector = @in.Next();
-        ColumnValidation.CheckVectorDimension(column, Length(vector), Dimension(), consumed);
+        ColumnValidation.CheckVectorDimension(column, Length(vector), Dimension, consumed);
         CheckValue(vector, 0, consumed);
         consumed++;
         return vector;
@@ -135,7 +132,7 @@ public abstract class ValidatingVectorValuesCursor<T> : VectorValuesCursor<T>
     {
         CheckRemaining(count);
         @in.Fill(dst, dstOffset, count);
-        int dimension = Dimension();
+        int dimension = Dimension;
         for (int i = 0; i < count; i++)
         {
             CheckValue(dst, dstOffset + i * dimension, consumed + i);

@@ -158,16 +158,16 @@ internal abstract class BulkOperation : PackedInts.IDecoder, PackedInts.IEncoder
     /// </summary>
     public int ComputeIterations(int valueCount, int ramBudget)
     {
-        int iterations = ramBudget / (ByteBlockCount() + 8 * ByteValueCount());
+        int iterations = ramBudget / (ByteBlockCount + 8 * ByteValueCount);
         if (iterations == 0)
         {
             // at least 1
             return 1;
         }
-        else if ((iterations - 1) * ByteValueCount() >= valueCount)
+        else if ((iterations - 1) * ByteValueCount >= valueCount)
         {
             // don't allocate for more than the size of the reader
-            return (int)Math.Ceiling((double)valueCount / ByteValueCount());
+            return (int)Math.Ceiling((double)valueCount / ByteValueCount);
         }
         else
         {
@@ -175,10 +175,10 @@ internal abstract class BulkOperation : PackedInts.IDecoder, PackedInts.IEncoder
         }
     }
 
-    public abstract int LongBlockCount();
-    public abstract int LongValueCount();
-    public abstract int ByteBlockCount();
-    public abstract int ByteValueCount();
+    public abstract int LongBlockCount { get; }
+    public abstract int LongValueCount { get; }
+    public abstract int ByteBlockCount { get; }
+    public abstract int ByteValueCount { get; }
     public abstract void Encode(long[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations);
     public abstract void Encode(long[] values, int valuesOffset, byte[] blocks, int blocksOffset, int iterations);
     public abstract void Encode(int[] values, int valuesOffset, long[] blocks, int blocksOffset, int iterations);

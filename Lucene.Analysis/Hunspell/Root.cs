@@ -1,15 +1,15 @@
 namespace Lucene.Analysis.Hunspell;
 
-record Root<T>(T word, int entryId) : IComparable<Root<T>>
+record Root<T>(T Word, int EntryId) : IComparable<Root<T>>
     where T : IComparable<T>
 {
     public override string ToString()
     {
-        return word.ToString();
+        return Word.ToString();
     }
 
     public virtual int CompareTo(Root<T> o)
     {
-        return Comparator.NaturalOrder<T>().Compare(word, o.word);
+        return Comparator.NaturalOrder<T>().Compare(Word, o.Word);
     }
 }

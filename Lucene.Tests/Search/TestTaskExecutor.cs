@@ -97,9 +97,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1, false);
+            return GetSlices(leaves, 1, 1, false);
         }
     }
 
@@ -114,11 +114,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
         public void SetScorer(Scorable scorer)
         {
-            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() =>
+            searcher.TaskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() =>
             {
                 // make sure that we don't miss disabling concurrency one
                 // level deeper
-                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
+                searcher.TaskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
                 return null;
             }));
         }
@@ -142,10 +142,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             return new AnonymousLeafCollector(searcher);
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     private sealed class AnonymousCollectorManager : ICollectorManager<ICollector, JavaVoid>
@@ -203,9 +200,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
         }
 
-        protected override LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+        protected override LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
         {
-            return Slices(leaves, 1, 1, false);
+            return GetSlices(leaves, 1, 1, false);
         }
     }
 
@@ -227,7 +224,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             // TaskExecutor, the safeguard is shared among all the searchers that get
             // the same executor
             IndexSearcher indexSearcher = new IndexSearcher(reader, executor);
-            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
+            indexSearcher.TaskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
         }
 
         public void Collect(int doc)
@@ -251,10 +248,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             return new AnonymousLeafCollector1(reader, executor);
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     private sealed class AnonymousCollectorManager1 : ICollectorManager<ICollector, JavaVoid>

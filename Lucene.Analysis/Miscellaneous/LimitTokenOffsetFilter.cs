@@ -48,7 +48,7 @@ public sealed class LimitTokenOffsetFilter : TokenFilter
             return false;
         }
 
-        if (offsetAttrib.StartOffset() <= maxStartOffset)
+        if (offsetAttrib.StartOffset <= maxStartOffset)
         {
             return true;
         }

@@ -23,10 +23,7 @@ public class FunctionQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>The associated ValueSource</returns>
-    public virtual ValueSource GetValueSource()
-    {
-        return func;
-    }
+    public virtual ValueSource ValueSource => func;
 
     /// <summary>
     /// Creates FunctionQuery scorer instances
@@ -46,7 +43,7 @@ public class FunctionQuery : Query
             this.boost = boost;
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
             var scorer = new AllScorer(pclass, context, this, boost);
             return new DefaultScorerSupplier(scorer);
@@ -59,7 +56,7 @@ public class FunctionQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            return ((AllScorer)Scorer(context)).Explain(doc);
+            return ((AllScorer)GetScorer(context)).Explain(doc);
         }
 
         private readonly FunctionQuery pclass;
@@ -87,25 +84,22 @@ public class FunctionQuery : Query
             this.pclass = pclass;
             this.weight = w;
             this.boost = boost;
-            this.reader = context.Reader();
-            this.maxDoc = reader.MaxDoc();
-            iterator = DocIdSetIterator.All(context.Reader().MaxDoc());
+            this.reader = context.Reader;
+            this.maxDoc = reader.MaxDoc;
+            iterator = DocIdSetIterator.All(context.Reader.MaxDoc);
             vals = this.pclass.func.GetValues(weight.context, context);
         }
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return iterator;
         }
 
-        public override int DocID()
-        {
-            return iterator.DocID();
-        }
+        public override int DocID => iterator.DocID;
 
         public override float Score()
         {
-            float val = vals.FloatVal(DocID());
+            float val = vals.FloatVal(DocID);
             if (val >= 0 == false)
             {
                 // this covers NaN as well since comparisons with NaN return false
@@ -125,16 +119,16 @@ public class FunctionQuery : Query
         public virtual Explanation Explain(int doc)
         {
             Explanation expl = vals.Explain(doc);
-            if (expl.GetValue().FloatValue() < 0)
+            if (expl.Value.FloatValue < 0)
             {
                 expl = Explanation.Match(0, "truncated score, max of:", Explanation.Match(0F, "minimum score"), expl);
             }
-            else if (float.IsNaN(expl.GetValue().FloatValue()))
+            else if (float.IsNaN(expl.Value.FloatValue))
             {
                 expl = Explanation.Match(0, "score, computed as (score == NaN ? 0 : score) since NaN is an illegal score from:", expl);
             }
 
-            return Explanation.Match(boost * expl.GetValue().FloatValue(), "FunctionQuery(" + this.pclass.func + "), product of:", vals.Explain(doc), Explanation.Match(weight.boost, "boost"));
+            return Explanation.Match(boost * expl.Value.FloatValue, "FunctionQuery(" + this.pclass.func + "), product of:", vals.Explain(doc), Explanation.Match(weight.boost, "boost"));
         }
 
         private readonly FunctionQuery pclass;
@@ -163,6 +157,6 @@ public class FunctionQuery : Query
 
     public override int GetHashCode()
     {
-        return ClassHash() ^ func.GetHashCode();
+        return ClassHash ^ func.GetHashCode();
     }
 }

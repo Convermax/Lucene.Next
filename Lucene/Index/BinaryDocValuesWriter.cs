@@ -37,7 +37,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
         this.lengths = PackedLongValues.DeltaPackedBuilder(PackedInts.Compact);
         this.iwBytesUsed = iwBytesUsed;
         this.docsWithField = new DocsWithFieldSet();
-        this.bytesUsed = lengths.RamBytesUsed() + docsWithField.RamBytesUsed();
+        this.bytesUsed = lengths.RamBytesUsed + docsWithField.RamBytesUsed;
         iwBytesUsed.AddAndGet(bytesUsed);
     }
 
@@ -45,24 +45,24 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
     {
         if (docID <= lastDocID)
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" appears more than once in this document (only one value is allowed per field)");
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.Name + "\" appears more than once in this document (only one value is allowed per field)");
         }
 
         if (value == null)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\": null value not allowed");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\": null value not allowed");
         }
 
-        if (value.length > MaxLength)
+        if (value.Length > MaxLength)
         {
-            throw new ArgumentException("DocValuesField \"" + fieldInfo.name + "\" is too large, must be <= " + MaxLength);
+            throw new ArgumentException("DocValuesField \"" + fieldInfo.Name + "\" is too large, must be <= " + MaxLength);
         }
 
-        maxLength = Math.Max(value.length, maxLength);
-        lengths.Add(value.length);
+        maxLength = Math.Max(value.Length, maxLength);
+        lengths.Add(value.Length);
         try
         {
-            bytesOut.WriteBytes(value.bytes, value.offset, value.length);
+            bytesOut.WriteBytes(value.Bytes, value.Offset, value.Length);
         }
         catch (IOException ioe)
         {
@@ -77,7 +77,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
 
     private void UpdateBytesUsed()
     {
-        long newBytesUsed = lengths.RamBytesUsed() + bytes.RamBytesUsed() + docsWithField.RamBytesUsed();
+        long newBytesUsed = lengths.RamBytesUsed + bytes.RamBytesUsed + docsWithField.RamBytesUsed;
         iwBytesUsed.AddAndGet(newBytesUsed - bytesUsed);
         bytesUsed = newBytesUsed;
     }
@@ -102,7 +102,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
         }
 
         FreezeBytes();
-        return new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetEnumerator());
+        return new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetIterator());
     }
 
     public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
@@ -116,7 +116,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
         BinaryDVs sorted;
         if (sortMap != null)
         {
-            sorted = new BinaryDVs(state.segmentInfo.MaxDoc(), sortMap, new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetEnumerator()));
+            sorted = new BinaryDVs(state.SegmentInfo.MaxDoc, sortMap, new BufferedBinaryDocValues(finalLengths, maxLength, bytes.GetDataInput(), docsWithField.GetIterator()));
         }
         else
         {
@@ -137,7 +137,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
 
             if (sorted == null)
             {
-                return new BufferedBinaryDocValues(this.pclass.finalLengths, this.pclass.maxLength, this.pclass.bytes.GetDataInput(), this.pclass.docsWithField.GetEnumerator());
+                return new BufferedBinaryDocValues(this.pclass.finalLengths, this.pclass.maxLength, this.pclass.bytes.GetDataInput(), this.pclass.docsWithField.GetIterator());
             }
             else
             {
@@ -166,15 +166,12 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
         {
             this.value = new BytesRefBuilder();
             this.value.Grow(maxLength);
-            this.lengthsIterator = lengths.GetEnumerator();
+            this.lengthsIterator = lengths.GetIterator();
             this.bytesIterator = bytesIterator;
             this.docsWithField = docsWithFields;
         }
 
-        public override int DocID()
-        {
-            return docsWithField.DocID();
-        }
+        public override int DocID => docsWithField.DocID;
 
         public override int NextDoc()
         {
@@ -182,8 +179,8 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             if (docID != NoMoreDocs)
             {
                 int length = checked((int)lengthsIterator.Next());
-                value.SetLength(length);
-                bytesIterator.ReadBytes(value.Bytes(), 0, length);
+                value.Length = length;
+                bytesIterator.ReadBytes(value.Bytes, 0, length);
             }
 
             return docID;
@@ -199,25 +196,16 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return docsWithField.Cost();
-        }
+        public override long Cost => docsWithField.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             docsWithField.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return docsWithField.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => docsWithField.DocIDRunEnd;
 
-        public override BytesRef BinaryValue()
-        {
-            return value.Get();
-        }
+        public override BytesRef BinaryValue => value.Get();
     }
 
     internal class SortingBinaryDocValues : BinaryDocValues
@@ -244,10 +232,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             return docID;
         }
 
-        public override int DocID()
-        {
-            return docID;
-        }
+        public override int DocID => docID;
 
         public override int Advance(int target)
         {
@@ -259,16 +244,16 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             throw new NotSupportedException("use nextDoc instead");
         }
 
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            dvs.values.Get(spare, dvs.offsets[docID] - 1);
-            return spare.Get();
+            get
+            {
+                dvs.values.Get(spare, dvs.offsets[docID] - 1);
+                return spare.Get();
+            }
         }
 
-        public override long Cost()
-        {
-            return dvs.values.Size();
-        }
+        public override long Cost => dvs.values.Count;
     }
 
     internal sealed class BinaryDVs
@@ -285,7 +270,7 @@ internal class BinaryDocValuesWriter : IDocValuesWriter<BinaryDocValues>
             while ((docID = oldValues.NextDoc()) != NoMoreDocs)
             {
                 int newDocID = sortMap.OldToNew(docID);
-                values.Append(oldValues.BinaryValue());
+                values.Append(oldValues.BinaryValue);
                 offsets[newDocID] = offset++;
             }
         }

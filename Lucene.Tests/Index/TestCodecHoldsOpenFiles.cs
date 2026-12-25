@@ -32,9 +32,9 @@ public class TestCodecHoldsOpenFiles : LuceneTestCase
             d.DeleteFile(name);
         }
 
-        foreach (LeafReaderContext cxt in r.Leaves())
+        foreach (LeafReaderContext cxt in r.Leaves)
         {
-            TestUtil.CheckReader(cxt.Reader());
+            TestUtil.CheckReader(cxt.Reader);
         }
 
         r.Dispose();

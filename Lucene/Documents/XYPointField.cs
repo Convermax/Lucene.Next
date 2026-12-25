@@ -67,7 +67,7 @@ public class XYPointField : Field
         }
         else
         {
-            bytes = ((BytesRef)fieldsData).bytes;
+            bytes = ((BytesRef)fieldsData).Bytes;
         }
 
         int xEncoded = XYEncodingUtils.Encode(x);
@@ -94,7 +94,7 @@ public class XYPointField : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        byte[] bytes = ((BytesRef)fieldsData).bytes;
+        byte[] bytes = ((BytesRef)fieldsData).Bytes;
         result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, 0)));
         result.Append(',');
         result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, sizeof(int))));
@@ -109,14 +109,14 @@ public class XYPointField : Field
     {
         // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
         // in the segment.
-        if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != Type.PointDimensionCount())
+        if (fieldInfo.PointDimensionCount != 0 && fieldInfo.PointDimensionCount != Type.PointDimensionCount)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() + " but this point type has numDims=" + Type.PointDimensionCount() + ", is the field really a XYPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with numDims=" + fieldInfo.PointDimensionCount + " but this point type has numDims=" + Type.PointDimensionCount + ", is the field really a XYPoint?");
         }
 
-        if (fieldInfo.GetPointNumBytes() != 0 && fieldInfo.GetPointNumBytes() != Type.PointNumBytes())
+        if (fieldInfo.PointNumBytes != 0 && fieldInfo.PointNumBytes != Type.PointNumBytes)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with bytesPerDim=" + fieldInfo.GetPointNumBytes() + " but this point type has bytesPerDim=" + Type.PointNumBytes() + ", is the field really a XYPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with bytesPerDim=" + fieldInfo.PointNumBytes + " but this point type has bytesPerDim=" + Type.PointNumBytes + ", is the field really a XYPoint?");
         }
     }
 

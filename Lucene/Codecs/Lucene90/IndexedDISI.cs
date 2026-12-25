@@ -108,7 +108,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
                     @out.WriteBytes(rank, rank.Length);
                 }
 
-                foreach (long word in buffer.GetBits())
+                foreach (long word in buffer.Bits)
                 {
                     @out.WriteLong(word);
                 }
@@ -134,7 +134,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         // 6 for the long (2^6) + 1 for 2 bytes/entry
         int rankIndexShift = denseRankPower - 7;
         byte[] rank = new byte[DenseBlockLongs >> rankIndexShift];
-        long[] bits = buffer.GetBits();
+        long[] bits = buffer.Bits;
         int bitCount = 0;
         for (int word = 0; word < DenseBlockLongs; word++)
         {
@@ -186,7 +186,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     public static short WriteBitSet(DocIdSetIterator it, IndexOutput @out, byte denseRankPower)
     {
         // All jumps are relative to the origo
-        long origo = @out.GetFilePointer();
+        long origo = @out.FilePointer;
         if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
             throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)Math.Pow(2, denseRankPower) + " docIDs)");
@@ -197,13 +197,13 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         FixedBitSet buffer = new FixedBitSet(1 << 16);
         int[] jumps = new int[ArrayUtil.Oversize(1, sizeof(int) * 2)];
         int lastBlock = 0;
-        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.DocID())
+        for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.DocID)
         {
             int block = doc >>> 16;
             int upTo = (int)Math.Min(int.MaxValue, (doc | 0xFFFF) + 1L);
             it.IntoBitSet(upTo, buffer, unchecked((int)(doc & 0xFFFF0000)));
             blockCardinality = buffer.Cardinality();
-            jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, block + 1);
+            jumps = AddJumps(jumps, @out.FilePointer - origo, totalCardinality, lastBlock, block + 1);
             lastBlock = block + 1;
             // Flush block
             Flush(block, buffer, blockCardinality, denseRankPower, @out);
@@ -218,7 +218,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         // To avoid creating 65K jump-table entries, only a single entry is created pointing to the
         // offset of the NoMoreDocs block, with the jumpBlockIndex set to the logical EMPTY block
         // after all real blocks.
-        jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, lastBlock + 1);
+        jumps = AddJumps(jumps, @out.FilePointer - origo, totalCardinality, lastBlock, lastBlock + 1);
         buffer.Set(DocIdSetIterator.NoMoreDocs & 0xFFFF);
         Flush(DocIdSetIterator.NoMoreDocs >>> 16, buffer, 1, denseRankPower, @out);
         // offset+index jump-table stored at the end
@@ -314,12 +314,12 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         this.jumpTable = jumpTable;
         // Prefetch the first pages of data. Following pages are expected to get prefetched through
         // read-ahead.
-        if (slice.Length() > 0)
+        if (slice.Length > 0)
         {
             slice.Prefetch(0, 1);
         }
 
-        if (jumpTable != null && jumpTable.Length() > 0)
+        if (jumpTable != null && jumpTable.Length > 0)
         {
             jumpTable.Prefetch(0, 1);
         }
@@ -367,7 +367,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         else
         {
             int jumpTableBytes = jumpTableEntryCount * sizeof(int) * 2;
-            return slice.RandomAccessSlice(offset + length - jumpTableBytes, jumpTableBytes);
+            return slice.GetRandomAccessSlice(offset + length - jumpTableBytes, jumpTableBytes);
         }
     }
 
@@ -403,15 +403,9 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
     private sealed class AnonymousDocIndexIterator : KnnVectorValues.DocIndexIterator
     {
-        public override int DocID()
-        {
-            return disi.DocID();
-        }
+        public override int DocID => disi.DocID;
 
-        public override int Index()
-        {
-            return disi.Index();
-        }
+        public override int Index => disi.Index;
 
         public override int NextDoc()
         {
@@ -423,10 +417,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             return disi.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return disi.Cost();
-        }
+        public override long Cost => disi.Cost;
 
         private readonly IndexedDISI disi;
         public AnonymousDocIndexIterator(IndexedDISI disi)
@@ -523,19 +514,19 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         if (numValues <= MaxArrayLength)
         {
             method = Method.Sparse;
-            blockEnd = slice.GetFilePointer() + (numValues << 1);
+            blockEnd = slice.FilePointer + (numValues << 1);
             nextExistDocInBlock = -1;
         }
         else if (numValues == BlockSize)
         {
             method = Method.All;
-            blockEnd = slice.GetFilePointer();
+            blockEnd = slice.FilePointer;
             gap = block - index - 1;
         }
         else
         {
             method = Method.Dense;
-            denseBitmapOffset = slice.GetFilePointer() + (denseRankTable == null ? 0 : denseRankTable.Length);
+            denseBitmapOffset = slice.FilePointer + (denseRankTable == null ? 0 : denseRankTable.Length);
             blockEnd = denseBitmapOffset + (1 << 13);
             // Performance consideration: All rank (default 128 * 16 bits) are loaded up front. This
             // should be fast with the
@@ -564,20 +555,11 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         return Advance(doc + 1);
     }
 
-    public int Index()
-    {
-        return index;
-    }
+    public int Index => index;
 
-    public override long Cost()
-    {
-        return cost;
-    }
+    public override long Cost => cost;
 
-    public override int DocIDRunEnd()
-    {
-        return method.DocIDRunEnd(this);
-    }
+    public override int DocIDRunEnd => method.DocIDRunEnd(this);
 
     internal enum Method
     {
@@ -618,7 +600,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         //                 disi.nextExistDocInBlock = doc;
         //                 if (doc != targetInBlock) {
         //                     disi.index--;
-        //                     disi.slice.seek(disi.slice.getFilePointer() - sizeof(short));
+        //                     disi.slice.seek(disi.slice.FilePointer - sizeof(short));
         //                     break;
         //                 }
         //                 disi.exists = true;
@@ -851,7 +833,7 @@ internal static class MethodUitls
                             if (doc != targetInBlock)
                             {
                                 disi.index--;
-                                disi.slice.Seek(disi.slice.GetFilePointer() - sizeof(short));
+                                disi.slice.Seek(disi.slice.FilePointer - sizeof(short));
                                 break;
                             }
                             disi.exists = true;
@@ -922,14 +904,14 @@ internal static class MethodUitls
                         disi.bitSet = new FixedBitSet(IndexedDISI.BlockSize);
                     }
                     int destFrom = disi.doc - offset;
-                    int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length());
+                    int destTo = MathUtil.UnsignedMin(upTo, offset + bitSet.Length);
                     int sourceFrom = disi.doc & 0xFFFF;
                     int sourceTo = Math.Min(destTo - disi.block, IndexedDISI.BlockSize);
-                    long fp = disi.slice.GetFilePointer();
+                    long fp = disi.slice.FilePointer;
                     // seek back a long to include current word (disi.word).
                     disi.slice.Seek(fp - sizeof(long));
                     int numWords = FixedBitSet.Bits2words(sourceTo) - disi.wordIndex;
-                    disi.slice.ReadLongs(disi.bitSet.GetBits(), disi.wordIndex, numWords);
+                    disi.slice.ReadLongs(disi.bitSet.Bits, disi.wordIndex, numWords);
                     FixedBitSet.OrRange(disi.bitSet, sourceFrom, bitSet, destFrom, sourceTo - sourceFrom);
                     int blockEnd = disi.block | 0xFFFF;
                     if (destTo > blockEnd)

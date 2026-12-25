@@ -37,34 +37,34 @@ public class TestReaderPool : LuceneTestCase
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
         ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, null, null, null, new IndexWriterConfig());
         SegmentCommitInfo commitInfo = RandomPicks.RandomFrom(Random(), segmentInfos.AsList());
-        AssertFalse(pool.IsReaderPoolingEnabled());
+        AssertFalse(pool.IsReaderPoolingEnabled);
         pool.Release(pool.Get(commitInfo, true), Random().NextBoolean());
         AssertNull(pool.Get(commitInfo, false));
         // now start pooling
         pool.EnableReaderPooling();
-        AssertTrue(pool.IsReaderPoolingEnabled());
+        AssertTrue(pool.IsReaderPoolingEnabled);
         pool.Release(pool.Get(commitInfo, true), Random().NextBoolean());
         AssertNotNull(pool.Get(commitInfo, false));
         AssertSame(pool.Get(commitInfo, false), pool.Get(commitInfo, false));
         pool.Drop(commitInfo);
         long ramBytesUsed = 0;
-        AssertEquals(0, pool.RamBytesUsed());
+        AssertEquals(0, pool.RamBytesUsed);
         foreach (SegmentCommitInfo info in segmentInfos)
         {
             pool.Release(pool.Get(info, true), Random().NextBoolean());
-            AssertEquals(" used: " + ramBytesUsed + " actual: " + pool.RamBytesUsed(), 0, pool.RamBytesUsed());
-            ramBytesUsed = pool.RamBytesUsed();
+            AssertEquals(" used: " + ramBytesUsed + " actual: " + pool.RamBytesUsed, 0, pool.RamBytesUsed);
+            ramBytesUsed = pool.RamBytesUsed;
             AssertSame(pool.Get(info, false), pool.Get(info, false));
         }
 
-        AssertNotSame<object>(0, pool.RamBytesUsed()); // an Integer and a Long in Java, never the same
+        AssertNotSame<object>(0, pool.RamBytesUsed); // an Integer and a Long in Java, never the same
         pool.DropAll();
         foreach (SegmentCommitInfo info in segmentInfos)
         {
             AssertNull(pool.Get(info, false));
         }
 
-        AssertEquals(0, pool.RamBytesUsed());
+        AssertEquals(0, pool.RamBytesUsed);
         IOUtils.Dispose(pool, reader, directory);
     }
 
@@ -85,13 +85,13 @@ public class TestReaderPool : LuceneTestCase
         {
             ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
             SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
-            PostingsEnum postings = readOnlyClone.Postings(new Term("id", "" + id));
+            PostingsEnum postings = readOnlyClone.GetPostings(new Term("id", "" + id));
             bool expectUpdate = false;
             int doc = -1;
             if (postings != null && postings.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                NumericDocValuesFieldUpdates number = new NumericDocValuesFieldUpdates(0, "number", commitInfo.info.MaxDoc());
-                number.Add(doc = postings.DocID(), 1000L);
+                NumericDocValuesFieldUpdates number = new NumericDocValuesFieldUpdates(0, "number", commitInfo.Info.MaxDoc);
+                number.Add(doc = postings.DocID, 1000L);
                 number.Finish();
                 readersAndUpdates.AddDVUpdate(number);
                 expectUpdate = true;
@@ -105,7 +105,7 @@ public class TestReaderPool : LuceneTestCase
 
             readOnlyClone.Dispose();
             bool writtenToDisk;
-            if (pool.IsReaderPoolingEnabled())
+            if (pool.IsReaderPoolingEnabled)
             {
                 if (Random().NextBoolean())
                 {
@@ -144,7 +144,7 @@ public class TestReaderPool : LuceneTestCase
                 AssertNotSame(-1, doc);
                 NumericDocValues number = updatedReader.GetNumericDocValues("number");
                 AssertEquals(doc, number.Advance(doc));
-                AssertEquals(1000L, number.LongValue());
+                AssertEquals(1000L, number.LongValue);
                 readersAndUpdates.Release(updatedReader);
                 AssertFalse(pool.Release(readersAndUpdates, Random().NextBoolean()));
             }
@@ -170,12 +170,12 @@ public class TestReaderPool : LuceneTestCase
         {
             ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
             SegmentReader readOnlyClone = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
-            PostingsEnum postings = readOnlyClone.Postings(new Term("id", "" + id));
+            PostingsEnum postings = readOnlyClone.GetPostings(new Term("id", "" + id));
             bool expectUpdate = false;
             int doc = -1;
             if (postings != null && postings.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                AssertTrue(readersAndUpdates.Delete(doc = postings.DocID()));
+                AssertTrue(readersAndUpdates.Delete(doc = postings.DocID));
                 expectUpdate = true;
                 AssertEquals(DocIdSetIterator.NoMoreDocs, postings.NextDoc());
             }
@@ -184,7 +184,7 @@ public class TestReaderPool : LuceneTestCase
             AssertFalse(pool.AnyDocValuesChanges());
             readOnlyClone.Dispose();
             bool writtenToDisk;
-            if (pool.IsReaderPoolingEnabled())
+            if (pool.IsReaderPoolingEnabled)
             {
                 writtenToDisk = pool.Commit(segmentInfos);
                 AssertFalse(pool.Release(readersAndUpdates, Random().NextBoolean()));
@@ -201,7 +201,7 @@ public class TestReaderPool : LuceneTestCase
                 readersAndUpdates = pool.Get(commitInfo, true);
                 SegmentReader updatedReader = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
                 AssertNotSame(-1, doc);
-                AssertFalse(updatedReader.GetLiveDocs()[doc]);
+                AssertFalse(updatedReader.LiveDocs[doc]);
                 readersAndUpdates.Release(updatedReader);
                 AssertFalse(pool.Release(readersAndUpdates, Random().NextBoolean()));
             }
@@ -248,13 +248,13 @@ public class TestReaderPool : LuceneTestCase
         refresher.Start();
         MergePolicy mergePolicy = new AnonymousFilterMergePolicy(NewMergePolicy());
         latch.Await();
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             foreach (SegmentCommitInfo commitInfo in segmentInfos)
             {
                 ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
                 SegmentReader sr = readersAndUpdates.GetReadOnlyClone(IOContext.Default);
-                PostingsEnum postings = sr.Postings(new Term("id", "" + i));
+                PostingsEnum postings = sr.GetPostings(new Term("id", "" + i));
                 sr.DecRef();
                 if (postings != null)
                 {
@@ -285,7 +285,7 @@ public class TestReaderPool : LuceneTestCase
         {
             CodecReader reader = readerIOSupplier();
             // just try to access the reader
-            if (Asserts.Enabled && !(reader.MaxDoc() > 0))
+            if (Asserts.Enabled && !(reader.MaxDoc > 0))
                 throw new InvalidOperationException("reader.MaxDoc()>0");
             return true;
         }
@@ -323,7 +323,7 @@ public class TestReaderPool : LuceneTestCase
         foreach (SegmentCommitInfo commitInfo in segmentInfos)
         {
             ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
-            BinaryDocValuesFieldUpdates test = new BinaryDocValuesFieldUpdates(0, "test", commitInfo.info.MaxDoc());
+            BinaryDocValuesFieldUpdates test = new BinaryDocValuesFieldUpdates(0, "test", commitInfo.Info.MaxDoc);
             test.Add(0, new BytesRef(new byte[ord++]));
             test.Finish();
             readersAndUpdates.AddDVUpdate(test);

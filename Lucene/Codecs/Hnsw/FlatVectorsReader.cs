@@ -78,5 +78,5 @@ public abstract class FlatVectorsReader : KnnVectorsReader, IAccountable
         return this;
     }
 
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
 }

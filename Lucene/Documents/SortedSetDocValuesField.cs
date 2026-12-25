@@ -29,16 +29,16 @@ public class SortedSetDocValuesField : Field
     private static readonly FieldType IndexedType;
     static SortedSetDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.SortedSet);
+        Type.DocValuesType = DocValuesType.SortedSet;
         Type.Freeze();
         IndexedType = new FieldType(Type);
-        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.DocValuesSkipIndexType = DocValuesSkipIndexType.Range;
         IndexedType.Freeze();
     }
 
     /// <summary>
     /// Creates a new <see cref="Lucene.Documents.SortedSetDocValuesField"/> with the specified 64-bit long value that also
-    /// creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType()">skip index</see>.
+    /// creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType">skip index</see>.
     /// </summary>
     /// <param name="name">field name</param>
     /// <param name="bytes">binary content</param>

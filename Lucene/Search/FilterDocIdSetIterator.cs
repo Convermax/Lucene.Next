@@ -17,10 +17,7 @@ public class FilterDocIdSetIterator : DocIdSetIterator
         this.@in = @in;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
     public override int NextDoc()
     {
@@ -32,8 +29,5 @@ public class FilterDocIdSetIterator : DocIdSetIterator
         return @in.Advance(target);
     }
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 }

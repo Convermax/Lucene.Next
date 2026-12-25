@@ -35,35 +35,35 @@ public class TestDocumentWriter : LuceneTestCase
         SegmentCommitInfo info = writer.NewestSegment();
         writer.Dispose();
         // After adding the document, we should be able to read it back in
-        SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Version.Latest.Major, NewIOContext(Random()));
         AssertTrue(reader != null);
-        Document doc = reader.StoredFields().Document(0);
+        Document doc = reader.GetStoredFields().GetDocument(0);
         AssertTrue(doc != null);
         // System.out.println("Document: " + doc);
         IIndexableField[] fields = doc.GetFields("textField2");
         AssertTrue(fields != null && fields.Length == 1);
-        AssertTrue(fields[0].StringValue().Equals(DocHelper.Field2Text));
-        AssertTrue(fields[0].FieldType().StoreTermVectors);
+        AssertTrue(fields[0].StringValue.Equals(DocHelper.Field2Text));
+        AssertTrue(fields[0].FieldType.StoreTermVectors);
         fields = doc.GetFields("textField1");
         AssertTrue(fields != null && fields.Length == 1);
-        AssertTrue(fields[0].StringValue().Equals(DocHelper.Field1Text));
-        AssertFalse(fields[0].FieldType().StoreTermVectors);
+        AssertTrue(fields[0].StringValue.Equals(DocHelper.Field1Text));
+        AssertFalse(fields[0].FieldType.StoreTermVectors);
         fields = doc.GetFields("keyField");
         AssertTrue(fields != null && fields.Length == 1);
-        AssertTrue(fields[0].StringValue().Equals(DocHelper.KeywordText));
+        AssertTrue(fields[0].StringValue.Equals(DocHelper.KeywordText));
         fields = doc.GetFields(DocHelper.NoNormsKey);
         AssertTrue(fields != null && fields.Length == 1);
-        AssertTrue(fields[0].StringValue().Equals(DocHelper.NoNormsText));
+        AssertTrue(fields[0].StringValue.Equals(DocHelper.NoNormsText));
         fields = doc.GetFields(DocHelper.TextField3Key);
         AssertTrue(fields != null && fields.Length == 1);
-        AssertTrue(fields[0].StringValue().Equals(DocHelper.Field3Text));
+        AssertTrue(fields[0].StringValue.Equals(DocHelper.Field3Text));
         // test that the norms are not present in the segment if
         // omitNorms is true
-        foreach (FieldInfo fi in reader.GetFieldInfos())
+        foreach (FieldInfo fi in reader.FieldInfos)
         {
-            if (fi.GetIndexOptions() != IndexOptions.None)
+            if (fi.IndexOptions != IndexOptions.None)
             {
-                AssertTrue(fi.OmitsNorms() == (reader.GetNormValues(fi.name) == null));
+                AssertTrue(fi.OmitsNorms == (reader.GetNormValues(fi.Name) == null));
             }
         }
 
@@ -81,10 +81,10 @@ public class TestDocumentWriter : LuceneTestCase
         writer.Commit();
         SegmentCommitInfo info = writer.NewestSegment();
         writer.Dispose();
-        SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Version.Latest.Major, NewIOContext(Random()));
         PostingsEnum termPositions = MultiTerms.GetTermPostingsEnum(reader, "repeated", new BytesRef("repeated"));
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        int freq = termPositions.Freq();
+        int freq = termPositions.Freq;
         AssertEquals(2, freq);
         AssertEquals(0, termPositions.NextPosition());
         AssertEquals(502, termPositions.NextPosition());
@@ -114,10 +114,10 @@ public class TestDocumentWriter : LuceneTestCase
         writer.Commit();
         SegmentCommitInfo info = writer.NewestSegment();
         writer.Dispose();
-        SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Version.Latest.Major, NewIOContext(Random()));
         PostingsEnum termPositions = MultiTerms.GetTermPostingsEnum(reader, "f1", new BytesRef("a"));
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        int freq = termPositions.Freq();
+        int freq = termPositions.Freq;
         AssertEquals(3, freq);
         AssertEquals(0, termPositions.NextPosition());
         AssertNotNull(termPositions.GetPayload());
@@ -138,7 +138,7 @@ public class TestDocumentWriter : LuceneTestCase
             {
                 RestoreState(state);
                 payloadAtt.SetPayload(null);
-                posIncrAtt.SetPositionIncrement(0);
+                posIncrAtt.PositionIncrement = 0;
                 termAtt.SetEmpty().Append("b");
                 state = null;
                 return true;
@@ -149,7 +149,7 @@ public class TestDocumentWriter : LuceneTestCase
                 return false;
             if (Character.IsDigit(termAtt.Buffer[0]))
             {
-                posIncrAtt.SetPositionIncrement(termAtt.Buffer[0] - '0');
+                posIncrAtt.PositionIncrement = termAtt.Buffer[0] - '0';
             }
 
             if (first)
@@ -201,19 +201,19 @@ public class TestDocumentWriter : LuceneTestCase
         writer.Commit();
         SegmentCommitInfo info = writer.NewestSegment();
         writer.Dispose();
-        SegmentReader reader = new SegmentReader(info, Version.Latest.major, NewIOContext(Random()));
-        PostingsEnum termPositions = reader.Postings(new Term("preanalyzed", "term1"), PostingsEnum.All);
+        SegmentReader reader = new SegmentReader(info, Version.Latest.Major, NewIOContext(Random()));
+        PostingsEnum termPositions = reader.GetPostings(new Term("preanalyzed", "term1"), PostingsEnum.All);
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, termPositions.Freq());
+        AssertEquals(1, termPositions.Freq);
         AssertEquals(0, termPositions.NextPosition());
-        termPositions = reader.Postings(new Term("preanalyzed", "term2"), PostingsEnum.All);
+        termPositions = reader.GetPostings(new Term("preanalyzed", "term2"), PostingsEnum.All);
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(2, termPositions.Freq());
+        AssertEquals(2, termPositions.Freq);
         AssertEquals(1, termPositions.NextPosition());
         AssertEquals(3, termPositions.NextPosition());
-        termPositions = reader.Postings(new Term("preanalyzed", "term3"), PostingsEnum.All);
+        termPositions = reader.GetPostings(new Term("preanalyzed", "term3"), PostingsEnum.All);
         AssertTrue(termPositions.NextDoc() != DocIdSetIterator.NoMoreDocs);
-        AssertEquals(1, termPositions.Freq());
+        AssertEquals(1, termPositions.Freq);
         AssertEquals(2, termPositions.NextPosition());
         reader.Dispose();
     }
@@ -278,13 +278,13 @@ public class TestDocumentWriter : LuceneTestCase
         writer.Dispose();
         TestUtil.CheckIndex(dir);
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(dir));
-        FieldInfos fi = reader.GetFieldInfos();
+        FieldInfos fi = reader.FieldInfos;
         // f1
-        AssertFalse("f1 should have no norms", fi.FieldInfo("f1").HasNorms());
-        AssertEquals("omitTermFreqAndPositions field bit should not be set for f1", IndexOptions.DocsAndFreqsAndPositions, fi.FieldInfo("f1").GetIndexOptions());
+        AssertFalse("f1 should have no norms", fi.GetFieldInfo("f1").HasNorms);
+        AssertEquals("omitTermFreqAndPositions field bit should not be set for f1", IndexOptions.DocsAndFreqsAndPositions, fi.GetFieldInfo("f1").IndexOptions);
         // f2
-        AssertTrue("f2 should have norms", fi.FieldInfo("f2").HasNorms());
-        AssertEquals("omitTermFreqAndPositions field bit should be set for f2", IndexOptions.Docs, fi.FieldInfo("f2").GetIndexOptions());
+        AssertTrue("f2 should have norms", fi.GetFieldInfo("f2").HasNorms);
+        AssertEquals("omitTermFreqAndPositions field bit should be set for f2", IndexOptions.Docs, fi.GetFieldInfo("f2").IndexOptions);
         reader.Dispose();
     }
 
@@ -304,8 +304,8 @@ public class TestDocumentWriter : LuceneTestCase
             }
 
             w.AddDocument(doc);
-            AssertTrue(w.HasChangesInRam());
-            MatcherAssert.AssertThat(w.RamBytesUsed(), Matchers.LessThan(numFields * 16384L));
+            AssertTrue(w.HasChangesInRam);
+            MatcherAssert.AssertThat(w.RamBytesUsed, Matchers.LessThan(numFields * 16384L));
         }
     }
 
@@ -354,52 +354,26 @@ public class TestDocumentWriter : LuceneTestCase
         DoTestRAMUsage((field) => new KnnFloatVectorField(field, new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.Euclidean));
     }
 
-    private record MockIndexableField(string field, BytesRef value, IIndexableFieldType fieldType) : IIndexableField
+    private record MockIndexableField(string Field, BytesRef Value, IIndexableFieldType FieldType) : IIndexableField
     {
-        public virtual IIndexableFieldType FieldType()
-        {
-            return fieldType;
-        }
+        public virtual string Name => Field;
 
-        public virtual string Name()
-        {
-            return field;
-        }
-
-        public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+        public virtual TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
             return null;
         }
 
-        public virtual BytesRef BinaryValue()
-        {
-            return value;
-        }
+        public virtual BytesRef BinaryValue => Value;
 
-        public virtual string StringValue()
-        {
-            return null;
-        }
+        public virtual string StringValue => null;
 
-        public virtual TextReader ReaderValue()
-        {
-            return null;
-        }
+        public virtual TextReader ReaderValue => null;
 
-        public virtual Number NumericValue()
-        {
-            return null;
-        }
+        public virtual Number NumericValue => null;
 
-        public virtual StoredValue StoredValue()
-        {
-            return null;
-        }
+        public virtual StoredValue StoredValue => null;
 
-        public virtual InvertableType? InvertableType()
-        {
-            return Documents.InvertableType.Binary;
-        }
+        public virtual InvertableType? InvertableType => Documents.InvertableType.Binary;
     }
 
     public virtual void TestIndexBinaryValueWithoutTokenStream()
@@ -440,7 +414,7 @@ public class TestDocumentWriter : LuceneTestCase
             illegalFT.SetIndexOptions(IndexOptions.Docs);
             illegalFT.SetStoreTermVectors(true);
             // cannot index term vector offsets
-            illegalFT.SetStoreTermVectorOffsets(true);
+            illegalFT.StoreTermVectorOffsets = true;
             illegalFT.Freeze();
             illegalFieldTypes.Add(illegalFT);
         }
@@ -536,28 +510,28 @@ public class TestDocumentWriter : LuceneTestCase
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
                 {
-                    Terms terms = leafReader.Terms("field");
-                    AssertEquals(1, terms.GetSumDocFreq());
+                    Terms terms = leafReader.GetTerms("field");
+                    AssertEquals(1, terms.SumDocFreq);
                     if (ft.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs))
                     {
-                        AssertEquals(2, terms.GetSumTotalTermFreq());
+                        AssertEquals(2, terms.SumTotalTermFreq);
                     }
                     else
                     {
-                        AssertEquals(1, terms.GetSumTotalTermFreq());
+                        AssertEquals(1, terms.SumTotalTermFreq);
                     }
 
-                    TermsEnum termsEnum = terms.GetEnumerator();
+                    TermsEnum termsEnum = terms.GetIterator();
                     AssertTrue(termsEnum.SeekExact(new BytesRef("a")));
-                    PostingsEnum pe = termsEnum.Postings(null, PostingsEnum.All);
+                    PostingsEnum pe = termsEnum.GetPostings(null, PostingsEnum.All);
                     AssertEquals(0, pe.NextDoc());
                     if (ft.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs))
                     {
-                        AssertEquals(2, pe.Freq());
+                        AssertEquals(2, pe.Freq);
                     }
                     else
                     {
-                        AssertEquals(1, pe.Freq());
+                        AssertEquals(1, pe.Freq);
                     }
 
                     AssertEquals(-1, pe.NextPosition());
@@ -566,20 +540,20 @@ public class TestDocumentWriter : LuceneTestCase
 
                 if (ft.StoreTermVectors)
                 {
-                    Terms tvTerms = leafReader.TermVectors()[0].Terms("field");
-                    AssertEquals(1, tvTerms.GetSumDocFreq());
-                    AssertEquals(2, tvTerms.GetSumTotalTermFreq());
-                    TermsEnum tvTermsEnum = tvTerms.GetEnumerator();
+                    Terms tvTerms = leafReader.GetTermVectors()[0].GetTerms("field");
+                    AssertEquals(1, tvTerms.SumDocFreq);
+                    AssertEquals(2, tvTerms.SumTotalTermFreq);
+                    TermsEnum tvTermsEnum = tvTerms.GetIterator();
                     AssertTrue(tvTermsEnum.SeekExact(new BytesRef("a")));
-                    PostingsEnum pe = tvTermsEnum.Postings(null, PostingsEnum.All);
+                    PostingsEnum pe = tvTermsEnum.GetPostings(null, PostingsEnum.All);
                     AssertEquals(0, pe.NextDoc());
-                    AssertEquals(2, pe.Freq());
+                    AssertEquals(2, pe.Freq);
                     AssertEquals(-1, pe.NextPosition());
                     AssertEquals(DocIdSetIterator.NoMoreDocs, pe.NextDoc());
                 }
                 else
                 {
-                    AssertNull(leafReader.TermVectors()[0]);
+                    AssertNull(leafReader.GetTermVectors()[0]);
                 }
             }
         }

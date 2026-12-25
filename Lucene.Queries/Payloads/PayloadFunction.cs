@@ -24,7 +24,7 @@ public abstract class PayloadFunction
     /// <param name="currentPayloadScore">The score for the current payload</param>
     /// <returns>The new current Score</returns>
     /// <seealso cref="Lucene.Queries.Spans.Spans"/>
-    public abstract float CurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore);
+    public abstract float GetCurrentScore(int docId, string field, int start, int end, int numPayloadsSeen, float currentScore, float currentPayloadScore);
     /// <summary>
     /// Calculate the final score for all the payloads seen so far for this doc/field
     /// </summary>
@@ -33,10 +33,10 @@ public abstract class PayloadFunction
     /// <param name = "numPayloadsSeen">The total number of payloads seen on this document</param>
     /// <param name = "payloadScore">The raw score for those payloads</param>
     /// <returns>The final score for the payloads</returns>
-    public abstract float DocScore(int docId, string field, int numPayloadsSeen, float payloadScore);
+    public abstract float GetDocScore(int docId, string field, int numPayloadsSeen, float payloadScore);
     public virtual Explanation Explain(int docId, string field, int numPayloadsSeen, float payloadScore)
     {
-        return Explanation.Match(DocScore(docId, field, numPayloadsSeen, payloadScore), GetType().GetSimpleName() + ".docScore()");
+        return Explanation.Match(GetDocScore(docId, field, numPayloadsSeen, payloadScore), GetType().GetSimpleName() + ".docScore()");
     }
 
     public abstract override int GetHashCode();

@@ -68,7 +68,7 @@ public class TestExternalCodecs : LuceneTestCase
 
         w.DeleteDocuments(new Term("id", "77"));
         IndexReader r = DirectoryReader.Open(w);
-        AssertEquals(NUM_DOCS - 1, r.NumDocs());
+        AssertEquals(NUM_DOCS - 1, r.NumDocs);
         IndexSearcher s = NewSearcher(r);
         AssertEquals(NUM_DOCS - 1, s.Count(new TermQuery(new Term("field1", "standard"))));
         AssertEquals(NUM_DOCS - 1, s.Count(new TermQuery(new Term("field2", "memory"))));
@@ -91,8 +91,8 @@ public class TestExternalCodecs : LuceneTestCase
         }
 
         r = DirectoryReader.Open(w);
-        AssertEquals(NUM_DOCS - 2, r.MaxDoc());
-        AssertEquals(NUM_DOCS - 2, r.NumDocs());
+        AssertEquals(NUM_DOCS - 2, r.MaxDoc);
+        AssertEquals(NUM_DOCS - 2, r.NumDocs);
         s = NewSearcher(r);
         AssertEquals(NUM_DOCS - 2, s.Count(new TermQuery(new Term("field1", "standard"))));
         AssertEquals(NUM_DOCS - 2, s.Count(new TermQuery(new Term("field2", "memory"))));

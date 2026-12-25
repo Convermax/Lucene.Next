@@ -59,7 +59,7 @@ public abstract class DoubleDocValues : FunctionValues
 
     public override string ToString(int doc)
     {
-        return vs.Description() + '=' + StrVal(doc);
+        return vs.Description + '=' + StrVal(doc);
     }
 
     public override ValueSourceScorer GetRangeScorer(LeafReaderContext readerContext, string lowerVal, string upperVal, bool includeLower, bool includeUpper)
@@ -195,15 +195,12 @@ public abstract class DoubleDocValues : FunctionValues
     private sealed class AnonymousValueFiller : ValueFiller
     {
         private readonly MutableValueDouble mval = new MutableValueDouble();
-        public override MutableValue GetValue()
-        {
-            return mval;
-        }
+        public override MutableValue Value => mval;
 
         public override void FillValue(int doc)
         {
-            mval.value = this.pclass.DoubleVal(doc);
-            mval.exists = this.pclass.Exists(doc);
+            mval.Value = this.pclass.DoubleVal(doc);
+            mval.Exists = this.pclass.Exists(doc);
         }
 
         private readonly DoubleDocValues pclass;

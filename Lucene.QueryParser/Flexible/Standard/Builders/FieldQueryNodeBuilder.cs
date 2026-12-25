@@ -28,7 +28,7 @@ public class FieldQueryNodeBuilder : IStandardQueryBuilder
     public virtual TermQuery Build(IQueryNode queryNode)
     {
         FieldQueryNode fieldNode = (FieldQueryNode)(queryNode);
-        return new TermQuery(new Term(fieldNode.GetFieldAsString(), fieldNode.GetTextAsString()));
+        return new TermQuery(new Term(fieldNode.FieldAsString, fieldNode.TextAsString));
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

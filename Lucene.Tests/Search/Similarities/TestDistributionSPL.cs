@@ -14,11 +14,11 @@ public class TestDistributionSPL : DistributionTestCase
     {
         DistributionSPL dist = new DistributionSPL();
         BasicStats stats = new BasicStats("field", 1.0);
-        stats.SetNumberOfDocuments(100);
-        stats.SetDocFreq(50);
-        stats.SetTotalTermFreq(500);
-        stats.SetNumberOfFieldTokens(5000);
-        stats.SetAvgFieldLength(50);
+        stats.NumberOfDocuments = 100;
+        stats.DocFreq = 50;
+        stats.TotalTermFreq = 500;
+        stats.NumberOfFieldTokens = 5000;
+        stats.AvgFieldLength = 50;
 
         // Test lambda values extremely close to 1, which can cause floating-point
         // rounding artifacts that produce -0.0 without the clamping fix.

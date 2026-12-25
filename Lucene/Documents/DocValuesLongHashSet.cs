@@ -149,13 +149,7 @@ internal sealed class DocValuesLongHashSet : IAccountable
     /// <summary>
     /// number of elements in the set
     /// </summary>
-    internal int Size()
-    {
-        return size;
-    }
+    internal int Count => size;
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(table);
-    }
+    public long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(table);
 }

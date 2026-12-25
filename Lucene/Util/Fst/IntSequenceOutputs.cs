@@ -14,10 +14,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     {
     }
 
-    public static IntSequenceOutputs GetSingleton()
-    {
-        return singleton;
-    }
+    public static IntSequenceOutputs Singleton => singleton;
 
     public override IntsRef Common(IntsRef output1, IntsRef output2)
     {
@@ -25,7 +22,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             throw new InvalidOperationException("output1!=null");
         if (Asserts.Enabled && !(output2 != null))
             throw new InvalidOperationException("output2!=null");
-        int mismatchPos = Arrays.Mismatch(output1.ints, output1.offset, output1.offset + output1.length, output2.ints, output2.offset, output2.offset + output2.length);
+        int mismatchPos = Arrays.Mismatch(output1.Ints, output1.Offset, output1.Offset + output1.Length, output2.Ints, output2.Offset, output2.Offset + output2.Length);
         if (mismatchPos == 0)
         {
             // no common prefix
@@ -36,19 +33,19 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             // exactly equals
             return output1;
         }
-        else if (mismatchPos == output1.length)
+        else if (mismatchPos == output1.Length)
         {
             // output1 is a prefix of output2
             return output1;
         }
-        else if (mismatchPos == output2.length)
+        else if (mismatchPos == output2.Length)
         {
             // output2 is a prefix of output1
             return output2;
         }
         else
         {
-            return new IntsRef(output1.ints, output1.offset, mismatchPos);
+            return new IntsRef(output1.Ints, output1.Offset, mismatchPos);
         }
     }
 
@@ -63,18 +60,18 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             // no prefix removed
             return output;
         }
-        else if (inc.length == output.length)
+        else if (inc.Length == output.Length)
         {
             // entire output removed
             return noOutput;
         }
         else
         {
-            if (Asserts.Enabled && !(inc.length < output.length))
-                throw new InvalidOperationException("inc.length=" + inc.length + " vs output.length=" + output.length);
-            if (Asserts.Enabled && !(inc.length > 0))
+            if (Asserts.Enabled && !(inc.Length < output.Length))
+                throw new InvalidOperationException("inc.length=" + inc.Length + " vs output.length=" + output.Length);
+            if (Asserts.Enabled && !(inc.Length > 0))
                 throw new InvalidOperationException("inc.length>0");
-            return new IntsRef(output.ints, output.offset + inc.length, output.length - inc.length);
+            return new IntsRef(output.Ints, output.Offset + inc.Length, output.Length - inc.Length);
         }
     }
 
@@ -94,14 +91,14 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
         else
         {
-            if (Asserts.Enabled && !(prefix.length > 0))
+            if (Asserts.Enabled && !(prefix.Length > 0))
                 throw new InvalidOperationException("prefix.length>0");
-            if (Asserts.Enabled && !(output.length > 0))
+            if (Asserts.Enabled && !(output.Length > 0))
                 throw new InvalidOperationException("output.length>0");
-            IntsRef result = new IntsRef(prefix.length + output.length);
-            Array.Copy(prefix.ints, prefix.offset, result.ints, 0, prefix.length);
-            Array.Copy(output.ints, output.offset, result.ints, prefix.length, output.length);
-            result.length = prefix.length + output.length;
+            IntsRef result = new IntsRef(prefix.Length + output.Length);
+            Array.Copy(prefix.Ints, prefix.Offset, result.Ints, 0, prefix.Length);
+            Array.Copy(output.Ints, output.Offset, result.Ints, prefix.Length, output.Length);
+            result.Length = prefix.Length + output.Length;
             return result;
         }
     }
@@ -110,10 +107,10 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     {
         if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
-        @out.WriteVInt(prefix.length);
-        for (int idx = 0; idx < prefix.length; idx++)
+        @out.WriteVInt(prefix.Length);
+        for (int idx = 0; idx < prefix.Length; idx++)
         {
-            @out.WriteVInt(prefix.ints[prefix.offset + idx]);
+            @out.WriteVInt(prefix.Ints[prefix.Offset + idx]);
         }
     }
 
@@ -129,10 +126,10 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
             IntsRef output = new IntsRef(len);
             for (int idx = 0; idx < len; idx++)
             {
-                output.ints[idx] = @in.ReadVInt();
+                output.Ints[idx] = @in.ReadVInt();
             }
 
-            output.length = len;
+            output.Length = len;
             return output;
         }
     }
@@ -151,10 +148,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override IntsRef GetNoOutput()
-    {
-        return noOutput;
-    }
+    public override IntsRef NoOutput => noOutput;
 
     public override string OutputToString(IntsRef output)
     {
@@ -162,9 +156,9 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
     }
 
     private static readonly long BaseNumBytes = RamUsageEstimator.ShallowSizeOf(noOutput);
-    public override long RamBytesUsed(IntsRef output)
+    public override long GetRamBytesUsed(IntsRef output)
     {
-        return BaseNumBytes + RamUsageEstimator.SizeOf(output.ints);
+        return BaseNumBytes + RamUsageEstimator.SizeOf(output.Ints);
     }
 
     public override string ToString()

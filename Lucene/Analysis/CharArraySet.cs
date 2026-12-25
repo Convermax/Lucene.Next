@@ -124,10 +124,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
         return map.Put(text, Placeholder) == null;
     }
 
-    public override int Size()
-    {
-        return map.Size();
-    }
+    public override int Count => map.Count;
 
     /// <summary>
     /// Returns an unmodifiable <see cref="Lucene.Analysis.CharArraySet"/>. This allows to provide unmodifiable views of
@@ -182,10 +179,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
     /// <summary>
     /// Returns <c>true</c> if this set matches entries case-insensitively.
     /// </summary>
-    public virtual bool IsIgnoreCase()
-    {
-        return map.IsIgnoreCase();
-    }
+    public virtual bool IsIgnoreCase => map.IsIgnoreCase;
 
     // Ahead of Java: #16261, sets of the same words are equal and have the same hash code
     public override bool Equals(object o)
@@ -194,16 +188,16 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
             return true;
         if (!(o is CharArraySet other))
             return false;
-        if (IsIgnoreCase() != other.IsIgnoreCase())
+        if (IsIgnoreCase != other.IsIgnoreCase)
             return false;
-        if (Size() != other.Size())
+        if (Count != other.Count)
             return false;
         return IsSupersetOf(other);
     }
 
     public override int GetHashCode()
     {
-        int h = IsIgnoreCase() ? 1231 : 1237;
+        int h = IsIgnoreCase ? 1231 : 1237;
         foreach (char[] key in map.keys)
         {
             if (key != null)

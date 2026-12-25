@@ -48,7 +48,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
             // and if its format is actually different than the real 4.x (unlikely)
             // TODO: the non-fork code could simply enable impersonation?
             // assumeFalse("does not support PreFlex, see LUCENE-3992",
-            //    Codec.getDefault().getName().equals("Lucene4x"));
+            //    Codec.Default.getName().equals("Lucene4x"));
             // Effectively an endless loop until the process is killed from the outside.
             for (int i = 0; i < int.MaxValue; i++)
             {

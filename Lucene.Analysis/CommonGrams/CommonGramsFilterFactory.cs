@@ -39,19 +39,16 @@ public class CommonGramsFilterFactory : AbstractWordsFileFilterFactory
         throw DefaultCtorException();
     }
 
-    public virtual CharArraySet GetCommonWords()
-    {
-        return GetWords();
-    }
+    public virtual CharArraySet CommonWords => Words;
 
     protected override CharArraySet CreateDefaultWords()
     {
-        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase());
+        return new CharArraySet(EnglishAnalyzer.EnglishStopWordsSet, IsIgnoreCase);
     }
 
     public override TokenFilter Create(TokenStream input)
     {
-        CommonGramsFilter commonGrams = new CommonGramsFilter(input, GetWords());
+        CommonGramsFilter commonGrams = new CommonGramsFilter(input, Words);
         return commonGrams;
     }
 }

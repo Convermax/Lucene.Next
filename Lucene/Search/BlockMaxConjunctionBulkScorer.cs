@@ -31,9 +31,9 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         }
 
         this.scorers = scorers.ToArray();
-        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>((scorer) => scorer.GetEnumerator().Cost()));
+        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>((scorer) => scorer.GetIterator().Cost));
         this.scorables = Arrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
-        this.iterators = Arrays.Stream(this.scorers).Map(v => v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
+        this.iterators = Arrays.Stream(this.scorers).Map(v => v.GetIterator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
         lead = iterators[0];
         this.sumOfOtherClauses = new double[this.scorers.Length];
         Arrays.Fill(sumOfOtherClauses, double.PositiveInfinity);
@@ -67,7 +67,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     {
         max = Math.Min(max, maxDoc);
         collector.SetScorer(scorable);
-        int windowMin = Math.Max(lead.DocID(), min);
+        int windowMin = Math.Max(lead.DocID, min);
         if (scorable.minCompetitiveScore == 0)
         {
             windowMin = ScoreDocFirstUntilDynamicPruning(collector, acceptDocs, min, max);
@@ -83,7 +83,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             windowMax = MathUtil.UnsignedMin(windowMax, windowMin + MaxWindowSize);
             float maxWindowScore = ComputeMaxScore(windowMin, windowMax);
             ScoreWindowScoreFirst(collector, acceptDocs, windowMin, windowMax + 1, maxWindowScore);
-            windowMin = Math.Max(lead.DocID(), windowMax + 1);
+            windowMin = Math.Max(lead.DocID, windowMax + 1);
         }
 
         return windowMin >= maxDoc ? DocIdSetIterator.NoMoreDocs : windowMin;
@@ -95,7 +95,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
     /// </summary>
     private int ScoreDocFirstUntilDynamicPruning(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
-        int doc = lead.DocID();
+        int doc = lead.DocID;
         if (doc < min)
         {
             doc = lead.Advance(min);
@@ -108,7 +108,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                 for (int i = 1; i < iterators.Length; ++i)
                 {
                     DocIdSetIterator iterator = iterators[i];
-                    int otherDoc = iterator.DocID();
+                    int otherDoc = iterator.DocID;
                     if (otherDoc < doc)
                     {
                         otherDoc = iterator.Advance(doc);
@@ -158,17 +158,17 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             return;
         }
 
-        if (lead.DocID() < min)
+        if (lead.DocID < min)
         {
             lead.Advance(min);
         }
 
-        if (lead.DocID() >= max)
+        if (lead.DocID >= max)
         {
             return;
         }
 
-        for (scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.size > 0; scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer))
+        for (scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer); docAndScoreBuffer.Size > 0; scorers[0].NextDocsAndScores(max, acceptDocs, docAndScoreBuffer))
         {
             docAndScoreAccBuffer.CopyFrom(docAndScoreBuffer);
             for (int i = 1; i < scorers.Length; ++i)
@@ -184,27 +184,24 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                 ScorerUtil.ApplyRequiredClause(docAndScoreAccBuffer, iterators[i], scorables[i]);
             }
 
-            for (int i = 0; i < docAndScoreAccBuffer.size; ++i)
+            for (int i = 0; i < docAndScoreAccBuffer.Size; ++i)
             {
-                scorable.score = (float)docAndScoreAccBuffer.scores[i];
-                collector.Collect(docAndScoreAccBuffer.docs[i]);
+                scorable.score = (float)docAndScoreAccBuffer.Scores[i];
+                collector.Collect(docAndScoreAccBuffer.Docs[i]);
             }
         }
 
         int maxOtherDoc = -1;
         for (int i = 1; i < iterators.Length; ++i)
         {
-            maxOtherDoc = Math.Max(iterators[i].DocID(), maxOtherDoc);
+            maxOtherDoc = Math.Max(iterators[i].DocID, maxOtherDoc);
         }
 
-        if (lead.DocID() < maxOtherDoc)
+        if (lead.DocID < maxOtherDoc)
         {
             lead.Advance(maxOtherDoc);
         }
     }
 
-    public override long Cost()
-    {
-        return lead.Cost();
-    }
+    public override long Cost => lead.Cost;
 }

@@ -141,9 +141,9 @@ public sealed class BinaryPoint : Field
     /// </summary>
     public BinaryPoint(string name, byte[] packedPoint, IIndexableFieldType type) : base(name, packedPoint, type)
     {
-        if (packedPoint.Length != type.PointDimensionCount() * type.PointNumBytes())
+        if (packedPoint.Length != type.PointDimensionCount * type.PointNumBytes)
         {
-            throw new ArgumentException("packedPoint is length=" + packedPoint.Length + " but type.pointDimensionCount()=" + type.PointDimensionCount() + " and type.pointNumBytes()=" + type.PointNumBytes());
+            throw new ArgumentException("packedPoint is length=" + packedPoint.Length + " but type.pointDimensionCount()=" + type.PointDimensionCount + " and type.pointNumBytes()=" + type.PointNumBytes);
         }
     }
 
@@ -196,7 +196,7 @@ public sealed class BinaryPoint : Field
     /// <returns>a query matching documents within this range.</returns>
     public static Query NewRangeQuery(string field, byte[][] lowerValue, byte[][] upperValue)
     {
-        return new AnonymousPointRangeQuery(field, Pack(lowerValue).bytes, Pack(upperValue).bytes, lowerValue.Length);
+        return new AnonymousPointRangeQuery(field, Pack(lowerValue).Bytes, Pack(upperValue).Bytes, lowerValue.Length);
     }
 
     private sealed class AnonymousPointRangeQuery : PointRangeQuery
@@ -293,7 +293,7 @@ public sealed class BinaryPoint : Field
             }
             else
             {
-                encoded.bytes = sortedValues[upto];
+                encoded.Bytes = sortedValues[upto];
                 upto++;
                 return encoded;
             }

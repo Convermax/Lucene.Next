@@ -18,14 +18,14 @@ public class AssertingPostingsFormat : PostingsFormat
         this.@delegate = @delegate;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
-        return new AssertingFieldsConsumer(state, @delegate.FieldsConsumer(state));
+        return new AssertingFieldsConsumer(state, @delegate.GetFieldsConsumer(state));
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
-        return new AssertingFieldsProducer(@delegate.FieldsProducer(state));
+        return new AssertingFieldsProducer(@delegate.GetFieldsProducer(state));
     }
 
     public override string ToString()
@@ -59,16 +59,13 @@ public class AssertingPostingsFormat : PostingsFormat
             return iterator;
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            Terms terms = @in.Terms(field);
+            Terms terms = @in.GetTerms(field);
             return terms == null ? null : new AssertingLeafReader.AssertingTerms(terms);
         }
 
-        public override int Size()
-        {
-            return @in.Count();
-        }
+        public override int Count => @in.Count();
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
         {
@@ -102,13 +99,13 @@ public class AssertingPostingsFormat : PostingsFormat
             string lastField = null;
             foreach (string field in fields)
             {
-                FieldInfo fieldInfo = writeState.fieldInfos.FieldInfo(field);
+                FieldInfo fieldInfo = writeState.FieldInfos.GetFieldInfo(field);
                 if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
                 if (Asserts.Enabled && !(lastField == null || string.CompareOrdinal(lastField, field) < 0))
                     throw new InvalidOperationException("lastField==null||lastField.CompareTo(field)<0");
                 lastField = field;
-                Terms terms = fields.Terms(field);
+                Terms terms = fields.GetTerms(field);
                 if (terms == null)
                 {
                     continue;
@@ -116,16 +113,16 @@ public class AssertingPostingsFormat : PostingsFormat
 
                 if (Asserts.Enabled && !(terms != null))
                     throw new InvalidOperationException("terms!=null");
-                TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetIterator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
-                bool hasFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-                bool hasPositions = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-                bool hasOffsets = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-                bool hasPayloads = terms.HasPayloads();
-                if (Asserts.Enabled && !(hasPositions == terms.HasPositions()))
+                bool hasFreqs = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
+                bool hasPositions = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
+                bool hasOffsets = fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
+                bool hasPayloads = terms.HasPayloads;
+                if (Asserts.Enabled && !(hasPositions == terms.HasPositions))
                     throw new InvalidOperationException("hasPositions==terms.HasPositions()");
-                if (Asserts.Enabled && !(hasOffsets == terms.HasOffsets()))
+                if (Asserts.Enabled && !(hasOffsets == terms.HasOffsets))
                     throw new InvalidOperationException("hasOffsets==terms.HasOffsets()");
                 while (true)
                 {
@@ -155,7 +152,7 @@ public class AssertingPostingsFormat : PostingsFormat
                             flags = flags | PostingsEnum.Freqs;
                         }
 
-                        postingsEnum = termsEnum.Postings(postingsEnum, flags);
+                        postingsEnum = termsEnum.GetPostings(postingsEnum, flags);
                     }
                     else
                     {
@@ -170,7 +167,7 @@ public class AssertingPostingsFormat : PostingsFormat
                             flags = flags | PostingsEnum.Offsets;
                         }
 
-                        postingsEnum = termsEnum.Postings(postingsEnum, flags);
+                        postingsEnum = termsEnum.GetPostings(postingsEnum, flags);
                     }
 
                     if (Asserts.Enabled && !(postingsEnum != null))
@@ -189,7 +186,7 @@ public class AssertingPostingsFormat : PostingsFormat
                         lastDocID = docID;
                         if (hasFreqs)
                         {
-                            int freq = postingsEnum.Freq();
+                            int freq = postingsEnum.Freq;
                             if (Asserts.Enabled && !(freq > 0))
                                 throw new InvalidOperationException("freq>0");
                             if (hasPositions)
@@ -206,8 +203,8 @@ public class AssertingPostingsFormat : PostingsFormat
                                     lastPos = pos;
                                     if (hasOffsets)
                                     {
-                                        int startOffset = postingsEnum.StartOffset();
-                                        int endOffset = postingsEnum.EndOffset();
+                                        int startOffset = postingsEnum.StartOffset;
+                                        int endOffset = postingsEnum.EndOffset;
                                         if (Asserts.Enabled && !(endOffset >= startOffset))
                                             throw new InvalidOperationException("endOffset>=startOffset");
                                         if (Asserts.Enabled && !(startOffset >= lastStartOffset))
@@ -225,7 +222,7 @@ public class AssertingPostingsFormat : PostingsFormat
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
             // postings is per-field, so we need to take a copy so the PerFieldMergeState is maintained
-            FieldsProducer[] assertingProducers = (FieldsProducer[])mergeState.fieldsProducers.Clone();
+            FieldsProducer[] assertingProducers = (FieldsProducer[])mergeState.FieldsProducers.Clone();
             for (int i = 0; i < assertingProducers.Length; i++)
             {
                 if (assertingProducers[i] != null && assertingProducers[i] is AssertingFieldsProducer == false)
@@ -234,7 +231,7 @@ public class AssertingPostingsFormat : PostingsFormat
                 }
             }
 
-            @in.Merge(new MergeState(mergeState.docMaps, mergeState.segmentInfo, mergeState.mergeFieldInfos, mergeState.storedFieldsReaders, mergeState.termVectorsReaders, mergeState.normsProducers, mergeState.docValuesProducers, mergeState.fieldInfos, mergeState.liveDocs, assertingProducers, mergeState.pointsReaders, mergeState.knnVectorsReaders, mergeState.maxDocs, mergeState.infoStream, mergeState.intraMergeTaskExecutor, mergeState.needsIndexSort, mergeState.oneMerge), norms);
+            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, mergeState.DocValuesProducers, mergeState.FieldInfos, mergeState.LiveDocs, assertingProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskExecutor, mergeState.NeedsIndexSort, mergeState.OneMerge), norms);
         }
 
         public override void Dispose()

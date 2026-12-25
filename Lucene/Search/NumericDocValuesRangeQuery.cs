@@ -18,24 +18,15 @@ public abstract class NumericDocValuesRangeQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the field this Query applies to</returns>
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     /// <summary>
     /// </summary>
     /// <returns>the lower bound value</returns>
-    public long LowerValue()
-    {
-        return lowerValue;
-    }
+    public long LowerValue => lowerValue;
 
     /// <summary>
     /// </summary>
     /// <returns>the upper bound value</returns>
-    public long UpperValue()
-    {
-        return upperValue;
-    }
+    public long UpperValue => upperValue;
 }

@@ -126,50 +126,23 @@ public class Lucene104Codec : Codec
         this.knnVectorsFormat = new AnonymousPerFieldKnnVectorsFormat(this);
     }
 
-    public override StoredFieldsFormat StoredFieldsFormat()
-    {
-        return storedFieldsFormat;
-    }
+    public override StoredFieldsFormat StoredFieldsFormat => storedFieldsFormat;
 
-    public override TermVectorsFormat TermVectorsFormat()
-    {
-        return vectorsFormat;
-    }
+    public override TermVectorsFormat TermVectorsFormat => vectorsFormat;
 
-    public override PostingsFormat PostingsFormat()
-    {
-        return postingsFormat;
-    }
+    public override PostingsFormat PostingsFormat => postingsFormat;
 
-    public override FieldInfosFormat FieldInfosFormat()
-    {
-        return fieldInfosFormat;
-    }
+    public override FieldInfosFormat FieldInfosFormat => fieldInfosFormat;
 
-    public override SegmentInfoFormat SegmentInfoFormat()
-    {
-        return segmentInfosFormat;
-    }
+    public override SegmentInfoFormat SegmentInfoFormat => segmentInfosFormat;
 
-    public override LiveDocsFormat LiveDocsFormat()
-    {
-        return liveDocsFormat;
-    }
+    public override LiveDocsFormat LiveDocsFormat => liveDocsFormat;
 
-    public override CompoundFormat CompoundFormat()
-    {
-        return compoundFormat;
-    }
+    public override CompoundFormat CompoundFormat => compoundFormat;
 
-    public override PointsFormat PointsFormat()
-    {
-        return new Lucene90PointsFormat();
-    }
+    public override PointsFormat PointsFormat => new Lucene90PointsFormat();
 
-    public override KnnVectorsFormat KnnVectorsFormat()
-    {
-        return knnVectorsFormat;
-    }
+    public override KnnVectorsFormat KnnVectorsFormat => knnVectorsFormat;
 
     /// <summary>
     /// <para>
@@ -223,15 +196,9 @@ public class Lucene104Codec : Codec
         return defaultKnnVectorsFormat;
     }
 
-    public override DocValuesFormat DocValuesFormat()
-    {
-        return docValuesFormat;
-    }
+    public override DocValuesFormat DocValuesFormat => docValuesFormat;
 
-    public override NormsFormat NormsFormat()
-    {
-        return normsFormat;
-    }
+    public override NormsFormat NormsFormat => normsFormat;
 }
 
 public static class Lucene100CodecModeUtils

@@ -73,17 +73,17 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
 
     public override bool IncrementToken()
     {
-        if (!tokens.IsEmpty())
+        if (!tokens.IsEmpty)
         {
             if (Asserts.Enabled && !(current != null))
                 throw new InvalidOperationException("current!=null");
             CompoundToken token = tokens.Remove();
             // keep all other attributes untouched
             RestoreState(current);
-            termAtt.SetEmpty().Append(token.txt);
-            offsetAtt.SetOffset(token.startOffset, token.endOffset);
-            posIncAtt.SetPositionIncrement(0);
-            typeAtt.SetType(TokenTypeSubword);
+            termAtt.SetEmpty().Append(token.Txt);
+            offsetAtt.SetOffset(token.StartOffset, token.EndOffset);
+            posIncAtt.PositionIncrement = 0;
+            typeAtt.Type = TokenTypeSubword;
             return true;
         }
 
@@ -96,7 +96,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
             {
                 Decompose();
                 // only capture the state if we really need it for producing new tokens
-                if (!tokens.IsEmpty())
+                if (!tokens.IsEmpty)
                 {
                     current = CaptureState();
                 }
@@ -129,18 +129,18 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     /// </summary>
     protected class CompoundToken
     {
-        public readonly ICharSequence txt;
-        public readonly int startOffset, endOffset;
+        public readonly ICharSequence Txt;
+        public readonly int StartOffset, EndOffset;
         /// <summary>
         /// Construct the compound token based on a slice of the current <c>CompoundWordTokenFilterBase.TermAtt</c>.
         /// </summary>
         public CompoundToken(CompoundWordTokenFilterBase pclass, int offset, int length)
         {
             this.pclass = pclass;
-            this.txt = this.pclass.termAtt.SubSequence(offset, offset + length);
+            this.Txt = this.pclass.termAtt.SubSequence(offset, offset + length);
             // offsets of the original word
-            this.startOffset = this.pclass.offsetAtt.StartOffset();
-            this.endOffset = this.pclass.offsetAtt.EndOffset();
+            this.StartOffset = this.pclass.offsetAtt.StartOffset;
+            this.EndOffset = this.pclass.offsetAtt.EndOffset;
         }
 
         private readonly CompoundWordTokenFilterBase pclass;

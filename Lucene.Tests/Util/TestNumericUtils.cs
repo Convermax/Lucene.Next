@@ -15,7 +15,7 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef current = new BytesRef(new byte[sizeof(long)]);
         for (long value = -100000L; value < 100000L; value++)
         {
-            NumericUtils.LongToSortableBytes(value, current.bytes, current.offset);
+            NumericUtils.LongToSortableBytes(value, current.Bytes, current.Offset);
             if (previous == null)
             {
                 previous = new BytesRef(new byte[sizeof(long)]);
@@ -27,9 +27,9 @@ public class TestNumericUtils : LuceneTestCase
             }
 
             // test is back and forward conversion works
-            AssertEquals("forward and back conversion should generate same long", value, NumericUtils.SortableBytesToLong(current.bytes, current.offset));
+            AssertEquals("forward and back conversion should generate same long", value, NumericUtils.SortableBytesToLong(current.Bytes, current.Offset));
             // next step
-            Array.Copy(current.bytes, current.offset, previous.bytes, previous.offset, current.length);
+            Array.Copy(current.Bytes, current.Offset, previous.Bytes, previous.Offset, current.Length);
         }
     }
 
@@ -43,7 +43,7 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef current = new BytesRef(new byte[sizeof(int)]);
         for (int value = -100000; value < 100000; value++)
         {
-            NumericUtils.IntToSortableBytes(value, current.bytes, current.offset);
+            NumericUtils.IntToSortableBytes(value, current.Bytes, current.Offset);
             if (previous == null)
             {
                 previous = new BytesRef(new byte[sizeof(int)]);
@@ -55,9 +55,9 @@ public class TestNumericUtils : LuceneTestCase
             }
 
             // test is back and forward conversion works
-            AssertEquals("forward and back conversion should generate same int", value, NumericUtils.SortableBytesToInt(current.bytes, current.offset));
+            AssertEquals("forward and back conversion should generate same int", value, NumericUtils.SortableBytesToInt(current.Bytes, current.Offset));
             // next step
-            Array.Copy(current.bytes, current.offset, previous.bytes, previous.offset, current.length);
+            Array.Copy(current.Bytes, current.Offset, previous.Bytes, previous.Offset, current.Length);
         }
     }
 
@@ -73,7 +73,7 @@ public class TestNumericUtils : LuceneTestCase
         BytesRef current = new BytesRef(new byte[size]);
         for (long value = -100000L; value < 100000L; value++)
         {
-            NumericUtils.BigIntToSortableBytes(new BigInteger(value), size, current.bytes, current.offset);
+            NumericUtils.BigIntToSortableBytes(new BigInteger(value), size, current.Bytes, current.Offset);
             if (previous == null)
             {
                 previous = new BytesRef(new byte[size]);
@@ -85,9 +85,9 @@ public class TestNumericUtils : LuceneTestCase
             }
 
             // test is back and forward conversion works
-            AssertEquals("forward and back conversion should generate same BigInteger", new BigInteger(value), NumericUtils.SortableBytesToBigInt(current.bytes, current.offset, current.length));
+            AssertEquals("forward and back conversion should generate same BigInteger", new BigInteger(value), NumericUtils.SortableBytesToBigInt(current.Bytes, current.Offset, current.Length));
             // next step
-            Array.Copy(current.bytes, current.offset, previous.bytes, previous.offset, current.length);
+            Array.Copy(current.Bytes, current.Offset, previous.Bytes, previous.Offset, current.Length);
         }
     }
 
@@ -121,9 +121,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             encoded[i] = new BytesRef(new byte[sizeof(long)]);
-            NumericUtils.LongToSortableBytes(values[i], encoded[i].bytes, encoded[i].offset);
+            NumericUtils.LongToSortableBytes(values[i], encoded[i].Bytes, encoded[i].Offset);
             // check forward and back conversion
-            AssertEquals("forward and back conversion should generate same long", values[i], NumericUtils.SortableBytesToLong(encoded[i].bytes, encoded[i].offset));
+            AssertEquals("forward and back conversion should generate same long", values[i], NumericUtils.SortableBytesToLong(encoded[i].Bytes, encoded[i].Offset));
         }
 
         // check sort order (encoded values should be ascending)
@@ -163,9 +163,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             encoded[i] = new BytesRef(new byte[sizeof(int)]);
-            NumericUtils.IntToSortableBytes(values[i], encoded[i].bytes, encoded[i].offset);
+            NumericUtils.IntToSortableBytes(values[i], encoded[i].Bytes, encoded[i].Offset);
             // check forward and back conversion
-            AssertEquals("forward and back conversion should generate same int", values[i], NumericUtils.SortableBytesToInt(encoded[i].bytes, encoded[i].offset));
+            AssertEquals("forward and back conversion should generate same int", values[i], NumericUtils.SortableBytesToInt(encoded[i].Bytes, encoded[i].Offset));
         }
 
         // check sort order (encoded values should be ascending)
@@ -205,9 +205,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < values.Length; i++)
         {
             encoded[i] = new BytesRef(new byte[sizeof(int)]);
-            NumericUtils.BigIntToSortableBytes(values[i], sizeof(int), encoded[i].bytes, encoded[i].offset);
+            NumericUtils.BigIntToSortableBytes(values[i], sizeof(int), encoded[i].Bytes, encoded[i].Offset);
             // check forward and back conversion
-            AssertEquals("forward and back conversion should generate same big integer", values[i], NumericUtils.SortableBytesToBigInt(encoded[i].bytes, encoded[i].offset, sizeof(int)));
+            AssertEquals("forward and back conversion should generate same big integer", values[i], NumericUtils.SortableBytesToBigInt(encoded[i].Bytes, encoded[i].Offset, sizeof(int)));
         }
 
         // check sort order (encoded values should be ascending)
@@ -503,9 +503,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             int leftValue = Random().NextInt();
-            NumericUtils.IntToSortableBytes(leftValue, left.bytes, left.offset);
+            NumericUtils.IntToSortableBytes(leftValue, left.Bytes, left.Offset);
             int rightValue = Random().NextInt();
-            NumericUtils.IntToSortableBytes(rightValue, right.bytes, right.offset);
+            NumericUtils.IntToSortableBytes(rightValue, right.Bytes, right.Offset);
             AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
@@ -520,9 +520,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             long leftValue = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue);
-            NumericUtils.LongToSortableBytes(leftValue, left.bytes, left.offset);
+            NumericUtils.LongToSortableBytes(leftValue, left.Bytes, left.Offset);
             long rightValue = TestUtil.NextLong(Random(), long.MinValue, long.MaxValue);
-            NumericUtils.LongToSortableBytes(rightValue, right.bytes, right.offset);
+            NumericUtils.LongToSortableBytes(rightValue, right.Bytes, right.Offset);
             AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
@@ -537,9 +537,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             float leftValue = FloatUtils.IntBitsToFloat(Random().NextInt());
-            NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(leftValue), left.bytes, left.offset);
+            NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(leftValue), left.Bytes, left.Offset);
             float rightValue = FloatUtils.IntBitsToFloat(Random().NextInt());
-            NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(rightValue), right.bytes, right.offset);
+            NumericUtils.IntToSortableBytes(NumericUtils.FloatToSortableInt(rightValue), right.Bytes, right.Offset);
             AssertEquals(Integer.Signum(FloatUtils.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
@@ -554,9 +554,9 @@ public class TestNumericUtils : LuceneTestCase
         for (int i = 0; i < 10000; i++)
         {
             double leftValue = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
-            NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(leftValue), left.bytes, left.offset);
+            NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(leftValue), left.Bytes, left.Offset);
             double rightValue = BitConverter.Int64BitsToDouble(TestUtil.NextLong(Random(), long.MinValue, long.MaxValue));
-            NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(rightValue), right.bytes, right.offset);
+            NumericUtils.LongToSortableBytes(NumericUtils.DoubleToSortableLong(rightValue), right.Bytes, right.Offset);
             AssertEquals(Integer.Signum(DoubleUtils.Compare(leftValue, rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }
@@ -571,10 +571,10 @@ public class TestNumericUtils : LuceneTestCase
             int maxLength = TestUtil.NextInt(Random(), 1, 16);
             BigInteger leftValue = TestUtil.NextBigInteger(Random(), maxLength);
             BytesRef left = new BytesRef(new byte[maxLength]);
-            NumericUtils.BigIntToSortableBytes(leftValue, maxLength, left.bytes, left.offset);
+            NumericUtils.BigIntToSortableBytes(leftValue, maxLength, left.Bytes, left.Offset);
             BigInteger rightValue = TestUtil.NextBigInteger(Random(), maxLength);
             BytesRef right = new BytesRef(new byte[maxLength]);
-            NumericUtils.BigIntToSortableBytes(rightValue, maxLength, right.bytes, right.offset);
+            NumericUtils.BigIntToSortableBytes(rightValue, maxLength, right.Bytes, right.Offset);
             AssertEquals(Integer.Signum(leftValue.CompareTo(rightValue)), Integer.Signum(left.CompareTo(right)));
         }
     }

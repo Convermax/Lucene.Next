@@ -61,7 +61,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 case DocValuesType.Numeric:
                 case DocValuesType.SortedNumeric:
                     int bitsPerValue = RandomNumbers.RandomIntBetween(Random(), 1, 31); // keep it an int
-                    vals[i] = (long)Random().NextInt((int)PackedInts.MaxValue(bitsPerValue));
+                    vals[i] = (long)Random().NextInt((int)PackedInts.GetMaxValue(bitsPerValue));
                     f.SetLongValue((long)vals[i]);
                     break;
                 case DocValuesType.None:
@@ -79,7 +79,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
 
         iw.Dispose();
         DirectoryReader rd = DirectoryReader.Open(d);
-        foreach (LeafReaderContext leave in rd.Leaves())
+        foreach (LeafReaderContext leave in rd.Leaves)
         {
             FunctionValues ids = new LongFieldSource("id").GetValues(null, leave);
             ValueSource vs;
@@ -104,7 +104,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
 
             FunctionValues values = vs.GetValues(null, leave);
             BytesRefBuilder bytes = new BytesRefBuilder();
-            for (int i = 0; i < leave.Reader().MaxDoc(); ++i)
+            for (int i = 0; i < leave.Reader.MaxDoc; ++i)
             {
                 AssertTrue(values.Exists(i));
                 if (vs is BytesRefFieldSource)
@@ -127,7 +127,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                     case DocValuesType.Sorted:
                         // no exception
                         values.OrdVal(i);
-                        AssertTrue(values.NumOrd() >= 1);
+                        AssertTrue(values.NumOrd >= 1);
                         goto case DocValuesType.Binary;
                     case DocValuesType.Binary:
                         AssertEquals(expected, values.ObjectVal(i));

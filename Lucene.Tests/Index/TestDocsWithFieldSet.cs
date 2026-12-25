@@ -8,20 +8,20 @@ public class TestDocsWithFieldSet : LuceneTestCase
     public virtual void TestDense()
     {
         DocsWithFieldSet set = new DocsWithFieldSet();
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         set.Add(0);
-        it = set.GetEnumerator();
+        it = set.GetIterator();
         AssertEquals(0, it.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
-        long ramBytesUsed = set.RamBytesUsed();
+        long ramBytesUsed = set.RamBytesUsed;
         for (int i = 1; i < 1000; ++i)
         {
             set.Add(i);
         }
 
-        AssertEquals(ramBytesUsed, set.RamBytesUsed());
-        it = set.GetEnumerator();
+        AssertEquals(ramBytesUsed, set.RamBytesUsed);
+        it = set.GetIterator();
         for (int i = 0; i < 1000; ++i)
         {
             AssertEquals(i, it.NextDoc());
@@ -35,12 +35,12 @@ public class TestDocsWithFieldSet : LuceneTestCase
         DocsWithFieldSet set = new DocsWithFieldSet();
         int doc = Random().NextInt(10000);
         set.Add(doc);
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         AssertEquals(doc, it.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         int doc2 = doc + TestUtil.NextInt(Random(), 1, 100);
         set.Add(doc2);
-        it = set.GetEnumerator();
+        it = set.GetIterator();
         AssertEquals(doc, it.NextDoc());
         AssertEquals(doc2, it.NextDoc());
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
@@ -51,7 +51,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
         DocsWithFieldSet set = new DocsWithFieldSet();
         set.AddRange(0, 5);
         AssertEquals(5, set.Cardinality());
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(i, it.NextDoc());
@@ -60,7 +60,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.NextDoc());
         set.AddRange(10, 13);
         AssertEquals(8, set.Cardinality());
-        it = set.GetEnumerator();
+        it = set.GetIterator();
         for (int i = 0; i < 5; i++)
         {
             AssertEquals(i, it.NextDoc());
@@ -90,7 +90,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
         AssertEquals(5, set.Cardinality());
         set.Add(5);
         AssertEquals(6, set.Cardinality());
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         for (int i = 0; i < 6; i++)
         {
             AssertEquals(i, it.NextDoc());
@@ -116,7 +116,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
         }
 
         set.Add(nextDoc);
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         for (int i = 0; i < denseCount; ++i)
         {
             AssertEquals(i, it.NextDoc());

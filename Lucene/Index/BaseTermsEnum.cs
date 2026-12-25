@@ -6,8 +6,8 @@ namespace Lucene.Index;
 /// A base TermsEnum that adds default implementations for
 ///
 /// <list type="bullet">
-/// <item><description><c>Attributes()</c></description></item>
-/// <item><description><c>TermState()</c></description></item>
+/// <item><description><c>Attributes</c></description></item>
+/// <item><description><c>GetTermState()</c></description></item>
 /// <item><description><c>SeekExact(BytesRef)</c></description></item>
 /// <item><description><c>SeekExact(BytesRef, TermState)</c></description></item>
 /// </list>
@@ -25,7 +25,7 @@ public abstract class BaseTermsEnum : TermsEnum
     {
     }
 
-    public override TermState TermState()
+    public override TermState GetTermState()
     {
         return new AnonymousTermState();
     }
@@ -56,13 +56,16 @@ public abstract class BaseTermsEnum : TermsEnum
         }
     }
 
-    public override AttributeSource Attributes()
+    public override AttributeSource Attributes
     {
-        if (atts == null)
+        get
         {
-            atts = new AttributeSource();
-        }
+            if (atts == null)
+            {
+                atts = new AttributeSource();
+            }
 
-        return atts;
+            return atts;
+        }
     }
 }

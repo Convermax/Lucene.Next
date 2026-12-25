@@ -77,7 +77,7 @@ public class TestUnescapedCharSequence : LuceneTestCase
     public virtual void TestToLowerCase()
     {
         UnescapedCharSequence sequence = new UnescapedCharSequence("ABC");
-        AssertEquals("abc", UnescapedCharSequence.ToLowerCase(sequence, Locale.GetDefault()).ToString());
+        AssertEquals("abc", UnescapedCharSequence.ToLowerCase(sequence, Locale.Default).ToString());
         AssertFalse(sequence.WasEscaped(0));
         AssertFalse(sequence.WasEscaped(1));
         AssertFalse(sequence.WasEscaped(2));

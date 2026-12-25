@@ -17,14 +17,14 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
     {
         base.SetUp();
         // set the default codec, so adding test cases to this isn't fragile
-        savedCodec = Codec.GetDefault();
-        Codec.SetDefault(GetCodec());
+        savedCodec = Codec.Default;
+        Codec.Default = GetCodec();
     }
 
     public override void Dispose()
     {
         // restore
-        Codec.SetDefault(savedCodec);
+        Codec.Default = savedCodec;
         base.Dispose();
     }
 
@@ -57,8 +57,8 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
 
     private void TestSerialization(int maxDoc, int numLiveDocs, bool fixedBitSet)
     {
-        Codec codec = Codec.GetDefault();
-        LiveDocsFormat format = codec.LiveDocsFormat();
+        Codec codec = Codec.Default;
+        LiveDocsFormat format = codec.LiveDocsFormat;
         FixedBitSet liveDocs = new FixedBitSet(maxDoc);
         if (numLiveDocs > maxDoc / 2)
         {
@@ -105,7 +105,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
         format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.Default);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());
         IBits bits2 = format.ReadLiveDocs(dir, sci, IOContext.Readonce);
-        AssertEquals(maxDoc, bits2.Length());
+        AssertEquals(maxDoc, bits2.Length);
         for (int i = 0; i < maxDoc; ++i)
         {
             AssertEquals(bits[i], bits2[i]);
@@ -121,10 +121,7 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
             return liveDocs[index];
         }
 
-        public int Length()
-        {
-            return liveDocs.Length();
-        }
+        public int Length => liveDocs.Length;
 
         private readonly FixedBitSet liveDocs;
         public AnonymousBits(FixedBitSet liveDocs)

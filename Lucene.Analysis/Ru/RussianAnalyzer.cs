@@ -45,10 +45,7 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
     /// Returns an unmodifiable instance of the default stop-words set.
     /// </summary>
     /// <returns>an unmodifiable instance of the default stop-words set.</returns>
-    public static CharArraySet GetDefaultStopSet()
-    {
-        return DefaultSetHolder.DefaultStopSet;
-    }
+    public static CharArraySet DefaultStopSet => DefaultSetHolder.DefaultStopSet;
 
     public RussianAnalyzer() : this(DefaultSetHolder.DefaultStopSet)
     {

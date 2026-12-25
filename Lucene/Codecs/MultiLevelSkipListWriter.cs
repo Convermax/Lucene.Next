@@ -144,7 +144,7 @@ public abstract class MultiLevelSkipListWriter
         for (int level = 0; level < numLevels; level++)
         {
             WriteSkipData(level, skipBuffer[level]);
-            long newChildPointer = skipBuffer[level].Size();
+            long newChildPointer = skipBuffer[level].Count;
             if (level != 0)
             {
                 // store child pointers for all levels except the lowest
@@ -163,13 +163,13 @@ public abstract class MultiLevelSkipListWriter
     /// <returns>the pointer the skip list starts</returns>
     public virtual long WriteSkip(IndexOutput output)
     {
-        long skipPointer = output.GetFilePointer();
+        long skipPointer = output.FilePointer;
         // System.out.println("skipper.writeSkip fp=" + skipPointer);
         if (skipBuffer == null || skipBuffer.Length == 0)
             return skipPointer;
         for (int level = numberOfSkipLevels - 1; level > 0; level--)
         {
-            long length = skipBuffer[level].Size();
+            long length = skipBuffer[level].Count;
             if (length > 0)
             {
                 WriteLevelLength(length, output);

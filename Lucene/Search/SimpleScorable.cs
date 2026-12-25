@@ -30,10 +30,7 @@ internal sealed class SimpleScorable : Scorable
     /// <summary>
     /// Get the min competitive score.
     /// </summary>
-    public float MinCompetitiveScore()
-    {
-        return minCompetitiveScore;
-    }
+    public float MinCompetitiveScore => minCompetitiveScore;
 
     public override void SetMinCompetitiveScore(float minScore)
     {

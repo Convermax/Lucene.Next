@@ -19,7 +19,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
-        lmp.SetMergeFactor(3);
+        lmp.MergeFactor = 3;
         conf.SetMergePolicy(lmp);
         IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
@@ -107,12 +107,12 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             //      System.out.println("[" + Thread.currentThread().getName() + "]: reopened reader: " +
             // reader);
             // we delete at most one document per round
-            AssertTrue(reader.NumDocs() > 0);
-            foreach (LeafReaderContext context in reader.Leaves())
+            AssertTrue(reader.NumDocs > 0);
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                LeafReader r = context.Reader();
-                //        System.out.println(((SegmentReader) r).getSegmentName());
-                IBits liveDocs = r.GetLiveDocs();
+                LeafReader r = context.Reader;
+                //        System.out.println(((SegmentReader) r).SegmentName);
+                IBits liveDocs = r.LiveDocs;
                 for (int field = 0; field < fieldValues.Length; field++)
                 {
                     string f = "f" + field;
@@ -129,7 +129,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         AssertNotNull(bdv);
                     }
 
-                    int maxDoc = r.MaxDoc();
+                    int maxDoc = r.MaxDoc;
                     for (int doc = 0; doc < maxDoc; doc++)
                     {
                         if (liveDocs == null || liveDocs[doc])
@@ -139,7 +139,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                             if (field < numNDVFields)
                             {
                                 AssertEquals(doc, ndv.Advance(doc));
-                                AssertEquals("invalid numeric value for doc=" + doc + ", field=" + f + ", reader=" + r, fieldValues[field], ndv.LongValue());
+                                AssertEquals("invalid numeric value for doc=" + doc + ", field=" + f + ", reader=" + r, fieldValues[field], ndv.LongValue);
                             }
                             else
                             {
@@ -210,25 +210,25 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         done.Await();
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
-            LeafReader r = context.Reader();
+            LeafReader r = context.Reader;
             for (int i = 0; i < numFields; i++)
             {
                 BinaryDocValues bdv = r.GetBinaryDocValues("f" + i);
                 NumericDocValues control = r.GetNumericDocValues("cf" + i);
-                IBits liveDocs = r.GetLiveDocs();
-                for (int j = 0; j < r.MaxDoc(); j++)
+                IBits liveDocs = r.LiveDocs;
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     if (liveDocs == null || liveDocs[j])
                     {
                         AssertEquals(j, control.Advance(j));
-                        long ctrlValue = control.LongValue();
+                        long ctrlValue = control.LongValue;
                         AssertEquals(j, bdv.Advance(j));
                         long bdvValue = TestBinaryDocValuesUpdates.GetValue(bdv) * 2;
                         //              if (ctrlValue != bdvValue) {
                         //                System.out.println("seg=" + r + ", f=f" + i + ", doc=" + j + ",
-                        // group=" + r.storedFields().document(j).get("updKey") + ", ctrlValue=" + ctrlValue +
+                        // group=" + r.GetStoredFields().document(j).get("updKey") + ", ctrlValue=" + ctrlValue +
                         // ", bdvBytes=" +
                         // scratch);
                         //              }
@@ -395,16 +395,16 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
 
             DirectoryReader reader = DirectoryReader.Open(writer);
-            foreach (LeafReaderContext context in reader.Leaves())
+            foreach (LeafReaderContext context in reader.Leaves)
             {
-                LeafReader r = context.Reader();
+                LeafReader r = context.Reader;
                 BinaryDocValues fbdv = r.GetBinaryDocValues("f");
                 NumericDocValues cfndv = r.GetNumericDocValues("cf");
-                for (int j = 0; j < r.MaxDoc(); j++)
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     AssertEquals(j, cfndv.NextDoc());
                     AssertEquals(j, fbdv.NextDoc());
-                    AssertEquals(cfndv.LongValue(), TestBinaryDocValuesUpdates.GetValue(fbdv) * 2);
+                    AssertEquals(cfndv.LongValue, TestBinaryDocValuesUpdates.GetValue(fbdv) * 2);
                 }
             }
 
@@ -464,7 +464,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // set to flush every 2048 bytes (approximately every 12 updates), so we get
         // many flushes during binary updates
-        writer.GetConfig().SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
+        writer.Config.SetRAMBufferSizeMB(2048.0 / 1024 / 1024);
         int numUpdates = AtLeast(100);
         //    System.out.println("numUpdates=" + numUpdates);
         for (int i = 0; i < numUpdates; i++)
@@ -477,18 +477,18 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
         writer.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        foreach (LeafReaderContext context in reader.Leaves())
+        foreach (LeafReaderContext context in reader.Leaves)
         {
             for (int i = 0; i < numBinaryFields; i++)
             {
-                LeafReader r = context.Reader();
+                LeafReader r = context.Reader;
                 BinaryDocValues f = r.GetBinaryDocValues("f" + i);
                 NumericDocValues cf = r.GetNumericDocValues("cf" + i);
-                for (int j = 0; j < r.MaxDoc(); j++)
+                for (int j = 0; j < r.MaxDoc; j++)
                 {
                     AssertEquals(j, cf.NextDoc());
                     AssertEquals(j, f.NextDoc());
-                    AssertEquals("reader=" + r + ", field=f" + i + ", doc=" + j, cf.LongValue(), TestBinaryDocValuesUpdates.GetValue(f) * 2);
+                    AssertEquals("reader=" + r + ", field=f" + i + ", doc=" + j, cf.LongValue, TestBinaryDocValuesUpdates.GetValue(f) * 2);
                 }
             }
         }
@@ -521,28 +521,28 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(writer);
         NumericDocValues numericIdValues = null;
         BinaryDocValues binaryIdValues = null;
-        foreach (LeafReaderContext c in reader.Leaves())
+        foreach (LeafReaderContext c in reader.Leaves)
         {
-            TopDocs topDocs = new IndexSearcher(c.Reader()).Search(new TermQuery(new Term("id", "" + doc)), 10);
-            if (topDocs.totalHits.value == 1)
+            TopDocs topDocs = new IndexSearcher(c.Reader).Search(new TermQuery(new Term("id", "" + doc)), 10);
+            if (topDocs.TotalHits.Value == 1)
             {
                 AssertNull(numericIdValues);
                 AssertNull(binaryIdValues);
-                numericIdValues = c.Reader().GetNumericDocValues("numericId");
-                AssertEquals(topDocs.scoreDocs[0].doc, numericIdValues.Advance(topDocs.scoreDocs[0].doc));
-                binaryIdValues = c.Reader().GetBinaryDocValues("binaryId");
-                AssertEquals(topDocs.scoreDocs[0].doc, binaryIdValues.Advance(topDocs.scoreDocs[0].doc));
+                numericIdValues = c.Reader.GetNumericDocValues("numericId");
+                AssertEquals(topDocs.ScoreDocs[0].Doc, numericIdValues.Advance(topDocs.ScoreDocs[0].Doc));
+                binaryIdValues = c.Reader.GetBinaryDocValues("binaryId");
+                AssertEquals(topDocs.ScoreDocs[0].Doc, binaryIdValues.Advance(topDocs.ScoreDocs[0].Doc));
             }
             else
             {
-                AssertEquals(0, topDocs.totalHits.value);
+                AssertEquals(0, topDocs.TotalHits.Value);
             }
         }
 
         AssertNotNull(numericIdValues);
         AssertNotNull(binaryIdValues);
-        AssertEquals(doc + 1, numericIdValues.LongValue());
-        AssertEquals(new BytesRef(new byte[] { (byte)(doc + 1) }), binaryIdValues.BinaryValue());
+        AssertEquals(doc + 1, numericIdValues.LongValue);
+        AssertEquals(new BytesRef(new byte[] { (byte)(doc + 1) }), binaryIdValues.BinaryValue);
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -632,12 +632,12 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 {
                     long? value = values[i];
                     TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(new Term("id", "" + i)), 10);
-                    AssertEquals(topDocs.totalHits.value, 1);
-                    int docID = topDocs.scoreDocs[0].doc;
-                    IList<LeafReaderContext> leaves = reader.Leaves();
-                    int subIndex = ReaderUtil.SubIndex(docID, leaves);
-                    LeafReader leafReader = leaves[subIndex].Reader();
-                    docID -= leaves[subIndex].docBase;
+                    AssertEquals(topDocs.TotalHits.Value, 1);
+                    int docID = topDocs.ScoreDocs[0].Doc;
+                    IList<LeafReaderContext> leaves = reader.Leaves;
+                    int subIndex = ReaderUtil.GetSubIndex(docID, leaves);
+                    LeafReader leafReader = leaves[subIndex].Reader;
+                    docID -= leaves[subIndex].DocBase;
                     NumericDocValues numericDocValues = leafReader.GetNumericDocValues("value");
                     if (value == null)
                     {
@@ -646,7 +646,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     else
                     {
                         AssertTrue("docID: " + docID, numericDocValues.AdvanceExact(docID));
-                        AssertEquals(numericDocValues.LongValue(), value.Value);
+                        AssertEquals(numericDocValues.LongValue, value.Value);
                     }
                 }
                 finally
@@ -668,8 +668,8 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(doc), 10);
-                AssertEquals(1, topDocs.totalHits.value);
-                int theDoc = topDocs.scoreDocs[0].doc;
+                AssertEquals(1, topDocs.TotalHits.Value);
+                int theDoc = topDocs.ScoreDocs[0].Doc;
                 seqId = writer.TryUpdateDocValue(reader, theDoc, fields);
             }
         }
@@ -693,26 +693,26 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader r = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader r = reader.Leaves[0].Reader;
             NumericDocValues ndv = r.GetNumericDocValues("val");
             AssertEquals(0, ndv.NextDoc());
-            AssertEquals(5, ndv.LongValue());
+            AssertEquals(5, ndv.LongValue);
             AssertEquals(DocIdSetIterator.NoMoreDocs, ndv.NextDoc());
             BinaryDocValues bdv = r.GetBinaryDocValues("val-bin");
             AssertEquals(0, bdv.NextDoc());
-            AssertEquals(new BytesRef(new byte[] { (byte)5 }), bdv.BinaryValue());
+            AssertEquals(new BytesRef(new byte[] { (byte)5 }), bdv.BinaryValue);
             AssertEquals(DocIdSetIterator.NoMoreDocs, bdv.NextDoc());
         }
 
         writer.UpdateDocValues(new Term("id", "0"), new BinaryDocValuesField("val-bin", null));
         using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
-            AssertEquals(1, reader.Leaves().Count);
-            LeafReader r = reader.Leaves()[0].Reader();
+            AssertEquals(1, reader.Leaves.Count);
+            LeafReader r = reader.Leaves[0].Reader;
             NumericDocValues ndv = r.GetNumericDocValues("val");
             AssertEquals(0, ndv.NextDoc());
-            AssertEquals(5, ndv.LongValue());
+            AssertEquals(5, ndv.LongValue);
             AssertEquals(DocIdSetIterator.NoMoreDocs, ndv.NextDoc());
             BinaryDocValues bdv = r.GetBinaryDocValues("val-bin");
             AssertEquals(DocIdSetIterator.NoMoreDocs, bdv.NextDoc());
@@ -775,18 +775,18 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             TopDocs is_live = searcher.Search(new FieldExistsQuery("is_live"), 5);
-            AssertEquals(numHits, is_live.totalHits.value);
-            StoredFields storedFields = reader.StoredFields();
-            foreach (ScoreDoc doc in is_live.scoreDocs)
+            AssertEquals(numHits, is_live.TotalHits.Value);
+            StoredFields storedFields = reader.GetStoredFields();
+            foreach (ScoreDoc doc in is_live.ScoreDocs)
             {
-                int id = int.Parse(storedFields.Document(doc.doc)["id"]);
-                int i = ReaderUtil.SubIndex(doc.doc, reader.Leaves());
+                int id = int.Parse(storedFields.GetDocument(doc.Doc)["id"]);
+                int i = ReaderUtil.GetSubIndex(doc.Doc, reader.Leaves);
                 AssertTrue(i >= 0);
-                LeafReaderContext leafReaderContext = reader.Leaves()[i];
-                NumericDocValues seqID = leafReaderContext.Reader().GetNumericDocValues("seqID");
+                LeafReaderContext leafReaderContext = reader.Leaves[i];
+                NumericDocValues seqID = leafReaderContext.Reader.GetNumericDocValues("seqID");
                 AssertNotNull(seqID);
-                AssertTrue(seqID.AdvanceExact(doc.doc - leafReaderContext.docBase));
-                AssertEquals(seqId[id], seqID.LongValue());
+                AssertTrue(seqID.AdvanceExact(doc.Doc - leafReaderContext.DocBase));
+                AssertEquals(seqId[id], seqID.LongValue);
             }
         }
 
@@ -832,7 +832,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             {
                 using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
-                    NumericDocValues id = reader.Leaves()[0].Reader().GetNumericDocValues("id");
+                    NumericDocValues id = reader.Leaves[0].Reader.GetNumericDocValues("id");
                     AssertNull(id);
                 }
             }

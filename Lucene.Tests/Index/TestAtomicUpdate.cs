@@ -71,7 +71,7 @@ public class TestAtomicUpdate : LuceneTestCase
         public override void DoWork(int currentIteration)
         {
             IndexReader r = DirectoryReader.Open(directory);
-            AssertEquals(100, r.NumDocs());
+            AssertEquals(100, r.NumDocs);
             r.Dispose();
         }
     }
@@ -87,7 +87,7 @@ public class TestAtomicUpdate : LuceneTestCase
         int indexIterations = TestNightly ? 10 : 1;
         int searchIterations = TestNightly ? 10 : 1;
         IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
-        ((TieredMergePolicy)conf.GetMergePolicy()).SetSegmentsPerTier(3);
+        ((TieredMergePolicy)conf.MergePolicy).SetSegmentsPerTier(3);
         IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
         // Establish a base index of 100 docs:
         for (int i = 0; i < 100; i++)
@@ -105,7 +105,7 @@ public class TestAtomicUpdate : LuceneTestCase
 
         writer.Commit();
         IndexReader r = DirectoryReader.Open(directory);
-        AssertEquals(100, r.NumDocs());
+        AssertEquals(100, r.NumDocs);
         r.Dispose();
         IList<TimedThread> threads = new List<TimedThread>();
         for (int i = 0; i < indexThreads; i++)

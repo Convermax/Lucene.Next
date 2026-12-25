@@ -100,9 +100,9 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
         {
             int maxDoc = Random().NextInt(50, 1 << 18);
             JavaBitSet bs = RandomBitSet(maxDoc, Random().NextFloat());
-            if (bs.IsEmpty())
+            if (bs.IsEmpty)
             {
-                AssertNull(CopyOf(bs, maxDoc).GetEnumerator());
+                AssertNull(CopyOf(bs, maxDoc).GetIterator());
                 continue;
             }
 
@@ -123,12 +123,12 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 
     private static void AssertDocIDRunEndMatches(JavaBitSet bs, int maxDoc, RoaringDocIdSet set)
     {
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         AssertNotNull(it);
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = it.NextDoc())
         {
             AssertTrue(bs[doc]);
-            AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd());
+            AssertEquals(ExpectedDocIDRunEnd(bs, maxDoc, doc), it.DocIDRunEnd);
         }
     }
 
@@ -146,7 +146,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
             b.Add(80);
             RoaringDocIdSet set = b.Build();
             AssertEquals(maxDoc, expected, set);
-            bytesSparseValues = set.RamBytesUsed();
+            bytesSparseValues = set.RamBytesUsed;
         }
 
         {
@@ -156,7 +156,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
             b.Add(10, 80);
             RoaringDocIdSet set = b.Build();
             AssertEquals(maxDoc, expected, set);
-            bytesDenseRange = set.RamBytesUsed();
+            bytesDenseRange = set.RamBytesUsed;
         }
 
         AssertThat(bytesSparseValues, GreaterThan(bytesDenseRange));
@@ -176,7 +176,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
             b.Add(43000);
             RoaringDocIdSet set = b.Build();
             AssertEquals(maxDoc, expected, set);
-            bytesSparseValues = set.RamBytesUsed();
+            bytesSparseValues = set.RamBytesUsed;
         }
 
         {
@@ -186,7 +186,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
             b.Add(7, 43000);
             RoaringDocIdSet set = b.Build();
             AssertEquals(maxDoc, expected, set);
-            bytesDenseRange = set.RamBytesUsed();
+            bytesDenseRange = set.RamBytesUsed;
         }
 
         AssertThat(bytesSparseValues, GreaterThan(bytesDenseRange));
@@ -293,20 +293,20 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         int maxDoc = 3 << 16; // 3 blocks; docs only in block 0
         RoaringDocIdSet set = new RoaringDocIdSet.Builder(maxDoc).Add(5).Add(10).Add(20).Build();
-        DocIdSetIterator it = set.GetEnumerator();
+        DocIdSetIterator it = set.GetIterator();
         while (it.NextDoc() != DocIdSetIterator.NoMoreDocs)
         {
         }
 
         FixedBitSet bitSet = new FixedBitSet(maxDoc);
         it.IntoBitSet(maxDoc, bitSet, 0);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID);
         AssertTrue(bitSet.ScanIsEmpty());
-        it = set.GetEnumerator();
+        it = set.GetIterator();
         AssertEquals(DocIdSetIterator.NoMoreDocs, it.Advance(maxDoc));
         bitSet = new FixedBitSet(maxDoc);
         it.IntoBitSet(maxDoc, bitSet, 0);
-        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID());
+        AssertEquals(DocIdSetIterator.NoMoreDocs, it.DocID);
         AssertTrue(bitSet.ScanIsEmpty());
     }
 

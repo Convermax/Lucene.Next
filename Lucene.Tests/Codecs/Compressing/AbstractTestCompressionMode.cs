@@ -41,7 +41,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         ByteBuffersDataInput input = new ByteBuffersDataInput(Arrays.AsList(bb)).Slice(off, len);
         ByteArrayDataOutput @out = new ByteArrayDataOutput(compressed);
         compressor.Compress(input, @out);
-        int compressedLen = @out.GetPosition();
+        int compressedLen = @out.Position;
         return ArrayUtil.CopyOfSubArray(compressed, 0, compressedLen);
     }
 
@@ -60,7 +60,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         ByteArrayDataOutput @out = new ByteArrayDataOutput(header);
         @out.WriteVInt(dictLength);
         @out.WriteVInt(blockLength);
-        byte[] compressed = ArrayUtil.CopyOfSubArray(header, 0, @out.GetPosition());
+        byte[] compressed = ArrayUtil.CopyOfSubArray(header, 0, @out.Position);
         ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => Decompress(compressed, originalLength));
     }
 
@@ -68,7 +68,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     {
         BytesRef bytes = new BytesRef();
         decompressor.Decompress(new ByteArrayDataInput(compressed), originalLength, 0, originalLength, bytes);
-        return BytesRef.DeepCopyOf(bytes).bytes;
+        return BytesRef.DeepCopyOf(bytes).Bytes;
     }
 
     internal virtual byte[] Decompress(byte[] compressed, int originalLength, int offset, int length)
@@ -76,7 +76,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         Decompressor decompressor = mode.NewDecompressor();
         BytesRef bytes = new BytesRef();
         decompressor.Decompress(new ByteArrayDataInput(compressed), originalLength, offset, length, bytes);
-        return BytesRef.DeepCopyOf(bytes).bytes;
+        return BytesRef.DeepCopyOf(bytes).Bytes;
     }
 
     public virtual void TestDecompress()

@@ -47,10 +47,10 @@ public class TestUniqueTermCount : LuceneTestCase
     {
         NumericDocValues fooNorms = MultiDocValues.GetNormValues(reader, "foo");
         AssertNotNull(fooNorms);
-        for (int i = 0; i < reader.MaxDoc(); i++)
+        for (int i = 0; i < reader.MaxDoc; i++)
         {
             AssertEquals(i, fooNorms.NextDoc());
-            AssertEquals(expected[i], fooNorms.LongValue());
+            AssertEquals(expected[i], fooNorms.LongValue);
         }
     }
 
@@ -82,10 +82,10 @@ public class TestUniqueTermCount : LuceneTestCase
     {
         public override long ComputeNorm(FieldInvertState state)
         {
-            return state.GetUniqueTermCount();
+            return state.UniqueTermCount;
         }
 
-        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer GetScorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

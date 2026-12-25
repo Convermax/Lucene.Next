@@ -18,7 +18,7 @@ namespace Lucene.Index;
 /// <item><description><c>GetComparableValues(IList)</c> - an object that reads and compares the sort value of
 ///       documents across segments, used for merge sorting. The default implementation adapts <c>GetComparableProviders(IList)</c>, so sorts whose value can be expressed as a <c>long</c>
 ///       only need to implement the latter.</description></item>
-/// <item><description><c>GetProviderName()</c> - the SPI-registered name of a <see cref="SortFieldProvider"/> to
+/// <item><description><c>ProviderName</c> - the SPI-registered name of a <see cref="SortFieldProvider"/> to
 ///       serialize the sort</description></item>
 /// </list>
 /// <para>
@@ -150,7 +150,7 @@ public interface IIndexSorter
     /// The SPI-registered name of a <see cref="SortFieldProvider"/> that will deserialize the parent
     /// SortField
     /// </summary>
-    string GetProviderName();
+    string ProviderName { get; }
     /// <summary>
     /// Provide a NumericDocValues instance for a LeafReader
     /// </summary>
@@ -236,7 +236,7 @@ public interface IIndexSorter
                 {
                     if (values.AdvanceExact(docID))
                     {
-                        return values.LongValue();
+                        return values.LongValue;
                     }
                     else
                     {
@@ -265,16 +265,13 @@ public interface IIndexSorter
                     break;
                 }
 
-                values[docID] = (int)dvs.LongValue();
+                values[docID] = (int)dvs.LongValue;
             }
 
             return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 
     /// <summary>
@@ -317,7 +314,7 @@ public interface IIndexSorter
                 {
                     if (values.AdvanceExact(docID))
                     {
-                        return values.LongValue();
+                        return values.LongValue;
                     }
                     else
                     {
@@ -346,16 +343,13 @@ public interface IIndexSorter
                     break;
                 }
 
-                values[docID] = dvs.LongValue();
+                values[docID] = dvs.LongValue;
             }
 
             return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 
     /// <summary>
@@ -387,7 +381,7 @@ public interface IIndexSorter
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = (docID) =>
                 {
-                    int valueBits = values.AdvanceExact(docID) ? (int)values.LongValue() : missValueBits;
+                    int valueBits = values.AdvanceExact(docID) ? (int)values.LongValue : missValueBits;
                     return NumericUtils.SortableFloatBits(valueBits);
                 };
             }
@@ -412,16 +406,13 @@ public interface IIndexSorter
                     break;
                 }
 
-                values[docID] = FloatUtils.IntBitsToFloat((int)dvs.LongValue());
+                values[docID] = FloatUtils.IntBitsToFloat((int)dvs.LongValue);
             }
 
             return (docID1, docID2) => reverseMul * FloatUtils.Compare(values[docID1], values[docID2]);
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 
     /// <summary>
@@ -453,7 +444,7 @@ public interface IIndexSorter
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
                 providers[readerIndex] = (docID) =>
                 {
-                    long valueBits = values.AdvanceExact(docID) ? values.LongValue() : missingValueBits;
+                    long valueBits = values.AdvanceExact(docID) ? values.LongValue : missingValueBits;
                     return NumericUtils.SortableDoubleBits(valueBits);
                 };
             }
@@ -478,16 +469,13 @@ public interface IIndexSorter
                     break;
                 }
 
-                values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue());
+                values[docID] = BitConverter.Int64BitsToDouble(dvs.LongValue);
             }
 
             return (docID1, docID2) => reverseMul * DoubleUtils.Compare(values[docID1], values[docID2]);
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 
     /// <summary>
@@ -540,7 +528,7 @@ public interface IIndexSorter
                     if (readerValues.AdvanceExact(docID))
                     {
                         // translate segment's ord to global ord space:
-                        return globalOrds[readerValues.OrdValue()];
+                        return globalOrds[readerValues.OrdValue];
                     }
                     else
                     {
@@ -570,16 +558,13 @@ public interface IIndexSorter
             int docID;
             while ((docID = sorted.NextDoc()) != NoMoreDocs)
             {
-                ords[docID] = sorted.OrdValue();
+                ords[docID] = sorted.OrdValue;
             }
 
             return (docID1, docID2) => reverseMul * ords[docID1].CompareTo(ords[docID2]);
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 
     /// <summary>
@@ -642,13 +627,13 @@ public interface IIndexSorter
                 if (Asserts.Enabled && !((lastDoc[readerIndex] = docID) >= 0))
                     throw new InvalidOperationException("(lastDoc[readerIndex]=docID)>=0");
                 BinaryDocValues v = values[readerIndex];
-                int doc = v.DocID();
+                int doc = v.DocID;
                 while (doc < docID)
                 {
                     doc = v.NextDoc();
                 }
 
-                heads[readerIndex] = doc == docID ? v.BinaryValue() : null;
+                heads[readerIndex] = doc == docID ? v.BinaryValue : null;
             }
 
             public int Compare(int readerIndexA, int readerIndexB)
@@ -693,10 +678,10 @@ public interface IIndexSorter
                 offsets[i] = pos;
                 if (doc == i)
                 {
-                    BytesRef v = values.BinaryValue();
-                    blob = ArrayUtil.Grow(blob, pos + v.length);
-                    Array.Copy(v.bytes, v.offset, blob, pos, v.length);
-                    pos += v.length;
+                    BytesRef v = values.BinaryValue;
+                    blob = ArrayUtil.Grow(blob, pos + v.Length);
+                    Array.Copy(v.Bytes, v.Offset, blob, pos, v.Length);
+                    pos += v.Length;
                     present.Set(i);
                     doc = values.NextDoc();
                 }
@@ -712,15 +697,15 @@ public interface IIndexSorter
                 BytesRef v2 = null;
                 if (present[docID1])
                 {
-                    ref1.offset = offsets[docID1];
-                    ref1.length = offsets[docID1 + 1] - offsets[docID1];
+                    ref1.Offset = offsets[docID1];
+                    ref1.Length = offsets[docID1 + 1] - offsets[docID1];
                     v1 = ref1;
                 }
 
                 if (present[docID2])
                 {
-                    ref2.offset = offsets[docID2];
-                    ref2.length = offsets[docID2 + 1] - offsets[docID2];
+                    ref2.Offset = offsets[docID2];
+                    ref2.Length = offsets[docID2 + 1] - offsets[docID2];
                     v2 = ref2;
                 }
 
@@ -728,9 +713,6 @@ public interface IIndexSorter
             };
         }
 
-        public string GetProviderName()
-        {
-            return providerName;
-        }
+        public string ProviderName => providerName;
     }
 }

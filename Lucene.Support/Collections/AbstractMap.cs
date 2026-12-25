@@ -9,8 +9,6 @@ public abstract class AbstractMap<T1, T2> : IReadOnlyDictionary<T1, T2>
 
     public abstract IEnumerable<T2> Values { get; }
 
-    public int Count => Size();
-
     public T2 this[T1 key] => throw new NotSupportedException("Use GetValueOrDefault(key, null)");
 
     public abstract K? Put<K>(T1 o, K value, K? def = null)
@@ -28,11 +26,8 @@ public abstract class AbstractMap<T1, T2> : IReadOnlyDictionary<T1, T2>
         }
     }
 
-    public abstract int Size();
-    public bool IsEmpty()
-    {
-        return Size() == 0;
-    }
+    public abstract int Count { get; }
+    public bool IsEmpty => Count == 0;
 
     public abstract bool ContainsKey(T1 key);
 

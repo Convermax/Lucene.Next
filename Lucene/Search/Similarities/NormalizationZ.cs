@@ -36,7 +36,7 @@ public class NormalizationZ : Normalization
 
     public override Explanation Explain(BasicStats stats, double tf, double len)
     {
-        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as tf * Math.pow(avgfl / fl, z) from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match((float)stats.GetAvgFieldLength(), "avgfl, average length of field across all documents"), Explanation.Match((float)len, "fl, field length of the document"), Explanation.Match(z, "z, relates to specificity of the language"));
+        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as tf * Math.pow(avgfl / fl, z) from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match((float)stats.AvgFieldLength, "avgfl, average length of field across all documents"), Explanation.Match((float)len, "fl, field length of the document"), Explanation.Match(z, "z, relates to specificity of the language"));
     }
 
     public override string ToString()
@@ -48,8 +48,5 @@ public class NormalizationZ : Normalization
     /// Returns the parameter <c>z</c>
     /// </summary>
     /// <seealso cref="NormalizationZ"/>
-    public virtual float GetZ()
-    {
-        return z;
-    }
+    public virtual float Z => z;
 }

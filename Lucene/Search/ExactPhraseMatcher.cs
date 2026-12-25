@@ -55,10 +55,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         this.postings = postingsAndPositions.ToArray();
     }
 
-    internal override DocIdSetIterator Approximation()
-    {
-        return approximation;
-    }
+    internal override DocIdSetIterator Approximation => approximation;
 
     internal override ImpactsDISI ImpactsApproximation()
     {
@@ -70,11 +67,11 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         // Load freqs eagerly so maxFreq() can be called before resetPositions() in TopScores
         // mode. PhraseScorer uses this to short-circuit non-competitive documents
         // before paying the cost of resetPositions() + nextMatch().
-        int minFreq = postings[0].postings.Freq();
+        int minFreq = postings[0].postings.Freq;
         postings[0].freq = minFreq;
         for (int i = 1; i < postings.Length; i++)
         {
-            int f = postings[i].postings.Freq();
+            int f = postings[i].postings.Freq;
             postings[i].freq = f;
             minFreq = Math.Min(minFreq, f);
         }
@@ -100,7 +97,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             // Freqs not yet loaded. Original single-loop path.
             foreach (PostingsAndPosition posting in postings)
             {
-                posting.freq = posting.postings.Freq();
+                posting.freq = posting.postings.Freq;
                 posting.pos = -1;
                 posting.upTo = 0;
             }
@@ -181,25 +178,13 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         return 1;
     }
 
-    internal override int StartPosition()
-    {
-        return postings[0].pos;
-    }
+    internal override int StartPosition => postings[0].pos;
 
-    internal override int EndPosition()
-    {
-        return postings[postings.Length - 1].pos;
-    }
+    internal override int EndPosition => postings[postings.Length - 1].pos;
 
-    internal override int StartOffset()
-    {
-        return postings[0].postings.StartOffset();
-    }
+    internal override int StartOffset => postings[0].postings.StartOffset;
 
-    internal override int EndOffset()
-    {
-        return postings[postings.Length - 1].postings.EndOffset();
-    }
+    internal override int EndOffset => postings[postings.Length - 1].postings.EndOffset;
 
     /// <summary>
     /// Merge impacts for multiple terms of an exact phrase.
@@ -211,7 +196,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         int tmpLeadIndex = -1;
         for (int i = 0; i < impactsEnums.Length; ++i)
         {
-            if (tmpLeadIndex == -1 || impactsEnums[i].Cost() < impactsEnums[tmpLeadIndex].Cost())
+            if (tmpLeadIndex == -1 || impactsEnums[i].Cost < impactsEnums[tmpLeadIndex].Cost)
             {
                 tmpLeadIndex = i;
             }
@@ -238,10 +223,13 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             this.lead = lead;
         }
 
-        public override int NumLevels()
+        public override int NumLevels
         {
-            // Delegate to the lead
-            return lead.NumLevels();
+            get
+            {
+                // Delegate to the lead
+                return lead.NumLevels;
+            }
         }
 
         public override int GetDocIdUpTo(int level)
@@ -256,7 +244,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         /// </summary>
         private int GetLevel(Impacts impacts, int docIdUpTo)
         {
-            for (int level = 0, numLevels = impacts.NumLevels(); level < numLevels; ++level)
+            for (int level = 0, numLevels = impacts.NumLevels; level < numLevels; ++level)
             {
                 if (impacts.GetDocIdUpTo(level) >= docIdUpTo)
                 {
@@ -284,7 +272,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
                 }
 
                 FreqAndNormBuffer impactList = impacts[i].GetImpacts(impactsLevel);
-                if (impactList.freqs[0] == int.MaxValue && impactList.norms[0] == 1L)
+                if (impactList.Freqs[0] == int.MaxValue && impactList.Norms[0] == 1L)
                 {
                     // Dummy impacts, ignore it too.
                     continue;
@@ -306,9 +294,9 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
             if (hasImpacts == false)
             {
-                mergedImpacts.freqs[0] = int.MaxValue;
-                mergedImpacts.norms[0] = 1L;
-                mergedImpacts.size = 1;
+                mergedImpacts.Freqs[0] = int.MaxValue;
+                mergedImpacts.Norms[0] = 1L;
+                mergedImpacts.Size = 1;
                 return mergedImpacts;
             }
             else if (onlyImpactList != null)
@@ -326,8 +314,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
             // the competitive impact consists of the lowest freq among all entries of
             // the PQ (the top) and the highest norm (tracked separately).
             pq.AddAll(subIterators);
-            mergedImpacts.size = 0;
-            SubIterator top = pq.Top();
+            mergedImpacts.Size = 0;
+            SubIterator top = pq.Top;
             int currentFreq = top.freq;
             long currentNorm = 0;
             foreach (SubIterator it in pq)
@@ -340,9 +328,9 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
             while (true)
             {
-                if (mergedImpacts.size > 0 && mergedImpacts.norms[mergedImpacts.size - 1] == currentNorm)
+                if (mergedImpacts.Size > 0 && mergedImpacts.Norms[mergedImpacts.Size - 1] == currentNorm)
                 {
-                    mergedImpacts.freqs[mergedImpacts.size - 1] = currentFreq;
+                    mergedImpacts.Freqs[mergedImpacts.Size - 1] = currentFreq;
                 }
                 else
                 {
@@ -392,14 +380,14 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
         internal virtual void Next()
         {
-            if (index >= buffer.size)
+            if (index >= buffer.Size)
             {
                 exhausted = true;
             }
             else
             {
-                freq = buffer.freqs[index];
-                norm = buffer.norms[index];
+                freq = buffer.Freqs[index];
+                norm = buffer.Norms[index];
                 index++;
             }
         }

@@ -15,7 +15,7 @@ public class FilterIndexInput : IndexInput
     internal static readonly CopyOnWriteArrayList<Type> TestFilterInputs = new CopyOnWriteArrayList<Type>();
     static FilterIndexInput()
     {
-        TestSecrets.SetFilterInputIndexAccess(TestFilterInputs.Add);
+        TestSecrets.FilterInputIndexAccess = TestFilterInputs.Add;
     }
 
     /// <summary>
@@ -58,30 +58,21 @@ public class FilterIndexInput : IndexInput
     /// <summary>
     /// Gets the delegate that was passed in on creation
     /// </summary>
-    public virtual IndexInput GetDelegate()
-    {
-        return @in;
-    }
+    public virtual IndexInput Delegate => @in;
 
     public override void Dispose()
     {
         @in.Dispose();
     }
 
-    public override long GetFilePointer()
-    {
-        return @in.GetFilePointer();
-    }
+    public override long FilePointer => @in.FilePointer;
 
     public override void Seek(long pos)
     {
         @in.Seek(pos);
     }
 
-    public override long Length()
-    {
-        return @in.Length();
-    }
+    public override long Length => @in.Length;
 
     public override IndexInput Slice(string sliceDescription, long offset, long length)
     {

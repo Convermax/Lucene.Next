@@ -50,7 +50,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     {
         termAtt = AddAttribute<ICharTermAttribute>(typeof(ICharTermAttribute));
         offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
-        if (automaton.IsDeterministic())
+        if (automaton.IsDeterministic)
         {
             runDFA = new CharacterRunAutomaton(automaton);
             runNFA = null;

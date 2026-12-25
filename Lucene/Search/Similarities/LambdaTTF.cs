@@ -15,7 +15,7 @@ public class LambdaTTF : Lambda
 
     public override float DoLambda(BasicStats stats)
     {
-        float lambda = (float)((stats.GetTotalTermFreq() + 1.0) / (stats.GetNumberOfDocuments() + 1.0));
+        float lambda = (float)((stats.TotalTermFreq + 1.0) / (stats.NumberOfDocuments + 1.0));
         if (lambda == 1)
         {
             // Distribution SPL cannot work with values of lambda that are equal to 1
@@ -27,7 +27,7 @@ public class LambdaTTF : Lambda
 
     public override Explanation Explain(BasicStats stats)
     {
-        return Explanation.Match(DoLambda(stats), GetType().GetSimpleName() + ", computed as (F + 1) / (N + 1) from:", Explanation.Match(stats.GetTotalTermFreq(), "F, total number of occurrences of term across all documents"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"));
+        return Explanation.Match(DoLambda(stats), GetType().GetSimpleName() + ", computed as (F + 1) / (N + 1) from:", Explanation.Match(stats.TotalTermFreq, "F, total number of occurrences of term across all documents"), Explanation.Match(stats.NumberOfDocuments, "N, total number of documents with field"));
     }
 
     public override string ToString()

@@ -37,13 +37,13 @@ internal sealed class IntervalBuilder
         while (stream.IncrementToken())
         {
             numTokens++;
-            int positionIncrement = posIncAtt.GetPositionIncrement();
+            int positionIncrement = posIncAtt.PositionIncrement;
             if (positionIncrement == 0)
             {
                 hasSynonyms = true;
             }
 
-            int positionLength = posLenAtt.GetPositionLength();
+            int positionLength = posLenAtt.PositionLength;
             if (positionLength > 1)
             {
                 isGraph = true;
@@ -85,7 +85,7 @@ internal sealed class IntervalBuilder
         ITermToBytesRefAttribute bytesAtt = ts.AddAttribute<ITermToBytesRefAttribute>(typeof(ITermToBytesRefAttribute));
         ts.Reset();
         ts.IncrementToken();
-        return Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.GetBytesRef()));
+        return Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.BytesRef));
     }
 
     private static IntervalsSource CombineSources(IList<IntervalsSource> sources, int maxGaps, bool ordered)
@@ -123,8 +123,8 @@ internal sealed class IntervalBuilder
         ts.Reset();
         while (ts.IncrementToken())
         {
-            BytesRef term = bytesAtt.GetBytesRef();
-            int precedingSpaces = posAtt.GetPositionIncrement() - 1;
+            BytesRef term = bytesAtt.BytesRef;
+            int precedingSpaces = posAtt.PositionIncrement - 1;
             terms.Add(Extend(Intervals.Term(BytesRef.DeepCopyOf(term)), precedingSpaces));
         }
 
@@ -152,7 +152,7 @@ internal sealed class IntervalBuilder
         int spaces = 0;
         while (ts.IncrementToken())
         {
-            int posInc = posAtt.GetPositionIncrement();
+            int posInc = posAtt.PositionIncrement;
             if (posInc > 0)
             {
                 if (synonyms.Count == 1)
@@ -168,7 +168,7 @@ internal sealed class IntervalBuilder
                 spaces = posInc - 1;
             }
 
-            synonyms.Add(Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.GetBytesRef())));
+            synonyms.Add(Intervals.Term(BytesRef.DeepCopyOf(bytesAtt.BytesRef)));
         }
 
         if (synonyms.Count == 1)
@@ -190,7 +190,7 @@ internal sealed class IntervalBuilder
         IList<IntervalsSource> clauses = new List<IntervalsSource>();
         int[] articulationPoints = graph.ArticulationPoints();
         int lastState = 0;
-        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        int maxClauseCount = IndexSearcher.MaxClauseCount;
         for (int i = 0; i <= articulationPoints.Length; i++)
         {
             int start = lastState;

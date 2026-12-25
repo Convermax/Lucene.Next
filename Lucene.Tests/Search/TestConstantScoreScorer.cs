@@ -42,27 +42,27 @@ public class TestConstantScoreScorer : LuceneTestCase
             int doc;
             ConstantScoreScorer scorer = index.ConstantScoreScorer(termQuery, 1F, scoreMode);
             // "foo bar" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(2, doc);
             AssertEquals(1F, scorer.Score(), 0);
             // should not reset iterator
             scorer.SetMinCompetitiveScore(2F);
-            AssertEquals(doc, scorer.DocID());
-            AssertEquals(doc, scorer.GetEnumerator().DocID());
+            AssertEquals(doc, scorer.DocID);
+            AssertEquals(doc, scorer.GetIterator().DocID);
             AssertEquals(1F, scorer.Score(), 0);
             // "bar foo" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(3, doc);
             AssertEquals(1F, scorer.Score(), 0);
             // "foo not bar" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(4, doc);
             AssertEquals(1F, scorer.Score(), 0);
             // "foo bar foo" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(5, doc);
             AssertEquals(1F, scorer.Score(), 0);
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(NoMoreDocs, doc);
         }
     }
@@ -74,14 +74,14 @@ public class TestConstantScoreScorer : LuceneTestCase
             int doc;
             ConstantScoreScorer scorer = index.ConstantScoreScorer(termQuery, 1F, ScoreMode.TopScores);
             // "foo bar" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(2, doc);
             AssertEquals(1F, scorer.Score(), 0);
             scorer.SetMinCompetitiveScore(2F);
-            AssertEquals(doc, scorer.DocID());
-            AssertEquals(doc, scorer.GetEnumerator().DocID());
+            AssertEquals(doc, scorer.DocID);
+            AssertEquals(doc, scorer.GetIterator().DocID);
             AssertEquals(1F, scorer.Score(), 0);
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(NoMoreDocs, doc);
         }
     }
@@ -103,20 +103,20 @@ public class TestConstantScoreScorer : LuceneTestCase
             int doc;
             ConstantScoreScorer scorer = index.ConstantScoreScorer(phraseQuery, 1F, scoreMode);
             // "foo bar" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(2, doc);
             AssertEquals(1F, scorer.Score(), 0);
             // should not reset iterator
             scorer.SetMinCompetitiveScore(2F);
-            AssertEquals(doc, scorer.DocID());
-            AssertEquals(doc, scorer.GetEnumerator().DocID());
+            AssertEquals(doc, scorer.DocID);
+            AssertEquals(doc, scorer.GetIterator().DocID);
             AssertEquals(1F, scorer.Score(), 0);
             // "foo not bar" will match the approximation but not the two phase iterator
             // "foo bar foo" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(5, doc);
             AssertEquals(1F, scorer.Score(), 0);
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(NoMoreDocs, doc);
         }
     }
@@ -128,14 +128,14 @@ public class TestConstantScoreScorer : LuceneTestCase
             int doc;
             ConstantScoreScorer scorer = index.ConstantScoreScorer(phraseQuery, 1F, ScoreMode.TopScores);
             // "foo bar" match
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(2, doc);
             AssertEquals(1F, scorer.Score(), 0);
             scorer.SetMinCompetitiveScore(2F);
-            AssertEquals(doc, scorer.DocID());
-            AssertEquals(doc, scorer.GetEnumerator().DocID());
+            AssertEquals(doc, scorer.DocID);
+            AssertEquals(doc, scorer.GetIterator().DocID);
             AssertEquals(1F, scorer.Score(), 0);
-            doc = scorer.GetEnumerator().NextDoc();
+            doc = scorer.GetIterator().NextDoc();
             AssertEquals(NoMoreDocs, doc);
         }
     }
@@ -149,7 +149,7 @@ public class TestConstantScoreScorer : LuceneTestCase
         {
             directory = NewDirectory();
             writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-            writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+            writer.w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
             foreach (string VALUE in values)
             {
                 Document doc = new Document();
@@ -166,17 +166,17 @@ public class TestConstantScoreScorer : LuceneTestCase
         {
             IndexSearcher searcher = NewSearcher(reader);
             Weight weight = searcher.CreateWeight(new ConstantScoreQuery(query), scoreMode, 1);
-            IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
+            IList<LeafReaderContext> leaves = searcher.IndexReader.Leaves;
             AssertEquals(1, leaves.Count);
             LeafReaderContext context = leaves[0];
-            Scorer scorer = weight.Scorer(context);
-            if (scorer.TwoPhaseIterator() == null)
+            Scorer scorer = weight.GetScorer(context);
+            if (scorer.GetTwoPhaseIterator() == null)
             {
-                return new ConstantScoreScorer(score, scoreMode, scorer.GetEnumerator());
+                return new ConstantScoreScorer(score, scoreMode, scorer.GetIterator());
             }
             else
             {
-                return new ConstantScoreScorer(score, scoreMode, scorer.TwoPhaseIterator());
+                return new ConstantScoreScorer(score, scoreMode, scorer.GetTwoPhaseIterator());
             }
         }
 
@@ -212,16 +212,16 @@ public class TestConstantScoreScorer : LuceneTestCase
                 }
 
                 ConstantScoreScorer scorer = new ConstantScoreScorer(2F, scoreMode, disi);
-                AssertEquals(0, scorer.GetEnumerator().NextDoc());
+                AssertEquals(0, scorer.GetIterator().NextDoc());
 
                 DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
                 IList<int> collected = new List<int>();
-                for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
+                for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.Size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
                 {
-                    for (int i = 0; i < buffer.size; ++i)
+                    for (int i = 0; i < buffer.Size; ++i)
                     {
-                        collected.Add(buffer.docs[i]);
-                        AssertEquals(2F, buffer.features[i], 0F);
+                        collected.Add(buffer.Docs[i]);
+                        AssertEquals(2F, buffer.Features[i], 0F);
                     }
                 }
 
@@ -243,10 +243,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             return index >= firstLiveDoc;
         }
 
-        public int Length()
-        {
-            return maxDoc;
-        }
+        public int Length => maxDoc;
     }
 
     /// <summary>
@@ -331,16 +328,16 @@ public class TestConstantScoreScorer : LuceneTestCase
 
             ScoreMode scoreMode = Random().NextBoolean() ? ScoreMode.Complete : ScoreMode.TopScores;
             Scorer scorer = AssertingScorer.Wrap(new ConstantScoreScorer(2F, scoreMode, disi), true, false);
-            scorer.GetEnumerator().NextDoc();
+            scorer.GetIterator().NextDoc();
 
             DocAndFloatFeatureBuffer buffer = new DocAndFloatFeatureBuffer();
             IList<int> collected = new List<int>();
-            for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
+            for (scorer.NextDocsAndScores(maxDoc, liveDocs, buffer); buffer.Size > 0; scorer.NextDocsAndScores(maxDoc, liveDocs, buffer))
             {
-                for (int i = 0; i < buffer.size; ++i)
+                for (int i = 0; i < buffer.Size; ++i)
                 {
-                    collected.Add(buffer.docs[i]);
-                    AssertEquals(2F, buffer.features[i], 0F);
+                    collected.Add(buffer.Docs[i]);
+                    AssertEquals(2F, buffer.Features[i], 0F);
                 }
             }
 
@@ -367,13 +364,13 @@ public class TestConstantScoreScorer : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir, true, true, false);
         TopScoreDocCollectorManager c = new TopScoreDocCollectorManager(10, 10);
         TopDocs topDocs = @is.Search(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), c);
-        AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.totalHits.relation);
+        AssertEquals(11, topDocs.TotalHits.Value);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.TotalHits.Relation);
         c = new TopScoreDocCollectorManager(10, 10);
         Query query = new BooleanQuery.Builder().Add(new ConstantScoreQuery(new TermQuery(new Term("key", "foo"))), Occur.Should).Add(new ConstantScoreQuery(new TermQuery(new Term("key", "bar"))), Occur.Filter).Build();
         topDocs = @is.Search(query, c);
-        AssertEquals(11, topDocs.totalHits.value);
-        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.totalHits.relation);
+        AssertEquals(11, topDocs.TotalHits.Value);
+        AssertEquals(TotalHitsRelation.GreaterThanOrEqualTo, topDocs.TotalHits.Relation);
         iw.Dispose();
         ir.Dispose();
         dir.Dispose();

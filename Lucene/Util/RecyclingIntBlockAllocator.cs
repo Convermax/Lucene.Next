@@ -91,24 +91,15 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     /// <summary>
     /// </summary>
     /// <returns>the number of currently buffered blocks</returns>
-    public int NumBufferedBlocks()
-    {
-        return freeBlocks;
-    }
+    public int NumBufferedBlocks => freeBlocks;
 
     /// <returns>the number of bytes currently allocated by this <c>Allocator</c></returns>
-    public long BytesUsed()
-    {
-        return bytesUsed.Get();
-    }
+    public long BytesUsed => bytesUsed.Get();
 
     /// <summary>
     /// </summary>
     /// <returns>the maximum number of buffered byte blocks</returns>
-    public int MaxBufferedBlocks()
-    {
-        return maxBufferedBlocks;
-    }
+    public int MaxBufferedBlocks => maxBufferedBlocks;
 
     /// <summary>
     /// Removes the given number of int blocks from the buffer if possible.

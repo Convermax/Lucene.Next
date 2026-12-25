@@ -350,11 +350,11 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
         for (int iter = 0; iter < iterations; ++iter)
         {
             DocIdSet otherSet = RandomCopy(new JavaUtilBitSet(RandomSet(numBits, load), numBits), numBits);
-            DocIdSetIterator otherIterator = otherSet.GetEnumerator();
+            DocIdSetIterator otherIterator = otherSet.GetIterator();
             if (otherIterator != null)
             {
                 set1.Or(otherIterator);
-                set2.Or(otherSet.GetEnumerator());
+                set2.Or(otherSet.GetIterator());
                 AssertEquals(set1, set2, numBits);
             }
         }
@@ -416,15 +416,9 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             return v;
         }
 
-        public override int Length()
-        {
-            return numBits;
-        }
+        public override int Length => numBits;
 
-        public override long RamBytesUsed()
-        {
-            return -1;
-        }
+        public override long RamBytesUsed => -1;
 
         public virtual ICollection<IAccountable> GetChildResources()
         {

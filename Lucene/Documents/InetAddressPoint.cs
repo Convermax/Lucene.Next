@@ -153,7 +153,7 @@ public class InetAddressPoint : Field
         result.Append(':');
         // IPv6 addresses are bracketed, to not cause confusion with historic field:value representation
         BytesRef bytes = (BytesRef)fieldsData;
-        IPAddress address = Decode(BytesRef.DeepCopyOf(bytes).bytes);
+        IPAddress address = Decode(BytesRef.DeepCopyOf(bytes).Bytes);
         if (address.GetAddress().Length == 16)
         {
             result.Append('[');
@@ -358,8 +358,8 @@ public class InetAddressPoint : Field
             }
             else
             {
-                encoded.bytes = sortedValues[upto];
-                if (Asserts.Enabled && !(encoded.bytes.Length == encoded.length))
+                encoded.Bytes = sortedValues[upto];
+                if (Asserts.Enabled && !(encoded.Bytes.Length == encoded.Length))
                     throw new InvalidOperationException("encoded.bytes.length==encoded.length");
                 upto++;
                 return encoded;

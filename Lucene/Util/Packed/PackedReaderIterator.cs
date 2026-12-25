@@ -19,21 +19,21 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
         iterations = bulkOperation.ComputeIterations(valueCount, mem);
         if (Asserts.Enabled && !(valueCount == 0 || iterations > 0))
             throw new InvalidOperationException("valueCount==0||iterations>0");
-        nextBlocks = new byte[iterations * bulkOperation.ByteBlockCount()];
-        nextValues = new LongsRef(new long[iterations * bulkOperation.ByteValueCount()], 0, 0);
-        nextValues.offset = nextValues.longs.Length;
+        nextBlocks = new byte[iterations * bulkOperation.ByteBlockCount];
+        nextValues = new LongsRef(new long[iterations * bulkOperation.ByteValueCount], 0, 0);
+        nextValues.Offset = nextValues.Longs.Length;
         position = -1;
     }
 
     public override LongsRef Next(int count)
     {
-        if (Asserts.Enabled && !(nextValues.length >= 0))
+        if (Asserts.Enabled && !(nextValues.Length >= 0))
             throw new InvalidOperationException("nextValues.length>=0");
         if (Asserts.Enabled && !(count > 0))
             throw new InvalidOperationException("count>0");
-        if (Asserts.Enabled && !(nextValues.offset + nextValues.length <= nextValues.longs.Length))
+        if (Asserts.Enabled && !(nextValues.Offset + nextValues.Length <= nextValues.Longs.Length))
             throw new InvalidOperationException("nextValues.offset+nextValues.length<=nextValues.longs.length");
-        nextValues.offset += nextValues.length;
+        nextValues.Offset += nextValues.Length;
         int remaining = valueCount - position - 1;
         if (remaining <= 0)
         {
@@ -41,9 +41,9 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
         }
 
         count = Math.Min(remaining, count);
-        if (nextValues.offset == nextValues.longs.Length)
+        if (nextValues.Offset == nextValues.Longs.Length)
         {
-            long remainingBlocks = format.ByteCount(packedIntsVersion, remaining, bitsPerValue);
+            long remainingBlocks = format.GetByteCount(packedIntsVersion, remaining, bitsPerValue);
             int blocksToRead = (int)Math.Min(remainingBlocks, nextBlocks.Length);
             @in.ReadBytes(nextBlocks, 0, blocksToRead);
             if (blocksToRead < nextBlocks.Length)
@@ -51,17 +51,14 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
                 Arrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)0);
             }
 
-            bulkOperation.Decode(nextBlocks, 0, nextValues.longs, 0, iterations);
-            nextValues.offset = 0;
+            bulkOperation.Decode(nextBlocks, 0, nextValues.Longs, 0, iterations);
+            nextValues.Offset = 0;
         }
 
-        nextValues.length = Math.Min(nextValues.longs.Length - nextValues.offset, count);
-        position += nextValues.length;
+        nextValues.Length = Math.Min(nextValues.Longs.Length - nextValues.Offset, count);
+        position += nextValues.Length;
         return nextValues;
     }
 
-    public override int Ord()
-    {
-        return position;
-    }
+    public override int Ord => position;
 }

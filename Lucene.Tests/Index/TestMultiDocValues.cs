@@ -41,11 +41,11 @@ public class TestMultiDocValues : LuceneTestCase
         {
             AssertEquals(i, multi.NextDoc());
             AssertEquals(i, single.NextDoc());
-            AssertEquals(single.LongValue(), multi.LongValue());
+            AssertEquals(single.LongValue, multi.LongValue);
         }
 
         TestRandomAdvance(merged.GetNumericDocValues("numbers"), MultiDocValues.GetNumericValues(ir, "numbers"));
-        TestRandomAdvanceExact(merged.GetNumericDocValues("numbers"), MultiDocValues.GetNumericValues(ir, "numbers"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetNumericDocValues("numbers"), MultiDocValues.GetNumericValues(ir, "numbers"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -83,13 +83,13 @@ public class TestMultiDocValues : LuceneTestCase
         {
             AssertEquals(i, multi.NextDoc());
             AssertEquals(i, single.NextDoc());
-            BytesRef expected = BytesRef.DeepCopyOf(single.BinaryValue());
-            BytesRef actual = multi.BinaryValue();
+            BytesRef expected = BytesRef.DeepCopyOf(single.BinaryValue);
+            BytesRef actual = multi.BinaryValue;
             AssertEquals(expected, actual);
         }
 
         TestRandomAdvance(merged.GetBinaryDocValues("bytes"), MultiDocValues.GetBinaryValues(ir, "bytes"));
-        TestRandomAdvanceExact(merged.GetBinaryDocValues("bytes"), MultiDocValues.GetBinaryValues(ir, "bytes"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetBinaryDocValues("bytes"), MultiDocValues.GetBinaryValues(ir, "bytes"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -128,25 +128,25 @@ public class TestMultiDocValues : LuceneTestCase
         iw.Dispose();
         SortedDocValues multi = MultiDocValues.GetSortedValues(ir, "bytes");
         SortedDocValues single = merged.GetSortedDocValues("bytes");
-        AssertEquals(single.GetValueCount(), multi.GetValueCount());
+        AssertEquals(single.ValueCount, multi.ValueCount);
         while (true)
         {
             AssertEquals(single.NextDoc(), multi.NextDoc());
-            if (single.DocID() == NoMoreDocs)
+            if (single.DocID == NoMoreDocs)
             {
                 break;
             }
 
             // check value
-            BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(single.OrdValue()));
-            BytesRef actual = multi.LookupOrd(multi.OrdValue());
+            BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(single.OrdValue));
+            BytesRef actual = multi.LookupOrd(multi.OrdValue);
             AssertEquals(expected, actual);
             // check ord
-            AssertEquals(single.OrdValue(), multi.OrdValue());
+            AssertEquals(single.OrdValue, multi.OrdValue);
         }
 
         TestRandomAdvance(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"));
-        TestRandomAdvanceExact(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -181,21 +181,21 @@ public class TestMultiDocValues : LuceneTestCase
         iw.Dispose();
         SortedDocValues multi = MultiDocValues.GetSortedValues(ir, "bytes");
         SortedDocValues single = merged.GetSortedDocValues("bytes");
-        AssertEquals(single.GetValueCount(), multi.GetValueCount());
+        AssertEquals(single.ValueCount, multi.ValueCount);
         for (int i = 0; i < numDocs; i++)
         {
             AssertEquals(i, multi.NextDoc());
             AssertEquals(i, single.NextDoc());
             // check ord
-            AssertEquals(single.OrdValue(), multi.OrdValue());
+            AssertEquals(single.OrdValue, multi.OrdValue);
             // check ord value
-            BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(single.OrdValue()));
-            BytesRef actual = multi.LookupOrd(multi.OrdValue());
+            BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(single.OrdValue));
+            BytesRef actual = multi.LookupOrd(multi.OrdValue);
             AssertEquals(expected, actual);
         }
 
         TestRandomAdvance(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"));
-        TestRandomAdvanceExact(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetSortedDocValues("bytes"), MultiDocValues.GetSortedValues(ir, "bytes"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -237,9 +237,9 @@ public class TestMultiDocValues : LuceneTestCase
         }
         else
         {
-            AssertEquals(single.GetValueCount(), multi.GetValueCount());
+            AssertEquals(single.ValueCount, multi.ValueCount);
             // check values
-            for (long i = 0; i < single.GetValueCount(); i++)
+            for (long i = 0; i < single.ValueCount; i++)
             {
                 BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(i));
                 BytesRef actual = multi.LookupOrd(i);
@@ -256,8 +256,8 @@ public class TestMultiDocValues : LuceneTestCase
                     break;
                 }
 
-                AssertEquals(single.DocValueCount(), multi.DocValueCount());
-                for (int i = 0; i < single.DocValueCount(); i++)
+                AssertEquals(single.DocValueCount, multi.DocValueCount);
+                for (int i = 0; i < single.DocValueCount; i++)
                 {
                     AssertEquals(single.NextOrd(), multi.NextOrd());
                 }
@@ -265,7 +265,7 @@ public class TestMultiDocValues : LuceneTestCase
         }
 
         TestRandomAdvance(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"));
-        TestRandomAdvanceExact(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -308,9 +308,9 @@ public class TestMultiDocValues : LuceneTestCase
         }
         else
         {
-            AssertEquals(single.GetValueCount(), multi.GetValueCount());
+            AssertEquals(single.ValueCount, multi.ValueCount);
             // check values
-            for (long i = 0; i < single.GetValueCount(); i++)
+            for (long i = 0; i < single.ValueCount; i++)
             {
                 BytesRef expected = BytesRef.DeepCopyOf(single.LookupOrd(i));
                 BytesRef actual = multi.LookupOrd(i);
@@ -327,8 +327,8 @@ public class TestMultiDocValues : LuceneTestCase
                     break;
                 }
 
-                AssertEquals(single.DocValueCount(), multi.DocValueCount());
-                for (int i = 0; i < single.DocValueCount(); i++)
+                AssertEquals(single.DocValueCount, multi.DocValueCount);
+                for (int i = 0; i < single.DocValueCount; i++)
                 {
                     AssertEquals(single.NextOrd(), multi.NextOrd());
                 }
@@ -336,7 +336,7 @@ public class TestMultiDocValues : LuceneTestCase
         }
 
         TestRandomAdvance(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"));
-        TestRandomAdvanceExact(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetSortedSetDocValues("bytes"), MultiDocValues.GetSortedSetValues(ir, "bytes"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -382,15 +382,15 @@ public class TestMultiDocValues : LuceneTestCase
             // check values
             for (int i = 0; i < numDocs; i++)
             {
-                if (i > single.DocID())
+                if (i > single.DocID)
                 {
                     AssertEquals(single.NextDoc(), multi.NextDoc());
                 }
 
-                if (i == single.DocID())
+                if (i == single.DocID)
                 {
-                    AssertEquals(single.DocValueCount(), multi.DocValueCount());
-                    for (int j = 0; j < single.DocValueCount(); j++)
+                    AssertEquals(single.DocValueCount, multi.DocValueCount);
+                    for (int j = 0; j < single.DocValueCount; j++)
                     {
                         AssertEquals(single.NextValue(), multi.NextValue());
                     }
@@ -399,7 +399,7 @@ public class TestMultiDocValues : LuceneTestCase
         }
 
         TestRandomAdvance(merged.GetSortedNumericDocValues("nums"), MultiDocValues.GetSortedNumericValues(ir, "nums"));
-        TestRandomAdvanceExact(merged.GetSortedNumericDocValues("nums"), MultiDocValues.GetSortedNumericValues(ir, "nums"), merged.MaxDoc());
+        TestRandomAdvanceExact(merged.GetSortedNumericDocValues("nums"), MultiDocValues.GetSortedNumericValues(ir, "nums"), merged.MaxDoc);
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -407,9 +407,9 @@ public class TestMultiDocValues : LuceneTestCase
 
     private void TestRandomAdvance(DocIdSetIterator iter1, DocIdSetIterator iter2)
     {
-        AssertEquals(-1, iter1.DocID());
-        AssertEquals(-1, iter2.DocID());
-        while (iter1.DocID() != NoMoreDocs)
+        AssertEquals(-1, iter1.DocID);
+        AssertEquals(-1, iter2.DocID);
+        while (iter1.DocID != NoMoreDocs)
         {
             if (Random().NextBoolean())
             {
@@ -417,7 +417,7 @@ public class TestMultiDocValues : LuceneTestCase
             }
             else
             {
-                int target = iter1.DocID() + TestUtil.NextInt(Random(), 1, 100);
+                int target = iter1.DocID + TestUtil.NextInt(Random(), 1, 100);
                 AssertEquals(iter1.Advance(target), iter2.Advance(target));
             }
         }

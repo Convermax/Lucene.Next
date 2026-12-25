@@ -200,7 +200,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <para>
     /// Opening vector values may read index data from storage and prefetch into memory, especially
     /// for sparse fields. That cost is why this metadata-only path exists, analogous to how doc values
-    /// expose counts through <c>Lucene.Index.DocValuesSkipper.DocCount()</c> rather than
+    /// expose counts through <c>Lucene.Index.DocValuesSkipper.DocCount</c> rather than
     /// iterating values.
     /// </para>
     /// </summary>
@@ -209,16 +209,16 @@ public abstract class KnnVectorsReader : IDisposable
     /// <exception cref="ArgumentException">if the field is not vector-indexed in this segment</exception>
     public virtual int GetVectorCount(FieldInfo fieldInfo)
     {
-        if (fieldInfo.GetVectorDimension() <= 0)
+        if (fieldInfo.VectorDimension <= 0)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" not found");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" not found");
         }
 
-        return fieldInfo.GetVectorEncoding() switch
+        return fieldInfo.VectorEncoding switch
         {
-            VectorEncoding.Float32 => GetFloatVectorValues(fieldInfo.name).Size(),
-            VectorEncoding.Byte => GetByteVectorValues(fieldInfo.name).Size(),
-            VectorEncoding.Float16 => GetFloat16VectorValues(fieldInfo.name).Size()
+            VectorEncoding.Float32 => GetFloatVectorValues(fieldInfo.Name).Count,
+            VectorEncoding.Byte => GetByteVectorValues(fieldInfo.Name).Count,
+            VectorEncoding.Float16 => GetFloat16VectorValues(fieldInfo.Name).Count
         };
     }
 
@@ -235,7 +235,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// </para>
     /// <para>
     /// The long value is the size in bytes of the off-heap space needed if the associated index
-    /// structure were to be fully loaded in memory. While somewhat analogous to <c>Accountable.RamBytesUsed()</c> (which reports actual on-heap memory usage), the sizes reported by
+    /// structure were to be fully loaded in memory. While somewhat analogous to <c>Accountable.RamBytesUsed</c> (which reports actual on-heap memory usage), the sizes reported by
     /// this method are not actual usage but rather the amount of available memory needed to fully load
     /// the index into memory, rather than an actual RAM usage requirement.
     /// </para>
@@ -243,7 +243,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// To determine the total desired off-heap memory size for the given field:
     /// </para>
     /// <code>
-    /// getOffHeapByteSize(field).values().stream().mapToLong(Long::longValue).sum();
+    /// getOffHeapByteSize(field).Values.stream().mapToLong(Long::longValue).sum();
     /// </code>
     /// <para>
     /// The default implementation returns an empty map.
@@ -270,7 +270,7 @@ public abstract class KnnVectorsReader : IDisposable
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public static Dictionary<string, long> MergeOffHeapByteSizeMaps(Dictionary<string, long> map1, Dictionary<string, long> map2)
     {
-        return Stream<Dictionary<string, long>>.Of(map1, map2).FlatMap((map) => map.EntrySet().Stream()).Collect(Collectors.ToMap<KeyValuePair<string, long>, string, long>(v => v.Key, v => v.Value, (a, b) => a + b));
+        return Stream<Dictionary<string, long>>.Of(map1, map2).FlatMap((map) => map.GetEntrySet().Stream()).Collect(Collectors.ToMap<KeyValuePair<string, long>, string, long>(v => v.Key, v => v.Value, (a, b) => a + b));
     }
 
     public abstract void Dispose();

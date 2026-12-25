@@ -77,7 +77,7 @@ public sealed class TestRateLimiter : LuceneTestCase
                 long numBytes = TestUtil.NextInt(Random(), 1000, 10000);
                 totBytes.AddAndGet(numBytes);
                 bytesSinceLastPause += numBytes;
-                if (bytesSinceLastPause > limiter.GetMinPauseCheckBytes())
+                if (bytesSinceLastPause > limiter.MinPauseCheckBytes)
                 {
                     limiter.Pause(bytesSinceLastPause);
                     bytesSinceLastPause = 0;

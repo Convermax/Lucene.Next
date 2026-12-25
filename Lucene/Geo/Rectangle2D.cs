@@ -22,25 +22,13 @@ internal sealed class Rectangle2D : IComponent2D
         this.maxY = maxY;
     }
 
-    public double GetMinX()
-    {
-        return minX;
-    }
+    public double MinX => minX;
 
-    public double GetMaxX()
-    {
-        return maxX;
-    }
+    public double MaxX => maxX;
 
-    public double GetMinY()
-    {
-        return minY;
-    }
+    public double MinY => minY;
 
-    public double GetMaxY()
-    {
-        return maxY;
-    }
+    public double MaxY => maxY;
 
     public bool Contains(double x, double y)
     {
@@ -234,7 +222,7 @@ internal sealed class Rectangle2D : IComponent2D
     /// </summary>
     internal static IComponent2D Create(XYRectangle rectangle)
     {
-        return new Rectangle2D(rectangle.minX, rectangle.maxX, rectangle.minY, rectangle.maxY);
+        return new Rectangle2D(rectangle.MinX, rectangle.MaxX, rectangle.MinY, rectangle.MaxY);
     }
 
     private static readonly double MinLonInclQuantize = DecodeLongitude(MinLonEncoded);
@@ -245,8 +233,8 @@ internal sealed class Rectangle2D : IComponent2D
     internal static IComponent2D Create(Rectangle rectangle)
     {
         // behavior of LatLonPoint.newBoxQuery()
-        double minLongitude = rectangle.minLon;
-        bool crossesDateline = rectangle.minLon > rectangle.maxLon;
+        double minLongitude = rectangle.MinLon;
+        bool crossesDateline = rectangle.MinLon > rectangle.MaxLon;
         if (minLongitude == 180.0 && crossesDateline)
         {
             minLongitude = -180;
@@ -254,10 +242,10 @@ internal sealed class Rectangle2D : IComponent2D
         }
 
         // need to quantize!
-        double qMinLat = DecodeLatitude(EncodeLatitudeCeil(rectangle.minLat));
-        double qMaxLat = DecodeLatitude(EncodeLatitude(rectangle.maxLat));
+        double qMinLat = DecodeLatitude(EncodeLatitudeCeil(rectangle.MinLat));
+        double qMaxLat = DecodeLatitude(EncodeLatitude(rectangle.MaxLat));
         double qMinLon = DecodeLongitude(EncodeLongitudeCeil(minLongitude));
-        double qMaxLon = DecodeLongitude(EncodeLongitude(rectangle.maxLon));
+        double qMaxLon = DecodeLongitude(EncodeLongitude(rectangle.MaxLon));
         if (crossesDateline)
         {
             // for rectangles that cross the dateline we need to create two components

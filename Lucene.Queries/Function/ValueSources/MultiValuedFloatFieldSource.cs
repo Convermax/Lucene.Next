@@ -28,14 +28,11 @@ public class MultiValuedFloatFieldSource : FloatFieldSource
         return new SortedNumericSortField(field, SortFieldType.Float, reverse, selector, missingValue);
     }
 
-    public override string Description()
-    {
-        return "float(" + field + ',' + selector.Name() + ')';
-    }
+    public override string Description => "float(" + this.field + ',' + selector.Name() + ')';
 
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
+        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader, field);
         return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.Float);
     }
 

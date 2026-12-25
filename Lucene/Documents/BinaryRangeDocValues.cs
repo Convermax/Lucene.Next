@@ -40,15 +40,9 @@ public class BinaryRangeDocValues : BinaryDocValues
         return docID;
     }
 
-    public override int DocID()
-    {
-        return @in.DocID();
-    }
+    public override int DocID => @in.DocID;
 
-    public override long Cost()
-    {
-        return @in.Cost();
-    }
+    public override long Cost => @in.Cost;
 
     public override int Advance(int target)
     {
@@ -72,26 +66,20 @@ public class BinaryRangeDocValues : BinaryDocValues
         return res;
     }
 
-    public override BytesRef BinaryValue()
-    {
-        return @in.BinaryValue();
-    }
+    public override BytesRef BinaryValue => @in.BinaryValue;
 
     /// <summary>
     /// Gets the packed value that represents this range
     /// </summary>
     /// <returns>the packed value that represents this range</returns>
-    public virtual byte[] GetPackedValue()
-    {
-        return packedValue;
-    }
+    public virtual byte[] PackedValue => packedValue;
 
     private void DecodeRanges()
     {
-        BytesRef bytesRef = @in.BinaryValue();
+        BytesRef bytesRef = @in.BinaryValue;
         // We reuse the existing allocated memory for packed values since all docvalues in this iterator
         // should be exactly same in indexed structure, hence the byte representations in length should
         // be identical
-        Array.Copy(bytesRef.bytes, bytesRef.offset, packedValue, 0, 2 * numDims * numBytesPerDimension);
+        Array.Copy(bytesRef.Bytes, bytesRef.Offset, packedValue, 0, 2 * numDims * numBytesPerDimension);
     }
 }

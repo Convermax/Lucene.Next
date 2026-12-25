@@ -40,7 +40,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
         IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
-        conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFiles);
+        conf.Codec.CompoundFormat.ShouldUseCompoundFile = useCompoundFiles;
         IndexWriter writer = new IndexWriter(directory, conf);
         if (Verbose)
         {
@@ -68,7 +68,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         }
 
         Sort sort = new Sort(SortField.FieldScore, new SortField(IdField, SortFieldType.Int));
-        ScoreDoc[] hits = searcher.Search(query, MAX_DOCS, sort).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(query, MAX_DOCS, sort).ScoreDocs;
         PrintHits(@out, hits, searcher);
         CheckHits(hits, MAX_DOCS, searcher);
         // try a new search with OR
@@ -78,7 +78,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         booleanQuery.Add(new TermQuery(new Term(PriorityField, HighPriority)), Occur.Should);
         booleanQuery.Add(new TermQuery(new Term(PriorityField, MedPriority)), Occur.Should);
         @out.Println("Query: " + booleanQuery.Build().ToString(PriorityField));
-        hits = searcher.Search(booleanQuery.Build(), MAX_DOCS, sort).scoreDocs;
+        hits = searcher.Search(booleanQuery.Build(), MAX_DOCS, sort).ScoreDocs;
         PrintHits(@out, hits, searcher);
         CheckHits(hits, MAX_DOCS, searcher);
         reader.Dispose();
@@ -88,12 +88,12 @@ public class TestSearchForDuplicates : LuceneTestCase
     private void PrintHits(TextWriter @out, ScoreDoc[] hits, IndexSearcher searcher)
     {
         @out.Println(hits.Length + " total results\n");
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Document d = storedFields.Document(hits[i].doc);
+                Document d = storedFields.GetDocument(hits[i].Doc);
                 @out.Println(i + " " + d[IdField]);
             }
         }
@@ -102,12 +102,12 @@ public class TestSearchForDuplicates : LuceneTestCase
     private void CheckHits(ScoreDoc[] hits, int expectedCount, IndexSearcher searcher)
     {
         AssertEquals("total results", expectedCount, hits.Length);
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Document d = storedFields.Document(hits[i].doc);
+                Document d = storedFields.GetDocument(hits[i].Doc);
                 AssertEquals("check " + i, Convert.ToString(i), d[IdField]);
             }
         }

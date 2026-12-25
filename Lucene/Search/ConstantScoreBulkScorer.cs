@@ -53,7 +53,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
         collector.SetScorer(scorer);
-        DocIdSetIterator competitiveIterator = collector.CompetitiveIterator();
+        DocIdSetIterator competitiveIterator = collector.GetCompetitiveIterator();
         if (competitiveIterator != null)
         {
             ScoreIterator(collector, acceptDocs, iterator, twoPhase, competitiveIterator, min, max);
@@ -63,24 +63,21 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
             ScoreIteratorIntoBitSet(collector, acceptDocs, iterator, min, max);
         }
 
-        return iterator.DocID();
+        return iterator.DocID;
     }
 
-    public override long Cost()
-    {
-        return iterator.Cost();
-    }
+    public override long Cost => iterator.Cost;
 
     private static void ScoreIterator(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, TwoPhaseIterator twoPhase, DocIdSetIterator competitiveIterator, int min, int max)
     {
-        if (competitiveIterator.DocID() > min)
+        if (competitiveIterator.DocID > min)
         {
-            min = Math.Min(competitiveIterator.DocID(), max);
+            min = Math.Min(competitiveIterator.DocID, max);
         }
 
-        if (iterator.DocID() < min)
+        if (iterator.DocID < min)
         {
-            if (iterator.DocID() == min - 1)
+            if (iterator.DocID == min - 1)
             {
                 iterator.NextDoc();
             }
@@ -90,12 +87,12 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
             }
         }
 
-        for (int doc = iterator.DocID(); doc < max;)
+        for (int doc = iterator.DocID; doc < max;)
         {
             // invariant
-            if (Asserts.Enabled && !(competitiveIterator.DocID() <= doc))
+            if (Asserts.Enabled && !(competitiveIterator.DocID <= doc))
                 throw new InvalidOperationException("competitiveIterator.DocID()<=doc");
-            if (competitiveIterator.DocID() < doc)
+            if (competitiveIterator.DocID < doc)
             {
                 int competitiveNext = competitiveIterator.Advance(doc);
                 if (competitiveNext != doc)
@@ -116,9 +113,9 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
 
     private void ScoreIteratorIntoBitSet(ILeafCollector collector, IBits acceptDocs, DocIdSetIterator iterator, int min, int max)
     {
-        if (iterator.DocID() < min)
+        if (iterator.DocID < min)
         {
-            if (iterator.DocID() == min - 1)
+            if (iterator.DocID == min - 1)
             {
                 iterator.NextDoc();
             }
@@ -128,7 +125,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
             }
         }
 
-        for (int doc = iterator.DocID(); doc < max;)
+        for (int doc = iterator.DocID; doc < max;)
         {
             int windowBase = doc;
             int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WindowSize);
@@ -150,7 +147,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
 
             collector.Collect(new BitSetDocIdStream(windowMatches, windowBase));
             windowMatches.Clear();
-            doc = iterator.DocID();
+            doc = iterator.DocID;
         }
     }
 }

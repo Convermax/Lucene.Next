@@ -8,20 +8,14 @@ namespace Lucene.Queries.Function.ValueSources;
 /// </summary>
 public class NumDocsValueSource : ValueSource
 {
-    public virtual string Name()
-    {
-        return "numdocs";
-    }
+    public virtual string Name => "numdocs";
 
-    public override string Description()
-    {
-        return Name() + "()";
-    }
+    public override string Description => Name + "()";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         // Searcher has no numdocs so we must use the reader instead
-        return new DocFreqValueSource.ConstIntDocValues(ReaderUtil.GetTopLevelContext(readerContext).Reader().NumDocs(), this);
+        return new DocFreqValueSource.ConstIntDocValues(ReaderUtil.GetTopLevelContext(readerContext).Reader.NumDocs, this);
     }
 
     public override bool Equals(object o)

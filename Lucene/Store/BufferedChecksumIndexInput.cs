@@ -56,25 +56,16 @@ public class BufferedChecksumIndexInput : ChecksumIndexInput
         digest.UpdateLongs(dst, offset, length);
     }
 
-    public override long GetChecksum()
-    {
-        return digest.GetValue();
-    }
+    public override long Checksum => digest.Value;
 
     public override void Dispose()
     {
         main.Dispose();
     }
 
-    public override long GetFilePointer()
-    {
-        return main.GetFilePointer();
-    }
+    public override long FilePointer => main.FilePointer;
 
-    public override long Length()
-    {
-        return main.Length();
-    }
+    public override long Length => main.Length;
 
     public override IndexInput Clone()
     {

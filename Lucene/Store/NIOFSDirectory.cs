@@ -36,12 +36,12 @@ public class NIOFSDirectory : FSDirectory
     }
 
     /// <summary>
-    /// Create a new NIOFSDirectory for the named location and <see cref="FSLockFactory.GetDefault()"/>. The
+    /// Create a new NIOFSDirectory for the named location and <see cref="FSLockFactory.Default"/>. The
     /// directory is created at the named location if it does not yet exist.
     /// </summary>
     /// <param name="path">the path of the directory</param>
     /// <exception cref="IOException">if there is a low-level I/O error</exception>
-    public NIOFSDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
+    public NIOFSDirectory(FileSystemInfo path) : this(path, FSLockFactory.Default)
     {
     }
 
@@ -49,7 +49,7 @@ public class NIOFSDirectory : FSDirectory
     {
         EnsureOpen();
         EnsureCanRead(name);
-        FileSystemInfo path = GetDirectory().Resolve(name);
+        FileSystemInfo path = Directory.Resolve(name);
         FileChannel fc = FileChannel.Open(path, OpenOption.Read);
         try
         {
@@ -91,7 +91,7 @@ public class NIOFSDirectory : FSDirectory
         {
             this.channel = fc;
             this.off = 0L;
-            this.end = fc.Count();
+            this.end = fc.Count;
         }
 
         public NIOFSIndexInput(string resourceDesc, FileChannel fc, long off, long length, int bufferSize) : base(resourceDesc, bufferSize)
@@ -119,22 +119,19 @@ public class NIOFSDirectory : FSDirectory
 
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
-            if ((length | offset) < 0 || length > this.Length() - offset)
+            if ((length | offset) < 0 || length > this.Length - offset)
             {
-                throw new ArgumentException("slice() " + sliceDescription + " out of bounds: offset=" + offset + ",length=" + length + ",fileLength=" + this.Length() + ": " + this);
+                throw new ArgumentException("slice() " + sliceDescription + " out of bounds: offset=" + offset + ",length=" + length + ",fileLength=" + this.Length + ": " + this);
             }
 
-            return new NIOFSIndexInput(GetFullSliceDescription(sliceDescription), channel, off + offset, length, GetBufferSize());
+            return new NIOFSIndexInput(GetFullSliceDescription(sliceDescription), channel, off + offset, length, BufferSize);
         }
 
-        public override long Length()
-        {
-            return end - off;
-        }
+        public override long Length => end - off;
 
         protected override void ReadInternal(ByteBuffer b)
         {
-            long pos = GetFilePointer() + off;
+            long pos = FilePointer + off;
             if (pos + b.Remaining > end)
             {
                 throw new EndOfStreamException("read past EOF: " + this);
@@ -173,9 +170,9 @@ public class NIOFSDirectory : FSDirectory
 
         protected override void SeekInternal(long pos)
         {
-            if (pos > Length())
+            if (pos > Length)
             {
-                throw new EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length() + ": " + this);
+                throw new EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length + ": " + this);
             }
         }
     }

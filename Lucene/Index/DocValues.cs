@@ -34,26 +34,23 @@ public sealed class DocValues
             return false;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
             return doc = NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
-        public override BytesRef BinaryValue()
+        public override BytesRef BinaryValue
         {
-            if (Asserts.Enabled && !false)
-                throw new InvalidOperationException("false");
-            return null;
+            get
+            {
+                if (Asserts.Enabled && !false)
+                    throw new InvalidOperationException("false");
+                return null;
+            }
         }
     }
 
@@ -79,26 +76,23 @@ public sealed class DocValues
             return false;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
             return doc = NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
-        public override long LongValue()
+        public override long LongValue
         {
-            if (Asserts.Enabled && !false)
-                throw new InvalidOperationException("false");
-            return 0;
+            get
+            {
+                if (Asserts.Enabled && !false)
+                    throw new InvalidOperationException("false");
+                return 0;
+            }
         }
     }
 
@@ -125,26 +119,23 @@ public sealed class DocValues
             return false;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
         public override int NextDoc()
         {
             return doc = NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
 
-        public override int OrdValue()
+        public override int OrdValue
         {
-            if (Asserts.Enabled && !false)
-                throw new InvalidOperationException("false");
-            return -1;
+            get
+            {
+                if (Asserts.Enabled && !false)
+                    throw new InvalidOperationException("false");
+                return -1;
+            }
         }
 
         public override BytesRef LookupOrd(int ord)
@@ -152,10 +143,7 @@ public sealed class DocValues
             return empty;
         }
 
-        public override int GetValueCount()
-        {
-            return 0;
-        }
+        public override int ValueCount => 0;
 
         private readonly BytesRef empty;
         public AnonymousSortedDocValues(BytesRef empty)
@@ -196,7 +184,7 @@ public sealed class DocValues
     {
         if (dv is SingletonSortedSetDocValues ssdv)
         {
-            return ssdv.GetSortedDocValues();
+            return ssdv.SortedDocValues;
         }
         else
         {
@@ -212,7 +200,7 @@ public sealed class DocValues
     {
         if (dv is SingletonSortedNumericDocValues ssndv)
         {
-            return ssndv.GetNumericDocValues();
+            return ssndv.NumericDocValues;
         }
         else
         {
@@ -242,10 +230,10 @@ public sealed class DocValues
     // helper method: to give a nice error when LeafReader.getXXXDocValues returns null.
     private static void CheckField(LeafReader @in, string field, params DocValuesType[] expected)
     {
-        FieldInfo fi = @in.GetFieldInfos().FieldInfo(field);
+        FieldInfo fi = @in.FieldInfos.GetFieldInfo(field);
         if (fi != null)
         {
-            DocValuesType actual = fi.GetDocValuesType();
+            DocValuesType actual = fi.DocValuesType;
             throw new InvalidOperationException("unexpected docvalues type " + actual.Name() + " for field '" + field + "' " + (expected.Length == 1 ? "(expected=" + expected[0].Name() : "(expected one of " + Arrays.ToString(expected)) + "). " + "Re-index with correct docvalues type.");
         }
     }
@@ -373,8 +361,8 @@ public sealed class DocValues
     {
         foreach (string field in fields)
         {
-            FieldInfo fi = ctx.Reader().GetFieldInfos().FieldInfo(field);
-            if (fi != null && fi.GetDocValuesGen() > -1)
+            FieldInfo fi = ctx.Reader.FieldInfos.GetFieldInfo(field);
+            if (fi != null && fi.DocValuesGen > -1)
                 return false;
         }
 

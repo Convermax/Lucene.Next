@@ -53,10 +53,10 @@ public class TestRadixSelector : LuceneTestCase
             arr[i] = new BytesRef(bytes);
         }
 
-        int sharedPrefixLength = Math.Min(arr[0].length, TestUtil.NextInt(random, 1, maxLen));
+        int sharedPrefixLength = Math.Min(arr[0].Length, TestUtil.NextInt(random, 1, maxLen));
         for (int i = 1; i < arr.Length; ++i)
         {
-            Array.Copy(arr[0].bytes, arr[0].offset, arr[i].bytes, arr[i].offset, Math.Min(sharedPrefixLength, arr[i].length));
+            Array.Copy(arr[0].Bytes, arr[0].Offset, arr[i].Bytes, arr[i].Offset, Math.Min(sharedPrefixLength, arr[i].Length));
         }
 
         DoTest(arr, from, to, maxLen);
@@ -100,13 +100,13 @@ public class TestRadixSelector : LuceneTestCase
         {
             AssertTrue(k < enforcedMaxLen);
             BytesRef b = actual[i];
-            if (k >= b.length)
+            if (k >= b.Length)
             {
                 return -1;
             }
             else
             {
-                return (int)(uint)b.bytes[b.offset + k];
+                return (int)(uint)b.Bytes[b.Offset + k];
             }
         }
 

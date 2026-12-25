@@ -60,11 +60,11 @@ public abstract class Scorable
     /// The relationship can be any string that makes sense to the parent Scorer.
     /// </para>
     /// </summary>
-    /// <param name="child">Child Scorer. (note this is typically a direct child, and may itself also have
+    /// <param name="Child">Child Scorer. (note this is typically a direct child, and may itself also have
     ///     children).</param>
-    /// <param name="relationship">An arbitrary string relating this scorer to the parent.</param>
+    /// <param name="Relationship">An arbitrary string relating this scorer to the parent.</param>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public record ChildScorable(Scorable child, string relationship)
+    public record ChildScorable(Scorable Child, string Relationship)
     {
     }
 }

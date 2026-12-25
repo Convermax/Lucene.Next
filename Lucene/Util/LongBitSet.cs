@@ -21,7 +21,7 @@ public sealed class LongBitSet : IAccountable
     /// bits, otherwise returns a new <see cref="LongBitSet"/> which can hold the requested number of bits.
     /// </para>
     /// <para>
-    /// <b>NOTE:</b> the returned bitset reuses the underlying <c>long[]</c> of the given <c>bits</c> if possible. Also, calling <see cref="Length()"/> on the returned bits may return a value
+    /// <b>NOTE:</b> the returned bitset reuses the underlying <c>long[]</c> of the given <c>bits</c> if possible. Also, calling <see cref="Length"/> on the returned bits may return a value
     /// greater than <c>numBits</c>.
     /// </para>
     /// </summary>
@@ -36,7 +36,7 @@ public sealed class LongBitSet : IAccountable
             // Depends on the ghost bits being clear!
             // (Otherwise, they may become visible in the new instance)
             int numWords = Bits2words(numBits);
-            long[] arr = bits.GetBits();
+            long[] arr = bits.Bits;
             if (numWords >= arr.Length)
             {
                 arr = ArrayUtil.Grow(arr, numWords + 1);
@@ -120,18 +120,12 @@ public sealed class LongBitSet : IAccountable
     /// <summary>
     /// Returns the number of bits stored in this bitset.
     /// </summary>
-    public long Length()
-    {
-        return numBits;
-    }
+    public long Length => numBits;
 
     /// <summary>
     /// Expert.
     /// </summary>
-    public long[] GetBits()
-    {
-        return bits;
-    }
+    public long[] Bits => bits;
 
     /// <summary>
     /// Returns number of set bits. NOTE: this visits every long in the backing bits array, and the
@@ -521,10 +515,7 @@ public sealed class LongBitSet : IAccountable
         return (int)((h >> 32) ^ h) + unchecked((int)0x98761234);
     }
 
-    public long RamBytesUsed()
-    {
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(bits);
-    }
+    public long RamBytesUsed => BaseRamBytes + RamUsageEstimator.SizeOfObject(bits);
 
     public bool this[long index]
     {

@@ -26,7 +26,7 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
     public virtual void TestMultiAnalyzer()
     {
         StandardQueryParser qp = new StandardQueryParser();
-        qp.SetAnalyzer(new MultiAnalyzer());
+        qp.Analyzer = new MultiAnalyzer();
         // trivial, no multiple tokens:
         AssertEquals("foo", qp.Parse("foo", "").ToString());
         AssertEquals("foo", qp.Parse("\"foo\"", "").ToString());
@@ -54,19 +54,19 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
         // phrase with non-default boost:
         AssertEquals("(\"(multi multi2) foo\")^2.0", qp.Parse("\"multi foo\"^2", "").ToString());
         // phrase after changing default slop
-        qp.SetPhraseSlop(99);
+        qp.PhraseSlop = 99;
         AssertEquals("\"(multi multi2) foo\"~99 bar", qp.Parse("\"multi foo\" bar", "").ToString());
         AssertEquals("\"(multi multi2) foo\"~99 \"foo bar\"~2", qp.Parse("\"multi foo\" \"foo bar\"~2", "").ToString());
-        qp.SetPhraseSlop(0);
+        qp.PhraseSlop = 0;
         // non-default operator:
-        qp.SetDefaultOperator(StandardQueryConfigHandler.Operator.And);
+        qp.DefaultOperator = StandardQueryConfigHandler.Operator.And;
         AssertEquals("+(multi multi2) +foo", qp.Parse("multi foo", "").ToString());
     }
 
     public virtual void TestPosIncrementAnalyzer()
     {
         StandardQueryParser qp = new StandardQueryParser();
-        qp.SetAnalyzer(new PosIncrementAnalyzer());
+        qp.Analyzer = new PosIncrementAnalyzer();
         AssertEquals("quick brown", qp.Parse("the quick brown", "").ToString());
         AssertEquals("\"? quick brown\"", qp.Parse("\"the quick brown\"", "").ToString());
         AssertEquals("quick brown fox", qp.Parse("the quick brown fox", "").ToString());
@@ -105,8 +105,8 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
             {
                 termAtt.SetEmpty().Append("multi" + (this.pclass.multiToken + 1));
                 offsetAtt.SetOffset(prevStartOffset, prevEndOffset);
-                typeAtt.SetType(prevType);
-                posIncrAtt.SetPositionIncrement(0);
+                typeAtt.Type = prevType;
+                posIncrAtt.PositionIncrement = 0;
                 this.pclass.multiToken--;
                 return true;
             }
@@ -118,9 +118,9 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
                     return false;
                 }
 
-                prevType = typeAtt.Type();
-                prevStartOffset = offsetAtt.StartOffset();
-                prevEndOffset = offsetAtt.EndOffset();
+                prevType = typeAtt.Type;
+                prevStartOffset = offsetAtt.StartOffset;
+                prevEndOffset = offsetAtt.EndOffset;
                 string text = termAtt.ToString();
                 if (text.Equals("triplemulti"))
                 {
@@ -180,12 +180,12 @@ public class TestMultiAnalyzerQPHelper : LuceneTestCase
                 }
                 else if (termAtt.ToString().Equals("quick"))
                 {
-                    posIncrAtt.SetPositionIncrement(2);
+                    posIncrAtt.PositionIncrement = 2;
                     return true;
                 }
                 else
                 {
-                    posIncrAtt.SetPositionIncrement(1);
+                    posIncrAtt.PositionIncrement = 1;
                     return true;
                 }
             }

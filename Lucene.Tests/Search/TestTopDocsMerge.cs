@@ -28,7 +28,7 @@ public class TestTopDocsMerge : LuceneTestCase
         {
             TopScoreDocCollector collector = new TopScoreDocCollectorManager(topN, null, int.MaxValue).NewCollector();
             SearchLeaf(ctx, 0, DocIdSetIterator.NoMoreDocs, weight, collector);
-            return collector.TopDocs();
+            return collector.GetTopDocs();
         }
 
         public override string ToString()
@@ -97,14 +97,14 @@ public class TestTopDocsMerge : LuceneTestCase
         // passing false here means TopDocs.merge uses the incoming ScoreDoc.shardIndex
         // that we already set, instead of the position of that TopDocs in the array:
         TopDocs merge = TopDocs.Merge(from, size, topDocs.ToArray());
-        AssertThat(merge.scoreDocs, Not(EmptyArray()));
-        foreach (ScoreDoc scoreDoc in merge.scoreDocs)
+        AssertThat(merge.ScoreDocs, Not(EmptyArray()));
+        foreach (ScoreDoc scoreDoc in merge.ScoreDocs)
         {
-            AssertNotEquals(-1, scoreDoc.shardIndex);
-            TopDocs shardTopDocs = shardResultMapping[scoreDoc.shardIndex];
+            AssertNotEquals(-1, scoreDoc.ShardIndex);
+            TopDocs shardTopDocs = shardResultMapping[scoreDoc.ShardIndex];
             AssertNotNull(shardTopDocs);
             bool found = false;
-            foreach (ScoreDoc shardScoreDoc in shardTopDocs.scoreDocs)
+            foreach (ScoreDoc shardScoreDoc in shardTopDocs.ScoreDocs)
             {
                 if (shardScoreDoc == scoreDoc)
                 {
@@ -119,7 +119,7 @@ public class TestTopDocsMerge : LuceneTestCase
         // now ensure merge is stable even if we use our own shard IDs
         Collections.Shuffle(topDocs, Random());
         TopDocs merge2 = TopDocs.Merge(from, size, topDocs.ToArray());
-        AssertArrayEquals(merge.scoreDocs, merge2.scoreDocs);
+        AssertArrayEquals(merge.ScoreDocs, merge2.ScoreDocs);
     }
 
     internal virtual void TestSort(bool useFrom)
@@ -192,7 +192,7 @@ public class TestTopDocsMerge : LuceneTestCase
         // NOTE: sometimes reader has just one segment, which is
         // important to test
         IndexSearcher searcher = NewSearcher(reader);
-        IndexReaderContext ctx = searcher.GetTopReaderContext();
+        IndexReaderContext ctx = searcher.TopReaderContext;
         ShardSearcher[] subSearchers;
         int[] docStarts;
         if (ctx is LeafReaderContext)
@@ -205,16 +205,16 @@ public class TestTopDocsMerge : LuceneTestCase
         else
         {
             CompositeReaderContext compCTX = (CompositeReaderContext)ctx;
-            int size = compCTX.Leaves().Count;
+            int size = compCTX.Leaves.Count;
             subSearchers = new ShardSearcher[size];
             docStarts = new int[size];
             int docBase = 0;
             for (int searcherIDX = 0; searcherIDX < subSearchers.Length; searcherIDX++)
             {
-                LeafReaderContext leave = compCTX.Leaves()[searcherIDX];
+                LeafReaderContext leave = compCTX.Leaves[searcherIDX];
                 subSearchers[searcherIDX] = new ShardSearcher(leave, compCTX);
                 docStarts[searcherIDX] = docBase;
-                docBase += leave.Reader().MaxDoc();
+                docBase += leave.Reader.MaxDoc;
             }
         }
 
@@ -268,19 +268,19 @@ public class TestTopDocsMerge : LuceneTestCase
                     from = TestUtil.NextInt(Random(), 0, numHits - 1);
                     size = numHits - from;
                     TopDocs tempTopHits = searcher.Search(query, new TopScoreDocCollectorManager(numHits, int.MaxValue));
-                    if (from < tempTopHits.scoreDocs.Length)
+                    if (from < tempTopHits.ScoreDocs.Length)
                     {
                         // Can't use TopDocs#topDocs(start, howMany), since it has different behaviour when
                         // start >= hitCount
                         // than TopDocs#merge currently has
-                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, tempTopHits.scoreDocs.Length - from)];
-                        Array.Copy(tempTopHits.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
-                        tempTopHits.scoreDocs = newScoreDocs;
+                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, tempTopHits.ScoreDocs.Length - from)];
+                        Array.Copy(tempTopHits.ScoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
+                        tempTopHits.ScoreDocs = newScoreDocs;
                         topHits = tempTopHits;
                     }
                     else
                     {
-                        topHits = new TopDocs(tempTopHits.totalHits, new ScoreDoc[0]);
+                        topHits = new TopDocs(tempTopHits.TotalHits, new ScoreDoc[0]);
                     }
                 }
                 else
@@ -295,19 +295,19 @@ public class TestTopDocsMerge : LuceneTestCase
                 {
                     from = TestUtil.NextInt(Random(), 0, numHits - 1);
                     size = numHits - from;
-                    if (from < topFieldDocs.scoreDocs.Length)
+                    if (from < topFieldDocs.ScoreDocs.Length)
                     {
                         // Can't use TopDocs#topDocs(start, howMany), since it has different behaviour when
                         // start >= hitCount
                         // than TopDocs#merge currently has
-                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, topFieldDocs.scoreDocs.Length - from)];
-                        Array.Copy(topFieldDocs.scoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
-                        topFieldDocs.scoreDocs = newScoreDocs;
+                        ScoreDoc[] newScoreDocs = new ScoreDoc[Math.Min(size, topFieldDocs.ScoreDocs.Length - from)];
+                        Array.Copy(topFieldDocs.ScoreDocs, from, newScoreDocs, 0, newScoreDocs.Length);
+                        topFieldDocs.ScoreDocs = newScoreDocs;
                         topHits = topFieldDocs;
                     }
                     else
                     {
-                        topHits = new TopDocs(topFieldDocs.totalHits, new ScoreDoc[0]);
+                        topHits = new TopDocs(topFieldDocs.TotalHits, new ScoreDoc[0]);
                     }
                 }
                 else
@@ -323,13 +323,13 @@ public class TestTopDocsMerge : LuceneTestCase
                     JavaSystem.Out.Println("from=" + from + " size=" + size);
                 }
 
-                JavaSystem.Out.Println("  top search: " + topHits.totalHits.value + " totalHits; hits=" + (topHits.scoreDocs == null ? "null" : topHits.scoreDocs.Length));
-                if (topHits.scoreDocs != null)
+                JavaSystem.Out.Println("  top search: " + topHits.TotalHits.Value + " totalHits; hits=" + (topHits.ScoreDocs == null ? "null" : topHits.ScoreDocs.Length));
+                if (topHits.ScoreDocs != null)
                 {
-                    for (int hitIDX = 0; hitIDX < topHits.scoreDocs.Length; hitIDX++)
+                    for (int hitIDX = 0; hitIDX < topHits.ScoreDocs.Length; hitIDX++)
                     {
-                        ScoreDoc sd = topHits.scoreDocs[hitIDX];
-                        JavaSystem.Out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                        ScoreDoc sd = topHits.ScoreDocs[hitIDX];
+                        JavaSystem.Out.Println("    doc=" + sd.Doc + " score=" + sd.Score);
                     }
                 }
             }
@@ -358,23 +358,23 @@ public class TestTopDocsMerge : LuceneTestCase
                 {
                     TopFieldCollector c = new TopFieldCollectorManager(sort, numHits, null, int.MaxValue).NewCollector();
                     subSearcher.Search(w, c);
-                    subHits = c.TopDocs(0, numHits);
+                    subHits = c.GetTopDocs(0, numHits);
                 }
 
-                for (int i = 0; i < subHits.scoreDocs.Length; i++)
+                for (int i = 0; i < subHits.ScoreDocs.Length; i++)
                 {
-                    subHits.scoreDocs[i].shardIndex = shardIDX;
+                    subHits.ScoreDocs[i].ShardIndex = shardIDX;
                 }
 
                 shardHits[shardIDX] = subHits;
                 if (Verbose)
                 {
-                    JavaSystem.Out.Println("  shard=" + shardIDX + " " + subHits.totalHits.value + " totalHits hits=" + (subHits.scoreDocs == null ? "null" : subHits.scoreDocs.Length));
-                    if (subHits.scoreDocs != null)
+                    JavaSystem.Out.Println("  shard=" + shardIDX + " " + subHits.TotalHits.Value + " totalHits hits=" + (subHits.ScoreDocs == null ? "null" : subHits.ScoreDocs.Length));
+                    if (subHits.ScoreDocs != null)
                     {
-                        foreach (ScoreDoc sd in subHits.scoreDocs)
+                        foreach (ScoreDoc sd in subHits.ScoreDocs)
                         {
-                            JavaSystem.Out.Println("    doc=" + sd.doc + " score=" + sd.score);
+                            JavaSystem.Out.Println("    doc=" + sd.Doc + " score=" + sd.Score);
                         }
                     }
                 }
@@ -405,13 +405,13 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
             }
 
-            if (mergedHits.scoreDocs != null)
+            if (mergedHits.ScoreDocs != null)
             {
                 // Make sure the returned shards are correct:
-                for (int hitIDX = 0; hitIDX < mergedHits.scoreDocs.Length; hitIDX++)
+                for (int hitIDX = 0; hitIDX < mergedHits.ScoreDocs.Length; hitIDX++)
                 {
-                    ScoreDoc sd = mergedHits.scoreDocs[hitIDX];
-                    AssertEquals("doc=" + sd.doc + " wrong shard", ReaderUtil.SubIndex(sd.doc, docStarts), sd.shardIndex);
+                    ScoreDoc sd = mergedHits.ScoreDocs[hitIDX];
+                    AssertEquals("doc=" + sd.Doc + " wrong shard", ReaderUtil.GetSubIndex(sd.Doc, docStarts), sd.ShardIndex);
                 }
             }
 
@@ -429,12 +429,12 @@ public class TestTopDocsMerge : LuceneTestCase
         TopDocs topDocs3 = new TopDocs(new TotalHits(1, TotalHitsRelation.GreaterThanOrEqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 2) });
         TopDocs topDocs4 = new TopDocs(new TotalHits(3, TotalHitsRelation.GreaterThanOrEqualTo), new ScoreDoc[] { new ScoreDoc(42, 2F, 3) });
         TopDocs merged1 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs2 });
-        AssertEquals(new TotalHits(3, TotalHitsRelation.EqualTo), merged1.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.EqualTo), merged1.TotalHits);
         TopDocs merged2 = TopDocs.Merge(1, new TopDocs[] { topDocs1, topDocs3 });
-        AssertEquals(new TotalHits(3, TotalHitsRelation.GreaterThanOrEqualTo), merged2.totalHits);
+        AssertEquals(new TotalHits(3, TotalHitsRelation.GreaterThanOrEqualTo), merged2.TotalHits);
         TopDocs merged3 = TopDocs.Merge(1, new TopDocs[] { topDocs3, topDocs4 });
-        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged3.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged3.TotalHits);
         TopDocs merged4 = TopDocs.Merge(1, new TopDocs[] { topDocs4, topDocs2 });
-        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged4.totalHits);
+        AssertEquals(new TotalHits(4, TotalHitsRelation.GreaterThanOrEqualTo), merged4.TotalHits);
     }
 }

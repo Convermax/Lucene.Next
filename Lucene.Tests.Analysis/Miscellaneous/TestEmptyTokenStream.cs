@@ -37,7 +37,7 @@ public class TestEmptyTokenStream : BaseTokenStreamTestCase
         doc.Add(new TextField("description", ts));
         // this should not fail because we have no TermToBytesRefAttribute
         writer.AddDocument(doc);
-        AssertEquals(1, writer.GetDocStats().numDocs);
+        AssertEquals(1, writer.GetDocStats().NumDocs);
         writer.Dispose();
         directory.Dispose();
     }

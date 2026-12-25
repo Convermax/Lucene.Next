@@ -122,10 +122,10 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     private void WriteField(FieldInfo info)
     {
         Write(field);
-        Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
+        Write(Convert.ToString(info.Number, CultureInfo.InvariantCulture));
         NewLine();
         Write(Name);
-        Write(info.name);
+        Write(info.Name);
         NewLine();
     }
 
@@ -168,9 +168,12 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
         SimpleTextUtil.WriteNewline(@out);
     }
 
-    public override long RamBytesUsed()
+    public override long RamBytesUsed
     {
-        // something > 0
-        return sizeof(int);
+        get
+        {
+            // something > 0
+            return sizeof(int);
+        }
     }
 }

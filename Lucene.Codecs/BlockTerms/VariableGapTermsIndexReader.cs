@@ -11,35 +11,35 @@ namespace Lucene.Codecs.BlockTerms;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public class VariableGapTermsIndexReader : TermsIndexReaderBase
 {
-    private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.GetSingleton();
+    private readonly PositiveIntOutputs fstOutputs = PositiveIntOutputs.Singleton;
     internal readonly Dictionary<string, FST<Long>> fields = new Dictionary<string, FST<Long>>();
     public VariableGapTermsIndexReader(SegmentReadState state)
     {
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TermsMetaExtension);
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TermsIndexExtension);
-        using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
-        using (ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, VariableGapTermsIndexWriter.TermsMetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, VariableGapTermsIndexWriter.TermsIndexExtension);
+        using (ChecksumIndexInput metaIn = state.Directory.OpenChecksumInput(metaFileName))
+        using (ChecksumIndexInput indexIn = state.Directory.OpenChecksumInput(indexFileName))
         {
             Exception priorE = null;
             try
             {
-                CodecUtil.CheckIndexHeader(metaIn, VariableGapTermsIndexWriter.MetaCodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-                CodecUtil.CheckIndexHeader(indexIn, VariableGapTermsIndexWriter.CodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.CheckIndexHeader(metaIn, VariableGapTermsIndexWriter.MetaCodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+                CodecUtil.CheckIndexHeader(indexIn, VariableGapTermsIndexWriter.CodecName, VariableGapTermsIndexWriter.VersionStart, VariableGapTermsIndexWriter.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 // Read directory
                 for (int field = metaIn.ReadInt(); field != -1; field = metaIn.ReadInt())
                 {
                     Long indexStart = metaIn.ReadVLong();
-                    FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                    if (indexIn.GetFilePointer() != indexStart)
+                    FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
+                    if (indexIn.FilePointer != indexStart)
                     {
-                        throw new CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
+                        throw new CorruptIndexException("Gap in FST, expected position " + indexIn.FilePointer + ", got " + indexStart, metaIn);
                     }
 
                     FST<Long> fst = new FST<Long>(FST.ReadMetadata(metaIn, fstOutputs), indexIn);
-                    FST<Long> previous = fields.Put(fieldInfo.name, fst);
+                    FST<Long> previous = fields.Put(fieldInfo.Name, fst);
                     if (previous != null)
                     {
-                        throw new CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
+                        throw new CorruptIndexException("duplicate field: " + fieldInfo.Name, metaIn);
                     }
                 }
             }
@@ -64,15 +64,18 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
             fstEnum = new BytesRefFSTEnum<Long>(fst);
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term
         {
-            if (current == null)
+            get
             {
-                return null;
-            }
-            else
-            {
-                return current.input;
+                if (current == null)
+                {
+                    return null;
+                }
+                else
+                {
+                    return current.Input;
+                }
             }
         }
 
@@ -81,7 +84,7 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
             // System.out.println("VGR: seek field=" + fieldInfo.name + " target=" + target);
             current = fstEnum.SeekFloor(target);
             // System.out.println("  got input=" + current.input + " output=" + current.output);
-            return current.output;
+            return current.Output;
         }
 
         public override long Next()
@@ -95,13 +98,16 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
             }
             else
             {
-                return current.output;
+                return current.Output;
             }
         }
 
-        public override long Ord()
+        public override long Ord
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
         public override long Seek(long ord)
@@ -110,14 +116,11 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
         }
     }
 
-    public override bool SupportsOrd()
-    {
-        return false;
-    }
+    public override bool SupportsOrd => false;
 
     public override FieldIndexEnum GetFieldEnum(FieldInfo fieldInfo)
     {
-        FST<Long> fieldData = fields.GetValueOrDefault(fieldInfo.name);
+        FST<Long> fieldData = fields.GetValueOrDefault(fieldInfo.Name);
         if (fieldData == null)
         {
             return null;

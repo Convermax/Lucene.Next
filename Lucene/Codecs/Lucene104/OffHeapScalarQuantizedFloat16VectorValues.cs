@@ -61,17 +61,11 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         this.unpackedByteVectorValue = new byte[dimension];
     }
 
-    public override int Dimension()
-    {
-        return dimension;
-    }
+    public override int Dimension => dimension;
 
-    public override int Size()
-    {
-        return size;
-    }
+    public override int Count => size;
 
-    public override short[] VectorValue(int targetOrd)
+    public override short[] GetVectorValue(int targetOrd)
     {
         if (lastOrd == targetOrd)
         {
@@ -133,21 +127,21 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         return new OptimizedScalarQuantizer.QuantizationResult(lowerInterval, upperInterval, additionalCorrection, slice.ReadInt());
     }
 
-    public override int GetVectorByteLength()
+    public override int VectorByteLength
     {
-        // Length of the packed quantized vector payload, excluding the corrective terms stored after
-        // it. This differs from the logical dimension for packed encodings such as PackedNibble.
-        return byteValue.Length;
+        get
+        {
+            // Length of the packed quantized vector payload, excluding the corrective terms stored after
+            // it. This differs from the logical dimension for packed encodings such as PackedNibble.
+            return byteValue.Length;
+        }
     }
 
-    public virtual IndexInput GetSlice()
-    {
-        return slice;
-    }
+    public virtual IndexInput Slice => slice;
 
     internal static OffHeapScalarQuantizedFloat16VectorValues Load(OrdToDocDISIReaderConfiguration configuration, int dimension, int size, ScalarEncoding encoding, VectorSimilarityFunction similarityFunction, IFlatVectorsScorer vectorsScorer, float[] centroid, long quantizedVectorDataOffset, long quantizedVectorDataLength, IndexInput vectorData)
     {
-        if (configuration.IsEmpty())
+        if (configuration.IsEmpty)
         {
             return new OffHeapScalarQuantizedFloat16VectorValues.EmptyOffHeapVectorValues(dimension, similarityFunction, vectorsScorer);
         }
@@ -155,7 +149,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         if (Asserts.Enabled && !(centroid != null))
             throw new InvalidOperationException("centroid!=null");
         IndexInput bytesSlice = vectorData.Slice("scalar-quantized-float16-vector-data", quantizedVectorDataOffset, quantizedVectorDataLength);
-        if (configuration.IsDense())
+        if (configuration.IsDense)
         {
             return new OffHeapScalarQuantizedFloat16VectorValues.DenseOffHeapVectorValues(dimension, size, centroid, encoding, similarityFunction, vectorsScorer, bytesSlice);
         }
@@ -184,10 +178,10 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
             return acceptDocs;
         }
 
-        public override IVectorScorer Scorer(short[] target)
+        public override IVectorScorer GetScorer(short[] target)
         {
             OffHeapScalarQuantizedFloat16VectorValues.DenseOffHeapVectorValues copy = Copy();
-            DocIndexIterator iterator = copy.GetEnumerator();
+            DocIndexIterator iterator = copy.GetIterator();
             IRandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
             return new AnonymousVectorScorer(scorer, iterator);
         }
@@ -196,21 +190,21 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         {
             public float Score()
             {
-                return scorer.Score(iterator.Index());
+                return scorer.Score(iterator.Index);
             }
 
-            public DocIdSetIterator GetEnumerator()
+            public DocIdSetIterator GetIterator()
             {
                 return iterator;
             }
 
-            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.IBulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return IVectorScorer.BulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
+                return IVectorScorer.IBulkClass.FromRandomScorerDense(scorer, iterator, matchingDocs);
             }
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateDenseIterator();
         }
@@ -260,21 +254,18 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
                 return acceptDocs.Get(pclass.OrdToDoc(index));
             }
 
-            public int Length()
-            {
-                return pclass.size;
-            }
+            public int Length => pclass.size;
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return IndexedDISI.AsDocIndexIterator(configuration.GetIndexedDISI(dataIn));
         }
 
-        public override IVectorScorer Scorer(short[] target)
+        public override IVectorScorer GetScorer(short[] target)
         {
             OffHeapScalarQuantizedFloat16VectorValues.SparseOffHeapVectorValues copy = Copy();
-            DocIndexIterator iterator = copy.GetEnumerator();
+            DocIndexIterator iterator = copy.GetIterator();
             IRandomVectorScorer scorer = vectorsScorer.GetRandomVectorScorer(similarityFunction, copy, target);
             return new AnonymousVectorScorer1(scorer, iterator);
         }
@@ -283,17 +274,17 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         {
             public float Score()
             {
-                return scorer.Score(iterator.Index());
+                return scorer.Score(iterator.Index);
             }
 
-            public DocIdSetIterator GetEnumerator()
+            public DocIdSetIterator GetIterator()
             {
                 return iterator;
             }
 
-            public IVectorScorer.BulkClass Bulk(DocIdSetIterator matchingDocs)
+            public IVectorScorer.IBulkClass Bulk(DocIdSetIterator matchingDocs)
             {
-                return IVectorScorer.BulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
+                return IVectorScorer.IBulkClass.FromRandomScorerSparse(scorer, iterator, matchingDocs);
             }
         }
     }
@@ -307,7 +298,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
         {
         }
 
-        public override DocIndexIterator GetEnumerator()
+        public override DocIndexIterator GetIterator()
         {
             return CreateDenseIterator();
         }
@@ -322,7 +313,7 @@ internal abstract class OffHeapScalarQuantizedFloat16VectorValues : Float16Vecto
             return null;
         }
 
-        public override IVectorScorer Scorer(short[] target)
+        public override IVectorScorer GetScorer(short[] target)
         {
             return null;
         }

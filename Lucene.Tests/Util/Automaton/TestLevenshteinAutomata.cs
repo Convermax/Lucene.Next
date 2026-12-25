@@ -62,8 +62,8 @@ public class TestLevenshteinAutomata : LuceneTestCase
             tautomata[n] = tbuilder.ToAutomaton(n);
             AssertNotNull(automata[n]);
             AssertNotNull(tautomata[n]);
-            AssertTrue(automata[n].IsDeterministic());
-            AssertTrue(tautomata[n].IsDeterministic());
+            AssertTrue(automata[n].IsDeterministic);
+            AssertTrue(tautomata[n].IsDeterministic);
             AssertTrue(AutomatonTestUtil.IsFinite(automata[n]));
             AssertTrue(AutomatonTestUtil.IsFinite(tautomata[n]));
             AssertFalse(Operations.HasDeadStatesFromInitial(automata[n]));

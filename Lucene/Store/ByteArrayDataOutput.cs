@@ -39,10 +39,7 @@ public class ByteArrayDataOutput : DataOutput
         limit = offset + len;
     }
 
-    public virtual int GetPosition()
-    {
-        return pos;
-    }
+    public virtual int Position => pos;
 
     public override void WriteByte(byte b)
     {

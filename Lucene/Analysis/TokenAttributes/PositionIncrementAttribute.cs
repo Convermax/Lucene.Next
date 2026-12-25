@@ -28,15 +28,9 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface IPositionIncrementAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Set the position increment. The default value is one.
+    /// Gets or sets the position increment. The default value is one.
     /// </summary>
-    /// <param name="positionIncrement">the distance from the prior term</param>
+    /// <value>The distance from the prior term</value>
     /// <exception cref="ArgumentException">if <c>positionIncrement</c> is negative.</exception>
-    /// <remarks>See <c>GetPositionIncrement()</c></remarks>
-    void SetPositionIncrement(int positionIncrement);
-    /// <summary>
-    /// Returns the position increment of this Token.
-    /// </summary>
-    /// <remarks>See <c>SetPositionIncrement(int)</c></remarks>
-    int GetPositionIncrement();
+    int PositionIncrement { get; set; }
 }

@@ -6,16 +6,13 @@ namespace Lucene.Tests.Index;
 
 public sealed class OwnCacheKeyMultiReader : MultiReader
 {
-    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.GetIndexPackageAccess();
+    private static readonly IIndexPackageAccess IndexPackageAccess = TestSecrets.IndexPackageAccess;
     private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<ClosedListener>();
     private readonly ICacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : ICacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = IndexPackageAccess.NewCacheKey();
-        public IndexReader.CacheKey GetKey()
-        {
-            return cacheKey;
-        }
+        public IndexReader.CacheKey Key => cacheKey;
 
         public void AddClosedListener(IndexReader.ClosedListener listener)
         {
@@ -38,16 +35,13 @@ public sealed class OwnCacheKeyMultiReader : MultiReader
         cacheHelper = new AnonymousCacheHelper(this);
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return cacheHelper;
-    }
+    public override ICacheHelper ReaderCacheHelper => cacheHelper;
 
     protected override void NotifyReaderClosedListeners()
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.GetKey()));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.Key));
         }
     }
 }

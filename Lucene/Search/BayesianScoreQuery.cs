@@ -85,34 +85,22 @@ public sealed class BayesianScoreQuery : Query
     /// <summary>
     /// Returns the wrapped query.
     /// </summary>
-    public Query GetQuery()
-    {
-        return query;
-    }
+    public Query Query => query;
 
     /// <summary>
     /// Returns the sigmoid steepness parameter.
     /// </summary>
-    public float GetAlpha()
-    {
-        return alpha;
-    }
+    public float Alpha => alpha;
 
     /// <summary>
     /// Returns the sigmoid midpoint parameter.
     /// </summary>
-    public float GetBeta()
-    {
-        return beta;
-    }
+    public float Beta => beta;
 
     /// <summary>
     /// Returns the base rate, or 0 if not set.
     /// </summary>
-    public float GetBaseRate()
-    {
-        return baseRate;
-    }
+    public float BaseRate => baseRate;
 
     internal static float Sigmoid(float x)
     {
@@ -182,7 +170,7 @@ public sealed class BayesianScoreQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + query.GetHashCode();
         h = 31 * h + FloatUtils.FloatToIntBits(alpha);
         h = 31 * h + FloatUtils.FloatToIntBits(beta);
@@ -199,20 +187,20 @@ public sealed class BayesianScoreQuery : Query
             this.innerWeight = innerWeight;
         }
 
-        public override IMatches Matches(LeafReaderContext context, int doc)
+        public override IMatches GetMatches(LeafReaderContext context, int doc)
         {
-            return innerWeight.Matches(context, doc);
+            return innerWeight.GetMatches(context, doc);
         }
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
             Explanation innerExpl = innerWeight.Explain(context, doc);
-            if (innerExpl.IsMatch() == false)
+            if (innerExpl.IsMatch == false)
             {
                 return innerExpl;
             }
 
-            float innerScore = innerExpl.GetValue().FloatValue();
+            float innerScore = innerExpl.Value.FloatValue;
             float logOdds = this.pclass.alpha * (innerScore - this.pclass.beta) + this.pclass.logitBaseRate;
             float transformed = Sigmoid(logOdds);
             if (this.pclass.baseRate > 0)
@@ -223,9 +211,9 @@ public sealed class BayesianScoreQuery : Query
             return Explanation.Match(transformed, "sigmoid calibration, computed as sigmoid(alpha * (score - beta)) from:", innerExpl, Explanation.Match(this.pclass.alpha, "alpha, sigmoid steepness"), Explanation.Match(this.pclass.beta, "beta, sigmoid midpoint"));
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            ScorerSupplier innerSupplier = innerWeight.ScorerSupplier(context);
+            ScorerSupplier innerSupplier = innerWeight.GetScorerSupplier(context);
             if (innerSupplier == null)
             {
                 return null;
@@ -242,10 +230,7 @@ public sealed class BayesianScoreQuery : Query
                 return new BayesianScoreScorer(innerScorer, this.pclass);
             }
 
-            public override long Cost()
-            {
-                return innerSupplier.Cost();
-            }
+            public override long Cost => innerSupplier.Cost;
 
             public override void SetTopLevelScoringClause()
             {

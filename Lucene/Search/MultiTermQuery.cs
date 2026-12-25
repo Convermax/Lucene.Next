@@ -15,7 +15,7 @@ namespace Lucene.Search;
 /// <para>
 /// <b>NOTE</b>: if <c>RewriteMethod</c> is either <c>ConstantScoreBooleanRewrite</c> or
 /// <c>ScoringBooleanRewrite</c>, you may encounter a <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/>
-/// exception during searching, which happens when the number of terms to be searched exceeds <see cref="IndexSearcher.GetMaxClauseCount()"/>. Setting <c>RewriteMethod</c> to <c>ConstantScoreBlendedRewrite</c> or <c>ConstantScoreRewrite</c> prevents this.
+/// exception during searching, which happens when the number of terms to be searched exceeds <see cref="IndexSearcher.MaxClauseCount"/>. Setting <c>RewriteMethod</c> to <c>ConstantScoreBlendedRewrite</c> or <c>ConstantScoreRewrite</c> prevents this.
 /// </para>
 /// <para>
 /// The recommended rewrite method is <c>ConstantScoreBlendedRewrite</c>: it doesn't spend
@@ -101,7 +101,7 @@ public abstract class MultiTermQuery : Query
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
-    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// of terms exceeds <see cref="IndexSearcher.MaxClauseCount"/>.
     /// </para>
     /// </summary>
     public static readonly RewriteMethod ScoringBooleanRewrite = ScoringRewrite<object>.ScoringBooleanRewrite;
@@ -112,7 +112,7 @@ public abstract class MultiTermQuery : Query
     /// </para>
     /// <para>
     /// <b>NOTE</b>: This rewrite method will hit <see cref="Lucene.Search.IndexSearcher.TooManyClauses"/> if the number
-    /// of terms exceeds <see cref="IndexSearcher.GetMaxClauseCount"/>.
+    /// of terms exceeds <see cref="IndexSearcher.MaxClauseCount"/>.
     /// </para>
     /// </summary>
     public static readonly RewriteMethod ConstantScoreBooleanRewrite = ScoringRewrite<object>.ConstantScoreBooleanRewrite;
@@ -133,7 +133,7 @@ public abstract class MultiTermQuery : Query
         /// Create a TopTermsScoringBooleanQueryRewrite for at most <c>size</c> terms.
         /// </para>
         /// <para>
-        /// NOTE: if <see cref="IndexSearcher.GetMaxClauseCount"/> is smaller than <c>size</c>, then
+        /// NOTE: if <see cref="IndexSearcher.MaxClauseCount"/> is smaller than <c>size</c>, then
         /// it will be used instead.
         /// </para>
         /// </summary>
@@ -141,10 +141,7 @@ public abstract class MultiTermQuery : Query
         {
         }
 
-        protected override int GetMaxSize()
-        {
-            return IndexSearcher.GetMaxClauseCount();
-        }
+        protected override int MaxSize => IndexSearcher.MaxClauseCount;
 
         protected override BooleanQuery.Builder GetTopLevelBuilder()
         {
@@ -182,7 +179,7 @@ public abstract class MultiTermQuery : Query
         /// Create a TopTermsBlendedScoringBooleanQueryRewrite for at most <c>size</c> terms.
         /// </para>
         /// <para>
-        /// NOTE: if <see cref="IndexSearcher.GetMaxClauseCount"/> is smaller than <c>size</c>, then
+        /// NOTE: if <see cref="IndexSearcher.MaxClauseCount"/> is smaller than <c>size</c>, then
         /// it will be used instead.
         /// </para>
         /// </summary>
@@ -190,10 +187,7 @@ public abstract class MultiTermQuery : Query
         {
         }
 
-        protected override int GetMaxSize()
-        {
-            return IndexSearcher.GetMaxClauseCount();
-        }
+        protected override int MaxSize => IndexSearcher.MaxClauseCount;
 
         protected override BlendedTermQuery.Builder GetTopLevelBuilder()
         {
@@ -230,7 +224,7 @@ public abstract class MultiTermQuery : Query
         /// Create a TopTermsBoostOnlyBooleanQueryRewrite for at most <c>size</c> terms.
         /// </para>
         /// <para>
-        /// NOTE: if <see cref="IndexSearcher.GetMaxClauseCount"/> is smaller than <c>size</c>, then
+        /// NOTE: if <see cref="IndexSearcher.MaxClauseCount"/> is smaller than <c>size</c>, then
         /// it will be used instead.
         /// </para>
         /// </summary>
@@ -238,10 +232,7 @@ public abstract class MultiTermQuery : Query
         {
         }
 
-        protected override int GetMaxSize()
-        {
-            return IndexSearcher.GetMaxClauseCount();
-        }
+        protected override int MaxSize => IndexSearcher.MaxClauseCount;
 
         protected override BooleanQuery.Builder GetTopLevelBuilder()
         {
@@ -272,10 +263,7 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// Returns the field name for this query
     /// </summary>
-    public string GetField()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     /// <summary>
     /// Construct the enumeration to be used, expanding the pattern term. This method should only be
@@ -299,10 +287,7 @@ public abstract class MultiTermQuery : Query
     /// Return the number of unique terms contained in this query, if known up-front. If not known, -1
     /// will be returned.
     /// </summary>
-    public virtual long GetTermsCount()
-    {
-        return -1;
-    }
+    public virtual long TermsCount => -1;
 
     /// <summary>
     /// To rewrite to a simpler form, instead return a simpler enum from <see cref="GetTermsEnum(Terms, AttributeSource)"/>. For example, to rewrite to a single term, return a <see cref="SingleTermsEnum"/>
@@ -315,15 +300,12 @@ public abstract class MultiTermQuery : Query
     /// <summary>
     /// </summary>
     /// <returns>the rewrite method used to build the final query</returns>
-    public virtual RewriteMethod GetRewriteMethod()
-    {
-        return rewriteMethod;
-    }
+    public virtual RewriteMethod RewriteMethod => rewriteMethod;
 
     public override int GetHashCode()
     {
         int prime = 31;
-        int result = ClassHash();
+        int result = ClassHash;
         result = prime * result + rewriteMethod.GetHashCode();
         result = prime * result + field.GetHashCode();
         return result;

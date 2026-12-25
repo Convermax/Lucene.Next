@@ -32,7 +32,7 @@ public class ConstKnnByteVectorValueSource : ValueSource
 
         public override string ToString(int doc)
         {
-            return this.pclass.Description() + '=' + StrVal(doc);
+            return this.pclass.Description + '=' + StrVal(doc);
         }
 
         private readonly ConstKnnByteVectorValueSource pclass;
@@ -57,8 +57,5 @@ public class ConstKnnByteVectorValueSource : ValueSource
         return Objects.Hash(GetType().GetHashCode(), Arrays.GetHashCode(vector));
     }
 
-    public override string Description()
-    {
-        return "ConstKnnByteVectorValueSource(" + Arrays.ToString(vector) + ')';
-    }
+    public override string Description => "ConstKnnByteVectorValueSource(" + Arrays.ToString(vector) + ')';
 }

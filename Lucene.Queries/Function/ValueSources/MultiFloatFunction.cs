@@ -17,7 +17,7 @@ public abstract class MultiFloatFunction : ValueSource
         this.sources = sources;
     }
 
-    protected abstract string Name();
+    protected abstract string Name { get; }
     protected abstract float Func(int doc, FunctionValues[] valsArr);
     /// <summary>
     /// <para>
@@ -34,27 +34,30 @@ public abstract class MultiFloatFunction : ValueSource
         return MultiFunction.AllExists(doc, valsArr);
     }
 
-    public override string Description()
+    public override string Description
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append(Name()).Append('(');
-        bool firstTime = true;
-        foreach (ValueSource source in sources)
+        get
         {
-            if (firstTime)
+            StringBuilder sb = new StringBuilder();
+            sb.Append(Name).Append('(');
+            bool firstTime = true;
+            foreach (ValueSource source in sources)
             {
-                firstTime = false;
-            }
-            else
-            {
-                sb.Append(',');
+                if (firstTime)
+                {
+                    firstTime = false;
+                }
+                else
+                {
+                    sb.Append(',');
+                }
+
+                sb.Append(source);
             }
 
-            sb.Append(source);
+            sb.Append(')');
+            return sb.ToString();
         }
-
-        sb.Append(')');
-        return sb.ToString();
     }
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
@@ -82,7 +85,7 @@ public abstract class MultiFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return MultiFunction.ToString(this.pclass.Name(), valsArr, doc);
+            return MultiFunction.ToString(this.pclass.Name, valsArr, doc);
         }
 
         private readonly MultiFloatFunction pclass;
@@ -104,7 +107,7 @@ public abstract class MultiFloatFunction : ValueSource
 
     public override int GetHashCode()
     {
-        return Arrays.GetHashCode(sources) + Name().GetHashCode();
+        return Arrays.GetHashCode(sources) + Name.GetHashCode();
     }
 
     public override bool Equals(object o)
@@ -112,6 +115,6 @@ public abstract class MultiFloatFunction : ValueSource
         if (this.GetType() != o.GetType())
             return false;
         MultiFloatFunction other = (MultiFloatFunction)o;
-        return this.Name().Equals(other.Name()) && Arrays.Equals(this.sources, other.sources);
+        return this.Name.Equals(other.Name) && Arrays.Equals(this.sources, other.sources);
     }
 }

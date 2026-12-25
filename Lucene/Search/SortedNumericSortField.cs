@@ -136,7 +136,7 @@ public class SortedNumericSortField : SortField
 
     private void Serialize(DataOutput @out)
     {
-        @out.WriteString(GetField());
+        @out.WriteString(Field);
         @out.WriteString(type.Name());
         @out.WriteInt(reverse ? 1 : 0);
         @out.WriteInt(selector.Ordinal());
@@ -177,18 +177,12 @@ public class SortedNumericSortField : SortField
     /// <summary>
     /// Returns the numeric type in use for this sort
     /// </summary>
-    public virtual SortFieldType GetNumericType()
-    {
-        return type;
-    }
+    public virtual SortFieldType NumericType => type;
 
     /// <summary>
     /// Returns the selector in use for this sort
     /// </summary>
-    public virtual SortedNumericSelector.Type GetSelector()
-    {
-        return selector;
-    }
+    public virtual SortedNumericSelector.Type Selector => selector;
 
     public override int GetHashCode()
     {
@@ -218,8 +212,8 @@ public class SortedNumericSortField : SortField
     public override string ToString()
     {
         StringBuilder buffer = new StringBuilder();
-        buffer.Append("<sortednumeric" + ": \"").Append(GetField()).Append("\">");
-        if (GetReverse())
+        buffer.Append("<sortednumeric" + ": \"").Append(Field).Append("\">");
+        if (Reverse)
             buffer.Append('!');
         if (missingValue != null)
         {
@@ -243,16 +237,16 @@ public class SortedNumericSortField : SortField
         switch (type)
         {
             case SortFieldType.Int:
-                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
+                fieldComparator = new AnonymousIntComparator(numHits, Field, (int?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
             case SortFieldType.Float:
-                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
+                fieldComparator = new AnonymousFloatComparator(numHits, Field, (float?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
             case SortFieldType.Long:
-                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
+                fieldComparator = new AnonymousLongComparator(numHits, Field, (long?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
             case SortFieldType.Double:
-                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
+                fieldComparator = new AnonymousDoubleComparator(numHits, Field, (double?)missingValue, reverse, isMinOrMax ? pruning : Pruning.None, this);
                 break;
             case SortFieldType.Custom:
             case SortFieldType.Doc:
@@ -271,7 +265,7 @@ public class SortedNumericSortField : SortField
     {
         protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
-            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader, field), this.pclass.selector, this.pclass.type);
         }
 
         private readonly SortedNumericSortField pclass;
@@ -301,7 +295,7 @@ public class SortedNumericSortField : SortField
     {
         protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
-            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader, field), this.pclass.selector, this.pclass.type);
         }
 
         private readonly SortedNumericSortField pclass;
@@ -331,7 +325,7 @@ public class SortedNumericSortField : SortField
     {
         protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
-            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader, field), this.pclass.selector, this.pclass.type);
         }
 
         private readonly SortedNumericSortField pclass;
@@ -361,7 +355,7 @@ public class SortedNumericSortField : SortField
     {
         protected internal override NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
-            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
+            return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader, field), this.pclass.selector, this.pclass.type);
         }
 
         private readonly SortedNumericSortField pclass;
@@ -389,7 +383,7 @@ public class SortedNumericSortField : SortField
 
     private NumericDocValues GetValue(LeafReader reader)
     {
-        return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(reader, GetField()), selector, type);
+        return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(reader, Field), selector, type);
     }
 
     public override IIndexSorter GetIndexSorter()

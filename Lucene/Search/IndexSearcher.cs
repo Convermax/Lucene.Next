@@ -71,58 +71,36 @@ public class IndexSearcher
     private IQueryCachingPolicy queryCachingPolicy = DefaultCachingPolicy;
     /// <summary>
     /// Expert: returns a default Similarity instance. In general, this method is only called to
-    /// initialize searchers and writers. User code and query implementations should respect <see cref="Lucene.Search.IndexSearcher.GetSimilarity()"/>.
+    /// initialize searchers and writers. User code and query implementations should respect <see cref="Lucene.Search.IndexSearcher.Similarity"/>.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static Similarity GetDefaultSimilarity()
-    {
-        return defaultSimilarity;
-    }
+    public static Similarity DefaultSimilarity => defaultSimilarity;
 
     /// <summary>
     /// Expert: returns leaf contexts associated with this searcher. This is an internal method exposed
     /// for tests only.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public virtual IList<LeafReaderContext> GetLeafContexts()
+    public virtual IList<LeafReaderContext> LeafContexts => leafContexts;
+
+    /// <summary>
+    /// Expert: Gets or sets the default <see cref="IQueryCache"/> instance.
+    /// </summary>
+    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
+    public static IQueryCache DefaultQueryCache
     {
-        return leafContexts;
+        get => defaultQueryCache;
+        set => IndexSearcher.defaultQueryCache = value;
     }
 
     /// <summary>
-    /// Expert: Get the default <see cref="IQueryCache"/> or <c>null</c> if the cache is disabled.
+    /// Expert: Gets or sets the default <see cref="IQueryCachingPolicy"/> instance.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static IQueryCache GetDefaultQueryCache()
+    public static IQueryCachingPolicy DefaultQueryCachingPolicy
     {
-        return defaultQueryCache;
-    }
-
-    /// <summary>
-    /// Expert: set the default <see cref="IQueryCache"/> instance.
-    /// </summary>
-    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static void SetDefaultQueryCache(IQueryCache defaultQueryCache)
-    {
-        IndexSearcher.defaultQueryCache = defaultQueryCache;
-    }
-
-    /// <summary>
-    /// Expert: Get the default <see cref="IQueryCachingPolicy"/>.
-    /// </summary>
-    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static IQueryCachingPolicy GetDefaultQueryCachingPolicy()
-    {
-        return DefaultCachingPolicy;
-    }
-
-    /// <summary>
-    /// Expert: set the default <see cref="IQueryCachingPolicy"/> instance.
-    /// </summary>
-    /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static void SetDefaultQueryCachingPolicy(IQueryCachingPolicy defaultQueryCachingPolicy)
-    {
-        DefaultCachingPolicy = defaultQueryCachingPolicy;
+        get => DefaultCachingPolicy;
+        set => DefaultCachingPolicy = value;
     }
 
     /// <summary>
@@ -142,7 +120,7 @@ public class IndexSearcher
     /// Thread.interrupt under-the-hood which can silently close file descriptors (see <see href="https://issues.apache.org/jira/browse/LUCENE-2239">LUCENE-2239</see>).
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public IndexSearcher(IndexReader r, Executor executor) : this(r.GetContext(), executor)
+    public IndexSearcher(IndexReader r, Executor executor) : this(r.Context, executor)
     {
     }
 
@@ -164,12 +142,12 @@ public class IndexSearcher
     /// <seealso cref="IndexReaderContext"/>
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
-        if (Asserts.Enabled && !context.isTopLevel)
-            throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
-        reader = context.Reader();
+        if (Asserts.Enabled && !context.IsTopLevel)
+            throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader);
+        reader = context.Reader;
         this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r) => r())) : new TaskExecutor(executor);
         this.readerContext = context;
-        leafContexts = context.Leaves();
+        leafContexts = context.Leaves;
         if (executor == null)
         {
             leafSlices = leafContexts.IsEmpty() ? new LeafSlice[0] : new LeafSlice[]
@@ -192,31 +170,25 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Return the maximum number of clauses permitted, 1024 by default. Attempts to add more than the
-    /// permitted number of clauses cause <see cref="TooManyClauses"/> to be thrown.
+    /// Gets or sets the maximum number of clauses permitted per Query. Default value is 1024.
     /// </summary>
-    /// <seealso cref="SetMaxClauseCount(int)"/>
-    public static int GetMaxClauseCount()
+    public static int MaxClauseCount
     {
-        return maxClauseCount;
-    }
-
-    /// <summary>
-    /// Set the maximum number of clauses permitted per Query. Default value is 1024.
-    /// </summary>
-    public static void SetMaxClauseCount(int value)
-    {
-        if (value < 1)
+        get => maxClauseCount;
+        set
         {
-            throw new ArgumentException("maxClauseCount must be >= 1");
-        }
+            if (value < 1)
+            {
+                throw new ArgumentException("maxClauseCount must be >= 1");
+            }
 
-        maxClauseCount = value;
+            maxClauseCount = value;
+        }
     }
 
     /// <summary>
     /// <para>
-    /// Set the <see cref="IQueryCache"/> to use when scores are not needed. A value of <c>null</c> indicates
+    /// Gets or sets the <see cref="IQueryCache"/> to use when scores are not needed. A value of <c>null</c> indicates
     /// that query matches should never be cached. This method should be called <b>before</b> starting
     /// using this <see cref="Lucene.Search.IndexSearcher"/>.
     /// </para>
@@ -227,40 +199,22 @@ public class IndexSearcher
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="IQueryCache"/>
-    public virtual void SetQueryCache(IQueryCache queryCache)
+    public virtual IQueryCache QueryCache
     {
-        this.queryCache = queryCache;
+        get => queryCache;
+        set => this.queryCache = value;
     }
 
     /// <summary>
-    /// Return the query cache of this <see cref="Lucene.Search.IndexSearcher"/>. This will be either the <see cref="GetDefaultQueryCache()">default query cache</see> or the query cache that was last set through
-    /// <see cref="SetQueryCache(IQueryCache)"/>. A return value of <c>null</c> indicates that caching is
-    /// disabled.
-    /// </summary>
-    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual IQueryCache GetQueryCache()
-    {
-        return queryCache;
-    }
-
-    /// <summary>
-    /// Set the <see cref="IQueryCachingPolicy"/> to use for query caching. This method should be called
+    /// Gets or sets the <see cref="IQueryCachingPolicy"/> to use for query caching. This method should be called
     /// <b>before</b> starting using this <see cref="Lucene.Search.IndexSearcher"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="IQueryCachingPolicy"/>
-    public virtual void SetQueryCachingPolicy(IQueryCachingPolicy queryCachingPolicy)
+    public virtual IQueryCachingPolicy QueryCachingPolicy
     {
-        this.queryCachingPolicy = Objects.RequireNonNull(queryCachingPolicy);
-    }
-
-    /// <summary>
-    /// Return the query cache of this <see cref="Lucene.Search.IndexSearcher"/>. This will be either the <see cref="GetDefaultQueryCachingPolicy()">default policy</see> or the policy that was last set through <see cref="SetQueryCachingPolicy(IQueryCachingPolicy)"/>.
-    /// </summary>
-    /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual IQueryCachingPolicy GetQueryCachingPolicy()
-    {
-        return queryCachingPolicy;
+        get => queryCachingPolicy;
+        set => this.queryCachingPolicy = Objects.RequireNonNull(value);
     }
 
     /// <summary>
@@ -275,9 +229,9 @@ public class IndexSearcher
     /// This is an implementation limitation that we expect to improve in future releases, see <see href="https://github.com/apache/lucene/issues/13745">the corresponding github issue</see>.
     /// </para>
     /// </summary>
-    protected virtual LeafSlice[] Slices(IList<LeafReaderContext> leaves)
+    protected virtual LeafSlice[] GetSlices(IList<LeafReaderContext> leaves)
     {
-        return Slices(leaves, MaxDocsPerSlice, MaxSegmentsPerSlice, false);
+        return GetSlices(leaves, MaxDocsPerSlice, MaxSegmentsPerSlice, false);
     }
 
     /// <summary>
@@ -293,12 +247,12 @@ public class IndexSearcher
     ///     documents than the provided max docs per slice, it is split into equal size partitions that
     ///     each gets its own slice assigned.</param>
     /// <returns>the array of slices</returns>
-    public static LeafSlice[] Slices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, bool allowSegmentPartitions)
+    public static LeafSlice[] GetSlices(IList<LeafReaderContext> leaves, int maxDocsPerSlice, int maxSegmentsPerSlice, bool allowSegmentPartitions)
     {
         // Make a copy so we can sort:
         IList<LeafReaderContext> sortedLeaves = new List<LeafReaderContext>(leaves);
         // Sort by maxDoc, descending:
-        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt((LeafReaderContext l) => l.Reader().MaxDoc())));
+        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt((LeafReaderContext l) => l.Reader.MaxDoc)));
         if (allowSegmentPartitions)
         {
             return SlicesWithSegmentPartitions(maxDocsPerSlice, maxSegmentsPerSlice, sortedLeaves);
@@ -309,7 +263,7 @@ public class IndexSearcher
         IList<LeafReaderContext> group = null;
         foreach (LeafReaderContext ctx in sortedLeaves)
         {
-            if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
+            if (ctx.Reader.MaxDoc > maxDocsPerSlice)
             {
                 if (Asserts.Enabled && !(group == null))
                     throw new InvalidOperationException("group==null");
@@ -328,7 +282,7 @@ public class IndexSearcher
                     group.Add(ctx);
                 }
 
-                docSum += ctx.Reader().MaxDoc();
+                docSum += ctx.Reader.MaxDoc;
                 if (group.Count >= maxSegmentsPerSlice || docSum > maxDocsPerSlice)
                 {
                     group = null;
@@ -355,14 +309,14 @@ public class IndexSearcher
         IList<LeafReaderContextPartition> group = null;
         foreach (LeafReaderContext ctx in sortedLeaves)
         {
-            if (ctx.Reader().MaxDoc() > maxDocsPerSlice)
+            if (ctx.Reader.MaxDoc > maxDocsPerSlice)
             {
                 if (Asserts.Enabled && !(group == null))
                     throw new InvalidOperationException("group==null");
                 // if the segment does not fit in a single slice, we split it into maximum 5 partitions of
                 // equal size
-                int numSlices = Math.Min(5, MathUtils.CeilDiv(ctx.Reader().MaxDoc(), maxDocsPerSlice));
-                int numDocs = ctx.Reader().MaxDoc() / numSlices;
+                int numSlices = Math.Min(5, MathUtils.CeilDiv(ctx.Reader.MaxDoc, maxDocsPerSlice));
+                int numDocs = ctx.Reader.MaxDoc / numSlices;
                 int maxDocId = numDocs;
                 int minDocId = 0;
                 for (int i = 0; i < numSlices - 1; i++)
@@ -373,7 +327,7 @@ public class IndexSearcher
                 }
 
                 // the last slice gets all the remaining docs
-                groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, ctx.Reader().MaxDoc())));
+                groupedLeafPartitions.Add(Collections.SingletonList(LeafReaderContextPartition.CreateFromAndTo(ctx, minDocId, ctx.Reader.MaxDoc)));
             }
             else
             {
@@ -384,7 +338,7 @@ public class IndexSearcher
                 }
 
                 group.Add(LeafReaderContextPartition.CreateForEntireSegment(ctx));
-                currentSliceNumDocs += ctx.Reader().MaxDoc();
+                currentSliceNumDocs += ctx.Reader.MaxDoc;
                 // We only split a segment when it does not fit entirely in a slice. We don't partition
                 // the
                 // segment that makes the current slice (which holds multiple segments) go over
@@ -412,17 +366,14 @@ public class IndexSearcher
     /// <summary>
     /// Return the <see cref="IndexReader"/> this searches.
     /// </summary>
-    public virtual IndexReader GetIndexReader()
-    {
-        return reader;
-    }
+    public virtual IndexReader IndexReader => reader;
 
     /// <summary>
     /// <para>
     /// Returns a <see cref="Lucene.Index.StoredFields"/> reader for the stored fields of this index.
     /// </para>
     /// <para>
-    /// Sugar for <c>.getIndexReader().storedFields()</c>
+    /// Sugar for <c>.IndexReader.GetStoredFields()</c>
     /// </para>
     /// <para>
     /// This call never returns <c>null</c>, even if no stored fields were indexed. The returned
@@ -433,33 +384,26 @@ public class IndexSearcher
     /// </para>
     /// <code>
     /// TopDocs hits = searcher.search(query, 10);
-    /// StoredFields storedFields = searcher.storedFields();
+    /// StoredFields storedFields = searcher.GetStoredFields();
     /// for (ScoreDoc hit : hits.scoreDocs) {
     ///   Document doc = storedFields.document(hit.doc);
     /// }
     /// </code>
     /// </summary>
     /// <exception cref="IOException">If there is a low-level IO error</exception>
-    /// <remarks>See <c>IndexReader.StoredFields()</c></remarks>
-    public virtual StoredFields StoredFields()
+    /// <remarks>See <c>IndexReader.GetStoredFields()</c></remarks>
+    public virtual StoredFields GetStoredFields()
     {
-        return reader.StoredFields();
+        return reader.GetStoredFields();
     }
 
     /// <summary>
-    /// Expert: Set the Similarity implementation used by this IndexSearcher.
+    /// Expert: Gets or sets the Similarity implementation used by this IndexSearcher.
     /// </summary>
-    public virtual void SetSimilarity(Similarity similarity)
+    public virtual Similarity Similarity
     {
-        this.similarity = similarity;
-    }
-
-    /// <summary>
-    /// Expert: Get the <see cref="Similarity"/> to use to compute scores. This returns the <see cref="Similarity"/> that has been set through <see cref="SetSimilarity(Similarity)"/> or the default <see cref="Similarity"/> if none has been set explicitly.
-    /// </summary>
-    public virtual Similarity GetSimilarity()
-    {
-        return similarity;
+        get => similarity;
+        set => this.similarity = value;
     }
 
     /// <summary>
@@ -476,11 +420,11 @@ public class IndexSearcher
             Query innerQuery = query;
             if (innerQuery is ConstantScoreQuery csq)
             {
-                innerQuery = csq.GetQuery();
+                innerQuery = csq.Query;
             }
 
             // Check if two clause disjunction optimization applies
-            if (innerQuery is BooleanQuery booleanQuery && this.reader.HasDeletions() == false && booleanQuery.IsTwoClausePureDisjunctionWithTerms())
+            if (innerQuery is BooleanQuery booleanQuery && this.reader.HasDeletions == false && booleanQuery.IsTwoClausePureDisjunctionWithTerms)
             {
                 Query[] queries = booleanQuery.RewriteTwoClauseDisjunctionWithTermsForCount(this);
                 int countTerm1 = Count(queries[0]);
@@ -498,26 +442,29 @@ public class IndexSearcher
 
         // Use the already-rewritten query directly, avoiding a redundant rewrite in search(query,
         // collector)
-        var collectorManager = new TotalHitCountCollectorManager(GetSlices());
+        var collectorManager = new TotalHitCountCollectorManager(Slices);
         var firstCollector = collectorManager.NewCollector();
-        Weight weight = CreateWeight(query, firstCollector.ScoreMode(), 1);
+        Weight weight = CreateWeight(query, firstCollector.ScoreMode, 1);
         return Search(weight, collectorManager, firstCollector);
     }
 
     /// <summary>
-    /// Returns the leaf slices used for concurrent searching. Override <see cref="Slices(IList{LeafReaderContext})"/> to
+    /// Returns the leaf slices used for concurrent searching. Override <see cref="GetSlices(IList{LeafReaderContext})"/> to
     /// customize how slices are created.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public LeafSlice[] GetSlices()
+    public LeafSlice[] Slices
     {
-        LeafSlice[] res = leafSlices;
-        if (res == null)
+        get
         {
-            res = ComputeAndCacheSlices();
-        }
+            LeafSlice[] res = leafSlices;
+            if (res == null)
+            {
+                res = ComputeAndCacheSlices();
+            }
 
-        return res;
+            return res;
+        }
     }
 
     private LeafSlice[] ComputeAndCacheSlices()
@@ -527,7 +474,7 @@ public class IndexSearcher
             LeafSlice[] res = leafSlices;
             if (res == null)
             {
-                res = Slices(leafContexts);
+                res = GetSlices(leafContexts);
                 /*
                  * Enforce that there aren't multiple leaf partitions within the same leaf slice pointing to the
                  * same leaf context. It is a requirement that {@link Collector#getLeafCollector(LeafReaderContext)}
@@ -537,7 +484,7 @@ public class IndexSearcher
                  */
                 foreach (LeafSlice leafSlice in res)
                 {
-                    if (leafSlice.partitions.Length <= 1)
+                    if (leafSlice.Partitions.Length <= 1)
                     {
                         continue;
                     }
@@ -555,9 +502,9 @@ public class IndexSearcher
     private static void EnforceDistinctLeaves(LeafSlice leafSlice)
     {
         HashSet<LeafReaderContext> distinctLeaves = new HashSet<LeafReaderContext>();
-        foreach (LeafReaderContextPartition leafPartition in leafSlice.partitions)
+        foreach (LeafReaderContextPartition leafPartition in leafSlice.Partitions)
         {
-            if (distinctLeaves.Add(leafPartition.ctx) == false)
+            if (distinctLeaves.Add(leafPartition.Ctx) == false)
             {
                 throw new InvalidOperationException("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.");
             }
@@ -574,14 +521,14 @@ public class IndexSearcher
     /// used for efficient 'deep-paging' across potentially large result sets.
     /// </para>
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual TopDocs SearchAfter(ScoreDoc after, Query query, int numHits)
     {
-        int limit = Math.Max(1, reader.MaxDoc());
-        if (after != null && after.doc >= limit)
+        int limit = Math.Max(1, reader.MaxDoc);
+        if (after != null && after.Doc >= limit)
         {
-            throw new ArgumentException("after.doc exceeds the number of documents in the reader: after.doc=" + after.doc + " limit=" + limit);
+            throw new ArgumentException("after.doc exceeds the number of documents in the reader: after.doc=" + after.Doc + " limit=" + limit);
         }
 
         int cappedNumHits = Math.Min(numHits, limit);
@@ -590,25 +537,18 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Get the configured <see cref="QueryTimeout"/> for all searches that run through this <see cref="Lucene.Search.IndexSearcher"/>, or <c>null</c> if not set.
+    /// Gets or sets a <see cref="QueryTimeout"/> for all searches that run through this <see cref="Lucene.Search.IndexSearcher"/>.
     /// </summary>
-    public virtual QueryTimeout GetTimeout()
+    public virtual QueryTimeout Timeout
     {
-        return this.queryTimeout;
-    }
-
-    /// <summary>
-    /// Set a <see cref="QueryTimeout"/> for all searches that run through this <see cref="Lucene.Search.IndexSearcher"/>.
-    /// </summary>
-    public virtual void SetTimeout(QueryTimeout queryTimeout)
-    {
-        this.queryTimeout = queryTimeout;
+        get => this.queryTimeout;
+        set => this.queryTimeout = value;
     }
 
     /// <summary>
     /// Finds the top <c>n</c> hits for <c>query</c>.
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual TopDocs Search(Query query, int n)
     {
@@ -616,12 +556,9 @@ public class IndexSearcher
     }
 
     /// <summary>
-    /// Returns true if any search hit the <see cref="SetTimeout(QueryTimeout)">timeout</see>.
+    /// Returns true if any search hit the <see cref="Timeout">timeout</see>.
     /// </summary>
-    public virtual bool TimedOut()
-    {
-        return partialResult;
-    }
+    public virtual bool TimedOut => partialResult;
 
     /// <summary>
     /// Search implementation with arbitrary sorting, plus control over whether hit scores and max
@@ -629,7 +566,7 @@ public class IndexSearcher
     /// the hits by the criteria in <c>sort</c>. If <c>doDocScores</c> is <c>true</c>
     /// then the score of each hit will be computed and returned. If <c>doMaxScore</c> is <c>true</c> then the maximum score over all collected hits will be computed.
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual TopFieldDocs Search(Query query, int n, Sort sort, bool doDocScores)
     {
@@ -660,7 +597,7 @@ public class IndexSearcher
     /// used for efficient 'deep-paging' across potentially large result sets.
     /// </para>
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual TopDocs SearchAfter(ScoreDoc after, Query query, int n, Sort sort)
     {
@@ -680,7 +617,7 @@ public class IndexSearcher
     /// will be computed.
     /// </para>
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual TopFieldDocs SearchAfter(ScoreDoc after, Query query, int numHits, Sort sort, bool doDocScores)
     {
@@ -696,10 +633,10 @@ public class IndexSearcher
 
     private TopFieldDocs SearchAfter(FieldDoc after, Query query, int numHits, Sort sort, bool doDocScores)
     {
-        int limit = Math.Max(1, reader.MaxDoc());
-        if (after != null && after.doc >= limit)
+        int limit = Math.Max(1, reader.MaxDoc);
+        if (after != null && after.Doc >= limit)
         {
-            throw new ArgumentException("after.doc exceeds the number of documents in the reader: after.doc=" + after.doc + " limit=" + limit);
+            throw new ArgumentException("after.doc exceeds the number of documents in the reader: after.doc=" + after.Doc + " limit=" + limit);
         }
 
         int cappedNumHits = Math.Min(numHits, limit);
@@ -708,7 +645,7 @@ public class IndexSearcher
         TopFieldDocs topDocs = Search(query, manager);
         if (doDocScores)
         {
-            TopFieldCollector.PopulateScores(topDocs.scoreDocs, this, query);
+            TopFieldCollector.PopulateScores(topDocs.ScoreDocs, this, query);
         }
 
         return topDocs;
@@ -717,7 +654,7 @@ public class IndexSearcher
     /// <summary>
     /// Lower-level search API. Search all leaves using the given <see cref="ICollectorManager{T1, T2}"/>. This method
     /// will use the searcher's <see cref="Executor"/> in order to parallelize execution of the collection on
-    /// the configured <see cref="GetSlices()"/>.
+    /// the configured <see cref="Slices"/>.
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     /// <seealso cref="ICollectorManager{T1, T2}"/>
@@ -725,15 +662,15 @@ public class IndexSearcher
         where C : ICollector
     {
         C firstCollector = collectorManager.NewCollector();
-        query = Rewrite(query, firstCollector.ScoreMode().NeedsScores());
-        Weight weight = CreateWeight(query, firstCollector.ScoreMode(), 1);
+        query = Rewrite(query, firstCollector.ScoreMode.NeedsScores());
+        Weight weight = CreateWeight(query, firstCollector.ScoreMode, 1);
         return Search(weight, collectorManager, firstCollector);
     }
 
     private T Search<C, T>(Weight weight, ICollectorManager<C, T> collectorManager, C firstCollector)
         where C : ICollector
     {
-        LeafSlice[] leafSlices = GetSlices();
+        LeafSlice[] leafSlices = Slices;
         if (leafSlices.Length == 0)
         {
             // there are no segments, nothing to offload to the executor, but we do need to call reduce to
@@ -746,12 +683,12 @@ public class IndexSearcher
         {
             IList<C> collectors = new List<C>(leafSlices.Length);
             collectors.Add(firstCollector);
-            ScoreMode scoreMode = firstCollector.ScoreMode();
+            ScoreMode scoreMode = firstCollector.ScoreMode;
             for (int i = 1; i < leafSlices.Length; ++i)
             {
                 C collector = collectorManager.NewCollector();
                 collectors.Add(collector);
-                if (scoreMode != collector.ScoreMode())
+                if (scoreMode != collector.ScoreMode)
                 {
                     throw new InvalidOperationException("CollectorManager does not always produce collectors with the same score mode");
                 }
@@ -760,7 +697,7 @@ public class IndexSearcher
             IList<Callable<C>> listTasks = new List<Callable<C>>(leafSlices.Length);
             for (int i = 0; i < leafSlices.Length; ++i)
             {
-                LeafReaderContextPartition[] leaves = leafSlices[i].partitions;
+                LeafReaderContextPartition[] leaves = leafSlices[i].Partitions;
                 C collector = collectors[i];
                 listTasks.Add(() =>
                 {
@@ -790,7 +727,7 @@ public class IndexSearcher
     /// <param name="partitions">the leaf partitions to execute the searches on</param>
     /// <param name="weight">to match documents</param>
     /// <param name="collector">to receive hits</param>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     protected virtual void Search(LeafReaderContextPartition[] partitions, Weight weight, ICollector collector)
     {
@@ -798,7 +735,7 @@ public class IndexSearcher
         foreach (LeafReaderContextPartition partition in partitions)
         {
             // search each subreader partition
-            SearchLeaf(partition.ctx, partition.minDocId, partition.maxDocId, weight, collector);
+            SearchLeaf(partition.Ctx, partition.MinDocId, partition.MaxDocId, weight, collector);
         }
     }
 
@@ -815,7 +752,7 @@ public class IndexSearcher
     /// <param name="maxDocId">the upper bound of the doc id range to search</param>
     /// <param name="weight">to match document</param>
     /// <param name="collector">to receive hits</param>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     protected virtual void SearchLeaf(LeafReaderContext ctx, int minDocId, int maxDocId, Weight weight, ICollector collector)
     {
@@ -831,11 +768,11 @@ public class IndexSearcher
             return;
         }
 
-        ScorerSupplier scorerSupplier = weight.ScorerSupplier(ctx);
+        ScorerSupplier scorerSupplier = weight.GetScorerSupplier(ctx);
         if (scorerSupplier != null)
         {
             scorerSupplier.SetTopLevelScoringClause();
-            BulkScorer scorer = scorerSupplier.BulkScorer();
+            BulkScorer scorer = scorerSupplier.GetBulkScorer();
             if (queryTimeout != null)
             {
                 scorer = new TimeLimitingBulkScorer(scorer, queryTimeout);
@@ -844,7 +781,7 @@ public class IndexSearcher
             try
             {
                 // Optimize for the case when live docs are stored in a FixedBitSet.
-                IBits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader().GetLiveDocs());
+                IBits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader.LiveDocs);
                 scorer.Score(leafCollector, acceptDocs, minDocId, maxDocId);
             }
             catch (CollectionTerminatedException)
@@ -864,7 +801,7 @@ public class IndexSearcher
     /// <summary>
     /// Expert: called to re-write queries into primitive queries.
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     public virtual Query Rewrite(Query original)
     {
@@ -970,14 +907,14 @@ public class IndexSearcher
     /// Applications should call <see cref="Lucene.Search.IndexSearcher.Explain(Query, int)"/>.
     /// </para>
     /// </summary>
-    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.GetMaxClauseCount()"/>
+    /// <exception cref="TooManyClauses">If a query would exceed <see cref="Lucene.Search.IndexSearcher.MaxClauseCount"/>
     ///     clauses.</exception>
     protected virtual Explanation Explain(Weight weight, int doc)
     {
-        int n = ReaderUtil.SubIndex(doc, leafContexts);
+        int n = ReaderUtil.GetSubIndex(doc, leafContexts);
         LeafReaderContext ctx = leafContexts[n];
-        int deBasedDoc = doc - ctx.docBase;
-        IBits liveDocs = ctx.Reader().GetLiveDocs();
+        int deBasedDoc = doc - ctx.DocBase;
+        IBits liveDocs = ctx.Reader.LiveDocs;
         if (liveDocs != null && liveDocs[deBasedDoc] == false)
         {
             return Explanation.NoMatch("Document " + doc + " is deleted");
@@ -1005,15 +942,12 @@ public class IndexSearcher
 
     // Returns this searcher's top-level {@link IndexReaderContext}.
     // <remarks>@seeIndexReader#getContext()</remarks>
-    /* sugar for #getReader().getTopReaderContext() */
+    /* sugar for #getReader().TopReaderContext */
     /// <summary>
     /// Returns this searcher's top-level <see cref="IndexReaderContext"/>.
     /// </summary>
     /// <remarks>See <c>IndexReader.GetContext()</c></remarks>
-    public virtual IndexReaderContext GetTopReaderContext()
-    {
-        return readerContext;
-    }
+    public virtual IndexReaderContext TopReaderContext => readerContext;
 
     /// <summary>
     /// A class holding a subset of the <see cref="Lucene.Search.IndexSearcher"/>s leaf contexts to be executed within a
@@ -1023,12 +957,12 @@ public class IndexSearcher
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public class LeafSlice
     {
-        private static readonly IComparer<LeafReaderContextPartition> comparator = Comparator.ComparingInt<LeafReaderContextPartition>((l) => l.ctx.docBase).ThenComparingInt((l) => l.minDocId);
+        private static readonly IComparer<LeafReaderContextPartition> comparator = Comparator.ComparingInt<LeafReaderContextPartition>((l) => l.Ctx.DocBase).ThenComparingInt((l) => l.MinDocId);
         /// <summary>
         /// The leaves that make up this slice.
         /// </summary>
         /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-        public readonly LeafReaderContextPartition[] partitions;
+        public readonly LeafReaderContextPartition[] Partitions;
         private readonly int maxDocs;
         public LeafSlice(IList<LeafReaderContextPartition> partitions) : this(partitions.ToArray())
         {
@@ -1049,9 +983,9 @@ public class IndexSearcher
         private LeafSlice(params LeafReaderContextPartition[] leafReaderContextPartitions)
         {
             Arrays.Sort(leafReaderContextPartitions, comparator);
-            this.partitions = leafReaderContextPartitions;
+            this.Partitions = leafReaderContextPartitions;
             int maxDocs = 0;
-            foreach (LeafReaderContextPartition partition in partitions)
+            foreach (LeafReaderContextPartition partition in Partitions)
             {
                 maxDocs += partition.maxDocs;
             }
@@ -1063,10 +997,7 @@ public class IndexSearcher
         /// Returns the total number of docs that a slice targets, by summing the number of docs that
         /// each of its leaf context partitions targets.
         /// </summary>
-        public virtual int GetMaxDocs()
-        {
-            return maxDocs;
-        }
+        public virtual int MaxDocs => maxDocs;
     }
 
     /// <summary>
@@ -1084,9 +1015,9 @@ public class IndexSearcher
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
     public sealed class LeafReaderContextPartition
     {
-        public readonly int minDocId;
-        public readonly int maxDocId;
-        public readonly LeafReaderContext ctx;
+        public readonly int MinDocId;
+        public readonly int MaxDocId;
+        public readonly LeafReaderContext Ctx;
         // we keep track of maxDocs separately because we use NoMoreDocs as upper bound when targeting
         // the entire segment. We use this only in tests.
         internal readonly int maxDocs;
@@ -1102,14 +1033,14 @@ public class IndexSearcher
                 throw new ArgumentException("minDocId is lower than 0: [" + minDocId + "]");
             }
 
-            if (minDocId >= leafReaderContext.Reader().MaxDoc())
+            if (minDocId >= leafReaderContext.Reader.MaxDoc)
             {
-                throw new ArgumentException("minDocId is greater than than maxDoc: [" + minDocId + "] > [" + leafReaderContext.Reader().MaxDoc() + "]");
+                throw new ArgumentException("minDocId is greater than than maxDoc: [" + minDocId + "] > [" + leafReaderContext.Reader.MaxDoc + "]");
             }
 
-            this.ctx = leafReaderContext;
-            this.minDocId = minDocId;
-            this.maxDocId = maxDocId;
+            this.Ctx = leafReaderContext;
+            this.MinDocId = minDocId;
+            this.MaxDocId = maxDocId;
             this.maxDocs = maxDocs;
         }
 
@@ -1118,7 +1049,7 @@ public class IndexSearcher
         /// </summary>
         public static LeafReaderContextPartition CreateForEntireSegment(LeafReaderContext ctx)
         {
-            return new LeafReaderContextPartition(ctx, 0, DocIdSetIterator.NoMoreDocs, ctx.Reader().MaxDoc());
+            return new LeafReaderContextPartition(ctx, 0, DocIdSetIterator.NoMoreDocs, ctx.Reader.MaxDoc);
         }
 
         /// <summary>
@@ -1152,10 +1083,10 @@ public class IndexSearcher
     /// <param name="totalTermFreq">The total term frequency.</param>
     /// <returns>A <see cref="Lucene.Search.TermStats"/> (never null).</returns>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual TermStats TermStats(Term term, int docFreq, long totalTermFreq)
+    public virtual TermStats GetTermStats(Term term, int docFreq, long totalTermFreq)
     {
         // This constructor will throw an exception if docFreq <= 0.
-        return new TermStats(term.Bytes(), docFreq, totalTermFreq);
+        return new TermStats(term.Bytes, docFreq, totalTermFreq);
     }
 
     /// <summary>
@@ -1169,19 +1100,19 @@ public class IndexSearcher
     /// </para>
     /// </summary>
     /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
-    public virtual FieldStats FieldStats(string field)
+    public virtual FieldStats GetFieldStats(string field)
     {
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         long docCount = 0;
         long sumTotalTermFreq = 0;
         long sumDocFreq = 0;
-        foreach (LeafReaderContext leaf in reader.Leaves())
+        foreach (LeafReaderContext leaf in reader.Leaves)
         {
-            Terms terms = Terms.GetTerms(leaf.Reader(), field);
-            docCount += terms.GetDocCount();
-            sumTotalTermFreq += terms.GetSumTotalTermFreq();
-            sumDocFreq += terms.GetSumDocFreq();
+            Terms terms = Terms.GetTerms(leaf.Reader, field);
+            docCount += terms.DocCount;
+            sumTotalTermFreq += terms.SumTotalTermFreq;
+            sumDocFreq += terms.SumDocFreq;
         }
 
         if (docCount == 0)
@@ -1189,20 +1120,17 @@ public class IndexSearcher
             return null;
         }
 
-        return new FieldStats(field, reader.MaxDoc(), docCount, sumTotalTermFreq, sumDocFreq);
+        return new FieldStats(field, reader.MaxDoc, docCount, sumTotalTermFreq, sumDocFreq);
     }
 
     /// <summary>
     /// Returns the <see cref="TaskExecutor"/> that this searcher relies on to execute concurrent operations
     /// </summary>
     /// <returns>the task executor</returns>
-    public virtual TaskExecutor GetTaskExecutor()
-    {
-        return taskExecutor;
-    }
+    public virtual TaskExecutor TaskExecutor => taskExecutor;
 
     /// <summary>
-    /// Thrown when an attempt is made to add more than <see cref="GetMaxClauseCount()"/> clauses. This
+    /// Thrown when an attempt is made to add more than <see cref="MaxClauseCount"/> clauses. This
     /// typically happens if a PrefixQuery, FuzzyQuery, WildcardQuery, or TermRangeQuery is expanded to
     /// many terms during search.
     /// </summary>
@@ -1211,29 +1139,26 @@ public class IndexSearcher
         private readonly int maxClauseCount;
         public TooManyClauses(string msg) : base(msg)
         {
-            this.maxClauseCount = IndexSearcher.GetMaxClauseCount();
+            this.maxClauseCount = IndexSearcher.MaxClauseCount;
         }
 
-        public TooManyClauses() : this("maxClauseCount is set to " + IndexSearcher.GetMaxClauseCount())
+        public TooManyClauses() : this("maxClauseCount is set to " + IndexSearcher.MaxClauseCount)
         {
         }
 
         /// <summary>
-        /// The value of <see cref="IndexSearcher.GetMaxClauseCount()"/> when this Exception was created
+        /// The value of <see cref="IndexSearcher.MaxClauseCount"/> when this Exception was created
         /// </summary>
-        public virtual int GetMaxClauseCount()
-        {
-            return maxClauseCount;
-        }
+        public virtual int MaxClauseCount => maxClauseCount;
     }
 
     /// <summary>
-    /// Thrown when a client attempts to execute a Query that has more than <see cref="GetMaxClauseCount()"/> total clauses cumulatively in all of its children.
+    /// Thrown when a client attempts to execute a Query that has more than <see cref="MaxClauseCount"/> total clauses cumulatively in all of its children.
     /// </summary>
     /// <seealso cref="Rewrite(Query)"/>
     public class TooManyNestedClauses : TooManyClauses
     {
-        public TooManyNestedClauses() : base("Query contains too many nested clauses; maxClauseCount is set to " + IndexSearcher.GetMaxClauseCount())
+        public TooManyNestedClauses() : base("Query contains too many nested clauses; maxClauseCount is set to " + IndexSearcher.MaxClauseCount)
         {
         }
     }

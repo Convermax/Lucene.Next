@@ -16,10 +16,7 @@ public class OffsetAttribute : AttributeImpl, IOffsetAttribute
     {
     }
 
-    public virtual int StartOffset()
-    {
-        return startOffset;
-    }
+    public virtual int StartOffset => startOffset;
 
     public virtual void SetOffset(int startOffset, int endOffset)
     {
@@ -32,10 +29,7 @@ public class OffsetAttribute : AttributeImpl, IOffsetAttribute
         this.endOffset = endOffset;
     }
 
-    public virtual int EndOffset()
-    {
-        return endOffset;
-    }
+    public virtual int EndOffset => endOffset;
 
     public override void Clear()
     {

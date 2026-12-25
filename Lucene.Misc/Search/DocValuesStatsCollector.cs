@@ -67,10 +67,7 @@ public class DocValuesStatsCollector : ICollector
         }
     }
 
-    public virtual ScoreMode ScoreMode()
-    {
-        return Lucene.Search.ScoreMode.CompleteNoScores;
-    }
+    public virtual ScoreMode ScoreMode => Lucene.Search.ScoreMode.CompleteNoScores;
 
     /// <summary>
     /// Returns the statistics computed by this collector.

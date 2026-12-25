@@ -36,12 +36,12 @@ public class TestSwappedIndexFiles : LuceneTestCase
         if (useCFS == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         }
         else
         {
             conf.SetUseCompoundFile(true);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = true;
         }
 
         IndexWriter w = new IndexWriter(dir, conf);

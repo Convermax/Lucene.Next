@@ -26,19 +26,19 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         this.termsDictBuffer = new byte[1 << 14];
         try
         {
-            string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
-            data = state.directory.CreateOutput(dataName, state.context);
-            CodecUtil.WriteIndexHeader(data, dataCodec, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
-            meta = state.directory.CreateOutput(metaName, state.context);
-            CodecUtil.WriteIndexHeader(meta, metaCodec, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string skipIndexName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, skipIndexExtension);
-            skipIndex = state.directory.CreateOutput(skipIndexName, state.context);
-            CodecUtil.WriteIndexHeader(skipIndex, skipIndexCodec, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string disiName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, disiExtension);
-            disiData = state.directory.CreateOutput(disiName, state.context);
-            CodecUtil.WriteIndexHeader(disiData, disiCodec, Lucene90DocValuesFormat.VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            maxDoc = state.segmentInfo.MaxDoc();
+            string dataName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, dataExtension);
+            data = state.Directory.CreateOutput(dataName, state.Context);
+            CodecUtil.WriteIndexHeader(data, dataCodec, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string metaName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, metaExtension);
+            meta = state.Directory.CreateOutput(metaName, state.Context);
+            CodecUtil.WriteIndexHeader(meta, metaCodec, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string skipIndexName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, skipIndexExtension);
+            skipIndex = state.Directory.CreateOutput(skipIndexName, state.Context);
+            CodecUtil.WriteIndexHeader(skipIndex, skipIndexCodec, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string disiName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, disiExtension);
+            disiData = state.Directory.CreateOutput(disiName, state.Context);
+            CodecUtil.WriteIndexHeader(disiData, disiCodec, Lucene90DocValuesFormat.VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            maxDoc = state.SegmentInfo.MaxDoc;
             this.skipIndexIntervalSize = skipIndexIntervalSize;
         }
         catch (Exception t)
@@ -99,21 +99,21 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     /// </summary>
     private void WriteDISI(DocIdSetIterator values)
     {
-        long offset = disiData.GetFilePointer();
+        long offset = disiData.FilePointer;
         meta.WriteLong(offset); // docsWithFieldOffset (into .dvp)
         short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, disiData, IndexedDISI.DefaultDenseRankPower);
-        meta.WriteLong(disiData.GetFilePointer() - offset); // docsWithFieldLength (region in .dvp)
+        meta.WriteLong(disiData.FilePointer - offset); // docsWithFieldLength (region in .dvp)
         meta.WriteShort(jumpTableEntryCount);
         meta.WriteByte(IndexedDISI.DefaultDenseRankPower);
     }
 
     public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         meta.WriteByte(Lucene90DocValuesFormat.Numeric);
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer(valuesProducer);
         bool valuesFromSkipper = false;
-        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
+        if (field.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
         {
             valuesFromSkipper = WriteSkipIndex(field, producer);
         }
@@ -261,9 +261,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     /// </summary>
     private bool WriteSkipIndex(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None))
+        if (Asserts.Enabled && !(field.DocValuesSkipIndexType != DocValuesSkipIndexType.None))
             throw new InvalidOperationException("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
-        long start = skipIndex.GetFilePointer();
+        long start = skipIndex.FilePointer;
         SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
         long globalMaxValue = long.MinValue;
         long globalMinValue = long.MaxValue;
@@ -276,7 +276,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         int maxAccumulators = 1 << (SkipIndexLevelShift * (SkipIndexMaxLevel - 1));
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            int valueCount = values.DocValueCount();
+            int valueCount = values.DocValueCount;
             long firstValue = values.NextValue();
             globalMaxValueCount = Math.Max(globalMaxValueCount, valueCount);
             if (accumulator != null && accumulator.IsDone(skipIndexIntervalSize, valueCount, firstValue, doc))
@@ -321,7 +321,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         // record the start in meta
         meta.WriteLong(start);
         // record the length
-        meta.WriteLong(skipIndex.GetFilePointer() - start);
+        meta.WriteLong(skipIndex.FilePointer - start);
         if (Asserts.Enabled && !(globalDocCount == 0 || globalMaxValue >= globalMinValue))
             throw new InvalidOperationException("globalDocCount==0||globalMaxValue>=globalMinValue");
         meta.WriteLong(globalMaxValue);
@@ -409,7 +409,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             meta.WriteByte((byte)0); // numBitsPerValue
             meta.WriteLong(0L); // min
             meta.WriteLong(1L); // gcd
-            meta.WriteLong(data.GetFilePointer()); // valueOffset
+            meta.WriteLong(data.FilePointer); // valueOffset
             meta.WriteLong(0L); // valuesLength
             meta.WriteLong(-1L); // jumpTableOffset
             return new long[] { maxDoc, maxDoc };
@@ -434,7 +434,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         LongHashSet uniqueValues = ords ? null : new LongHashSet();
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long v = values.NextValue();
                 if (gcd != 1)
@@ -533,7 +533,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
         else
         {
-            if (uniqueValues != null && uniqueValues.Size() > 1 && DirectWriter.UnsignedBitsRequired(uniqueValues.Size() - 1) < DirectWriter.UnsignedBitsRequired((max - min) / gcd))
+            if (uniqueValues != null && uniqueValues.Count > 1 && DirectWriter.UnsignedBitsRequired(uniqueValues.Count - 1) < DirectWriter.UnsignedBitsRequired((max - min) / gcd))
             {
                 numBitsPerValue = DirectWriter.UnsignedBitsRequired(uniqueValues.Count() - 1);
                 long[] sortedUniqueValues = uniqueValues.ToArray();
@@ -583,7 +583,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteByte((byte)numBitsPerValue);
         meta.WriteLong(min);
         meta.WriteLong(gcd);
-        long startOffset = data.GetFilePointer();
+        long startOffset = data.FilePointer;
         // valueOffset
         meta.WriteLong(startOffset);
         long jumpTableOffset = -1;
@@ -597,7 +597,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         }
 
         // valuesLength
-        meta.WriteLong(data.GetFilePointer() - startOffset);
+        meta.WriteLong(data.FilePointer - startOffset);
         meta.WriteLong(jumpTableOffset);
         return new long[]
         {
@@ -611,7 +611,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         DirectWriter writer = DirectWriter.GetInstance(data, numValues, numBitsPerValue);
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long v = values.NextValue();
                 if (encode == null)
@@ -638,13 +638,13 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         int upTo = 0;
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 buffer[upTo++] = values.NextValue();
                 if (upTo == NumericBlockSize)
                 {
                     offsets = ArrayUtil.Grow(offsets, offsetsIndex + 1);
-                    offsets[offsetsIndex++] = data.GetFilePointer();
+                    offsets[offsetsIndex++] = data.FilePointer;
                     WriteBlock(buffer, NumericBlockSize, gcd, encodeBuffer);
                     upTo = 0;
                 }
@@ -654,12 +654,12 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         if (upTo > 0)
         {
             offsets = ArrayUtil.Grow(offsets, offsetsIndex + 1);
-            offsets[offsetsIndex++] = data.GetFilePointer();
+            offsets[offsetsIndex++] = data.FilePointer;
             WriteBlock(buffer, upTo, gcd, encodeBuffer);
         }
 
         // All blocks has been written. Flush the offset jump-table
-        long offsetsOrigo = data.GetFilePointer();
+        long offsetsOrigo = data.FilePointer;
         for (int i = 0; i < offsetsIndex; i++)
         {
             data.WriteLong(offsets[i]);
@@ -693,7 +693,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         {
             int bitsPerValue = DirectWriter.UnsignedBitsRequired((max - min) / gcd);
             buffer.Reset();
-            if (Asserts.Enabled && !(buffer.Size() == 0))
+            if (Asserts.Enabled && !(buffer.Count == 0))
                 throw new InvalidOperationException("buffer.Count==0");
             DirectWriter w = DirectWriter.GetInstance(buffer, length, bitsPerValue);
             for (int i = 0; i < length; ++i)
@@ -704,17 +704,17 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             w.Finish();
             data.WriteByte((byte)bitsPerValue);
             data.WriteLong(min);
-            data.WriteInt(checked((int)buffer.Size()));
+            data.WriteInt(checked((int)buffer.Count));
             buffer.CopyTo(data);
         }
     }
 
     public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         meta.WriteByte(Lucene90DocValuesFormat.Binary);
         BinaryDocValues values = valuesProducer.GetBinary(field);
-        long start = data.GetFilePointer();
+        long start = data.FilePointer;
         // dataOffset
         meta.WriteLong(start);
         int numDocsWithField = 0;
@@ -723,9 +723,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             numDocsWithField++;
-            BytesRef v = values.BinaryValue();
-            int length = v.length;
-            data.WriteBytes(v.bytes, v.offset, v.length);
+            BytesRef v = values.BinaryValue;
+            int length = v.Length;
+            data.WriteBytes(v.Bytes, v.Offset, v.Length);
             minLength = Math.Min(length, minLength);
             maxLength = Math.Max(length, maxLength);
         }
@@ -733,7 +733,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         if (Asserts.Enabled && !(numDocsWithField <= maxDoc))
             throw new InvalidOperationException("numDocsWithField<=maxDoc");
         // dataLength
-        meta.WriteLong(data.GetFilePointer() - start);
+        meta.WriteLong(data.FilePointer - start);
         if (numDocsWithField == 0)
         {
             // docsWithFieldOffset
@@ -767,7 +767,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteInt(maxLength);
         if (maxLength > minLength)
         {
-            start = data.GetFilePointer();
+            start = data.FilePointer;
             meta.WriteLong(start);
             meta.WriteVInt(DirectMonotonicBlockShift);
             DirectMonotonicWriter writer = DirectMonotonicWriter.GetInstance(meta, data, numDocsWithField + 1, DirectMonotonicBlockShift);
@@ -776,18 +776,18 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             values = valuesProducer.GetBinary(field);
             for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
             {
-                addr += values.BinaryValue().length;
+                addr += values.BinaryValue.Length;
                 writer.Add(addr);
             }
 
             writer.Finish();
-            meta.WriteLong(data.GetFilePointer() - start);
+            meta.WriteLong(data.FilePointer - start);
         }
     }
 
     public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         meta.WriteByte(Lucene90DocValuesFormat.Sorted);
         DoAddSortedField(field, valuesProducer, false);
     }
@@ -796,7 +796,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     {
         DocValuesProducer producer = new AnonymousEmptyDocValuesProducer1(valuesProducer);
         bool valuesFromSkipper = false;
-        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
+        if (field.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
         {
             valuesFromSkipper = WriteSkipIndex(field, producer);
         }
@@ -813,20 +813,14 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private sealed class AnonymousNumericDocValues : NumericDocValues
     {
-        public override long LongValue()
-        {
-            return sorted.OrdValue();
-        }
+        public override long LongValue => sorted.OrdValue;
 
         public override bool AdvanceExact(int target)
         {
             return sorted.AdvanceExact(target);
         }
 
-        public override int DocID()
-        {
-            return sorted.DocID();
-        }
+        public override int DocID => sorted.DocID;
 
         public override int NextDoc()
         {
@@ -838,20 +832,14 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             return sorted.Advance(target);
         }
 
-        public override long Cost()
-        {
-            return sorted.Cost();
-        }
+        public override long Cost => sorted.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             sorted.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return sorted.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => sorted.DocIDRunEnd;
 
         private readonly SortedDocValues sorted;
         public AnonymousNumericDocValues(SortedDocValues sorted)
@@ -878,7 +866,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private void AddTermsDict(SortedSetDocValues values)
     {
-        long size = values.GetValueCount();
+        long size = values.ValueCount;
         meta.WriteVLong(size);
         int blockMask = Lucene90DocValuesFormat.TermsDictBlockLz4Mask;
         int shift = Lucene90DocValuesFormat.TermsDictBlockLz4Shift;
@@ -889,9 +877,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         DirectMonotonicWriter writer = DirectMonotonicWriter.GetInstance(meta, addressOutput, numBlocks, DirectMonotonicBlockShift);
         BytesRefBuilder previous = new BytesRefBuilder();
         long ord = 0;
-        long start = data.GetFilePointer();
+        long start = data.FilePointer;
         int maxLength = 0, maxBlockLength = 0;
-        TermsEnum iterator = values.TermsEnum();
+        TermsEnum iterator = values.GetTermsEnum();
         LZ4.FastCompressionHashTable ht = new LZ4.FastCompressionHashTable();
         ByteArrayDataOutput bufferedOutput = new ByteArrayDataOutput(termsDictBuffer);
         int dictLength = 0;
@@ -907,19 +895,19 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                     bufferedOutput.Reset(termsDictBuffer);
                 }
 
-                writer.Add(data.GetFilePointer() - start);
+                writer.Add(data.FilePointer - start);
                 // Write the first term both to the index output, and to the buffer where we'll use it as a
                 // dictionary for compression
-                data.WriteVInt(term.length);
-                data.WriteBytes(term.bytes, term.offset, term.length);
-                bufferedOutput = MaybeGrowBuffer(bufferedOutput, term.length);
-                bufferedOutput.WriteBytes(term.bytes, term.offset, term.length);
-                dictLength = term.length;
+                data.WriteVInt(term.Length);
+                data.WriteBytes(term.Bytes, term.Offset, term.Length);
+                bufferedOutput = MaybeGrowBuffer(bufferedOutput, term.Length);
+                bufferedOutput.WriteBytes(term.Bytes, term.Offset, term.Length);
+                dictLength = term.Length;
             }
             else
             {
                 int prefixLength = StringHelper.BytesDifference(previous.Get(), term);
-                int suffixLength = term.length - prefixLength;
+                int suffixLength = term.Length - prefixLength;
                 // terms are unique
                 if (Asserts.Enabled && !(suffixLength > 0))
                     throw new InvalidOperationException("suffixLength>0");
@@ -936,16 +924,16 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                     bufferedOutput.WriteVInt(suffixLength - 16);
                 }
 
-                bufferedOutput.WriteBytes(term.bytes, term.offset + prefixLength, suffixLength);
+                bufferedOutput.WriteBytes(term.Bytes, term.Offset + prefixLength, suffixLength);
             }
 
-            maxLength = Math.Max(maxLength, term.length);
+            maxLength = Math.Max(maxLength, term.Length);
             previous.CopyBytes(term);
             ++ord;
         }
 
         // Compress and write out the last block
-        if (bufferedOutput.GetPosition() > dictLength)
+        if (bufferedOutput.Position > dictLength)
         {
             int uncompressedLength = CompressAndGetTermsDictBlockLength(bufferedOutput, dictLength, ht);
             maxBlockLength = Math.Max(maxBlockLength, uncompressedLength);
@@ -956,18 +944,18 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         // Write one more int for storing max block length.
         meta.WriteInt(maxBlockLength);
         meta.WriteLong(start);
-        meta.WriteLong(data.GetFilePointer() - start);
-        start = data.GetFilePointer();
+        meta.WriteLong(data.FilePointer - start);
+        start = data.FilePointer;
         addressBuffer.CopyTo(data);
         meta.WriteLong(start);
-        meta.WriteLong(data.GetFilePointer() - start);
+        meta.WriteLong(data.FilePointer - start);
         // Now write the reverse terms index
         WriteTermsIndex(values);
     }
 
     private int CompressAndGetTermsDictBlockLength(ByteArrayDataOutput bufferedOutput, int dictLength, LZ4.FastCompressionHashTable ht)
     {
-        int uncompressedLength = bufferedOutput.GetPosition() - dictLength;
+        int uncompressedLength = bufferedOutput.Position - dictLength;
         data.WriteVInt(uncompressedLength);
         LZ4.CompressWithDictionary(termsDictBuffer, 0, dictLength, uncompressedLength, data, ht);
         return uncompressedLength;
@@ -975,7 +963,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private ByteArrayDataOutput MaybeGrowBuffer(ByteArrayDataOutput bufferedOutput, int termLength)
     {
-        int pos = bufferedOutput.GetPosition(), originalLength = termsDictBuffer.Length;
+        int pos = bufferedOutput.Position, originalLength = termsDictBuffer.Length;
         if (pos + termLength >= originalLength - 1)
         {
             termsDictBuffer = ArrayUtil.Grow(termsDictBuffer, originalLength + termLength);
@@ -987,16 +975,16 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     private void WriteTermsIndex(SortedSetDocValues values)
     {
-        long size = values.GetValueCount();
+        long size = values.ValueCount;
         meta.WriteInt(Lucene90DocValuesFormat.TermsDictReverseIndexShift);
-        long start = data.GetFilePointer();
+        long start = data.FilePointer;
         long numBlocks = 1L + ((size + Lucene90DocValuesFormat.TermsDictReverseIndexMask) >>> Lucene90DocValuesFormat.TermsDictReverseIndexShift);
         ByteBuffersDataOutput addressBuffer = new ByteBuffersDataOutput();
         DirectMonotonicWriter writer;
         using (ByteBuffersIndexOutput addressOutput = new ByteBuffersIndexOutput(addressBuffer, "temp", "temp"))
         {
             writer = DirectMonotonicWriter.GetInstance(meta, addressOutput, numBlocks, DirectMonotonicBlockShift);
-            TermsEnum iterator = values.TermsEnum();
+            TermsEnum iterator = values.GetTermsEnum();
             BytesRefBuilder previous = new BytesRefBuilder();
             long offset = 0;
             long ord = 0;
@@ -1017,7 +1005,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                     }
 
                     offset += sortKeyLength;
-                    data.WriteBytes(term.bytes, term.offset, sortKeyLength);
+                    data.WriteBytes(term.Bytes, term.Offset, sortKeyLength);
                 }
                 else if ((ord & Lucene90DocValuesFormat.TermsDictReverseIndexMask) == Lucene90DocValuesFormat.TermsDictReverseIndexMask)
                 {
@@ -1030,17 +1018,17 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             writer.Add(offset);
             writer.Finish();
             meta.WriteLong(start);
-            meta.WriteLong(data.GetFilePointer() - start);
-            start = data.GetFilePointer();
+            meta.WriteLong(data.FilePointer - start);
+            start = data.FilePointer;
             addressBuffer.CopyTo(data);
             meta.WriteLong(start);
-            meta.WriteLong(data.GetFilePointer() - start);
+            meta.WriteLong(data.FilePointer - start);
         }
     }
 
     public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         meta.WriteByte(Lucene90DocValuesFormat.SortedNumeric);
         DoAddSortedNumericField(field, valuesProducer, false);
     }
@@ -1048,7 +1036,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
     private void DoAddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer, bool ords)
     {
         bool valuesFromSkipper = false;
-        if (field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None)
+        if (field.DocValuesSkipIndexType != DocValuesSkipIndexType.None)
         {
             valuesFromSkipper = WriteSkipIndex(field, valuesProducer);
         }
@@ -1067,7 +1055,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         meta.WriteInt(numDocsWithField);
         if (numValues > numDocsWithField)
         {
-            long start = data.GetFilePointer();
+            long start = data.FilePointer;
             meta.WriteLong(start);
             meta.WriteVInt(DirectMonotonicBlockShift);
             DirectMonotonicWriter addressesWriter = DirectMonotonicWriter.GetInstance(meta, data, numDocsWithField + 1L, DirectMonotonicBlockShift);
@@ -1076,12 +1064,12 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             SortedNumericDocValues values = valuesProducer.GetSortedNumeric(field);
             for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
             {
-                addr += values.DocValueCount();
+                addr += values.DocValueCount;
                 addressesWriter.Add(addr);
             }
 
             addressesWriter.Finish();
-            meta.WriteLong(data.GetFilePointer() - start);
+            meta.WriteLong(data.FilePointer - start);
         }
     }
 
@@ -1092,11 +1080,11 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             return true;
         }
 
-        if (Asserts.Enabled && !(values.DocID() == -1))
+        if (Asserts.Enabled && !(values.DocID == -1))
             throw new InvalidOperationException("values.DocID()==-1");
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            int docValueCount = values.DocValueCount();
+            int docValueCount = values.DocValueCount;
             if (Asserts.Enabled && !(docValueCount > 0))
                 throw new InvalidOperationException("docValueCount>0");
             if (docValueCount > 1)
@@ -1110,7 +1098,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
     public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         meta.WriteByte(Lucene90DocValuesFormat.SortedSet);
         if (IsSingleValued(valuesProducer.GetSortedSet(field)))
         {
@@ -1146,27 +1134,21 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             return ords[i++];
         }
 
-        public override int DocValueCount()
-        {
-            return docValueCount;
-        }
+        public override int DocValueCount => docValueCount;
 
         public override bool AdvanceExact(int target)
         {
             throw new NotSupportedException();
         }
 
-        public override int DocID()
-        {
-            return values.DocID();
-        }
+        public override int DocID => values.DocID;
 
         public override int NextDoc()
         {
             int doc = values.NextDoc();
             if (doc != NoMoreDocs)
             {
-                docValueCount = values.DocValueCount();
+                docValueCount = values.DocValueCount;
                 ords = ArrayUtil.Grow(ords, docValueCount);
                 for (int j = 0; j < docValueCount; j++)
                 {
@@ -1184,20 +1166,14 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             throw new NotSupportedException();
         }
 
-        public override long Cost()
-        {
-            return values.Cost();
-        }
+        public override long Cost => values.Cost;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
             values.IntoBitSet(upTo, bitSet, offset);
         }
 
-        public override int DocIDRunEnd()
-        {
-            return values.DocIDRunEnd();
-        }
+        public override int DocIDRunEnd => values.DocIDRunEnd;
 
         private readonly SortedSetDocValues values;
         public AnonymousSortedNumericDocValues(SortedSetDocValues values)

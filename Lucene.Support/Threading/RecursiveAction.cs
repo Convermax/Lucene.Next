@@ -2,7 +2,7 @@ namespace Lucene.Support;
 
 public class RecursiveAction
 {
-    public static int GetSurplusQueuedTaskCount() => 0;
+    public static int SurplusQueuedTaskCount => 0;
 
     public static void InvokeAll(Action first, Action second)
     {

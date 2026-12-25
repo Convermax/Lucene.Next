@@ -74,11 +74,11 @@ public abstract class BinaryDictionary<T> : IDictionary<T>
 
     public virtual void LookupWordIds(int sourceId, IntsRef @ref)
     {
-        @ref.ints = targetMap;
-        @ref.offset = targetMapOffsets[sourceId];
+        @ref.Ints = targetMap;
+        @ref.Offset = targetMapOffsets[sourceId];
         // targetMapOffsets always has one more entry pointing behind last:
-        @ref.length = targetMapOffsets[sourceId + 1] - @ref.offset;
+        @ref.Length = targetMapOffsets[sourceId + 1] - @ref.Offset;
     }
 
-    public abstract T GetMorphAttributes();
+    public abstract T MorphAttributes { get; }
 }

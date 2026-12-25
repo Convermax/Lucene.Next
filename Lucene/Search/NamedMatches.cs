@@ -29,10 +29,7 @@ public class NamedMatches : IMatches
     /// <summary>
     /// Returns the name of this <see cref="IMatches"/>
     /// </summary>
-    public virtual string GetName()
-    {
-        return name;
-    }
+    public virtual string Name => name;
 
     public virtual IMatchesIterator GetMatches(string field)
     {
@@ -97,9 +94,9 @@ public class NamedMatches : IMatches
 
         private sealed class AnonymousFilterWeight : FilterWeight
         {
-            public override IMatches Matches(LeafReaderContext context, int doc)
+            public override IMatches GetMatches(LeafReaderContext context, int doc)
             {
-                IMatches m = @in.Matches(context, doc);
+                IMatches m = @in.GetMatches(context, doc);
                 if (m == null)
                 {
                     return null;

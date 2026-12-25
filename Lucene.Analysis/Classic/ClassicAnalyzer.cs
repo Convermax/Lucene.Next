@@ -48,30 +48,25 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Set maximum allowed token length. If a token is seen that exceeds this length then it is
+    /// Gets or sets maximum allowed token length. If a token is seen that exceeds this length then it is
     /// discarded. This setting only takes effect the next time tokenStream or tokenStream is called.
     /// </summary>
-    public void SetMaxTokenLength(int length)
+    public int MaxTokenLength
     {
-        maxTokenLength = length;
-    }
-
-    /// <seealso cref="SetMaxTokenLength"/>
-    public int GetMaxTokenLength()
-    {
-        return maxTokenLength;
+        get => maxTokenLength;
+        set => maxTokenLength = value;
     }
 
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         ClassicTokenizer src = new ClassicTokenizer();
-        src.SetMaxTokenLength(maxTokenLength);
+        src.MaxTokenLength = maxTokenLength;
         TokenStream tok = new ClassicFilter(src);
         tok = new LowerCaseFilter(tok);
         tok = new StopFilter(tok, stopwords);
         return new TokenStreamComponents((r) =>
         {
-            src.SetMaxTokenLength(this.maxTokenLength);
+            src.MaxTokenLength = this.maxTokenLength;
             src.SetReader(r);
         }, tok);
     }

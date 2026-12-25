@@ -26,10 +26,7 @@ public class Suggestion
     /// <summary>
     /// the raw suggestion before output conversion and case adjustment
     /// </summary>
-    public virtual string GetRaw()
-    {
-        return raw;
-    }
+    public virtual string Raw => raw;
 
     /// <summary>
     /// the final spell-check suggestions produced from this raw suggestion

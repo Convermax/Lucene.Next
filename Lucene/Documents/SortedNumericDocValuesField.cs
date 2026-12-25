@@ -32,16 +32,16 @@ public class SortedNumericDocValuesField : Field
     private static readonly FieldType IndexedType;
     static SortedNumericDocValuesField()
     {
-        Type.SetDocValuesType(DocValuesType.SortedNumeric);
+        Type.DocValuesType = DocValuesType.SortedNumeric;
         Type.Freeze();
         IndexedType = new FieldType(Type);
-        IndexedType.SetDocValuesSkipIndexType(DocValuesSkipIndexType.Range);
+        IndexedType.DocValuesSkipIndexType = DocValuesSkipIndexType.Range;
         IndexedType.Freeze();
     }
 
     /// <summary>
     /// Creates a new <see cref="Lucene.Documents.SortedNumericDocValuesField"/> with the specified 64-bit long value that
-    /// also creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType()">skip index</see>.
+    /// also creates a <see cref="Lucene.Documents.FieldType.DocValuesSkipIndexType">skip index</see>.
     /// </summary>
     /// <param name="name">field name</param>
     /// <param name="value">64-bit long value</param>

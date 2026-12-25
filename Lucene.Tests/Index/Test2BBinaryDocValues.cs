@@ -23,7 +23,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         byte[] bytes = new byte[4];
         BytesRef data = new BytesRef(bytes);
@@ -49,18 +49,18 @@ public class Test2BBinaryDocValues : LuceneTestCase
         JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         int expectedValue = 0;
-        foreach (LeafReaderContext context in r.Leaves())
+        foreach (LeafReaderContext context in r.Leaves)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             BinaryDocValues dv = reader.GetBinaryDocValues("dv");
-            for (int i = 0; i < reader.MaxDoc(); i++)
+            for (int i = 0; i < reader.MaxDoc; i++)
             {
                 bytes[0] = (byte)(expectedValue >> 24);
                 bytes[1] = (byte)(expectedValue >> 16);
                 bytes[2] = (byte)(expectedValue >> 8);
                 bytes[3] = (byte)expectedValue;
                 AssertEquals(i, dv.NextDoc());
-                BytesRef term = dv.BinaryValue();
+                BytesRef term = dv.BinaryValue;
                 AssertEquals(data, term);
                 expectedValue++;
             }
@@ -80,7 +80,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         Document doc = new Document();
         byte[] bytes = new byte[4];
         ByteArrayDataOutput encoder = new ByteArrayDataOutput(bytes);
@@ -92,7 +92,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
             encoder.Reset(bytes);
             // 1, 2, or 3 bytes
             encoder.WriteVInt(i % 65535);
-            data.length = encoder.GetPosition();
+            data.Length = encoder.Position;
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
@@ -108,17 +108,17 @@ public class Test2BBinaryDocValues : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(dir);
         int expectedValue = 0;
         ByteArrayDataInput input = new ByteArrayDataInput();
-        foreach (LeafReaderContext context in r.Leaves())
+        foreach (LeafReaderContext context in r.Leaves)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             BinaryDocValues dv = reader.GetBinaryDocValues("dv");
-            for (int i = 0; i < reader.MaxDoc(); i++)
+            for (int i = 0; i < reader.MaxDoc; i++)
             {
                 AssertEquals(i, dv.NextDoc());
-                BytesRef term = dv.BinaryValue();
-                input.Reset(term.bytes, term.offset, term.length);
+                BytesRef term = dv.BinaryValue;
+                input.Reset(term.Bytes, term.Offset, term.Length);
                 AssertEquals(expectedValue % 65535, input.ReadVInt());
-                AssertTrue(input.Eof());
+                AssertTrue(input.Eof);
                 expectedValue++;
             }
         }

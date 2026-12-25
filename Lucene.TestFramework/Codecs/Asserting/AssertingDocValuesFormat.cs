@@ -19,22 +19,22 @@ public class AssertingDocValuesFormat : DocValuesFormat
         this.@delegate = @delegate;
     }
 
-    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
     {
-        DocValuesConsumer consumer = @delegate.FieldsConsumer(state);
+        DocValuesConsumer consumer = @delegate.GetFieldsConsumer(state);
         if (Asserts.Enabled && !(consumer != null))
             throw new InvalidOperationException("consumer!=null");
-        return new AssertingDocValuesConsumer(consumer, state.segmentInfo.MaxDoc());
+        return new AssertingDocValuesConsumer(consumer, state.SegmentInfo.MaxDoc);
     }
 
-    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
     {
-        if (Asserts.Enabled && !state.fieldInfos.HasDocValues())
+        if (Asserts.Enabled && !state.FieldInfos.HasDocValues)
             throw new InvalidOperationException("state.fieldInfos.HasDocValues()");
-        DocValuesProducer producer = @delegate.FieldsProducer(state);
+        DocValuesProducer producer = @delegate.GetFieldsProducer(state);
         if (Asserts.Enabled && !(producer != null))
             throw new InvalidOperationException("producer!=null");
-        return new AssertingDocValuesProducer(producer, state.fieldInfos, state.segmentInfo.MaxDoc(), false);
+        return new AssertingDocValuesProducer(producer, state.FieldInfos, state.SegmentInfo.MaxDoc, false);
     }
 
     public override string ToString()
@@ -64,7 +64,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 if (Asserts.Enabled && !(docID > lastDocID))
                     throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
-                values.LongValue();
+                _ = values.LongValue;
             }
 
             @in.AddNumericField(field, valuesProducer);
@@ -82,7 +82,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 if (Asserts.Enabled && !(docID > lastDocID))
                     throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
-                BytesRef value = values.BinaryValue();
+                BytesRef value = values.BinaryValue;
                 if (Asserts.Enabled && !value.IsValid())
                     throw new InvalidOperationException("value.IsValid()");
             }
@@ -93,7 +93,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
         public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
         {
             SortedDocValues values = valuesProducer.GetSorted(field);
-            int valueCount = values.GetValueCount();
+            int valueCount = values.ValueCount;
             if (Asserts.Enabled && !(valueCount <= maxDoc))
                 throw new InvalidOperationException("valueCount<=maxDoc");
             BytesRef lastValue = null;
@@ -123,7 +123,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 if (Asserts.Enabled && !(docID > lastDocID))
                     throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
-                int ord = values.OrdValue();
+                int ord = values.OrdValue;
                 if (Asserts.Enabled && !(ord >= 0 && ord < valueCount))
                     throw new InvalidOperationException("ord>=0&&ord<valueCount");
                 seenOrds.Set(ord);
@@ -146,10 +146,10 @@ public class AssertingDocValuesFormat : DocValuesFormat
                     break;
                 }
 
-                if (Asserts.Enabled && !(values.DocID() > lastDocID))
+                if (Asserts.Enabled && !(values.DocID > lastDocID))
                     throw new InvalidOperationException("values.DocID()>lastDocID");
-                lastDocID = values.DocID();
-                int count = values.DocValueCount();
+                lastDocID = values.DocID;
+                int count = values.DocValueCount;
                 if (Asserts.Enabled && !(count > 0))
                     throw new InvalidOperationException("count>0");
                 long previous = long.MinValue;
@@ -168,7 +168,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
         public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
         {
             SortedSetDocValues values = valuesProducer.GetSortedSet(field);
-            long valueCount = values.GetValueCount();
+            long valueCount = values.ValueCount;
             BytesRef lastValue = null;
             for (long i = 0; i < valueCount; i++)
             {
@@ -196,7 +196,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 }
 
                 long lastOrd = -1;
-                for (int i = 0; i < values.DocValueCount(); i++)
+                for (int i = 0; i < values.DocValueCount; i++)
                 {
                     long ord = values.NextOrd();
                     if (Asserts.Enabled && !(ord >= 0 && ord < valueCount))
@@ -216,16 +216,16 @@ public class AssertingDocValuesFormat : DocValuesFormat
         public override void Merge(MergeState mergeState)
         {
             // doc values is per-field, so we need to take a copy so the PerFieldMergeState is maintained
-            DocValuesProducer[] assertingProducers = (DocValuesProducer[])mergeState.docValuesProducers.Clone();
+            DocValuesProducer[] assertingProducers = (DocValuesProducer[])mergeState.DocValuesProducers.Clone();
             for (int i = 0; i < assertingProducers.Length; i++)
             {
                 if (assertingProducers[i] != null && assertingProducers[i] is AssertingDocValuesProducer == false)
                 {
-                    assertingProducers[i] = new AssertingDocValuesProducer(assertingProducers[i], mergeState.fieldInfos[i], mergeState.maxDocs[i], true);
+                    assertingProducers[i] = new AssertingDocValuesProducer(assertingProducers[i], mergeState.FieldInfos[i], mergeState.MaxDocs[i], true);
                 }
             }
 
-            @in.Merge(new MergeState(mergeState.docMaps, mergeState.segmentInfo, mergeState.mergeFieldInfos, mergeState.storedFieldsReaders, mergeState.termVectorsReaders, mergeState.normsProducers, assertingProducers, mergeState.fieldInfos, mergeState.liveDocs, mergeState.fieldsProducers, mergeState.pointsReaders, mergeState.knnVectorsReaders, mergeState.maxDocs, mergeState.infoStream, mergeState.intraMergeTaskExecutor, mergeState.needsIndexSort, mergeState.oneMerge));
+            @in.Merge(new MergeState(mergeState.DocMaps, mergeState.SegmentInfo, mergeState.MergeFieldInfos, mergeState.StoredFieldsReaders, mergeState.TermVectorsReaders, mergeState.NormsProducers, assertingProducers, mergeState.FieldInfos, mergeState.LiveDocs, mergeState.FieldsProducers, mergeState.PointsReaders, mergeState.KnnVectorsReaders, mergeState.MaxDocs, mergeState.InfoStream, mergeState.IntraMergeTaskExecutor, mergeState.NeedsIndexSort, mergeState.OneMerge));
         }
 
         public override void Dispose()
@@ -257,14 +257,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Numeric))
+            if (Asserts.Enabled && !(field.DocValuesType == DocValuesType.Numeric))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.NUMERIC");
             NumericDocValues values = @in.GetNumeric(field);
             if (Asserts.Enabled && !(values != null))
@@ -274,14 +274,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Binary))
+            if (Asserts.Enabled && !(field.DocValuesType == DocValuesType.Binary))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.BINARY");
             BinaryDocValues values = @in.GetBinary(field);
             if (Asserts.Enabled && !(values != null))
@@ -291,14 +291,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.Sorted))
+            if (Asserts.Enabled && !(field.DocValuesType == DocValuesType.Sorted))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED");
             SortedDocValues values = @in.GetSorted(field);
             if (Asserts.Enabled && !(values != null))
@@ -308,14 +308,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedNumeric))
+            if (Asserts.Enabled && !(field.DocValuesType == DocValuesType.SortedNumeric))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
             SortedNumericDocValues values = @in.GetSortedNumeric(field);
             if (Asserts.Enabled && !(values != null))
@@ -325,14 +325,14 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
             if (merging)
             {
                 AssertingCodec.AssertThread("DocValuesProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SortedSet))
+            if (Asserts.Enabled && !(field.DocValuesType == DocValuesType.SortedSet))
                 throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_SET");
             SortedSetDocValues values = @in.GetSortedSet(field);
             if (Asserts.Enabled && !(values != null))
@@ -342,9 +342,9 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
         public override DocValuesSkipper GetSkipper(FieldInfo field)
         {
-            if (Asserts.Enabled && !(fieldInfos.FieldInfo(field.name).number == field.number))
+            if (Asserts.Enabled && !(fieldInfos.GetFieldInfo(field.Name).Number == field.Number))
                 throw new InvalidOperationException("fieldInfos.FieldInfo(field.name).number==field.number");
-            if (Asserts.Enabled && !(field.DocValuesSkipIndexType() != DocValuesSkipIndexType.None))
+            if (Asserts.Enabled && !(field.DocValuesSkipIndexType != DocValuesSkipIndexType.None))
                 throw new InvalidOperationException("field.DocValuesSkipIndexType()!=DocValuesSkipIndexType.NONE");
             DocValuesSkipper skipper = @in.GetSkipper(field);
             if (Asserts.Enabled && !(skipper != null))

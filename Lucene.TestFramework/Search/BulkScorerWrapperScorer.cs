@@ -66,26 +66,20 @@ public class BulkScorerWrapperScorer : Scorer
         return float.PositiveInfinity;
     }
 
-    public override int DocID()
-    {
-        return doc;
-    }
+    public override int DocID => doc;
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         return new AnonymousDocIdSetIterator(this);
     }
 
     private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
     {
-        public override int DocID()
-        {
-            return this.pclass.doc;
-        }
+        public override int DocID => this.pclass.doc;
 
         public override int NextDoc()
         {
-            return Advance(DocID() + 1);
+            return Advance(DocID + 1);
         }
 
         public override int Advance(int target)
@@ -109,10 +103,7 @@ public class BulkScorerWrapperScorer : Scorer
             return this.pclass.doc = this.pclass.docs[this.pclass.i];
         }
 
-        public override long Cost()
-        {
-            return this.pclass.scorer.Cost();
-        }
+        public override long Cost => this.pclass.scorer.Cost;
 
         private readonly BulkScorerWrapperScorer pclass;
         public AnonymousDocIdSetIterator(BulkScorerWrapperScorer pclass)

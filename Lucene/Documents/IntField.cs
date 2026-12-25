@@ -28,7 +28,7 @@ public sealed class IntField : Field
     static IntField()
     {
         fieldType.SetDimensions(1, sizeof(int));
-        fieldType.SetDocValuesType(DocValuesType.SortedNumeric);
+        fieldType.DocValuesType = DocValuesType.SortedNumeric;
         fieldType.Freeze();
         FieldTypeStored = new FieldType(fieldType);
         FieldTypeStored.SetStored(true);
@@ -57,24 +57,24 @@ public sealed class IntField : Field
         }
     }
 
-    public override BytesRef BinaryValue()
+    public override BytesRef BinaryValue
     {
-        var bytes = new byte[sizeof(int)];
-        NumericUtils.IntToSortableBytes((int)fieldsData, bytes, 0);
-        return new BytesRef(bytes);
+        get
+        {
+            var bytes = new byte[sizeof(int)];
+            NumericUtils.IntToSortableBytes((int)fieldsData, bytes, 0);
+            return new BytesRef(bytes);
+        }
     }
 
-    public override StoredValue StoredValue()
-    {
-        return storedValue;
-    }
+    public override StoredValue StoredValue => storedValue;
 
     public override void SetIntValue(int value)
     {
         base.SetIntValue(value);
         if (storedValue != null)
         {
-            storedValue.SetIntValue(value);
+            storedValue.IntValue = value;
         }
     }
 

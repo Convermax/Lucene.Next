@@ -26,7 +26,7 @@ public class TestRussianAnalyzer : BaseTokenStreamTestCase
     {
         CharArraySet set = new CharArraySet(1, true);
         set.Add("представление");
-        Analyzer a = new RussianAnalyzer(RussianAnalyzer.GetDefaultStopSet(), set);
+        Analyzer a = new RussianAnalyzer(RussianAnalyzer.DefaultStopSet, set);
         AssertAnalyzesTo(a, "Вместе с тем о силе электромагнитной энергии имели представление еще", new string[] { "вмест", "сил", "электромагнитн", "энерг", "имел", "представление" });
         a.Dispose();
     }

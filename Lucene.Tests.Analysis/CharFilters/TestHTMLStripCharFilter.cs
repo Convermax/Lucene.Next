@@ -232,27 +232,27 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestBufferOverflow()
     {
-        StringBuilder testBuilder = new StringBuilder(HTMLStripCharFilter.GetInitialBufferSize() + 50);
+        StringBuilder testBuilder = new StringBuilder(HTMLStripCharFilter.InitialBufferSize + 50);
         testBuilder.Append("ah<?> ??????");
-        AppendChars(testBuilder, HTMLStripCharFilter.GetInitialBufferSize() + 500);
+        AppendChars(testBuilder, HTMLStripCharFilter.InitialBufferSize + 500);
         TextReader reader = new HTMLStripCharFilter(new StringReader(testBuilder.ToString())); // force the use of BufferedReader
         AssertHTMLStripsTo(reader, testBuilder.ToString(), null);
         testBuilder.SetLength(0);
         // comments
         testBuilder.Append("<!--");
-        AppendChars(testBuilder, 3 * HTMLStripCharFilter.GetInitialBufferSize() + 500); // comments have two lookaheads
+        AppendChars(testBuilder, 3 * HTMLStripCharFilter.InitialBufferSize + 500); // comments have two lookaheads
         testBuilder.Append("-->foo");
         string gold = "foo";
         AssertHTMLStripsTo(testBuilder.ToString(), gold, null);
         testBuilder.SetLength(0);
         testBuilder.Append("<?");
-        AppendChars(testBuilder, HTMLStripCharFilter.GetInitialBufferSize() + 500);
+        AppendChars(testBuilder, HTMLStripCharFilter.InitialBufferSize + 500);
         testBuilder.Append("?>");
         gold = "";
         AssertHTMLStripsTo(testBuilder.ToString(), gold, null);
         testBuilder.SetLength(0);
         testBuilder.Append("<b ");
-        AppendChars(testBuilder, HTMLStripCharFilter.GetInitialBufferSize() + 500);
+        AppendChars(testBuilder, HTMLStripCharFilter.InitialBufferSize + 500);
         testBuilder.Append("/>");
         gold = "";
         AssertHTMLStripsTo(testBuilder.ToString(), gold, null);
@@ -281,7 +281,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         };
         AssertEquals("x & \uD83D\uDE00 \uD83D\uDE00 <y>  &bogus; z", Strip(snippets[0]));
         AssertEquals("x  \npara\n \n z", Strip(snippets[2]));
-        int boundary = HTMLStripCharFilter.GetInitialBufferSize();
+        int boundary = HTMLStripCharFilter.InitialBufferSize;
         foreach (string snippet in snippets)
         {
             string expected = Strip(snippet);
@@ -324,7 +324,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestHighSurrogateAfterShortRead()
     {
-        int bufferSize = HTMLStripCharFilter.GetInitialBufferSize();
+        int bufferSize = HTMLStripCharFilter.InitialBufferSize;
         StringBuilder sb = new StringBuilder("<s kflrgx ");
         int firstRead = sb.Length;
         // The scanner consumes "<s" and moves the remaining 8 chars to the start of its buffer.

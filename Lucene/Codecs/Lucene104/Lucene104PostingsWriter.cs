@@ -90,25 +90,25 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     internal Lucene104PostingsWriter(SegmentWriteState state, int version)
     {
         this.version = version;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.MetaExtension);
-        string docFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.DocExtension);
-        metaOut = state.directory.CreateOutput(metaFileName, state.context);
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.MetaExtension);
+        string docFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.DocExtension);
+        metaOut = state.Directory.CreateOutput(metaFileName, state.Context);
         IndexOutput posOut = null;
         IndexOutput payOut = null;
         try
         {
-            docOut = state.directory.CreateOutput(docFileName, state.context);
-            CodecUtil.WriteIndexHeader(metaOut, MetaCodec, version, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.WriteIndexHeader(docOut, DocCodec, version, state.segmentInfo.GetId(), state.segmentSuffix);
+            docOut = state.Directory.CreateOutput(docFileName, state.Context);
+            CodecUtil.WriteIndexHeader(metaOut, MetaCodec, version, state.SegmentInfo.Id, state.SegmentSuffix);
+            CodecUtil.WriteIndexHeader(docOut, DocCodec, version, state.SegmentInfo.Id, state.SegmentSuffix);
             forUtil = new ForUtil();
             pforUtil = new PForUtil(forUtil);
-            if (state.fieldInfos.HasProx())
+            if (state.FieldInfos.HasProx)
             {
                 posDeltaBuffer = new int[BlockSize];
-                string posFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.PosExtension);
-                posOut = state.directory.CreateOutput(posFileName, state.context);
-                CodecUtil.WriteIndexHeader(posOut, PosCodec, version, state.segmentInfo.GetId(), state.segmentSuffix);
-                if (state.fieldInfos.HasPayloads())
+                string posFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.PosExtension);
+                posOut = state.Directory.CreateOutput(posFileName, state.Context);
+                CodecUtil.WriteIndexHeader(posOut, PosCodec, version, state.SegmentInfo.Id, state.SegmentSuffix);
+                if (state.FieldInfos.HasPayloads)
                 {
                     payloadBytes = new byte[128];
                     payloadLengthBuffer = new int[BlockSize];
@@ -119,7 +119,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                     payloadLengthBuffer = null;
                 }
 
-                if (state.fieldInfos.HasOffsets())
+                if (state.FieldInfos.HasOffsets)
                 {
                     offsetStartDeltaBuffer = new int[BlockSize];
                     offsetLengthBuffer = new int[BlockSize];
@@ -130,11 +130,11 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                     offsetLengthBuffer = null;
                 }
 
-                if (state.fieldInfos.HasPayloads() || state.fieldInfos.HasOffsets())
+                if (state.FieldInfos.HasPayloads || state.FieldInfos.HasOffsets)
                 {
-                    string payFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.PayExtension);
-                    payOut = state.directory.CreateOutput(payFileName, state.context);
-                    CodecUtil.WriteIndexHeader(payOut, PayCodec, version, state.segmentInfo.GetId(), state.segmentSuffix);
+                    string payFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, Lucene104PostingsFormat.PayExtension);
+                    payOut = state.Directory.CreateOutput(payFileName, state.Context);
+                    CodecUtil.WriteIndexHeader(payOut, PayCodec, version, state.SegmentInfo.Id, state.SegmentSuffix);
                 }
             }
             else
@@ -166,7 +166,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 
     public override void Init(IndexOutput termsOut, SegmentWriteState state)
     {
-        CodecUtil.WriteIndexHeader(termsOut, TermsCodec, version, state.segmentInfo.GetId(), state.segmentSuffix);
+        CodecUtil.WriteIndexHeader(termsOut, TermsCodec, version, state.SegmentInfo.Id, state.SegmentSuffix);
         termsOut.WriteVInt(BlockSize);
     }
 
@@ -174,19 +174,19 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     {
         base.SetField(fieldInfo);
         lastState = EmptyState;
-        fieldHasNorms = fieldInfo.HasNorms();
+        fieldHasNorms = fieldInfo.HasNorms;
     }
 
     public override void StartTerm(NumericDocValues norms)
     {
-        docStartFP = docOut.GetFilePointer();
+        docStartFP = docOut.FilePointer;
         if (writePositions)
         {
-            posStartFP = posOut.GetFilePointer();
+            posStartFP = posOut.FilePointer;
             level1LastPosFP = level0LastPosFP = posStartFP;
             if (writePayloads || writeOffsets)
             {
-                payStartFP = payOut.GetFilePointer();
+                payStartFP = payOut.FilePointer;
                 level1LastPayFP = level0LastPayFP = payStartFP;
             }
         }
@@ -239,7 +239,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
                 else
                 {
-                    norm = norms.LongValue();
+                    norm = norms.LongValue;
                     if (Asserts.Enabled && !(norm != 0))
                         throw new InvalidOperationException(Convert.ToString(docID, CultureInfo.InvariantCulture));
                 }
@@ -268,21 +268,21 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         posDeltaBuffer[posBufferUpto] = position - lastPosition;
         if (writePayloads)
         {
-            if (payload == null || payload.length == 0)
+            if (payload == null || payload.Length == 0)
             {
                 // no payload
                 payloadLengthBuffer[posBufferUpto] = 0;
             }
             else
             {
-                payloadLengthBuffer[posBufferUpto] = payload.length;
-                if (payloadByteUpto + payload.length > payloadBytes.Length)
+                payloadLengthBuffer[posBufferUpto] = payload.Length;
+                if (payloadByteUpto + payload.Length > payloadBytes.Length)
                 {
-                    payloadBytes = ArrayUtil.Grow(payloadBytes, payloadByteUpto + payload.length);
+                    payloadBytes = ArrayUtil.Grow(payloadBytes, payloadByteUpto + payload.Length);
                 }
 
-                Array.Copy(payload.bytes, payload.offset, payloadBytes, payloadByteUpto, payload.length);
-                payloadByteUpto += payload.length;
+                Array.Copy(payload.Bytes, payload.Offset, payloadBytes, payloadByteUpto, payload.Length);
+                payloadByteUpto += payload.Length;
             }
         }
 
@@ -376,31 +376,31 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 }
 
                 WriteImpacts(impacts, scratchOutput);
-                if (Asserts.Enabled && !(level0Output.Size() == 0))
+                if (Asserts.Enabled && !(level0Output.Count == 0))
                     throw new InvalidOperationException("level0Output.Count==0");
-                if (scratchOutput.Size() > maxImpactNumBytesAtLevel0)
+                if (scratchOutput.Count > maxImpactNumBytesAtLevel0)
                 {
-                    maxImpactNumBytesAtLevel0 = checked((int)scratchOutput.Size());
+                    maxImpactNumBytesAtLevel0 = checked((int)scratchOutput.Count);
                 }
 
-                level0Output.WriteVLong(scratchOutput.Size());
+                level0Output.WriteVLong(scratchOutput.Count);
                 scratchOutput.CopyTo(level0Output);
                 scratchOutput.Reset();
                 if (writePositions)
                 {
-                    level0Output.WriteVLong(posOut.GetFilePointer() - level0LastPosFP);
+                    level0Output.WriteVLong(posOut.FilePointer - level0LastPosFP);
                     level0Output.WriteByte((byte)posBufferUpto);
-                    level0LastPosFP = posOut.GetFilePointer();
+                    level0LastPosFP = posOut.FilePointer;
                     if (writeOffsets || writePayloads)
                     {
-                        level0Output.WriteVLong(payOut.GetFilePointer() - level0LastPayFP);
+                        level0Output.WriteVLong(payOut.FilePointer - level0LastPayFP);
                         level0Output.WriteVInt(payloadByteUpto);
-                        level0LastPayFP = payOut.GetFilePointer();
+                        level0LastPayFP = payOut.FilePointer;
                     }
                 }
             }
 
-            long numSkipBytes = level0Output.Size();
+            long numSkipBytes = level0Output.Count;
             // Now we need to decide whether to encode block deltas as packed integers (FOR) or unary
             // codes (bit set). FOR makes #nextDoc() a bit faster while the bit set approach makes
             // #advance() usually faster and #intoBitSet() much faster. In the end, we make the decision
@@ -450,7 +450,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 level0Output.WriteByte((byte)-numBitSetLongs);
                 for (int i = 0; i < numBitSetLongs; ++i)
                 {
-                    level0Output.WriteLong(spareBitSet.GetBits()[i]);
+                    level0Output.WriteLong(spareBitSet.Bits[i]);
                 }
             }
 
@@ -463,8 +463,8 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // Even if we subtracted 256, only extremely dense blocks would be eligible to a single byte
             // so let's go with 2 bytes right away
             WriteVInt15(scratchOutput, docID - level0LastDocID);
-            WriteVLong15(scratchOutput, level0Output.Size());
-            numSkipBytes += scratchOutput.Size();
+            WriteVLong15(scratchOutput, level0Output.Count);
+            numSkipBytes += scratchOutput.Count;
             level1Output.WriteVLong(numSkipBytes);
             scratchOutput.CopyTo(level1Output);
             scratchOutput.Reset();
@@ -507,7 +507,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             }
 
             WriteImpacts(impacts, scratchOutput);
-            long numImpactBytes = scratchOutput.Size();
+            long numImpactBytes = scratchOutput.Count;
             if (numImpactBytes > maxImpactNumBytesAtLevel1)
             {
                 maxImpactNumBytesAtLevel1 = checked((int)numImpactBytes);
@@ -515,41 +515,41 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 
             if (writePositions)
             {
-                scratchOutput.WriteVLong(posOut.GetFilePointer() - level1LastPosFP);
+                scratchOutput.WriteVLong(posOut.FilePointer - level1LastPosFP);
                 scratchOutput.WriteByte((byte)posBufferUpto);
-                level1LastPosFP = posOut.GetFilePointer();
+                level1LastPosFP = posOut.FilePointer;
                 if (writeOffsets || writePayloads)
                 {
-                    scratchOutput.WriteVLong(payOut.GetFilePointer() - level1LastPayFP);
+                    scratchOutput.WriteVLong(payOut.FilePointer - level1LastPayFP);
                     scratchOutput.WriteVInt(payloadByteUpto);
-                    level1LastPayFP = payOut.GetFilePointer();
+                    level1LastPayFP = payOut.FilePointer;
                 }
             }
 
-            long level1Len = 2 * sizeof(short) + scratchOutput.Size() + level1Output.Size();
+            long level1Len = 2 * sizeof(short) + scratchOutput.Count + level1Output.Count;
             docOut.WriteVLong(level1Len);
-            level1End = docOut.GetFilePointer() + level1Len;
+            level1End = docOut.FilePointer + level1Len;
             // There are at most 256 impacts, that require at most 2 bytes each
             if (Asserts.Enabled && !(numImpactBytes <= short.MaxValue))
                 throw new InvalidOperationException("numImpactBytes<=short.MaxValue");
             // Like impacts plus a few vlongs, still way under the max short value
-            if (Asserts.Enabled && !(scratchOutput.Size() + sizeof(short) <= short.MaxValue))
+            if (Asserts.Enabled && !(scratchOutput.Count + sizeof(short) <= short.MaxValue))
                 throw new InvalidOperationException("scratchOutput.Count+sizeof(short)<=short.MaxValue");
-            docOut.WriteShort((short)(scratchOutput.Size() + sizeof(short)));
+            docOut.WriteShort((short)(scratchOutput.Count + sizeof(short)));
             docOut.WriteShort((short)numImpactBytes);
             scratchOutput.CopyTo(docOut);
             scratchOutput.Reset();
         }
         else
         {
-            docOut.WriteVLong(level1Output.Size());
-            level1End = docOut.GetFilePointer() + level1Output.Size();
+            docOut.WriteVLong(level1Output.Count);
+            level1End = docOut.FilePointer + level1Output.Count;
         }
 
         level1Output.CopyTo(docOut);
         level1Output.Reset();
-        if (Asserts.Enabled && !(docOut.GetFilePointer() == level1End))
-            throw new InvalidOperationException(docOut.GetFilePointer() + " " + level1End);
+        if (Asserts.Enabled && !(docOut.FilePointer == level1End))
+            throw new InvalidOperationException(docOut.FilePointer + " " + level1End);
     }
 
     internal static void WriteImpacts(IReadOnlyList<Impact> impacts, DataOutput @out)
@@ -557,12 +557,12 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         Impact previous = new Impact(0, 0);
         foreach (Impact impact in impacts)
         {
-            if (Asserts.Enabled && !(impact.freq > previous.freq))
+            if (Asserts.Enabled && !(impact.Freq > previous.Freq))
                 throw new InvalidOperationException("impact.freq>previous.freq");
-            if (Asserts.Enabled && !(LongUtils.CompareUnsigned(impact.norm, previous.norm) > 0))
+            if (Asserts.Enabled && !(LongUtils.CompareUnsigned(impact.Norm, previous.Norm) > 0))
                 throw new InvalidOperationException("Long.CompareUnsigned(impact.norm,previous.norm)>0");
-            int freqDelta = impact.freq - previous.freq - 1;
-            long normDelta = impact.norm - previous.norm - 1;
+            int freqDelta = impact.Freq - previous.Freq - 1;
+            long normDelta = impact.Norm - previous.Norm - 1;
             if (normDelta == 0)
             {
                 // most of time, norm only increases by 1, so we can fold everything in a single byte
@@ -584,16 +584,16 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     public override void FinishTerm(BlockTermState _state)
     {
         IntBlockTermState state = (IntBlockTermState)_state;
-        if (Asserts.Enabled && !(state.docFreq > 0))
+        if (Asserts.Enabled && !(state.DocFreq > 0))
             throw new InvalidOperationException("state.docFreq>0");
         // TODO: wasteful we are counting this (counting # docs
         // for this term) in two places?
-        if (Asserts.Enabled && !(state.docFreq == docCount))
-            throw new InvalidOperationException(state.docFreq + " vs " + docCount);
+        if (Asserts.Enabled && !(state.DocFreq == docCount))
+            throw new InvalidOperationException(state.DocFreq + " vs " + docCount);
         // docFreq == 1, don't write the single docid/freq to a separate file along with a pointer to
         // it.
         int singletonDocID;
-        if (state.docFreq == 1)
+        if (state.DocFreq == 1)
         {
             // pulse the singleton docid into the term dictionary, freq is implicitly totalTermFreq
             singletonDocID = docDeltaBuffer[0] - 1;
@@ -609,12 +609,12 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         {
             // totalTermFreq is just total number of positions(or payloads, or offsets)
             // associated with current term.
-            if (Asserts.Enabled && !(state.totalTermFreq != -1))
+            if (Asserts.Enabled && !(state.TotalTermFreq != -1))
                 throw new InvalidOperationException("state.totalTermFreq!=-1");
-            if (state.totalTermFreq > BlockSize)
+            if (state.TotalTermFreq > BlockSize)
             {
                 // record file offset for last pos in last block
-                lastPosBlockOffset = posOut.GetFilePointer() - posStartFP;
+                lastPosBlockOffset = posOut.FilePointer - posStartFP;
             }
             else
             {
@@ -693,11 +693,11 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             lastPosBlockOffset = -1;
         }
 
-        state.docStartFP = docStartFP;
-        state.posStartFP = posStartFP;
-        state.payStartFP = payStartFP;
-        state.singletonDocID = singletonDocID;
-        state.lastPosBlockOffset = lastPosBlockOffset;
+        state.DocStartFP = docStartFP;
+        state.PosStartFP = posStartFP;
+        state.PayStartFP = payStartFP;
+        state.SingletonDocID = singletonDocID;
+        state.LastPosBlockOffset = lastPosBlockOffset;
         docBufferUpto = 0;
         posBufferUpto = 0;
         lastDocID = -1;
@@ -710,43 +710,43 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         if (absolute)
         {
             lastState = EmptyState;
-            if (Asserts.Enabled && !(lastState.docStartFP == 0))
+            if (Asserts.Enabled && !(lastState.DocStartFP == 0))
                 throw new InvalidOperationException("lastState.docStartFP==0");
         }
 
-        if (lastState.singletonDocID != -1 && state.singletonDocID != -1 && state.docStartFP == lastState.docStartFP)
+        if (lastState.SingletonDocID != -1 && state.SingletonDocID != -1 && state.DocStartFP == lastState.DocStartFP)
         {
             // With runs of rare values such as ID fields, the increment of pointers in the docs file is
             // often 0.
             // Furthermore some ID schemes like auto-increment IDs or Flake IDs are monotonic, so we
             // encode the delta
             // between consecutive doc IDs to save space.
-            long delta = (long)state.singletonDocID - lastState.singletonDocID;
+            long delta = (long)state.SingletonDocID - lastState.SingletonDocID;
             @out.WriteVLong((BitUtil.ZigZagEncode(delta) << 1) | 0x01L);
         }
         else
         {
-            @out.WriteVLong((state.docStartFP - lastState.docStartFP) << 1);
-            if (state.singletonDocID != -1)
+            @out.WriteVLong((state.DocStartFP - lastState.DocStartFP) << 1);
+            if (state.SingletonDocID != -1)
             {
-                @out.WriteVInt(state.singletonDocID);
+                @out.WriteVInt(state.SingletonDocID);
             }
         }
 
         if (writePositions)
         {
-            @out.WriteVLong(state.posStartFP - lastState.posStartFP);
+            @out.WriteVLong(state.PosStartFP - lastState.PosStartFP);
             if (writePayloads || writeOffsets)
             {
-                @out.WriteVLong(state.payStartFP - lastState.payStartFP);
+                @out.WriteVLong(state.PayStartFP - lastState.PayStartFP);
             }
         }
 
         if (writePositions)
         {
-            if (state.lastPosBlockOffset != -1)
+            if (state.LastPosBlockOffset != -1)
             {
-                @out.WriteVLong(state.lastPosBlockOffset);
+                @out.WriteVLong(state.LastPosBlockOffset);
             }
         }
 
@@ -781,13 +781,13 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                     metaOut.WriteInt(maxImpactNumBytesAtLevel0);
                     metaOut.WriteInt(maxNumImpactsAtLevel1);
                     metaOut.WriteInt(maxImpactNumBytesAtLevel1);
-                    metaOut.WriteLong(docOut.GetFilePointer());
+                    metaOut.WriteLong(docOut.FilePointer);
                     if (posOut != null)
                     {
-                        metaOut.WriteLong(posOut.GetFilePointer());
+                        metaOut.WriteLong(posOut.FilePointer);
                         if (payOut != null)
                         {
-                            metaOut.WriteLong(payOut.GetFilePointer());
+                            metaOut.WriteLong(payOut.FilePointer);
                         }
                     }
 

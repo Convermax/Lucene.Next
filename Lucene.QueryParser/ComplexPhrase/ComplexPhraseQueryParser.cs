@@ -60,7 +60,7 @@ public class ComplexPhraseQueryParser : QueryParser
     {
         if (isPass2ResolvingPhrases)
         {
-            RewriteMethod oldMethod = GetMultiTermRewriteMethod();
+            RewriteMethod oldMethod = MultiTermRewriteMethod;
             try
             {
                 // Temporarily force BooleanQuery rewrite so that Parser will
@@ -72,12 +72,12 @@ public class ComplexPhraseQueryParser : QueryParser
                 // QueryParser is not guaranteed threadsafe anyway so this temporary
                 // state change should not
                 // present an issue
-                SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
+                MultiTermRewriteMethod = MultiTermQuery.ScoringBooleanRewrite;
                 return base.Parse(query);
             }
             finally
             {
-                SetMultiTermRewriteMethod(oldMethod);
+                MultiTermRewriteMethod = oldMethod;
             }
         }
 
@@ -117,7 +117,7 @@ public class ComplexPhraseQueryParser : QueryParser
         {
             try
             {
-                CheckPhraseClauseIsForSameField(term.Field());
+                CheckPhraseClauseIsForSameField(term.Field);
             }
             catch (Lucene.QueryParsers.Classic.ParseException pe)
             {
@@ -159,19 +159,19 @@ public class ComplexPhraseQueryParser : QueryParser
 
     protected override Query NewRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        RewriteMethod originalRewriteMethod = GetMultiTermRewriteMethod();
+        RewriteMethod originalRewriteMethod = MultiTermRewriteMethod;
         try
         {
             if (isPass2ResolvingPhrases)
             {
-                SetMultiTermRewriteMethod(MultiTermQuery.ScoringBooleanRewrite);
+                MultiTermRewriteMethod = MultiTermQuery.ScoringBooleanRewrite;
             }
 
             return base.NewRangeQuery(field, part1, part2, startInclusive, endInclusive);
         }
         finally
         {
-            SetMultiTermRewriteMethod(originalRewriteMethod);
+            MultiTermRewriteMethod = originalRewriteMethod;
         }
     }
 
@@ -247,23 +247,23 @@ public class ComplexPhraseQueryParser : QueryParser
             }
 
             BooleanQuery bq = (BooleanQuery)contents;
-            SpanQuery[] allSpanClauses = new SpanQuery[bq.Clauses().Count];
+            SpanQuery[] allSpanClauses = new SpanQuery[bq.Clauses.Count];
             // For all clauses e.g. one* two~
             int i = 0;
             foreach (BooleanClause clause in bq)
             {
                 // HashSet bclauseterms=new HashSet();
-                Query qc = clause.query;
+                Query qc = clause.Query;
                 // Rewrite this clause e.g one* becomes (one OR onerous)
                 qc = indexSearcher.Rewrite(qc);
-                if (clause.occur.Equals(Occur.MustNot))
+                if (clause.Occur.Equals(Occur.MustNot))
                 {
                     numNegatives++;
                 }
 
                 while (qc is BoostQuery)
                 {
-                    qc = ((BoostQuery)qc).GetQuery();
+                    qc = ((BoostQuery)qc).Query;
                 }
 
                 if (qc is BooleanQuery || qc is SynonymQuery)
@@ -295,7 +295,7 @@ public class ComplexPhraseQueryParser : QueryParser
                     if (qc is TermQuery)
                     {
                         TermQuery tq = (TermQuery)qc;
-                        allSpanClauses[i] = new SpanTermQuery(tq.GetTerm());
+                        allSpanClauses[i] = new SpanTermQuery(tq.Term);
                     }
                     else
                     {
@@ -319,7 +319,7 @@ public class ComplexPhraseQueryParser : QueryParser
             i = 0;
             foreach (BooleanClause clause in bq)
             {
-                if (!clause.occur.Equals(Occur.MustNot))
+                if (!clause.Occur.Equals(Occur.MustNot))
                 {
                     positiveClauses.Add(allSpanClauses[i]);
                 }
@@ -350,7 +350,7 @@ public class ComplexPhraseQueryParser : QueryParser
         private BooleanQuery Convert(SynonymQuery qc)
         {
             BooleanQuery.Builder bqb = new BooleanQuery.Builder();
-            foreach (Term t in qc.GetTerms())
+            foreach (Term t in qc.Terms)
             {
                 bqb.Add(new BooleanClause(new TermQuery(t), Occur.Should));
             }
@@ -365,16 +365,16 @@ public class ComplexPhraseQueryParser : QueryParser
             // For all clauses e.g. one* two~
             foreach (BooleanClause clause in qc)
             {
-                Query childQuery = clause.query;
+                Query childQuery = clause.Query;
                 while (childQuery is BoostQuery)
                 {
                     BoostQuery bq = (BoostQuery)childQuery;
-                    childQuery = bq.GetQuery();
+                    childQuery = bq.Query;
                 }
 
                 // select the list to which we will add these options
                 List<SpanQuery> chosenList = ors;
-                if (clause.occur == Occur.MustNot)
+                if (clause.Occur == Occur.MustNot)
                 {
                     chosenList = nots;
                 }
@@ -382,7 +382,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 if (childQuery is TermQuery)
                 {
                     TermQuery tq = (TermQuery)childQuery;
-                    SpanQuery stq = new SpanTermQuery(tq.GetTerm());
+                    SpanQuery stq = new SpanTermQuery(tq.Term);
                     chosenList.Add(stq);
                 }
                 else if (childQuery is BooleanQuery)
@@ -443,7 +443,7 @@ public class ComplexPhraseQueryParser : QueryParser
         public override int GetHashCode()
         {
             int prime = 31;
-            int result = ClassHash();
+            int result = ClassHash;
             result = prime * result + field.GetHashCode();
             result = prime * result + phrasedQueryStringContents.GetHashCode();
             result = prime * result + slopFactor;

@@ -65,10 +65,10 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     public override void StartField(FieldInfo info, int numTerms, bool positions, bool offsets, bool payloads)
     {
         Write(field);
-        Write(Convert.ToString(info.number, CultureInfo.InvariantCulture));
+        Write(Convert.ToString(info.Number, CultureInfo.InvariantCulture));
         NewLine();
         Write(Fieldname);
-        Write(info.name);
+        Write(info.Name);
         NewLine();
         Write(Fieldpositions);
         Write(JavaText.Format(positions));
@@ -111,7 +111,7 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
                 Write(Payload);
                 if (payload != null)
                 {
-                    if (Asserts.Enabled && !(payload.length > 0))
+                    if (Asserts.Enabled && !(payload.Length > 0))
                         throw new InvalidOperationException("payload.length>0");
                     Write(payload);
                 }
@@ -170,8 +170,5 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
         SimpleTextUtil.WriteNewline(@out);
     }
 
-    public override long RamBytesUsed()
-    {
-        return scratch.Get().bytes.Length;
-    }
+    public override long RamBytesUsed => scratch.Get().Bytes.Length;
 }

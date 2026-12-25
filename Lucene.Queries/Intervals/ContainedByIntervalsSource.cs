@@ -39,7 +39,7 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
 
             while (a.NextInterval() != IntervalIterator.NoMoreIntervals)
             {
-                while (b.End() < a.End())
+                while (b.End < a.End)
                 {
                     if (b.NextInterval() == IntervalIterator.NoMoreIntervals)
                     {
@@ -48,9 +48,9 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
                     }
                 }
 
-                if (b.Start() <= a.Start())
+                if (b.Start <= a.Start)
                 {
-                    return a.Start();
+                    return a.Start;
                 }
             }
 
@@ -67,15 +67,9 @@ internal class ContainedByIntervalsSource : ConjunctionIntervalsSource
         return new ConjunctionMatchesIterator(it, new List<IIntervalMatchesIterator> { subs[0] });
     }
 
-    public override int MinExtent()
-    {
-        return small.MinExtent();
-    }
+    public override int MinExtent => small.MinExtent;
 
-    public override int MaxExtent()
-    {
-        return small.MaxExtent();
-    }
+    public override int MaxExtent => small.MaxExtent;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

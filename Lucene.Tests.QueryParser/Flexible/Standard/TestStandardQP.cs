@@ -30,7 +30,7 @@ public class TestStandardQP : QueryParserTestBase
         if (a == null)
             a = new MockAnalyzer(Random(), MockTokenizer.Simple, true);
         StandardQueryParser qp = new StandardQueryParser(a);
-        qp.SetDefaultOperator(Operator.Or);
+        qp.DefaultOperator = Operator.Or;
         return qp;
     }
 
@@ -69,7 +69,7 @@ public class TestStandardQP : QueryParserTestBase
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.SetDefaultOperator(Operator.Or);
+        qp.DefaultOperator = Operator.Or;
     }
 
     public override void SetDefaultOperatorAND(ICommonQueryParserConfiguration cqpC)
@@ -77,7 +77,7 @@ public class TestStandardQP : QueryParserTestBase
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.SetDefaultOperator(Operator.And);
+        qp.DefaultOperator = Operator.And;
     }
 
     public override void SetAutoGeneratePhraseQueries(ICommonQueryParserConfiguration cqpC, bool value)
@@ -90,7 +90,7 @@ public class TestStandardQP : QueryParserTestBase
         if (Asserts.Enabled && !((cqpC is StandardQueryParser)))
             throw new InvalidOperationException("(cqpCisStandardQueryParser)");
         StandardQueryParser qp = (StandardQueryParser)(cqpC);
-        qp.GetDateResolutionMap().Put(field, value);
+        qp.DateResolutionMap.Put(field, value);
     }
 
     public override void TestOperatorVsWhitespace()
@@ -154,11 +154,11 @@ public class TestStandardQP : QueryParserTestBase
     {
         StandardQueryParser qp = GetParser(new MockAnalyzer(Random()));
         // make sure OR is the default:
-        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.DefaultOperator);
         SetDefaultOperatorAND(qp);
-        AssertEquals(StandardQueryConfigHandler.Operator.And, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.And, qp.DefaultOperator);
         SetDefaultOperatorOR(qp);
-        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.GetDefaultOperator());
+        AssertEquals(StandardQueryConfigHandler.Operator.Or, qp.DefaultOperator);
     }
 
     public override void TestNewFieldQuery()

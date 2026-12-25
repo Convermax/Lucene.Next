@@ -12,8 +12,8 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
     {
         LongPair hash = new LongPair();
         MinHashFilter.Murmurhash3_x64_128(MinHashFilter.GetBytes(0), 0, 4, 0, hash);
-        AssertEquals(-3485513579396041028L, hash.val1);
-        AssertEquals(6383328099726337777L, hash.val2);
+        AssertEquals(-3485513579396041028L, hash.Val1);
+        AssertEquals(6383328099726337777L, hash.Val2);
     }
 
     public virtual void TestStringHash()
@@ -21,18 +21,18 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         LongPair hash = new LongPair();
         byte[] bytes = "woof woof woof woof woof".GetBytes(StandardCharsets.Utf16le);
         MinHashFilter.Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
-        AssertEquals(7638079586852243959L, hash.val1);
-        AssertEquals(4378804943379391304L, hash.val2);
+        AssertEquals(7638079586852243959L, hash.Val1);
+        AssertEquals(4378804943379391304L, hash.Val2);
     }
 
     public virtual void TestSimpleOrder()
     {
         LongPair hash1 = new LongPair();
-        hash1.val1 = 1;
-        hash1.val2 = 2;
+        hash1.Val1 = 1;
+        hash1.Val2 = 2;
         LongPair hash2 = new LongPair();
-        hash2.val1 = 2;
-        hash2.val2 = 1;
+        hash2.Val1 = 2;
+        hash2.Val2 = 1;
         if (Asserts.Enabled && !(hash1.CompareTo(hash2) > 0))
             throw new InvalidOperationException("(hash1.CompareTo(hash2)>0)");
     }
@@ -320,6 +320,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     private bool IsLessThan(LongPair hash1, LongPair hash2)
     {
-        return MinHashFilter.IsLessThanUnsigned(hash1.val2, hash2.val2) || hash1.val2 == hash2.val2 && MinHashFilter.IsLessThanUnsigned(hash1.val1, hash2.val1);
+        return MinHashFilter.IsLessThanUnsigned(hash1.Val2, hash2.Val2) || hash1.Val2 == hash2.Val2 && MinHashFilter.IsLessThanUnsigned(hash1.Val1, hash2.Val1);
     }
 }

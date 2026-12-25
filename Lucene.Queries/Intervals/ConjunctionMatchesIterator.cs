@@ -24,48 +24,48 @@ internal class ConjunctionMatchesIterator : IIntervalMatchesIterator
         return iterator.NextInterval() != IntervalIterator.NoMoreIntervals;
     }
 
-    public virtual int StartPosition()
-    {
-        return iterator.Start();
-    }
+    public virtual int StartPosition => iterator.Start;
 
-    public virtual int EndPosition()
-    {
-        return iterator.End();
-    }
+    public virtual int EndPosition => iterator.End;
 
-    public virtual int StartOffset()
+    public virtual int StartOffset
     {
-        int start = int.MaxValue;
-        foreach (IMatchesIterator s in subs)
+        get
         {
-            int v = s.StartOffset();
-            if (v == -1)
+            int start = int.MaxValue;
+            foreach (IMatchesIterator s in subs)
             {
-                return -1;
+                int v = s.StartOffset;
+                if (v == -1)
+                {
+                    return -1;
+                }
+
+                start = Math.Min(start, v);
             }
 
-            start = Math.Min(start, v);
+            return start;
         }
-
-        return start;
     }
 
-    public virtual int EndOffset()
+    public virtual int EndOffset
     {
-        int end = -1;
-        foreach (IMatchesIterator s in subs)
+        get
         {
-            int v = s.EndOffset();
-            if (v == -1)
+            int end = -1;
+            foreach (IMatchesIterator s in subs)
             {
-                return -1;
+                int v = s.EndOffset;
+                if (v == -1)
+                {
+                    return -1;
+                }
+
+                end = Math.Max(end, v);
             }
 
-            end = Math.Max(end, v);
+            return end;
         }
-
-        return end;
     }
 
     public virtual IMatchesIterator GetSubMatches()
@@ -85,20 +85,17 @@ internal class ConjunctionMatchesIterator : IIntervalMatchesIterator
         return MatchesUtils.Disjunction(subMatches);
     }
 
-    public virtual Query GetQuery()
+    public virtual Query Query
     {
-        throw new NotSupportedException();
+        get
+        {
+            throw new NotSupportedException();
+        }
     }
 
-    public virtual int Gaps()
-    {
-        return iterator.Gaps();
-    }
+    public virtual int Gaps => iterator.Gaps;
 
-    public virtual int Width()
-    {
-        return iterator.Width();
-    }
+    public virtual int Width => iterator.Width;
 
     internal class SingletonMatchesIterator : FilterMatchesIterator
     {

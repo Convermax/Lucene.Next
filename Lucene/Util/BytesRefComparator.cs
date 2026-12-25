@@ -18,17 +18,17 @@ public abstract class BytesRefComparator : IComparer<BytesRef>
 
         internal override int ByteAt(BytesRef @ref, int i)
         {
-            if (@ref.length <= i)
+            if (@ref.Length <= i)
             {
                 return -1;
             }
 
-            return @ref.bytes[@ref.offset + i] & 0xFF;
+            return @ref.Bytes[@ref.Offset + i] & 0xFF;
         }
 
         public override int Compare(BytesRef o1, BytesRef o2, int k)
         {
-            return Arrays.CompareUnsigned(o1.bytes, o1.offset + k, o1.offset + o1.length, o2.bytes, o2.offset + k, o2.offset + o2.length);
+            return Arrays.CompareUnsigned(o1.Bytes, o1.Offset + k, o1.Offset + o1.Length, o2.Bytes, o2.Offset + k, o2.Offset + o2.Length);
         }
     }
 

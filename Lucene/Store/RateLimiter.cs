@@ -10,14 +10,10 @@ namespace Lucene.Store;
 public abstract class RateLimiter
 {
     /// <summary>
-    /// Sets an updated MB per second rate limit. A subclass is allowed to perform dynamic updates of
+    /// Gets or sets an updated MB per second rate limit. A subclass is allowed to perform dynamic updates of
     /// the rate limit during use.
     /// </summary>
-    public abstract void SetMBPerSec(double mbPerSec);
-    /// <summary>
-    /// The current MB per second rate limit.
-    /// </summary>
-    public abstract double GetMBPerSec();
+    public abstract double MBPerSec { get; set; }
     /// <summary>
     /// <para>
     /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
@@ -34,7 +30,7 @@ public abstract class RateLimiter
     /// the lifetime of the RateLimiter. Users are advised to refresh their local values with calls to
     /// this method to ensure consistency.
     /// </summary>
-    public abstract long GetMinPauseCheckBytes();
+    public abstract long MinPauseCheckBytes { get; }
     /// <summary>
     /// Simple class to rate limit IO.
     /// </summary>
@@ -49,35 +45,28 @@ public abstract class RateLimiter
         /// </summary>
         public SimpleRateLimiter(double mbPerSec)
         {
-            SetMBPerSec(mbPerSec);
+            MBPerSec = mbPerSec;
             lastNS = JavaSystem.NanoTime();
         }
 
-        /// <summary>
-        /// Sets an updated mb per second rate limit.
-        /// </summary>
-        public override void SetMBPerSec(double mbPerSec)
-        {
-            Volatile.Write(ref this.mbPerSec, mbPerSec);
-            Volatile.Write(ref minPauseCheckBytes, (long)((MinPauseCheckMsec / 1000.0) * mbPerSec * 1024 * 1024));
-        }
-
-        public override long GetMinPauseCheckBytes()
-        {
-            return Volatile.Read(ref minPauseCheckBytes);
-        }
+        public override long MinPauseCheckBytes => Volatile.Read(ref minPauseCheckBytes);
 
         /// <summary>
-        /// The current mb per second rate limit.
+        /// Gets or sets an updated mb per second rate limit.
         /// </summary>
-        public override double GetMBPerSec()
+        public override double MBPerSec
         {
-            return Volatile.Read(ref this.mbPerSec);
+            get => Volatile.Read(ref this.mbPerSec);
+            set
+            {
+                Volatile.Write(ref this.mbPerSec, value);
+                Volatile.Write(ref minPauseCheckBytes, (long)((MinPauseCheckMsec / 1000.0) * value * 1024 * 1024));
+            }
         }
 
         /// <summary>
         /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target. Be sure to
-        /// only call this method when bytes &gt; <see cref="GetMinPauseCheckBytes"/>, otherwise it will pause
+        /// only call this method when bytes &gt; <see cref="MinPauseCheckBytes"/>, otherwise it will pause
         /// way too long!
         /// </summary>
         /// <returns>the pause time in nano seconds</returns>

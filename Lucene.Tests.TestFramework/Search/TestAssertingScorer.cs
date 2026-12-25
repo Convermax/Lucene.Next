@@ -13,8 +13,8 @@ public class TestAssertingScorer : LuceneTestCase
     public virtual void TestTwoPhaseDocIDRunEndDelegates()
     {
         TwoPhaseIterator asserting = Wrap(new DelegateRunEndTwoPhase(20, (_) => 10));
-        AssertEquals(0, asserting.Approximation().NextDoc());
-        AssertEquals(10, asserting.DocIDRunEnd());
+        AssertEquals(0, asserting.Approximation.NextDoc());
+        AssertEquals(10, asserting.DocIDRunEnd);
     }
 
     /// <summary>
@@ -23,8 +23,8 @@ public class TestAssertingScorer : LuceneTestCase
     public virtual void TestTwoPhaseDocIDRunEndConservativeDefault()
     {
         TwoPhaseIterator asserting = Wrap(new AllMatchesTwoPhase(20));
-        AssertEquals(0, asserting.Approximation().NextDoc());
-        AssertEquals(asserting.Approximation().DocID(), asserting.DocIDRunEnd());
+        AssertEquals(0, asserting.Approximation.NextDoc());
+        AssertEquals(asserting.Approximation.DocID, asserting.DocIDRunEnd);
     }
 
     /// <summary>
@@ -32,9 +32,9 @@ public class TestAssertingScorer : LuceneTestCase
     /// </summary>
     public virtual void TestTwoPhaseDocIDRunEndBelowCurrentDocTrips()
     {
-        TwoPhaseIterator asserting = Wrap(new DelegateRunEndTwoPhase(20, (tpi) => tpi.Approximation().DocID() - 1));
-        AssertEquals(0, asserting.Approximation().NextDoc());
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => asserting.DocIDRunEnd());
+        TwoPhaseIterator asserting = Wrap(new DelegateRunEndTwoPhase(20, (tpi) => tpi.Approximation.DocID - 1));
+        AssertEquals(0, asserting.Approximation.NextDoc());
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => _ = asserting.DocIDRunEnd);
     }
 
     private sealed class DelegateRunEndTwoPhase : AllMatchesTwoPhase
@@ -46,10 +46,7 @@ public class TestAssertingScorer : LuceneTestCase
             this.runEnd = runEnd;
         }
 
-        public override int DocIDRunEnd()
-        {
-            return runEnd(this);
-        }
+        public override int DocIDRunEnd => runEnd(this);
     }
 
     private class AllMatchesTwoPhase : TwoPhaseIterator
@@ -63,15 +60,12 @@ public class TestAssertingScorer : LuceneTestCase
             return true;
         }
 
-        public override float MatchCost()
-        {
-            return 1F;
-        }
+        public override float MatchCost => 1F;
     }
 
     private static TwoPhaseIterator Wrap(TwoPhaseIterator tpi)
     {
         Scorer scorer = new ConstantScoreScorer(1F, ScoreMode.CompleteNoScores, tpi);
-        return AssertingScorer.Wrap(scorer, false, false).TwoPhaseIterator();
+        return AssertingScorer.Wrap(scorer, false, false).GetTwoPhaseIterator();
     }
 }

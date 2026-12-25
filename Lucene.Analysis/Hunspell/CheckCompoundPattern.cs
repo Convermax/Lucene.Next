@@ -37,7 +37,7 @@ internal class CheckCompoundPattern
     {
         if (IsNonAffixedPattern(endChars))
         {
-            if (!CharsMatch(word, breakPos - rootBefore.word.length, rootBefore.word))
+            if (!CharsMatch(word, breakPos - rootBefore.Word.Length, rootBefore.Word))
             {
                 return false;
             }
@@ -49,7 +49,7 @@ internal class CheckCompoundPattern
 
         if (IsNonAffixedPattern(beginChars))
         {
-            if (!CharsMatch(word, breakPos, rootAfter.word))
+            if (!CharsMatch(word, breakPos, rootAfter.Word))
             {
                 return false;
             }
@@ -82,7 +82,7 @@ internal class CheckCompoundPattern
     {
         foreach (char flag in flags)
         {
-            if (!dictionary.HasFlag(root.entryId, flag))
+            if (!dictionary.HasFlag(root.EntryId, flag))
             {
                 return false;
             }
@@ -95,7 +95,7 @@ internal class CheckCompoundPattern
     {
         if (replacement != null && CharsMatch(word, breakPos, CharBuffer.Wrap(replacement)))
         {
-            return new CharsRef(new string(word.chars, 0, word.offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.length));
+            return new CharsRef(new string(word.Chars, 0, word.Offset + breakPos) + endChars + beginChars + word.SubSequence(breakPos + replacement.Length, word.Length));
         }
 
         return null;
@@ -109,14 +109,14 @@ internal class CheckCompoundPattern
     private static bool CharsMatch(CharsRef word, int offset, ICharSequence pattern)
     {
         int len = pattern.Length;
-        if (word.length - offset < len || offset < 0 || offset > word.length)
+        if (word.Length - offset < len || offset < 0 || offset > word.Length)
         {
             return false;
         }
 
         for (int i = 0; i < len; i++)
         {
-            if (word.chars[word.offset + offset + i] != pattern.CharAt(i))
+            if (word.Chars[word.Offset + offset + i] != pattern.CharAt(i))
             {
                 return false;
             }

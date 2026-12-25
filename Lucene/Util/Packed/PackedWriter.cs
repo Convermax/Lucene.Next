@@ -17,17 +17,14 @@ internal sealed class PackedWriter : PackedInts.Writer
         this.format = format;
         encoder = BulkOperation.Of(format, bitsPerValue);
         iterations = encoder.ComputeIterations(valueCount, mem);
-        nextBlocks = new byte[iterations * encoder.ByteBlockCount()];
-        nextValues = new long[iterations * encoder.ByteValueCount()];
+        nextBlocks = new byte[iterations * encoder.ByteBlockCount];
+        nextValues = new long[iterations * encoder.ByteValueCount];
         off = 0;
         written = 0;
         finished = false;
     }
 
-    protected internal override PackedInts.Format GetFormat()
-    {
-        return format;
-    }
+    protected internal override PackedInts.Format Format => format;
 
     public override void Add(long v)
     {
@@ -68,14 +65,11 @@ internal sealed class PackedWriter : PackedInts.Writer
     private void Flush()
     {
         encoder.Encode(nextValues, 0, nextBlocks, 0, iterations);
-        int blockCount = (int)format.ByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
+        int blockCount = (int)format.GetByteCount(PackedInts.VersionCurrent, off, bitsPerValue);
         @out.WriteBytes(nextBlocks, blockCount);
         Arrays.Fill(nextValues, 0L);
         off = 0;
     }
 
-    public override int Ord()
-    {
-        return written - 1;
-    }
+    public override int Ord => written - 1;
 }

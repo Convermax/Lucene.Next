@@ -25,7 +25,7 @@ namespace Lucene.Util;
 /// </para>
 /// <list type="bullet">
 /// <item><description><c>Get(int)</c> returns <c>true</c> if doc is LIVE (bit IS set in liveDocs)</description></item>
-/// <item><description><c>DeletedDocsIterator()</c> iterates documents where bit is NOT set in liveDocs</description></item>
+/// <item><description><c>GetDeletedDocsIterator()</c> iterates documents where bit is NOT set in liveDocs</description></item>
 /// </list>
 /// <para>
 /// <b>Immutability:</b> This class is immutable once constructed. Instances are typically created
@@ -46,20 +46,20 @@ public sealed class DenseLiveDocs : ILiveDocs
     /// <param name = "liveDocs">bit set where set bits represent LIVE documents</param>
     /// <param name = "maxDoc">the maximum document ID (exclusive)</param>
     /// <returns>a new builder instance</returns>
-    public static BuilderClass Builder(FixedBitSet liveDocs, int maxDoc)
+    public static Builder CreateBuilder(FixedBitSet liveDocs, int maxDoc)
     {
-        return new BuilderClass(liveDocs, maxDoc);
+        return new Builder(liveDocs, maxDoc);
     }
 
     /// <summary>
     /// Builder for creating DenseLiveDocs instances with optional pre-computed deleted count.
     /// </summary>
-    public sealed class BuilderClass
+    public sealed class Builder
     {
         private readonly FixedBitSet liveDocs;
         private readonly int maxDoc;
         private int? deletedCount;
-        public BuilderClass(FixedBitSet liveDocs, int maxDoc)
+        public Builder(FixedBitSet liveDocs, int maxDoc)
         {
             this.liveDocs = liveDocs;
             this.maxDoc = maxDoc;
@@ -70,7 +70,7 @@ public sealed class DenseLiveDocs : ILiveDocs
         /// </summary>
         /// <param name = "deletedCount">the number of deleted documents</param>
         /// <returns>this builder</returns>
-        public BuilderClass WithDeletedCount(int deletedCount)
+        public Builder WithDeletedCount(int deletedCount)
         {
             this.deletedCount = deletedCount;
             return this;
@@ -97,7 +97,7 @@ public sealed class DenseLiveDocs : ILiveDocs
 
     private DenseLiveDocs(FixedBitSet liveDocs, int maxDoc, int deletedCount)
     {
-        if (Asserts.Enabled && !(liveDocs.Length() >= maxDoc))
+        if (Asserts.Enabled && !(liveDocs.Length >= maxDoc))
             throw new InvalidOperationException("liveDocs.Length()>=maxDoc");
         this.maxDoc = maxDoc;
         this.liveDocs = liveDocs;
@@ -109,10 +109,7 @@ public sealed class DenseLiveDocs : ILiveDocs
         return liveDocs[index];
     }
 
-    public int Length()
-    {
-        return maxDoc;
-    }
+    public int Length => maxDoc;
 
     /// <summary>
     /// <para>
@@ -145,45 +142,39 @@ public sealed class DenseLiveDocs : ILiveDocs
         // beyond maxDoc.
         // The mask is bounded on maxDoc rather than on liveDocs.length(): the backing bit set is only
         // required to be at least maxDoc long, and bits beyond maxDoc are not part of this Bits.
-        int length = Math.Min(bitSet.Length(), maxDoc - offset);
+        int length = Math.Min(bitSet.Length, maxDoc - offset);
         if (length >= 0)
         {
             FixedBitSet.AndRange(liveDocs, offset, bitSet, 0, length);
         }
 
-        if (length < bitSet.Length() && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
+        if (length < bitSet.Length && bitSet.NextSetBit(Math.Max(0, length)) != DocIdSetIterator.NoMoreDocs)
         {
             throw new ArgumentException("Some bits are set beyond the end of live docs");
         }
     }
 
-    public DocIdSetIterator LiveDocsIterator()
+    public DocIdSetIterator GetLiveDocsIterator()
     {
         return new BitSetIterator(liveDocs, maxDoc - deletedCount);
     }
 
-    public DocIdSetIterator DeletedDocsIterator()
+    public DocIdSetIterator GetDeletedDocsIterator()
     {
         return new FilteredDocIdSetIterator(maxDoc, deletedCount, (doc) => !liveDocs[doc]);
     }
 
-    public int DeletedCount()
-    {
-        return deletedCount;
-    }
+    public int DeletedCount => deletedCount;
 
     /// <summary>
     /// Returns the memory usage in bytes.
     /// </summary>
     /// <returns>estimated memory usage in bytes</returns>
-    public long RamBytesUsed()
-    {
-        return liveDocs.RamBytesUsed();
-    }
+    public long RamBytesUsed => liveDocs.RamBytesUsed;
 
     public override string ToString()
     {
-        return "DenseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount() + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount() / maxDoc) + ")";
+        return "DenseLiveDocs(maxDoc=" + maxDoc + ", deleted=" + DeletedCount + ", deletionRate=" + String.Format(Locale.Root, "{0:F2}%", 100.0 * DeletedCount / maxDoc) + ")";
     }
 
     public bool this[int index]

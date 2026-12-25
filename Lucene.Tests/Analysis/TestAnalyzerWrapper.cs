@@ -9,8 +9,8 @@ public class TestAnalyzerWrapper : LuceneTestCase
     {
         AtomicBoolean sourceCalled = new AtomicBoolean(false);
         Analyzer analyzer = new AnonymousAnalyzer(sourceCalled);
-        Analyzer wrapped = new AnonymousAnalyzerWrapper(analyzer.GetReuseStrategy(), analyzer);
-        using (TokenStream ts = wrapped.TokenStream("", "text"))
+        Analyzer wrapped = new AnonymousAnalyzerWrapper(analyzer.ReuseStrategy, analyzer);
+        using (TokenStream ts = wrapped.GetTokenStream("", "text"))
         {
             if (Asserts.Enabled && !(ts != null))
                 throw new InvalidOperationException("ts!=null");
@@ -44,7 +44,7 @@ public class TestAnalyzerWrapper : LuceneTestCase
 
         protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)
         {
-            return new TokenStreamComponents(components.GetSource(), new LowerCaseFilter(components.GetTokenStream()));
+            return new TokenStreamComponents(components.Source, new LowerCaseFilter(components.GetTokenStream()));
         }
 
         private readonly Analyzer analyzer;

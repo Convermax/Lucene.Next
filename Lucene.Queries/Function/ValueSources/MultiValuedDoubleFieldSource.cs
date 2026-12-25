@@ -28,14 +28,11 @@ public class MultiValuedDoubleFieldSource : DoubleFieldSource
         return new SortedNumericSortField(field, SortFieldType.Double, reverse, selector, missingValue);
     }
 
-    public override string Description()
-    {
-        return "double(" + field + ',' + selector.Name() + ')';
-    }
+    public override string Description => "double(" + this.field + ',' + selector.Name() + ')';
 
     protected override NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader(), field);
+        SortedNumericDocValues sortedDv = Index.DocValues.GetSortedNumeric(readerContext.Reader, field);
         return SortedNumericSelector.Wrap(sortedDv, selector, SortFieldType.Double);
     }
 

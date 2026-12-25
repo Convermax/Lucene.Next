@@ -105,7 +105,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override bool IsIndexTerm(BytesRef term, TermStats stats)
         {
-            if (stats.docFreq >= docFreqThresh || count >= interval)
+            if (stats.DocFreq >= docFreqThresh || count >= interval)
             {
                 count = 1;
                 return true;
@@ -125,16 +125,16 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
     public VariableGapTermsIndexWriter(SegmentWriteState state, IndexTermSelector policy)
     {
-        fieldInfos = state.fieldInfos;
+        fieldInfos = state.FieldInfos;
         this.policy = policy;
-        string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsMetaExtension);
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsIndexExtension);
+        string metaFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, TermsMetaExtension);
+        string indexFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, TermsIndexExtension);
         try
         {
-            metaOut = state.directory.CreateOutput(metaFileName, state.context);
-            @out = state.directory.CreateOutput(indexFileName, state.context);
-            CodecUtil.WriteIndexHeader(metaOut, MetaCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            metaOut = state.Directory.CreateOutput(metaFileName, state.Context);
+            @out = state.Directory.CreateOutput(indexFileName, state.Context);
+            CodecUtil.WriteIndexHeader(metaOut, MetaCodecName, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
         }
         catch (Exception t)
         {
@@ -159,18 +159,18 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         // As long as codec sorts terms in unicode codepoint
         // order, we can safely strip off the non-distinguishing
         // suffix to save RAM in the loaded terms index.
-        int idxTermOffset = indexedTerm.offset;
-        int priorTermOffset = priorTerm.offset;
-        int limit = Math.Min(priorTerm.length, indexedTerm.length);
+        int idxTermOffset = indexedTerm.Offset;
+        int priorTermOffset = priorTerm.Offset;
+        int limit = Math.Min(priorTerm.Length, indexedTerm.Length);
         for (int byteIdx = 0; byteIdx < limit; byteIdx++)
         {
-            if (priorTerm.bytes[priorTermOffset + byteIdx] != indexedTerm.bytes[idxTermOffset + byteIdx])
+            if (priorTerm.Bytes[priorTermOffset + byteIdx] != indexedTerm.Bytes[idxTermOffset + byteIdx])
             {
                 return byteIdx + 1;
             }
         }
 
-        return Math.Min(1 + priorTerm.length, indexedTerm.length);
+        return Math.Min(1 + priorTerm.Length, indexedTerm.Length);
     }
 
     private class FSTFieldWriter : FieldWriter
@@ -186,7 +186,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         {
             this.pclass = pclass;
             this.fieldInfo = fieldInfo;
-            fstOutputs = PositiveIntOutputs.GetSingleton();
+            fstOutputs = PositiveIntOutputs.Singleton;
             fstCompiler = new FSTCompiler.Builder<Long>(FST.InputType.Byte1, fstOutputs).Build();
             // System.out.println("VGW: field=" + fieldInfo.name);
             // Always put empty string in
@@ -215,7 +215,7 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
         private readonly IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
         public override void Add(BytesRef text, TermStats stats, long termsFilePointer)
         {
-            if (text.length == 0)
+            if (text.Length == 0)
             {
                 // We already added empty string in ctor
                 if (Asserts.Enabled && !(termsFilePointer == startTermsFilePointer))
@@ -223,15 +223,15 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
                 return;
             }
 
-            int lengthSave = text.length;
-            text.length = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
+            int lengthSave = text.Length;
+            text.Length = this.pclass.IndexedTermPrefixLength(lastTerm.Get(), text);
             try
             {
                 fstCompiler.Add(Util.Fst.Util.ToIntsRef(text, scratchIntsRef), termsFilePointer);
             }
             finally
             {
-                text.length = lengthSave;
+                text.Length = lengthSave;
             }
 
             lastTerm.CopyBytes(text);
@@ -239,11 +239,11 @@ public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 
         public override void Finish(long termsFilePointer)
         {
-            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
+            fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.FSTReader);
             if (fst != null)
             {
-                this.pclass.metaOut.WriteInt(fieldInfo.number);
-                this.pclass.metaOut.WriteVLong(this.pclass.@out.GetFilePointer());
+                this.pclass.metaOut.WriteInt(fieldInfo.Number);
+                this.pclass.metaOut.WriteVLong(this.pclass.@out.FilePointer);
                 fst.Save(this.pclass.metaOut, this.pclass.@out);
             }
         }

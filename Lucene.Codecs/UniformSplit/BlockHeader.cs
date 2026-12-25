@@ -71,64 +71,40 @@ public class BlockHeader : IAccountable
     /// <summary>
     /// </summary>
     /// <returns>The number of lines in the block.</returns>
-    public virtual int GetLinesCount()
-    {
-        return linesCount;
-    }
+    public virtual int LinesCount => linesCount;
 
     /// <summary>
     /// </summary>
     /// <returns>The index of the middle line of the block.</returns>
-    public virtual int GetMiddleLineIndex()
-    {
-        return middleLineIndex;
-    }
+    public virtual int MiddleLineIndex => middleLineIndex;
 
     /// <summary>
     /// </summary>
     /// <returns>The offset to the middle line of the block, relative to the block start.</returns>
-    public virtual int GetMiddleLineOffset()
-    {
-        return middleLineOffset;
-    }
+    public virtual int MiddleLineOffset => middleLineOffset;
 
     /// <summary>
     /// </summary>
     /// <returns>The offset to the details region of the block (the term states), relative to the block
     ///     start.</returns>
-    public virtual int GetTermStatesBaseOffset()
-    {
-        return termStatesBaseOffset;
-    }
+    public virtual int TermStatesBaseOffset => termStatesBaseOffset;
 
     /// <summary>
     /// </summary>
     /// <returns>The file pointer to the docs of the first term with docs in the block.</returns>
-    public virtual long GetBaseDocsFP()
-    {
-        return baseDocsFP;
-    }
+    public virtual long BaseDocsFP => baseDocsFP;
 
     /// <summary>
     /// </summary>
     /// <returns>The file pointer to the positions of the first term with positions in the block.</returns>
-    public virtual long GetBasePositionsFP()
-    {
-        return basePositionsFP;
-    }
+    public virtual long BasePositionsFP => basePositionsFP;
 
     /// <summary>
     /// </summary>
     /// <returns>The file pointer to the payloads of the first term with payloads in the block.</returns>
-    public virtual long GetBasePayloadsFP()
-    {
-        return basePayloadsFP;
-    }
+    public virtual long BasePayloadsFP => basePayloadsFP;
 
-    public virtual long RamBytesUsed()
-    {
-        return RamUsage;
-    }
+    public virtual long RamBytesUsed => RamUsage;
 
     /// <summary>
     /// Reads/writes block header.

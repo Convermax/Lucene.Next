@@ -93,7 +93,7 @@ public class LatLonShape
         foreach (Tessellator.Triangle t in tessellation)
         {
             ShapeField.DecodedTriangle dt = new ShapeField.DecodedTriangle();
-            dt.type = ShapeField.DecodedTriangle.TYPE.Triangle;
+            dt.Type = ShapeField.DecodedTriangle.TYPE.Triangle;
             dt.SetValues(t.GetEncodedX(0), t.GetEncodedY(0), t.IsEdgefromPolygon(0), t.GetEncodedX(1), t.GetEncodedY(1), t.IsEdgefromPolygon(0), t.GetEncodedX(2), t.GetEncodedY(2), t.IsEdgefromPolygon(2));
             triangles.Add(dt);
         }
@@ -106,7 +106,7 @@ public class LatLonShape
     /// </summary>
     public static Field[] CreateIndexableFields(string fieldName, Line line)
     {
-        int numPoints = line.NumPoints();
+        int numPoints = line.NumPoints;
         Field[] fields = new Field[numPoints - 1];
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
@@ -122,13 +122,13 @@ public class LatLonShape
     /// </summary>
     public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Line line)
     {
-        int numPoints = line.NumPoints();
+        int numPoints = line.NumPoints;
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(numPoints - 1);
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-            t.type = ShapeField.DecodedTriangle.TYPE.Line;
+            t.Type = ShapeField.DecodedTriangle.TYPE.Line;
             t.SetValues(EncodeLongitude(line.GetLon(i)), EncodeLatitude(line.GetLat(i)), true, EncodeLongitude(line.GetLon(j)), EncodeLatitude(line.GetLat(j)), true, EncodeLongitude(line.GetLon(i)), EncodeLatitude(line.GetLat(i)), true);
             triangles.Add(t);
         }
@@ -154,7 +154,7 @@ public class LatLonShape
     {
         IList<ShapeField.DecodedTriangle> triangles = new List<ShapeField.DecodedTriangle>(1);
         ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
-        t.type = ShapeField.DecodedTriangle.TYPE.Point;
+        t.Type = ShapeField.DecodedTriangle.TYPE.Point;
         t.SetValues(EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true, EncodeLongitude(lon), EncodeLatitude(lat), true);
         triangles.Add(t);
         return new LatLonShapeDocValuesField(fieldName, triangles);
@@ -185,10 +185,10 @@ public class LatLonShape
         byte[] scratch = new byte[7 * sizeof(int)];
         foreach (Field f in indexableFields)
         {
-            BytesRef br = f.BinaryValue();
-            if (Asserts.Enabled && !(br.length == 7 * ShapeField.Bytes))
+            BytesRef br = f.BinaryValue;
+            if (Asserts.Enabled && !(br.Length == 7 * ShapeField.Bytes))
                 throw new InvalidOperationException("br.length==7*ShapeField.BYTES");
-            Array.Copy(br.bytes, br.offset, scratch, 0, 7 * ShapeField.Bytes);
+            Array.Copy(br.Bytes, br.Offset, scratch, 0, 7 * ShapeField.Bytes);
             ShapeField.DecodedTriangle t = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(scratch, t);
             tess.Add(t);
@@ -282,7 +282,7 @@ public class LatLonShape
             LatLonGeometry geometry = latLonGeometries[0];
             if (geometry is Rectangle rect)
             {
-                return NewBoxQuery(field, queryRelation, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
+                return NewBoxQuery(field, queryRelation, rect.MinLat, rect.MaxLat, rect.MinLon, rect.MaxLon);
             }
             else
             {
@@ -320,7 +320,7 @@ public class LatLonShape
             if (geometry is Rectangle rect)
             {
                 // this handles rectangles across the dateline
-                builder.Add(NewBoxQuery(field, QueryRelation.Contains, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon), Occur.Must);
+                builder.Add(NewBoxQuery(field, QueryRelation.Contains, rect.MinLat, rect.MaxLat, rect.MinLon, rect.MaxLon), Occur.Must);
             }
             else
             {

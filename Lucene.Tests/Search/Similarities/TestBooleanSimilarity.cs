@@ -23,17 +23,17 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         DirectoryReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new BooleanSimilarity());
+        searcher.Similarity = new BooleanSimilarity();
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("foo", "bar")), 2);
-        AssertEquals(2, topDocs.totalHits.value);
-        AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
-        AssertEquals(1F, topDocs.scoreDocs[1].score, 0F);
+        AssertEquals(2, topDocs.TotalHits.Value);
+        AssertEquals(1F, topDocs.ScoreDocs[0].Score, 0F);
+        AssertEquals(1F, topDocs.ScoreDocs[1].Score, 0F);
         topDocs = searcher.Search(new TermQuery(new Term("foo", "baz")), 1);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(1F, topDocs.ScoreDocs[0].Score, 0F);
         topDocs = searcher.Search(new BoostQuery(new TermQuery(new Term("foo", "baz")), 3F), 1);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(3F, topDocs.scoreDocs[0].score, 0F);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(3F, topDocs.ScoreDocs[0].Score, 0F);
         reader.Dispose();
         dir.Dispose();
     }
@@ -48,14 +48,14 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
         DirectoryReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new BooleanSimilarity());
+        searcher.Similarity = new BooleanSimilarity();
         PhraseQuery query = new PhraseQuery(2, "foo", "bar", "quux");
         TopDocs topDocs = searcher.Search(query, 2);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(1F, topDocs.scoreDocs[0].score, 0F);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(1F, topDocs.ScoreDocs[0].Score, 0F);
         topDocs = searcher.Search(new BoostQuery(query, 7), 2);
-        AssertEquals(1, topDocs.totalHits.value);
-        AssertEquals(7F, topDocs.scoreDocs[0].score, 0F);
+        AssertEquals(1, topDocs.TotalHits.Value);
+        AssertEquals(7F, topDocs.ScoreDocs[0].Score, 0F);
         reader.Dispose();
         dir.Dispose();
     }
@@ -71,7 +71,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Version.Latest.major, "foo", IndexOptions.DocsAndFreqs, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Version.Latest.Major, "foo", IndexOptions.DocsAndFreqs, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

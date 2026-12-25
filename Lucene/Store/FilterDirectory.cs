@@ -33,10 +33,7 @@ public abstract class FilterDirectory : Directory
     /// <summary>
     /// Return the wrapped <see cref="Directory"/>.
     /// </summary>
-    public Directory GetDelegate()
-    {
-        return @in;
-    }
+    public Directory Delegate => @in;
 
     public override string[] ListAll()
     {
@@ -48,9 +45,9 @@ public abstract class FilterDirectory : Directory
         @in.DeleteFile(name);
     }
 
-    public override long FileLength(string name)
+    public override long GetFileLength(string name)
     {
-        return @in.FileLength(name);
+        return @in.GetFileLength(name);
     }
 
     public override IndexOutput CreateOutput(string name, IOContext context)

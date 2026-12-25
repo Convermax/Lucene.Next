@@ -33,7 +33,7 @@ public class RemoveEmptyNonLeafQueryNodeProcessor : QueryNodeProcessorImpl
     public override IQueryNode Process(IQueryNode queryTree)
     {
         queryTree = base.Process(queryTree);
-        if (!queryTree.IsLeaf())
+        if (!queryTree.IsLeaf)
         {
             IList<IQueryNode> children = queryTree.GetChildren();
             if (children == null || children.Count == 0)
@@ -61,7 +61,7 @@ public class RemoveEmptyNonLeafQueryNodeProcessor : QueryNodeProcessorImpl
         {
             foreach (IQueryNode child in children)
             {
-                if (!child.IsLeaf())
+                if (!child.IsLeaf)
                 {
                     IList<IQueryNode> grandChildren = child.GetChildren();
                     if (grandChildren != null && grandChildren.Count > 0)

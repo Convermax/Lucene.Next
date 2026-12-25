@@ -24,20 +24,14 @@ public class DocFreqValueSource : ValueSource
         this.indexedBytes = indexedBytes;
     }
 
-    public virtual string Name()
-    {
-        return "docfreq";
-    }
+    public virtual string Name => "docfreq";
 
-    public override string Description()
-    {
-        return Name() + '(' + field + ',' + val + ')';
-    }
+    public override string Description => Name + '(' + this.field + ',' + val + ')';
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)context["searcher"];
-        int docfreq = searcher.GetIndexReader().DocFreq(new Term(indexedField, indexedBytes));
+        int docfreq = searcher.IndexReader.GetDocFreq(new Term(indexedField, indexedBytes));
         return new ConstIntDocValues(docfreq, this);
     }
 
@@ -104,7 +98,7 @@ public class DocFreqValueSource : ValueSource
 
         public override string ToString(int doc)
         {
-            return parent.Description() + '=' + sval;
+            return parent.Description + '=' + sval;
         }
     }
 
@@ -153,7 +147,7 @@ public class DocFreqValueSource : ValueSource
 
         public override string ToString(int doc)
         {
-            return parent.Description() + '=' + sval;
+            return parent.Description + '=' + sval;
         }
     }
 }

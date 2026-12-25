@@ -7,7 +7,7 @@ public class TestLongBitSet : LuceneTestCase
     internal virtual void DoGet(JavaBitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        long max = b.Length();
+        long max = b.Length;
         for (int i = 0; i < max; i++)
         {
             if (a[i] != b[i])
@@ -25,7 +25,7 @@ public class TestLongBitSet : LuceneTestCase
         do
         {
             aa = a.NextSetBit(aa + 1);
-            bb = bb < b.Length() - 1 ? b.NextSetBit(bb + 1) : -1;
+            bb = bb < b.Length - 1 ? b.NextSetBit(bb + 1) : -1;
             AssertEquals(aa, bb);
         }
         while (aa >= 0);
@@ -34,7 +34,7 @@ public class TestLongBitSet : LuceneTestCase
     internal virtual void DoPrevSetBit(JavaBitSet a, LongBitSet b)
     {
         AssertEquals(a.Cardinality(), b.Cardinality());
-        int aa = a.Count() + Random().NextInt(100);
+        int aa = a.Count + Random().NextInt(100);
         long bb = aa;
         do
         {
@@ -45,13 +45,13 @@ public class TestLongBitSet : LuceneTestCase
                 aa--;
             }
 
-            if (b.Length() == 0)
+            if (b.Length == 0)
             {
                 bb = -1;
             }
-            else if (bb > b.Length() - 1)
+            else if (bb > b.Length - 1)
             {
-                bb = b.PrevSetBit(b.Length() - 1);
+                bb = b.PrevSetBit(b.Length - 1);
             }
             else if (bb < 1)
             {
@@ -133,7 +133,7 @@ public class TestLongBitSet : LuceneTestCase
             // a problem here is from set() or nextSetBit
             DoNextSetBit(aa, bb);
             DoPrevSetBit(aa, bb);
-            if (b0 != null && b0.Length() <= b.Length())
+            if (b0 != null && b0.Length <= b.Length)
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
                 JavaBitSet a_and = (JavaBitSet)a.Clone();
@@ -343,7 +343,7 @@ public class TestLongBitSet : LuceneTestCase
         AssertFalse(newBits[1]);
         newBits.Set(1);
         // reuse
-        newBits = LongBitSet.EnsureCapacity(newBits, newBits.Length() - 2);
+        newBits = LongBitSet.EnsureCapacity(newBits, newBits.Length - 2);
         AssertTrue(newBits[1]);
         bits.Set(1);
         // grow beyond one word
@@ -361,9 +361,9 @@ public class TestLongBitSet : LuceneTestCase
     {
         long moreThanMaxInt = (long)int.MaxValue + 5;
         LongBitSet bits = new LongBitSet(42);
-        AssertEquals(42, bits.Length());
+        AssertEquals(42, bits.Length);
         LongBitSet hugeBits = LongBitSet.EnsureCapacity(bits, moreThanMaxInt);
-        AssertTrue(hugeBits.Length() >= moreThanMaxInt);
+        AssertTrue(hugeBits.Length >= moreThanMaxInt);
     }
 
     public virtual void TestBits2Words()

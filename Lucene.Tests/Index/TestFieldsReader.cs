@@ -16,16 +16,16 @@ public class TestFieldsReader : LuceneTestCase
         testDoc = new Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
         DocHelper.SetupDoc(testDoc);
-        foreach (IIndexableField field in testDoc.GetFields())
+        foreach (IIndexableField field in testDoc.Fields)
         {
-            IIndexableFieldType ift = field.FieldType();
-            fieldInfos.Add(new FieldInfo(field.Name(), -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType(), ift.DocValuesSkipIndexType(), -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
+            IIndexableFieldType ift = field.FieldType;
+            fieldInfos.Add(new FieldInfo(field.Name, -1, false, ift.OmitNorms, false, ift.IndexOptions, ift.DocValuesType, ift.DocValuesSkipIndexType, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.Float32, VectorSimilarityFunction.Euclidean, false, false));
         }
 
         dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
         IndexWriter writer = new IndexWriter(dir, conf);
-        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         writer.AddDocument(testDoc);
         writer.Dispose();
     }
@@ -44,29 +44,29 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(dir != null);
         AssertTrue(fieldInfos != null);
         IndexReader reader = DirectoryReader.Open(dir);
-        Document doc = reader.StoredFields().Document(0);
+        Document doc = reader.GetStoredFields().GetDocument(0);
         AssertTrue(doc != null);
         AssertTrue(doc.GetField(DocHelper.TextField1Key) != null);
         Field field = (Field)doc.GetField(DocHelper.TextField2Key);
         AssertTrue(field != null);
-        AssertTrue(field.FieldType().StoreTermVectors);
-        AssertFalse(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
+        AssertTrue(field.FieldType.StoreTermVectors);
+        AssertFalse(field.FieldType.OmitNorms);
+        AssertTrue(field.FieldType.IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
         field = (Field)doc.GetField(DocHelper.TextField3Key);
         AssertTrue(field != null);
-        AssertFalse(field.FieldType().StoreTermVectors);
-        AssertTrue(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
+        AssertFalse(field.FieldType.StoreTermVectors);
+        AssertTrue(field.FieldType.OmitNorms);
+        AssertTrue(field.FieldType.IndexOptions == IndexOptions.DocsAndFreqsAndPositions);
         field = (Field)doc.GetField(DocHelper.NoTfKey);
         AssertTrue(field != null);
-        AssertFalse(field.FieldType().StoreTermVectors);
-        AssertFalse(field.FieldType().OmitNorms);
-        AssertTrue(field.FieldType().IndexOptions == IndexOptions.Docs);
+        AssertFalse(field.FieldType.StoreTermVectors);
+        AssertFalse(field.FieldType.OmitNorms);
+        AssertTrue(field.FieldType.IndexOptions == IndexOptions.Docs);
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(DocHelper.TextField3Key);
-        reader.StoredFields().Document(0, visitor);
-        IList<IIndexableField> fields = visitor.GetDocument().GetFields();
+        reader.GetStoredFields().VisitDocument(0, visitor);
+        IList<IIndexableField> fields = visitor.Document.Fields;
         AssertEquals(1, fields.Count);
-        AssertEquals(DocHelper.TextField3Key, fields[0].Name());
+        AssertEquals(DocHelper.TextField3Key, fields[0].Name);
         reader.Dispose();
     }
 
@@ -110,7 +110,7 @@ public class TestFieldsReader : LuceneTestCase
         protected override void ReadInternal(ByteBuffer b)
         {
             SimOutage();
-            @delegate.Seek(GetFilePointer());
+            @delegate.Seek(FilePointer);
             @delegate.ReadBytes(b.Array, b.Position, b.Remaining);
             b.Position = b.Limit;
         }
@@ -119,10 +119,7 @@ public class TestFieldsReader : LuceneTestCase
         {
         }
 
-        public override long Length()
-        {
-            return @delegate.Length();
-        }
+        public override long Length => @delegate.Length;
 
         public override void Dispose()
         {
@@ -135,7 +132,7 @@ public class TestFieldsReader : LuceneTestCase
             // seek the clone to our current position
             try
             {
-                i.Seek(GetFilePointer());
+                i.Seek(FilePointer);
             }
             catch (IOException e)
             {
@@ -167,12 +164,12 @@ public class TestFieldsReader : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(dir);
         dir.StartFailing();
         bool exc = false;
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         for (int i = 0; i < 2; i++)
         {
             try
             {
-                storedFields.Document(i);
+                storedFields.GetDocument(i);
             }
             catch (IOException)
             {
@@ -182,7 +179,7 @@ public class TestFieldsReader : LuceneTestCase
 
             try
             {
-                storedFields.Document(i);
+                storedFields.GetDocument(i);
             }
             catch (IOException)
             {

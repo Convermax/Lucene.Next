@@ -2,7 +2,7 @@ namespace Lucene.Index;
 
 /// <summary>
 /// <para>
-/// Expert: provides a low-level means of accessing the stored field values in an index. See <see cref="StoredFields.Document(int, StoredFieldVisitor)"/>.
+/// Expert: provides a low-level means of accessing the stored field values in an index. See <see cref="StoredFields.VisitDocument(int, StoredFieldVisitor)"/>.
 /// </para>
 /// <para>
 /// <b>NOTE</b>: a <c>StoredFieldVisitor</c> implementation should not try to load or visit other
@@ -11,7 +11,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// See <see cref="Lucene.Documents.DocumentStoredFieldVisitor"/>, which is a <c>StoredFieldVisitor</c> that builds
-/// the <see cref="Lucene.Documents.Document"/> containing all stored fields. This is used by <see cref="StoredFields.Document(int)"/>.
+/// the <see cref="Lucene.Documents.Document"/> containing all stored fields. This is used by <see cref="StoredFields.GetDocument(int)"/>.
 /// </para>
 /// </summary>
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
@@ -32,9 +32,9 @@ public abstract class StoredFieldVisitor
     /// <param name="value">the stored field data input.</param>
     public virtual void BinaryField(FieldInfo fieldInfo, StoredFieldDataInput value)
     {
-        int length = value.length;
+        int length = value.Length;
         byte[] data = new byte[length];
-        value.GetDataInput().ReadBytes(data, 0, value.GetLength());
+        value.GetDataInput().ReadBytes(data, 0, value.Length);
         BinaryField(fieldInfo, data);
     }
 

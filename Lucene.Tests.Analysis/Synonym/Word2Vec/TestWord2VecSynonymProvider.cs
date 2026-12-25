@@ -46,7 +46,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         int i = 0;
         foreach (TermAndBoost actualSynonymsResult in actualSynonymsResults)
         {
-            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResult.term);
+            AssertEquals(new BytesRef(expectedSynonyms[i]), actualSynonymsResult.Term);
             i++;
         }
     }
@@ -64,8 +64,8 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         BytesRef expectedFirstSynonymTerm = new BytesRef("b");
         double expectedFirstSynonymBoost = 1.0;
         TermAndBoost first = actualSynonymsResults.GetEnumerator().Next();
-        AssertEquals(expectedFirstSynonymTerm, first.term);
-        AssertEquals(expectedFirstSynonymBoost, first.boost, 0.001F);
+        AssertEquals(expectedFirstSynonymTerm, first.Term);
+        AssertEquals(expectedFirstSynonymBoost, first.Boost, 0.001F);
     }
 
     [Fact]
@@ -89,8 +89,8 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
         model.AddTermAndVector(new TermAndVector(new BytesRef("b"), new float[] { 10, 8 }));
         model.AddTermAndVector(new TermAndVector(new BytesRef("c"), new float[] { 9, 10 }));
         model.AddTermAndVector(new TermAndVector(new BytesRef("f"), new float[] { -1, 10 }));
-        float[] vectorIdA = model.VectorValue(new BytesRef("a"));
-        float[] vectorIdF = model.VectorValue(new BytesRef("f"));
+        float[] vectorIdA = model.GetVectorValue(new BytesRef("a"));
+        float[] vectorIdF = model.GetVectorValue(new BytesRef("f"));
         AssertArrayEquals(new float[] { 0.70710F, 0.70710F }, vectorIdA, 0.001F);
         AssertArrayEquals(new float[] { -0.0995F, 0.99503F }, vectorIdF, 0.001F);
     }
@@ -100,7 +100,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
     {
         TermAndVector synonymTerm = new TermAndVector(new BytesRef("a"), new float[] { 10, 10 });
         synonymTerm = synonymTerm.NormalizeVector();
-        float[] vector = synonymTerm.vector;
+        float[] vector = synonymTerm.Vector;
         float len = 0;
         for (int i = 0; i < vector.Length; i++)
         {

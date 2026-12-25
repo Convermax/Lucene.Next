@@ -40,12 +40,12 @@ public interface ILiveDocs : IBits
     /// <item><description>For dense deletions: O(liveDocs) - only visits live documents</description></item>
     /// </list>
     /// <para>
-    /// Callers can use <c>DocIdSetIterator.Cost()</c> to determine the expected number of live
+    /// Callers can use <c>DocIdSetIterator.Cost</c> to determine the expected number of live
     /// documents.
     /// </para>
     /// </summary>
     /// <returns>an iterator over live document IDs</returns>
-    DocIdSetIterator LiveDocsIterator();
+    DocIdSetIterator GetLiveDocsIterator();
     /// <summary>
     /// <para>
     /// Returns an iterator over deleted document IDs.
@@ -59,12 +59,12 @@ public interface ILiveDocs : IBits
     /// <item><description>For dense deletions: O(maxDoc) - may need to scan all documents</description></item>
     /// </list>
     /// <para>
-    /// Callers can use <c>DocIdSetIterator.Cost()</c> to determine if sparse iteration would be
+    /// Callers can use <c>DocIdSetIterator.Cost</c> to determine if sparse iteration would be
     /// beneficial for their use case.
     /// </para>
     /// </summary>
     /// <returns>an iterator over deleted document IDs, or an empty iterator if no documents are deleted</returns>
-    DocIdSetIterator DeletedDocsIterator();
+    DocIdSetIterator GetDeletedDocsIterator();
     /// <summary>
     /// <para>
     /// Returns the number of deleted documents.
@@ -74,5 +74,5 @@ public interface ILiveDocs : IBits
     /// </para>
     /// </summary>
     /// <returns>the number of deleted documents in this segment</returns>
-    int DeletedCount();
+    int DeletedCount { get; }
 }

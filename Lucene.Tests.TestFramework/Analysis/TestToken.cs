@@ -10,13 +10,13 @@ public class TestToken : LuceneTestCase
     public virtual void TestCtor()
     {
         Token t = new Token("hello", 0, 0);
-        AssertEquals(0, t.StartOffset());
-        AssertEquals(0, t.EndOffset());
-        AssertEquals(1, t.GetPositionIncrement());
-        AssertEquals(1, t.GetPositionLength());
+        AssertEquals(0, t.StartOffset);
+        AssertEquals(0, t.EndOffset);
+        AssertEquals(1, t.PositionIncrement);
+        AssertEquals(1, t.PositionLength);
         AssertEquals("hello", t.ToString());
-        AssertEquals("word", t.Type());
-        AssertEquals(0, t.GetFlags());
+        AssertEquals("word", t.Type);
+        AssertEquals(0, t.Flags);
         AssertNull(t.GetPayload());
     }
 
@@ -103,10 +103,10 @@ public class TestToken : LuceneTestCase
     public virtual void TestAttributeReflection()
     {
         Token t = new Token("foobar", 6, 22);
-        t.SetFlags(8);
-        t.SetPositionIncrement(3);
-        t.SetPositionLength(11);
-        t.SetTermFrequency(42);
+        t.Flags = 8;
+        t.PositionIncrement = 3;
+        t.PositionLength = 11;
+        t.TermFrequency = 42;
         TestUtil.AssertAttributeReflection(t, new AnonymousDictionary());
     }
 

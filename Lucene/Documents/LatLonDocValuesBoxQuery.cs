@@ -62,7 +62,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + field.GetHashCode();
         h = 31 * h + crossesDateline.GetHashCode();
         h = 31 * h + minLatitude.GetHashCode();
@@ -89,7 +89,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
     {
         public override bool Matches()
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long value = values.NextValue();
                 int lat = (int)(value >>> 32);
@@ -123,10 +123,13 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return false;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // 5 comparisons
-            return 5;
+            get
+            {
+                // 5 comparisons
+                return 5;
+            }
         }
 
         private readonly LatLonDocValuesBoxQuery pclass;
@@ -140,16 +143,16 @@ internal sealed class LatLonDocValuesBoxQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            SortedNumericDocValues values = context.Reader().GetSortedNumericDocValues(this.pclass.field);
+            SortedNumericDocValues values = context.Reader.GetSortedNumericDocValues(this.pclass.field);
             if (values == null)
             {
                 return null;
             }
 
             TwoPhaseIterator iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
-            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader().MaxDoc());
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader.MaxDoc);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

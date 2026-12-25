@@ -36,7 +36,7 @@ public class WildcardQueryNodeBuilder : IStandardQueryBuilder
             method = MultiTermQuery.ConstantScoreBlendedRewrite;
         }
 
-        return new WildcardQuery(new Term(wildcardNode.GetFieldAsString(), wildcardNode.GetTextAsString()), method);
+        return new WildcardQuery(new Term(wildcardNode.FieldAsString, wildcardNode.TextAsString), method);
     }
 
     Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.IStandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.IQueryNode queryNode)

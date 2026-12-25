@@ -53,7 +53,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
         LinkedHashMap<string, S> services = new LinkedHashMap<string, S>(this.services);
         foreach (S service in ServiceLoader.Load<S>(clazz, classloader))
         {
-            string name = service.GetName();
+            string name = service.Name;
             // only add the first one for each name, later services will be ignored
             // this allows to place services before others in classpath to make
             // them used instead of others
@@ -100,13 +100,10 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     {
         if (services.TryGetValue(name, out S? service))
             return service;
-        throw new ArgumentException("An SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist." + "  You need to add the corresponding JAR file supporting this SPI to your classpath." + "  The current classpath supports the following names: [" + string.Join(", ", AvailableServices()) + "]");
+        throw new ArgumentException("An SPI class of type " + clazz.GetName() + " with name '" + name + "' does not exist." + "  You need to add the corresponding JAR file supporting this SPI to your classpath." + "  The current classpath supports the following names: [" + string.Join(", ", AvailableServices) + "]");
     }
 
-    public ISet<string> AvailableServices()
-    {
-        return services.KeySet();
-    }
+    public ISet<string> AvailableServices => services.KeySet();
 
     public IEnumerator<S> GetEnumerator()
     {
@@ -123,7 +120,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
     /// </summary>
     public interface INamedSPI
     {
-        string GetName();
+        string Name { get; }
     }
 
     IEnumerator IEnumerable.GetEnumerator()

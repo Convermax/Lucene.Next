@@ -25,7 +25,7 @@ internal sealed class NativeVectorizationProvider : VectorizationProvider
     private readonly IVectorUtilSupport vectorUtilSupport;
     internal NativeVectorizationProvider()
     {
-        vectorUtilSupport = new NativeVectorUtilSupport(delegateVectorUtilProvider.GetVectorUtilSupport());
+        vectorUtilSupport = new NativeVectorUtilSupport(delegateVectorUtilProvider.VectorUtilSupport);
         LogIncubatorSetup();
     }
 
@@ -33,36 +33,21 @@ internal sealed class NativeVectorizationProvider : VectorizationProvider
     private void LogIncubatorSetup()
     {
         var log = Logger.GetLogger(GetType().GetName());
-        log.Info(String.Format(Locale.English, "Native vectorization enabled; uses preferredBitSize={0}{1}{2}; strict mode={3}; native library loaded={4};", PanamaVectorConstants.PreferredVectorBitsize, Constants.HasFastVectorFma ? "; FMA enabled" : "", VectorizationProvider.TestsVectorSize.IsPresent() ? "; testMode enabled" : "", Constants.NativeStrictMode ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded() ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
+        log.Info(String.Format(Locale.English, "Native vectorization enabled; uses preferredBitSize={0}{1}{2}; strict mode={3}; native library loaded={4};", PanamaVectorConstants.PreferredVectorBitsize, Constants.HasFastVectorFma ? "; FMA enabled" : "", VectorizationProvider.TestsVectorSize.IsPresent() ? "; testMode enabled" : "", Constants.NativeStrictMode ? "true" : "false", NativeVectorUtilSupport.IsLibraryLoaded ? "true, using " + GetType().GetSimpleName() : "false, switching to " + delegateVectorUtilProvider.GetType().GetSimpleName() + "as fallback"));
     }
 
-    public override IVectorUtilSupport GetVectorUtilSupport()
-    {
-        return vectorUtilSupport;
-    }
+    public override IVectorUtilSupport VectorUtilSupport => vectorUtilSupport;
 
-    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
-    {
-        return delegateVectorUtilProvider.GetLucene99FlatVectorsScorer();
-    }
+    public override IFlatVectorsScorer Lucene99FlatVectorsScorer => delegateVectorUtilProvider.Lucene99FlatVectorsScorer;
 
-    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
-    {
-        return delegateVectorUtilProvider.GetLucene99ScalarQuantizedVectorsScorer();
-    }
+    public override IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => delegateVectorUtilProvider.Lucene99ScalarQuantizedVectorsScorer;
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
         return delegateVectorUtilProvider.NewPostingDecodingUtil(input);
     }
 
-    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
-    {
-        return delegateVectorUtilProvider.GetDocValuesRangeSupport();
-    }
+    public override IDocValuesRangeSupport DocValuesRangeSupport => delegateVectorUtilProvider.DocValuesRangeSupport;
 
-    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
-    {
-        return delegateVectorUtilProvider.GetDocValuesBulkDecodeSupport();
-    }
+    public override IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport => delegateVectorUtilProvider.DocValuesBulkDecodeSupport;
 }

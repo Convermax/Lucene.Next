@@ -15,33 +15,18 @@ internal sealed class DefaultVectorizationProvider : VectorizationProvider
         vectorUtilSupport = new DefaultVectorUtilSupport();
     }
 
-    public override IVectorUtilSupport GetVectorUtilSupport()
-    {
-        return vectorUtilSupport;
-    }
+    public override IVectorUtilSupport VectorUtilSupport => vectorUtilSupport;
 
-    public override IFlatVectorsScorer GetLucene99FlatVectorsScorer()
-    {
-        return DefaultFlatVectorScorer.Instance;
-    }
+    public override IFlatVectorsScorer Lucene99FlatVectorsScorer => DefaultFlatVectorScorer.Instance;
 
-    public override IFlatVectorsScorer GetLucene99ScalarQuantizedVectorsScorer()
-    {
-        return new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
-    }
+    public override IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {
         return new PostingDecodingUtil(input);
     }
 
-    public override IDocValuesRangeSupport GetDocValuesRangeSupport()
-    {
-        return DefaultDocValuesRangeSupport.Instance;
-    }
+    public override IDocValuesRangeSupport DocValuesRangeSupport => DefaultDocValuesRangeSupport.Instance;
 
-    public override IDocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
-    {
-        return DefaultDocValuesBulkDecodeSupport.Instance;
-    }
+    public override IDocValuesBulkDecodeSupport DocValuesBulkDecodeSupport => DefaultDocValuesBulkDecodeSupport.Instance;
 }

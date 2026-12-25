@@ -64,12 +64,12 @@ public class Lucene90CompressingTermVectorsFormat : TermVectorsFormat
         this.blockSize = blockSize;
     }
 
-    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
+    public override TermVectorsReader GetVectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
         return new Lucene90CompressingTermVectorsReader(directory, segmentInfo, segmentSuffix, fieldInfos, context, formatName, compressionMode);
     }
 
-    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
+    public override TermVectorsWriter GetVectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
         return new Lucene90CompressingTermVectorsWriter(directory, segmentInfo, segmentSuffix, context, formatName, compressionMode, chunkSize, maxDocsPerChunk, blockSize);
     }

@@ -123,13 +123,13 @@ public class TestSpanSimilarity : LuceneTestCase
         IndexSearcher @is = NewSearcher(ir);
         foreach (Similarity sim in sims)
         {
-            @is.SetSimilarity(sim);
+            @is.Similarity = sim;
             SpanTermQuery s1 = new SpanTermQuery(new Term("foo", "bar"));
             SpanTermQuery s2 = new SpanTermQuery(new Term("foo", "baz"));
             Query query = new SpanOrQuery(s1, s2);
             TopDocs td = @is.Search(query, 10);
-            AssertEquals(1, td.totalHits.value);
-            float score = td.scoreDocs[0].score;
+            AssertEquals(1, td.TotalHits.Value);
+            float score = td.ScoreDocs[0].Score;
             AssertFalse("negative score for " + sim, score < 0.0F);
             AssertFalse("inf score for " + sim, float.IsInfinity(score));
             AssertFalse("nan score for " + sim, float.IsNaN(score));

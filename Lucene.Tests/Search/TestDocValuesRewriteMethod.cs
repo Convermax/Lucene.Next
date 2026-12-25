@@ -99,8 +99,8 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         TopDocs invertedDocs = searcher.Search(inverted, 25);
         TopDocs docValuesDocs = searcher.Search(docValues, 25);
         TopDocs docValuesWithSkipDocs = searcher.Search(docValuesWithSkip, 25);
-        CheckHits.CheckEqual(inverted, invertedDocs.scoreDocs, docValuesDocs.scoreDocs);
-        CheckHits.CheckEqual(inverted, invertedDocs.scoreDocs, docValuesWithSkipDocs.scoreDocs);
+        CheckHits.CheckEqual(inverted, invertedDocs.ScoreDocs, docValuesDocs.ScoreDocs);
+        CheckHits.CheckEqual(inverted, invertedDocs.ScoreDocs, docValuesWithSkipDocs.ScoreDocs);
     }
 
     public virtual void TestEquals()

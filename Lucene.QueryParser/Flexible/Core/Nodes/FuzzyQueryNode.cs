@@ -30,17 +30,13 @@ public class FuzzyQueryNode : FieldQueryNode
     public FuzzyQueryNode(ICharSequence field, ICharSequence term, float minSimilarity, int begin, int end) : base(field, term, begin, end)
     {
         this.similarity = minSimilarity;
-        SetLeaf(true);
+        IsLeaf = true;
     }
 
-    public virtual void SetPrefixLength(int prefixLength)
+    public virtual int PrefixLength
     {
-        this.prefixLength = prefixLength;
-    }
-
-    public virtual int GetPrefixLength()
-    {
-        return this.prefixLength;
+        get => this.prefixLength;
+        set => this.prefixLength = value;
     }
 
     public override ICharSequence ToQueryString(IEscapeQuerySyntax escaper)
@@ -60,11 +56,6 @@ public class FuzzyQueryNode : FieldQueryNode
         return "<fuzzy field='" + this.field + "' similarity='" + JavaText.Format(this.similarity) + "' term='" + this.text + "'/>";
     }
 
-    public virtual void SetSimilarity(float similarity)
-    {
-        this.similarity = similarity;
-    }
-
     public override FuzzyQueryNode CloneTree()
     {
         FuzzyQueryNode clone = (FuzzyQueryNode)(base.CloneTree());
@@ -75,8 +66,9 @@ public class FuzzyQueryNode : FieldQueryNode
     /// <summary>
     /// </summary>
     /// <returns>the similarity</returns>
-    public virtual float GetSimilarity()
+    public virtual float Similarity
     {
-        return this.similarity;
+        get => this.similarity;
+        set => this.similarity = value;
     }
 }

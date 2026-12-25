@@ -7,25 +7,25 @@ internal class CrankyDocValuesFormat : DocValuesFormat
 {
     internal readonly DocValuesFormat @delegate;
     internal readonly Random random;
-    internal CrankyDocValuesFormat(DocValuesFormat @delegate, Random random) : base(@delegate.GetName())
+    internal CrankyDocValuesFormat(DocValuesFormat @delegate, Random random) : base(@delegate.Name)
     {
         this.@delegate = @delegate;
         this.random = random;
     }
 
-    public override DocValuesConsumer FieldsConsumer(SegmentWriteState state)
+    public override DocValuesConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         if (random.NextInt(100) == 0)
         {
             throw new IOException("Fake IOException from DocValuesFormat.fieldsConsumer()");
         }
 
-        return new CrankyDocValuesConsumer(@delegate.FieldsConsumer(state), random);
+        return new CrankyDocValuesConsumer(@delegate.GetFieldsConsumer(state), random);
     }
 
-    public override DocValuesProducer FieldsProducer(SegmentReadState state)
+    public override DocValuesProducer GetFieldsProducer(SegmentReadState state)
     {
-        return @delegate.FieldsProducer(state);
+        return @delegate.GetFieldsProducer(state);
     }
 
     internal class CrankyDocValuesConsumer : DocValuesConsumer

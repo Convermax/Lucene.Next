@@ -20,7 +20,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>See <c>IndexReader.DocFreq(Term)</c></remarks>
     public static DoubleValuesSource DocFreq(Term term)
     {
-        return new IndexReaderDoubleValuesSource((r) => (double)r.DocFreq(term), "docFreq(" + term.ToString() + ")");
+        return new IndexReaderDoubleValuesSource((r) => (double)r.GetDocFreq(term), "docFreq(" + term.ToString() + ")");
     }
 
     /// <summary>
@@ -29,7 +29,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>See <c>IndexReader.MaxDoc()</c></remarks>
     public static DoubleValuesSource MaxDoc()
     {
-        return new IndexReaderDoubleValuesSource(v => v.MaxDoc(), "maxDoc()");
+        return new IndexReaderDoubleValuesSource(v => v.MaxDoc, "maxDoc()");
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>See <c>IndexReader.NumDocs()</c></remarks>
     public static DoubleValuesSource NumDocs()
     {
-        return new IndexReaderDoubleValuesSource(v => v.NumDocs(), "numDocs()");
+        return new IndexReaderDoubleValuesSource(v => v.NumDocs, "numDocs()");
     }
 
     /// <summary>
@@ -47,7 +47,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>See <c>IndexReader.NumDeletedDocs()</c></remarks>
     public static DoubleValuesSource NumDeletedDocs()
     {
-        return new IndexReaderDoubleValuesSource(v => v.NumDeletedDocs(), "numDeletedDocs()");
+        return new IndexReaderDoubleValuesSource(v => v.NumDeletedDocs, "numDeletedDocs()");
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public sealed class IndexReaderFunctions
 
         public override LongValuesSource Rewrite(IndexSearcher searcher)
         {
-            return new NoCacheConstantLongValuesSource(searcher.GetIndexReader().GetSumTotalTermFreq(field), this);
+            return new NoCacheConstantLongValuesSource(searcher.IndexReader.GetSumTotalTermFreq(field), this);
         }
 
         public override string ToString()
@@ -180,7 +180,7 @@ public sealed class IndexReaderFunctions
     /// <summary>
     /// Creates a value source that returns the term freq of a given term for each document
     /// </summary>
-    /// <remarks>See <c>PostingsEnum.Freq()</c></remarks>
+    /// <remarks>See <c>PostingsEnum.Freq</c></remarks>
     public static DoubleValuesSource TermFreq(Term term)
     {
         return new TermFreqDoubleValuesSource(term);
@@ -196,14 +196,14 @@ public sealed class IndexReaderFunctions
 
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            Terms terms = Terms.GetTerms(ctx.Reader(), term.Field());
-            TermsEnum te = terms.GetEnumerator();
-            if (te.SeekExact(term.Bytes()) == false)
+            Terms terms = Terms.GetTerms(ctx.Reader, term.Field);
+            TermsEnum te = terms.GetIterator();
+            if (te.SeekExact(term.Bytes) == false)
             {
                 return DoubleValues.Empty;
             }
 
-            PostingsEnum pe = te.Postings(null);
+            PostingsEnum pe = te.GetPostings(null);
             if (Asserts.Enabled && !(pe != null))
                 throw new InvalidOperationException("pe!=null");
             return new AnonymousDoubleValues(pe);
@@ -213,17 +213,17 @@ public sealed class IndexReaderFunctions
         {
             public override double DoubleValue()
             {
-                return pe.Freq();
+                return pe.Freq;
             }
 
             public override bool AdvanceExact(int doc)
             {
-                if (pe.DocID() > doc)
+                if (pe.DocID > doc)
                 {
                     return false;
                 }
 
-                return pe.DocID() == doc || pe.Advance(doc) == doc;
+                return pe.DocID == doc || pe.Advance(doc) == doc;
             }
 
             private readonly PostingsEnum pe;
@@ -275,7 +275,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>See <c>IndexReader.TotalTermFreq(Term)</c></remarks>
     public static DoubleValuesSource TotalTermFreq(Term term)
     {
-        return new IndexReaderDoubleValuesSource((r) => r.TotalTermFreq(term), "totalTermFreq(" + term.ToString() + ")");
+        return new IndexReaderDoubleValuesSource((r) => r.GetTotalTermFreq(term), "totalTermFreq(" + term.ToString() + ")");
     }
 
     /// <summary>
@@ -320,7 +320,7 @@ public sealed class IndexReaderFunctions
 
         public override DoubleValuesSource Rewrite(IndexSearcher searcher)
         {
-            return new NoCacheConstantDoubleValuesSource(func(searcher.GetIndexReader()), this);
+            return new NoCacheConstantDoubleValuesSource(func(searcher.IndexReader), this);
         }
 
         public override string ToString()

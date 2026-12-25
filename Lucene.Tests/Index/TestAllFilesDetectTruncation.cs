@@ -32,7 +32,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         if (cfs == false)
         {
             conf.SetUseCompoundFile(false);
-            conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+            conf.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         }
 
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
@@ -60,7 +60,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
             long number = Random().NextInt(10);
             pointNumber.SetLongValue(number);
             dvNumber.SetLongValue(number);
-            Arrays.Fill(vector.VectorValue(), i % 4);
+            Arrays.Fill(vector.VectorValue, i % 4);
             riw.AddDocument(doc);
         }
 
@@ -91,7 +91,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
         using (BaseDirectoryWrapper dirCopy = NewDirectory())
         {
             dirCopy.SetCheckIndexOnClose(false);
-            long victimLength = dir.FileLength(victim);
+            long victimLength = dir.GetFileLength(victim);
             int lostBytes = TestUtil.NextInt(Random(), 1, (int)Math.Min(100, victimLength));
             if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");

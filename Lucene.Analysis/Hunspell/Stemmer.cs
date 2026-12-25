@@ -261,9 +261,9 @@ internal sealed class Stemmer
         IntsRef forms = dictionary.LookupWord(word, offset, length);
         if (forms != null)
         {
-            for (int i = 0; i < forms.length; i += formStep)
+            for (int i = 0; i < forms.Length; i += formStep)
             {
-                int entryId = forms.ints[forms.offset + i];
+                int entryId = forms.Ints[forms.Offset + i];
                 // we can't add this form, it's a pseudostem requiring an affix
                 if (dictionary.HasFlag(entryId, dictionary.needaffix))
                 {
@@ -301,9 +301,9 @@ internal sealed class Stemmer
                 return true;
             char flag = this.pclass.dictionary.AffixData(lastAffix, Dictionary.AffixFlag);
             int prefixId = innerPrefix >= 0 ? innerPrefix : outerPrefix;
-            for (int i = 0; i < forms.length; i += this.pclass.formStep)
+            for (int i = 0; i < forms.Length; i += this.pclass.formStep)
             {
-                int entryId = forms.ints[forms.offset + i];
+                int entryId = forms.Ints[forms.Offset + i];
                 if (this.pclass.dictionary.HasFlag(entryId, flag) || this.pclass.dictionary.IsFlagAppendedByAffix(prefixId, flag))
                 {
                     if (innerPrefix < 0 && outerPrefix >= 0)
@@ -407,7 +407,7 @@ internal sealed class Stemmer
             }
             else
             {
-                scratchSegment.Append(stem.chars, stem.offset, stem.length);
+                scratchSegment.Append(stem.Chars, stem.Offset, stem.Length);
             }
 
             dictionary.oconv.ApplyMappings(scratchSegment);
@@ -444,7 +444,7 @@ internal sealed class Stemmer
             FST<IntsRef> fst = dictionary.prefixes;
             FST.BytesReader reader = fst.GetBytesReader();
             fst.GetFirstArc(arc);
-            IntsRef output = fst.outputs.GetNoOutput();
+            IntsRef output = fst.Outputs.NoOutput;
             int limit = dictionary.fullStrip ? length + 1 : length;
             for (int i = 0; i < limit; i++)
             {
@@ -457,15 +457,15 @@ internal sealed class Stemmer
                     }
                 }
 
-                if (!arc.IsFinal())
+                if (!arc.IsFinal)
                 {
                     continue;
                 }
 
-                IntsRef prefixes = fst.outputs.Add(output, arc.NextFinalOutput());
-                for (int j = 0; j < prefixes.length; j++)
+                IntsRef prefixes = fst.Outputs.Add(output, arc.NextFinalOutput);
+                for (int j = 0; j < prefixes.Length; j++)
                 {
-                    int prefix = prefixes.ints[prefixes.offset + j];
+                    int prefix = prefixes.Ints[prefixes.Offset + j];
                     if (prefix == outerPrefix)
                     {
                         continue;
@@ -494,7 +494,7 @@ internal sealed class Stemmer
             FST<IntsRef> fst = dictionary.suffixes;
             FST.BytesReader reader = fst.GetBytesReader();
             fst.GetFirstArc(arc);
-            IntsRef output = fst.outputs.GetNoOutput();
+            IntsRef output = fst.Outputs.NoOutput;
             int limit = dictionary.fullStrip ? 0 : 1;
             for (int i = length; i >= limit; i--)
             {
@@ -507,15 +507,15 @@ internal sealed class Stemmer
                     }
                 }
 
-                if (!arc.IsFinal())
+                if (!arc.IsFinal)
                 {
                     continue;
                 }
 
-                IntsRef suffixes = fst.outputs.Add(output, arc.NextFinalOutput());
-                for (int j = 0; j < suffixes.length; j++)
+                IntsRef suffixes = fst.Outputs.Add(output, arc.NextFinalOutput);
+                for (int j = 0; j < suffixes.Length; j++)
                 {
-                    int suffix = suffixes.ints[suffixes.offset + j];
+                    int suffix = suffixes.Ints[suffixes.Offset + j];
                     if (suffix == outerSuffix)
                     {
                         continue;
@@ -736,7 +736,7 @@ internal sealed class Stemmer
 
     private int MorphDataId(IntsRef forms, int i)
     {
-        return dictionary.hasCustomMorphData ? forms.ints[forms.offset + i + 1] : 0;
+        return dictionary.hasCustomMorphData ? forms.Ints[forms.Offset + i + 1] : 0;
     }
 
     private bool NeedsAnotherAffix(int affix, int previousAffix, bool isSuffix, int prefixId)

@@ -14,7 +14,7 @@ internal class NoMatchIntervalsSource : IntervalsSource
         this.reason = reason;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
         return null;
     }
@@ -28,15 +28,9 @@ internal class NoMatchIntervalsSource : IntervalsSource
     {
     }
 
-    public override int MinExtent()
-    {
-        return 0;
-    }
+    public override int MinExtent => 0;
 
-    public override int MaxExtent()
-    {
-        return int.MaxValue;
-    }
+    public override int MaxExtent => int.MaxValue;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {

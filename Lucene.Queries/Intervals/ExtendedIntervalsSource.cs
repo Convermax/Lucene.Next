@@ -15,9 +15,9 @@ internal class ExtendedIntervalsSource : IntervalsSource
         this.after = after;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        IntervalIterator @in = source.Intervals(field, ctx);
+        IntervalIterator @in = source.GetIntervals(field, ctx);
         if (@in == null)
         {
             return null;
@@ -42,45 +42,39 @@ internal class ExtendedIntervalsSource : IntervalsSource
     private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
         internal IIntervalMatchesIterator @delegate;
-        public int Gaps()
-        {
-            return @delegate.Gaps();
-        }
+        public int Gaps => @delegate.Gaps;
 
-        public int Width()
-        {
-            return @delegate.Width();
-        }
+        public int Width => @delegate.Width;
 
         public bool Next()
         {
             return @delegate.Next();
         }
 
-        public int StartPosition()
+        public int StartPosition => @delegate.StartPosition;
+
+        public int EndPosition => @delegate.EndPosition;
+
+        public int StartOffset
         {
-            return @delegate.StartPosition();
+            get
+            {
+                // We could return this:
+                // before > 0 ? -1 : in.StartOffset;
+                // but keep it consistent for start/end offset:
+                return -1;
+            }
         }
 
-        public int EndPosition()
+        public int EndOffset
         {
-            return @delegate.EndPosition();
-        }
-
-        public int StartOffset()
-        {
-            // We could return this:
-            // before > 0 ? -1 : in.startOffset();
-            // but keep it consistent for start/end offset:
-            return -1;
-        }
-
-        public int EndOffset()
-        {
-            // We could return this:
-            // after > 0 ? -1 : in.startOffset();
-            // but keep it consistent for start/end offset:
-            return -1;
+            get
+            {
+                // We could return this:
+                // after > 0 ? -1 : in.StartOffset;
+                // but keep it consistent for start/end offset:
+                return -1;
+            }
         }
 
         public IMatchesIterator GetSubMatches()
@@ -88,10 +82,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return @delegate.GetSubMatches();
         }
 
-        public Query GetQuery()
-        {
-            return @delegate.GetQuery();
-        }
+        public Query Query => @delegate.Query;
 
         public AnonymousIntervalMatchesIterator(IIntervalMatchesIterator @in)
         {
@@ -104,27 +95,33 @@ internal class ExtendedIntervalsSource : IntervalsSource
         source.Visit(field, visitor);
     }
 
-    public override int MinExtent()
+    public override int MinExtent
     {
-        int minExtent = before + source.MinExtent() + after;
-        if (minExtent < 0)
+        get
         {
-            return int.MaxValue;
-        }
+            int minExtent = before + source.MinExtent + after;
+            if (minExtent < 0)
+            {
+                return int.MaxValue;
+            }
 
-        return minExtent;
+            return minExtent;
+        }
     }
 
-    public override int MaxExtent()
+    public override int MaxExtent
     {
-        if (before > 0)
+        get
         {
-            // the start is clamped to 0, so intervals near the start of a document can be shorter
-            return int.MaxValue;
-        }
+            if (before > 0)
+            {
+                // the start is clamped to 0, so intervals near the start of a document can be shorter
+                return int.MaxValue;
+            }
 
-        long maxExtent = (long)before + source.MaxExtent() + after;
-        return (int)Math.Max(0, Math.Min(maxExtent, int.MaxValue));
+            long maxExtent = (long)before + source.MaxExtent + after;
+            return (int)Math.Max(0, Math.Min(maxExtent, int.MaxValue));
+        }
     }
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)

@@ -9,15 +9,9 @@ namespace Lucene.Queries.Function.ValueSources;
 /// </summary>
 public class MaxDocValueSource : ValueSource
 {
-    public virtual string Name()
-    {
-        return "maxdoc";
-    }
+    public virtual string Name => "maxdoc";
 
-    public override string Description()
-    {
-        return Name() + "()";
-    }
+    public override string Description => Name + "()";
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
     {
@@ -27,7 +21,7 @@ public class MaxDocValueSource : ValueSource
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)context["searcher"];
-        return new DocFreqValueSource.ConstIntDocValues(searcher.GetIndexReader().MaxDoc(), this);
+        return new DocFreqValueSource.ConstIntDocValues(searcher.IndexReader.MaxDoc, this);
     }
 
     public override bool Equals(object o)

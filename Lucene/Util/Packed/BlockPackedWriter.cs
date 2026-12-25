@@ -65,7 +65,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
         else if (min > 0L)
         {
             // make min as small as possible so that writeVLong requires fewer bytes
-            min = Math.Max(0L, max - PackedInts.MaxValue(bitsRequired));
+            min = Math.Max(0L, max - PackedInts.GetMaxValue(bitsRequired));
         }
 
         int token = (bitsRequired << BpvShift) | (min == 0 ? MinValueEquals0 : 0);

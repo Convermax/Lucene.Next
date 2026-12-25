@@ -641,11 +641,11 @@ internal static class Group2Numbers
         Number nNan = double.NaN;
         Number nInf = double.NegativeInfinity;
         Number nfNan = float.NaN;
-        o.Line("numInt", $"{ni.IntValue()},{ni.LongValue()},{FmtF(ni.FloatValue())},{FmtD(ni.DoubleValue())}");
-        o.Line("numLongToInt", nl.IntValue());
-        o.Line("numBigDblToInt", $"{nd.IntValue()},{nd.LongValue()}");
-        o.Line("numNanToInt", $"{nNan.IntValue()},{nNan.LongValue()},{nfNan.IntValue()}");
-        o.Line("numNegInfToInt", $"{nInf.IntValue()},{nInf.LongValue()}");
+        o.Line("numInt", $"{ni.IntValue},{ni.LongValue},{FmtF(ni.FloatValue)},{FmtD(ni.DoubleValue)}");
+        o.Line("numLongToInt", nl.IntValue);
+        o.Line("numBigDblToInt", $"{nd.IntValue},{nd.LongValue}");
+        o.Line("numNanToInt", $"{nNan.IntValue},{nNan.LongValue},{nfNan.IntValue}");
+        o.Line("numNegInfToInt", $"{nInf.IntValue},{nInf.LongValue}");
         o.Line("numDblZeroEq", ((Number)(-0.0)).Equals((Number)0.0));
         o.Line("numDblNanEq", ((Number)double.NaN).Equals((Number)double.NaN));
         o.Count(7);

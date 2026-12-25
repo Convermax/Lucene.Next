@@ -17,44 +17,38 @@ internal class DisjunctionDISIApproximation : DocIdSetIterator
         long cost = 0;
         foreach (DisiWrapper w in subIterators)
         {
-            cost += w.cost;
+            cost += w.Cost;
         }
 
         this.cost = cost;
     }
 
-    public override long Cost()
-    {
-        return cost;
-    }
+    public override long Cost => cost;
 
-    public override int DocID()
-    {
-        return subIterators.Top().doc;
-    }
+    public override int DocID => subIterators.Top.Doc;
 
     public override int NextDoc()
     {
-        DisiWrapper top = subIterators.Top();
-        int doc = top.doc;
+        DisiWrapper top = subIterators.Top;
+        int doc = top.Doc;
         do
         {
-            top.doc = top.approximation.NextDoc();
+            top.Doc = top.Approximation.NextDoc();
             top = subIterators.UpdateTop();
         }
-        while (top.doc == doc);
-        return top.doc;
+        while (top.Doc == doc);
+        return top.Doc;
     }
 
     public override int Advance(int target)
     {
-        DisiWrapper top = subIterators.Top();
+        DisiWrapper top = subIterators.Top;
         do
         {
-            top.doc = top.approximation.Advance(target);
+            top.Doc = top.Approximation.Advance(target);
             top = subIterators.UpdateTop();
         }
-        while (top.doc < target);
-        return top.doc;
+        while (top.Doc < target);
+        return top.Doc;
     }
 }

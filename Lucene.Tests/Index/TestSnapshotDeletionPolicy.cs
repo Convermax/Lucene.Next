@@ -22,7 +22,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     protected virtual void CheckSnapshotExists(Directory dir, IndexCommit c)
     {
-        string segFileName = c.GetSegmentsFileName();
+        string segFileName = c.SegmentsFileName;
         AssertTrue("segments file not found in directory: " + segFileName, SlowFileExists(dir, segFileName));
     }
 
@@ -31,7 +31,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(commit);
         try
         {
-            AssertEquals(expectedMaxDoc, reader.MaxDoc());
+            AssertEquals(expectedMaxDoc, reader.MaxDoc);
         }
         finally
         {
@@ -65,11 +65,11 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             CheckSnapshotExists(dir, snapshot);
             if (checkIndexCommitSame)
             {
-                AssertSame(snapshot, sdp.GetIndexCommit(snapshot.GetGeneration()));
+                AssertSame(snapshot, sdp.GetIndexCommit(snapshot.Generation));
             }
             else
             {
-                AssertEquals(snapshot.GetGeneration(), sdp.GetIndexCommit(snapshot.GetGeneration()).GetGeneration());
+                AssertEquals(snapshot.Generation, sdp.GetIndexCommit(snapshot.Generation).Generation);
             }
         }
     }
@@ -102,7 +102,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             BackupIndex(dir, dp);
             Thread.Sleep(20);
         }
-        while (t.IsAlive());
+        while (t.IsAlive);
         t.Join();
         // Add one more document to force writer to commit a
         // final segment, so deletion policy has a chance to
@@ -111,7 +111,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorOffsets(true);
+        customType.StoreTermVectorOffsets = true;
         doc.Add(NewField("content", "aaa", customType));
         writer.AddDocument(doc);
         // Make sure we don't have any leftover files in the
@@ -130,7 +130,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             FieldType customType = new FieldType(TextField.TypeStored);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
-            customType.SetStoreTermVectorOffsets(true);
+            customType.StoreTermVectorOffsets = true;
             doc.Add(NewField("content", "aaa", customType));
             do
             {
@@ -207,7 +207,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // While we hold the snapshot, and nomatter how long
         // we take to do the backup, the IndexWriter will
         // never delete the files in the snapshot:
-        ICollection<string> files = cp.GetFileNames();
+        ICollection<string> files = cp.FileNames;
         foreach (string fileName in files)
         {
             // NOTE: in a real backup you would not use
@@ -227,7 +227,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         IndexInput input = dir.OpenInput(name, IOContext.Readonce);
         try
         {
-            long size = dir.FileLength(name);
+            long size = dir.GetFileLength(name);
             long bytesLeft = size;
             while (bytesLeft > 0)
             {
@@ -259,11 +259,11 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // Create 3 snapshots: snapshot0, snapshot1, snapshot2
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         PrepareIndexAndSnapshots(sdp, writer, numSnapshots);
         writer.Dispose();
         AssertEquals(numSnapshots, sdp.GetSnapshots().Count);
-        AssertEquals(numSnapshots, sdp.GetSnapshotCount());
+        AssertEquals(numSnapshots, sdp.SnapshotCount);
         AssertSnapshotExists(dir, sdp, numSnapshots, true);
         // open a reader on a snapshot - should succeed.
         DirectoryReader.Open(snapshots[0]).Dispose();
@@ -280,7 +280,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         ThreadWrapper[] threads = new ThreadWrapper[10];
         IndexCommit[] snapshots = new IndexCommit[threads.Length];
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -288,7 +288,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         {
             int finalI = i;
             threads[i] = new AnonymousThreadWrapper1(snapshots, startingGun, writer, finalI, sdp);
-            threads[i].SetName("t" + i);
+            threads[i].Name = "t" + i;
         }
 
         foreach (ThreadWrapper t in threads)
@@ -364,7 +364,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         AssertSnapshotExists(dir, sdp, numSnapshots - 1, false);
         writer.Dispose();
         // but 'snapshot1' files will still exist (need to release snapshot before they can be deleted).
-        string segFileName = snapshots[1].GetSegmentsFileName();
+        string segFileName = snapshots[1].SegmentsFileName;
         AssertTrue("snapshot files should exist in the directory: " + segFileName, SlowFileExists(dir, segFileName));
         dir.Dispose();
     }
@@ -373,14 +373,14 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         PrepareIndexAndSnapshots(sdp, writer, 1);
         // Create another commit - we must do that, because otherwise the "snapshot"
         // files will still remain in the index, since it's the last commit.
         writer.AddDocument(new Document());
         writer.Commit();
         // Release
-        string segFileName = snapshots[0].GetSegmentsFileName();
+        string segFileName = snapshots[0].SegmentsFileName;
         sdp.Release(snapshots[0]);
         writer.DeleteUnusedFiles();
         writer.Dispose();
@@ -392,7 +392,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
@@ -416,7 +416,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // on onInit().
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.Config.IndexDeletionPolicy;
         writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
@@ -426,7 +426,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // open a new writer w/ KeepOnlyLastCommit policy, so it will delete "s1"
         // commit.
         new IndexWriter(dir, GetConfig(Random(), null)).Dispose();
-        AssertFalse("snapshotted commit should not exist", SlowFileExists(dir, s1.GetSegmentsFileName()));
+        AssertFalse("snapshotted commit should not exist", SlowFileExists(dir, s1.SegmentsFileName));
         dir.Dispose();
     }
 }

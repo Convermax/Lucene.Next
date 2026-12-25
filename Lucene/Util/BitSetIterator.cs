@@ -7,7 +7,7 @@ namespace Lucene.Util;
 /// A <see cref="DocIdSetIterator"/> which iterates over set bits in a bit set.
 /// </para>
 /// <para>
-/// The bit set should not be modified while iterating since <c>DocIDRunEnd()</c> caches the end
+/// The bit set should not be modified while iterating since <c>DocIDRunEnd</c> caches the end
 /// of the current run across calls. In case of modifications, call <c>SetDocId(int)</c> to reset
 /// it.
 /// </para>
@@ -67,17 +67,14 @@ public class BitSetIterator : AbstractDocIdSetIterator
         }
 
         this.bits = bits;
-        this.length = bits.Length();
+        this.length = bits.Length;
         this.cost = cost;
     }
 
     /// <summary>
     /// Return the wrapped <see cref="BitSet"/>.
     /// </summary>
-    public virtual BitSet GetBitSet()
-    {
-        return bits;
-    }
+    public virtual BitSet BitSet => bits;
 
     /// <summary>
     /// Set the current doc id that this iterator is on.
@@ -103,31 +100,31 @@ public class BitSetIterator : AbstractDocIdSetIterator
         return doc = bits.NextSetBit(target);
     }
 
-    public override long Cost()
+    public override long Cost => cost;
+
+    public override int DocIDRunEnd
     {
-        return cost;
-    }
-
-    public override int DocIDRunEnd()
-    {
-        if (Asserts.Enabled && !(doc != NoMoreDocs))
-            throw new InvalidOperationException("doc!=NO_MORE_DOCS");
-        // Called once per window by DenseConjunctionBulkScorer: resume from the known run end and
-        // bound the scan, otherwise a long run is rescanned on every call, which is quadratic.
-        if (doc < runStart || doc >= runEnd)
+        get
         {
-            runStart = doc;
-            runEnd = doc + 1;
-        }
+            if (Asserts.Enabled && !(doc != NoMoreDocs))
+                throw new InvalidOperationException("doc!=NO_MORE_DOCS");
+            // Called once per window by DenseConjunctionBulkScorer: resume from the known run end and
+            // bound the scan, otherwise a long run is rescanned on every call, which is quadratic.
+            if (doc < runStart || doc >= runEnd)
+            {
+                runStart = doc;
+                runEnd = doc + 1;
+            }
 
-        int upTo = doc + Math.Min(length - doc, MaxRunEndScan);
-        if (runEnd < upTo)
-        {
-            int end = bits.NextClearBit(runEnd, upTo);
-            runEnd = end == NoMoreDocs ? upTo : end;
-        }
+            int upTo = doc + Math.Min(length - doc, MaxRunEndScan);
+            if (runEnd < upTo)
+            {
+                int end = bits.NextClearBit(runEnd, upTo);
+                runEnd = end == NoMoreDocs ? upTo : end;
+            }
 
-        return runEnd;
+            return runEnd;
+        }
     }
 
     public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
@@ -138,7 +135,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
             // The destination bit set may be shorter than this bit set. This is only legal if all bits
             // beyond offset + bitSet.length() are clear. If not, the below call to `super.intoBitSet`
             // will throw an exception.
-            actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length());
+            actualUpto = MathUtil.UnsignedMin(actualUpto, offset + bitSet.Length);
             FixedBitSet.OrRange(fixedBits, doc, bitSet, doc - offset, actualUpto - doc);
             // set the current doc
             Advance(actualUpto);

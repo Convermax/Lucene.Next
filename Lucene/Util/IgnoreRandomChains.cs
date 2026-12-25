@@ -10,10 +10,10 @@ public class IgnoreRandomChainsAttribute : System.Attribute
     /// <summary>
     /// A reason for ignoring should always be given.
     /// </summary>
-    public string reason { get; private init; }
+    public string Reason { get; private init; }
 
     public IgnoreRandomChainsAttribute(string reason)
     {
-        this.reason = reason;
+        this.Reason = reason;
     }
 }

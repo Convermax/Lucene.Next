@@ -130,47 +130,47 @@ public class OfflineSorter
         /// <summary>
         /// number of temporary files created when merging partitions
         /// </summary>
-        public int tempMergeFiles;
+        public int TempMergeFiles;
         /// <summary>
         /// number of partition merges
         /// </summary>
-        public int mergeRounds;
+        public int MergeRounds;
         /// <summary>
         /// number of lines of data read
         /// </summary>
-        public long lineCount;
+        public long LineCount;
         /// <summary>
         /// time spent merging sorted partitions (in milliseconds)
         /// </summary>
-        public readonly AtomicInt64 mergeTimeMS = new AtomicInt64();
+        public readonly AtomicInt64 MergeTimeMS = new AtomicInt64();
         /// <summary>
         /// time spent sorting data (in milliseconds)
         /// </summary>
-        public readonly AtomicInt64 sortTimeMS = new AtomicInt64();
+        public readonly AtomicInt64 SortTimeMS = new AtomicInt64();
         /// <summary>
         /// total time spent (in milliseconds)
         /// </summary>
-        public long totalTimeMS;
+        public long TotalTimeMS;
         /// <summary>
         /// time spent in i/o read (in milliseconds)
         /// </summary>
-        public long readTimeMS;
+        public long ReadTimeMS;
         /// <summary>
         /// read buffer size (in bytes)
         /// </summary>
-        public readonly long bufferSize;
+        public readonly long BufferSize;
         /// <summary>
         /// create a new SortInfo (with empty statistics) for debugging
         /// </summary>
         public SortInfo(OfflineSorter pclass)
         {
             this.pclass = pclass;
-            bufferSize = this.pclass.ramBufferSize.bytes;
+            BufferSize = this.pclass.ramBufferSize.bytes;
         }
 
         public override string ToString()
         {
-            return String.Format(Locale.Root, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)bufferSize / Mb);
+            return String.Format(Locale.Root, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", TotalTimeMS / 1000.0D, ReadTimeMS / 1000.0D, SortTimeMS.Get() / 1000.0D, MergeTimeMS.Get() / 1000.0D, LineCount, TempMergeFiles, MergeRounds, (double)BufferSize / Mb);
         }
 
         private readonly OfflineSorter pclass;
@@ -183,7 +183,7 @@ public class OfflineSorter
     /// <summary>
     /// Default comparator: sorts in binary (codepoint) order
     /// </summary>
-    public static readonly IComparer<BytesRef> DefaultComparator = Comparator.NaturalOrder<BytesRef>();
+    public static readonly IComparer<BytesRef> DefaultComparator = Lucene.Support.Comparator.NaturalOrder<BytesRef>();
     /// <summary>
     /// Defaults constructor.
     /// </summary>
@@ -249,19 +249,13 @@ public class OfflineSorter
     /// <summary>
     /// Returns the <see cref="Directory"/> we use to create temp files.
     /// </summary>
-    public virtual Directory GetDirectory()
-    {
-        return dir;
-    }
+    public virtual Directory Directory => dir;
 
     /// <summary>
     /// Returns the temp file name prefix passed to <c>Directory.CreateTempOutput</c> to generate
     /// temporary files.
     /// </summary>
-    public virtual string GetTempFileNamePrefix()
-    {
-        return tempFileNamePrefix;
-    }
+    public virtual string TempFileNamePrefix => tempFileNamePrefix;
 
     /// <summary>
     /// Sort input to a new temp file, returning its name.
@@ -281,22 +275,22 @@ public class OfflineSorter
                 while (true)
                 {
                     Partition part = ReadPartition(@is);
-                    if (part.count == 0)
+                    if (part.Count == 0)
                     {
                         if (partitionsInRAM != null)
                         {
                             partitionsInRAM.Release();
                         }
 
-                        if (Asserts.Enabled && !part.exhausted)
+                        if (Asserts.Enabled && !part.Exhausted)
                             throw new InvalidOperationException("part.exhausted");
                         break;
                     }
 
                     var job = new SortPartitionTask(trackingDir, part, this);
                     segments.Add(exec.Submit(job.Call));
-                    sortInfo.tempMergeFiles++;
-                    sortInfo.lineCount += part.count;
+                    sortInfo.TempMergeFiles++;
+                    sortInfo.LineCount += part.Count;
                     levelCounts[0]++;
                     // Handle intermediate merges; we need a while loop to "cascade" the merge when necessary:
                     int mergeLevel = 0;
@@ -313,7 +307,7 @@ public class OfflineSorter
                         mergeLevel++;
                     }
 
-                    if (part.exhausted)
+                    if (part.Exhausted)
                     {
                         break;
                     }
@@ -334,19 +328,19 @@ public class OfflineSorter
                     {
                         // Write empty file footer
                         CodecUtil.WriteFooter(@out);
-                        result = @out.GetName();
+                        result = @out.Name;
                     }
                 }
                 else
                 {
-                    result = GetPartition(segments[0]).fileName;
+                    result = GetPartition(segments[0]).FileName;
                 }
 
                 // We should be explicitly removing all intermediate files ourselves unless there is an
                 // exception:
                 if (Asserts.Enabled && !(trackingDir.GetCreatedFiles().Count == 1 && trackingDir.GetCreatedFiles().Contains(result)))
                     throw new InvalidOperationException("trackingDir.GetCreatedFiles().Count==1&&trackingDir.GetCreatedFiles().Contains(result)");
-                sortInfo.totalTimeMS = JavaSystem.CurrentTimeMillis() - startMS;
+                sortInfo.TotalTimeMS = JavaSystem.CurrentTimeMillis() - startMS;
                 CodecUtil.CheckFooter(@is.@in);
                 return result;
             }
@@ -390,11 +384,11 @@ public class OfflineSorter
             segmentsToMerge = segments;
         }
 
-        sortInfo.mergeRounds++;
+        sortInfo.MergeRounds++;
         MergePartitionsTask task = new MergePartitionsTask(trackingDir, new List<IFuture<Partition>>(segmentsToMerge), this);
         segmentsToMerge.Clear();
         segments.Add(exec.Submit(task.Call));
-        sortInfo.tempMergeFiles++;
+        sortInfo.TempMergeFiles++;
     }
 
     /// <summary>
@@ -402,19 +396,19 @@ public class OfflineSorter
     /// </summary>
     internal class Partition
     {
-        public readonly ISortableBytesRefArray buffer;
-        public readonly bool exhausted;
-        public readonly long count;
-        public readonly string fileName;
+        public readonly ISortableBytesRefArray Buffer;
+        public readonly bool Exhausted;
+        public readonly long Count;
+        public readonly string FileName;
         /// <summary>
         /// A partition loaded into memory.
         /// </summary>
         public Partition(ISortableBytesRefArray buffer, bool exhausted)
         {
-            this.buffer = buffer;
-            this.fileName = null;
-            this.count = buffer.Size();
-            this.exhausted = exhausted;
+            this.Buffer = buffer;
+            this.FileName = null;
+            this.Count = buffer.Count;
+            this.Exhausted = exhausted;
         }
 
         /// <summary>
@@ -422,10 +416,10 @@ public class OfflineSorter
         /// </summary>
         public Partition(string fileName, long count)
         {
-            this.buffer = null;
-            this.fileName = fileName;
-            this.count = count;
-            this.exhausted = true;
+            this.Buffer = null;
+            this.FileName = fileName;
+            this.Count = count;
+            this.Exhausted = true;
         }
     }
 
@@ -502,7 +496,7 @@ public class OfflineSorter
                 }
             }
 
-            sortInfo.readTimeMS += JavaSystem.CurrentTimeMillis() - start;
+            sortInfo.ReadTimeMS += JavaSystem.CurrentTimeMillis() - start;
             return new Partition(buffer, exhausted);
         }
         catch (Exception)
@@ -568,7 +562,7 @@ public class OfflineSorter
         {
             if (Asserts.Enabled && !(@ref != null))
                 throw new InvalidOperationException("@ref!=null");
-            Write(@ref.bytes, @ref.offset, @ref.length);
+            Write(@ref.Bytes, @ref.Offset, @ref.Length);
         }
 
         /// <summary>
@@ -630,7 +624,7 @@ public class OfflineSorter
         {
             this.@in = @in;
             this.name = name;
-            end = @in.Length() - CodecUtil.FooterLength();
+            end = @in.Length - CodecUtil.FooterLength;
         }
 
         /// <summary>
@@ -642,15 +636,15 @@ public class OfflineSorter
         /// <exception cref="EndOfStreamException">if the file ends before the full sequence is read.</exception>
         public virtual BytesRef Next()
         {
-            if (@in.GetFilePointer() >= end)
+            if (@in.FilePointer >= end)
             {
                 return null;
             }
 
             short length = @in.ReadShort();
             @ref.GrowNoCopy(length);
-            @ref.SetLength(length);
-            @in.ReadBytes(@ref.Bytes(), 0, length);
+            @ref.Length = length;
+            @in.ReadBytes(@ref.Bytes, 0, length);
             return @ref.Get();
         }
 
@@ -666,10 +660,7 @@ public class OfflineSorter
     /// <summary>
     /// Returns the comparator in use to sort entries
     /// </summary>
-    public virtual IComparer<BytesRef> GetComparator()
-    {
-        return comparator;
-    }
+    public virtual IComparer<BytesRef> Comparator => comparator;
 
     /// <summary>
     /// Sorts one in-memory partition, writes it to disk, and returns the resulting file-based
@@ -691,12 +682,12 @@ public class OfflineSorter
             try
             {
                 using (IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.Default))
-                using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.buffer.Size()))
+                using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.Buffer.Count))
                 {
                     BytesRef spare;
                     long startMS = JavaSystem.CurrentTimeMillis();
-                    IBytesRefIterator iter = part.buffer.GetEnumerator(this.pclass.comparator);
-                    this.pclass.sortInfo.sortTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
+                    IBytesRefIterator iter = part.Buffer.GetEnumerator(this.pclass.comparator);
+                    this.pclass.sortInfo.SortTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
                     int count = 0;
                     while ((spare = iter.Next()) != null)
                     {
@@ -704,11 +695,11 @@ public class OfflineSorter
                         count++;
                     }
 
-                    if (Asserts.Enabled && !(count == part.count))
+                    if (Asserts.Enabled && !(count == part.Count))
                         throw new InvalidOperationException("count==part.count");
                     CodecUtil.WriteFooter(@out.@out);
-                    part.buffer.Clear();
-                    return new Partition(tempFile.GetName(), part.count);
+                    part.Buffer.Clear();
+                    return new Partition(tempFile.Name, part.Count);
                 }
             }
             finally
@@ -760,10 +751,10 @@ public class OfflineSorter
             long totalCount = 0;
             foreach (IFuture<Partition> segment in segmentsToMerge)
             {
-                totalCount += this.pclass.GetPartition(segment).count;
+                totalCount += this.pclass.GetPartition(segment).Count;
             }
 
-            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>((ft) => ft.current, this.pclass.comparator));
+            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Lucene.Support.Comparator.Comparing<FileAndTop, BytesRef>((ft) => ft.current, this.pclass.comparator));
             OfflineSorter.ByteSequencesReader[] streams = new OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = JavaSystem.CurrentTimeMillis();
@@ -771,12 +762,12 @@ public class OfflineSorter
             {
                 using (ByteSequencesWriter writer = this.pclass.GetWriter(dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.Default), totalCount))
                 {
-                    newSegmentName = writer.@out.GetName();
+                    newSegmentName = writer.@out.Name;
                     // Open streams and read the top for each file
                     for (int i = 0; i < segmentsToMerge.Count; i++)
                     {
                         Partition segment = this.pclass.GetPartition(segmentsToMerge[i]);
-                        streams[i] = this.pclass.GetReader(dir.OpenChecksumInput(segment.fileName), segment.fileName);
+                        streams[i] = this.pclass.GetReader(dir.OpenChecksumInput(segment.FileName), segment.FileName);
                         BytesRef item = null;
                         try
                         {
@@ -797,7 +788,7 @@ public class OfflineSorter
                     // a nicer theoretical complexity bound :) The entire sorting process is I/O bound anyway
                     // so it shouldn't make much of a difference (didn't check).
                     FileAndTop top;
-                    while ((top = queue.Top()) != null)
+                    while ((top = queue.Top) != null)
                     {
                         writer.Write(top.current);
                         try
@@ -825,7 +816,7 @@ public class OfflineSorter
                         CodecUtil.CheckFooter(reader.@in);
                     }
 
-                    this.pclass.sortInfo.mergeTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
+                    this.pclass.sortInfo.MergeTimeMS.AddAndGet(JavaSystem.CurrentTimeMillis() - startMS);
                 }
             }
             finally
@@ -836,7 +827,7 @@ public class OfflineSorter
             IList<string> toDelete = new List<string>();
             foreach (IFuture<Partition> segment in segmentsToMerge)
             {
-                toDelete.Add(this.pclass.GetPartition(segment).fileName);
+                toDelete.Add(this.pclass.GetPartition(segment).FileName);
             }
 
             IOUtils.DeleteFiles(dir, toDelete);

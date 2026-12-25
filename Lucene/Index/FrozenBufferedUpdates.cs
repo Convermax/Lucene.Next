@@ -23,13 +23,13 @@ internal sealed class FrozenBufferedUpdates
     /// <summary>
     /// Counts down once all deletes/updates have been applied
     /// </summary>
-    public readonly CountDownLatch applied = new CountDownLatch(1);
+    public readonly CountDownLatch Applied = new CountDownLatch(1);
     private readonly Lock applyLock = new Lock();
     private readonly IDictionary<string, FieldUpdatesBuffer> fieldUpdates;
     /// <summary>
     /// How many total documents were deleted/updated.
     /// </summary>
-    public long totalDelCount;
+    public long TotalDelCount;
     private readonly int fieldUpdatesCount;
     internal readonly int bytesUsed;
     // assigned by BufferedUpdatesStream once pushed
@@ -43,7 +43,7 @@ internal sealed class FrozenBufferedUpdates
     {
         this.infoStream = infoStream;
         this.privateSegment = privateSegment;
-        if (Asserts.Enabled && !(privateSegment == null || updates.deleteTerms.IsEmpty()))
+        if (Asserts.Enabled && !(privateSegment == null || updates.deleteTerms.IsEmpty))
             throw new InvalidOperationException("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
         updates.deleteTerms.ForEachOrdered<BytesRef>((term, _) => builder.Add(term));
@@ -51,7 +51,7 @@ internal sealed class FrozenBufferedUpdates
         deleteQueries = new Query[updates.deleteQueries.Count];
         deleteQueryLimits = new int[updates.deleteQueries.Count];
         int upto = 0;
-        foreach (KeyValuePair<Query, int> ent in updates.deleteQueries.EntrySet())
+        foreach (KeyValuePair<Query, int> ent in updates.deleteQueries.GetEntrySet())
         {
             deleteQueries[upto] = ent.GetKey();
             deleteQueryLimits[upto] = ent.GetValue();
@@ -65,10 +65,10 @@ internal sealed class FrozenBufferedUpdates
         updates.fieldUpdates.Values().ForEach(v => v.Finish());
         this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
         this.fieldUpdatesCount = updates.numFieldUpdates.Get();
-        bytesUsed = (int)((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)BytesPerDelQuery) + updates.fieldUpdatesBytesUsed.Get());
+        bytesUsed = (int)((deleteTerms.RamBytesUsed + deleteQueries.Length * (long)BytesPerDelQuery) + updates.fieldUpdatesBytesUsed.Get());
         if (infoStream != null && infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.Root, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
+            infoStream.Message("BD", String.Format(Locale.Root, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed, bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed, privateSegment));
         }
     }
 
@@ -100,11 +100,14 @@ internal sealed class FrozenBufferedUpdates
     /// <summary>
     /// Returns true iff this buffered updates instance was already applied
     /// </summary>
-    internal bool IsApplied()
+    internal bool IsApplied
     {
-        if (Asserts.Enabled && !applyLock.IsHeldByCurrentThread())
-            throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
-        return applied.GetCount() == 0;
+        get
+        {
+            if (Asserts.Enabled && !applyLock.IsHeldByCurrentThread())
+                throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
+            return Applied.Count == 0;
+        }
     }
 
     /// <summary>
@@ -121,20 +124,20 @@ internal sealed class FrozenBufferedUpdates
             throw new ArgumentException("gen is not yet set; call BufferedUpdatesStream.push first");
         }
 
-        if (Asserts.Enabled && !(applied.GetCount() != 0))
+        if (Asserts.Enabled && !(Applied.Count != 0))
             throw new InvalidOperationException("applied.GetCount()!=0");
         if (privateSegment != null)
         {
             if (Asserts.Enabled && !(segStates.Length == 1))
                 throw new InvalidOperationException("segStates.length==1");
-            if (Asserts.Enabled && !(privateSegment == segStates[0].reader.GetOriginalSegmentInfo()))
+            if (Asserts.Enabled && !(privateSegment == segStates[0].reader.OriginalSegmentInfo))
                 throw new InvalidOperationException("privateSegment==segStates[0].reader.GetOriginalSegmentInfo()");
         }
 
-        totalDelCount += ApplyTermDeletes(segStates);
-        totalDelCount += ApplyQueryDeletes(segStates);
-        totalDelCount += ApplyDocValuesUpdates(segStates);
-        return totalDelCount;
+        TotalDelCount += ApplyTermDeletes(segStates);
+        TotalDelCount += ApplyQueryDeletes(segStates);
+        TotalDelCount += ApplyDocValuesUpdates(segStates);
+        return TotalDelCount;
     }
 
     private long ApplyDocValuesUpdates(BufferedUpdatesStream.SegmentState[] segStates)
@@ -154,7 +157,7 @@ internal sealed class FrozenBufferedUpdates
                 continue;
             }
 
-            if (segState.rld.RefCount() == 1)
+            if (segState.rld.RefCount == 1)
             {
                 // This means we are the only remaining reference to this segment, meaning
                 // it was merged away while we were running, so we can safely skip running
@@ -183,15 +186,15 @@ internal sealed class FrozenBufferedUpdates
         // We first write all our updates private, and only in the end publish to the ReadersAndUpdates
         // */
         IList<DocValuesFieldUpdates> resolvedUpdates = new List<DocValuesFieldUpdates>();
-        foreach (KeyValuePair<string, FieldUpdatesBuffer> fieldUpdate in updates.EntrySet())
+        foreach (KeyValuePair<string, FieldUpdatesBuffer> fieldUpdate in updates.GetEntrySet())
         {
             string updateField = fieldUpdate.GetKey();
             DocValuesFieldUpdates dvUpdates = null;
             FieldUpdatesBuffer value = fieldUpdate.GetValue();
-            bool isNumeric = value.IsNumeric();
-            FieldUpdatesBuffer.BufferedUpdateIterator iterator = value.GetEnumerator();
+            bool isNumeric = value.IsNumeric;
+            FieldUpdatesBuffer.BufferedUpdateIterator iterator = value.GetIterator();
             FieldUpdatesBuffer.BufferedUpdate bufferedUpdate;
-            TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, iterator.IsSortedTerms());
+            TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, iterator.IsSortedTerms);
             while ((bufferedUpdate = iterator.Next()) != null)
             {
                 // TODO: we traverse the terms in update order (not term order) so that we
@@ -237,18 +240,18 @@ internal sealed class FrozenBufferedUpdates
                         if (isNumeric)
                         {
                             DocValuesType dvType = value.GetType();
-                            if (value.HasSingleValue())
+                            if (value.HasSingleValue)
                             {
-                                dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, dvType, segState.reader.MaxDoc(), value.GetNumericValue(0));
+                                dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, dvType, segState.reader.MaxDoc, value.GetNumericValue(0));
                             }
                             else
                             {
-                                dvUpdates = new NumericDocValuesFieldUpdates(delGen, updateField, dvType, value.GetMinNumeric(), value.GetMaxNumeric(), segState.reader.MaxDoc());
+                                dvUpdates = new NumericDocValuesFieldUpdates(delGen, updateField, dvType, value.MinNumeric, value.MaxNumeric, segState.reader.MaxDoc);
                             }
                         }
                         else
                         {
-                            dvUpdates = new BinaryDocValuesFieldUpdates(delGen, updateField, segState.reader.MaxDoc());
+                            dvUpdates = new BinaryDocValuesFieldUpdates(delGen, updateField, segState.reader.MaxDoc);
                         }
 
                         resolvedUpdates.Add(dvUpdates);
@@ -269,7 +272,7 @@ internal sealed class FrozenBufferedUpdates
                         docIdConsumer = (doc) => update.Add(doc, binaryValue);
                     }
 
-                    IBits acceptDocs = segState.rld.GetLiveDocs();
+                    IBits acceptDocs = segState.rld.LiveDocs;
                     if (segState.rld.sortMap != null && segmentPrivateDeletes)
                     {
                         // This segment was sorted on flush; we must apply seg-private deletes carefully in this
@@ -341,7 +344,7 @@ internal sealed class FrozenBufferedUpdates
                 continue;
             }
 
-            if (segState.rld.RefCount() == 1)
+            if (segState.rld.RefCount == 1)
             {
                 // This means we are the only remaining reference to this segment, meaning
                 // it was merged away while we were running, so we can safely skip running
@@ -349,7 +352,7 @@ internal sealed class FrozenBufferedUpdates
                 continue;
             }
 
-            LeafReaderContext readerContext = segState.reader.GetContext();
+            LeafReaderContext readerContext = segState.reader.Context;
             for (int i = 0; i < deleteQueries.Length; i++)
             {
                 Query query = deleteQueries[i];
@@ -365,14 +368,14 @@ internal sealed class FrozenBufferedUpdates
                     limit = int.MaxValue;
                 }
 
-                IndexSearcher searcher = new IndexSearcher(readerContext.Reader());
-                searcher.SetQueryCache(null);
+                IndexSearcher searcher = new IndexSearcher(readerContext.Reader);
+                searcher.QueryCache = null;
                 query = searcher.Rewrite(query);
                 Weight weight = searcher.CreateWeight(query, ScoreMode.CompleteNoScores, 1);
-                Scorer scorer = weight.Scorer(readerContext);
+                Scorer scorer = weight.GetScorer(readerContext);
                 if (scorer != null)
                 {
-                    DocIdSetIterator it = scorer.GetEnumerator();
+                    DocIdSetIterator it = scorer.GetIterator();
                     if (segState.rld.sortMap != null && limit != int.MaxValue)
                     {
                         if (Asserts.Enabled && !(privateSegment != null))
@@ -417,7 +420,7 @@ internal sealed class FrozenBufferedUpdates
 
     private long ApplyTermDeletes(BufferedUpdatesStream.SegmentState[] segStates)
     {
-        if (deleteTerms.Size() == 0)
+        if (deleteTerms.Count == 0)
         {
             return 0;
         }
@@ -437,7 +440,7 @@ internal sealed class FrozenBufferedUpdates
                 continue;
             }
 
-            if (segState.rld.RefCount() == 1)
+            if (segState.rld.RefCount == 1)
             {
                 // This means we are the only remaining reference to this segment, meaning
                 // it was merged away while we were running, so we can safely skip running
@@ -445,12 +448,12 @@ internal sealed class FrozenBufferedUpdates
                 continue;
             }
 
-            FieldTermIterator iter = deleteTerms.GetEnumerator();
+            FieldTermIterator iter = deleteTerms.GetIterator();
             BytesRef delTerm;
             TermDocsIterator termDocsIterator = new TermDocsIterator(segState.reader, true);
             while ((delTerm = iter.Next()) != null)
             {
-                DocIdSetIterator iterator = termDocsIterator.NextTerm(iter.Field(), delTerm);
+                DocIdSetIterator iterator = termDocsIterator.NextTerm(iter.Field, delTerm);
                 if (iterator != null)
                 {
                     int docID;
@@ -472,7 +475,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.Root, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1), segStates.Length, deleteTerms.Size(), delCount));
+            infoStream.Message("BD", String.Format(Locale.Root, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.Milliseconds.ToNanos(1), segStates.Length, deleteTerms.Count, delCount));
         }
 
         return delCount;
@@ -495,9 +498,9 @@ internal sealed class FrozenBufferedUpdates
     public override string ToString()
     {
         string s = "delGen=" + delGen;
-        if (deleteTerms.Size() != 0)
+        if (deleteTerms.Count != 0)
         {
-            s += " unique deleteTerms=" + deleteTerms.Size();
+            s += " unique deleteTerms=" + deleteTerms.Count;
         }
 
         if (deleteQueries.Length != 0)
@@ -525,7 +528,7 @@ internal sealed class FrozenBufferedUpdates
 
     internal bool Any()
     {
-        return deleteTerms.Size() > 0 || deleteQueries.Length > 0 || fieldUpdatesCount > 0;
+        return deleteTerms.Count > 0 || deleteQueries.Length > 0 || fieldUpdatesCount > 0;
     }
 
     /// <summary>
@@ -544,11 +547,11 @@ internal sealed class FrozenBufferedUpdates
         private BytesRef readerTerm;
         // only set with asserts
         private BytesRef lastTerm;
-        internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.Terms, sortedTerms)
+        internal TermDocsIterator(Fields fields, bool sortedTerms) : this(fields.GetTerms, sortedTerms)
         {
         }
 
-        internal TermDocsIterator(LeafReader reader, bool sortedTerms) : this(reader.Terms, sortedTerms)
+        internal TermDocsIterator(LeafReader reader, bool sortedTerms) : this(reader.GetTerms, sortedTerms)
         {
         }
 
@@ -566,7 +569,7 @@ internal sealed class FrozenBufferedUpdates
                 Terms terms = provider(field);
                 if (terms != null)
                 {
-                    termsEnum = terms.GetEnumerator();
+                    termsEnum = terms.GetIterator();
                     if (sortedTerms)
                     {
                         // need to reset otherwise we fail the assertSorted below since we sort per field
@@ -587,7 +590,7 @@ internal sealed class FrozenBufferedUpdates
             SetField(field);
             if (termsEnum != null)
             {
-                if (sortedTerms && !termsEnum.PreferSeekExact())
+                if (sortedTerms && !termsEnum.PreferSeekExact)
                 {
                     if (Asserts.Enabled && !AssertSorted(term))
                         throw new InvalidOperationException("AssertSorted(term)");
@@ -612,7 +615,7 @@ internal sealed class FrozenBufferedUpdates
                             case TermsEnum.SeekStatus.Found:
                                 return GetDocs();
                             case TermsEnum.SeekStatus.NotFound:
-                                readerTerm = termsEnum.Term();
+                                readerTerm = termsEnum.Term;
                                 return null;
                             case TermsEnum.SeekStatus.End:
                                 // no more terms in this segment
@@ -646,7 +649,7 @@ internal sealed class FrozenBufferedUpdates
         {
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
-            return postingsEnum = termsEnum.Postings(postingsEnum, PostingsEnum.None);
+            return postingsEnum = termsEnum.GetPostings(postingsEnum, PostingsEnum.None);
         }
     }
 }

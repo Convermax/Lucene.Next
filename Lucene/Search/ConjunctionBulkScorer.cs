@@ -27,10 +27,10 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         IList<DocIdSetIterator> iterators = new List<DocIdSetIterator>();
         foreach (Scorer scorer in allScorers)
         {
-            iterators.Add(scorer.GetEnumerator());
+            iterators.Add(scorer.GetIterator());
         }
 
-        Collections.Sort(iterators, Comparator.ComparingLong<DocIdSetIterator>(v => v.Cost()));
+        Collections.Sort(iterators, Comparator.ComparingLong<DocIdSetIterator>(v => v.Cost));
         lead1 = iterators[0];
         lead2 = iterators[1];
         others = ListUtils.CopyOf(iterators.SubList(2, iterators.Count));
@@ -72,21 +72,21 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
 
     public override int Score(ILeafCollector collector, IBits acceptDocs, int min, int max)
     {
-        if (Asserts.Enabled && !(lead1.DocID() >= lead2.DocID()))
+        if (Asserts.Enabled && !(lead1.DocID >= lead2.DocID))
             throw new InvalidOperationException("lead1.DocID()>=lead2.DocID()");
-        if (lead1.DocID() < min)
+        if (lead1.DocID < min)
         {
             lead1.Advance(min);
         }
 
-        if (lead1.DocID() >= max)
+        if (lead1.DocID >= max)
         {
-            return lead1.DocID();
+            return lead1.DocID;
         }
 
         collector.SetScorer(scorable);
         IList<DocIdSetIterator> otherIterators = this.others;
-        DocIdSetIterator collectorIterator = collector.CompetitiveIterator();
+        DocIdSetIterator collectorIterator = collector.GetCompetitiveIterator();
         if (collectorIterator != null)
         {
             otherIterators = new List<DocIdSetIterator>(otherIterators);
@@ -97,15 +97,15 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         // In the main for loop, we want to be able to rely on the invariant that lead1.docID() >
         // lead2.doc(). However it's possible that these two are equal on the first document in a
         // scoring window. So we treat this case separately here.
-        if (lead1.DocID() == lead2.DocID())
+        if (lead1.DocID == lead2.DocID)
         {
-            int doc = lead1.DocID();
+            int doc = lead1.DocID;
             if (acceptDocs == null || acceptDocs[doc])
             {
                 bool match = true;
                 foreach (DocIdSetIterator it in others)
                 {
-                    if (it.DocID() < doc)
+                    if (it.DocID < doc)
                     {
                         int next = it.Advance(doc);
                         if (next != doc)
@@ -116,7 +116,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                         }
                     }
 
-                    if (Asserts.Enabled && !(it.DocID() == doc))
+                    if (Asserts.Enabled && !(it.DocID == doc))
                         throw new InvalidOperationException("it.DocID()==doc");
                 }
 
@@ -132,9 +132,9 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
             }
         }
 
-        for (int doc = lead1.DocID(); doc < max;)
+        for (int doc = lead1.DocID; doc < max;)
         {
-            if (Asserts.Enabled && !(lead2.DocID() < doc))
+            if (Asserts.Enabled && !(lead2.DocID < doc))
                 throw new InvalidOperationException("lead2.DocID()<doc");
             if (acceptDocs != null && acceptDocs[doc] == false)
             {
@@ -163,11 +163,11 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                 }
             }
 
-            if (Asserts.Enabled && !(lead2.DocID() == doc))
+            if (Asserts.Enabled && !(lead2.DocID == doc))
                 throw new InvalidOperationException("lead2.DocID()==doc");
             foreach (DocIdSetIterator it in others)
             {
-                if (it.DocID() < doc)
+                if (it.DocID < doc)
                 {
                     int next = it.Advance(doc);
                     if (next != doc)
@@ -177,7 +177,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                     }
                 }
 
-                if (Asserts.Enabled && !(it.DocID() == doc))
+                if (Asserts.Enabled && !(it.DocID == doc))
                     throw new InvalidOperationException("it.DocID()==doc");
             }
 
@@ -186,11 +186,8 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
         continueAdvanceHead:;
         }
 
-        return lead1.DocID();
+        return lead1.DocID;
     }
 
-    public override long Cost()
-    {
-        return lead1.Cost();
-    }
+    public override long Cost => lead1.Cost;
 }

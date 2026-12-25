@@ -97,23 +97,11 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, IReso
     /// Default word set implementation.
     /// </summary>
     protected abstract CharArraySet CreateDefaultWords();
-    public virtual CharArraySet GetWords()
-    {
-        return words;
-    }
+    public virtual CharArraySet Words => words;
 
-    public virtual string GetWordFiles()
-    {
-        return wordFiles;
-    }
+    public virtual string WordFiles => wordFiles;
 
-    public virtual string GetFormat()
-    {
-        return format;
-    }
+    public virtual string Format => format;
 
-    public virtual bool IsIgnoreCase()
-    {
-        return ignoreCase;
-    }
+    public virtual bool IsIgnoreCase => ignoreCase;
 }

@@ -23,8 +23,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorPayloads(true);
-        customType.SetStoreTermVectorOffsets(Random().NextBoolean());
+        customType.StoreTermVectorPayloads = true;
+        customType.StoreTermVectorOffsets = Random().NextBoolean();
         TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, true);
         ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         Field field = new Field("field", ts, customType);
@@ -41,12 +41,12 @@ public class TestPayloadsOnVectors : LuceneTestCase
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
-        Terms terms = reader.TermVectors().Get(1, "field");
+        Terms terms = reader.GetTermVectors().Get(1, "field");
         if (Asserts.Enabled && !(terms != null))
             throw new InvalidOperationException("terms!=null");
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
-        PostingsEnum de = termsEnum.Postings(null, PostingsEnum.All);
+        PostingsEnum de = termsEnum.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, de.NextDoc());
         AssertEquals(0, de.NextPosition());
         AssertEquals(new BytesRef("test"), de.GetPayload());
@@ -66,8 +66,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        customType.SetStoreTermVectorPayloads(true);
-        customType.SetStoreTermVectorOffsets(Random().NextBoolean());
+        customType.StoreTermVectorPayloads = true;
+        customType.StoreTermVectorOffsets = Random().NextBoolean();
         TokenStream ts = new MockTokenizer(MockTokenizer.Whitespace, true);
         ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         Field field = new Field("field", ts, customType);
@@ -84,12 +84,12 @@ public class TestPayloadsOnVectors : LuceneTestCase
         doc.Add(field3);
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
-        Terms terms = reader.TermVectors().Get(0, "field");
+        Terms terms = reader.GetTermVectors().Get(0, "field");
         if (Asserts.Enabled && !(terms != null))
             throw new InvalidOperationException("terms!=null");
-        TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetIterator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("withPayload")));
-        PostingsEnum de = termsEnum.Postings(null, PostingsEnum.All);
+        PostingsEnum de = termsEnum.GetPostings(null, PostingsEnum.All);
         AssertEquals(0, de.NextDoc());
         AssertEquals(3, de.NextPosition());
         AssertEquals(new BytesRef("test"), de.GetPayload());
@@ -106,8 +106,8 @@ public class TestPayloadsOnVectors : LuceneTestCase
         FieldType customType = new FieldType(TextField.TypeNotStored);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(false);
-        customType.SetStoreTermVectorPayloads(true);
-        customType.SetStoreTermVectorOffsets(Random().NextBoolean());
+        customType.StoreTermVectorPayloads = true;
+        customType.StoreTermVectorOffsets = Random().NextBoolean();
         doc.Add(new Field("field", "foo", customType));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {

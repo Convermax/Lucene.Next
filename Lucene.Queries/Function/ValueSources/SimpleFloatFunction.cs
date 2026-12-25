@@ -28,7 +28,7 @@ public abstract class SimpleFloatFunction : SingleFunction
 
         public override string ToString(int doc)
         {
-            return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
+            return this.pclass.Name + '(' + vals.ToString(doc) + ')';
         }
 
         private readonly SimpleFloatFunction pclass;

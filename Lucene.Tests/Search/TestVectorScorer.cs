@@ -14,27 +14,27 @@ public class TestVectorScorer : LuceneTestCase
         using (Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
-            if (Asserts.Enabled && !(reader.Leaves().Count == 1))
+            if (Asserts.Enabled && !(reader.Leaves.Count == 1))
                 throw new InvalidOperationException("reader.Leaves().Count==1");
-            LeafReaderContext context = reader.Leaves()[0];
+            LeafReaderContext context = reader.Leaves[0];
             IVectorScorer vectorScorer;
             switch (encoding)
             {
                 case VectorEncoding.Byte:
-                    vectorScorer = context.Reader().GetByteVectorValues("field").Scorer(new byte[] { 1, 2 });
+                    vectorScorer = context.Reader.GetByteVectorValues("field").GetScorer(new byte[] { 1, 2 });
                     break;
                 case VectorEncoding.Float16:
-                    Float16VectorValues val = context.Reader().GetFloat16VectorValues("field");
-                    vectorScorer = val.Scorer(new short[] { FloatUtils.FloatToFloat16(1F), FloatUtils.FloatToFloat16(2F) });
+                    Float16VectorValues val = context.Reader.GetFloat16VectorValues("field");
+                    vectorScorer = val.GetScorer(new short[] { FloatUtils.FloatToFloat16(1F), FloatUtils.FloatToFloat16(2F) });
                     break;
                 case VectorEncoding.Float32:
-                    vectorScorer = context.Reader().GetFloatVectorValues("field").Scorer(new float[] { 1, 2 });
+                    vectorScorer = context.Reader.GetFloatVectorValues("field").GetScorer(new float[] { 1, 2 });
                     break;
                 default:
                     throw new ArgumentException("unexpected vector encoding: " + encoding.Name());
             }
 
-            DocIdSetIterator iterator = vectorScorer.GetEnumerator();
+            DocIdSetIterator iterator = vectorScorer.GetIterator();
             int numDocs = 0;
             while (iterator.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
@@ -54,15 +54,15 @@ public class TestVectorScorer : LuceneTestCase
         BitSetIterator sharedIterator = new BitSetIterator(bits, bits.Cardinality());
         IVectorScorer scorer = new AnonymousVectorScorer(sharedIterator);
 
-        AssertEquals(-1, scorer.GetEnumerator().DocID());
+        AssertEquals(-1, scorer.GetIterator().DocID);
         scorer.Bulk(null); // constructing a Bulk must not have any observable side effect
-        AssertEquals(-1, scorer.GetEnumerator().DocID());
+        AssertEquals(-1, scorer.GetIterator().DocID);
 
         FixedBitSet matchBits = new FixedBitSet(10);
         matchBits.Set(2);
         matchBits.Set(7);
         scorer.Bulk(new BitSetIterator(matchBits, matchBits.Cardinality()));
-        AssertEquals(-1, scorer.GetEnumerator().DocID());
+        AssertEquals(-1, scorer.GetIterator().DocID);
     }
 
     private sealed class AnonymousVectorScorer(BitSetIterator sharedIterator) : IVectorScorer
@@ -72,7 +72,7 @@ public class TestVectorScorer : LuceneTestCase
             return 1F;
         }
 
-        public DocIdSetIterator GetEnumerator()
+        public DocIdSetIterator GetIterator()
         {
             return sharedIterator;
         }

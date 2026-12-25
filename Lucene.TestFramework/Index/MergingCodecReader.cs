@@ -11,7 +11,7 @@ public class MergingCodecReader : FilterCodecReader
     {
         protected override StoredFieldsReader InitialValue()
         {
-            return this.pclass.@in.GetFieldsReader().GetMergeInstance();
+            return this.pclass.@in.FieldsReader.GetMergeInstance();
         }
 
         private readonly MergingCodecReader pclass;
@@ -26,7 +26,7 @@ public class MergingCodecReader : FilterCodecReader
     {
         protected override NormsProducer InitialValue()
         {
-            NormsProducer norms = this.pclass.@in.GetNormsReader();
+            NormsProducer norms = this.pclass.@in.NormsReader;
             if (norms == null)
             {
                 return null;
@@ -49,7 +49,7 @@ public class MergingCodecReader : FilterCodecReader
     {
         protected override DocValuesProducer InitialValue()
         {
-            DocValuesProducer docValues = this.pclass.@in.GetDocValuesReader();
+            DocValuesProducer docValues = this.pclass.@in.DocValuesReader;
             if (docValues == null)
             {
                 return null;
@@ -78,30 +78,27 @@ public class MergingCodecReader : FilterCodecReader
         docValuesReader = new AnonymousCloseableThreadLocal2(this);
     }
 
-    public override StoredFieldsReader GetFieldsReader()
+    public override StoredFieldsReader FieldsReader => fieldsReader.Get();
+
+    public override NormsProducer NormsReader => normsReader.Get();
+
+    public override DocValuesProducer DocValuesReader => docValuesReader.Get();
+
+    public override ICacheHelper CoreCacheHelper
     {
-        return fieldsReader.Get();
+        get
+        {
+            // same content, we can delegate
+            return @in.CoreCacheHelper;
+        }
     }
 
-    public override NormsProducer GetNormsReader()
+    public override ICacheHelper ReaderCacheHelper
     {
-        return normsReader.Get();
-    }
-
-    public override DocValuesProducer GetDocValuesReader()
-    {
-        return docValuesReader.Get();
-    }
-
-    public override ICacheHelper GetCoreCacheHelper()
-    {
-        // same content, we can delegate
-        return @in.GetCoreCacheHelper();
-    }
-
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        // same content, we can delegate
-        return @in.GetReaderCacheHelper();
+        get
+        {
+            // same content, we can delegate
+            return @in.ReaderCacheHelper;
+        }
     }
 }

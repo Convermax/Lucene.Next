@@ -22,33 +22,23 @@ public class LogDocMergePolicy : LogMergePolicy
         maxMergeSizeForForcedMerge = long.MaxValue;
     }
 
-    protected internal override long Size(SegmentCommitInfo info, IMergeContext mergeContext)
+    protected internal override long GetSize(SegmentCommitInfo info, IMergeContext mergeContext)
     {
-        return SizeDocs(info, mergeContext);
+        return GetSizeDocs(info, mergeContext);
     }
 
-    public override SizeUnit GetSizeUnit()
-    {
-        return SizeUnit.Docs;
-    }
+    public override SizeUnit SizeUnit => SizeUnit.Docs;
 
     /// <summary>
-    /// Sets the minimum size for the lowest level segments. Any segments below this size are
+    /// Gets or sets the minimum size for the lowest level segments. Any segments below this size are
     /// candidates for full-flush merges and merged more aggressively in order to avoid having a long
     /// tail of small segments. Large values of this parameter increase the merging cost during
     /// indexing if you flush small segments.
     /// </summary>
-    public virtual void SetMinMergeDocs(int minMergeDocs)
+    /// <seealso cref="MinMergeDocs">*</seealso>
+    public virtual int MinMergeDocs
     {
-        minMergeSize = minMergeDocs;
-    }
-
-    /// <summary>
-    /// Get the minimum size for a segment to remain un-merged.
-    /// </summary>
-    /// <seealso cref="SetMinMergeDocs">*</seealso>
-    public virtual int GetMinMergeDocs()
-    {
-        return (int)minMergeSize;
+        get => (int)minMergeSize;
+        set => minMergeSize = value;
     }
 }

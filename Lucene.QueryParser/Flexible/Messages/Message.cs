@@ -18,8 +18,8 @@ namespace Lucene.QueryParsers.Flexible.Messages;
 /// </summary>
 public interface IMessage
 {
-    string GetKey();
-    object[] GetArguments();
-    string GetLocalizedMessage();
+    string Key { get; }
+    object[] Arguments { get; }
+    string LocalizedMessage { get; }
     string GetLocalizedMessage(Locale locale);
 }

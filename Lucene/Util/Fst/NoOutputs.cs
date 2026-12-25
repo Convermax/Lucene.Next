@@ -29,10 +29,7 @@ public sealed class NoOutputs : Outputs<object>
     {
     }
 
-    public static NoOutputs GetSingleton()
-    {
-        return singleton;
-    }
+    public static NoOutputs Singleton => singleton;
 
     public override object Common(object output1, object output2)
     {
@@ -81,17 +78,14 @@ public sealed class NoOutputs : Outputs<object>
         return noOutput;
     }
 
-    public override object GetNoOutput()
-    {
-        return noOutput;
-    }
+    public override object NoOutput => noOutput;
 
     public override string OutputToString(object output)
     {
         return "";
     }
 
-    public override long RamBytesUsed(object output)
+    public override long GetRamBytesUsed(object output)
     {
         return 0;
     }

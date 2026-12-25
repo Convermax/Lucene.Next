@@ -16,13 +16,10 @@ internal class IntervalScorer : Scorer
         this.intervals = intervals;
         this.minExtent = minExtent;
         this.boost = boost;
-        this.simScorer = scoreFunction.Scorer(boost);
+        this.simScorer = scoreFunction.GetScorer(boost);
     }
 
-    public override int DocID()
-    {
-        return intervals.DocID();
-    }
+    public override int DocID => intervals.DocID;
 
     public override float Score()
     {
@@ -30,33 +27,36 @@ internal class IntervalScorer : Scorer
         return simScorer.Score(freq, 1);
     }
 
-    internal virtual float Freq()
+    internal virtual float Freq
     {
-        EnsureFreq();
-        return freq;
+        get
+        {
+            EnsureFreq();
+            return freq;
+        }
     }
 
     private void EnsureFreq()
     {
-        if (lastScoredDoc != DocID())
+        if (lastScoredDoc != DocID)
         {
-            lastScoredDoc = DocID();
+            lastScoredDoc = DocID;
             freq = 0;
             do
             {
-                int length = (intervals.End() - intervals.Start() + 1);
+                int length = (intervals.End - intervals.Start + 1);
                 freq += 1.0f / Math.Max(length - minExtent + 1, 1);
             }
             while (intervals.NextInterval() != IntervalIterator.NoMoreIntervals);
         }
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        return Lucene.Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Lucene.Search.TwoPhaseIterator.AsDocIdSetIterator(GetTwoPhaseIterator());
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return new AnonymousTwoPhaseIterator(intervals, this);
     }
@@ -68,10 +68,7 @@ internal class IntervalScorer : Scorer
             return this.pclass.intervals.NextInterval() != IntervalIterator.NoMoreIntervals;
         }
 
-        public override float MatchCost()
-        {
-            return this.pclass.intervals.MatchCost();
-        }
+        public override float MatchCost => this.pclass.intervals.MatchCost;
 
         private readonly IntervalScorer pclass;
         public AnonymousTwoPhaseIterator(DocIdSetIterator intervals, IntervalScorer pclass) : base(intervals)

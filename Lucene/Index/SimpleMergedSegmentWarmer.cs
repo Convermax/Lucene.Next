@@ -23,37 +23,37 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
         int indexedCount = 0;
         int docValuesCount = 0;
         int normsCount = 0;
-        foreach (FieldInfo info in reader.GetFieldInfos())
+        foreach (FieldInfo info in reader.FieldInfos)
         {
-            if (info.GetIndexOptions() != IndexOptions.None)
+            if (info.IndexOptions != IndexOptions.None)
             {
-                reader.Terms(info.name);
+                reader.GetTerms(info.Name);
                 indexedCount++;
-                if (info.HasNorms())
+                if (info.HasNorms)
                 {
-                    reader.GetNormValues(info.name);
+                    reader.GetNormValues(info.Name);
                     normsCount++;
                 }
             }
 
-            if (info.GetDocValuesType() != DocValuesType.None)
+            if (info.DocValuesType != DocValuesType.None)
             {
-                switch (info.GetDocValuesType())
+                switch (info.DocValuesType)
                 {
                     case DocValuesType.Numeric:
-                        reader.GetNumericDocValues(info.name);
+                        reader.GetNumericDocValues(info.Name);
                         break;
                     case DocValuesType.Binary:
-                        reader.GetBinaryDocValues(info.name);
+                        reader.GetBinaryDocValues(info.Name);
                         break;
                     case DocValuesType.Sorted:
-                        reader.GetSortedDocValues(info.name);
+                        reader.GetSortedDocValues(info.Name);
                         break;
                     case DocValuesType.SortedNumeric:
-                        reader.GetSortedNumericDocValues(info.name);
+                        reader.GetSortedNumericDocValues(info.Name);
                         break;
                     case DocValuesType.SortedSet:
-                        reader.GetSortedSetDocValues(info.name);
+                        reader.GetSortedSetDocValues(info.Name);
                         break;
                     case DocValuesType.None:
                     default:
@@ -67,8 +67,8 @@ public class SimpleMergedSegmentWarmer /*: Lucene.Index.IndexWriter.IndexReaderW
             }
         }
 
-        reader.StoredFields().Document(0);
-        var dummy = reader.TermVectors()[0];
+        reader.GetStoredFields().GetDocument(0);
+        var dummy = reader.GetTermVectors()[0];
         if (infoStream.IsEnabled("SMSW"))
         {
             infoStream.Message("SMSW", "Finished warming segment: " + reader + ", indexed=" + indexedCount + ", docValues=" + docValuesCount + ", norms=" + normsCount + ", time=" + (JavaSystem.CurrentTimeMillis() - startTime));

@@ -208,7 +208,7 @@ public class TestStripedFrequencyTracker : LuceneTestCase
             }
             // the estimate accounts for every object that RamUsageTester finds by walking the object
             // graph (the tracker, the stripes array, each stripe and its buffer), so they match exactly
-            AssertEquals("historySize=" + historySize, RamUsageTester.RamUsed(tracker), tracker.RamBytesUsed());
+            AssertEquals("historySize=" + historySize, RamUsageTester.RamUsed(tracker), tracker.RamBytesUsed);
         }
     }
 

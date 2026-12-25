@@ -12,7 +12,7 @@ public class TestFeatureSort : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         doc.Add(new FeatureField("field", "name", 30.1F));
@@ -29,14 +29,14 @@ public class TestFeatureSort : LuceneTestCase
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // numeric order
-        AssertEquals("30.1", storedFields.Document(td.scoreDocs[0].doc)["value"]);
-        AssertEquals("4.2", storedFields.Document(td.scoreDocs[1].doc)["value"]);
-        AssertEquals("1.3", storedFields.Document(td.scoreDocs[2].doc)["value"]);
+        AssertEquals("30.1", storedFields.GetDocument(td.ScoreDocs[0].Doc)["value"]);
+        AssertEquals("4.2", storedFields.GetDocument(td.ScoreDocs[1].Doc)["value"]);
+        AssertEquals("1.3", storedFields.GetDocument(td.ScoreDocs[2].Doc)["value"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -45,7 +45,7 @@ public class TestFeatureSort : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
@@ -61,13 +61,13 @@ public class TestFeatureSort : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // null is treated as 0
-        AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
-        AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[2].doc)["value"]);
+        AssertEquals("4.2", storedFields.GetDocument(td.ScoreDocs[0].Doc)["value"]);
+        AssertEquals("1.3", storedFields.GetDocument(td.ScoreDocs[1].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[2].Doc)["value"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -76,7 +76,7 @@ public class TestFeatureSort : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
@@ -93,13 +93,13 @@ public class TestFeatureSort : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // null is treated as 0
-        AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
-        AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[2].doc)["value"]);
+        AssertEquals("4.2", storedFields.GetDocument(td.ScoreDocs[0].Doc)["value"]);
+        AssertEquals("1.3", storedFields.GetDocument(td.ScoreDocs[1].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[2].Doc)["value"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -108,7 +108,7 @@ public class TestFeatureSort : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         doc.Add(new FeatureField("field", "different_name", 0.5F));
@@ -126,13 +126,13 @@ public class TestFeatureSort : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(3, td.totalHits.value);
+        AssertEquals(3, td.TotalHits.Value);
         // null is treated as 0
-        AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
-        AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[2].doc)["value"]);
+        AssertEquals("4.2", storedFields.GetDocument(td.ScoreDocs[0].Doc)["value"]);
+        AssertEquals("1.3", storedFields.GetDocument(td.ScoreDocs[1].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[2].Doc)["value"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -141,7 +141,7 @@ public class TestFeatureSort : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
+        config.Codec.CompoundFormat.ShouldUseCompoundFile = Random().NextBoolean();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
         Document doc = new Document();
         writer.AddDocument(doc);
@@ -165,17 +165,17 @@ public class TestFeatureSort : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
         Sort sort = new Sort(FeatureField.NewFeatureSort("field", "name"));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         TopDocs td = searcher.Search(MatchAllDocsQuery.Instance, 10, sort);
-        AssertEquals(7, td.totalHits.value);
+        AssertEquals(7, td.TotalHits.Value);
         // null is treated as 0
-        AssertEquals("4.2", storedFields.Document(td.scoreDocs[0].doc)["value"]);
-        AssertEquals("1.3", storedFields.Document(td.scoreDocs[1].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[2].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[3].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[4].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[5].doc)["value"]);
-        AssertNull(storedFields.Document(td.scoreDocs[6].doc)["value"]);
+        AssertEquals("4.2", storedFields.GetDocument(td.ScoreDocs[0].Doc)["value"]);
+        AssertEquals("1.3", storedFields.GetDocument(td.ScoreDocs[1].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[2].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[3].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[4].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[5].Doc)["value"]);
+        AssertNull(storedFields.GetDocument(td.ScoreDocs[6].Doc)["value"]);
         ir.Dispose();
         dir.Dispose();
     }
@@ -219,13 +219,13 @@ public class TestFeatureSort : LuceneTestCase
             }
             else
             {
-                topDocs = searcher.SearchAfter(topDocs.scoreDocs[topDocs.scoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(new SortField("float", SortFieldType.Float, true)));
-                featureTopDocs = searcher.SearchAfter(featureTopDocs.scoreDocs[featureTopDocs.scoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
+                topDocs = searcher.SearchAfter(topDocs.ScoreDocs[topDocs.ScoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(new SortField("float", SortFieldType.Float, true)));
+                featureTopDocs = searcher.SearchAfter(featureTopDocs.ScoreDocs[featureTopDocs.ScoreDocs.Length - 1], MatchAllDocsQuery.Instance, 10, new Sort(FeatureField.NewFeatureSort("feature", "foo")));
             }
 
-            CheckHits.CheckEqual(MatchAllDocsQuery.Instance, topDocs.scoreDocs, featureTopDocs.scoreDocs);
+            CheckHits.CheckEqual(MatchAllDocsQuery.Instance, topDocs.ScoreDocs, featureTopDocs.ScoreDocs);
         }
-        while (topDocs.scoreDocs.Length > 0);
+        while (topDocs.ScoreDocs.Length > 0);
         r.Dispose();
         dir.Dispose();
     }

@@ -46,10 +46,7 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
         this.name = name;
     }
 
-    public virtual string GetName()
-    {
-        return name;
-    }
+    public virtual string Name => name;
 
     /// <summary>
     /// <para>
@@ -80,19 +77,16 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
     /// <summary>
     /// returns a list of all available format names
     /// </summary>
-    public static ISet<string> AvailableKnnVectorsFormats()
-    {
-        return Holder.GetLoader().AvailableServices();
-    }
+    public static ISet<string> AvailableKnnVectorsFormats => Holder.GetLoader().AvailableServices;
 
     /// <summary>
     /// Returns a <see cref="KnnVectorsWriter"/> to write the vectors to the index.
     /// </summary>
-    public abstract KnnVectorsWriter FieldsWriter(SegmentWriteState state);
+    public abstract KnnVectorsWriter GetFieldsWriter(SegmentWriteState state);
     /// <summary>
     /// Returns a <see cref="KnnVectorsReader"/> to read the vectors from the index.
     /// </summary>
-    public abstract KnnVectorsReader FieldsReader(SegmentReadState state);
+    public abstract KnnVectorsReader GetFieldsReader(SegmentReadState state);
     /// <summary>
     /// <para>
     /// Returns the maximum number of vector dimensions supported by this codec for the given field
@@ -167,12 +161,12 @@ public abstract class KnnVectorsFormat : NamedSPILoader<KnnVectorsFormat>.INamed
         {
         }
 
-        public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+        public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
         {
             throw new NotSupportedException("Attempt to write EMPTY vector values");
         }
 
-        public override KnnVectorsReader FieldsReader(SegmentReadState state)
+        public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
         {
             return new AnonymousKnnVectorsReader();
         }

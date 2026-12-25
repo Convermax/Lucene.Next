@@ -20,24 +20,24 @@ internal class ReqExclScorer : Scorer
     public ReqExclScorer(Scorer reqScorer, Scorer exclScorer)
     {
         this.reqScorer = reqScorer;
-        reqTwoPhaseIterator = reqScorer.TwoPhaseIterator();
+        reqTwoPhaseIterator = reqScorer.GetTwoPhaseIterator();
         if (reqTwoPhaseIterator == null)
         {
-            reqApproximation = reqScorer.GetEnumerator();
+            reqApproximation = reqScorer.GetIterator();
         }
         else
         {
-            reqApproximation = reqTwoPhaseIterator.Approximation();
+            reqApproximation = reqTwoPhaseIterator.Approximation;
         }
 
-        exclTwoPhaseIterator = exclScorer.TwoPhaseIterator();
+        exclTwoPhaseIterator = exclScorer.GetTwoPhaseIterator();
         if (exclTwoPhaseIterator == null)
         {
-            exclApproximation = exclScorer.GetEnumerator();
+            exclApproximation = exclScorer.GetIterator();
         }
         else
         {
-            exclApproximation = exclTwoPhaseIterator.Approximation();
+            exclApproximation = exclTwoPhaseIterator.Approximation;
         }
     }
 
@@ -49,15 +49,12 @@ internal class ReqExclScorer : Scorer
         return it == null || it.Matches();
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
-        return Search.TwoPhaseIterator.AsDocIdSetIterator(TwoPhaseIterator());
+        return Search.TwoPhaseIterator.AsDocIdSetIterator(GetTwoPhaseIterator());
     }
 
-    public override int DocID()
-    {
-        return reqApproximation.DocID();
-    }
+    public override int DocID => reqApproximation.DocID;
 
     public override float Score()
     {
@@ -99,36 +96,36 @@ internal class ReqExclScorer : Scorer
         if (reqTwoPhaseIterator != null)
         {
             // this two-phase iterator must always be matched
-            matchCost += reqTwoPhaseIterator.MatchCost();
+            matchCost += reqTwoPhaseIterator.MatchCost;
         }
 
         // match cost of the prohibited clause: we need to advance the approximation
         // and match the two-phased iterator
-        float exclMatchCost = AdvanceCost + (exclTwoPhaseIterator == null ? 0 : exclTwoPhaseIterator.MatchCost());
+        float exclMatchCost = AdvanceCost + (exclTwoPhaseIterator == null ? 0 : exclTwoPhaseIterator.MatchCost);
         // upper value for the ratio of documents that reqApproximation matches that
         // exclApproximation also matches
         float ratio;
-        if (reqApproximation.Cost() <= 0)
+        if (reqApproximation.Cost <= 0)
         {
             ratio = 1F;
         }
-        else if (exclApproximation.Cost() <= 0)
+        else if (exclApproximation.Cost <= 0)
         {
             ratio = 0F;
         }
         else
         {
-            ratio = (float)Math.Min(reqApproximation.Cost(), exclApproximation.Cost()) / reqApproximation.Cost();
+            ratio = (float)Math.Min(reqApproximation.Cost, exclApproximation.Cost) / reqApproximation.Cost;
         }
 
         matchCost += ratio * exclMatchCost;
         return matchCost;
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         float matchCost = MatchCost(reqApproximation, reqTwoPhaseIterator, exclApproximation, exclTwoPhaseIterator);
-        if (reqTwoPhaseIterator == null || (exclTwoPhaseIterator != null && reqTwoPhaseIterator.MatchCost() <= exclTwoPhaseIterator.MatchCost()))
+        if (reqTwoPhaseIterator == null || (exclTwoPhaseIterator != null && reqTwoPhaseIterator.MatchCost <= exclTwoPhaseIterator.MatchCost))
         {
             // reqTwoPhaseIterator is LESS costly than exclTwoPhaseIterator, check it first
             return new AnonymousTwoPhaseIterator(reqApproximation, this, matchCost);
@@ -144,9 +141,9 @@ internal class ReqExclScorer : Scorer
     {
         public override bool Matches()
         {
-            int doc = this.pclass.reqApproximation.DocID();
+            int doc = this.pclass.reqApproximation.DocID;
             // check if the doc is not excluded
-            int exclDoc = this.pclass.exclApproximation.DocID();
+            int exclDoc = this.pclass.exclApproximation.DocID;
             if (exclDoc < doc)
             {
                 exclDoc = this.pclass.exclApproximation.Advance(doc);
@@ -160,10 +157,7 @@ internal class ReqExclScorer : Scorer
             return MatchesOrNull(this.pclass.reqTwoPhaseIterator) && !MatchesOrNull(this.pclass.exclTwoPhaseIterator);
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
@@ -178,9 +172,9 @@ internal class ReqExclScorer : Scorer
     {
         public override bool Matches()
         {
-            int doc = this.pclass.reqApproximation.DocID();
+            int doc = this.pclass.reqApproximation.DocID;
             // check if the doc is not excluded
-            int exclDoc = this.pclass.exclApproximation.DocID();
+            int exclDoc = this.pclass.exclApproximation.DocID;
             if (exclDoc < doc)
             {
                 exclDoc = this.pclass.exclApproximation.Advance(doc);
@@ -194,10 +188,7 @@ internal class ReqExclScorer : Scorer
             return !MatchesOrNull(this.pclass.exclTwoPhaseIterator) && MatchesOrNull(this.pclass.reqTwoPhaseIterator);
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;

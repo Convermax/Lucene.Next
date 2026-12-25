@@ -22,7 +22,7 @@ public class Test4GBStoredFields : LuceneTestCase
         iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         iwc.SetMergePolicy(NewLogMergePolicy(10));
-        iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+        iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
         iwc.SetOpenMode(OpenMode.Create);
         // TODO: we disable "Compressing" since it likes to pick very extreme values which will be too
         // slow for this test.
@@ -34,11 +34,11 @@ public class Test4GBStoredFields : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, iwc);
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
+        MergePolicy mp = w.Config.MergePolicy;
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1024 * 1024 * 1024;
         }
 
         Document doc = new Document();
@@ -74,7 +74,7 @@ public class Test4GBStoredFields : LuceneTestCase
             {
                 if (file.EndsWith(".fdt"))
                 {
-                    long fileLength = dir.FileLength(file);
+                    long fileLength = dir.GetFileLength(file);
                     if (fileLength >= 1L << 32)
                     {
                         found = true;
@@ -91,9 +91,9 @@ public class Test4GBStoredFields : LuceneTestCase
         }
 
         DirectoryReader rd = DirectoryReader.Open(dir);
-        Document sd = rd.StoredFields().Document(numDocs - 1);
+        Document sd = rd.GetStoredFields().GetDocument(numDocs - 1);
         AssertNotNull(sd);
-        AssertEquals(1, sd.GetFields().Count);
+        AssertEquals(1, sd.Fields.Count);
         BytesRef valueRef = sd.GetBinaryValue("fld");
         AssertNotNull(valueRef);
         AssertEquals(new BytesRef(value), valueRef);

@@ -12,7 +12,7 @@ public class TestWord2VecSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         IResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
         Word2VecSynonymFilterFactory factory = (Word2VecSynonymFilterFactory)TokenFilterFactory(FactoryName, "model", Word2vecModelFile, "minAcceptedSimilarity", "0.7");
-        Word2VecSynonymProvider synonymProvider = factory.GetSynonymProvider();
+        Word2VecSynonymProvider synonymProvider = factory.SynonymProvider;
         AssertNotEquals(null, synonymProvider);
     }
 

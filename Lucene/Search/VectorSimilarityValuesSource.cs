@@ -22,7 +22,7 @@ internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
             return DoubleValues.Empty;
         }
 
-        DocIdSetIterator iterator = scorer.GetEnumerator();
+        DocIdSetIterator iterator = scorer.GetIterator();
         return new AnonymousDoubleValues(scorer, iterator);
     }
 
@@ -35,7 +35,7 @@ internal abstract class VectorSimilarityValuesSource : DoubleValuesSource
 
         public override bool AdvanceExact(int doc)
         {
-            return doc >= iterator.DocID() && (iterator.DocID() == doc || iterator.Advance(doc) == doc);
+            return doc >= iterator.DocID && (iterator.DocID == doc || iterator.Advance(doc) == doc);
         }
 
         private readonly IVectorScorer scorer;

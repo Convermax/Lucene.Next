@@ -38,7 +38,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
                 dir.SetMaxSizeInBytes(diskFree);
                 IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-                MergeScheduler ms = writer.GetConfig().GetMergeScheduler();
+                MergeScheduler ms = writer.Config.MergeScheduler;
                 if (ms is ConcurrentMergeScheduler)
                 {
                     // This test intentionally produces exceptions
@@ -214,7 +214,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
             string[] subfiles = dirs[i].ListAll();
             for (int j = 0; j < subfiles.Length; j++)
             {
-                inputDiskUsage += dirs[i].FileLength(subfiles[j]);
+                inputDiskUsage += dirs[i].GetFileLength(subfiles[j]);
             }
         }
 
@@ -231,9 +231,9 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // Make sure starting index seems to be working properly:
         Term searchTerm = new Term("content", "aaa");
         IndexReader reader = DirectoryReader.Open(startDir);
-        AssertEquals("first docFreq", 57, reader.DocFreq(searchTerm));
+        AssertEquals("first docFreq", 57, reader.GetDocFreq(searchTerm));
         IndexSearcher searcher = NewSearcher(reader);
-        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).scoreDocs;
+        ScoreDoc[] hits = searcher.Search(new TermQuery(searchTerm), 1000).ScoreDocs;
         AssertEquals("first number of hits", 57, hits.Length);
         reader.Dispose();
         // Iterate with larger and larger amounts of free
@@ -252,7 +252,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         string[] files = startDir.ListAll();
         for (int i = 0; i < files.Length; i++)
         {
-            startDiskUsage += startDir.FileLength(files[i]);
+            startDiskUsage += startDir.GetFileLength(files[i]);
         }
 
         for (int iter = 0; iter < 3; iter++)
@@ -291,12 +291,12 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                 // Make a new dir that will enforce disk usage:
                 MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
                 IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy());
-                iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+                iwc.Codec.CompoundFormat.ShouldUseCompoundFile = false;
                 writer = new IndexWriter(dir, iwc);
                 Exception err = null;
                 for (int x = 0; x < 2; x++)
                 {
-                    MergeScheduler ms = writer.GetConfig().GetMergeScheduler();
+                    MergeScheduler ms = writer.Config.MergeScheduler;
                     if (ms is ConcurrentMergeScheduler)
                     {
                         // This test intentionally produces exceptions
@@ -439,7 +439,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         dir.SetRandomIOExceptionRateOnOpen(0.0);
                         writer.Rollback();
                         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.Append).SetMergePolicy(NewLogMergePolicy()));
-                        writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
+                        writer.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
                     }
 
                     if (Verbose)
@@ -462,7 +462,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         Fail(testName + ": exception when creating IndexReader: " + e);
                     }
 
-                    int result = reader.DocFreq(searchTerm);
+                    int result = reader.GetDocFreq(searchTerm);
                     if (success)
                     {
                         if (result != START_COUNT)
@@ -484,7 +484,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     searcher = NewSearcher(reader);
                     try
                     {
-                        hits = searcher.Search(new TermQuery(searchTerm), END_COUNT).scoreDocs;
+                        hits = searcher.Search(new TermQuery(searchTerm), END_COUNT).ScoreDocs;
                     }
                     catch (IOException e)
                     {
@@ -584,7 +584,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // IndexWriter w = new IndexWriter(dir, newIndexWriterConfig(new
         // MockAnalyzer(random)).setReaderPooling(true));
         LogDocMergePolicy mp = new LogDocMergePolicy();
-        mp.SetMergeFactor(2);
+        mp.MergeFactor = 2;
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
         Document doc = new Document();
         doc.Add(NewTextField("f", "doctor who", Field.Store.No));
@@ -640,8 +640,8 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         {
             writer.AddDocument(doc);
         });
-        AssertTrue(writer.IsDeleterClosed());
-        AssertTrue(writer.IsClosed());
+        AssertTrue(writer.IsDeleterClosed);
+        AssertTrue(writer.IsClosed);
         dir.Dispose();
     }
 

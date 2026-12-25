@@ -35,7 +35,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
     {
         this.field = field;
         this.missingValue = missingValue;
-        this.missingValueAsLong = MissingValueAsComparableLong();
+        this.missingValueAsLong = MissingValueAsComparableLong;
         this.reverse = reverse;
         this.pruning = pruning;
         this.bytesCount = bytesCount;
@@ -46,7 +46,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         topValueSet = true;
     }
 
-    protected abstract long MissingValueAsComparableLong();
+    protected abstract long MissingValueAsComparableLong { get; }
     /// <summary>
     /// Decode sortable bytes to long. It should be consistent with the codec that <see cref="PointValues"/>
     /// of this field is using.
@@ -89,7 +89,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 return null;
             }
 
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             PointValues pointValues = reader.GetPointValues(this.pclass.field);
             if (pointValues != null)
             {
@@ -121,7 +121,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <exception cref="IOException">If there is a low-level I/O error</exception>
         protected internal virtual NumericDocValues GetNumericDocValues(LeafReaderContext context, string field)
         {
-            return DocValues.GetNumeric(context.Reader(), field);
+            return DocValues.GetNumeric(context.Reader, field);
         }
 
         public virtual void SetBottom(int slot)
@@ -159,13 +159,13 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
         }
 
-        public virtual DocIdSetIterator CompetitiveIterator()
+        public virtual DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveDISIBuilder == null ? null : competitiveDISIBuilder.competitiveIterator;
         }
 
-        protected internal abstract long BottomAsComparableLong();
-        protected internal abstract long TopAsComparableLong();
+        protected internal abstract long BottomAsComparableLong { get; }
+        protected internal abstract long TopAsComparableLong { get; }
         public abstract int CompareBottom(int doc);
         public abstract int CompareTop(int doc);
         private NumericComparator<T> pclass;
@@ -204,7 +204,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         /// <summary>
         /// Are there documents in this segment with no value for the comparator to use
         /// </summary>
-        protected abstract bool HasMissingDocs();
+        protected abstract bool HasMissingDocs { get; }
         /// <summary>
         /// Build a new DocIdSetIterator to use as a competitive iterator, if the new iterator will
         /// filter out enough documents. Implementations should pass their newly built iterators to
@@ -227,7 +227,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             this.pclass = pclass;
             leafTopSet = this.pclass.topValueSet;
             this.leafComparator = leafComparator;
-            this.maxDoc = leafComparator.context.Reader().MaxDoc();
+            this.maxDoc = leafComparator.context.Reader.MaxDoc;
             this.competitiveIterator.Update(DocIdSetIterator.All(maxDoc));
             if (leafTopSet)
             {
@@ -252,7 +252,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
 
             // if some documents have missing points, check that missing values prohibits optimization
-            if (HasMissingDocs() && IsMissingValueCompetitive())
+            if (HasMissingDocs && IsMissingValueCompetitive())
             {
                 return;
             }
@@ -286,7 +286,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         {
             if (this.pclass.reverse == false)
             {
-                maxValueAsLong = leafComparator.BottomAsComparableLong();
+                maxValueAsLong = leafComparator.BottomAsComparableLong;
                 if (this.pclass.pruning == Pruning.GreaterThanOrEqualTo && maxValueAsLong != long.MinValue)
                 {
                     maxValueAsLong--;
@@ -294,7 +294,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
             else
             {
-                minValueAsLong = leafComparator.BottomAsComparableLong();
+                minValueAsLong = leafComparator.BottomAsComparableLong;
                 if (this.pclass.pruning == Pruning.GreaterThanOrEqualTo && minValueAsLong != long.MaxValue)
                 {
                     minValueAsLong++;
@@ -309,11 +309,11 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         {
             if (this.pclass.reverse == false)
             {
-                minValueAsLong = leafComparator.TopAsComparableLong();
+                minValueAsLong = leafComparator.TopAsComparableLong;
             }
             else
             {
-                maxValueAsLong = leafComparator.TopAsComparableLong();
+                maxValueAsLong = leafComparator.TopAsComparableLong;
             }
         }
 
@@ -323,7 +323,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             // if competitive, then check if we can compare with topValue
             if (this.pclass.queueFull)
             {
-                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.BottomAsComparableLong());
+                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.BottomAsComparableLong);
                 // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
                 // in asc sort missingValue is competitive when it's smaller or equal to bottom
                 bool competitive = this.pclass.reverse ? (this.pclass.pruning == Pruning.GreaterThanOrEqualTo ? result > 0 : result >= 0) : (this.pclass.pruning == Pruning.GreaterThanOrEqualTo ? result < 0 : result <= 0);
@@ -335,7 +335,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
 
             if (leafTopSet)
             {
-                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.TopAsComparableLong());
+                int result = this.pclass.missingValueAsLong.CompareTo(leafComparator.TopAsComparableLong);
                 // in reverse (desc) sort missingValue is competitive when it's smaller or equal to
                 // topValue,
                 // in asc sort missingValue is competitive when it's greater or equal to topValue
@@ -361,18 +361,18 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         {
             this.pclass = pclass;
             LeafReaderContext context = comparator.context;
-            FieldInfo info = context.Reader().GetFieldInfos().FieldInfo(this.pclass.field);
-            if (info == null || info.GetPointDimensionCount() == 0)
+            FieldInfo info = context.Reader.FieldInfos.GetFieldInfo(this.pclass.field);
+            if (info == null || info.PointDimensionCount == 0)
             {
                 throw new InvalidOperationException("Field " + this.pclass.field + " doesn't index points according to FieldInfos yet returns non-null PointValues");
             }
-            else if (info.GetPointDimensionCount() > 1)
+            else if (info.PointDimensionCount > 1)
             {
                 throw new ArgumentException("Field " + this.pclass.field + " is indexed with multiple dimensions, sorting is not supported");
             }
-            else if (info.GetPointNumBytes() != this.pclass.bytesCount)
+            else if (info.PointNumBytes != this.pclass.bytesCount)
             {
-                throw new ArgumentException("Field " + this.pclass.field + " is indexed with " + info.GetPointNumBytes() + " bytes per dimension, but " + this + " expected " + this.pclass.bytesCount);
+                throw new ArgumentException("Field " + this.pclass.field + " is indexed with " + info.PointNumBytes + " bytes per dimension, but " + this + " expected " + this.pclass.bytesCount);
             }
 
             this.pointValues = pointValues;
@@ -385,7 +385,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 if (scorer is Scorer s)
                 {
                     // starting iterator cost is the scorer's cost
-                    iteratorCost = s.GetEnumerator().Cost();
+                    iteratorCost = s.GetIterator().Cost;
                 }
                 else
                 {
@@ -397,10 +397,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             }
         }
 
-        protected override bool HasMissingDocs()
-        {
-            return pointValues.GetDocCount() != maxDoc;
-        }
+        protected override bool HasMissingDocs => pointValues.DocCount != maxDoc;
 
         protected override void DoUpdateCompetitiveIterator()
         {
@@ -412,20 +409,20 @@ public abstract class NumericComparator<T> : FieldComparator<T>
                 // the new range is not selective enough to be worth materializing, it doesn't reduce number
                 // of docs at least 8x
                 UpdateSkipInterval(false);
-                if (pointValues.GetDocCount() < iteratorCost)
+                if (pointValues.DocCount < iteratorCost)
                 {
                     // Use the set of doc with values to help drive iteration
                     UpdateCompetitiveIterator(leafComparator.GetNumericDocValues(leafComparator.context, this.pclass.field));
-                    iteratorCost = pointValues.GetDocCount();
+                    iteratorCost = pointValues.DocCount;
                 }
 
                 return;
             }
 
             pointValues.Intersect(visitor);
-            DocIdSetIterator newIterator = result.Build().GetEnumerator();
+            DocIdSetIterator newIterator = result.Build().GetIterator();
             UpdateCompetitiveIterator(newIterator);
-            iteratorCost = newIterator.Cost();
+            iteratorCost = newIterator.Cost;
             UpdateSkipInterval(true);
         }
 
@@ -468,7 +465,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             {
                 if (iterator.Advance(this.pclass.maxDocVisited + 1) != DocIdSetIterator.NoMoreDocs)
                 {
-                    adder.Add(iterator.DocID());
+                    adder.Add(iterator.DocID);
                     adder.Add(iterator);
                 }
             }
@@ -559,10 +556,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             UpdateCompetitiveIterator();
         }
 
-        protected override bool HasMissingDocs()
-        {
-            return skipper.DocCount() != maxDoc;
-        }
+        protected override bool HasMissingDocs => skipper.DocCount != maxDoc;
 
         protected override void DoUpdateCompetitiveIterator()
         {

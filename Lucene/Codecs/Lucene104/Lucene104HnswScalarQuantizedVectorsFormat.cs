@@ -135,14 +135,14 @@ public class Lucene104HnswScalarQuantizedVectorsFormat : KnnVectorsFormat
         flatVectorsFormat = new Lucene104ScalarQuantizedVectorsFormat(encoding, numMergeWorkers, this.mergeExec);
     }
 
-    public override KnnVectorsWriter FieldsWriter(SegmentWriteState state)
+    public override KnnVectorsWriter GetFieldsWriter(SegmentWriteState state)
     {
-        return new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.FieldsWriter(state), numMergeWorkers, mergeExec, tinySegmentsThreshold);
+        return new Lucene99HnswVectorsWriter(state, maxConn, beamWidth, flatVectorsFormat, flatVectorsFormat.GetFieldsWriter(state), numMergeWorkers, mergeExec, tinySegmentsThreshold);
     }
 
-    public override KnnVectorsReader FieldsReader(SegmentReadState state)
+    public override KnnVectorsReader GetFieldsReader(SegmentReadState state)
     {
-        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.FieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
+        return new Lucene99HnswVectorsReader(state, flatVectorsFormat.GetFieldsReader(state.WithHints(FileTypeHint.Data, FileDataHint.KnnVectors, DataAccessHint.Random)));
     }
 
     public override int GetMaxDimensions(string fieldName)

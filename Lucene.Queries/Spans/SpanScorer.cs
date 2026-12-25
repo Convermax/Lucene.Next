@@ -32,22 +32,16 @@ public class SpanScorer : Scorer
     /// <summary>
     /// return the Spans for this Scorer *
     /// </summary>
-    public virtual Spans GetSpans()
+    public virtual Spans Spans => spans;
+
+    public override int DocID => spans.DocID;
+
+    public override DocIdSetIterator GetIterator()
     {
         return spans;
     }
 
-    public override int DocID()
-    {
-        return spans.DocID();
-    }
-
-    public override DocIdSetIterator GetEnumerator()
-    {
-        return spans;
-    }
-
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return spans.AsTwoPhaseIterator();
     }
@@ -61,9 +55,9 @@ public class SpanScorer : Scorer
         if (Asserts.Enabled && !(scorer != null))
             throw new InvalidOperationException(GetType() + " has a null docScorer!");
         long norm = 1L;
-        if (norms != null && norms.AdvanceExact(DocID()))
+        if (norms != null && norms.AdvanceExact(DocID))
         {
-            norm = norms.LongValue();
+            norm = norms.LongValue;
         }
 
         return scorer.Score(freq, norm);
@@ -81,9 +75,9 @@ public class SpanScorer : Scorer
     {
         freq = 0.0F;
         spans.DoStartCurrentDoc();
-        if (Asserts.Enabled && !(spans.StartPosition() == -1))
+        if (Asserts.Enabled && !(spans.StartPosition == -1))
             throw new InvalidOperationException("incorrect initial start position, " + spans);
-        if (Asserts.Enabled && !(spans.EndPosition() == -1))
+        if (Asserts.Enabled && !(spans.EndPosition == -1))
             throw new InvalidOperationException("incorrect initial end position, " + spans);
         int prevStartPos = -1;
         int prevEndPos = -1;
@@ -94,7 +88,7 @@ public class SpanScorer : Scorer
         {
             if (Asserts.Enabled && !(startPos >= prevStartPos))
                 throw new InvalidOperationException("startPos>=prevStartPos");
-            int endPos = spans.EndPosition();
+            int endPos = spans.EndPosition;
             if (Asserts.Enabled && !(endPos != Spans.NoMorePositions))
                 throw new InvalidOperationException("endPos!=Spans.NO_MORE_POSITIONS");
             // This assertion can fail for Or spans on the same term:
@@ -109,16 +103,16 @@ public class SpanScorer : Scorer
                 return;
             }
 
-            freq += (1.0f / (1.0f + spans.Width()));
+            freq += (1.0f / (1.0f + spans.Width));
             spans.DoCurrentSpans();
             prevStartPos = startPos;
             prevEndPos = endPos;
             startPos = spans.NextStartPosition();
         }
         while (startPos != Spans.NoMorePositions);
-        if (Asserts.Enabled && !(spans.StartPosition() == Spans.NoMorePositions))
+        if (Asserts.Enabled && !(spans.StartPosition == Spans.NoMorePositions))
             throw new InvalidOperationException("incorrect final start position, " + spans);
-        if (Asserts.Enabled && !(spans.EndPosition() == Spans.NoMorePositions))
+        if (Asserts.Enabled && !(spans.EndPosition == Spans.NoMorePositions))
             throw new InvalidOperationException("incorrect final end position, " + spans);
     }
 
@@ -127,7 +121,7 @@ public class SpanScorer : Scorer
     /// </summary>
     private void EnsureFreq()
     {
-        int currentDoc = DocID();
+        int currentDoc = DocID;
         if (lastScoredDoc != currentDoc)
         {
             SetFreqCurrentDoc();

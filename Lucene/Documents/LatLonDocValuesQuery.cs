@@ -83,7 +83,7 @@ internal class LatLonDocValuesQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + field.GetHashCode();
         h = 31 * h + queryRelation.GetHashCode();
         h = 31 * h + Arrays.GetHashCode(geometries);
@@ -106,9 +106,9 @@ internal class LatLonDocValuesQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            SortedNumericDocValues values = context.Reader().GetSortedNumericDocValues(this.pclass.field);
+            SortedNumericDocValues values = context.Reader.GetSortedNumericDocValues(this.pclass.field);
             if (values == null)
             {
                 return null;
@@ -133,7 +133,7 @@ internal class LatLonDocValuesQuery : Query
                     throw new ArgumentException("Invalid query relationship:[" + this.pclass.queryRelation.Name() + "]");
             }
 
-            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader().MaxDoc());
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader.MaxDoc);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)
@@ -163,7 +163,7 @@ internal class LatLonDocValuesQuery : Query
     {
         public override bool Matches()
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long value = values.NextValue();
                 int lat = (int)(value >>> 32);
@@ -177,10 +177,13 @@ internal class LatLonDocValuesQuery : Query
             return false;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // TODO: what should it be?
-            return 1000F;
+            get
+            {
+                // TODO: what should it be?
+                return 1000F;
+            }
         }
 
         private readonly SortedNumericDocValues values;
@@ -201,7 +204,7 @@ internal class LatLonDocValuesQuery : Query
     {
         public override bool Matches()
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long value = values.NextValue();
                 int lat = (int)(value >>> 32);
@@ -215,10 +218,13 @@ internal class LatLonDocValuesQuery : Query
             return true;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // TODO: what should it be?
-            return 1000F;
+            get
+            {
+                // TODO: what should it be?
+                return 1000F;
+            }
         }
 
         private readonly SortedNumericDocValues values;
@@ -239,7 +245,7 @@ internal class LatLonDocValuesQuery : Query
     {
         public override bool Matches()
         {
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long value = values.NextValue();
                 int lat = (int)(value >>> 32);
@@ -253,10 +259,13 @@ internal class LatLonDocValuesQuery : Query
             return true;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // TODO: what should it be?
-            return 1000F;
+            get
+            {
+                // TODO: what should it be?
+                return 1000F;
+            }
         }
 
         private readonly SortedNumericDocValues values;
@@ -284,7 +293,7 @@ internal class LatLonDocValuesQuery : Query
         public override bool Matches()
         {
             IComponent2D.WithinRelation answer = IComponent2D.WithinRelation.Disjoint;
-            for (int i = 0, count = values.DocValueCount(); i < count; ++i)
+            for (int i = 0, count = values.DocValueCount; i < count; ++i)
             {
                 long value = values.NextValue();
                 double lat = GeoEncodingUtils.DecodeLatitude((int)(value >>> 32));
@@ -306,10 +315,13 @@ internal class LatLonDocValuesQuery : Query
             return answer == IComponent2D.WithinRelation.Candidate;
         }
 
-        public override float MatchCost()
+        public override float MatchCost
         {
-            // TODO: what should it be?
-            return 1000F;
+            get
+            {
+                // TODO: what should it be?
+                return 1000F;
+            }
         }
 
         private readonly SortedNumericDocValues values;

@@ -16,7 +16,7 @@ record DefaultIOContext : IOContext
     {
         ISet<object> copy = Set.CopyOf(Objects.RequireNonNull(hints));
         Dictionary<Type, IList<object>> hintClasses = copy.Stream().Collect(Collectors.GroupingBy<object>(v => v.GetType()));
-        foreach (var hintType in hintClasses.EntrySet())
+        foreach (var hintType in hintClasses.GetEntrySet())
         {
             if (hintType.GetValue().Count > 1)
             {
@@ -31,30 +31,18 @@ record DefaultIOContext : IOContext
     {
     }
 
-    public virtual UsageContext DoContext()
-    {
-        return UsageContext.Default;
-    }
+    public virtual UsageContext Context => UsageContext.Default;
 
-    public virtual MergeInfo MergeInfo()
-    {
-        return null;
-    }
+    public virtual MergeInfo MergeInfo => null;
 
-    public virtual FlushInfo FlushInfo()
-    {
-        return null;
-    }
+    public virtual FlushInfo FlushInfo => null;
 
     public virtual IOContext WithHints(params object[] hints)
     {
         return new DefaultIOContext(hints);
     }
 
-    public ISet<object> Hints()
-    {
-        return hints;
-    }
+    public ISet<object> Hints => hints;
 
     public virtual bool Equals(DefaultIOContext? other)
     {

@@ -9,13 +9,13 @@ public interface IPointValue
     /// <summary>
     /// Returns the packed values for the dimensions
     /// </summary>
-    BytesRef PackedValue();
+    BytesRef PackedValue { get; }
     /// <summary>
     /// Returns the docID
     /// </summary>
-    int DocID();
+    int DocID { get; }
     /// <summary>
     /// Returns the byte representation of the packed value together with the docID
     /// </summary>
-    BytesRef PackedValueDocIDBytes();
+    BytesRef PackedValueDocIDBytes { get; }
 }

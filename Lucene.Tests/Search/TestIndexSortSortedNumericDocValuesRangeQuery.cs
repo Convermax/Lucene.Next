@@ -62,8 +62,8 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             for (int i = 0; i < 100; ++i)
             {
                 Bounds bounds = randomValues.NextBound();
-                long min = bounds.Min();
-                long max = bounds.Max();
+                long min = bounds.Min;
+                long max = bounds.Max;
                 Query q1 = LongPoint.NewRangeQuery("idx", min, max);
                 Query q2 = CreateQuery("dv", min, max);
                 AssertSameHits(searcher, q1, q2, false);
@@ -139,28 +139,28 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
     private static void AssertMatchesFromArray(IndexSearcher searcher, Query query, long[] values, bool[] hasValue, long min, long max)
     {
         HashSet<int> expected = new HashSet<int>();
-        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext context in searcher.IndexReader.Leaves)
         {
-            NumericDocValues ids = DocValues.GetNumeric(context.Reader(), "id");
+            NumericDocValues ids = DocValues.GetNumeric(context.Reader, "id");
             for (int doc = ids.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = ids.NextDoc())
             {
-                if (context.Reader().GetLiveDocs() != null && context.Reader().GetLiveDocs().Get(doc) == false)
+                if (context.Reader.LiveDocs != null && context.Reader.LiveDocs.Get(doc) == false)
                 {
                     continue;
                 }
 
-                int id = MathUtils.ToIntExact(ids.LongValue());
+                int id = MathUtils.ToIntExact(ids.LongValue);
                 if (hasValue[id] && values[id] >= min && values[id] <= max)
                 {
-                    expected.Add(context.docBase + doc);
+                    expected.Add(context.DocBase + doc);
                 }
             }
         }
 
         HashSet<int> actual = new HashSet<int>();
-        foreach (ScoreDoc scoreDoc in searcher.Search(query, Math.Max(1, searcher.GetIndexReader().MaxDoc())).scoreDocs)
+        foreach (ScoreDoc scoreDoc in searcher.Search(query, Math.Max(1, searcher.IndexReader.MaxDoc)).ScoreDocs)
         {
-            actual.Add(scoreDoc.doc);
+            actual.Add(scoreDoc.Doc);
         }
 
         AssertEquals(query.ToString(), expected, actual);
@@ -169,16 +169,16 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
     private static void AssertSameHits(IndexSearcher searcher, Query q1, Query q2, bool scores)
     {
-        int maxDoc = searcher.GetIndexReader().MaxDoc();
+        int maxDoc = searcher.IndexReader.MaxDoc;
         TopDocs td1 = searcher.Search(q1, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
         TopDocs td2 = searcher.Search(q2, maxDoc, scores ? Sort.Relevance : Sort.Indexorder);
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        for (int i = 0; i < td1.scoreDocs.Length; ++i)
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+        for (int i = 0; i < td1.ScoreDocs.Length; ++i)
         {
-            AssertEquals(td1.scoreDocs[i].doc, td2.scoreDocs[i].doc);
+            AssertEquals(td1.ScoreDocs[i].Doc, td2.ScoreDocs[i].Doc);
             if (scores)
             {
-                AssertEquals(td1.scoreDocs[i].score, td2.scoreDocs[i].score, 10E-7);
+                AssertEquals(td1.ScoreDocs[i].Score, td2.ScoreDocs[i].Score, 10E-7);
             }
         }
     }
@@ -382,7 +382,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         IndexSearcher searcher = NewSearcher(reader);
         Query query = CreateQuery("foo", 2, 4);
         Weight w = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.Complete, 1);
-        AssertNull(w.Scorer(searcher.GetIndexReader().Leaves()[0]));
+        AssertNull(w.GetScorer(searcher.IndexReader.Leaves[0]));
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -435,7 +435,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
         Query rewrittenQuery = query.Rewrite(NewSearcher(reader));
         MatcherAssert.AssertThat(rewrittenQuery, InstanceOf(typeof(IndexSortSortedNumericDocValuesRangeQuery)));
-        AssertEquals(inner, ((IndexSortSortedNumericDocValuesRangeQuery)rewrittenQuery).GetFallbackQuery());
+        AssertEquals(inner, ((IndexSortSortedNumericDocValuesRangeQuery)rewrittenQuery).FallbackQuery);
         writer.Dispose();
         reader.Dispose();
         dir.Dispose();
@@ -585,7 +585,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
             // the index sort can't be used and the fallback has no cheap count
             Weight weight = query.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1.0F);
-            foreach (LeafReaderContext context in searcher.GetLeafContexts())
+            foreach (LeafReaderContext context in searcher.LeafContexts)
             {
                 AssertEquals(-1, weight.Count(context));
             }
@@ -660,9 +660,9 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
                 Query query = CreateQuery("field", lower, upper);
                 HashSet<int> actual = new HashSet<int>();
-                foreach (ScoreDoc scoreDoc in searcher.Search(query, 10).scoreDocs)
+                foreach (ScoreDoc scoreDoc in searcher.Search(query, 10).ScoreDocs)
                 {
-                    actual.Add(searcher.StoredFields().Document(scoreDoc.doc).GetField("id").NumericValue().IntValue());
+                    actual.Add(searcher.GetStoredFields().GetDocument(scoreDoc.Doc).GetField("id").NumericValue.IntValue);
                 }
 
                 string message = "withPoints=" + JavaText.Format(withPoints) + " [" + lower + "," + upper + "]";
@@ -696,10 +696,10 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Weight weight = query.CreateWeight(searcher, ScoreMode.TopScores, 1.0F);
         // Check that the two-phase iterator is not null, indicating that we've fallen
         // back to SortedNumericDocValuesField.newSlowRangeQuery.
-        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext context in searcher.IndexReader.Leaves)
         {
-            Scorer scorer = weight.Scorer(context);
-            AssertNotNull(scorer.TwoPhaseIterator());
+            Scorer scorer = weight.GetScorer(context);
+            AssertNotNull(scorer.GetTwoPhaseIterator());
         }
 
         reader.Dispose();
@@ -722,7 +722,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         // the index is not sorted on this field, the fallback query is used
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("another", 1, 42, fallbackQuery);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(0, weight.Count(context));
         }
@@ -775,8 +775,8 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             for (int i = 0; i < 100; ++i)
             {
                 Bounds bounds = randomValues.NextBound();
-                long min = bounds.Min();
-                long max = bounds.Max();
+                long min = bounds.Min;
+                long max = bounds.Max;
                 Query q1 = LongPoint.NewRangeQuery("field", min, max);
                 Query fallbackQuery = LongPoint.NewRangeQuery("field", min, max);
                 Query q2 = new IndexSortSortedNumericDocValuesRangeQuery("field", min, max, fallbackQuery);
@@ -792,7 +792,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
 
     private void AssertSameCount(Weight weight1, Weight weight2, IndexSearcher searcher)
     {
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(weight1.Count(context), weight2.Count(context));
         }
@@ -819,7 +819,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("field", lowerValue, upperValue, fallbackQuery);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
         int count = 0;
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             count += weight.Count(context);
         }
@@ -889,7 +889,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Query fallbackQuery = LongPoint.NewRangeQuery(filedName, 7, 9);
         Query query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 7, 9, fallbackQuery);
         Weight weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1400, weight.Count(context));
         }
@@ -898,7 +898,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 6, 10);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 6, 10, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1400, weight.Count(context));
         }
@@ -907,7 +907,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 7, 10);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 7, 10, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1400, weight.Count(context));
         }
@@ -916,7 +916,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 6, 9);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 6, 9, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1400, weight.Count(context));
         }
@@ -925,7 +925,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 5, 8);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 5, 8, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1100, weight.Count(context));
         }
@@ -934,7 +934,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 4, 8);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 4, 8, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1100, weight.Count(context));
         }
@@ -943,7 +943,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 10, 13);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 10, 13, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1500, weight.Count(context));
         }
@@ -952,7 +952,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 10, 14);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 10, 14, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(1500, weight.Count(context));
         }
@@ -961,7 +961,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 14);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 14, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(3500, weight.Count(context));
         }
@@ -970,7 +970,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 14);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 14, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(3500, weight.Count(context));
         }
@@ -979,7 +979,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 2, 3);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 2, 3, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(0, weight.Count(context));
         }
@@ -988,7 +988,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         fallbackQuery = LongPoint.NewRangeQuery(filedName, 14, 15);
         query = new IndexSortSortedNumericDocValuesRangeQuery(filedName, 14, 15, fallbackQuery);
         weight = query.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetLeafContexts())
+        foreach (LeafReaderContext context in searcher.LeafContexts)
         {
             AssertEquals(0, weight.Count(context));
         }
@@ -1036,7 +1036,7 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
             Query indexSortRangeQuery = new IndexSortSortedNumericDocValuesRangeQuery(filedName, low, upper, rangeQuery);
             Weight indexSortRangeQueryWeight = indexSortRangeQuery.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
             Weight rangeQueryWeight = rangeQuery.CreateWeight(searcher, ScoreMode.Complete, 1.0F);
-            foreach (LeafReaderContext context in searcher.GetLeafContexts())
+            foreach (LeafReaderContext context in searcher.LeafContexts)
             {
                 AssertEquals(rangeQueryWeight.Count(context), indexSortRangeQueryWeight.Count(context));
             }
@@ -1078,11 +1078,11 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Query fallback = SortedNumericDocValuesField.NewSlowRangeQuery("field2", 3, 7);
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("field2", 3, 7, fallback);
         Weight weight = query.CreateWeight(searcher, ScoreMode.TopScores, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext context in searcher.IndexReader.Leaves)
         {
-            Scorer scorer = weight.Scorer(context);
+            Scorer scorer = weight.GetScorer(context);
             AssertNotNull(scorer);
-            AssertNull("binary-search optimization should be active when primary sort is a no-op", scorer.TwoPhaseIterator());
+            AssertNull("binary-search optimization should be active when primary sort is a no-op", scorer.GetTwoPhaseIterator());
         }
 
         reader.Dispose();
@@ -1119,11 +1119,11 @@ public class TestIndexSortSortedNumericDocValuesRangeQuery : LuceneTestCase
         Query fallback = SortedNumericDocValuesField.NewSlowRangeQuery("field2", 3, 7);
         Query query = new IndexSortSortedNumericDocValuesRangeQuery("field2", 3, 7, fallback);
         Weight weight = query.CreateWeight(searcher, ScoreMode.TopScores, 1.0F);
-        foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext context in searcher.IndexReader.Leaves)
         {
-            Scorer scorer = weight.Scorer(context);
+            Scorer scorer = weight.GetScorer(context);
             AssertNotNull(scorer);
-            AssertNull("binary-search optimization should be active when primary sort field has no values", scorer.TwoPhaseIterator());
+            AssertNull("binary-search optimization should be active when primary sort field has no values", scorer.GetTwoPhaseIterator());
         }
 
         reader.Dispose();

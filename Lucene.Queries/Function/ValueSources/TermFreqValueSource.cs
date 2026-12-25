@@ -7,7 +7,7 @@ namespace Lucene.Queries.Function.ValueSources;
 
 /// <summary>
 /// <para>
-/// Function that returns <c>Lucene.Index.PostingsEnum.Freq()</c> for the supplied term
+/// Function that returns <c>Lucene.Index.PostingsEnum.Freq</c> for the supplied term
 /// in every document.
 /// </para>
 /// <para>
@@ -20,48 +20,33 @@ public class TermFreqValueSource : DocFreqValueSource
     {
     }
 
-    public override string Name()
-    {
-        return "termfreq";
-    }
+    public override string Name => "termfreq";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
+        Terms terms = Terms.GetTerms(readerContext.Reader, indexedField);
         return new AnonymousIntDocValues(this, this, terms);
     }
 
     private sealed class AnonymousPostingsEnum : PostingsEnum
     {
-        public override int Freq()
-        {
-            return 0;
-        }
+        public override int Freq => 0;
 
         public override int NextPosition()
         {
             return -1;
         }
 
-        public override int StartOffset()
-        {
-            return -1;
-        }
+        public override int StartOffset => -1;
 
-        public override int EndOffset()
-        {
-            return -1;
-        }
+        public override int EndOffset => -1;
 
         public override BytesRef GetPayload()
         {
             throw new NotSupportedException();
         }
 
-        public override int DocID()
-        {
-            return DocIdSetIterator.NoMoreDocs;
-        }
+        public override int DocID => DocIdSetIterator.NoMoreDocs;
 
         public override int NextDoc()
         {
@@ -73,10 +58,7 @@ public class TermFreqValueSource : DocFreqValueSource
             return DocIdSetIterator.NoMoreDocs;
         }
 
-        public override long Cost()
-        {
-            return 0;
-        }
+        public override long Cost => 0;
     }
 
     private sealed class AnonymousIntDocValues : IntDocValues
@@ -93,10 +75,10 @@ public class TermFreqValueSource : DocFreqValueSource
 
         public void Reset()
         {
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(this.pclass.indexedBytes))
             {
-                docs = termsEnum.Postings(null);
+                docs = termsEnum.GetPostings(null);
             }
             else
             {
@@ -135,11 +117,11 @@ public class TermFreqValueSource : DocFreqValueSource
                 }
 
                 // a match!
-                return docs.Freq();
+                return docs.Freq;
             }
             catch (IOException e)
             {
-                throw new Exception("caught exception in function " + this.pclass.Description() + " : doc=" + doc, e);
+                throw new Exception("caught exception in function " + this.pclass.Description + " : doc=" + doc, e);
             }
         }
 

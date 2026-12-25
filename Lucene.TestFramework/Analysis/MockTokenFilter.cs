@@ -70,12 +70,12 @@ public sealed class MockTokenFilter : TokenFilter
             {
                 if (termFreqAtt != null)
                 {
-                    termFreqAtt.SetTermFrequency(customTermFreq.Apply(termAtt));
+                    termFreqAtt.TermFrequency = customTermFreq.Apply(termAtt);
                 }
 
                 if (posIncrAtt != null)
                 {
-                    posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+                    posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
                 }
 
                 return true;
@@ -83,7 +83,7 @@ public sealed class MockTokenFilter : TokenFilter
 
             if (posIncrAtt != null)
             {
-                skippedPositions += posIncrAtt.GetPositionIncrement();
+                skippedPositions += posIncrAtt.PositionIncrement;
             }
         }
 
@@ -96,7 +96,7 @@ public sealed class MockTokenFilter : TokenFilter
         base.End();
         if (posIncrAtt != null)
         {
-            posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+            posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
         }
     }
 

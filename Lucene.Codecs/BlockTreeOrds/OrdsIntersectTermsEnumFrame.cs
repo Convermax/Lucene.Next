@@ -46,7 +46,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal FST.Arc<FSTOrdsOutputs.Output> arc;
     internal readonly BlockTermState termState;
     // metadata
-    public byte[] bytes;
+    public byte[] Bytes;
     internal ByteArrayDataInput bytesReader;
     // Cumulative output so far
     internal FSTOrdsOutputs.Output outputPrefix;
@@ -58,7 +58,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         this.ite = ite;
         this.ord = ord;
         this.termState = ite.fr.parent.postingsReader.NewTermState();
-        this.termState.totalTermFreq = -1;
+        this.termState.TotalTermFreq = -1;
     }
 
     internal void LoadNextFloorBlock()
@@ -70,7 +70,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
             numFollowFloorBlocks--;
             // if (DEBUG) System.out.println("    skip floor block2!  nextFloorLabel=" + (char)
-            // nextFloorLabel + " vs target=" + (char) transitions[transitionIndex].getMin() + " newFP=" +
+            // nextFloorLabel + " vs target=" + (char) transitions[transitionIndex].Min + " newFP=" +
             // fp + " numFollowFloorBlocks=" + numFollowFloorBlocks);
             if (numFollowFloorBlocks != 0)
             {
@@ -82,7 +82,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
                 nextFloorLabel = 256;
             } // if (DEBUG) System.out.println("    nextFloorLabel=" + (char) nextFloorLabel);
         }
-        while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min);
+        while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.Min);
         Load(null);
     }
 
@@ -95,7 +95,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         {
             ite.transitionAccessor.InitTransition(state, transition);
             ite.transitionAccessor.GetNextTransition(transition);
-            curTransitionMax = transition.max;
+            curTransitionMax = transition.Max;
         }
         else
         {
@@ -105,17 +105,17 @@ internal sealed class OrdsIntersectTermsEnumFrame
 
     internal void Load(FSTOrdsOutputs.Output output)
     {
-        if (output != null && output.bytes != null && transitionCount != 0)
+        if (output != null && output.Bytes != null && transitionCount != 0)
         {
-            BytesRef frameIndexData = output.bytes;
+            BytesRef frameIndexData = output.Bytes;
             // Floor frame
-            if (floorData.Length < frameIndexData.length)
+            if (floorData.Length < frameIndexData.Length)
             {
-                this.floorData = new byte[ArrayUtil.Oversize(frameIndexData.length, 1)];
+                this.floorData = new byte[ArrayUtil.Oversize(frameIndexData.Length, 1)];
             }
 
-            Array.Copy(frameIndexData.bytes, frameIndexData.offset, floorData, 0, frameIndexData.length);
-            floorDataReader.Reset(floorData, 0, frameIndexData.length);
+            Array.Copy(frameIndexData.Bytes, frameIndexData.Offset, floorData, 0, frameIndexData.Length);
+            floorDataReader.Reset(floorData, 0, frameIndexData.Length);
             long vcode = floorDataReader.ReadVLong();
             if ((vcode & OrdsBlockTreeTermsWriter.OutputFlagIsFloor) != 0)
             {
@@ -131,12 +131,12 @@ internal sealed class OrdsIntersectTermsEnumFrame
                     // Maybe skip floor blocks:
                     if (Asserts.Enabled && !(transitionIndex == 0))
                         throw new InvalidOperationException("transitionIndex=" + transitionIndex);
-                    while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.min)
+                    while (numFollowFloorBlocks != 0 && nextFloorLabel <= transition.Min)
                     {
                         fp = fpOrig + (floorDataReader.ReadVLong() >>> 1);
                         numFollowFloorBlocks--;
                         // if (DEBUG) System.out.println("    skip floor block!  nextFloorLabel=" + (char)
-                        // nextFloorLabel + " vs target=" + (char) transitions[0].getMin() + " newFP=" + fp + "
+                        // nextFloorLabel + " vs target=" + (char) transitions[0].Min + " newFP=" + fp + "
                         // numFollowFloorBlocks=" + numFollowFloorBlocks);
                         if (numFollowFloorBlocks != 0)
                         {
@@ -181,27 +181,27 @@ internal sealed class OrdsIntersectTermsEnumFrame
         ite.@in.ReadBytes(statBytes, 0, numBytes);
         statsReader.Reset(statBytes, 0, numBytes);
         metaDataUpto = 0;
-        termState.termBlockOrd = 0;
+        termState.TermBlockOrd = 0;
         nextEnt = 0;
         // metadata
         numBytes = ite.@in.ReadVInt();
-        if (bytes == null)
+        if (Bytes == null)
         {
-            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            Bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
             bytesReader = new ByteArrayDataInput();
         }
-        else if (bytes.Length < numBytes)
+        else if (Bytes.Length < numBytes)
         {
-            bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
+            Bytes = new byte[ArrayUtil.Oversize(numBytes, 1)];
         }
 
-        ite.@in.ReadBytes(bytes, 0, numBytes);
-        bytesReader.Reset(bytes, 0, numBytes);
+        ite.@in.ReadBytes(Bytes, 0, numBytes);
+        bytesReader.Reset(Bytes, 0, numBytes);
         if (!isLastInFloor)
         {
             // Sub-blocks of a single floor block are always
             // written one after another -- tail recurse:
-            fpEnd = ite.@in.GetFilePointer();
+            fpEnd = ite.@in.FilePointer;
         }
     }
 
@@ -219,7 +219,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
             throw new InvalidOperationException("nextEnt=" + nextEnt + " entCount=" + entCount + " fp=" + fp);
         nextEnt++;
         suffix = suffixesReader.ReadVInt();
-        startBytePos = suffixesReader.GetPosition();
+        startBytePos = suffixesReader.Position;
         suffixesReader.SkipBytes(suffix);
         return false;
     }
@@ -233,12 +233,12 @@ internal sealed class OrdsIntersectTermsEnumFrame
         nextEnt++;
         int code = suffixesReader.ReadVInt();
         suffix = code >>> 1;
-        startBytePos = suffixesReader.GetPosition();
+        startBytePos = suffixesReader.Position;
         suffixesReader.SkipBytes(suffix);
         if ((code & 1) == 0)
         {
             // A normal term
-            termState.termBlockOrd++;
+            termState.TermBlockOrd++;
             return false;
         }
         else
@@ -251,15 +251,12 @@ internal sealed class OrdsIntersectTermsEnumFrame
         }
     }
 
-    public int GetTermBlockOrd()
-    {
-        return isLeafBlock ? nextEnt : termState.termBlockOrd;
-    }
+    public int TermBlockOrd => isLeafBlock ? nextEnt : termState.TermBlockOrd;
 
     public void DecodeMetaData()
     {
         // lazily catch up on metadata decode:
-        int limit = GetTermBlockOrd();
+        int limit = TermBlockOrd;
         bool absolute = metaDataUpto == 0;
         if (Asserts.Enabled && !(limit > 0))
             throw new InvalidOperationException("limit>0");
@@ -274,16 +271,16 @@ internal sealed class OrdsIntersectTermsEnumFrame
             // TODO: if docFreq were bulk decoded we could
             // just skipN here:
             // stats
-            termState.docFreq = statsReader.ReadVInt();
+            termState.DocFreq = statsReader.ReadVInt();
             // if (DEBUG) System.out.println("    dF=" + state.docFreq);
-            if (ite.fr.fieldInfo.GetIndexOptions() == IndexOptions.Docs)
+            if (ite.fr.fieldInfo.IndexOptions == IndexOptions.Docs)
             {
                 // all tf values are 1
-                termState.totalTermFreq = termState.docFreq;
+                termState.TotalTermFreq = termState.DocFreq;
             }
             else
             {
-                termState.totalTermFreq = termState.docFreq + statsReader.ReadVLong(); // if (DEBUG) System.out.println("    totTF=" + state.totalTermFreq);
+                termState.TotalTermFreq = termState.DocFreq + statsReader.ReadVLong(); // if (DEBUG) System.out.println("    totTF=" + state.totalTermFreq);
             }
 
             // metadata
@@ -292,6 +289,6 @@ internal sealed class OrdsIntersectTermsEnumFrame
             absolute = false;
         }
 
-        termState.termBlockOrd = metaDataUpto;
+        termState.TermBlockOrd = metaDataUpto;
     }
 }

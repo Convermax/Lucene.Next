@@ -30,18 +30,18 @@ internal sealed class BooleanWeight : Weight
     {
         this.query = query;
         this.scoreMode = scoreMode;
-        this.similarity = searcher.GetSimilarity();
+        this.similarity = searcher.Similarity;
         weightedClauses = new List<WeightedBooleanClause>();
         foreach (BooleanClause c in query)
         {
-            Weight w = searcher.CreateWeight(c.query, c.IsScoring() ? scoreMode : ScoreMode.CompleteNoScores, boost);
+            Weight w = searcher.CreateWeight(c.Query, c.IsScoring ? scoreMode : ScoreMode.CompleteNoScores, boost);
             weightedClauses.Add(new WeightedBooleanClause(c, w));
         }
     }
 
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
-        int minShouldMatch = query.GetMinimumNumberShouldMatch();
+        int minShouldMatch = query.MinimumNumberShouldMatch;
         IList<Explanation> subs = new List<Explanation>();
         IList<Explanation> failingOptionals = new List<Explanation>();
         bool fail = false;
@@ -52,40 +52,40 @@ internal sealed class BooleanWeight : Weight
             Weight w = wc.weight;
             BooleanClause c = wc.clause;
             Explanation e = w.Explain(context, doc);
-            if (e.IsMatch())
+            if (e.IsMatch)
             {
-                if (c.IsScoring())
+                if (c.IsScoring)
                 {
                     subs.Add(e);
                 }
-                else if (c.IsRequired())
+                else if (c.IsRequired)
                 {
                     subs.Add(Explanation.Match(0F, "match on required clause, product of:", Explanation.Match(0F, Occur.Filter.Name() + " clause"), e));
                 }
-                else if (c.IsProhibited())
+                else if (c.IsProhibited)
                 {
-                    subs.Add(Explanation.NoMatch("match on prohibited clause (" + c.query.ToString() + ")", e));
+                    subs.Add(Explanation.NoMatch("match on prohibited clause (" + c.Query.ToString() + ")", e));
                     fail = true;
                 }
 
-                if (!c.IsProhibited())
+                if (!c.IsProhibited)
                 {
                     matchCount++;
                 }
 
-                if (c.occur == Occur.Should)
+                if (c.Occur == Occur.Should)
                 {
                     shouldMatchCount++;
                 }
             }
-            else if (c.IsRequired())
+            else if (c.IsRequired)
             {
-                subs.Add(Explanation.NoMatch("no match on required clause (" + c.query.ToString() + ")", e));
+                subs.Add(Explanation.NoMatch("no match on required clause (" + c.Query.ToString() + ")", e));
                 fail = true;
             }
-            else if (c.occur == Occur.Should)
+            else if (c.Occur == Occur.Should)
             {
-                failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.query.ToString() + ")", e));
+                failingOptionals.Add(Explanation.NoMatch("no match on optional clause (" + c.Query.ToString() + ")", e));
             }
         }
 
@@ -110,25 +110,25 @@ internal sealed class BooleanWeight : Weight
             // contributions to the score to floats), so in order to make sure that
             // explanations have the same value as the score, we pull a scorer and
             // use it to compute the score.
-            Scorer scorer = Scorer(context);
-            int advanced = scorer.GetEnumerator().Advance(doc);
+            Scorer scorer = GetScorer(context);
+            int advanced = scorer.GetIterator().Advance(doc);
             if (Asserts.Enabled && !(advanced == doc))
                 throw new InvalidOperationException("advanced==doc");
             return Explanation.Match(scorer.Score(), "sum of:", subs);
         }
     }
 
-    public override IMatches Matches(LeafReaderContext context, int doc)
+    public override IMatches GetMatches(LeafReaderContext context, int doc)
     {
-        int minShouldMatch = query.GetMinimumNumberShouldMatch();
+        int minShouldMatch = query.MinimumNumberShouldMatch;
         IList<IMatches> matches = new List<IMatches>();
         int shouldMatchCount = 0;
         foreach (WeightedBooleanClause wc in weightedClauses)
         {
             Weight w = wc.weight;
             BooleanClause bc = wc.clause;
-            IMatches m = w.Matches(context, doc);
-            if (bc.IsProhibited())
+            IMatches m = w.GetMatches(context, doc);
+            if (bc.IsProhibited)
             {
                 if (m != null)
                 {
@@ -136,7 +136,7 @@ internal sealed class BooleanWeight : Weight
                 }
             }
 
-            if (bc.IsRequired())
+            if (bc.IsRequired)
             {
                 if (m == null)
                 {
@@ -146,7 +146,7 @@ internal sealed class BooleanWeight : Weight
                 matches.Add(m);
             }
 
-            if (bc.occur == Occur.Should)
+            if (bc.Occur == Occur.Should)
             {
                 if (m != null)
                 {
@@ -166,14 +166,14 @@ internal sealed class BooleanWeight : Weight
 
     public override int Count(LeafReaderContext context)
     {
-        int numDocs = context.Reader().NumDocs();
+        int numDocs = context.Reader.NumDocs;
         int positiveCount;
         if (query.IsPureDisjunction())
         {
             return OptCount(context, Occur.Should);
         }
 
-        if ((query.GetClauses(Occur.Filter).IsEmpty() == false || query.GetClauses(Occur.Must).IsEmpty() == false) && query.GetMinimumNumberShouldMatch() == 0)
+        if ((query.GetClauses(Occur.Filter).IsEmpty() == false || query.GetClauses(Occur.Must).IsEmpty() == false) && query.MinimumNumberShouldMatch == 0)
         {
             positiveCount = ReqCount(context);
         }
@@ -219,11 +219,11 @@ internal sealed class BooleanWeight : Weight
     /// </summary>
     private int ReqCount(LeafReaderContext context)
     {
-        int numDocs = context.Reader().NumDocs();
+        int numDocs = context.Reader.NumDocs;
         int reqCount = numDocs;
         foreach (WeightedBooleanClause weightedClause in weightedClauses)
         {
-            if (weightedClause.clause.IsRequired() == false)
+            if (weightedClause.clause.IsRequired == false)
             {
                 continue;
             }
@@ -261,12 +261,12 @@ internal sealed class BooleanWeight : Weight
     /// </summary>
     private int OptCount(LeafReaderContext context, Occur occur)
     {
-        int numDocs = context.Reader().NumDocs();
+        int numDocs = context.Reader.NumDocs;
         int optCount = 0;
         bool unknownCount = false;
         foreach (WeightedBooleanClause weightedClause in weightedClauses)
         {
-            if (weightedClause.clause.occur != occur)
+            if (weightedClause.clause.Occur != occur)
             {
                 continue;
             }
@@ -309,7 +309,7 @@ internal sealed class BooleanWeight : Weight
 
     public override bool IsCacheable(LeafReaderContext ctx)
     {
-        if (query.Clauses().Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
+        if (query.Clauses.Count > AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BooleanRewriteTermCountThreshold)
         {
             // Disallow caching large boolean queries to not encourage users
             // to build large boolean queries as a workaround to the fact that
@@ -327,9 +327,9 @@ internal sealed class BooleanWeight : Weight
         return true;
     }
 
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
-        int minShouldMatch = query.GetMinimumNumberShouldMatch();
+        int minShouldMatch = query.MinimumNumberShouldMatch;
         Dictionary<Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Occur));
         foreach (Occur occur in Enum.GetValues<Occur>())
         {
@@ -340,17 +340,17 @@ internal sealed class BooleanWeight : Weight
         {
             Weight w = wc.weight;
             BooleanClause c = wc.clause;
-            ScorerSupplier subScorer = w.ScorerSupplier(context);
+            ScorerSupplier subScorer = w.GetScorerSupplier(context);
             if (subScorer == null)
             {
-                if (c.IsRequired())
+                if (c.IsRequired)
                 {
                     return null;
                 }
             }
             else
             {
-                scorers[c.occur].Add(subScorer);
+                scorers[c.Occur].Add(subScorer);
             }
         }
 
@@ -381,6 +381,6 @@ internal sealed class BooleanWeight : Weight
             scorers[Occur.Should].Clear();
         }
 
-        return new BooleanScorerSupplier(this, scorers, scoreMode, minShouldMatch, context.Reader().MaxDoc());
+        return new BooleanScorerSupplier(this, scorers, scoreMode, minShouldMatch, context.Reader.MaxDoc);
     }
 }

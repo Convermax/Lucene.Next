@@ -23,7 +23,7 @@ internal sealed class FeatureSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new FeatureComparator(numHits, GetField(), featureName);
+        return new FeatureComparator(numHits, Field, featureName);
     }
 
     public override int GetHashCode()
@@ -51,7 +51,7 @@ internal sealed class FeatureSortField : SortField
         StringBuilder builder = new StringBuilder();
         builder.Append("<feature:");
         builder.Append('"');
-        builder.Append(GetField());
+        builder.Append(Field);
         builder.Append('"');
         builder.Append(" featureName=");
         builder.Append(featureName);
@@ -82,11 +82,11 @@ internal sealed class FeatureSortField : SortField
 
         protected override void DoSetNextReader(LeafReaderContext context)
         {
-            Terms terms = Terms.GetTerms(context.Reader(), field);
-            TermsEnum termsEnum = terms.GetEnumerator();
+            Terms terms = Terms.GetTerms(context.Reader, field);
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(featureName))
             {
-                currentReaderPostingsValues = termsEnum.Postings(currentReaderPostingsValues, PostingsEnum.Freqs);
+                currentReaderPostingsValues = termsEnum.GetPostings(currentReaderPostingsValues, PostingsEnum.Freqs);
             }
             else
             {
@@ -96,9 +96,9 @@ internal sealed class FeatureSortField : SortField
 
         private float GetValueForDoc(int doc)
         {
-            if (currentReaderPostingsValues != null && doc >= currentReaderPostingsValues.DocID() && (currentReaderPostingsValues.DocID() == doc || currentReaderPostingsValues.Advance(doc) == doc))
+            if (currentReaderPostingsValues != null && doc >= currentReaderPostingsValues.DocID && (currentReaderPostingsValues.DocID == doc || currentReaderPostingsValues.Advance(doc) == doc))
             {
-                return FeatureField.DecodeFeatureValue(currentReaderPostingsValues.Freq());
+                return FeatureField.DecodeFeatureValue(currentReaderPostingsValues.Freq);
             }
             else
             {
@@ -131,7 +131,7 @@ internal sealed class FeatureSortField : SortField
             topValue = value;
         }
 
-        public override float Value(int slot)
+        public override float GetValue(int slot)
         {
             return values[slot];
         }

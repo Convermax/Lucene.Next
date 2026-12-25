@@ -14,15 +14,15 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
     }
 
     protected abstract IntervalIterator Combine(IntervalIterator minuend, IntervalIterator subtrahend);
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        IntervalIterator minIt = minuend.Intervals(field, ctx);
+        IntervalIterator minIt = minuend.GetIntervals(field, ctx);
         if (minIt == null)
         {
             return null;
         }
 
-        IntervalIterator subIt = subtrahend.Intervals(field, ctx);
+        IntervalIterator subIt = subtrahend.GetIntervals(field, ctx);
         if (subIt == null)
         {
             return minIt;
@@ -56,13 +56,7 @@ internal abstract class DifferenceIntervalsSource : IntervalsSource
         subtrahend.Visit(field, visitor.GetSubVisitor(Occur.MustNot, q));
     }
 
-    public override int MinExtent()
-    {
-        return minuend.MinExtent();
-    }
+    public override int MinExtent => minuend.MinExtent;
 
-    public override int MaxExtent()
-    {
-        return minuend.MaxExtent();
-    }
+    public override int MaxExtent => minuend.MaxExtent;
 }

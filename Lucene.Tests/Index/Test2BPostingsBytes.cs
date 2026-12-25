@@ -17,8 +17,8 @@ public class Test2BPostingsBytes : LuceneTestCase
     public virtual void Test()
     {
         IndexWriterConfig defaultConfig = new IndexWriterConfig(null);
-        Codec defaultCodec = defaultConfig.GetCodec();
-        if (new IndexWriterConfig(null).GetCodec() is CompressingCodec)
+        Codec defaultCodec = defaultConfig.Codec;
+        if (new IndexWriterConfig(null).Codec is CompressingCodec)
         {
             Regex regex = new Regex("maxDocsPerChunk=(\\d+), blockSize=(\\d+)", RegexOptions.Compiled);
             Matcher matcher = regex.Matcher(defaultCodec.ToString());
@@ -26,7 +26,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             int maxDocsPerChunk = int.Parse(matcher.Group(1));
             int blockSize = int.Parse(matcher.Group(2));
             int product = maxDocsPerChunk * blockSize;
-            AssumeTrue(defaultCodec.GetName() + " maxDocsPerChunk (" + maxDocsPerChunk + ") * blockSize (" + blockSize + ") < 16 - this can trigger OOM with -Ptests.heapsize=30g", product >= 16);
+            AssumeTrue(defaultCodec.Name + " maxDocsPerChunk (" + maxDocsPerChunk + ") * blockSize (" + blockSize + ") < 16 - this can trigger OOM with -Ptests.heapsize=30g", product >= 16);
         }
 
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPostingsBytes1"));
@@ -36,12 +36,12 @@ public class Test2BPostingsBytes : LuceneTestCase
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DisableAutoFlush).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(OpenMode.Create).SetCodec(TestUtil.GetDefaultCodec()));
-        w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        MergePolicy mp = w.GetConfig().GetMergePolicy();
+        w.Config.Codec.CompoundFormat.ShouldUseCompoundFile = false;
+        MergePolicy mp = w.Config.MergePolicy;
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).MaxMergeMB = 1024 * 1024 * 1024;
         }
 
         Document doc = new Document();

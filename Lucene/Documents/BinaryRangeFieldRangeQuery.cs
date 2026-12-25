@@ -40,7 +40,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + field.GetHashCode();
         h = 31 * h + Arrays.GetHashCode(queryPackedValue);
         return h;
@@ -61,7 +61,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
     private BinaryRangeDocValues GetValues(LeafReader reader, string field)
     {
-        if (reader.GetFieldInfos().FieldInfo(field) == null)
+        if (reader.FieldInfos.GetFieldInfo(field) == null)
         {
             // Returning null when the field doesn't exist in the segment allows us to return a null
             // Scorer, which is
@@ -81,13 +81,10 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
     {
         public override bool Matches()
         {
-            return this.pclass.queryType.Matches(this.pclass.queryPackedValue, values.GetPackedValue(), this.pclass.numDims, this.pclass.numBytesPerDimension, this.pclass.comparator);
+            return this.pclass.queryType.Matches(this.pclass.queryPackedValue, values.PackedValue, this.pclass.numDims, this.pclass.numBytesPerDimension, this.pclass.comparator);
         }
 
-        public override float MatchCost()
-        {
-            return this.pclass.queryPackedValue.Length;
-        }
+        public override float MatchCost => this.pclass.queryPackedValue.Length;
 
         private readonly BinaryRangeFieldRangeQuery pclass;
         private readonly BinaryRangeDocValues values;
@@ -100,9 +97,9 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            BinaryRangeDocValues values = this.pclass.GetValues(context.Reader(), this.pclass.field);
+            BinaryRangeDocValues values = this.pclass.GetValues(context.Reader, this.pclass.field);
             if (values == null)
             {
                 return null;
@@ -110,7 +107,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
 
             TwoPhaseIterator iterator;
             iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
-            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader.MaxDoc);
         }
 
         public override bool IsCacheable(LeafReaderContext ctx)

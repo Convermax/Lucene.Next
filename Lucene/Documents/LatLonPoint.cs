@@ -75,7 +75,7 @@ public class LatLonPoint : Field
         }
         else
         {
-            bytes = ((BytesRef)fieldsData).bytes;
+            bytes = ((BytesRef)fieldsData).Bytes;
         }
 
         int latitudeEncoded = EncodeLatitude(latitude);
@@ -104,7 +104,7 @@ public class LatLonPoint : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        byte[] bytes = ((BytesRef)fieldsData).bytes;
+        byte[] bytes = ((BytesRef)fieldsData).Bytes;
         result.Append(JavaText.Format(DecodeLatitude(bytes, 0)));
         result.Append(',');
         result.Append(JavaText.Format(DecodeLongitude(bytes, sizeof(int))));
@@ -141,14 +141,14 @@ public class LatLonPoint : Field
     {
         // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
         // in the segment.
-        if (fieldInfo.GetPointDimensionCount() != 0 && fieldInfo.GetPointDimensionCount() != Type.PointDimensionCount())
+        if (fieldInfo.PointDimensionCount != 0 && fieldInfo.PointDimensionCount != Type.PointDimensionCount)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with numDims=" + fieldInfo.GetPointDimensionCount() + " but this point type has numDims=" + Type.PointDimensionCount() + ", is the field really a LatLonPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with numDims=" + fieldInfo.PointDimensionCount + " but this point type has numDims=" + Type.PointDimensionCount + ", is the field really a LatLonPoint?");
         }
 
-        if (fieldInfo.GetPointNumBytes() != 0 && fieldInfo.GetPointNumBytes() != Type.PointNumBytes())
+        if (fieldInfo.PointNumBytes != 0 && fieldInfo.PointNumBytes != Type.PointNumBytes)
         {
-            throw new ArgumentException("field=\"" + fieldInfo.name + "\" was indexed with bytesPerDim=" + fieldInfo.GetPointNumBytes() + " but this point type has bytesPerDim=" + Type.PointNumBytes() + ", is the field really a LatLonPoint?");
+            throw new ArgumentException("field=\"" + fieldInfo.Name + "\" was indexed with bytesPerDim=" + fieldInfo.PointNumBytes + " but this point type has bytesPerDim=" + Type.PointNumBytes + ", is the field really a LatLonPoint?");
         }
     }
 
@@ -295,12 +295,12 @@ public class LatLonPoint : Field
         {
             if (latLonGeometries[0] is Rectangle rect)
             {
-                return NewBoxQuery(field, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
+                return NewBoxQuery(field, rect.MinLat, rect.MaxLat, rect.MinLon, rect.MaxLon);
             }
 
             if (latLonGeometries[0] is Circle circle)
             {
-                return NewDistanceQuery(field, circle.GetLat(), circle.GetLon(), circle.GetRadius());
+                return NewDistanceQuery(field, circle.Lat, circle.Lon, circle.Radius);
             }
         }
 
@@ -394,15 +394,15 @@ public class LatLonPoint : Field
         IntArrayList docBases = new IntArrayList();
         IList<IBits> liveDocs = new List<IBits>();
         int totalHits = 0;
-        foreach (LeafReaderContext leaf in searcher.GetIndexReader().Leaves())
+        foreach (LeafReaderContext leaf in searcher.IndexReader.Leaves)
         {
-            PointValues points = leaf.Reader().GetPointValues(field);
+            PointValues points = leaf.Reader.GetPointValues(field);
             if (points != null)
             {
-                totalHits += points.GetDocCount();
+                totalHits += points.DocCount;
                 readers.Add(points);
-                docBases.Add(leaf.docBase);
-                liveDocs.Add(leaf.Reader().GetLiveDocs());
+                docBases.Add(leaf.DocBase);
+                liveDocs.Add(leaf.Reader.LiveDocs);
             }
         }
 
@@ -412,8 +412,8 @@ public class LatLonPoint : Field
         for (int i = 0; i < hits.Length; i++)
         {
             NearestNeighbor.NearestHit hit = hits[i];
-            double hitDistance = SloppyMath.HaversinMeters(hit.distanceSortKey);
-            scoreDocs[i] = new FieldDoc(hit.docID, 0.0F, new object[] { hitDistance });
+            double hitDistance = SloppyMath.HaversinMeters(hit.DistanceSortKey);
+            scoreDocs[i] = new FieldDoc(hit.DocID, 0.0F, new object[] { hitDistance });
         }
 
         return new TopFieldDocs(new TotalHits(totalHits, TotalHitsRelation.EqualTo), scoreDocs, null);

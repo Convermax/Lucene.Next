@@ -100,7 +100,7 @@ public abstract class Query : IEquatable<Query>
     /// </para>
     /// </summary>
     /// <seealso cref="SameClassAs(Query)"/>
-    /// <seealso cref="ClassHash()"/>
+    /// <seealso cref="ClassHash"/>
     public abstract bool Equals(Query obj);
     //intentionally sealed to handle all comparison though Equals(Query obj)
     /// <summary>
@@ -115,7 +115,7 @@ public abstract class Query : IEquatable<Query>
     /// </para>
     /// </summary>
     /// <seealso cref="SameClassAs(Query)"/>
-    /// <seealso cref="ClassHash()"/>
+    /// <seealso cref="ClassHash"/>
     public sealed override bool Equals(object? obj)
     {
         if (obj is not Query q)
@@ -141,7 +141,7 @@ public abstract class Query : IEquatable<Query>
     /// </para>
     /// <para>
     /// When this method is used in an implementation of <see cref="Equals(object)"/>, consider using
-    /// <see cref="ClassHash()"/> in the implementation of <see cref="GetHashCode"/> to differentiate different
+    /// <see cref="ClassHash"/> in the implementation of <see cref="GetHashCode"/> to differentiate different
     /// class.
     /// </para>
     /// </summary>
@@ -157,8 +157,5 @@ public abstract class Query : IEquatable<Query>
     /// hash codes for each execution and we want hashes to be possibly consistent to facilitate
     /// debugging.
     /// </summary>
-    protected int ClassHash()
-    {
-        return ClassNameHash;
-    }
+    protected int ClassHash => ClassNameHash;
 }

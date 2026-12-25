@@ -68,7 +68,7 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
     /// <param name="isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
     /// <param name="rewriteMethod">the rewriteMethod to use to build the final query from the automaton</param>
-    public AutomatonQuery(Term term, Automaton automaton, bool isBinary, RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public AutomatonQuery(Term term, Automaton automaton, bool isBinary, RewriteMethod rewriteMethod) : base(term.Field, rewriteMethod)
     {
         this.term = term;
         this.automaton = automaton;
@@ -76,8 +76,8 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
         this.compiled = new CompiledAutomaton(automaton, false, true, isBinary);
 
         // compiled may already reference the same Automaton instance; only count its bytes once.
-        long automatonBytes = compiled.SharesAutomaton(automaton) ? 0L : automaton.RamBytesUsed();
-        this.ramBytesUsed = BaseRamBytes + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
+        long automatonBytes = compiled.SharesAutomaton(automaton) ? 0L : automaton.RamBytesUsed;
+        this.ramBytesUsed = BaseRamBytes + term.RamBytesUsed + automatonBytes + compiled.RamBytesUsed;
     }
 
     protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
@@ -118,9 +118,9 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
     public override string ToString(string field)
     {
         StringBuilder buffer = new StringBuilder();
-        if (!term.Field().Equals(field))
+        if (!term.Field.Equals(field))
         {
-            buffer.Append(term.Field());
+            buffer.Append(term.Field);
             buffer.Append(":");
         }
 
@@ -143,26 +143,14 @@ public class AutomatonQuery : MultiTermQuery, IAccountable
     /// <summary>
     /// Returns the automaton used to create this query
     /// </summary>
-    public virtual Automaton GetAutomaton()
-    {
-        return automaton;
-    }
+    public virtual Automaton Automaton => automaton;
 
-    public virtual CompiledAutomaton GetCompiled()
-    {
-        return compiled;
-    }
+    public virtual CompiledAutomaton Compiled => compiled;
 
     /// <summary>
     /// Is this a binary (byte) oriented automaton. See the constructor.
     /// </summary>
-    public virtual bool IsAutomatonBinary()
-    {
-        return automatonIsBinary;
-    }
+    public virtual bool IsAutomatonBinary => automatonIsBinary;
 
-    public virtual long RamBytesUsed()
-    {
-        return ramBytesUsed;
-    }
+    public virtual long RamBytesUsed => ramBytesUsed;
 }

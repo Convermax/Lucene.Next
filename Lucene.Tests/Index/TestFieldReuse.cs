@@ -11,17 +11,17 @@ public class TestFieldReuse : BaseTokenStreamTestCase
     {
         Field stringField = new Field("foo", "bar", StringField.TypeNotStored);
         // passing null
-        TokenStream ts = stringField.TokenStream(null, null);
+        TokenStream ts = stringField.GetTokenStream(null, null);
         AssertTokenStreamContents(ts, new string[] { "bar" }, new int[] { 0 }, new int[] { 3 });
         // now reuse previous stream
         stringField = new Field("foo", "baz", StringField.TypeNotStored);
-        TokenStream ts2 = stringField.TokenStream(null, ts);
+        TokenStream ts2 = stringField.GetTokenStream(null, ts);
         AssertSame(ts, ts2);
         AssertTokenStreamContents(ts, new string[] { "baz" }, new int[] { 0 }, new int[] { 3 });
         // pass a bogus stream and ensure it's still ok
         stringField = new Field("foo", "beer", StringField.TypeNotStored);
         TokenStream bogus = new CannedTokenStream();
-        ts = stringField.TokenStream(null, bogus);
+        ts = stringField.GetTokenStream(null, bogus);
         AssertNotSame(ts, bogus);
         AssertTokenStreamContents(ts, new string[] { "beer" }, new int[] { 0 }, new int[] { 4 });
     }
@@ -30,51 +30,27 @@ public class TestFieldReuse : BaseTokenStreamTestCase
     {
         internal TokenStream lastSeen;
         internal TokenStream lastReturned;
-        public virtual string Name()
-        {
-            return "foo";
-        }
+        public virtual string Name => "foo";
 
-        public virtual IIndexableFieldType FieldType()
-        {
-            return StringField.TypeNotStored;
-        }
+        public virtual IIndexableFieldType FieldType => StringField.TypeNotStored;
 
-        public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+        public virtual TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
             lastSeen = reuse;
             return lastReturned = new CannedTokenStream(new Token("unimportant", 0, 10));
         }
 
-        public virtual BytesRef BinaryValue()
-        {
-            return null;
-        }
+        public virtual BytesRef BinaryValue => null;
 
-        public virtual string StringValue()
-        {
-            return null;
-        }
+        public virtual string StringValue => null;
 
-        public virtual TextReader ReaderValue()
-        {
-            return null;
-        }
+        public virtual TextReader ReaderValue => null;
 
-        public virtual Number NumericValue()
-        {
-            return null;
-        }
+        public virtual Number NumericValue => null;
 
-        public virtual StoredValue StoredValue()
-        {
-            return null;
-        }
+        public virtual StoredValue StoredValue => null;
 
-        public virtual InvertableType? InvertableType()
-        {
-            return Documents.InvertableType.TokenStream;
-        }
+        public virtual InvertableType? InvertableType => Documents.InvertableType.TokenStream;
     }
 
     public virtual void TestIndexWriterActuallyReuses()

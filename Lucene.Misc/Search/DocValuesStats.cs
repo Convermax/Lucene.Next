@@ -87,29 +87,20 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     /// <summary>
     /// The field for which these stats were computed.
     /// </summary>
-    public string Field()
-    {
-        return field;
-    }
+    public string Field => this.field;
 
     /// <summary>
     /// The number of documents which have a value of the field.
     /// </summary>
-    public int Count()
-    {
-        return count;
-    }
+    public int Count => count;
 
     /// <summary>
     /// The number of documents which do not have a value of the field.
     /// </summary>
-    public int Missing()
-    {
-        return missing;
-    }
+    public int Missing => missing;
 
     /// <summary>
-    /// The minimum value of the field. Undefined when <see cref="Count()"/> is zero.
+    /// The minimum value of the field. Undefined when <see cref="Count"/> is zero.
     /// </summary>
     public T Min()
     {
@@ -117,7 +108,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
     }
 
     /// <summary>
-    /// The maximum value of the field. Undefined when <see cref="Count()"/> is zero.
+    /// The maximum value of the field. Undefined when <see cref="Count"/> is zero.
     /// </summary>
     public T Max()
     {
@@ -138,7 +129,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
 
         public override bool Init(LeafReaderContext context)
         {
-            ndv = context.Reader().GetNumericDocValues(field);
+            ndv = context.Reader.GetNumericDocValues(field);
             return ndv != null;
         }
 
@@ -150,57 +141,54 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         /// <summary>
         /// The mean of all values of the field.
         /// </summary>
-        public double Mean()
-        {
-            return mean;
-        }
+        public double Mean => mean;
 
         /// <summary>
         /// Returns the variance of all values of the field.
         /// </summary>
-        public double Variance()
+        public double Variance
         {
-            int count = Count();
-            return count > 0 ? variance / count : 0;
+            get
+            {
+                int count = Count;
+                return count > 0 ? variance / count : 0;
+            }
         }
 
         /// <summary>
         /// Returns the stdev of all values of the field.
         /// </summary>
-        public double Stdev()
-        {
-            return Math.Sqrt(Variance());
-        }
+        public double Stdev => Math.Sqrt(Variance);
 
         /// <summary>
         /// Returns the sum of values of the field. Note that if the values are large, the <c>sum</c>
         /// might overflow.
         /// </summary>
-        public abstract T Sum();
+        public abstract T Sum { get; }
         protected internal override void Merge(DocValuesStats<T> other)
         {
             NumericDocValuesStats<T> otherStats = (NumericDocValuesStats<T>)other;
-            this.missing += otherStats.Missing();
-            if (otherStats.Count() == 0)
+            this.missing += otherStats.Missing;
+            if (otherStats.Count == 0)
             {
                 return;
             }
 
-            if (this.Count() == 0)
+            if (this.Count == 0)
             {
-                this.count = otherStats.Count();
+                this.count = otherStats.Count;
                 this.min = otherStats.Min();
                 this.max = otherStats.Max();
-                this.mean = otherStats.Mean();
+                this.mean = otherStats.Mean;
                 this.variance = otherStats.variance;
                 return;
             }
 
-            int totalCount = this.Count() + otherStats.Count();
-            double combinedMean = (Convert.ToDouble(Sum(), CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum(), CultureInfo.InvariantCulture)) / totalCount;
+            int totalCount = this.Count + otherStats.Count;
+            double combinedMean = (Convert.ToDouble(Sum, CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum, CultureInfo.InvariantCulture)) / totalCount;
             double targetDelta = this.mean - combinedMean;
-            double sourceDelta = otherStats.Mean() - combinedMean;
-            this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.Count() + sourceDelta * sourceDelta * otherStats.Count();
+            double sourceDelta = otherStats.Mean - combinedMean;
+            this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.Count + sourceDelta * sourceDelta * otherStats.Count;
             this.mean = combinedMean;
             this.count = totalCount;
             if (((IComparable)otherStats.Min()).CompareTo(Min()) < 0)
@@ -231,7 +219,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            long val = ndv.LongValue();
+            long val = ndv.LongValue;
             if (val > max)
             {
                 max = val;
@@ -248,15 +236,12 @@ public partial interface IDocValuesStats
             variance += (val - mean) * (val - oldMean);
         }
 
-        public override long Sum()
-        {
-            return sum;
-        }
+        public override long Sum => sum;
 
         protected internal override void Merge(DocValuesStats<long> other)
         {
             base.Merge(other);
-            sum += ((NumericDocValuesStats<long>)other).Sum();
+            sum += ((NumericDocValuesStats<long>)other).Sum;
         }
     }
 
@@ -274,7 +259,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            double val = BitConverter.Int64BitsToDouble(ndv.LongValue());
+            double val = BitConverter.Int64BitsToDouble(ndv.LongValue);
             if (DoubleUtils.Compare(val, max) > 0)
             {
                 max = val;
@@ -291,15 +276,12 @@ public partial interface IDocValuesStats
             variance += (val - mean) * (val - oldMean);
         }
 
-        public override double Sum()
-        {
-            return sum;
-        }
+        public override double Sum => sum;
 
         protected internal override void Merge(DocValuesStats<double> other)
         {
             base.Merge(other);
-            this.sum += ((NumericDocValuesStats<double>)other).Sum();
+            this.sum += ((NumericDocValuesStats<double>)other).Sum;
         }
     }
 }
@@ -321,7 +303,7 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
 
         public override bool Init(LeafReaderContext context)
         {
-            sndv = context.Reader().GetSortedNumericDocValues(field);
+            sndv = context.Reader.GetSortedNumericDocValues(field);
             return sndv != null;
         }
 
@@ -333,69 +315,63 @@ public abstract partial class DocValuesStats<T> : IDocValuesStats
         /// <summary>
         /// The mean of all values of the field.
         /// </summary>
-        public double Mean()
-        {
-            return mean;
-        }
+        public double Mean => mean;
 
         /// <summary>
         /// Returns the variance of all values of the field.
         /// </summary>
-        public double Variance()
+        public double Variance
         {
-            int count = Count();
-            return count > 0 ? variance / count : 0;
+            get
+            {
+                int count = Count;
+                return count > 0 ? variance / count : 0;
+            }
         }
 
         /// <summary>
         /// Returns the stdev of all values of the field.
         /// </summary>
-        public double Stdev()
-        {
-            return Math.Sqrt(Variance());
-        }
+        public double Stdev => Math.Sqrt(Variance);
 
         /// <summary>
         /// Returns the total number of values for this field.
         /// </summary>
-        public long ValuesCount()
-        {
-            return valuesCount;
-        }
+        public long ValuesCount => valuesCount;
 
         /// <summary>
         /// Returns the sum of values of the field. Note that if the values are large, the <c>sum</c>
         /// might overflow.
         /// </summary>
-        public abstract T Sum();
+        public abstract T Sum { get; }
         protected internal override void Merge(DocValuesStats<T> other)
         {
             SortedNumericDocValuesStats<T> otherStats = (SortedNumericDocValuesStats<T>)other;
-            this.missing += otherStats.Missing();
-            if (otherStats.Count() == 0)
+            this.missing += otherStats.Missing;
+            if (otherStats.Count == 0)
             {
                 return;
             }
 
-            if (this.Count() == 0)
+            if (this.Count == 0)
             {
-                this.count = otherStats.Count();
+                this.count = otherStats.Count;
                 this.min = otherStats.Min();
                 this.max = otherStats.Max();
-                this.mean = otherStats.Mean();
+                this.mean = otherStats.Mean;
                 this.variance = otherStats.variance;
-                this.valuesCount = otherStats.ValuesCount();
+                this.valuesCount = otherStats.ValuesCount;
                 return;
             }
 
             long totalValuesCount = this.valuesCount + otherStats.valuesCount;
-            double combinedMean = (Convert.ToDouble(Sum(), CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum(), CultureInfo.InvariantCulture)) / totalValuesCount;
+            double combinedMean = (Convert.ToDouble(Sum, CultureInfo.InvariantCulture) + Convert.ToDouble(otherStats.Sum, CultureInfo.InvariantCulture)) / totalValuesCount;
             double targetDelta = this.mean - combinedMean;
-            double sourceDelta = otherStats.Mean() - combinedMean;
+            double sourceDelta = otherStats.Mean - combinedMean;
             this.variance = this.variance + otherStats.variance + targetDelta * targetDelta * this.valuesCount + sourceDelta * sourceDelta * otherStats.valuesCount;
             this.mean = combinedMean;
             this.valuesCount = totalValuesCount;
-            this.count += otherStats.Count();
+            this.count += otherStats.Count;
             if (((IComparable)otherStats.Min()).CompareTo(Min()) < 0)
             {
                 this.min = otherStats.Min();
@@ -424,7 +400,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            int numValues = sndv.DocValueCount();
+            int numValues = sndv.DocValueCount;
             while (numValues-- > 0)
             {
                 long val = sndv.NextValue();
@@ -449,15 +425,12 @@ public partial interface IDocValuesStats
             }
         }
 
-        public override long Sum()
-        {
-            return sum;
-        }
+        public override long Sum => sum;
 
         protected internal override void Merge(DocValuesStats<long> other)
         {
             base.Merge(other);
-            sum += ((SortedNumericDocValuesStats<long>)other).Sum();
+            sum += ((SortedNumericDocValuesStats<long>)other).Sum;
         }
     }
 
@@ -475,7 +448,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            int numValues = sndv.DocValueCount();
+            int numValues = sndv.DocValueCount;
             while (numValues-- > 0)
             {
                 double val = BitConverter.Int64BitsToDouble(sndv.NextValue());
@@ -500,15 +473,12 @@ public partial interface IDocValuesStats
             }
         }
 
-        public override double Sum()
-        {
-            return sum;
-        }
+        public override double Sum => sum;
 
         protected internal override void Merge(DocValuesStats<double> other)
         {
             base.Merge(other);
-            this.sum += ((SortedNumericDocValuesStats<double>)other).Sum();
+            this.sum += ((SortedNumericDocValuesStats<double>)other).Sum;
         }
     }
 
@@ -519,10 +489,10 @@ public partial interface IDocValuesStats
             return BytesRef.DeepCopyOf(src);
         }
 
-        dest.bytes = ArrayUtil.Grow(dest.bytes, src.length);
-        Array.Copy(src.bytes, src.offset, dest.bytes, 0, src.length);
-        dest.offset = 0;
-        dest.length = src.length;
+        dest.Bytes = ArrayUtil.Grow(dest.Bytes, src.Length);
+        Array.Copy(src.Bytes, src.Offset, dest.Bytes, 0, src.Length);
+        dest.Offset = 0;
+        dest.Length = src.Length;
         return dest;
     }
 
@@ -538,7 +508,7 @@ public partial interface IDocValuesStats
 
         public override bool Init(LeafReaderContext context)
         {
-            sdv = context.Reader().GetSortedDocValues(field);
+            sdv = context.Reader.GetSortedDocValues(field);
             return sdv != null;
         }
 
@@ -549,7 +519,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            BytesRef val = sdv.LookupOrd(sdv.OrdValue());
+            BytesRef val = sdv.LookupOrd(sdv.OrdValue);
             if (max == null || val.CompareTo(max) > 0)
             {
                 max = CopyFrom(val, max);
@@ -574,7 +544,7 @@ public partial interface IDocValuesStats
 
         public override bool Init(LeafReaderContext context)
         {
-            ssdv = context.Reader().GetSortedSetDocValues(field);
+            ssdv = context.Reader.GetSortedSetDocValues(field);
             return ssdv != null;
         }
 
@@ -585,7 +555,7 @@ public partial interface IDocValuesStats
 
         protected override void DoAccumulate(int count)
         {
-            for (int i = 0; i < ssdv.DocValueCount(); i++)
+            for (int i = 0; i < ssdv.DocValueCount; i++)
             {
                 BytesRef val = ssdv.LookupOrd(ssdv.NextOrd());
                 if (max == null || val.CompareTo(max) > 0)

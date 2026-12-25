@@ -25,7 +25,7 @@ public class BooleanQueryNode : QueryNodeImpl
     /// <param name = "clauses">- the query nodes to be and'ed</param>
     public BooleanQueryNode(IList<IQueryNode> clauses)
     {
-        SetLeaf(false);
+        IsLeaf = false;
         Allocate();
         Set(clauses);
     }
@@ -59,7 +59,7 @@ public class BooleanQueryNode : QueryNodeImpl
         }
 
         // in case is root or the parent is a group node avoid parenthesis
-        if ((GetParent() != null && GetParent() is GroupQueryNode) || IsRoot())
+        if ((Parent != null && Parent is GroupQueryNode) || IsRoot)
             return sb.ToString();
         else
             return "( " + sb + " )";

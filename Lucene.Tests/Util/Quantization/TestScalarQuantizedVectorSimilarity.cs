@@ -57,7 +57,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.Euclidean);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
-            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.Euclidean, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.Euclidean, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.Euclidean, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -85,7 +85,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             float[] offsets = QuantizeVectorsNormalized(scalarQuantizer, floats, quantized, VectorSimilarityFunction.Cosine);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
             VectorUtil.L2normalize(query);
-            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.Cosine, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.Cosine, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.Cosine, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -118,7 +118,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.DotProduct);
             float[] query = RandomFloatArray(dims);
             VectorUtil.L2normalize(query);
-            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.DotProduct, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.DotProduct, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.DotProduct, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -145,7 +145,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.MaximumInnerProduct);
             float[] query = RandomFloatArray(dims);
-            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.MaximumInnerProduct, scalarQuantizer.GetConstantMultiplier(), scalarQuantizer.GetBits());
+            IScalarQuantizedVectorSimilarity quantizedSimilarity = IScalarQuantizedVectorSimilarity.FromVectorSimilarity(VectorSimilarityFunction.MaximumInnerProduct, scalarQuantizer.ConstantMultiplier, scalarQuantizer.Bits);
             AssertQuantizedScores(floats, quantized, offsets, query, error, VectorSimilarityFunction.MaximumInnerProduct, quantizedSimilarity, scalarQuantizer);
         }
     }
@@ -204,7 +204,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
         {
         }
 
-        public override float[] VectorValue(int ord)
+        public override float[] GetVectorValue(int ord)
         {
             float[] v = ArrayUtil.CopyArray(floats[ordToDoc[ord]]);
             VectorUtil.L2normalize(v);

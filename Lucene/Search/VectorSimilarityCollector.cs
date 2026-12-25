@@ -18,7 +18,7 @@ namespace Lucene.Search;
 /// queries that are aware of the differences (like <see cref="ByteVectorSimilarityQuery"/> and <see cref="FloatVectorSimilarityQuery"/>).
 /// </para>
 /// <list type="bullet">
-/// <item><description><c>K()</c> does NOT provide a good estimate of the number of collected results.</description></item>
+/// <item><description><c>K</c> does NOT provide a good estimate of the number of collected results.</description></item>
 /// <item><description><c>TopDocs()</c> does NOT return docs sorted in descending order of scores.</description></item>
 /// <item><description><c>Collect(int, float)</c> does NOT return true / false based on whether the document was
 ///       collected.</description></item>
@@ -80,21 +80,15 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
         return false;
     }
 
-    public override float MinCompetitiveSimilarity()
-    {
-        return minCompetitiveSimilarity;
-    }
+    public override float MinCompetitiveSimilarity => minCompetitiveSimilarity;
 
-    public override TopDocs TopDocs()
+    public override TopDocs GetTopDocs()
     {
         // Results are not returned in a sorted order to prevent unnecessary calculations (because we do
         // not need to maintain the topK)
-        TotalHitsRelation relation = EarlyTerminated() ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo;
-        return new TopDocs(new TotalHits(VisitedCount(), relation), scoreDocList.ToArray());
+        TotalHitsRelation relation = EarlyTerminated ? TotalHitsRelation.GreaterThanOrEqualTo : TotalHitsRelation.EqualTo;
+        return new TopDocs(new TotalHits(VisitedCount, relation), scoreDocList.ToArray());
     }
 
-    public override int NumCollected()
-    {
-        return scoreDocList.Count;
-    }
+    public override int NumCollected => scoreDocList.Count;
 }

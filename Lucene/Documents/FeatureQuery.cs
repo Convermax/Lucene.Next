@@ -66,15 +66,12 @@ internal sealed class FeatureQuery : Query
         private bool topLevelScoringClause = false;
         public override Scorer Get(long leadCost)
         {
-            Similarity.SimScorer scorer = this.pclass.function.Scorer(this.aclass.boost);
-            ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.Freqs);
+            Similarity.SimScorer scorer = this.pclass.function.GetScorer(this.aclass.boost);
+            ImpactsEnum impacts = termsEnum.GetImpacts(PostingsEnum.Freqs);
             return new TermScorer(impacts, scorer, null, topLevelScoringClause);
         }
 
-        public override long Cost()
-        {
-            return docFreq;
-        }
+        public override long Cost => docFreq;
 
         public override void SetTopLevelScoringClause()
         {
@@ -104,38 +101,38 @@ internal sealed class FeatureQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            string desc = "weight(" + GetQuery() + " in " + doc + ") [" + this.pclass.function + "]";
-            Terms terms = context.Reader().Terms(this.pclass.fieldName);
+            string desc = "weight(" + Query + " in " + doc + ") [" + this.pclass.function + "]";
+            Terms terms = context.Reader.GetTerms(this.pclass.fieldName);
             if (terms == null)
             {
                 return Explanation.NoMatch(desc + ". Field " + this.pclass.fieldName + " doesn't exist.");
             }
 
-            TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(new BytesRef(this.pclass.featureName)) == false)
             {
                 return Explanation.NoMatch(desc + ". Feature " + this.pclass.featureName + " doesn't exist.");
             }
 
-            PostingsEnum postings = termsEnum.Postings(null, PostingsEnum.Freqs);
+            PostingsEnum postings = termsEnum.GetPostings(null, PostingsEnum.Freqs);
             if (postings.Advance(doc) != doc)
             {
                 return Explanation.NoMatch(desc + ". Feature " + this.pclass.featureName + " isn't set.");
             }
 
-            return this.pclass.function.Explain(this.pclass.fieldName, this.pclass.featureName, boost, postings.Freq());
+            return this.pclass.function.Explain(this.pclass.fieldName, this.pclass.featureName, boost, postings.Freq);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            Terms terms = Terms.GetTerms(context.Reader(), this.pclass.fieldName);
-            TermsEnum termsEnum = terms.GetEnumerator();
+            Terms terms = Terms.GetTerms(context.Reader, this.pclass.fieldName);
+            TermsEnum termsEnum = terms.GetIterator();
             if (termsEnum.SeekExact(new BytesRef(this.pclass.featureName)) == false)
             {
                 return null;
             }
 
-            int docFreq = termsEnum.DocFreq();
+            int docFreq = termsEnum.DocFreq;
             return new AnonymousScorerSupplier(this, termsEnum, docFreq, this.pclass);
         }
 

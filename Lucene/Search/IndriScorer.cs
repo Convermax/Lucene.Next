@@ -12,13 +12,10 @@ public abstract class IndriScorer : Scorer
         this.boost = boost;
     }
 
-    public abstract override DocIdSetIterator GetEnumerator();
+    public abstract override DocIdSetIterator GetIterator();
     public abstract override float GetMaxScore(int upTo);
     public abstract override float Score();
     public abstract override float SmoothingScore(int docId);
-    public abstract override int DocID();
-    public virtual float GetBoost()
-    {
-        return this.boost;
-    }
+    public abstract override int DocID { get; }
+    public virtual float Boost => this.boost;
 }

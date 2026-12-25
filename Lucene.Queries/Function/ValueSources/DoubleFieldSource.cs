@@ -14,10 +14,7 @@ public class DoubleFieldSource : FieldCacheSource
     {
     }
 
-    public override string Description()
-    {
-        return "double(" + field + ')';
-    }
+    public override string Description => "double(" + this.field + ')';
 
     public override SortField GetSortField(bool reverse)
     {
@@ -37,7 +34,7 @@ public class DoubleFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return BitConverter.Int64BitsToDouble(arr.LongValue());
+                return BitConverter.Int64BitsToDouble(arr.LongValue);
             }
             else
             {
@@ -53,7 +50,7 @@ public class DoubleFieldSource : FieldCacheSource
             }
 
             lastDocID = doc;
-            int curDocID = arr.DocID();
+            int curDocID = arr.DocID;
             if (doc > curDocID)
             {
                 curDocID = arr.Advance(doc);
@@ -71,7 +68,7 @@ public class DoubleFieldSource : FieldCacheSource
 
     protected virtual NumericDocValues GetNumericDocValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return Index.DocValues.GetNumeric(readerContext.Reader(), field);
+        return Index.DocValues.GetNumeric(readerContext.Reader, field);
     }
 
     public override bool Equals(object o)

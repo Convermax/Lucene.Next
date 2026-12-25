@@ -32,7 +32,7 @@ public class TestHungarianAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("babakocsi"), false);
-        Analyzer a = new HungarianAnalyzer(HungarianAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new HungarianAnalyzer(HungarianAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "babakocsi", "babakocsi");
         CheckOneTerm(a, "babakocsijáért", "babakocs");
         a.Dispose();

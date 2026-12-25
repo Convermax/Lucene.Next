@@ -16,11 +16,7 @@ public interface IBoostAttribute : Lucene.Util.IAttribute
 {
     public static float DefaultBoost = 1.0F;
     /// <summary>
-    /// Sets the boost in this attribute
+    /// Gets or sets the boost in this attribute
     /// </summary>
-    void SetBoost(float boost);
-    /// <summary>
-    /// Retrieves the boost, default is <c>1.0f</c>.
-    /// </summary>
-    float GetBoost();
+    float Boost { get; set; }
 }

@@ -37,11 +37,11 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         }
 
         this.termIndexInterval = termIndexInterval;
-        string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, TermsIndexExtension);
-        @out = state.directory.CreateOutput(indexFileName, state.context);
+        string indexFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, TermsIndexExtension);
+        @out = state.Directory.CreateOutput(indexFileName, state.Context);
         try
         {
-            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.WriteIndexHeader(@out, CodecName, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             @out.WriteVInt(termIndexInterval);
             @out.WriteVInt(PackedInts.VersionCurrent);
             @out.WriteVInt(Blocksize);
@@ -94,7 +94,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             termOffsets = new MonotonicBlockPackedWriter(offsetsBuffer, Blocksize);
             termAddresses = new MonotonicBlockPackedWriter(addressBuffer, Blocksize);
             this.fieldInfo = fieldInfo;
-            indexStart = this.pclass.@out.GetFilePointer();
+            indexStart = this.pclass.@out.FilePointer;
             termsStart = termsFilePointer;
             // we write terms+1 offsets, term n's length is n+1 - n
             try
@@ -145,7 +145,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             // termsFilePointer);
             // write only the min prefix that shows the diff
             // against prior term
-            @out.WriteBytes(text.bytes, text.offset, indexedTermLength);
+            @out.WriteBytes(text.Bytes, text.Offset, indexedTermLength);
             // save delta terms pointer
             termAddresses.Add(termsFilePointer - termsStart);
             // save term length (in bytes)
@@ -160,11 +160,11 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         public override void Finish(long termsFilePointer)
         {
             // write primary terms dict offsets
-            packedIndexStart = this.pclass.@out.GetFilePointer();
+            packedIndexStart = this.pclass.@out.FilePointer;
             // relative to our indexStart
             termAddresses.Finish();
             addressBuffer.CopyTo(this.pclass.@out);
-            packedOffsetsStart = this.pclass.@out.GetFilePointer();
+            packedOffsetsStart = this.pclass.@out.FilePointer;
             // write offsets into the byte[] terms
             termOffsets.Finish();
             offsetsBuffer.CopyTo(this.pclass.@out);
@@ -186,7 +186,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             {
                 using (IndexOutput _ = @out)
                 {
-                    long dirStart = @out.GetFilePointer();
+                    long dirStart = @out.FilePointer;
                     int fieldCount = fields.Count;
                     int nonNullFieldCount = 0;
                     for (int i = 0; i < fieldCount; i++)
@@ -204,7 +204,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
                         SimpleFieldWriter field = fields[i];
                         if (field.numIndexTerms > 0)
                         {
-                            @out.WriteVInt(field.fieldInfo.number);
+                            @out.WriteVInt(field.fieldInfo.Number);
                             @out.WriteVInt(field.numIndexTerms);
                             @out.WriteVLong(field.termsStart);
                             @out.WriteVLong(field.indexStart);

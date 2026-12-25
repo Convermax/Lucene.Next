@@ -22,7 +22,7 @@ public class TestDirectPacked : LuceneTestCase
         writer.Finish();
         output.Dispose();
         IndexInput input = dir.OpenInput("foo", IOContext.Default);
-        LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
+        LongValues reader = DirectReader.GetInstance(input.GetRandomAccessSlice(0, input.Length), bitsPerValue, 0);
         AssertEquals(1, reader[0]);
         AssertEquals(0, reader[1]);
         AssertEquals(2, reader[2]);
@@ -124,15 +124,15 @@ public class TestDirectPacked : LuceneTestCase
             writer.Finish();
             output.Dispose();
             IndexInput input = directory.OpenInput(name, IOContext.Default);
-            AssertEquals(input.Length() - offset, DirectWriter.BytesRequired(original.Length, bitsRequired));
+            AssertEquals(input.Length - offset, DirectWriter.BytesRequired(original.Length, bitsRequired));
             LongValues reader;
             if (merge)
             {
-                reader = DirectReader.GetMergeInstance(input.RandomAccessSlice(0, input.Length()), bitsRequired, offset, original.Length);
+                reader = DirectReader.GetMergeInstance(input.GetRandomAccessSlice(0, input.Length), bitsRequired, offset, original.Length);
             }
             else
             {
-                reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsRequired, offset);
+                reader = DirectReader.GetInstance(input.GetRandomAccessSlice(0, input.Length), bitsRequired, offset);
             }
 
             for (int j = 0; j < original.Length; j++)
@@ -148,7 +148,7 @@ public class TestDirectPacked : LuceneTestCase
     {
         int amount = random.NextInt(5000);
         long[] longs = new long[amount];
-        long max = PackedInts.MaxValue(bpv);
+        long max = PackedInts.GetMaxValue(bpv);
         for (int i = 0; i < longs.Length; i++)
         {
             longs[i] = RandomNumbers.RandomLongBetween(random, 0, max);

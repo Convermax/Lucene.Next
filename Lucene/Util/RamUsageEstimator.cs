@@ -74,7 +74,7 @@ public sealed class RamUsageEstimator
     /// <summary>
     /// Sizes of primitive classes.
     /// </summary>
-    public static IDictionary<Type, int> primitiveSizes;
+    public static IDictionary<Type, int> PrimitiveSizes;
     static void RamUsageEstimatorBase()
     {
         Dictionary<Type, int> primitiveSizesMap = new IdentityHashMap<Type, int>();
@@ -92,7 +92,7 @@ public sealed class RamUsageEstimator
         primitiveSizesMap.Put(typeof(ulong), sizeof(ulong));
         primitiveSizesMap.Put(typeof(IntPtr), IntPtr.Size);
         primitiveSizesMap.Put(typeof(UIntPtr), UIntPtr.Size);
-        primitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
+        PrimitiveSizes = Collections.UnmodifiableMap(primitiveSizesMap);
     }
 
     internal static readonly int BooleanSize, ByteSize, CharacterSize, ShortSize, IntegerSize, FloatSize, LongSize, DoubleSize, StringSize;
@@ -133,14 +133,14 @@ public sealed class RamUsageEstimator
         }
 
         // C# has no separate boxed wrapper Type with IsPrimitive == false (unlike Java's Integer.class).
-        BooleanSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(bool)]);
-        ByteSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(byte)]);
-        CharacterSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(char)]);
-        ShortSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(short)]);
-        IntegerSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(int)]);
-        FloatSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(float)]);
-        LongSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(long)]);
-        DoubleSize = (int)AlignObjectSize(NumBytesObjectHeader + primitiveSizes[typeof(double)]);
+        BooleanSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(bool)]);
+        ByteSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(byte)]);
+        CharacterSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(char)]);
+        ShortSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(short)]);
+        IntegerSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(int)]);
+        FloatSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(float)]);
+        LongSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(long)]);
+        DoubleSize = (int)AlignObjectSize(NumBytesObjectHeader + PrimitiveSizes[typeof(double)]);
         StringSize = (int)ShallowSizeOfInstance(typeof(string));
         HashtableRamBytesPerEntry = (2L * NumBytesObjectRef) * 2;
         LinkedHashtableRamBytesPerEntry = HashtableRamBytesPerEntry + 2L * NumBytesObjectRef; // previous & next references
@@ -406,7 +406,7 @@ public sealed class RamUsageEstimator
 
             if (query is IAccountable a)
             {
-                total += a.RamBytesUsed();
+                total += a.RamBytesUsed;
             }
             else
             {
@@ -443,7 +443,7 @@ public sealed class RamUsageEstimator
     {
         if (q is IAccountable a)
         {
-            return a.RamBytesUsed();
+            return a.RamBytesUsed;
         }
         else
         {
@@ -485,7 +485,7 @@ public sealed class RamUsageEstimator
         switch (o)
         {
             case IAccountable a:
-                size = a.RamBytesUsed();
+                size = a.RamBytesUsed;
                 break;
             case string s:
                 size = SizeOf(s);
@@ -569,7 +569,7 @@ public sealed class RamUsageEstimator
     }
 
     /// <summary>
-    /// Returns the size in bytes of the <see cref="IAccountable"/> object, using its <c>Accountable.RamBytesUsed()</c> method. Returns 0, if the <see cref="IAccountable"/> object is null.
+    /// Returns the size in bytes of the <see cref="IAccountable"/> object, using its <c>Accountable.RamBytesUsed</c> method. Returns 0, if the <see cref="IAccountable"/> object is null.
     /// </summary>
     public static long SizeOf(IAccountable accountable)
     {
@@ -578,7 +578,7 @@ public sealed class RamUsageEstimator
             return 0;
         }
 
-        return accountable.RamBytesUsed();
+        return accountable.RamBytesUsed;
     }
 
     /// <summary>
@@ -712,7 +712,7 @@ public sealed class RamUsageEstimator
         if (clazz.IsArray)
             throw new ArgumentException("This method does not work with array classes.");
         if (clazz.IsPrimitive)
-            return primitiveSizes[clazz];
+            return PrimitiveSizes[clazz];
         long size = NumBytesObjectHeader;
         // Walk type hierarchy
         for (; clazz != null; clazz = clazz.GetSuperclass())
@@ -744,7 +744,7 @@ public sealed class RamUsageEstimator
             Type arrayElementClazz = array.GetType().GetComponentType();
             if (arrayElementClazz.IsPrimitive)
             {
-                size += (long)len * primitiveSizes[arrayElementClazz];
+                size += (long)len * PrimitiveSizes[arrayElementClazz];
             }
             else
             {
@@ -768,7 +768,7 @@ public sealed class RamUsageEstimator
     public static long AdjustForField(long sizeSoFar, System.Reflection.FieldInfo f)
     {
         Type type = f.FieldType;
-        int fsize = type.IsPrimitive ? primitiveSizes[type] : NumBytesObjectRef;
+        int fsize = type.IsPrimitive ? PrimitiveSizes[type] : NumBytesObjectRef;
         // TODO: No alignments based on field type/ subclass fields alignments?
         return sizeSoFar + fsize;
     }
@@ -815,7 +815,7 @@ public sealed class RamUsageEstimator
         {
             if (accountable != null)
             {
-                size += accountable.RamBytesUsed();
+                size += accountable.RamBytesUsed;
             }
         }
 

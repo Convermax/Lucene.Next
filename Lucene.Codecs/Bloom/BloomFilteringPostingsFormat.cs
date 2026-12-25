@@ -81,18 +81,18 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
     {
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         if (delegatePostingsFormat == null)
         {
             throw new NotSupportedException("Error - " + GetType().GetName() + " has been constructed without a choice of PostingsFormat");
         }
 
-        FieldsConsumer fieldsConsumer = delegatePostingsFormat.FieldsConsumer(state);
+        FieldsConsumer fieldsConsumer = delegatePostingsFormat.GetFieldsConsumer(state);
         return new BloomFilteredFieldsConsumer(fieldsConsumer, state, this);
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         return new BloomFilteredFieldsProducer(state);
     }
@@ -103,24 +103,24 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
         internal Dictionary<string, FuzzySet> bloomsByFieldName = new Dictionary<string, FuzzySet>();
         public BloomFilteredFieldsProducer(SegmentReadState state)
         {
-            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BloomExtension);
+            string bloomFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, BloomExtension);
             try
             {
-                using (ChecksumIndexInput bloomIn = state.directory.OpenChecksumInput(bloomFileName))
+                using (ChecksumIndexInput bloomIn = state.Directory.OpenChecksumInput(bloomFileName))
                 {
-                    CodecUtil.CheckIndexHeader(bloomIn, BloomCodecName, VersionStart, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                    CodecUtil.CheckIndexHeader(bloomIn, BloomCodecName, VersionStart, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                     // // Load the hash function used in the BloomFilter
                     // hashFunction = HashFunction.forName(bloomIn.readString());
                     // Load the delegate postings format
                     PostingsFormat delegatePostingsFormat = PostingsFormat.ForName(bloomIn.ReadString());
-                    this.delegateFieldsProducer = delegatePostingsFormat.FieldsProducer(state);
+                    this.delegateFieldsProducer = delegatePostingsFormat.GetFieldsProducer(state);
                     int numBlooms = bloomIn.ReadInt();
                     for (int i = 0; i < numBlooms; i++)
                     {
                         int fieldNum = bloomIn.ReadInt();
                         FuzzySet bloom = FuzzySet.Deserialize(bloomIn);
-                        FieldInfo fieldInfo = state.fieldInfos.FieldInfo(fieldNum);
-                        bloomsByFieldName.Put(fieldInfo.name, bloom);
+                        FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(fieldNum);
+                        bloomsByFieldName.Put(fieldInfo.Name, bloom);
                     }
 
                     CodecUtil.CheckFooter(bloomIn);
@@ -143,16 +143,16 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             delegateFieldsProducer.Dispose();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
             FuzzySet? filter = bloomsByFieldName.GetValueOrDefault(field);
             if (filter == null)
             {
-                return delegateFieldsProducer.Terms(field);
+                return delegateFieldsProducer.GetTerms(field);
             }
             else
             {
-                Terms result = delegateFieldsProducer.Terms(field);
+                Terms result = delegateFieldsProducer.GetTerms(field);
                 if (result == null)
                 {
                     return null;
@@ -162,10 +162,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             }
         }
 
-        public override int Size()
-        {
-            return delegateFieldsProducer.Count();
-        }
+        public override int Count => delegateFieldsProducer.Count();
 
         internal class BloomFilteredTerms : Terms
         {
@@ -188,60 +185,30 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 return delegateTerms.Intersect(compiled, startTerm, queryTimeout);
             }
 
-            public override TermsEnum GetEnumerator()
+            public override TermsEnum GetIterator()
             {
                 return new BloomFilteredTermsEnum(delegateTerms, filter);
             }
 
-            public override long Size()
-            {
-                return delegateTerms.Size();
-            }
+            public override long Count => delegateTerms.Count;
 
-            public override long GetSumTotalTermFreq()
-            {
-                return delegateTerms.GetSumTotalTermFreq();
-            }
+            public override long SumTotalTermFreq => delegateTerms.SumTotalTermFreq;
 
-            public override long GetSumDocFreq()
-            {
-                return delegateTerms.GetSumDocFreq();
-            }
+            public override long SumDocFreq => delegateTerms.SumDocFreq;
 
-            public override int GetDocCount()
-            {
-                return delegateTerms.GetDocCount();
-            }
+            public override int DocCount => delegateTerms.DocCount;
 
-            public override bool HasFreqs()
-            {
-                return delegateTerms.HasFreqs();
-            }
+            public override bool HasFreqs => delegateTerms.HasFreqs;
 
-            public override bool HasOffsets()
-            {
-                return delegateTerms.HasOffsets();
-            }
+            public override bool HasOffsets => delegateTerms.HasOffsets;
 
-            public override bool HasPositions()
-            {
-                return delegateTerms.HasPositions();
-            }
+            public override bool HasPositions => delegateTerms.HasPositions;
 
-            public override bool HasPayloads()
-            {
-                return delegateTerms.HasPayloads();
-            }
+            public override bool HasPayloads => delegateTerms.HasPayloads;
 
-            public override BytesRef GetMin()
-            {
-                return delegateTerms.GetMin();
-            }
+            public override BytesRef Min => delegateTerms.Min;
 
-            public override BytesRef GetMax()
-            {
-                return delegateTerms.GetMax();
-            }
+            public override BytesRef Max => delegateTerms.Max;
 
             private readonly BloomFilteredFieldsProducer pclass;
         }
@@ -271,7 +238,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                      * this can be a relatively heavy operation depending on the
                      * delegate postings format and they underlying directory
                      * (clone IndexInput) */
-                    delegateTermsEnum = delegateTerms.GetEnumerator();
+                    delegateTermsEnum = delegateTerms.GetIterator();
                 }
 
                 return delegateTermsEnum;
@@ -318,41 +285,32 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 Delegate().SeekExact(ord);
             }
 
-            public override BytesRef Term()
+            public override BytesRef Term => Delegate().Term;
+
+            public override long Ord => Delegate().Ord;
+
+            public override int DocFreq => Delegate().DocFreq;
+
+            public override long TotalTermFreq => Delegate().TotalTermFreq;
+
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
-                return Delegate().Term();
+                return Delegate().GetPostings(reuse, flags);
             }
 
-            public override long Ord()
+            public override ImpactsEnum GetImpacts(int flags)
             {
-                return Delegate().Ord();
+                return Delegate().GetImpacts(flags);
             }
 
-            public override int DocFreq()
+            public override bool PreferSeekExact
             {
-                return Delegate().DocFreq();
-            }
-
-            public override long TotalTermFreq()
-            {
-                return Delegate().TotalTermFreq();
-            }
-
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-            {
-                return Delegate().Postings(reuse, flags);
-            }
-
-            public override ImpactsEnum Impacts(int flags)
-            {
-                return Delegate().Impacts(flags);
-            }
-
-            public override bool PreferSeekExact()
-            {
-                // Prefer seekExact() to seekCeil() when processing updates and deletes,
-                // since seekExact() passes through the bloom filter.
-                return true;
+                get
+                {
+                    // Prefer seekExact() to seekCeil() when processing updates and deletes,
+                    // since seekExact() passes through the bloom filter.
+                    return true;
+                }
             }
 
             public override string ToString()
@@ -395,14 +353,14 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             delegateFieldsConsumer.Write(fields, norms);
             foreach (string field in fields)
             {
-                Terms terms = fields.Terms(field);
+                Terms terms = fields.GetTerms(field);
                 if (terms == null)
                 {
                     continue;
                 }
 
-                FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
-                TermsEnum termsEnum = terms.GetEnumerator();
+                FieldInfo fieldInfo = state.FieldInfos.GetFieldInfo(field);
+                TermsEnum termsEnum = terms.GetIterator();
                 FuzzySet bloomFilter = null;
                 PostingsEnum postingsEnum = null;
                 while (true)
@@ -428,7 +386,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                     }
 
                     // Make sure there's at least one doc for this term:
-                    postingsEnum = termsEnum.Postings(postingsEnum, 0);
+                    postingsEnum = termsEnum.GetPostings(postingsEnum, 0);
                     if (postingsEnum.NextDoc() != PostingsEnum.NoMoreDocs)
                     {
                         bloomFilter.AddValue(term);
@@ -449,7 +407,7 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
             delegateFieldsConsumer.Dispose();
             // Now we are done accumulating values for these fields
             IList<KeyValuePair<FieldInfo, FuzzySet>> nonSaturatedBlooms = new List<KeyValuePair<FieldInfo, FuzzySet>>();
-            foreach (KeyValuePair<FieldInfo, FuzzySet> entry in bloomFilters.EntrySet())
+            foreach (KeyValuePair<FieldInfo, FuzzySet> entry in bloomFilters.GetEntrySet())
             {
                 FuzzySet bloomFilter = entry.GetValue();
                 if (!this.pclass.bloomFilterFactory.IsSaturated(bloomFilter, entry.GetKey()))
@@ -458,19 +416,19 @@ public sealed class BloomFilteringPostingsFormat : PostingsFormat
                 }
             }
 
-            string bloomFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, BloomExtension);
-            using (IndexOutput bloomOutput = state.directory.CreateOutput(bloomFileName, state.context))
+            string bloomFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, BloomExtension);
+            using (IndexOutput bloomOutput = state.Directory.CreateOutput(bloomFileName, state.Context))
             {
-                CodecUtil.WriteIndexHeader(bloomOutput, BloomCodecName, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+                CodecUtil.WriteIndexHeader(bloomOutput, BloomCodecName, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
                 // remember the name of the postings format we will delegate to
-                bloomOutput.WriteString(this.pclass.delegatePostingsFormat.GetName());
+                bloomOutput.WriteString(this.pclass.delegatePostingsFormat.Name);
                 // First field in the output file is the number of fields+blooms saved
                 bloomOutput.WriteInt(nonSaturatedBlooms.Count);
                 foreach (KeyValuePair<FieldInfo, FuzzySet> entry in nonSaturatedBlooms)
                 {
                     FieldInfo fieldInfo = entry.GetKey();
                     FuzzySet bloomFilter = entry.GetValue();
-                    bloomOutput.WriteInt(fieldInfo.number);
+                    bloomOutput.WriteInt(fieldInfo.Number);
                     SaveAppropriatelySizedBloomFilter(bloomOutput, bloomFilter, fieldInfo);
                 }
 

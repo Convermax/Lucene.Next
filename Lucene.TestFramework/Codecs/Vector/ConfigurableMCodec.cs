@@ -17,8 +17,5 @@ public class ConfigurableMCodec : FilterCodec
         knnVectorsFormat = new Lucene99HnswVectorsFormat(maxConn, 100);
     }
 
-    public override KnnVectorsFormat KnnVectorsFormat()
-    {
-        return knnVectorsFormat;
-    }
+    public override KnnVectorsFormat KnnVectorsFormat => knnVectorsFormat;
 }

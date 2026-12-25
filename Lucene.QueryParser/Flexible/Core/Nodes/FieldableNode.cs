@@ -27,7 +27,7 @@ public interface IFieldableNode : IQueryNode
     /// <summary>
     /// </summary>
     /// <returns>name of the filed associated to the node and every node under it</returns>
-    CharSequence GetField();
+    CharSequence Field { get; }
     /// <summary>
     /// Associates the node to a field.
     /// </summary>

@@ -38,7 +38,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         DirectoryReader r3 = w.GetReader();
         w.Dispose();
         LeafReader sr = GetOnlyLeafReader(r3);
-        AssertEquals(2, sr.NumDocs());
+        AssertEquals(2, sr.NumDocs);
         NumericDocValues docValues = sr.GetNumericDocValues("dv");
         AssertNotNull(docValues);
         r3.Dispose();
@@ -65,7 +65,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(17, values.LongValue());
+        AssertEquals(17, values.LongValue);
         r.Dispose();
         d.Dispose();
     }
@@ -88,7 +88,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(17, values.LongValue());
+        AssertEquals(17, values.LongValue);
         r.Dispose();
         d.Dispose();
     }
@@ -110,7 +110,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         DirectoryReader r = w.GetReader();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(17, values.LongValue());
+        AssertEquals(17, values.LongValue);
         r.Dispose();
         w.Dispose();
         d.Dispose();
@@ -124,8 +124,8 @@ public class TestDocValuesIndexing : LuceneTestCase
         Document doc = new Document();
         byte[] bytes = new byte[32764];
         BytesRef b = new BytesRef();
-        b.bytes = bytes;
-        b.length = bytes.Length;
+        b.Bytes = bytes;
+        b.Length = bytes.Length;
         doc.Add(new SortedDocValuesField("field", b));
         w.AddDocument(doc);
         bytes[0] = 1;
@@ -134,13 +134,13 @@ public class TestDocValuesIndexing : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         SortedDocValues s = DocValues.GetSorted(GetOnlyLeafReader(r), "field");
         AssertEquals(0, s.NextDoc());
-        BytesRef bytes1 = s.LookupOrd(s.OrdValue());
-        AssertEquals(bytes.Length, bytes1.length);
+        BytesRef bytes1 = s.LookupOrd(s.OrdValue);
+        AssertEquals(bytes.Length, bytes1.Length);
         bytes[0] = 0;
         AssertEquals(b, bytes1);
         AssertEquals(1, s.NextDoc());
-        bytes1 = s.LookupOrd(s.OrdValue());
-        AssertEquals(bytes.Length, bytes1.length);
+        bytes1 = s.LookupOrd(s.OrdValue);
+        AssertEquals(bytes.Length, bytes1.Length);
         bytes[0] = 1;
         AssertEquals(b, bytes1);
         r.Dispose();
@@ -164,15 +164,15 @@ public class TestDocValuesIndexing : LuceneTestCase
 
         DirectoryReader r = DirectoryReader.Open(writer);
         FieldInfos fi = FieldInfos.GetMergedFieldInfos(r);
-        FieldInfo dvInfo = fi.FieldInfo("dv");
-        AssertTrue(dvInfo.GetDocValuesType() != DocValuesType.None);
+        FieldInfo dvInfo = fi.GetFieldInfo("dv");
+        AssertTrue(dvInfo.DocValuesType != DocValuesType.None);
         NumericDocValues dv = MultiDocValues.GetNumericValues(r, "dv");
-        StoredFields storedFields = r.StoredFields();
+        StoredFields storedFields = r.GetStoredFields();
         for (int i = 0; i < 50; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(i, dv.LongValue());
-            Document d = storedFields.Document(i);
+            AssertEquals(i, dv.LongValue);
+            Document d = storedFields.GetDocument(i);
             // cannot use d.get("dv") due to another bug!
             AssertNull(d.GetField("dv"));
             AssertEquals(Convert.ToString(i), d["docId"]);
@@ -197,7 +197,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             w.AddDocument(doc);
         });
         IndexReader ir = DirectoryReader.Open(w);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -218,7 +218,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             w.AddDocument(doc2);
         });
         IndexReader ir = DirectoryReader.Open(w);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -241,7 +241,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             iwriter.AddDocument(doc);
         });
         IndexReader ir = DirectoryReader.Open(iwriter);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iwriter.Dispose();
         directory.Dispose();
@@ -264,7 +264,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             iwriter.AddDocument(doc);
         });
         IndexReader ir = DirectoryReader.Open(iwriter);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iwriter.Dispose();
         directory.Dispose();
@@ -287,7 +287,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             iwriter.AddDocument(doc);
         });
         IndexReader ir = DirectoryReader.Open(iwriter);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iwriter.Dispose();
         directory.Dispose();
@@ -314,7 +314,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             iwriter.AddDocument(hugeDoc);
         });
         IndexReader ir = DirectoryReader.Open(iwriter);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iwriter.Dispose();
         directory.Dispose();
@@ -341,7 +341,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             iwriter.AddDocument(hugeDoc);
         });
         IndexReader ir = DirectoryReader.Open(iwriter);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         iwriter.Dispose();
         directory.Dispose();
@@ -589,7 +589,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             writer.AddDocument(doc2);
         });
         IndexReader ir = DirectoryReader.Open(writer);
-        AssertEquals(1, ir.NumDocs());
+        AssertEquals(1, ir.NumDocs);
         ir.Dispose();
         writer.Dispose();
         dir.Dispose();
@@ -818,7 +818,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
         FieldType ft = new FieldType(StringField.TypeNotStored);
-        ft.SetDocValuesType(DocValuesType.Sorted);
+        ft.DocValuesType = DocValuesType.Sorted;
         ft.Freeze();
         Field field = new AnonymousField("test", new BytesRef("value"), ft);
         doc.Add(field);
@@ -845,7 +845,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
         }
 
-        public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
+        public override TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
             return new AnonymousTokenStream();
         }

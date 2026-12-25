@@ -19,7 +19,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
 
     public override IEnumerator<T> GetEnumerator()
     {
-        IPeekableEnumerator<KeyValuePair<T, int>> mapIterator = map.EntrySet().GetEnumerator().AsPeekable();
+        IPeekableEnumerator<KeyValuePair<T, int>> mapIterator = map.GetEntrySet().GetEnumerator().AsPeekable();
         return new AnonymousIEnumerator(mapIterator);
     }
 
@@ -54,10 +54,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         }
     }
 
-    public override int Size()
-    {
-        return size;
-    }
+    public override int Count => size;
 
     public override void Clear()
     {

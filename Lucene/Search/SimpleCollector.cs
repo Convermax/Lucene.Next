@@ -26,5 +26,5 @@ public abstract class SimpleCollector : ICollector, ILeafCollector
     }
 
     public abstract void Collect(int doc);
-    public abstract ScoreMode ScoreMode();
+    public abstract ScoreMode ScoreMode { get; }
 }

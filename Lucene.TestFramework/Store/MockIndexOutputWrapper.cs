@@ -12,7 +12,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
     /// <summary>
     /// Construct an empty output buffer.
     /// </summary>
-    public MockIndexOutputWrapper(MockDirectoryWrapper dir, IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.GetName(), @out)
+    public MockIndexOutputWrapper(MockDirectoryWrapper dir, IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.Name, @out)
     {
         this.dir = dir;
         this.name = name;
@@ -60,7 +60,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
                 dir.maxUsedSize = realUsage;
             }
 
-            string message = "fake disk full at " + dir.SizeInBytes() + " bytes when writing " + name + " (file length=" + @out.GetFilePointer();
+            string message = "fake disk full at " + dir.SizeInBytes() + " bytes when writing " + name + " (file length=" + @out.FilePointer;
             if (freeSpace > 0)
             {
                 message += "; wrote " + freeSpace + " of " + len + " bytes";

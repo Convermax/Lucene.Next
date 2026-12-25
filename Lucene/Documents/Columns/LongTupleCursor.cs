@@ -23,5 +23,5 @@ public abstract class LongTupleCursor
     /// <summary>
     /// Returns the value at the current cursor position. Only valid after a successful <see cref="NextDoc()"/> call that returned a value other than <see cref="Lucene.Search.DocIdSetIterator.NoMoreDocs"/>.
     /// </summary>
-    public abstract long LongValue();
+    public abstract long LongValue { get; }
 }

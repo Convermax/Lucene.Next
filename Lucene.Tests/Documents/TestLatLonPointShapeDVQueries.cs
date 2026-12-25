@@ -14,7 +14,7 @@ public class TestLatLonPointShapeDVQueries : BaseLatLonShapeDocValueTestCase
     {
         Point point = (Point)shape;
         Field[] fields = new Field[1];
-        fields[0] = LatLonShape.CreateDocValueField(FieldName, point.GetLat(), point.GetLon());
+        fields[0] = LatLonShape.CreateDocValueField(FieldName, point.Lat, point.Lon);
         return fields;
     }
 

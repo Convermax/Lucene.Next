@@ -16,21 +16,21 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// <summary>
     /// The contents of the LongsRef. Should never be <c>null</c>.
     /// </summary>
-    public long[] longs;
+    public long[] Longs;
     /// <summary>
     /// Offset of first valid long.
     /// </summary>
-    public int offset;
+    public int Offset;
     /// <summary>
     /// Length of used longs.
     /// </summary>
-    public int length;
+    public int Length;
     /// <summary>
     /// Create a LongsRef with <see cref="EmptyLongs"/>
     /// </summary>
     public LongsRef()
     {
-        longs = EmptyLongs;
+        Longs = EmptyLongs;
     }
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public LongsRef(int capacity)
     {
-        longs = new long[capacity];
+        Longs = new long[capacity];
     }
 
     /// <summary>
@@ -47,9 +47,9 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public LongsRef(long[] longs, int offset, int length)
     {
-        this.longs = longs;
-        this.offset = offset;
-        this.length = length;
+        this.Longs = longs;
+        this.Offset = offset;
+        this.Length = length;
         if (Asserts.Enabled && !IsValid())
             throw new InvalidOperationException("IsValid()");
     }
@@ -61,17 +61,17 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// <seealso cref="DeepCopyOf"/>
     public LongsRef Clone()
     {
-        return new LongsRef(longs, offset, length);
+        return new LongsRef(Longs, Offset, Length);
     }
 
     public override int GetHashCode()
     {
         int prime = 31;
         int result = 0;
-        long end = (long)offset + length;
-        for (int i = offset; i < end; i++)
+        long end = (long)Offset + Length;
+        for (int i = Offset; i < end; i++)
         {
-            result = prime * result + (int)(longs[i] ^ (longs[i] >>> 32));
+            result = prime * result + (int)(Longs[i] ^ (Longs[i] >>> 32));
         }
 
         return result;
@@ -94,7 +94,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
 
     public bool LongsEquals(LongsRef other)
     {
-        return Arrays.Equals(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
+        return Arrays.Equals(this.Longs, this.Offset, this.Offset + this.Length, other.Longs, other.Offset, other.Offset + other.Length);
     }
 
     /// <summary>
@@ -102,22 +102,22 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public int CompareTo(LongsRef other)
     {
-        return Arrays.Compare(this.longs, this.offset, this.offset + this.length, other.longs, other.offset, other.offset + other.length);
+        return Arrays.Compare(this.Longs, this.Offset, this.Offset + this.Length, other.Longs, other.Offset, other.Offset + other.Length);
     }
 
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
         sb.Append('[');
-        long end = (long)offset + length;
-        for (int i = offset; i < end; i++)
+        long end = (long)Offset + Length;
+        for (int i = Offset; i < end; i++)
         {
-            if (i > offset)
+            if (i > Offset)
             {
                 sb.Append(' ');
             }
 
-            sb.Append(LongUtils.ToHexString(longs[i]));
+            sb.Append(LongUtils.ToHexString(Longs[i]));
         }
 
         sb.Append(']');
@@ -134,7 +134,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public static LongsRef DeepCopyOf(LongsRef other)
     {
-        return new LongsRef(ArrayUtil.CopyOfSubArray(other.longs, other.offset, other.offset + other.length), 0, other.length);
+        return new LongsRef(ArrayUtil.CopyOfSubArray(other.Longs, other.Offset, other.Offset + other.Length), 0, other.Length);
     }
 
     /// <summary>
@@ -142,39 +142,39 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     /// </summary>
     public bool IsValid()
     {
-        if (longs == null)
+        if (Longs == null)
         {
             throw new InvalidOperationException("longs is null");
         }
 
-        if (length < 0)
+        if (Length < 0)
         {
-            throw new InvalidOperationException("length is negative: " + length);
+            throw new InvalidOperationException("length is negative: " + Length);
         }
 
-        if (length > longs.Length)
+        if (Length > Longs.Length)
         {
-            throw new InvalidOperationException("length is out of bounds: " + length + ",longs.length=" + longs.Length);
+            throw new InvalidOperationException("length is out of bounds: " + Length + ",longs.length=" + Longs.Length);
         }
 
-        if (offset < 0)
+        if (Offset < 0)
         {
-            throw new InvalidOperationException("offset is negative: " + offset);
+            throw new InvalidOperationException("offset is negative: " + Offset);
         }
 
-        if (offset > longs.Length)
+        if (Offset > Longs.Length)
         {
-            throw new InvalidOperationException("offset out of bounds: " + offset + ",longs.length=" + longs.Length);
+            throw new InvalidOperationException("offset out of bounds: " + Offset + ",longs.length=" + Longs.Length);
         }
 
-        if (offset + length < 0)
+        if (Offset + Length < 0)
         {
-            throw new InvalidOperationException("offset+length is negative: offset=" + offset + ",length=" + length);
+            throw new InvalidOperationException("offset+length is negative: offset=" + Offset + ",length=" + Length);
         }
 
-        if (offset + length > longs.Length)
+        if (Offset + Length > Longs.Length)
         {
-            throw new InvalidOperationException("offset+length out of bounds: offset=" + offset + ",length=" + length + ",longs.length=" + longs.Length);
+            throw new InvalidOperationException("offset+length out of bounds: offset=" + Offset + ",length=" + Length + ",longs.length=" + Longs.Length);
         }
 
         return true;

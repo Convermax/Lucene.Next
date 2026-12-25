@@ -17,7 +17,7 @@ namespace Lucene.Index;
 /// </para>
 /// <para>
 /// <b>NOTE</b>: If this <see cref="FilterLeafReader"/> does not change the content the contained
-/// reader, you could consider delegating calls to <c>GetCoreCacheHelper()</c> and <c>GetReaderCacheHelper()</c>.
+/// reader, you could consider delegating calls to <c>CoreCacheHelper</c> and <c>ReaderCacheHelper</c>.
 /// </para>
 /// </summary>
 public abstract class FilterLeafReader : LeafReader
@@ -29,7 +29,7 @@ public abstract class FilterLeafReader : LeafReader
     {
         while (reader is FilterLeafReader flr)
         {
-            reader = flr.GetDelegate();
+            reader = flr.Delegate;
         }
 
         return reader;
@@ -63,15 +63,12 @@ public abstract class FilterLeafReader : LeafReader
             return @in.GetEnumerator();
         }
 
-        public override Terms Terms(string field)
+        public override Terms GetTerms(string field)
         {
-            return @in.Terms(field);
+            return @in.GetTerms(field);
         }
 
-        public override int Size()
-        {
-            return @in.Count();
-        }
+        public override int Count => @in.Count();
     }
 
     /// <summary>
@@ -104,50 +101,26 @@ public abstract class FilterLeafReader : LeafReader
             this.@in = @in;
         }
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
-            return @in.GetEnumerator();
+            return @in.GetIterator();
         }
 
-        public override long Size()
-        {
-            return @in.Size();
-        }
+        public override long Count => @in.Count;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return @in.GetSumTotalTermFreq();
-        }
+        public override long SumTotalTermFreq => @in.SumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return @in.GetSumDocFreq();
-        }
+        public override long SumDocFreq => @in.SumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return @in.GetDocCount();
-        }
+        public override int DocCount => @in.DocCount;
 
-        public override bool HasFreqs()
-        {
-            return @in.HasFreqs();
-        }
+        public override bool HasFreqs => @in.HasFreqs;
 
-        public override bool HasOffsets()
-        {
-            return @in.HasOffsets();
-        }
+        public override bool HasOffsets => @in.HasOffsets;
 
-        public override bool HasPositions()
-        {
-            return @in.HasPositions();
-        }
+        public override bool HasPositions => @in.HasPositions;
 
-        public override bool HasPayloads()
-        {
-            return @in.HasPayloads();
-        }
+        public override bool HasPayloads => @in.HasPayloads;
 
         public override object GetStats()
         {
@@ -178,10 +151,7 @@ public abstract class FilterLeafReader : LeafReader
             this.@in = @in;
         }
 
-        public override AttributeSource Attributes()
-        {
-            return @in.Attributes();
-        }
+        public override AttributeSource Attributes => @in.Attributes;
 
         public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
@@ -203,34 +173,22 @@ public abstract class FilterLeafReader : LeafReader
             return @in.Next();
         }
 
-        public override BytesRef Term()
+        public override BytesRef Term => @in.Term;
+
+        public override long Ord => @in.Ord;
+
+        public override int DocFreq => @in.DocFreq;
+
+        public override long TotalTermFreq => @in.TotalTermFreq;
+
+        public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
         {
-            return @in.Term();
+            return @in.GetPostings(reuse, flags);
         }
 
-        public override long Ord()
+        public override ImpactsEnum GetImpacts(int flags)
         {
-            return @in.Ord();
-        }
-
-        public override int DocFreq()
-        {
-            return @in.DocFreq();
-        }
-
-        public override long TotalTermFreq()
-        {
-            return @in.TotalTermFreq();
-        }
-
-        public override PostingsEnum Postings(PostingsEnum reuse, int flags)
-        {
-            return @in.Postings(reuse, flags);
-        }
-
-        public override ImpactsEnum Impacts(int flags)
-        {
-            return @in.Impacts(flags);
+            return @in.GetImpacts(flags);
         }
 
         public override void SeekExact(BytesRef term, TermState state)
@@ -243,9 +201,9 @@ public abstract class FilterLeafReader : LeafReader
             return @in.PrepareSeekExact(text);
         }
 
-        public override TermState TermState()
+        public override TermState GetTermState()
         {
-            return @in.TermState();
+            return @in.GetTermState();
         }
     }
 
@@ -272,15 +230,9 @@ public abstract class FilterLeafReader : LeafReader
             this.@in = @in;
         }
 
-        public override int DocID()
-        {
-            return @in.DocID();
-        }
+        public override int DocID => @in.DocID;
 
-        public override int Freq()
-        {
-            return @in.Freq();
-        }
+        public override int Freq => @in.Freq;
 
         public override int NextDoc()
         {
@@ -297,25 +249,16 @@ public abstract class FilterLeafReader : LeafReader
             return @in.NextPosition();
         }
 
-        public override int StartOffset()
-        {
-            return @in.StartOffset();
-        }
+        public override int StartOffset => @in.StartOffset;
 
-        public override int EndOffset()
-        {
-            return @in.EndOffset();
-        }
+        public override int EndOffset => @in.EndOffset;
 
         public override BytesRef GetPayload()
         {
             return @in.GetPayload();
         }
 
-        public override long Cost()
-        {
-            return @in.Cost();
-        }
+        public override long Cost => @in.Cost;
 
         public virtual PostingsEnum Unwrap()
         {
@@ -346,16 +289,16 @@ public abstract class FilterLeafReader : LeafReader
         this.@in = @in;
     }
 
-    public override IBits GetLiveDocs()
+    public override IBits LiveDocs
     {
-        EnsureOpen();
-        return @in.GetLiveDocs();
+        get
+        {
+            EnsureOpen();
+            return @in.LiveDocs;
+        }
     }
 
-    public override FieldInfos GetFieldInfos()
-    {
-        return @in.GetFieldInfos();
-    }
+    public override FieldInfos FieldInfos => @in.FieldInfos;
 
     public override PointValues GetPointValues(string field)
     {
@@ -392,28 +335,34 @@ public abstract class FilterLeafReader : LeafReader
         @in.SearchNearestVectors(field, target, knnCollector, acceptDocs);
     }
 
-    public override TermVectors TermVectors()
+    public override TermVectors GetTermVectors()
     {
         EnsureOpen();
-        return @in.TermVectors();
+        return @in.GetTermVectors();
     }
 
-    public override int NumDocs()
+    public override int NumDocs
     {
-        // Don't call ensureOpen() here (it could affect performance)
-        return @in.NumDocs();
+        get
+        {
+            // Don't call ensureOpen() here (it could affect performance)
+            return @in.NumDocs;
+        }
     }
 
-    public override int MaxDoc()
+    public override int MaxDoc
     {
-        // Don't call ensureOpen() here (it could affect performance)
-        return @in.MaxDoc();
+        get
+        {
+            // Don't call ensureOpen() here (it could affect performance)
+            return @in.MaxDoc;
+        }
     }
 
-    public override StoredFields StoredFields()
+    public override StoredFields GetStoredFields()
     {
         EnsureOpen();
-        return @in.StoredFields();
+        return @in.GetStoredFields();
     }
 
     protected internal override void DoClose()
@@ -421,10 +370,10 @@ public abstract class FilterLeafReader : LeafReader
         @in.Dispose();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         EnsureOpen();
-        return @in.Terms(field);
+        return @in.GetTerms(field);
     }
 
     public override string ToString()
@@ -477,10 +426,13 @@ public abstract class FilterLeafReader : LeafReader
         return @in.GetNormValues(field);
     }
 
-    public override LeafMetaData GetMetaData()
+    public override LeafMetaData MetaData
     {
-        EnsureOpen();
-        return @in.GetMetaData();
+        get
+        {
+            EnsureOpen();
+            return @in.MetaData;
+        }
     }
 
     public override void CheckIntegrity()
@@ -492,8 +444,5 @@ public abstract class FilterLeafReader : LeafReader
     /// <summary>
     /// Returns the wrapped <see cref="Lucene.Index.LeafReader"/>.
     /// </summary>
-    public virtual LeafReader GetDelegate()
-    {
-        return @in;
-    }
+    public virtual LeafReader Delegate => @in;
 }

@@ -32,8 +32,8 @@ public class TestSegmentMerger : LuceneTestCase
         SegmentCommitInfo info1 = DocHelper.WriteDoc(Random(), merge1Dir, doc1);
         DocHelper.SetupDoc(doc2);
         SegmentCommitInfo info2 = DocHelper.WriteDoc(Random(), merge2Dir, doc2);
-        reader1 = new SegmentReader(info1, Version.Latest.major, NewIOContext(Random()));
-        reader2 = new SegmentReader(info2, Version.Latest.major, NewIOContext(Random()));
+        reader1 = new SegmentReader(info1, Version.Latest.Major, NewIOContext(Random()));
+        reader2 = new SegmentReader(info2, Version.Latest.Major, NewIOContext(Random()));
     }
 
     public override void Dispose()
@@ -57,31 +57,31 @@ public class TestSegmentMerger : LuceneTestCase
 
     public virtual void TestMerge()
     {
-        Codec codec = Codec.GetDefault();
+        Codec codec = Codec.Default;
         SegmentInfo si = new SegmentInfo(mergedDir, Version.Latest, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
-        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService(), null);
+        SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.Default, mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService(), null);
         MergeState mergeState = merger.Merge();
         merger.CleanupMerge();
-        int docsMerged = mergeState.segmentInfo.MaxDoc();
+        int docsMerged = mergeState.SegmentInfo.MaxDoc;
         AssertTrue(docsMerged == 2);
         // Should be able to open a new SegmentReader against the new directory
-        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.Latest.major, NewIOContext(Random()));
+        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.SegmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.Latest.Major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
-        AssertTrue(mergedReader.NumDocs() == 2);
-        Document newDoc1 = mergedReader.StoredFields().Document(0);
+        AssertTrue(mergedReader.NumDocs == 2);
+        Document newDoc1 = mergedReader.GetStoredFields().GetDocument(0);
         AssertTrue(newDoc1 != null);
         // There are 2 unstored fields on the document
         AssertTrue(DocHelper.NumFields(newDoc1) == DocHelper.NumFields(doc1) - DocHelper.unstored.Count);
-        Document newDoc2 = mergedReader.StoredFields().Document(1);
+        Document newDoc2 = mergedReader.GetStoredFields().GetDocument(1);
         AssertTrue(newDoc2 != null);
         AssertTrue(DocHelper.NumFields(newDoc2) == DocHelper.NumFields(doc2) - DocHelper.unstored.Count);
         PostingsEnum termDocs = TestUtil.Docs(Random(), mergedReader, DocHelper.TextField2Key, new BytesRef("field"), null, 0);
         AssertTrue(termDocs != null);
         AssertTrue(termDocs.NextDoc() != DocIdSetIterator.NoMoreDocs);
         int tvCount = 0;
-        foreach (FieldInfo fieldInfo in mergedReader.GetFieldInfos())
+        foreach (FieldInfo fieldInfo in mergedReader.FieldInfos)
         {
-            if (fieldInfo.HasTermVectors())
+            if (fieldInfo.HasTermVectors)
             {
                 tvCount++;
             }
@@ -89,15 +89,15 @@ public class TestSegmentMerger : LuceneTestCase
 
         // System.out.println("stored size: " + stored.size());
         AssertEquals("We do not have 3 fields that were indexed with term vector", 3, tvCount);
-        Terms vector = mergedReader.TermVectors()[0].Terms(DocHelper.TextField2Key);
+        Terms vector = mergedReader.GetTermVectors()[0].GetTerms(DocHelper.TextField2Key);
         AssertNotNull(vector);
-        AssertEquals(3, vector.Size());
-        TermsEnum termsEnum = vector.GetEnumerator();
+        AssertEquals(3, vector.Count);
+        TermsEnum termsEnum = vector.GetIterator();
         int i = 0;
         while (termsEnum.Next() != null)
         {
-            string term = termsEnum.Term().Utf8ToString();
-            int freq = (int)termsEnum.TotalTermFreq();
+            string term = termsEnum.Term.Utf8ToString();
+            int freq = (int)termsEnum.TotalTermFreq;
             // System.out.println("Term: " + term + " Freq: " + freq);
             AssertTrue(DocHelper.Field2Text.IndexOf(term) != -1);
             AssertTrue(DocHelper.Field2Freqs[i] == freq);

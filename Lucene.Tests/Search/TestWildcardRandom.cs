@@ -71,7 +71,7 @@ public class TestWildcardRandom : LuceneTestCase
 
         Query wq = new WildcardQuery(new Term("field", filledPattern));
         TopDocs docs = searcher.Search(wq, 25);
-        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.totalHits.value);
+        AssertEquals("Incorrect hits for pattern: " + pattern, numHits, docs.TotalHits.Value);
     }
 
     public override void Dispose()

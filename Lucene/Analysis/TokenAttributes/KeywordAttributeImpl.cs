@@ -23,7 +23,7 @@ public sealed class KeywordAttribute : AttributeImpl, IKeywordAttribute
     public override void CopyTo(AttributeImpl target)
     {
         IKeywordAttribute attr = (IKeywordAttribute)target;
-        attr.SetKeyword(keyword);
+        attr.IsKeyword = keyword;
     }
 
     public override int GetHashCode()
@@ -41,14 +41,10 @@ public sealed class KeywordAttribute : AttributeImpl, IKeywordAttribute
         return keyword == other.keyword;
     }
 
-    public bool IsKeyword()
+    public bool IsKeyword
     {
-        return keyword;
-    }
-
-    public void SetKeyword(bool isKeyword)
-    {
-        keyword = isKeyword;
+        get => keyword;
+        set => keyword = value;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

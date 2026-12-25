@@ -48,7 +48,7 @@ public class TestBooleanRewrites : LuceneTestCase
         // Single clauses rewrite to a term query
         Query rewritten1 = query1.Build().Rewrite(searcher);
         AssertTrue(rewritten1 is BoostQuery);
-        AssertEquals(0F, ((BoostQuery)rewritten1).GetBoost(), 0F);
+        AssertEquals(0F, ((BoostQuery)rewritten1).Boost, 0F);
         // When there are two clauses, we cannot rewrite, but if one of them creates
         // a null scorer we will end up with a single filter scorer and will need to
         // make sure to set score=0
@@ -56,8 +56,8 @@ public class TestBooleanRewrites : LuceneTestCase
         query2.Add(new TermQuery(new Term("field", "a")), Occur.Filter);
         query2.Add(new TermQuery(new Term("missing_field", "b")), Occur.Should);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query2.Build()), ScoreMode.Complete, 1);
-        Scorer scorer = weight.Scorer(reader.Leaves()[0]);
-        AssertEquals(0, scorer.GetEnumerator().NextDoc());
+        Scorer scorer = weight.GetScorer(reader.Leaves[0]);
+        AssertEquals(0, scorer.GetIterator().NextDoc());
         AssertTrue(scorer.GetType().GetName(), scorer is FilterScorer);
         AssertEquals(0F, scorer.Score(), 0F);
         reader.Dispose();
@@ -266,7 +266,7 @@ public class TestBooleanRewrites : LuceneTestCase
         w.Dispose();
         IndexSearcher searcher1 = NewSearcher(reader);
         IndexSearcher searcher2 = new AnonymousIndexSearcher(reader);
-        searcher2.SetSimilarity(searcher1.GetSimilarity());
+        searcher2.Similarity = searcher1.Similarity;
         int iters = AtLeast(1000);
         for (int i = 0; i < iters; ++i)
         {
@@ -287,7 +287,7 @@ public class TestBooleanRewrites : LuceneTestCase
                     rewritten = query.Rewrite(searcher1);
                     JavaSystem.Out.Println(rewritten);
                     TopDocs tdx = searcher2.Search(rewritten, 100);
-                    if (td2.totalHits.value != tdx.totalHits.value)
+                    if (td2.TotalHits.Value != tdx.TotalHits.Value)
                     {
                         JavaSystem.Out.Println("Bad");
                     }
@@ -297,7 +297,7 @@ public class TestBooleanRewrites : LuceneTestCase
             }
         }
 
-        searcher1.GetIndexReader().Dispose();
+        searcher1.IndexReader.Dispose();
         dir.Dispose();
     }
 
@@ -384,15 +384,15 @@ public class TestBooleanRewrites : LuceneTestCase
 
     private void AssertEquals(TopDocs td1, TopDocs td2)
     {
-        AssertEquals(td1.totalHits.value, td2.totalHits.value);
-        AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
-        Dictionary<int, float> expectedScores = Arrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap((ScoreDoc sd) => sd.doc, (sd) => sd.score));
-        HashSet<int> actualResultSet = Arrays.Stream(td2.scoreDocs).Map((sd) => sd.doc).Collect(Collectors.ToSet<int>());
+        AssertEquals(td1.TotalHits.Value, td2.TotalHits.Value);
+        AssertEquals(td1.ScoreDocs.Length, td2.ScoreDocs.Length);
+        Dictionary<int, float> expectedScores = Arrays.Stream(td1.ScoreDocs).Collect(Collectors.ToMap((ScoreDoc sd) => sd.Doc, (sd) => sd.Score));
+        HashSet<int> actualResultSet = Arrays.Stream(td2.ScoreDocs).Map((sd) => sd.Doc).Collect(Collectors.ToSet<int>());
         AssertEquals("Set of matching documents differs", expectedScores.KeySet(), actualResultSet);
-        foreach (ScoreDoc scoreDoc in td2.scoreDocs)
+        foreach (ScoreDoc scoreDoc in td2.ScoreDocs)
         {
-            float expectedScore = expectedScores[scoreDoc.doc];
-            float actualScore = scoreDoc.score;
+            float expectedScore = expectedScores[scoreDoc.Doc];
+            float actualScore = scoreDoc.Score;
             // error under 1%
             AssertEquals(expectedScore, actualScore, expectedScore / 100);
         }
@@ -588,7 +588,7 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestDeduplicateShouldClausesWithK3Saturation()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 8F));
+        searcher.Similarity = new BM25Similarity(1.2F, 0.75F, true, 8F);
         // 3 duplicate unweighted SHOULD clauses: similarity applies k3 saturation
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Build();
         // 27/11 ≈ 2.4545
@@ -600,7 +600,7 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestDeduplicateMustClausesWithK3Saturation()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 7F));
+        searcher.Similarity = new BM25Similarity(1.2F, 0.75F, true, 7F);
         // 2 duplicate unweighted MUST clauses
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.Must).Add(new TermQuery(new Term("foo", "bar")), Occur.Must).Add(new TermQuery(new Term("foo", "quux")), Occur.Must).Build();
         // 16/9 ≈ 1.7778
@@ -612,7 +612,7 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestDeduplicateWithExplicitBoostsFallsBackToLinearSum()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        searcher.SetSimilarity(new BM25Similarity(1.2F, 0.75F, true, 8F));
+        searcher.Similarity = new BM25Similarity(1.2F, 0.75F, true, 8F);
         // Explicit boosts: should fall back to linear sum (3.0), not k3 saturation
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.Should).Add(new BoostQuery(new TermQuery(new Term("foo", "bar")), 2), Occur.Should).Add(new TermQuery(new Term("foo", "quux")), Occur.Should).Build();
         Query expected = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("foo", "bar")), 3), Occur.Should).Add(new TermQuery(new Term("foo", "quux")), Occur.Should).Build();

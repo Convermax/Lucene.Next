@@ -23,7 +23,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     public override int GetHashCode()
     {
-        return Objects.Hash(ClassHash(), field?.GetHashCode() ?? 0, lowerValue.GetHashCode(), upperValue.GetHashCode());
+        return Objects.Hash(ClassHash, field?.GetHashCode() ?? 0, lowerValue.GetHashCode(), upperValue.GetHashCode());
     }
 
     public override void Visit(QueryVisitor visitor)
@@ -57,8 +57,8 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return MatchNoDocsQuery.Instance;
         }
 
-        long globalMin = DocValuesSkipper.GlobalMinValue(indexSearcher.GetIndexReader(), field);
-        long globalMax = DocValuesSkipper.GlobalMaxValue(indexSearcher.GetIndexReader(), field);
+        long globalMin = DocValuesSkipper.GetGlobalMinValue(indexSearcher.IndexReader, field);
+        long globalMax = DocValuesSkipper.GetGlobalMaxValue(indexSearcher.IndexReader, field);
         if (lowerValue > globalMax || upperValue < globalMin)
         {
             return MatchNoDocsQuery.Instance;
@@ -66,7 +66,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         if (lowerValue <= globalMin && upperValue >= globalMax)
         {
-            if (DocValuesSkipper.GlobalDocCount(indexSearcher.GetIndexReader(), field) == indexSearcher.GetIndexReader().MaxDoc())
+            if (DocValuesSkipper.GetGlobalDocCount(indexSearcher.IndexReader, field) == indexSearcher.IndexReader.MaxDoc)
             {
                 return MatchAllDocsQuery.Instance;
             }
@@ -86,19 +86,13 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private sealed class AnonymousSortedSkipperScorerSupplier : SortedSkipperScorerSupplier
     {
-        protected override long GetLowerValue()
-        {
-            return this.pclass.lowerValue;
-        }
+        protected override long LowerValue => this.pclass.lowerValue;
 
-        protected override long GetUpperValue()
-        {
-            return this.pclass.upperValue;
-        }
+        protected override long UpperValue => this.pclass.upperValue;
 
         protected override int NextDoc(int startDocId, LongPredicate predicate)
         {
-            int doc = singleton.DocID();
+            int doc = singleton.DocID;
             if (startDocId > doc)
             {
                 doc = singleton.Advance(startDocId);
@@ -106,7 +100,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
             for (; doc < DocIdSetIterator.NoMoreDocs; doc = singleton.NextDoc())
             {
-                if (predicate(singleton.LongValue()))
+                if (predicate(singleton.LongValue))
                 {
                     break;
                 }
@@ -131,14 +125,14 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
         {
-            if (context.Reader().GetFieldInfos().FieldInfo(this.pclass.field) == null)
+            if (context.Reader.FieldInfos.GetFieldInfo(this.pclass.field) == null)
             {
                 return null;
             }
 
-            int maxDoc = context.Reader().MaxDoc();
+            int maxDoc = context.Reader.MaxDoc;
             int count = DocCountIgnoringDeletes(context);
             if (count == 0)
             {
@@ -149,14 +143,14 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 return ConstantScoreScorerSupplier.MatchAll(Score(), scoreMode, maxDoc);
             }
 
-            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader(), this.pclass.field);
+            SortedNumericDocValues values = DocValues.GetSortedNumeric(context.Reader, this.pclass.field);
             NumericDocValues singleton = DocValues.UnwrapSingleton(values);
-            DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
+            DocValuesSkipper skipper = context.Reader.GetDocValuesSkipper(this.pclass.field);
             if (singleton != null)
             {
                 if (skipper != null)
                 {
-                    SortField primarySortField = CanUsePrimarySortShortcut(context.Reader(), this.pclass.field, skipper);
+                    SortField primarySortField = CanUsePrimarySortShortcut(context.Reader, this.pclass.field, skipper);
                     if (primarySortField != null)
                     {
                         return GetScorerSupplierFromDensePrimarySort(singleton, skipper, primarySortField);
@@ -174,12 +168,12 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         public override int Count(LeafReaderContext context)
         {
-            int maxDoc = context.Reader().MaxDoc();
+            int maxDoc = context.Reader.MaxDoc;
             int cnt = DocCountIgnoringDeletes(context);
             if (cnt == maxDoc)
             {
                 // Return LeafReader#numDocs that accounts for deleted documents as well
-                return context.Reader().NumDocs();
+                return context.Reader.NumDocs;
             }
 
             return cnt;
@@ -191,17 +185,17 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
          */
         private int DocCountIgnoringDeletes(LeafReaderContext context)
         {
-            DocValuesSkipper skipper = context.Reader().GetDocValuesSkipper(this.pclass.field);
+            DocValuesSkipper skipper = context.Reader.GetDocValuesSkipper(this.pclass.field);
             if (skipper != null)
             {
-                if (skipper.MinValue() > this.pclass.upperValue || skipper.MaxValue() < this.pclass.lowerValue)
+                if (skipper.MinValue > this.pclass.upperValue || skipper.MaxValue < this.pclass.lowerValue)
                 {
                     return 0;
                 }
 
-                if (skipper.DocCount() == context.Reader().MaxDoc() && skipper.MinValue() >= this.pclass.lowerValue && skipper.MaxValue() <= this.pclass.upperValue)
+                if (skipper.DocCount == context.Reader.MaxDoc && skipper.MinValue >= this.pclass.lowerValue && skipper.MaxValue <= this.pclass.upperValue)
                 {
-                    return context.Reader().MaxDoc();
+                    return context.Reader.MaxDoc;
                 }
             }
 
@@ -236,17 +230,17 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     private static SortField CanUsePrimarySortShortcut(LeafReader reader, string field, DocValuesSkipper skipper)
     {
         SortField sf = Sort.GetPrimarySortField(reader);
-        if (sf == null || sf.GetField().Equals(field) == false)
+        if (sf == null || sf.Field.Equals(field) == false)
         {
             return null;
         }
 
-        if (skipper.DocCount() != reader.MaxDoc())
+        if (skipper.DocCount != reader.MaxDoc)
         {
             return null;
         }
 
-        if (reader.GetMetaData().hasBlocks)
+        if (reader.MetaData.HasBlocks)
         {
             // Only the blocks are sorted, by the sort key of their parent. The values of the documents
             // inside a block say nothing about their position, so the matching documents are not a

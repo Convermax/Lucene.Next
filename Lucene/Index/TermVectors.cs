@@ -62,7 +62,7 @@ public abstract class TermVectors
             return null;
         }
 
-        return vectors.Terms(field);
+        return vectors.GetTerms(field);
     }
 
     /// <summary>

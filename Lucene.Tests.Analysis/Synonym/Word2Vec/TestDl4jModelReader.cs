@@ -21,7 +21,7 @@ public class TestDl4jModelReader : LuceneTestCase
     {
         Word2VecModel model = unit.Read();
         long expectedDictionarySize = 235;
-        AssertEquals(expectedDictionarySize, model.Size());
+        AssertEquals(expectedDictionarySize, model.Count);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class TestDl4jModelReader : LuceneTestCase
     {
         Word2VecModel model = unit.Read();
         int expectedVectorDimension = 100;
-        AssertEquals(expectedVectorDimension, model.Dimension());
+        AssertEquals(expectedVectorDimension, model.Dimension);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class TestDl4jModelReader : LuceneTestCase
     {
         Word2VecModel model = unit.Read();
         BytesRef expectedDecodedFirstTerm = new BytesRef("it");
-        AssertEquals(expectedDecodedFirstTerm, model.TermValue(0));
+        AssertEquals(expectedDecodedFirstTerm, model.GetTermValue(0));
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public sealed class NonPruningSortField : SortField
 {
     private readonly SortField @delegate;
 
-    internal NonPruningSortField(SortField @delegate) : base(@delegate.GetField(), @delegate.GetType(), @delegate.GetReverse(), @delegate.GetMissingValue(), @delegate.GetComparatorSource())
+    internal NonPruningSortField(SortField @delegate) : base(@delegate.Field, @delegate.GetType(), @delegate.Reverse, @delegate.MissingValue, @delegate.ComparatorSource)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
@@ -28,10 +28,7 @@ public sealed class NonPruningSortField : SortField
     /// <summary>
     /// Returns the wrapped SortField
     /// </summary>
-    public SortField GetDelegate()
-    {
-        return @delegate;
-    }
+    public SortField Delegate => @delegate;
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
@@ -44,13 +41,10 @@ public sealed class NonPruningSortField : SortField
         return rewritten == @delegate ? this : SortField.WithoutPruning(rewritten);
     }
 
-    public override bool NeedsScores()
-    {
-        return @delegate.NeedsScores();
-    }
+    public override bool NeedsScores => @delegate.NeedsScores;
 
     /// <summary>
-    /// Not supported: this SortField is for searching only. Index with the wrapped <see cref="GetDelegate()">delegate</see> instead.
+    /// Not supported: this SortField is for searching only. Index with the wrapped <see cref="Delegate">delegate</see> instead.
     /// </summary>
     /// <exception cref="NotSupportedException">always</exception>
     public override IIndexSorter GetIndexSorter()

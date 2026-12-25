@@ -41,20 +41,20 @@ public class CompiledAutomaton : IAccountable
     /// <summary>
     /// If simplify is true this will be the "simplified" type; else, this is NORMAL
     /// </summary>
-    public readonly AutomatonType type;
+    public readonly AutomatonType Type;
     /// <summary>
     /// For <see cref="AutomatonType.Single"/> this is the singleton term.
     /// </summary>
-    public readonly BytesRef term;
+    public readonly BytesRef Term;
     /// <summary>
     /// Matcher for quickly determining if a byte[] is accepted. only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
-    public readonly ByteRunAutomaton runAutomaton;
+    public readonly ByteRunAutomaton RunAutomaton;
     /// <summary>
     /// Two dimensional array of transitions, indexed by state number for traversal. The state
     /// numbering is consistent with <c>RunAutomaton</c>. Only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
-    public readonly Automaton automaton;
+    public readonly Automaton Automaton;
     /// <summary>
     /// <para>
     /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
@@ -70,15 +70,15 @@ public class CompiledAutomaton : IAccountable
     /// and only when the automaton accepts an infinite language. This will be null if the common
     /// prefix is length 0.
     /// </summary>
-    public readonly BytesRef commonSuffixRef;
+    public readonly BytesRef CommonSuffixRef;
     /// <summary>
     /// Indicates if the automaton accepts a finite set of strings. Only valid for <see cref="AutomatonType.Normal"/>.
     /// </summary>
-    public readonly bool finite;
+    public readonly bool Finite;
     /// <summary>
     /// Which state, if any, accepts all suffixes, else -1.
     /// </summary>
-    public readonly int sinkState;
+    public readonly int SinkState;
     /// <summary>
     /// Create this, passing simplify=true, so that we try to simplify the automaton.
     /// </summary>
@@ -91,7 +91,7 @@ public class CompiledAutomaton : IAccountable
     /// </summary>
     private static int FindSinkState(Automaton automaton)
     {
-        int numStates = automaton.GetNumStates();
+        int numStates = automaton.NumStates;
         Transition t = new Transition();
         int foundState = -1;
         for (int s = 0; s < numStates; s++)
@@ -103,7 +103,7 @@ public class CompiledAutomaton : IAccountable
                 for (int i = 0; i < count; i++)
                 {
                     automaton.GetNextTransition(t);
-                    if (t.dest == s && t.min == 0 && t.max == 0xff)
+                    if (t.Dest == s && t.Min == 0 && t.Max == 0xff)
                     {
                         isSinkState = true;
                         break;
@@ -137,25 +137,25 @@ public class CompiledAutomaton : IAccountable
     /// </summary>
     public CompiledAutomaton(Automaton automaton, bool finite, bool simplify, bool isBinary)
     {
-        if (automaton.GetNumStates() == 0)
+        if (automaton.NumStates == 0)
         {
             automaton = new Automaton();
             automaton.CreateState();
         }
 
         // simplify requires a DFA
-        if (simplify && automaton.IsDeterministic())
+        if (simplify && automaton.IsDeterministic)
         {
             if (Operations.IsEmpty(automaton))
             {
                 // matches nothing
-                type = AutomatonType.None;
-                term = null;
-                commonSuffixRef = null;
-                runAutomaton = null;
-                this.automaton = null;
-                this.finite = true;
-                sinkState = -1;
+                Type = AutomatonType.None;
+                Term = null;
+                CommonSuffixRef = null;
+                RunAutomaton = null;
+                this.Automaton = null;
+                this.Finite = true;
+                SinkState = -1;
                 nfaRunAutomaton = null;
                 return;
             }
@@ -174,13 +174,13 @@ public class CompiledAutomaton : IAccountable
             if (isTotal)
             {
                 // matches all possible strings
-                type = AutomatonType.All;
-                term = null;
-                commonSuffixRef = null;
-                runAutomaton = null;
-                this.automaton = null;
-                this.finite = false;
-                sinkState = -1;
+                Type = AutomatonType.All;
+                Term = null;
+                CommonSuffixRef = null;
+                RunAutomaton = null;
+                this.Automaton = null;
+                this.Finite = false;
+                SinkState = -1;
                 nfaRunAutomaton = null;
                 return;
             }
@@ -189,29 +189,29 @@ public class CompiledAutomaton : IAccountable
             if (singleton != null)
             {
                 // matches a fixed string
-                type = AutomatonType.Single;
-                commonSuffixRef = null;
-                runAutomaton = null;
-                this.automaton = null;
-                this.finite = true;
+                Type = AutomatonType.Single;
+                CommonSuffixRef = null;
+                RunAutomaton = null;
+                this.Automaton = null;
+                this.Finite = true;
                 if (isBinary)
                 {
-                    term = StringHelper.IntsRefToBytesRef(singleton);
+                    Term = StringHelper.IntsRefToBytesRef(singleton);
                 }
                 else
                 {
-                    term = new BytesRef(UnicodeUtil.NewString(singleton.ints, singleton.offset, singleton.length));
+                    Term = new BytesRef(UnicodeUtil.NewString(singleton.Ints, singleton.Offset, singleton.Length));
                 }
 
-                sinkState = -1;
+                SinkState = -1;
                 nfaRunAutomaton = null;
                 return;
             }
         }
 
-        type = AutomatonType.Normal;
-        term = null;
-        this.finite = finite;
+        Type = AutomatonType.Normal;
+        Term = null;
+        this.Finite = finite;
         Automaton binary;
         if (isBinary)
         {
@@ -228,40 +228,40 @@ public class CompiledAutomaton : IAccountable
 
         // compute a common suffix for infinite DFAs, this is an optimization for "leading wildcard"
         // so don't burn cycles on it if the DFA is finite, or largeish
-        if (this.finite || automaton.GetNumStates() + automaton.GetNumTransitions() > 1000)
+        if (this.Finite || automaton.NumStates + automaton.NumTransitions > 1000)
         {
-            commonSuffixRef = null;
+            CommonSuffixRef = null;
         }
         else
         {
             BytesRef suffix = Operations.GetCommonSuffixBytesRef(binary);
-            if (suffix.length == 0)
+            if (suffix.Length == 0)
             {
-                commonSuffixRef = null;
+                CommonSuffixRef = null;
             }
             else
             {
-                commonSuffixRef = suffix;
+                CommonSuffixRef = suffix;
             }
         }
 
-        if (automaton.IsDeterministic() == false && binary.IsDeterministic() == false)
+        if (automaton.IsDeterministic == false && binary.IsDeterministic == false)
         {
-            this.automaton = null;
-            this.runAutomaton = null;
-            this.sinkState = -1;
+            this.Automaton = null;
+            this.RunAutomaton = null;
+            this.SinkState = -1;
             this.nfaRunAutomaton = new NFARunAutomaton(binary, 0x100);
         }
         else
         {
             // We already had a DFA (or threw exception), according to mike UTF32toUTF8 won't "blow up"
             binary = Operations.Determinize(binary, int.MaxValue);
-            runAutomaton = new ByteRunAutomaton(binary, true, isBinary);
-            this.automaton = runAutomaton.automaton;
+            RunAutomaton = new ByteRunAutomaton(binary, true, isBinary);
+            this.Automaton = RunAutomaton.automaton;
             // TODO: this is a bit fragile because if the automaton is not minimized there could be more
             // than 1 sink state but auto-prefix will fail
             // to run for those:
-            sinkState = FindSinkState(this.automaton);
+            SinkState = FindSinkState(this.Automaton);
             nfaRunAutomaton = null;
         }
     }
@@ -275,11 +275,11 @@ public class CompiledAutomaton : IAccountable
         // Find biggest transition that's < label
         // TODO: use binary search here
         int maxIndex = -1;
-        int numTransitions = automaton.InitTransition(state, transition);
+        int numTransitions = Automaton.InitTransition(state, transition);
         for (int i = 0; i < numTransitions; i++)
         {
-            automaton.GetNextTransition(transition);
-            if (transition.min < leadLabel)
+            Automaton.GetNextTransition(transition);
+            if (transition.Min < leadLabel)
             {
                 maxIndex = i;
             }
@@ -292,35 +292,35 @@ public class CompiledAutomaton : IAccountable
 
         if (Asserts.Enabled && !(maxIndex != -1))
             throw new InvalidOperationException("maxIndex!=-1");
-        automaton.GetTransition(state, maxIndex, transition);
+        Automaton.GetTransition(state, maxIndex, transition);
         // Append floorLabel
         int floorLabel;
-        if (transition.max > leadLabel - 1)
+        if (transition.Max > leadLabel - 1)
         {
             floorLabel = leadLabel - 1;
         }
         else
         {
-            floorLabel = transition.max;
+            floorLabel = transition.Max;
         }
 
         // System.out.println("  floorLabel=" + (char) floorLabel);
         term.Grow(1 + idx);
         // if (DEBUG) System.out.println("  add floorLabel=" + (char) floorLabel + " idx=" + idx);
         term.SetByteAt(idx, (byte)floorLabel);
-        state = transition.dest;
+        state = transition.Dest;
         // System.out.println("  dest: " + state);
         idx++;
         // Push down to last accept state
         while (true)
         {
-            numTransitions = automaton.GetNumTransitions(state);
+            numTransitions = Automaton.GetNumTransitions(state);
             if (numTransitions == 0)
             {
                 // System.out.println("state=" + state + " 0 trans");
-                if (Asserts.Enabled && !runAutomaton.IsAccept(state))
+                if (Asserts.Enabled && !RunAutomaton.IsAccept(state))
                     throw new InvalidOperationException("runAutomaton.IsAccept(state)");
-                term.SetLength(idx);
+                term.Length = idx;
                 // if (DEBUG) System.out.println("  return " + term.utf8ToString());
                 return term.Get();
             }
@@ -329,13 +329,13 @@ public class CompiledAutomaton : IAccountable
                 // We are pushing "top" -- so get last label of
                 // last transition:
                 // System.out.println("get state=" + state + " numTrans=" + numTransitions);
-                automaton.GetTransition(state, numTransitions - 1, transition);
+                Automaton.GetTransition(state, numTransitions - 1, transition);
                 term.Grow(1 + idx);
                 // if (DEBUG) System.out.println("  push maxLabel=" + (char) lastTransition.max + " idx=" +
                 // idx);
                 // System.out.println("  add trans dest=" + scratch.dest + " label=" + (char) scratch.max);
-                term.SetByteAt(idx, (byte)transition.max);
-                state = transition.dest;
+                term.SetByteAt(idx, (byte)transition.Max);
+                state = transition.Dest;
                 idx++;
             }
         }
@@ -350,14 +350,14 @@ public class CompiledAutomaton : IAccountable
     /// </summary>
     public virtual TermsEnum GetTermsEnum(Terms terms)
     {
-        switch (type)
+        switch (Type)
         {
             case AutomatonType.None:
                 return TermsEnum.Empty;
             case AutomatonType.All:
-                return terms.GetEnumerator();
+                return terms.GetIterator();
             case AutomatonType.Single:
-                return new SingleTermsEnum(terms.GetEnumerator(), term);
+                return new SingleTermsEnum(terms.GetIterator(), Term);
             case AutomatonType.Normal:
                 return terms.Intersect(this, null);
             default:
@@ -373,10 +373,10 @@ public class CompiledAutomaton : IAccountable
     {
         if (visitor.AcceptField(field))
         {
-            switch (type)
+            switch (Type)
             {
                 case AutomatonType.Normal:
-                    visitor.ConsumeTermsMatching(parent, field, this.GetByteRunnable);
+                    visitor.ConsumeTermsMatching(parent, field, () => this.ByteRunnable);
                     break;
                 case AutomatonType.None:
                     break;
@@ -384,7 +384,7 @@ public class CompiledAutomaton : IAccountable
                     visitor.ConsumeTermsMatching(parent, field, () => new ByteRunAutomaton(Automata.MakeAnyString()));
                     break;
                 case AutomatonType.Single:
-                    visitor.ConsumeTerms(parent, new Term(field, term));
+                    visitor.ConsumeTerms(parent, new Term(field, Term));
                     break;
             }
         }
@@ -400,9 +400,9 @@ public class CompiledAutomaton : IAccountable
     {
         int state = 0;
         // Special case empty string:
-        if (input.length == 0)
+        if (input.Length == 0)
         {
-            if (runAutomaton.IsAccept(state))
+            if (RunAutomaton.IsAccept(state))
             {
                 output.Clear();
                 return output.Get();
@@ -417,16 +417,16 @@ public class CompiledAutomaton : IAccountable
         int idx = 0;
         while (true)
         {
-            int label = input.bytes[input.offset + idx] & 0xff;
-            int nextState = runAutomaton.Step(state, label);
-            if (idx == input.length - 1)
+            int label = input.Bytes[input.Offset + idx] & 0xff;
+            int nextState = RunAutomaton.Step(state, label);
+            if (idx == input.Length - 1)
             {
-                if (nextState != -1 && runAutomaton.IsAccept(nextState))
+                if (nextState != -1 && RunAutomaton.IsAccept(nextState))
                 {
                     // Input string is accepted
                     output.Grow(1 + idx);
                     output.SetByteAt(idx, (byte)label);
-                    output.SetLength(input.length);
+                    output.Length = input.Length;
                     // if (DEBUG) System.out.println("  input is accepted; return term=" +
                     // output.utf8ToString());
                     return output.Get();
@@ -443,23 +443,23 @@ public class CompiledAutomaton : IAccountable
                 // <= our label:
                 while (true)
                 {
-                    int numTransitions = automaton.GetNumTransitions(state);
+                    int numTransitions = Automaton.GetNumTransitions(state);
                     if (numTransitions == 0)
                     {
-                        if (Asserts.Enabled && !runAutomaton.IsAccept(state))
+                        if (Asserts.Enabled && !RunAutomaton.IsAccept(state))
                             throw new InvalidOperationException("runAutomaton.IsAccept(state)");
-                        output.SetLength(idx);
+                        output.Length = idx;
                         // if (DEBUG) System.out.println("  return " + output.utf8ToString());
                         return output.Get();
                     }
                     else
                     {
-                        automaton.GetTransition(state, 0, transition);
-                        if (label - 1 < transition.min)
+                        Automaton.GetTransition(state, 0, transition);
+                        if (label - 1 < transition.Min)
                         {
-                            if (runAutomaton.IsAccept(state))
+                            if (RunAutomaton.IsAccept(state))
                             {
-                                output.SetLength(idx);
+                                output.Length = idx;
                                 // if (DEBUG) System.out.println("  return " + output.utf8ToString());
                                 return output.Get();
                             }
@@ -476,7 +476,7 @@ public class CompiledAutomaton : IAccountable
                                 idx--;
                                 // if (DEBUG) System.out.println("  pop ord=" + (idx+1) + " label=" + (char) label +
                                 // " first trans.min=" + (char) transitions[0].min);
-                                label = input.bytes[input.offset + idx] & 0xff;
+                                label = input.Bytes[input.Offset + idx] & 0xff;
                             }
                         }
                         else
@@ -505,17 +505,20 @@ public class CompiledAutomaton : IAccountable
     /// Get a <see cref="IByteRunnable"/> instance, it will be different depending on whether a NFA or DFA is
     /// passed in, and does not guarantee returning non-null object
     /// </summary>
-    public virtual IByteRunnable GetByteRunnable()
+    public virtual IByteRunnable ByteRunnable
     {
-        // they can be both null but not both non-null
-        if (Asserts.Enabled && !(nfaRunAutomaton == null || runAutomaton == null))
-            throw new InvalidOperationException("nfaRunAutomaton==null||runAutomaton==null");
-        if (nfaRunAutomaton == null)
+        get
         {
-            return runAutomaton;
-        }
+            // they can be both null but not both non-null
+            if (Asserts.Enabled && !(nfaRunAutomaton == null || RunAutomaton == null))
+                throw new InvalidOperationException("nfaRunAutomaton==null||runAutomaton==null");
+            if (nfaRunAutomaton == null)
+            {
+                return RunAutomaton;
+            }
 
-        return nfaRunAutomaton;
+            return nfaRunAutomaton;
+        }
     }
 
     /// <summary>
@@ -528,39 +531,42 @@ public class CompiledAutomaton : IAccountable
     /// </para>
     /// <para>
     /// Useful for callers that keep their own reference to the same <see cref="Automaton"/> and want to
-    /// avoid double-counting it in their own <c>Accountable.RamBytesUsed()</c> calculation.
+    /// avoid double-counting it in their own <c>Accountable.RamBytesUsed</c> calculation.
     /// </para>
     /// </summary>
     public virtual bool SharesAutomaton(Automaton a)
     {
-        return a == automaton || (nfaRunAutomaton != null && nfaRunAutomaton.GetAutomaton() == a);
+        return a == Automaton || (nfaRunAutomaton != null && nfaRunAutomaton.Automaton == a);
     }
 
     /// <summary>
     /// Get a <see cref="ITransitionAccessor"/> instance, it will be different depending on whether a NFA or
     /// DFA is passed in, and does not guarantee returning non-null object
     /// </summary>
-    public virtual ITransitionAccessor GetTransitionAccessor()
+    public virtual ITransitionAccessor TransitionAccessor
     {
-        // they can be both null but not both non-null
-        if (Asserts.Enabled && !(nfaRunAutomaton == null || automaton == null))
-            throw new InvalidOperationException("nfaRunAutomaton==null||automaton==null");
-        if (nfaRunAutomaton == null)
+        get
         {
-            return automaton;
-        }
+            // they can be both null but not both non-null
+            if (Asserts.Enabled && !(nfaRunAutomaton == null || Automaton == null))
+                throw new InvalidOperationException("nfaRunAutomaton==null||automaton==null");
+            if (nfaRunAutomaton == null)
+            {
+                return Automaton;
+            }
 
-        return nfaRunAutomaton;
+            return nfaRunAutomaton;
+        }
     }
 
     public override int GetHashCode()
     {
         int prime = 31;
         int result = 1;
-        result = prime * result + ((runAutomaton == null) ? 0 : runAutomaton.GetHashCode());
+        result = prime * result + ((RunAutomaton == null) ? 0 : RunAutomaton.GetHashCode());
         result = prime * result + ((nfaRunAutomaton == null) ? 0 : nfaRunAutomaton.GetHashCode());
-        result = prime * result + ((term == null) ? 0 : term.GetHashCode());
-        result = prime * result + type.GetHashCode();
+        result = prime * result + ((Term == null) ? 0 : Term.GetHashCode());
+        result = prime * result + Type.GetHashCode();
         return result;
     }
 
@@ -573,24 +579,27 @@ public class CompiledAutomaton : IAccountable
         if (GetType() != obj.GetType())
             return false;
         CompiledAutomaton other = (CompiledAutomaton)obj;
-        if (type != other.type)
+        if (Type != other.Type)
             return false;
-        if (type == AutomatonType.Single)
+        if (Type == AutomatonType.Single)
         {
-            if (!term.Equals(other.term))
+            if (!Term.Equals(other.Term))
                 return false;
         }
-        else if (type == AutomatonType.Normal)
+        else if (Type == AutomatonType.Normal)
         {
-            return Objects.Equals(runAutomaton, other.runAutomaton) && Objects.Equals(nfaRunAutomaton, other.nfaRunAutomaton);
+            return Objects.Equals(RunAutomaton, other.RunAutomaton) && Objects.Equals(nfaRunAutomaton, other.nfaRunAutomaton);
         }
 
         return true;
     }
 
-    public virtual long RamBytesUsed()
+    public virtual long RamBytesUsed
     {
-        // this.automaton is accounted via runAutomaton.ramBytesUsed()
-        return BaseRamBytes + RamUsageEstimator.SizeOfObject(commonSuffixRef) + RamUsageEstimator.SizeOfObject(runAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(term) + RamUsageEstimator.SizeOfObject(transition);
+        get
+        {
+            // this.automaton is accounted via runAutomaton.RamBytesUsed
+            return BaseRamBytes + RamUsageEstimator.SizeOfObject(CommonSuffixRef) + RamUsageEstimator.SizeOfObject(RunAutomaton) + RamUsageEstimator.SizeOfObject(nfaRunAutomaton) + RamUsageEstimator.SizeOfObject(Term) + RamUsageEstimator.SizeOfObject(transition);
+        }
     }
 }

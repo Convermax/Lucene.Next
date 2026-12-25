@@ -94,7 +94,7 @@ public class PathHierarchyTokenizer : Tokenizer
     {
         ClearAttributes();
         termAtt.Append(resultToken);
-        posIncAtt.SetPositionIncrement(1);
+        posIncAtt.PositionIncrement = 1;
         int length = 0;
         bool added = false;
         if (endDelimiter)

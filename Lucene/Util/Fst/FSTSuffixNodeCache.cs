@@ -138,7 +138,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                     if (Asserts.Enabled && !(nodeAddress != FST.FinalEndNode && nodeAddress != FST.NonFinalEndNode))
                         throw new InvalidOperationException("nodeAddress!=FST.FINAL_END_NODE&&nodeAddress!=FST.NON_FINAL_END_NODE");
                     primaryTable.SetNodeAddress(hashSlot, nodeAddress);
-                    primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.GetBytes(), fstCompiler.scratchBytes.GetPosition());
+                    primaryTable.CopyNodeBytes(hashSlot, fstCompiler.scratchBytes.Bytes, fstCompiler.scratchBytes.Position);
                     // confirm frozen hash and unfrozen hash are the same
                     if (Asserts.Enabled && !(primaryTable.Hash(nodeAddress, hashSlot) == hash))
                         throw new InvalidOperationException("mismatch frozenHash=" + primaryTable.Hash(nodeAddress, hashSlot) + " vs hash=" + hash);
@@ -151,7 +151,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                 // each account for approximate hash table overhead halfway between 33.3% and 66.6%
                 // note that some of the copiedNodes are shared between fallback and primary tables so this
                 // computation is pessimistic
-                long copiedBytes = primaryTable.copiedNodes.GetPosition();
+                long copiedBytes = primaryTable.copiedNodes.Position;
                 long ramBytesUsed = primaryTable.count * 2 * PackedInts.BitsRequired(nodeAddress) / 8 + primaryTable.count * 2 * PackedInts.BitsRequired(copiedBytes) / 8 + copiedBytes;
                 // NOTE: we could instead use the more precise RAM used, but this leads to unpredictable
                 // quantized behavior due to 2X rehashing where for large ranges of the RAM limit, the
@@ -168,9 +168,9 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                     // size primary table the same size to reduce rehash cost
                     // TODO: we could clear & reuse the previous fallbackTable, instead of allocating a new
                     //       to reduce GC load
-                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Size()), this);
+                    primaryTable = new PagedGrowableHash(nodeAddress, Math.Max(16, primaryTable.fstNodeAddress.Count), this);
                 }
-                else if (primaryTable.count > primaryTable.fstNodeAddress.Size() * (2F / 3))
+                else if (primaryTable.count > primaryTable.fstNodeAddress.Count * (2F / 3))
                 {
                     // rehash at 2/3 occupancy
                     primaryTable.Rehash(nodeAddress);
@@ -213,15 +213,18 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
         return h;
     }
 
-    public long RamBytesUsed()
+    public long RamBytesUsed
     {
-        long ramBytesUsed = BaseRamBytes + primaryTable.RamBytesUsed();
-        if (fallbackTable != null)
+        get
         {
-            ramBytesUsed += fallbackTable.RamBytesUsed();
-        }
+            long ramBytesUsed = BaseRamBytes + primaryTable.RamBytesUsed;
+            if (fallbackTable != null)
+            {
+                ramBytesUsed += fallbackTable.RamBytesUsed;
+            }
 
-        return ramBytesUsed;
+            return ramBytesUsed;
+        }
     }
 
     /// <summary>
@@ -321,7 +324,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             copiedNodes.Append(bytes, 0, length);
             // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
-            copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
+            copiedNodeAddress[hashSlot] = copiedNodes.Position - 1;
         }
 
         /// <summary>
@@ -340,7 +343,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             copiedNodes.Append(fallbackTable.copiedNodes, fallbackStartAddress, nodeLength);
             // write the offset, which points to the last byte of the node we copied since we later read
             // this node in reverse
-            copiedNodeAddress[hashSlot] = copiedNodes.GetPosition() - 1;
+            copiedNodeAddress[hashSlot] = copiedNodes.Position - 1;
         }
 
         internal void Rehash(long lastNodeAddress)
@@ -349,11 +352,11 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             // should we always use a small startBitsPerValue here (e.g 8) instead base off of
             // lastNodeAddress?
             // double hash table size on each rehash
-            long newSize = 2 * fstNodeAddress.Size();
-            PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BlockSizeBytes, PackedInts.BitsRequired(copiedNodes.GetPosition()), PackedInts.Compact);
+            long newSize = 2 * fstNodeAddress.Count;
+            PagedGrowableWriter newCopiedNodeAddress = new PagedGrowableWriter(newSize, BlockSizeBytes, PackedInts.BitsRequired(copiedNodes.Position), PackedInts.Compact);
             PagedGrowableWriter newFSTNodeAddress = new PagedGrowableWriter(newSize, BlockSizeBytes, PackedInts.BitsRequired(lastNodeAddress), PackedInts.Compact);
-            long newMask = newFSTNodeAddress.Size() - 1;
-            for (long idx = 0; idx < fstNodeAddress.Size(); idx++)
+            long newMask = newFSTNodeAddress.Count - 1;
+            for (long idx = 0; idx < fstNodeAddress.Count; idx++)
             {
                 long address = fstNodeAddress[idx];
                 if (address != 0)
@@ -390,16 +393,16 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(nodeAddress, this.pclass.scratchArc, @in);
             while (true)
             {
-                h = PRIME * h + this.pclass.scratchArc.Label();
-                h = PRIME * h + (int)(this.pclass.scratchArc.Target() ^ (this.pclass.scratchArc.Target() >> 32));
-                h = PRIME * h + this.pclass.scratchArc.Output().GetHashCode();
-                h = PRIME * h + this.pclass.scratchArc.NextFinalOutput().GetHashCode();
-                if (this.pclass.scratchArc.IsFinal())
+                h = PRIME * h + this.pclass.scratchArc.Label;
+                h = PRIME * h + (int)(this.pclass.scratchArc.Target ^ (this.pclass.scratchArc.Target >> 32));
+                h = PRIME * h + this.pclass.scratchArc.Output.GetHashCode();
+                h = PRIME * h + this.pclass.scratchArc.NextFinalOutput.GetHashCode();
+                if (this.pclass.scratchArc.IsFinal)
                 {
                     h += 17;
                 }
 
-                if (this.pclass.scratchArc.IsLast())
+                if (this.pclass.scratchArc.IsLast)
                 {
                     break;
                 }
@@ -425,17 +428,17 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             FST.BytesReader @in = GetBytesReader(address, hashSlot);
             this.pclass.fstCompiler.fst.ReadFirstRealTargetArc(address, this.pclass.scratchArc, @in);
             // fail fast for a node with fixed length arcs
-            if (this.pclass.scratchArc.BytesPerArc() != 0)
+            if (this.pclass.scratchArc.BytesPerArc != 0)
             {
                 if (Asserts.Enabled && !(node.numArcs > 0))
                     throw new InvalidOperationException("node.numArcs>0");
                 // the frozen node uses fixed-with arc encoding (same number of bytes per arc), but may be
                 // sparse or dense
-                switch (this.pclass.scratchArc.NodeFlags())
+                switch (this.pclass.scratchArc.NodeFlags)
                 {
                     case FST.ArcsForBinarySearch:
                         // sparse
-                        if (node.numArcs != this.pclass.scratchArc.NumArcs())
+                        if (node.numArcs != this.pclass.scratchArc.NumArcs)
                         {
                             return -1;
                         }
@@ -444,21 +447,21 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
                     case FST.ArcsForDirectAddressing:
                         // dense -- compare both the number of labels allocated in the array (some of which may
                         // not actually be arcs), and the number of arcs
-                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs() || node.numArcs != FST.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
+                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs || node.numArcs != FST.Arc<T>.BitTable.CountBits(this.pclass.scratchArc, @in))
                         {
                             return -1;
                         }
 
                         break;
                     case FST.ArcsForContinuous:
-                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs())
+                        if ((node.arcs[node.numArcs - 1].label - node.arcs[0].label + 1) != this.pclass.scratchArc.NumArcs)
                         {
                             return -1;
                         }
 
                         break;
                     default:
-                        throw new InvalidOperationException("unhandled scratchArc.nodeFlag() " + this.pclass.scratchArc.NodeFlags());
+                        throw new InvalidOperationException("unhandled scratchArc.nodeFlag() " + this.pclass.scratchArc.NodeFlags);
                 }
             }
 
@@ -466,17 +469,17 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             for (int arcUpto = 0; arcUpto < node.numArcs; arcUpto++)
             {
                 FSTCompiler<T>.Arc<T> arc = node.arcs[arcUpto];
-                if (arc.label != this.pclass.scratchArc.Label() || arc.output.Equals(this.pclass.scratchArc.Output()) == false || ((FSTCompiler<T>.CompiledNode)arc.target).node != this.pclass.scratchArc.Target() || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput()) == false || arc.isFinal != this.pclass.scratchArc.IsFinal())
+                if (arc.label != this.pclass.scratchArc.Label || arc.output.Equals(this.pclass.scratchArc.Output) == false || ((FSTCompiler<T>.CompiledNode)arc.target).node != this.pclass.scratchArc.Target || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput) == false || arc.isFinal != this.pclass.scratchArc.IsFinal)
                 {
                     return -1;
                 }
 
-                if (this.pclass.scratchArc.IsLast())
+                if (this.pclass.scratchArc.IsLast)
                 {
                     if (arcUpto == node.numArcs - 1)
                     {
                         // position is 1 index past the starting address, as we are reading in backward
-                        return checked((int)(address - @in.GetPosition()));
+                        return checked((int)(address - @in.Position));
                     }
                     else
                     {
@@ -500,10 +503,7 @@ internal sealed class FSTSuffixNodeCache<T> : IAccountable
             return bytesReader;
         }
 
-        public virtual long RamBytesUsed()
-        {
-            return copiedNodes.RamBytesUsed() + fstNodeAddress.RamBytesUsed() + copiedNodeAddress.RamBytesUsed();
-        }
+        public virtual long RamBytesUsed => copiedNodes.RamBytesUsed + fstNodeAddress.RamBytesUsed + copiedNodeAddress.RamBytesUsed;
 
         private readonly FSTSuffixNodeCache<T> pclass;
     }

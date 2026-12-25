@@ -14,7 +14,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     public static IEnumerable<object[]> ParametersFactory()
     {
-        var scorers = ListUtils.Of(DefaultFlatVectorScorer.Instance, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
+        var scorers = ListUtils.Of(DefaultFlatVectorScorer.Instance, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.Lucene99FlatVectorsScorer, MaybePanamaOrNativeProvider().Lucene99FlatVectorsScorer);
         var dirs = ListUtils.Of<Func<Directory>>(() => TestFlatVectorScorer.NewDirectory(), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-")), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024));
         IList<object[]> objs = new List<object[]>();
         foreach (var scorer in scorers)
@@ -30,7 +30,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     public virtual void TestDefaultOrMemSegScorer()
     {
-        var scorer = FlatVectorScorerUtil.GetLucene99FlatVectorsScorer();
+        var scorer = FlatVectorScorerUtil.Lucene99FlatVectorsScorer;
         AssertThat(scorer.ToString(), Is(OneOf("DefaultFlatVectorScorer()", "Lucene99MemorySegmentFlatVectorsScorer()")));
     }
 
@@ -72,10 +72,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 var vectorValues = ByteVectorValues(4, 3, @in, VectorSimilarityFunction.Euclidean, flatVectorsScorer);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(VectorSimilarityFunction.Euclidean, vectorValues);
-                var scorerAgainstOrd0 = ss.Scorer();
+                var scorerAgainstOrd0 = ss.GetScorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
-                var scorerAgainstOrd2 = ss.Scorer();
+                var scorerAgainstOrd2 = ss.GetScorer();
                 scorerAgainstOrd2.SetScoringOrdinal(2);
                 var scoreAgain = scorerAgainstOrd0.Score(1);
                 AssertThat(scoreAgain, EqualTo(firstScore));
@@ -121,10 +121,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             {
                 var vectorValues = FloatVectorValues(4, 3, @in, VectorSimilarityFunction.Euclidean, flatVectorsScorer);
                 var ss = flatVectorsScorer.GetRandomVectorScorerSupplier(VectorSimilarityFunction.Euclidean, vectorValues);
-                var scorerAgainstOrd0 = ss.Scorer();
+                var scorerAgainstOrd0 = ss.GetScorer();
                 scorerAgainstOrd0.SetScoringOrdinal(0);
                 var firstScore = scorerAgainstOrd0.Score(1);
-                var scorerAgainstOrd2 = ss.Scorer();
+                var scorerAgainstOrd2 = ss.GetScorer();
                 scorerAgainstOrd2.SetScoringOrdinal(2);
                 var scoreAgain = scorerAgainstOrd0.Score(1);
                 AssertThat(scoreAgain, EqualTo(firstScore));
@@ -200,7 +200,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(byte)))
+                if (Asserts.Enabled && !(@in.Length == (long)dims * size * sizeof(byte)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
                 foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
@@ -234,7 +234,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.Default))
             {
-                if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(float)))
+                if (Asserts.Enabled && !(@in.Length == (long)dims * size * sizeof(float)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
                 foreach (var sim in ListUtils.Of(VectorSimilarityFunction.Cosine, VectorSimilarityFunction.DotProduct, VectorSimilarityFunction.Euclidean, VectorSimilarityFunction.MaximumInnerProduct))
                 {
@@ -270,10 +270,10 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     internal virtual void AssertBulkEqualsNonBulk(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
-        int dims = values.Dimension();
-        int size = values.Size();
+        int dims = values.Dimension;
+        int size = values.Count;
         float delta = 1E-3F * size;
-        var scorer = values.GetEncoding() == VectorEncoding.Byte ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
+        var scorer = values.Encoding == VectorEncoding.Byte ? flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomByteVector(dims)) : flatVectorsScorer.GetRandomVectorScorer(sim, values, RandomFloatVector(dims));
         int[] indices = RandomIndices(size);
         float[] expectedScores = new float[size];
         float expectedMaxScore = Float.NegativeInfinity;
@@ -292,12 +292,12 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // score through the supplier/updatableScorer interface
     internal virtual void AssertBulkEqualsNonBulkSupplier(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
-        int size = values.Size();
+        int size = values.Count;
         float delta = 1E-3F * size;
         var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
         foreach (var ss in ListUtils.Of(supplier, supplier.Copy()))
         {
-            var updatableScorer = ss.Scorer();
+            var updatableScorer = ss.GetScorer();
             var targetNode = Random().NextInt(size);
             updatableScorer.SetScoringOrdinal(targetNode);
             int[] indices = RandomIndices(size);
@@ -317,11 +317,11 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // asserts scores against the default scorer.
     internal virtual void AssertScoresAgainstDefaultFlatScorer(KnnVectorValues values, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
-        int size = values.Size();
+        int size = values.Count;
         float delta = 1E-3F * size;
         var targetNode = Random().NextInt(size);
         int[] indices = RandomIndices(size);
-        var defaultScorer = DefaultFlatVectorScorer.Instance.GetRandomVectorScorerSupplier(sim, values).Scorer();
+        var defaultScorer = DefaultFlatVectorScorer.Instance.GetRandomVectorScorerSupplier(sim, values).GetScorer();
         defaultScorer.SetScoringOrdinal(targetNode);
         float[] expectedScores = new float[size];
         float expectedMaxScore = Float.NegativeInfinity;
@@ -334,7 +334,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
         var supplier = flatVectorsScorer.GetRandomVectorScorerSupplier(sim, values);
         foreach (var ss in ListUtils.Of(supplier, supplier.Copy()))
         {
-            var updatableScorer = ss.Scorer();
+            var updatableScorer = ss.GetScorer();
             updatableScorer.SetScoringOrdinal(targetNode);
             float[] bulkScores = new float[size];
             AssertEquals(expectedMaxScore, updatableScorer.BulkScore(indices, bulkScores, size), 0.001);
@@ -372,12 +372,12 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     internal virtual ByteVectorValues ByteVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
-        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length()), dims, flatVectorsScorer, sim);
+        return new OffHeapByteVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("byteValues", 0, @in.Length), dims, flatVectorsScorer, sim);
     }
 
     internal virtual FloatVectorValues FloatVectorValues(int dims, int size, IndexInput @in, VectorSimilarityFunction sim, IFlatVectorsScorer flatVectorsScorer)
     {
-        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length()), dims * sizeof(float), flatVectorsScorer, sim);
+        return new OffHeapFloatVectorValues.DenseOffHeapVectorValues(dims, size, @in.Slice("floatValues", 0, @in.Length), dims * sizeof(float), flatVectorsScorer, sim);
     }
 
     /// <summary>

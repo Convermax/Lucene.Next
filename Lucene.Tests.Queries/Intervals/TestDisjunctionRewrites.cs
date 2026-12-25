@@ -158,13 +158,13 @@ public class TestDisjunctionRewrites : LuceneTestCase
 
     public virtual void TestMaxExtent()
     {
-        AssertEquals(1, Term("a").MaxExtent());
-        AssertEquals(2, Phrase("a", "b").MaxExtent());
-        AssertEquals(3, Or(Term("a"), Phrase("a", "b", "c")).MaxExtent());
-        AssertEquals(int.MaxValue, Intervals.Ordered(Term("a"), Term("b")).MaxExtent());
-        AssertEquals(4, Maxwidth(4, Intervals.Ordered(Term("a"), Term("b"))).MaxExtent());
-        AssertEquals(2, Containing(Phrase("a", "b"), Term("a")).MaxExtent());
-        AssertEquals(int.MaxValue, Intervals.Extend(Intervals.Ordered(Term("a"), Term("b")), 1, 1).MaxExtent());
+        AssertEquals(1, Term("a").MaxExtent);
+        AssertEquals(2, Phrase("a", "b").MaxExtent);
+        AssertEquals(3, Or(Term("a"), Phrase("a", "b", "c")).MaxExtent);
+        AssertEquals(int.MaxValue, Intervals.Ordered(Term("a"), Term("b")).MaxExtent);
+        AssertEquals(4, Maxwidth(4, Intervals.Ordered(Term("a"), Term("b"))).MaxExtent);
+        AssertEquals(2, Containing(Phrase("a", "b"), Term("a")).MaxExtent);
+        AssertEquals(int.MaxValue, Intervals.Extend(Intervals.Ordered(Term("a"), Term("b")), 1, 1).MaxExtent);
     }
 
     public virtual void TestExtendedBeforeIsNotFixedWidth()
@@ -197,32 +197,32 @@ public class TestDisjunctionRewrites : LuceneTestCase
     public virtual void TestExpansionFallsBackToGroupingWhenTooLarge()
     {
         IntervalsSource source = Intervals.Unordered(Or(Term("a"), Term("b"), Term("c")), Or(Term("d"), Term("e"), Term("f")), Ordered(Term("x"), Term("y")));
-        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        int maxClauseCount = IndexSearcher.MaxClauseCount;
         try
         {
-            IndexSearcher.SetMaxClauseCount(4);
+            IndexSearcher.MaxClauseCount = 4;
             // splitting 3 x 3 alternatives would make too many sources, so they stay grouped
             AssertEquals(1, Alternatives(Maxgaps(2, source)));
             AssertEquals(1, Alternatives(Containing(source, Term("x"))));
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+            IndexSearcher.MaxClauseCount = maxClauseCount;
         }
     }
 
     public virtual void TestNestedExpansionFallsBackToGroupingWhenTooLarge()
     {
         IntervalsSource inner = Intervals.Ordered(Or(Term("a"), Term("b"), Term("c")), Or(Term("d"), Term("e"), Term("f")));
-        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        int maxClauseCount = IndexSearcher.MaxClauseCount;
         try
         {
-            IndexSearcher.SetMaxClauseCount(4);
+            IndexSearcher.MaxClauseCount = 4;
             AssertEquals(1, Alternatives(Maxgaps(2, Intervals.Ordered(inner, Term("x")))));
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+            IndexSearcher.MaxClauseCount = maxClauseCount;
         }
     }
 
@@ -230,15 +230,15 @@ public class TestDisjunctionRewrites : LuceneTestCase
     {
         // two groups of alternatives that would each make 4 sources, which is 8 in all
         IntervalsSource source = Intervals.Ordered(Or(Term("a"), Term("b"), Phrase("a", "a"), Phrase("b", "b")), Or(Term("c"), Term("d")));
-        int maxClauseCount = IndexSearcher.GetMaxClauseCount();
+        int maxClauseCount = IndexSearcher.MaxClauseCount;
         try
         {
-            IndexSearcher.SetMaxClauseCount(4);
+            IndexSearcher.MaxClauseCount = 4;
             AssertEquals(2, Alternatives(Containing(source, Term("x"))));
         }
         finally
         {
-            IndexSearcher.SetMaxClauseCount(maxClauseCount);
+            IndexSearcher.MaxClauseCount = maxClauseCount;
         }
     }
 }

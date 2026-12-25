@@ -41,14 +41,14 @@ public class Test2BNumericDocValues : LuceneTestCase
         JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         long expectedValue = 0;
-        foreach (LeafReaderContext context in r.Leaves())
+        foreach (LeafReaderContext context in r.Leaves)
         {
-            LeafReader reader = context.Reader();
+            LeafReader reader = context.Reader;
             NumericDocValues dv = reader.GetNumericDocValues("dv");
-            for (int i = 0; i < reader.MaxDoc(); i++)
+            for (int i = 0; i < reader.MaxDoc; i++)
             {
                 AssertEquals(i, dv.NextDoc());
-                AssertEquals(expectedValue, dv.LongValue());
+                AssertEquals(expectedValue, dv.LongValue);
                 expectedValue++;
             }
         }

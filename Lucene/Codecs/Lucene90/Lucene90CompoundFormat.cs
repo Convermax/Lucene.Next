@@ -71,60 +71,60 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
 
     public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
-        string dataFile = IndexFileNames.SegmentFileName(si.name, "", DataExtension);
-        string entriesFile = IndexFileNames.SegmentFileName(si.name, "", EntriesExtension);
+        string dataFile = IndexFileNames.SegmentFileName(si.Name, "", DataExtension);
+        string entriesFile = IndexFileNames.SegmentFileName(si.Name, "", EntriesExtension);
         using (IndexOutput data = dir.CreateOutput(dataFile, context))
         using (IndexOutput entries = dir.CreateOutput(entriesFile, context))
         {
-            CodecUtil.WriteIndexHeader(data, DataCodec, VersionCurrent, si.GetId(), "");
-            CodecUtil.WriteIndexHeader(entries, EntryCodec, VersionCurrent, si.GetId(), "");
+            CodecUtil.WriteIndexHeader(data, DataCodec, VersionCurrent, si.Id, "");
+            CodecUtil.WriteIndexHeader(entries, EntryCodec, VersionCurrent, si.Id, "");
             WriteCompoundFile(entries, data, dir, si);
             CodecUtil.WriteFooter(data);
             CodecUtil.WriteFooter(entries);
         }
     }
 
-    private record SizedFile(string name, long length)
+    private record SizedFile(string Name, long Length)
     {
     }
 
     private void WriteCompoundFile(IndexOutput entries, IndexOutput data, Directory dir, SegmentInfo si)
     {
         // write number of files
-        int numFiles = si.Files().Count;
+        int numFiles = si.GetFiles().Count;
         entries.WriteVInt(numFiles);
         // first put files in ascending size order so small files fit more likely into one page
         IList<SizedFile> files = new List<SizedFile>(numFiles);
-        foreach (string filename in si.Files())
+        foreach (string filename in si.GetFiles())
         {
-            files.Add(new SizedFile(filename, dir.FileLength(filename)));
+            files.Add(new SizedFile(filename, dir.GetFileLength(filename)));
         }
 
-        files.Sort(Comparator.ComparingLong<SizedFile>(v => v.length));
+        files.Sort(Comparator.ComparingLong<SizedFile>(v => v.Length));
         foreach (SizedFile sizedFile in files)
         {
-            string file = sizedFile.name;
+            string file = sizedFile.Name;
             // align file start offset
             long startOffset = data.AlignFilePointer(AlignmentBytes);
             // write bytes for file
             using (ChecksumIndexInput @in = dir.OpenChecksumInput(file))
             {
                 // just copies the index header, verifying that its id matches what we expect
-                CodecUtil.VerifyAndCopyIndexHeader(@in, data, si.GetId());
+                CodecUtil.VerifyAndCopyIndexHeader(@in, data, si.Id);
                 // copy all bytes except the footer
-                long numBytesToCopy = @in.Length() - CodecUtil.FooterLength() - @in.GetFilePointer();
+                long numBytesToCopy = @in.Length - CodecUtil.FooterLength - @in.FilePointer;
                 data.CopyBytes(@in, numBytesToCopy);
                 // verify footer (checksum) matches for the incoming file we are copying
                 long checksum = CodecUtil.CheckFooter(@in);
                 // this is poached from CodecUtil.writeFooter, but we need to use our own checksum, not
-                // data.getChecksum(), but I think
+                // data.Checksum, but I think
                 // adding a public method to CodecUtil to do that is somewhat dangerous:
                 CodecUtil.WriteBEInt(data, CodecUtil.FooterMagic);
                 CodecUtil.WriteBEInt(data, 0);
                 CodecUtil.WriteBELong(data, checksum);
             }
 
-            long endOffset = data.GetFilePointer();
+            long endOffset = data.FilePointer;
             long length = endOffset - startOffset;
             // write entry for file
             entries.WriteString(IndexFileNames.StripSegmentName(file));

@@ -32,13 +32,13 @@ public abstract class FilteringTokenFilter : TokenFilter
             {
                 if (skippedPositions != 0)
                 {
-                    posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+                    posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
                 }
 
                 return true;
             }
 
-            skippedPositions += posIncrAtt.GetPositionIncrement();
+            skippedPositions += posIncrAtt.PositionIncrement;
         }
 
         // reached EOS -- return false
@@ -54,6 +54,6 @@ public abstract class FilteringTokenFilter : TokenFilter
     public override void End()
     {
         base.End();
-        posIncrAtt.SetPositionIncrement(posIncrAtt.GetPositionIncrement() + skippedPositions);
+        posIncrAtt.PositionIncrement = posIncrAtt.PositionIncrement + skippedPositions;
     }
 }

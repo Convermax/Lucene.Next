@@ -41,15 +41,15 @@ public class LazyDocument
     /// </summary>
     public virtual IIndexableField GetField(FieldInfo fieldInfo)
     {
-        fieldNames.Add(fieldInfo.name);
-        IList<LazyField> values = fields[fieldInfo.number];
+        fieldNames.Add(fieldInfo.Name);
+        IList<LazyField> values = fields[fieldInfo.Number];
         if (null == values)
         {
             values = new List<LazyField>();
-            fields.Put(fieldInfo.number, values);
+            fields.Put(fieldInfo.Number, values);
         }
 
-        LazyField value = new LazyField(this, fieldInfo.name, fieldInfo.number);
+        LazyField value = new LazyField(this, fieldInfo.Name, fieldInfo.Number);
         values.Add(value);
         lock (this)
         {
@@ -75,7 +75,7 @@ public class LazyDocument
             {
                 try
                 {
-                    doc = reader.StoredFields().Document(docID, fieldNames);
+                    doc = reader.GetStoredFields().GetDocument(docID, fieldNames);
                 }
                 catch (IOException ioe)
                 {
@@ -125,10 +125,7 @@ public class LazyDocument
         /// non-private for test only access
         /// </summary>
         /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-        public virtual bool HasBeenLoaded()
-        {
-            return null != realValue;
-        }
+        public virtual bool HasBeenLoaded => null != realValue;
 
         private IIndexableField GetRealValue()
         {
@@ -137,57 +134,33 @@ public class LazyDocument
                 this.pclass.FetchRealValues(name, fieldNum);
             }
 
-            if (Asserts.Enabled && !HasBeenLoaded())
+            if (Asserts.Enabled && !HasBeenLoaded)
                 throw new InvalidOperationException("field value was not lazy loaded");
-            if (Asserts.Enabled && !realValue.Name().Equals(Name()))
-                throw new InvalidOperationException("realvalue name != name: " + realValue.Name() + " != " + Name());
+            if (Asserts.Enabled && !realValue.Name.Equals(Name))
+                throw new InvalidOperationException("realvalue name != name: " + realValue.Name + " != " + Name);
             return realValue;
         }
 
-        public virtual string Name()
+        public virtual string Name => name;
+
+        public virtual BytesRef BinaryValue => GetRealValue().BinaryValue;
+
+        public virtual string StringValue => GetRealValue().StringValue;
+
+        public virtual TextReader ReaderValue => GetRealValue().ReaderValue;
+
+        public virtual Number NumericValue => GetRealValue().NumericValue;
+
+        public virtual IIndexableFieldType FieldType => GetRealValue().FieldType;
+
+        public virtual TokenStream GetTokenStream(Analyzer analyzer, TokenStream reuse)
         {
-            return name;
+            return GetRealValue().GetTokenStream(analyzer, reuse);
         }
 
-        public virtual BytesRef BinaryValue()
-        {
-            return GetRealValue().BinaryValue();
-        }
+        public virtual StoredValue StoredValue => GetRealValue().StoredValue;
 
-        public virtual string StringValue()
-        {
-            return GetRealValue().StringValue();
-        }
-
-        public virtual TextReader ReaderValue()
-        {
-            return GetRealValue().ReaderValue();
-        }
-
-        public virtual Number NumericValue()
-        {
-            return GetRealValue().NumericValue();
-        }
-
-        public virtual IIndexableFieldType FieldType()
-        {
-            return GetRealValue().FieldType();
-        }
-
-        public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
-        {
-            return GetRealValue().TokenStream(analyzer, reuse);
-        }
-
-        public virtual StoredValue StoredValue()
-        {
-            return GetRealValue().StoredValue();
-        }
-
-        public virtual InvertableType? InvertableType()
-        {
-            return GetRealValue().InvertableType();
-        }
+        public virtual InvertableType? InvertableType => GetRealValue().InvertableType;
 
         private readonly LazyDocument pclass;
     }

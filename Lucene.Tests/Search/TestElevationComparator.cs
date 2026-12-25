@@ -27,7 +27,7 @@ public class TestElevationComparator : LuceneTestCase
         reader = DirectoryReader.Open(writer);
         writer.Dispose();
         searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new BM25Similarity());
+        searcher.Similarity = new BM25Similarity();
     }
 
     public override void Dispose()
@@ -55,22 +55,22 @@ public class TestElevationComparator : LuceneTestCase
         newq.Add(GetElevatedQuery(new string[] { "id", "a", "id", "x" }), Occur.Should);
         Sort sort = new Sort(new SortField("id", new ElevationComparatorSource(priority), false), new SortField(null, SortFieldType.Score, reversed));
         TopDocs topDocs = searcher.Search(newq.Build(), new TopFieldCollectorManager(sort, 50, null, int.MaxValue));
-        int nDocsReturned = topDocs.scoreDocs.Length;
+        int nDocsReturned = topDocs.ScoreDocs.Length;
         AssertEquals(4, nDocsReturned);
         // 0 & 3 were elevated
-        AssertEquals(0, topDocs.scoreDocs[0].doc);
-        AssertEquals(3, topDocs.scoreDocs[1].doc);
+        AssertEquals(0, topDocs.ScoreDocs[0].Doc);
+        AssertEquals(3, topDocs.ScoreDocs[1].Doc);
         if (reversed)
         {
-            AssertEquals(1, topDocs.scoreDocs[2].doc);
-            AssertEquals(2, topDocs.scoreDocs[3].doc);
+            AssertEquals(1, topDocs.ScoreDocs[2].Doc);
+            AssertEquals(2, topDocs.ScoreDocs[3].Doc);
         }
         else
         {
-            AssertEquals(2, topDocs.scoreDocs[2].doc);
-            AssertEquals(1, topDocs.scoreDocs[3].doc);
+            AssertEquals(2, topDocs.ScoreDocs[2].Doc);
+            AssertEquals(1, topDocs.ScoreDocs[3].Doc);
         } /*
-     * StoredFields storedFields = searcher.storedFields();
+     * StoredFields storedFields = searcher.GetStoredFields();
      * for (int i = 0; i < nDocsReturned; i++) {
      *   ScoreDoc scoreDoc = topDocs.scoreDocs[i];
      *   ids[i] = scoreDoc.doc;
@@ -140,10 +140,10 @@ internal class ElevationComparatorSource : IFieldComparatorSource
 
         private int DocVal(int doc)
         {
-            SortedDocValues idIndex = DocValues.GetSorted(context.Reader(), this.aclass.fieldname);
+            SortedDocValues idIndex = DocValues.GetSorted(context.Reader, this.aclass.fieldname);
             if (idIndex.Advance(doc) == doc)
             {
-                BytesRef term = idIndex.LookupOrd(idIndex.OrdValue());
+                BytesRef term = idIndex.LookupOrd(idIndex.OrdValue);
                 int? prio = this.pclass.priority.GetValueOrDefaultNullable(term);
                 return prio == null ? 0 : prio.Value;
             }
@@ -204,7 +204,7 @@ internal class ElevationComparatorSource : IFieldComparatorSource
             throw new NotSupportedException();
         }
 
-        public override int Value(int slot)
+        public override int GetValue(int slot)
         {
             return values[slot];
         }

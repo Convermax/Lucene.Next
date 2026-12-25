@@ -49,12 +49,12 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
         int count = AtLeast(10000);
         BytesRef[] values = new BytesRef[count];
         BytesRef scratch = new BytesRef();
-        scratch.length = length;
+        scratch.Length = length;
         FixedLengthBytesRefArray a = new FixedLengthBytesRefArray(length);
         for (int i = 0; i < count; i++)
         {
             BytesRef value = new BytesRef(new byte[length]);
-            Random().NextBytes(value.bytes);
+            Random().NextBytes(value.Bytes);
             values[i] = value;
             a.Append(value);
         }

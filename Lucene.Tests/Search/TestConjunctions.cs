@@ -32,7 +32,7 @@ public class TestConjunctions : LuceneTestCase
         reader = writer.GetReader();
         writer.Dispose();
         searcher = NewSearcher(reader);
-        searcher.SetSimilarity(new RawTFSimilarity());
+        searcher.Similarity = new RawTFSimilarity();
     }
 
     internal static Document Doc(string v1, string v2)
@@ -49,9 +49,9 @@ public class TestConjunctions : LuceneTestCase
         bq.Add(new TermQuery(new Term(F1, "nutch")), Occur.Must);
         bq.Add(new TermQuery(new Term(F2, "is")), Occur.Must);
         TopDocs td = searcher.Search(bq.Build(), 3);
-        AssertEquals(1, td.totalHits.value);
+        AssertEquals(1, td.TotalHits.Value);
         // f1:nutch + f2:is + f2:is
-        AssertEquals(3F, td.scoreDocs[0].score, 0.001F);
+        AssertEquals(3F, td.ScoreDocs[0].Score, 0.001F);
     }
 
     public override void Dispose()
@@ -101,17 +101,17 @@ public class TestConjunctions : LuceneTestCase
         internal readonly AtomicBoolean setScorerCalled = new AtomicBoolean(false);
         public virtual void SetWeight(Weight weight)
         {
-            BooleanQuery query = (BooleanQuery)weight.GetQuery();
-            IList<BooleanClause> clauseList = query.Clauses();
+            BooleanQuery query = (BooleanQuery)weight.Query;
+            IList<BooleanClause> clauseList = query.Clauses;
             AssertEquals(2, clauseList.Count);
             HashSet<string> terms = new HashSet<string>();
             foreach (BooleanClause clause in clauseList)
             {
-                if (Asserts.Enabled && !(clause.query is TermQuery))
+                if (Asserts.Enabled && !(clause.Query is TermQuery))
                     throw new InvalidOperationException("(clause.Query()isTermQuery)");
-                Term term = ((TermQuery)clause.query).GetTerm();
-                AssertEquals("field", term.Field());
-                terms.Add(term.Text());
+                Term term = ((TermQuery)clause.Query).Term;
+                AssertEquals("field", term.Field);
+                terms.Add(term.Text);
             }
 
             AssertEquals(2, terms.Count);
@@ -130,9 +130,6 @@ public class TestConjunctions : LuceneTestCase
         {
         }
 
-        public override ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public override ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 }

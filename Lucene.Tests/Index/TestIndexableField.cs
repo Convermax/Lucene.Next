@@ -22,66 +22,33 @@ public class TestIndexableField : LuceneTestCase
 
             public bool StoreTermVectors => IndexOptions != IndexOptions.None && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
 
-            public bool StoreTermVectorOffsets()
-            {
-                return StoreTermVectors && this.pclass.counter % 10 != 9;
-            }
+            public bool StoreTermVectorOffsets => StoreTermVectors && this.pclass.counter % 10 != 9;
 
             public bool StoreTermVectorPositions => StoreTermVectors && this.pclass.counter % 10 != 9;
 
-            public bool StoreTermVectorPayloads()
-            {
-                return StoreTermVectors && this.pclass.counter % 10 != 9;
-            }
+            public bool StoreTermVectorPayloads => StoreTermVectors && this.pclass.counter % 10 != 9;
 
             public bool OmitNorms => false;
 
             public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? IndexOptions.None : IndexOptions.DocsAndFreqsAndPositions;
 
-            public DocValuesType DocValuesType()
-            {
-                return Index.DocValuesType.None;
-            }
+            public DocValuesType DocValuesType => Index.DocValuesType.None;
 
-            public DocValuesSkipIndexType DocValuesSkipIndexType()
-            {
-                return Index.DocValuesSkipIndexType.None;
-            }
+            public DocValuesSkipIndexType DocValuesSkipIndexType => Index.DocValuesSkipIndexType.None;
 
-            public int PointDimensionCount()
-            {
-                return 0;
-            }
+            public int PointDimensionCount => 0;
 
-            public int PointIndexDimensionCount()
-            {
-                return 0;
-            }
+            public int PointIndexDimensionCount => 0;
 
-            public int PointNumBytes()
-            {
-                return 0;
-            }
+            public int PointNumBytes => 0;
 
-            public int VectorDimension()
-            {
-                return 0;
-            }
+            public int VectorDimension => 0;
 
-            public VectorEncoding VectorEncoding()
-            {
-                return Index.VectorEncoding.Float32;
-            }
+            public VectorEncoding VectorEncoding => Index.VectorEncoding.Float32;
 
-            public VectorSimilarityFunction VectorSimilarityFunction()
-            {
-                return Index.VectorSimilarityFunction.Euclidean;
-            }
+            public VectorSimilarityFunction VectorSimilarityFunction => Index.VectorSimilarityFunction.Euclidean;
 
-            public Dictionary<string, string> GetAttributes()
-            {
-                return null;
-            }
+            public Dictionary<string, string> Attributes => null;
 
             private readonly MyField pclass;
             public AnonymousIndexableFieldType(MyField pclass)
@@ -96,89 +63,89 @@ public class TestIndexableField : LuceneTestCase
             fieldType = new AnonymousIndexableFieldType(this);
         }
 
-        public virtual string Name()
-        {
-            return "f" + counter;
-        }
+        public virtual string Name => "f" + counter;
 
-        public virtual BytesRef BinaryValue()
+        public virtual BytesRef BinaryValue
         {
-            if ((counter % 10) == 3)
+            get
             {
-                byte[] bytes = new byte[10];
-                for (int idx = 0; idx < bytes.Length; idx++)
+                if ((counter % 10) == 3)
                 {
-                    bytes[idx] = (byte)(counter + idx);
+                    byte[] bytes = new byte[10];
+                    for (int idx = 0; idx < bytes.Length; idx++)
+                    {
+                        bytes[idx] = (byte)(counter + idx);
+                    }
+
+                    return NewBytesRef(bytes, 0, bytes.Length);
                 }
-
-                return NewBytesRef(bytes, 0, bytes.Length);
-            }
-            else
-            {
-                return null;
+                else
+                {
+                    return null;
+                }
             }
         }
 
-        public virtual string StringValue()
+        public virtual string StringValue
         {
-            int fieldID = counter % 10;
-            if (fieldID != 3 && fieldID != 7)
+            get
             {
-                return "text " + counter;
-            }
-            else
-            {
-                return null;
-            }
-        }
-
-        public virtual TextReader ReaderValue()
-        {
-            if (counter % 10 == 7)
-            {
-                return new StringReader("text " + counter);
-            }
-            else
-            {
-                return null;
+                int fieldID = counter % 10;
+                if (fieldID != 3 && fieldID != 7)
+                {
+                    return "text " + counter;
+                }
+                else
+                {
+                    return null;
+                }
             }
         }
 
-        public virtual Number NumericValue()
+        public virtual TextReader ReaderValue
         {
-            return null;
-        }
-
-        public virtual IIndexableFieldType FieldType()
-        {
-            return fieldType;
-        }
-
-        public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream previous)
-        {
-            return ReaderValue() != null ? analyzer.TokenStream(Name(), ReaderValue()) : analyzer.TokenStream(Name(), new StringReader(StringValue()));
-        }
-
-        public virtual StoredValue StoredValue()
-        {
-            if (StringValue() != null)
+            get
             {
-                return new StoredValue(StringValue());
-            }
-            else if (BinaryValue() != null)
-            {
-                return new StoredValue(BinaryValue());
-            }
-            else
-            {
-                return null;
+                if (counter % 10 == 7)
+                {
+                    return new StringReader("text " + counter);
+                }
+                else
+                {
+                    return null;
+                }
             }
         }
 
-        public virtual InvertableType? InvertableType()
+        public virtual Number NumericValue => null;
+
+        public virtual IIndexableFieldType FieldType => fieldType;
+
+        public virtual TokenStream GetTokenStream(Analyzer analyzer, TokenStream previous)
         {
-            return Documents.InvertableType.TokenStream;
+            return ReaderValue != null ? analyzer.GetTokenStream(Name, ReaderValue) : analyzer.GetTokenStream(Name, new StringReader(StringValue));
         }
+
+        public virtual StoredValue StoredValue
+        {
+            get
+            {
+                if (StringValue != null)
+                {
+                    return new StoredValue(StringValue);
+                }
+                else if (BinaryValue != null)
+                {
+                    return new StoredValue(BinaryValue);
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public virtual InvertableType? InvertableType => Documents.InvertableType.TokenStream;
     }
 
     // Silly test showing how to index documents w/o using Lucene's core
@@ -214,8 +181,8 @@ public class TestIndexableField : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
-        StoredFields storedFields = s.StoredFields();
-        TermVectors termVectors = r.TermVectors();
+        StoredFields storedFields = s.GetStoredFields();
+        TermVectors termVectors = r.GetTermVectors();
         int counter = 0;
         for (int id = 0; id < NUM_DOCS; id++)
         {
@@ -225,9 +192,9 @@ public class TestIndexableField : LuceneTestCase
             }
 
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
-            AssertEquals(1, hits.totalHits.value);
-            int docID = hits.scoreDocs[0].doc;
-            Document doc = storedFields.Document(docID);
+            AssertEquals(1, hits.TotalHits.Value);
+            int docID = hits.ScoreDocs[0].Doc;
+            Document doc = storedFields.GetDocument(docID);
             int endCounter = counter + fieldsPerDoc[id];
             while (counter < endCounter)
             {
@@ -254,19 +221,19 @@ public class TestIndexableField : LuceneTestCase
                     if (binary)
                     {
                         AssertNotNull("doc " + id + " doesn't have field f" + counter, f);
-                        BytesRef b = f.BinaryValue();
+                        BytesRef b = f.BinaryValue;
                         AssertNotNull(b);
-                        AssertEquals(10, b.length);
+                        AssertEquals(10, b.Length);
                         for (int idx = 0; idx < 10; idx++)
                         {
-                            AssertEquals((byte)(idx + counter), b.bytes[b.offset + idx]);
+                            AssertEquals((byte)(idx + counter), b.Bytes[b.Offset + idx]);
                         }
                     }
                     else
                     {
                         if (Asserts.Enabled && !(stringValue != null))
                             throw new InvalidOperationException("stringValue!=null");
-                        AssertEquals(stringValue, f.StringValue());
+                        AssertEquals(stringValue, f.StringValue);
                     }
                 }
 
@@ -275,41 +242,41 @@ public class TestIndexableField : LuceneTestCase
                     bool tv = counter % 2 == 1 && fieldID != 9;
                     if (tv)
                     {
-                        Terms tfv = termVectors[docID].Terms(name);
+                        Terms tfv = termVectors[docID].GetTerms(name);
                         AssertNotNull(tfv);
-                        TermsEnum termsEnum = tfv.GetEnumerator();
+                        TermsEnum termsEnum = tfv.GetIterator();
                         AssertEquals(NewBytesRef("" + counter), termsEnum.Next());
-                        AssertEquals(1, termsEnum.TotalTermFreq());
-                        PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.All);
+                        AssertEquals(1, termsEnum.TotalTermFreq);
+                        PostingsEnum dpEnum = termsEnum.GetPostings(null, PostingsEnum.All);
                         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
-                        AssertEquals(1, dpEnum.Freq());
+                        AssertEquals(1, dpEnum.Freq);
                         AssertEquals(1, dpEnum.NextPosition());
                         AssertEquals(NewBytesRef("text"), termsEnum.Next());
-                        AssertEquals(1, termsEnum.TotalTermFreq());
-                        dpEnum = termsEnum.Postings(dpEnum, PostingsEnum.All);
+                        AssertEquals(1, termsEnum.TotalTermFreq);
+                        dpEnum = termsEnum.GetPostings(dpEnum, PostingsEnum.All);
                         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NoMoreDocs);
-                        AssertEquals(1, dpEnum.Freq());
+                        AssertEquals(1, dpEnum.Freq);
                         AssertEquals(0, dpEnum.NextPosition());
                         AssertNull(termsEnum.Next()); // TODO: offsets
                     }
                     else
                     {
                         Fields vectors = termVectors[docID];
-                        AssertTrue(vectors == null || vectors.Terms(name) == null);
+                        AssertTrue(vectors == null || vectors.GetTerms(name) == null);
                     }
 
                     BooleanQuery.Builder bq = new BooleanQuery.Builder();
                     bq.Add(new TermQuery(new Term("id", "" + id)), Occur.Must);
                     bq.Add(new TermQuery(new Term(name, "text")), Occur.Must);
                     TopDocs hits2 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits2.totalHits.value);
-                    AssertEquals(docID, hits2.scoreDocs[0].doc);
+                    AssertEquals(1, hits2.TotalHits.Value);
+                    AssertEquals(docID, hits2.ScoreDocs[0].Doc);
                     bq = new BooleanQuery.Builder();
                     bq.Add(new TermQuery(new Term("id", "" + id)), Occur.Must);
                     bq.Add(new TermQuery(new Term(name, "" + counter)), Occur.Must);
                     TopDocs hits3 = s.Search(bq.Build(), 1);
-                    AssertEquals(1, hits3.totalHits.value);
-                    AssertEquals(docID, hits3.scoreDocs[0].doc);
+                    AssertEquals(1, hits3.TotalHits.Value);
+                    AssertEquals(docID, hits3.ScoreDocs[0].Doc);
                 }
 
                 counter++;
@@ -381,53 +348,35 @@ public class TestIndexableField : LuceneTestCase
 
     private class CustomField : IIndexableField
     {
-        public virtual BytesRef BinaryValue()
+        public virtual BytesRef BinaryValue => null;
+
+        public virtual string StringValue => "foobar";
+
+        public virtual TextReader ReaderValue => null;
+
+        public virtual Number NumericValue => null;
+
+        public virtual string Name => "field";
+
+        public virtual TokenStream GetTokenStream(Analyzer a, TokenStream reuse)
         {
             return null;
         }
 
-        public virtual string StringValue()
+        public virtual IIndexableFieldType FieldType
         {
-            return "foobar";
+            get
+            {
+                FieldType ft = new FieldType(StoredField.Type);
+                ft.SetStoreTermVectors(true);
+                ft.Freeze();
+                return ft;
+            }
         }
 
-        public virtual TextReader ReaderValue()
-        {
-            return null;
-        }
+        public virtual StoredValue StoredValue => null;
 
-        public virtual Number NumericValue()
-        {
-            return null;
-        }
-
-        public virtual string Name()
-        {
-            return "field";
-        }
-
-        public virtual TokenStream TokenStream(Analyzer a, TokenStream reuse)
-        {
-            return null;
-        }
-
-        public virtual IIndexableFieldType FieldType()
-        {
-            FieldType ft = new FieldType(StoredField.Type);
-            ft.SetStoreTermVectors(true);
-            ft.Freeze();
-            return ft;
-        }
-
-        public virtual StoredValue StoredValue()
-        {
-            return null;
-        }
-
-        public virtual InvertableType? InvertableType()
-        {
-            return Documents.InvertableType.TokenStream;
-        }
+        public virtual InvertableType? InvertableType => Documents.InvertableType.TokenStream;
     }
 
     // LUCENE-5611

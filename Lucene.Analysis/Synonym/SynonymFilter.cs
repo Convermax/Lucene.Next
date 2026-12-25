@@ -129,15 +129,9 @@ public sealed class SynonymFilter : TokenFilter
             return result.Get();
         }
 
-        public virtual int GetLastEndOffset()
-        {
-            return lastEndOffset;
-        }
+        public virtual int LastEndOffset => lastEndOffset;
 
-        public virtual int GetLastPosLength()
-        {
-            return lastPosLength;
-        }
+        public virtual int LastPosLength => lastPosLength;
 
         public virtual void Add(char[] output, int offset, int len, int endOffset, int posLength)
         {
@@ -204,7 +198,7 @@ public sealed class SynonymFilter : TokenFilter
         offsetAtt = AddAttribute<IOffsetAttribute>(typeof(IOffsetAttribute));
         this.synonyms = synonyms;
         this.ignoreCase = ignoreCase;
-        this.fst = synonyms.fst;
+        this.fst = synonyms.Fst;
         if (fst == null)
         {
             throw new ArgumentException("fst must be non-null");
@@ -214,7 +208,7 @@ public sealed class SynonymFilter : TokenFilter
         // Must be 1+ so that when roll buffer is at full
         // lookahead we can distinguish this full buffer from
         // the empty buffer:
-        rollBufferSize = 1 + synonyms.maxHorizontalContext;
+        rollBufferSize = 1 + synonyms.MaxHorizontalContext;
         futureInputs = new PendingInput[rollBufferSize];
         futureOutputs = new PendingOutputs[rollBufferSize];
         for (int pos = 0; pos < rollBufferSize; pos++)
@@ -260,9 +254,9 @@ public sealed class SynonymFilter : TokenFilter
         BytesRef matchOutput = null;
         int matchInputLength = 0;
         int matchEndOffset = -1;
-        BytesRef pendingOutput = fst.outputs.GetNoOutput();
+        BytesRef pendingOutput = fst.Outputs.NoOutput;
         fst.GetFirstArc(scratchArc);
-        if (Asserts.Enabled && !(scratchArc.Output() == fst.outputs.GetNoOutput()))
+        if (Asserts.Enabled && !(scratchArc.Output == fst.Outputs.NoOutput))
             throw new InvalidOperationException("scratchArc.Output()==fst.outputs.GetNoOutput()");
         int tokenCount = 0;
         while (true)
@@ -291,8 +285,8 @@ public sealed class SynonymFilter : TokenFilter
                         buffer = termAtt.Buffer;
                         bufferLen = termAtt.Length;
                         PendingInput input = futureInputs[nextWrite];
-                        lastStartOffset = input.startOffset = offsetAtt.StartOffset();
-                        lastEndOffset = input.endOffset = offsetAtt.EndOffset();
+                        lastStartOffset = input.startOffset = offsetAtt.StartOffset;
+                        lastEndOffset = input.endOffset = offsetAtt.EndOffset;
                         inputEndOffset = input.endOffset;
                         // System.out.println("  new token=" + new String(buffer, 0, bufferLen));
                         if (nextRead != nextWrite)
@@ -316,8 +310,8 @@ public sealed class SynonymFilter : TokenFilter
             else
             {
                 // Still in our lookahead
-                buffer = futureInputs[curNextRead].term.Chars();
-                bufferLen = futureInputs[curNextRead].term.Length();
+                buffer = futureInputs[curNextRead].term.Chars;
+                bufferLen = futureInputs[curNextRead].term.Length;
                 inputEndOffset = futureInputs[curNextRead].endOffset; // System.out.println("  old token=" + new String(buffer, 0, bufferLen));
             }
 
@@ -334,7 +328,7 @@ public sealed class SynonymFilter : TokenFilter
                 }
 
                 // Accum the output
-                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                pendingOutput = fst.Outputs.Add(pendingOutput, scratchArc.Output);
                 // System.out.println("    char=" + buffer[bufUpto] + " output=" + pendingOutput + "
                 // arc.output=" + scratchArc.output);
                 bufUpto += Character.CharCount(codePoint);
@@ -342,9 +336,9 @@ public sealed class SynonymFilter : TokenFilter
 
             // OK, entire token matched; now see if this is a final
             // state:
-            if (scratchArc.IsFinal())
+            if (scratchArc.IsFinal)
             {
-                matchOutput = fst.outputs.Add(pendingOutput, scratchArc.NextFinalOutput());
+                matchOutput = fst.Outputs.Add(pendingOutput, scratchArc.NextFinalOutput);
                 matchInputLength = tokenCount;
                 matchEndOffset = inputEndOffset; // System.out.println("  found matchLength=" + matchInputLength + " output=" + matchOutput);
             }
@@ -362,7 +356,7 @@ public sealed class SynonymFilter : TokenFilter
             {
                 // More matching is possible -- accum the output (if
                 // any) of the WORD_SEP arc:
-                pendingOutput = fst.outputs.Add(pendingOutput, scratchArc.Output());
+                pendingOutput = fst.Outputs.Add(pendingOutput, scratchArc.Output);
                 if (nextRead == nextWrite)
                 {
                     Capture();
@@ -403,18 +397,18 @@ public sealed class SynonymFilter : TokenFilter
     // Interleaves all output tokens onto the futureOutputs:
     private void AddOutput(BytesRef bytes, int matchInputLength, int matchEndOffset)
     {
-        bytesReader.Reset(bytes.bytes, bytes.offset, bytes.length);
+        bytesReader.Reset(bytes.Bytes, bytes.Offset, bytes.Length);
         int code = bytesReader.ReadVInt();
         bool keepOrig = (code & 0x1) == 0;
         int count = code >>> 1;
         // System.out.println("  addOutput count=" + count + " keepOrig=" + keepOrig);
         for (int outputIDX = 0; outputIDX < count; outputIDX++)
         {
-            synonyms.words.Get(bytesReader.ReadVInt(), scratchBytes);
+            synonyms.Words.Get(bytesReader.ReadVInt(), scratchBytes);
             // System.out.println("    outIDX=" + outputIDX + " bytes=" + scratchBytes.length);
             scratchChars.CopyUTF8Bytes(scratchBytes);
             int lastStart = 0;
-            int chEnd = lastStart + scratchChars.Length();
+            int chEnd = lastStart + scratchChars.Length;
             int outputUpto = nextRead;
             for (int chIDX = lastStart; chIDX <= chEnd; chIDX++)
             {
@@ -446,7 +440,7 @@ public sealed class SynonymFilter : TokenFilter
                         posLen = 1;
                     }
 
-                    futureOutputs[outputUpto].Add(scratchChars.Chars(), lastStart, outputLen, endOffset, posLen);
+                    futureOutputs[outputUpto].Add(scratchChars.Chars, lastStart, outputLen, endOffset, posLen);
                     // System.out.println("      " + new String(scratchChars.chars, lastStart, outputLen) + "
                     // outputUpto=" + outputUpto);
                     lastStart = 1 + chIDX;
@@ -482,10 +476,7 @@ public sealed class SynonymFilter : TokenFilter
     }
 
     // for testing
-    internal int GetCaptureCount()
-    {
-        return captureCount;
-    }
+    internal int CaptureCount => captureCount;
 
     public override bool IncrementToken()
     {
@@ -539,17 +530,17 @@ public sealed class SynonymFilter : TokenFilter
                     int posIncr = outputs.posIncr;
                     CharsRef output = outputs.PullNext();
                     ClearAttributes();
-                    termAtt.CopyBuffer(output.chars, output.offset, output.length);
-                    typeAtt.SetType(TypeSynonym);
-                    int endOffset = outputs.GetLastEndOffset();
+                    termAtt.CopyBuffer(output.Chars, output.Offset, output.Length);
+                    typeAtt.Type = TypeSynonym;
+                    int endOffset = outputs.LastEndOffset;
                     if (endOffset == -1)
                     {
                         endOffset = input.endOffset;
                     }
 
                     offsetAtt.SetOffset(input.startOffset, endOffset);
-                    posIncrAtt.SetPositionIncrement(posIncr);
-                    posLenAtt.SetPositionLength(outputs.GetLastPosLength());
+                    posIncrAtt.PositionIncrement = posIncr;
+                    posLenAtt.PositionLength = outputs.LastPosLength;
                     if (outputs.count == 0)
                     {
                         // Done with the buffered input and all outputs at
@@ -589,10 +580,10 @@ public sealed class SynonymFilter : TokenFilter
                     ClearAttributes();
                     // Keep offset from last input token:
                     offsetAtt.SetOffset(lastStartOffset, lastEndOffset);
-                    termAtt.CopyBuffer(output.chars, output.offset, output.length);
-                    typeAtt.SetType(TypeSynonym);
+                    termAtt.CopyBuffer(output.Chars, output.Offset, output.Length);
+                    typeAtt.Type = TypeSynonym;
                     // System.out.println("  set posIncr=" + outputs.posIncr + " outputs=" + outputs);
-                    posIncrAtt.SetPositionIncrement(posIncr);
+                    posIncrAtt.PositionIncrement = posIncr;
                     // System.out.println("  return token=" + termAtt.toString());
                     return true;
                 }

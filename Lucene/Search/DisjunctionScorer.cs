@@ -27,12 +27,12 @@ internal abstract class DisjunctionScorer : Scorer
         foreach (Scorer scorer in subScorers)
         {
             DisiWrapper w = new DisiWrapper(scorer, false);
-            long costWeight = (w.cost <= 1) ? 1 : w.cost;
+            long costWeight = (w.Cost <= 1) ? 1 : w.Cost;
             sumApproxCost += costWeight;
-            if (w.twoPhaseView != null)
+            if (w.TwoPhaseView != null)
             {
                 hasApproximation = true;
-                sumMatchCost += w.matchCost * costWeight;
+                sumMatchCost += w.MatchCost * costWeight;
             }
 
             wrappers.Add(w);
@@ -51,7 +51,7 @@ internal abstract class DisjunctionScorer : Scorer
         }
     }
 
-    public override DocIdSetIterator GetEnumerator()
+    public override DocIdSetIterator GetIterator()
     {
         if (twoPhase != null)
         {
@@ -63,7 +63,7 @@ internal abstract class DisjunctionScorer : Scorer
         }
     }
 
-    public override TwoPhaseIterator TwoPhaseIterator()
+    public override TwoPhaseIterator GetTwoPhaseIterator()
     {
         return twoPhase;
     }
@@ -80,7 +80,7 @@ internal abstract class DisjunctionScorer : Scorer
         {
             this.pclass = pclass;
             this.matchCost = matchCost;
-            unverifiedMatches = PriorityQueue<DisiWrapper>.UsingComparator(this.pclass.numClauses, IFloatComparator.Comparing<DisiWrapper>((d) => d.matchCost));
+            unverifiedMatches = PriorityQueue<DisiWrapper>.UsingComparator(this.pclass.numClauses, IFloatComparator.Comparing<DisiWrapper>((d) => d.MatchCost));
         }
 
         internal virtual DisiWrapper GetSubMatches()
@@ -88,9 +88,9 @@ internal abstract class DisjunctionScorer : Scorer
             // iteration order does not matter
             foreach (DisiWrapper w in unverifiedMatches)
             {
-                if (w.twoPhaseView.Matches())
+                if (w.TwoPhaseView.Matches())
                 {
-                    w.next = verifiedMatches;
+                    w.Next = verifiedMatches;
                     verifiedMatches = w;
                 }
             }
@@ -103,10 +103,10 @@ internal abstract class DisjunctionScorer : Scorer
 
         private bool AssertVerifiedMatchesApproximationDocID()
         {
-            int docID = this.pclass.DocID();
-            for (DisiWrapper w = verifiedMatches; w != null; w = w.next)
+            int docID = this.pclass.DocID;
+            for (DisiWrapper w = verifiedMatches; w != null; w = w.Next)
             {
-                if (w.doc != docID)
+                if (w.Doc != docID)
                 {
                     return false;
                 }
@@ -119,13 +119,13 @@ internal abstract class DisjunctionScorer : Scorer
         {
             verifiedMatches = null;
             unverifiedMatches.Clear();
-            for (DisiWrapper w = this.pclass.approximation.TopList(); w != null;)
+            for (DisiWrapper w = this.pclass.approximation.GetTopList(); w != null;)
             {
-                DisiWrapper next = w.next;
-                if (w.twoPhaseView == null)
+                DisiWrapper next = w.Next;
+                if (w.TwoPhaseView == null)
                 {
                     // implicitly verified, move it to verifiedMatches
-                    w.next = verifiedMatches;
+                    w.Next = verifiedMatches;
                     verifiedMatches = w;
                     if (this.pclass.needsScores == false)
                     {
@@ -148,12 +148,12 @@ internal abstract class DisjunctionScorer : Scorer
 
             // verify subs that have an two-phase iterator
             // least-costly ones first
-            while (unverifiedMatches.Size() > 0)
+            while (unverifiedMatches.Count > 0)
             {
                 DisiWrapper w = unverifiedMatches.Pop();
-                if (w.twoPhaseView.Matches())
+                if (w.TwoPhaseView.Matches())
                 {
-                    w.next = null;
+                    w.Next = null;
                     verifiedMatches = w;
                     return true;
                 }
@@ -162,24 +162,18 @@ internal abstract class DisjunctionScorer : Scorer
             return false;
         }
 
-        public override float MatchCost()
-        {
-            return matchCost;
-        }
+        public override float MatchCost => matchCost;
 
         private readonly DisjunctionScorer pclass;
     }
 
-    public override int DocID()
-    {
-        return approximation.DocID();
-    }
+    public override int DocID => approximation.DocID;
 
     internal virtual DisiWrapper GetSubMatches()
     {
         if (twoPhase == null)
         {
-            return approximation.TopList();
+            return approximation.GetTopList();
         }
         else
         {
@@ -199,9 +193,9 @@ internal abstract class DisjunctionScorer : Scorer
     public override ICollection<ChildScorable> GetChildren()
     {
         List<ChildScorable> children = new List<ChildScorable>();
-        for (DisiWrapper scorer = GetSubMatches(); scorer != null; scorer = scorer.next)
+        for (DisiWrapper scorer = GetSubMatches(); scorer != null; scorer = scorer.Next)
         {
-            children.Add(new ChildScorable(scorer.scorer, "SHOULD"));
+            children.Add(new ChildScorable(scorer.Scorer, "SHOULD"));
         }
 
         return children;

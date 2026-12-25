@@ -31,9 +31,9 @@ public class UniformSplitTerms : Terms
     {
         if (Asserts.Enabled && !(fieldMetadata != null))
             throw new InvalidOperationException("fieldMetadata!=null");
-        if (Asserts.Enabled && !(fieldMetadata.GetFieldInfo() != null))
+        if (Asserts.Enabled && !(fieldMetadata.FieldInfo != null))
             throw new InvalidOperationException("fieldMetadata.GetFieldInfo()!=null");
-        if (Asserts.Enabled && !(fieldMetadata.GetLastTerm() != null))
+        if (Asserts.Enabled && !(fieldMetadata.LastTerm != null))
             throw new InvalidOperationException("fieldMetadata.GetLastTerm()!=null");
         if (Asserts.Enabled && !(dictionaryBrowserSupplier != null))
             throw new InvalidOperationException("dictionaryBrowserSupplier!=null");
@@ -44,7 +44,7 @@ public class UniformSplitTerms : Terms
         this.dictionaryBrowserSupplier = dictionaryBrowserSupplier;
     }
 
-    public override TermsEnum GetEnumerator()
+    public override TermsEnum GetIterator()
     {
         return new BlockReader(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder);
     }
@@ -58,54 +58,27 @@ public class UniformSplitTerms : Terms
     protected virtual void CheckIntersectAutomatonType(CompiledAutomaton automaton)
     {
         // This check is consistent with other impls and precondition stated in javadoc.
-        if (automaton.type != CompiledAutomaton.AutomatonType.Normal)
+        if (automaton.Type != CompiledAutomaton.AutomatonType.Normal)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
         }
     }
 
-    public override BytesRef GetMax()
-    {
-        return fieldMetadata.GetLastTerm();
-    }
+    public override BytesRef Max => fieldMetadata.LastTerm;
 
-    public override long Size()
-    {
-        return fieldMetadata.GetNumTerms();
-    }
+    public override long Count => fieldMetadata.NumTerms;
 
-    public override long GetSumTotalTermFreq()
-    {
-        return fieldMetadata.GetSumTotalTermFreq();
-    }
+    public override long SumTotalTermFreq => fieldMetadata.SumTotalTermFreq;
 
-    public override long GetSumDocFreq()
-    {
-        return fieldMetadata.GetSumDocFreq();
-    }
+    public override long SumDocFreq => fieldMetadata.SumDocFreq;
 
-    public override int GetDocCount()
-    {
-        return fieldMetadata.GetDocCount();
-    }
+    public override int DocCount => fieldMetadata.DocCount;
 
-    public override bool HasFreqs()
-    {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-    }
+    public override bool HasFreqs => fieldMetadata.FieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-    public override bool HasOffsets()
-    {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-    }
+    public override bool HasOffsets => fieldMetadata.FieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-    public override bool HasPositions()
-    {
-        return fieldMetadata.GetFieldInfo().GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-    }
+    public override bool HasPositions => fieldMetadata.FieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-    public override bool HasPayloads()
-    {
-        return fieldMetadata.GetFieldInfo().HasPayloads();
-    }
+    public override bool HasPayloads => fieldMetadata.FieldInfo.HasPayloads;
 }

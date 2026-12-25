@@ -19,7 +19,7 @@ namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 public interface IValueQueryNode<T> : IQueryNode
 {
     void SetValue(T value);
-    T GetValue();
+    T Value { get; }
     /// <summary>
     /// <para>
     /// This method is used to get the value converted to <see cref="string"/> and escaped using the given

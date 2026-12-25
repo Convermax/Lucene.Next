@@ -7,27 +7,27 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestStr()
     {
         MutableValueStr xxx = new MutableValueStr();
-        if (Asserts.Enabled && !xxx.value.Get().Equals(new BytesRef()))
+        if (Asserts.Enabled && !xxx.Value.Get().Equals(new BytesRef()))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueStr yyy = new MutableValueStr();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value.Clear();
-        xxx.value.CopyChars(CharBuffer.Wrap("zzz"));
-        xxx.exists = true;
+        xxx.Value.Clear();
+        xxx.Value.CopyChars(CharBuffer.Wrap("zzz"));
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value.Clear();
-        yyy.value.CopyChars(CharBuffer.Wrap("aaa"));
-        yyy.exists = true;
+        yyy.Value.Clear();
+        yyy.Value.CopyChars(CharBuffer.Wrap("aaa"));
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));
@@ -35,38 +35,38 @@ public class TestMutableValues : LuceneTestCase
         xxx.Copy(yyy);
         AssertSanity(xxx);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         // but leave bytes alone
-        xxx.value.Clear();
+        xxx.Value.Clear();
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         // but leave bytes alone
-        yyy.value.Clear();
+        yyy.Value.Clear();
         AssertEquality(xxx, yyy);
     }
 
     public virtual void TestDouble()
     {
         MutableValueDouble xxx = new MutableValueDouble();
-        if (Asserts.Enabled && !(xxx.value == 0.0D))
+        if (Asserts.Enabled && !(xxx.Value == 0.0D))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueDouble yyy = new MutableValueDouble();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42.0D;
-        xxx.exists = true;
+        xxx.Value = 42.0D;
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99.0D;
-        yyy.exists = true;
+        yyy.Value = -99.0D;
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));
@@ -79,25 +79,25 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestInt()
     {
         MutableValueInt xxx = new MutableValueInt();
-        if (Asserts.Enabled && !(xxx.value == 0))
+        if (Asserts.Enabled && !(xxx.Value == 0))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueInt yyy = new MutableValueInt();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42;
-        xxx.exists = true;
+        xxx.Value = 42;
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99;
-        yyy.exists = true;
+        yyy.Value = -99;
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));
@@ -110,25 +110,25 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestFloat()
     {
         MutableValueFloat xxx = new MutableValueFloat();
-        if (Asserts.Enabled && !(xxx.value == 0.0F))
+        if (Asserts.Enabled && !(xxx.Value == 0.0F))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueFloat yyy = new MutableValueFloat();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42.0F;
-        xxx.exists = true;
+        xxx.Value = 42.0F;
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99.0F;
-        yyy.exists = true;
+        yyy.Value = -99.0F;
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));
@@ -141,25 +141,25 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestLong()
     {
         MutableValueLong xxx = new MutableValueLong();
-        if (Asserts.Enabled && !(xxx.value == 0L))
+        if (Asserts.Enabled && !(xxx.Value == 0L))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueLong yyy = new MutableValueLong();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = 42L;
-        xxx.exists = true;
+        xxx.Value = 42L;
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = -99L;
-        yyy.exists = true;
+        yyy.Value = -99L;
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));
@@ -172,25 +172,25 @@ public class TestMutableValues : LuceneTestCase
     public virtual void TestBool()
     {
         MutableValueBool xxx = new MutableValueBool();
-        if (Asserts.Enabled && !(xxx.value == false))
+        if (Asserts.Enabled && !(xxx.Value == false))
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
-        if (Asserts.Enabled && !xxx.exists)
+        if (Asserts.Enabled && !xxx.Exists)
             throw new InvalidOperationException("defaults have changed, test utility may not longer be as high");
         AssertSanity(xxx);
         MutableValueBool yyy = new MutableValueBool();
         AssertSanity(yyy);
         AssertEquality(xxx, yyy);
-        xxx.exists = false;
+        xxx.Exists = false;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.exists = false;
+        yyy.Exists = false;
         AssertEquality(xxx, yyy);
-        xxx.value = true;
-        xxx.exists = true;
+        xxx.Value = true;
+        xxx.Exists = true;
         AssertSanity(xxx);
         AssertInEquality(xxx, yyy);
-        yyy.value = false;
-        yyy.exists = true;
+        yyy.Value = false;
+        yyy.Exists = true;
         AssertSanity(yyy);
         AssertInEquality(xxx, yyy);
         AssertTrue(0 < xxx.CompareTo(yyy));

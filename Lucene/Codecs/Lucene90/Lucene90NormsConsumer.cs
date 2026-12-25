@@ -17,13 +17,13 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
     {
         try
         {
-            string dataName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, dataExtension);
-            data = state.directory.CreateOutput(dataName, state.context);
-            CodecUtil.WriteIndexHeader(data, dataCodec, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
-            meta = state.directory.CreateOutput(metaName, state.context);
-            CodecUtil.WriteIndexHeader(meta, metaCodec, VersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
-            maxDoc = state.segmentInfo.MaxDoc();
+            string dataName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, dataExtension);
+            data = state.Directory.CreateOutput(dataName, state.Context);
+            CodecUtil.WriteIndexHeader(data, dataCodec, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            string metaName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, metaExtension);
+            meta = state.Directory.CreateOutput(metaName, state.Context);
+            CodecUtil.WriteIndexHeader(meta, metaCodec, VersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
+            maxDoc = state.SegmentInfo.MaxDoc;
         }
         catch (Exception t)
         {
@@ -75,14 +75,14 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
             numDocsWithValue++;
-            long v = values.LongValue();
+            long v = values.LongValue;
             min = Math.Min(min, v);
             max = Math.Max(max, v);
         }
 
         if (Asserts.Enabled && !(numDocsWithValue <= maxDoc))
             throw new InvalidOperationException("numDocsWithValue<=maxDoc");
-        meta.WriteInt(field.number);
+        meta.WriteInt(field.Number);
         if (numDocsWithValue == 0)
         {
             // docsWithFieldOffset
@@ -107,13 +107,13 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
         else
         {
-            long offset = data.GetFilePointer();
+            long offset = data.FilePointer;
             // docsWithFieldOffset
             meta.WriteLong(offset);
             values = normsProducer.GetNorms(field);
             short jumpTableEntryCount = IndexedDISI.WriteBitSet(values, data, IndexedDISI.DefaultDenseRankPower);
             // docsWithFieldLength
-            meta.WriteLong(data.GetFilePointer() - offset);
+            meta.WriteLong(data.FilePointer - offset);
             meta.WriteShort(jumpTableEntryCount);
             meta.WriteByte(IndexedDISI.DefaultDenseRankPower);
         }
@@ -128,7 +128,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         else
         {
             // normsOffset
-            meta.WriteLong(data.GetFilePointer());
+            meta.WriteLong(data.FilePointer);
             values = normsProducer.GetNorms(field);
             WriteValues(values, numBytesPerValue, data);
         }
@@ -162,7 +162,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
     {
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NoMoreDocs; doc = values.NextDoc())
         {
-            long value = values.LongValue();
+            long value = values.LongValue;
             switch (numBytesPerValue)
             {
                 case 1:

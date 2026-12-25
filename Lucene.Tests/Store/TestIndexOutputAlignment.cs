@@ -60,10 +60,10 @@ public class TestIndexOutputAlignment : LuceneTestCase
                     // write some bytes
                     int length = Random().NextInt(32);
                     @out.WriteBytes(new byte[length], length);
-                    long origPos = @out.GetFilePointer();
+                    long origPos = @out.FilePointer;
                     // align to next boundary
                     long newPos = @out.AlignFilePointer(alignment);
-                    AssertEquals(@out.GetFilePointer(), newPos);
+                    AssertEquals(@out.FilePointer, newPos);
                     AssertTrue("not aligned", newPos % alignment == 0);
                     AssertTrue("newPos >=", newPos >= origPos);
                     AssertTrue("too much added", newPos - origPos < alignment);

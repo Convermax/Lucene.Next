@@ -42,7 +42,7 @@ public class MultiPassIndexSplitter
             throw new IOException("Invalid number of outputs.");
         }
 
-        if (@in == null || @in.NumDocs() < 2)
+        if (@in == null || @in.NumDocs < 2)
         {
             throw new IOException("Not enough documents for splitting");
         }
@@ -52,7 +52,7 @@ public class MultiPassIndexSplitter
         // this way we don't have to preserve original deletions because neither
         // deleteDocument(int) or undeleteAll() is applied to the wrapped input index.
         FakeDeleteIndexReader input = new FakeDeleteIndexReader(@in);
-        int maxDoc = input.MaxDoc();
+        int maxDoc = input.MaxDoc;
         int partLen = maxDoc / numParts;
         for (int i = 0; i < numParts; i++)
         {
@@ -93,7 +93,7 @@ public class MultiPassIndexSplitter
             IndexWriter w = new IndexWriter(outputs[i], new IndexWriterConfig(null).SetOpenMode(OpenMode.Create));
             JavaSystem.Err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
-            IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
+            IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.SequentialSubReadersWrapper;
             // TODO: maybe take List<IR> here?
             w.AddIndexes(sr.ToArray());
             w.Dispose();
@@ -208,12 +208,12 @@ public class MultiPassIndexSplitter
 
         private static FakeDeleteLeafIndexReader[] InitSubReaders(IndexReader reader)
         {
-            IList<LeafReaderContext> leaves = reader.Leaves();
+            IList<LeafReaderContext> leaves = reader.Leaves;
             FakeDeleteLeafIndexReader[] subs = new FakeDeleteLeafIndexReader[leaves.Count];
             int i = 0;
             foreach (LeafReaderContext ctx in leaves)
             {
-                subs[i++] = new FakeDeleteLeafIndexReader(SlowCodecReaderWrapper.Wrap(ctx.Reader()));
+                subs[i++] = new FakeDeleteLeafIndexReader(SlowCodecReaderWrapper.Wrap(ctx.Reader));
             }
 
             return subs;
@@ -221,13 +221,13 @@ public class MultiPassIndexSplitter
 
         public void DeleteDocument(int docID)
         {
-            int i = ReaderIndex(docID);
-            GetSequentialSubReaders()[i].DeleteDocument(docID - ReaderBase(i));
+            int i = GetReaderIndex(docID);
+            SequentialSubReaders[i].DeleteDocument(docID - GetReaderBase(i));
         }
 
         public void UndeleteAll()
         {
-            foreach (FakeDeleteLeafIndexReader r in GetSequentialSubReaders())
+            foreach (FakeDeleteLeafIndexReader r in SequentialSubReaders)
             {
                 r.UndeleteAll();
             }
@@ -237,16 +237,10 @@ public class MultiPassIndexSplitter
         {
         }
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
 
-        internal IReadOnlyList<FakeDeleteLeafIndexReader> GetSequentialSubReadersWrapper()
-        {
-            return GetSequentialSubReaders();
-        } // no need to override numDocs/hasDeletions,
-          // as we pass the subreaders directly to IW.addIndexes().
+        internal IReadOnlyList<FakeDeleteLeafIndexReader> SequentialSubReadersWrapper => SequentialSubReaders; // no need to override numDocs/hasDeletions,
+                                                                                                               // as we pass the subreaders directly to IW.addIndexes().
     }
 
     private sealed class FakeDeleteLeafIndexReader : FilterCodecReader
@@ -258,18 +252,15 @@ public class MultiPassIndexSplitter
             UndeleteAll();
         }
 
-        public override int NumDocs()
-        {
-            return liveDocs.Cardinality();
-        }
+        public override int NumDocs => liveDocs.Cardinality();
 
         public void UndeleteAll()
         {
-            int maxDoc = @in.MaxDoc();
-            liveDocs = new FixedBitSet(@in.MaxDoc());
-            if (@in.HasDeletions())
+            int maxDoc = @in.MaxDoc;
+            liveDocs = new FixedBitSet(@in.MaxDoc);
+            if (@in.HasDeletions)
             {
-                IBits oldLiveDocs = @in.GetLiveDocs();
+                IBits oldLiveDocs = @in.LiveDocs;
                 if (Asserts.Enabled && !(oldLiveDocs != null))
                     throw new InvalidOperationException("oldLiveDocs!=null");
                 // this loop is a little bit ineffective, as Bits has no nextSetBit():
@@ -291,19 +282,10 @@ public class MultiPassIndexSplitter
             liveDocs.Clear(n);
         }
 
-        public override IBits GetLiveDocs()
-        {
-            return liveDocs;
-        }
+        public override IBits LiveDocs => liveDocs;
 
-        public override ICacheHelper GetCoreCacheHelper()
-        {
-            return @in.GetCoreCacheHelper();
-        }
+        public override ICacheHelper CoreCacheHelper => @in.CoreCacheHelper;
 
-        public override ICacheHelper GetReaderCacheHelper()
-        {
-            return null;
-        }
+        public override ICacheHelper ReaderCacheHelper => null;
     }
 }

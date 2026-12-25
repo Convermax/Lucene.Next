@@ -27,7 +27,7 @@ public abstract class PhraseWeight : Weight
 
     protected void Init()
     {
-        this.similarity = searcher.GetSimilarity();
+        this.similarity = searcher.Similarity;
         Similarity.SimScorer stats = GetStats(searcher);
         if (stats == null)
         {
@@ -48,12 +48,12 @@ public abstract class PhraseWeight : Weight
 
     protected abstract Similarity.SimScorer GetStats(IndexSearcher searcher);
     protected abstract PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Similarity.SimScorer scorer, bool exposeOffsets);
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);
         if (matcher == null)
             return null;
-        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader().GetNormValues(field) : null;
+        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader.GetNormValues(field) : null;
         var scorer = new PhraseScorer(matcher, scoreMode, stats, norms);
         return new DefaultScorerSupplier(scorer);
     }
@@ -61,7 +61,7 @@ public abstract class PhraseWeight : Weight
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);
-        if (matcher == null || matcher.Approximation().Advance(doc) != doc)
+        if (matcher == null || matcher.Approximation.Advance(doc) != doc)
         {
             return Explanation.NoMatch("no matching terms");
         }
@@ -79,23 +79,23 @@ public abstract class PhraseWeight : Weight
         }
 
         Explanation freqExplanation = Explanation.Match(freq, "phraseFreq=" + JavaText.Format(freq));
-        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader().GetNormValues(field) : null;
+        NumericDocValues norms = scoreMode.NeedsScores() ? context.Reader.GetNormValues(field) : null;
         long norm = 1L;
         if (norms != null && norms.AdvanceExact(doc))
         {
-            norm = norms.LongValue();
+            norm = norms.LongValue;
         }
 
         Explanation scoreExplanation = stats.Explain(freqExplanation, norm);
-        return Explanation.Match(scoreExplanation.GetValue(), "weight(" + GetQuery() + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
+        return Explanation.Match(scoreExplanation.Value, "weight(" + Query + " in " + doc + ") [" + similarity.GetType().GetSimpleName() + "], result of:", scoreExplanation);
     }
 
-    public override IMatches Matches(LeafReaderContext context, int doc)
+    public override IMatches GetMatches(LeafReaderContext context, int doc)
     {
         return MatchesUtils.ForField(field, () =>
         {
             PhraseMatcher matcher = GetPhraseMatcher(context, stats, true);
-            if (matcher == null || matcher.Approximation().Advance(doc) != doc)
+            if (matcher == null || matcher.Approximation.Advance(doc) != doc)
             {
                 return null;
             }
@@ -123,25 +123,13 @@ public abstract class PhraseWeight : Weight
             return matcher.NextMatch();
         }
 
-        public int StartPosition()
-        {
-            return matcher.StartPosition();
-        }
+        public int StartPosition => matcher.StartPosition;
 
-        public int EndPosition()
-        {
-            return matcher.EndPosition();
-        }
+        public int EndPosition => matcher.EndPosition;
 
-        public int StartOffset()
-        {
-            return matcher.StartOffset();
-        }
+        public int StartOffset => matcher.StartOffset;
 
-        public int EndOffset()
-        {
-            return matcher.EndOffset();
-        }
+        public int EndOffset => matcher.EndOffset;
 
         public IMatchesIterator GetSubMatches()
         {
@@ -149,10 +137,7 @@ public abstract class PhraseWeight : Weight
             return null;
         }
 
-        public Query GetQuery()
-        {
-            return this.pclass.GetQuery();
-        }
+        public Query Query => this.pclass.Query;
 
         private readonly PhraseMatcher matcher;
         public AnonymousMatchesIterator(PhraseWeight pclass, PhraseMatcher matcher)

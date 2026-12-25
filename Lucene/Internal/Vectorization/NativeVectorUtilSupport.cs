@@ -91,10 +91,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
     // (POINTER, INT, INT, INT) -> INT
     private static readonly FunctionDescriptor findNextGEQDesc = FunctionDescriptor.Of(JAVA_INT, Pointer, JAVA_INT, JAVA_INT, JAVA_INT);
     // Method handles
-    private static readonly MethodHandle dotProduct $MH ; private static readonly MethodHandle squareDistance $MH ; private static readonly MethodHandle cosine $MH ; private static readonly MethodHandle dotProductFloat $MH ; private static readonly MethodHandle squareDistanceFloat $MH ; private static readonly MethodHandle cosineFloat $MH ; private static readonly MethodHandle int4SquareDistance $MH ; private static readonly MethodHandle int4SquareDistanceSinglePacked $MH ; private static readonly MethodHandle int4SquareDistanceBothPacked $MH ; private static readonly MethodHandle uint8SquareDistance $MH ; private static readonly MethodHandle uint8DotProduct $MH ; private static readonly MethodHandle int4DotProduct $MH ; private static readonly MethodHandle int4DotProductSinglePacked $MH ; private static readonly MethodHandle int4DotProductBothPacked $MH ; private static readonly MethodHandle int4BitDotProduct $MH ; private static readonly MethodHandle int4DibitDotProduct $MH ; private static readonly MethodHandle minMaxScalarQuantize $MH ; private static readonly MethodHandle recalculateScalarQuantizationOffset $MH ; private static readonly MethodHandle filterByScore $MH ; private static readonly MethodHandle l2normalize $MH ; private static readonly MethodHandle expand8 $MH ; private static readonly MethodHandle findNextGEQ $MH ; public static bool IsLibraryLoaded()
-    {
-        return isLibraryLoaded;
-    }
+    private static readonly MethodHandle dotProduct $MH ; private static readonly MethodHandle squareDistance $MH ; private static readonly MethodHandle cosine $MH ; private static readonly MethodHandle dotProductFloat $MH ; private static readonly MethodHandle squareDistanceFloat $MH ; private static readonly MethodHandle cosineFloat $MH ; private static readonly MethodHandle int4SquareDistance $MH ; private static readonly MethodHandle int4SquareDistanceSinglePacked $MH ; private static readonly MethodHandle int4SquareDistanceBothPacked $MH ; private static readonly MethodHandle uint8SquareDistance $MH ; private static readonly MethodHandle uint8DotProduct $MH ; private static readonly MethodHandle int4DotProduct $MH ; private static readonly MethodHandle int4DotProductSinglePacked $MH ; private static readonly MethodHandle int4DotProductBothPacked $MH ; private static readonly MethodHandle int4BitDotProduct $MH ; private static readonly MethodHandle int4DibitDotProduct $MH ; private static readonly MethodHandle minMaxScalarQuantize $MH ; private static readonly MethodHandle recalculateScalarQuantizationOffset $MH ; private static readonly MethodHandle filterByScore $MH ; private static readonly MethodHandle l2normalize $MH ; private static readonly MethodHandle expand8 $MH ; private static readonly MethodHandle findNextGEQ $MH ; public static bool IsLibraryLoaded => isLibraryLoaded;
 
     static NativeVectorUtilSupport()
     {
@@ -218,7 +215,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
     {
         try
         {
-            return (int)(mh.InvokeExact(a, b, (int)(a.ByteSize())));
+            return (int)(mh.InvokeExact(a, b, (int)(a.ByteSize)));
         }
         catch (Exception ex)
         {
@@ -230,7 +227,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
     {
         try
         {
-            return (long)(mh.InvokeExact(a, b, (int)(a.ByteSize())));
+            return (long)(mh.InvokeExact(a, b, (int)(a.ByteSize)));
         }
         catch (Exception ex)
         {
@@ -242,7 +239,7 @@ internal sealed class NativeVectorUtilSupport : IVectorUtilSupport
     {
         try
         {
-            return (float)(mh.InvokeExact(a, b, (int)(a.ByteSize())));
+            return (float)(mh.InvokeExact(a, b, (int)(a.ByteSize)));
         }
         catch (Exception ex)
         {

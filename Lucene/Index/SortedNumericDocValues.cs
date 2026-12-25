@@ -22,7 +22,7 @@ public abstract class SortedNumericDocValues : DocValuesIterator
     /// Retrieves the number of values for the current document. This must always be greater than zero.
     /// It is illegal to call this method after <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>
-    public abstract int DocValueCount();
+    public abstract int DocValueCount { get; }
     /// <summary>
     /// <para>
     /// Fills a <see cref="FixedBitSet"/> with the doc IDs in <c>[fromDoc, toDoc)</c> whose sorted numeric
@@ -30,7 +30,7 @@ public abstract class SortedNumericDocValues : DocValuesIterator
     /// </para>
     /// <para>
     /// The default implementation falls back to per-doc evaluation via <c>AdvanceExact(int)</c>,
-    /// <see cref="DocValueCount()"/>, and <see cref="NextValue()"/>. Subclasses with random-access storage can
+    /// <see cref="DocValueCount"/>, and <see cref="NextValue()"/>. Subclasses with random-access storage can
     /// override this to avoid per-doc virtual dispatch.
     /// </para>
     /// <para>
@@ -50,7 +50,7 @@ public abstract class SortedNumericDocValues : DocValuesIterator
         {
             if (AdvanceExact(doc))
             {
-                for (int i = 0, count = DocValueCount(); i < count; i++)
+                for (int i = 0, count = DocValueCount; i < count; i++)
                 {
                     long value = NextValue();
                     if (value >= minValue)

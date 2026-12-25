@@ -14,7 +14,7 @@ public class TestLatLonDocValuesPointPointQueries : BaseLatLonDocValueTestCase
     {
         Point point = (Point)o;
         Field[] fields = new Field[1];
-        fields[0] = new LatLonDocValuesField(FieldName, point.GetLat(), point.GetLon());
+        fields[0] = new LatLonDocValuesField(FieldName, point.Lat, point.Lon);
         return fields;
     }
 
@@ -34,10 +34,10 @@ public class TestLatLonDocValuesPointPointQueries : BaseLatLonDocValueTestCase
             Point p = (Point)shape;
             if (queryRelation == QueryRelation.Contains)
             {
-                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == IComponent2D.WithinRelation.Candidate;
+                return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.Lat, p.Lon)) == IComponent2D.WithinRelation.Candidate;
             }
 
-            return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon()));
+            return TestComponentQuery(query, LatLonShape.CreateIndexableFields("dummy", p.Lat, p.Lon));
         }
     }
 

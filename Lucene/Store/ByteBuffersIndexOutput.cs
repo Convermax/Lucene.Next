@@ -33,40 +33,46 @@ public sealed class ByteBuffersIndexOutput : IndexOutput
         }
     }
 
-    public override long GetFilePointer()
+    public override long FilePointer
     {
-        EnsureOpen();
-        return @delegate.Size();
+        get
+        {
+            EnsureOpen();
+            return @delegate.Count;
+        }
     }
 
-    public override long GetChecksum()
+    public override long Checksum
     {
-        EnsureOpen();
-        if (checksum == null)
+        get
         {
-            throw new IOException("This index output has no checksum computing ability: " + ToString());
-        }
-
-        // Compute checksum on the current content of the delegate.
-        //
-        // This way we can override more methods and pass them directly to the delegate for efficiency
-        // of writing,
-        // while allowing the checksum to be correctly computed on the current content of the output
-        // buffer (IndexOutput
-        // is per-thread, so no concurrent changes).
-        if (lastChecksumPosition != @delegate.Size())
-        {
-            lastChecksumPosition = @delegate.Size();
-            checksum.Reset();
-            foreach (ByteBuffer bb in @delegate.ToBufferList())
+            EnsureOpen();
+            if (checksum == null)
             {
-                checksum.Update(bb);
+                throw new IOException("This index output has no checksum computing ability: " + ToString());
             }
 
-            lastChecksum = checksum.GetValue();
-        }
+            // Compute checksum on the current content of the delegate.
+            //
+            // This way we can override more methods and pass them directly to the delegate for efficiency
+            // of writing,
+            // while allowing the checksum to be correctly computed on the current content of the output
+            // buffer (IndexOutput
+            // is per-thread, so no concurrent changes).
+            if (lastChecksumPosition != @delegate.Count)
+            {
+                lastChecksumPosition = @delegate.Count;
+                checksum.Reset();
+                foreach (ByteBuffer bb in @delegate.ToBufferList())
+                {
+                    checksum.Update(bb);
+                }
 
-        return lastChecksum;
+                lastChecksum = checksum.Value;
+            }
+
+            return lastChecksum;
+        }
     }
 
     public override void WriteByte(byte b)

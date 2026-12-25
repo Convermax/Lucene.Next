@@ -63,13 +63,13 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 
         // finally add our own synthetic readers, so we close or decRef them, too (it does not matter
         // what we do)
-        completeReaderSet.AddAll(GetSequentialSubReaders());
+        completeReaderSet.AddAll(SequentialSubReaders);
         // ParallelReader instances can be short-lived, which would make caching trappy
         // so we do not cache on them, unless they wrap a single reader in which
         // case we delegate
         if (readers.Length == 1 && storedFieldReaders.Length == 1 && readers[0] == storedFieldReaders[0])
         {
-            cacheHelper = readers[0].GetReaderCacheHelper();
+            cacheHelper = readers[0].ReaderCacheHelper;
         }
         else
         {
@@ -87,14 +87,14 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         }
         else
         {
-            IList<LeafReaderContext> firstLeaves = readers[0].Leaves();
+            IList<LeafReaderContext> firstLeaves = readers[0].Leaves;
             // check compatibility:
-            int maxDoc = readers[0].MaxDoc(), noLeaves = firstLeaves.Count;
+            int maxDoc = readers[0].MaxDoc, noLeaves = firstLeaves.Count;
             int[] leafMaxDoc = new int[noLeaves];
             for (int i = 0; i < noLeaves; i++)
             {
-                LeafReader r = firstLeaves[i].Reader();
-                leafMaxDoc[i] = r.MaxDoc();
+                LeafReader r = firstLeaves[i].Reader;
+                leafMaxDoc[i] = r.MaxDoc;
             }
 
             Validate(readers, maxDoc, leafMaxDoc);
@@ -107,13 +107,13 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
                 LeafReader[] subs = new LeafReader[readers.Length];
                 for (int j = 0; j < readers.Length; j++)
                 {
-                    subs[j] = readers[j].Leaves()[i].Reader();
+                    subs[j] = readers[j].Leaves[i].Reader;
                 }
 
                 LeafReader[] storedSubs = new LeafReader[storedFieldsReaders.Length];
                 for (int j = 0; j < storedFieldsReaders.Length; j++)
                 {
-                    storedSubs[j] = storedFieldsReaders[j].Leaves()[i].Reader();
+                    storedSubs[j] = storedFieldsReaders[j].Leaves[i].Reader;
                 }
 
                 // We pass true for closeSubs and we prevent touching of subreaders in doClose():
@@ -142,10 +142,10 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         for (int i = 0; i < readers.Length; i++)
         {
             CompositeReader reader = readers[i];
-            IList<LeafReaderContext> subs = reader.Leaves();
-            if (reader.MaxDoc() != maxDoc)
+            IList<LeafReaderContext> subs = reader.Leaves;
+            if (reader.MaxDoc != maxDoc)
             {
-                throw new ArgumentException("All readers must have same maxDoc: " + maxDoc + "!=" + reader.MaxDoc());
+                throw new ArgumentException("All readers must have same maxDoc: " + maxDoc + "!=" + reader.MaxDoc);
             }
 
             int noSubs = subs.Count;
@@ -156,8 +156,8 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
 
             for (int subIDX = 0; subIDX < noSubs; subIDX++)
             {
-                LeafReader r = subs[subIDX].Reader();
-                if (r.MaxDoc() != leafMaxDoc[subIDX])
+                LeafReader r = subs[subIDX].Reader;
+                if (r.MaxDoc != leafMaxDoc[subIDX])
                 {
                     throw new ArgumentException("All leaf readers must have same corresponding subReader maxDoc");
                 }
@@ -165,10 +165,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
         }
     }
 
-    public override ICacheHelper GetReaderCacheHelper()
-    {
-        return cacheHelper;
-    }
+    public override ICacheHelper ReaderCacheHelper => cacheHelper;
 
     protected internal override void DoClose()
     {

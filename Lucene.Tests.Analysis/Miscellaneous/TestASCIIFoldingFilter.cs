@@ -14,7 +14,7 @@ public class TestASCIIFoldingFilter : BaseTokenStreamTestCase
     {
         AssertTrue(filter.IncrementToken());
         AssertEquals(expectedFolded, termAtt.ToString());
-        if (filter.IsPreserveOriginal() && !expectedUnfolded.Equals(expectedFolded))
+        if (filter.IsPreserveOriginal && !expectedUnfolded.Equals(expectedFolded))
         {
             AssertTrue(filter.IncrementToken());
             AssertEquals(expectedUnfolded, termAtt.ToString());

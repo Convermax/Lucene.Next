@@ -62,10 +62,7 @@ public class Word2VecSynonymFilterFactory : TokenFilterFactory, IResourceLoaderA
         throw DefaultCtorException();
     }
 
-    internal virtual Word2VecSynonymProvider GetSynonymProvider()
-    {
-        return this.synonymProvider;
-    }
+    internal virtual Word2VecSynonymProvider SynonymProvider => this.synonymProvider;
 
     public override TokenStream Create(TokenStream input)
     {

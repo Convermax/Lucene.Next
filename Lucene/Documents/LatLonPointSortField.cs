@@ -26,18 +26,12 @@ internal sealed class LatLonPointSortField : SortField
 
     public override FieldComparator GetComparator(int numHits, Pruning pruning)
     {
-        return new LatLonPointDistanceComparator(GetField(), latitude, longitude, numHits);
+        return new LatLonPointDistanceComparator(Field, latitude, longitude, numHits);
     }
 
-    public override object GetMissingValue()
-    {
-        return base.GetMissingValue();
-    }
+    public override object MissingValue => base.MissingValue;
 
-    public double GetMissingValueD()
-    {
-        return (double)base.GetMissingValue();
-    }
+    public double MissingValueD => (double)base.MissingValue;
 
     public override int GetHashCode()
     {
@@ -72,15 +66,15 @@ internal sealed class LatLonPointSortField : SortField
         StringBuilder builder = new StringBuilder();
         builder.Append("<distance:");
         builder.Append('"');
-        builder.Append(GetField());
+        builder.Append(Field);
         builder.Append('"');
         builder.Append(" latitude=");
         builder.Append(JavaText.Format(latitude));
         builder.Append(" longitude=");
         builder.Append(JavaText.Format(longitude));
-        if (double.PositiveInfinity != (double)GetMissingValue())
+        if (double.PositiveInfinity != (double)MissingValue)
         {
-            builder.Append(" missingValue=").Append(JavaText.Format(GetMissingValueD()));
+            builder.Append(" missingValue=").Append(JavaText.Format(MissingValueD));
         }
 
         builder.Append('>');

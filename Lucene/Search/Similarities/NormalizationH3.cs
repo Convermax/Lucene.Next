@@ -30,12 +30,12 @@ public class NormalizationH3 : Normalization
 
     public override double Tfn(BasicStats stats, double tf, double len)
     {
-        return (tf + mu * ((stats.GetTotalTermFreq() + 1F) / (stats.GetNumberOfFieldTokens() + 1F))) / (len + mu) * mu;
+        return (tf + mu * ((stats.TotalTermFreq + 1F) / (stats.NumberOfFieldTokens + 1F))) / (len + mu) * mu;
     }
 
     public override Explanation Explain(BasicStats stats, double tf, double len)
     {
-        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as (tf + mu * ((F+1) / (T+1))) / (fl + mu) * mu from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(mu, "mu, smoothing parameter"), Explanation.Match((float)stats.GetTotalTermFreq(), "F,  total number of occurrences of term across all documents"), Explanation.Match((float)stats.GetNumberOfFieldTokens(), "T, total number of tokens of the field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
+        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as (tf + mu * ((F+1) / (T+1))) / (fl + mu) * mu from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(mu, "mu, smoothing parameter"), Explanation.Match((float)stats.TotalTermFreq, "F,  total number of occurrences of term across all documents"), Explanation.Match((float)stats.NumberOfFieldTokens, "T, total number of tokens of the field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
     }
 
     public override string ToString()
@@ -47,8 +47,5 @@ public class NormalizationH3 : Normalization
     /// Returns the parameter <c>μ</c>
     /// </summary>
     /// <seealso cref="NormalizationH3"/>
-    public virtual float GetMu()
-    {
-        return mu;
-    }
+    public virtual float Mu => mu;
 }

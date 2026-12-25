@@ -11,7 +11,7 @@ namespace Lucene.Tests.Index;
 
 public class DocHelper
 {
-    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.GetIndexWriterAccess();
+    private static readonly IIndexWriterAccess IndexWriterAccess = TestSecrets.IndexWriterAccess;
     public static readonly FieldType customType = new FieldType(TextField.TypeStored);
     public static readonly string Field1Text = "field one text";
     public static readonly string TextField1Key = "textField1";
@@ -22,7 +22,7 @@ public class DocHelper
         TextTypeStoredWithTvs = new FieldType(TextField.TypeStored);
         TextTypeStoredWithTvs.SetStoreTermVectors(true);
         TextTypeStoredWithTvs.SetStoreTermVectorPositions(true);
-        TextTypeStoredWithTvs.SetStoreTermVectorOffsets(true);
+        TextTypeStoredWithTvs.StoreTermVectorOffsets = true;
         TextTypeStoredWithTvs.Freeze();
         textField2 = new Field(TextField2Key, Field2Text, TextTypeStoredWithTvs);
         customType3 = new FieldType(TextField.TypeStored);
@@ -41,7 +41,7 @@ public class DocHelper
         StringTypeStoredWithTvs = new FieldType(StringField.TypeStored);
         StringTypeStoredWithTvs.SetStoreTermVectors(true);
         StringTypeStoredWithTvs.SetStoreTermVectorPositions(true);
-        StringTypeStoredWithTvs.SetStoreTermVectorOffsets(true);
+        StringTypeStoredWithTvs.StoreTermVectorOffsets = true;
         StringTypeStoredWithTvs.Freeze();
         customType8 = new FieldType(TextField.TypeNotStored);
         customType8.SetStoreTermVectors(true);
@@ -81,23 +81,23 @@ public class DocHelper
         {
             IIndexableField f = fields[i];
             Add(all, f);
-            if (f.FieldType().IndexOptions != IndexOptions.None)
+            if (f.FieldType.IndexOptions != IndexOptions.None)
                 Add(indexed, f);
             else
                 Add(unindexed, f);
-            if (f.FieldType().StoreTermVectors)
+            if (f.FieldType.StoreTermVectors)
                 Add(termvector, f);
-            if (f.FieldType().IndexOptions != IndexOptions.None && !f.FieldType().StoreTermVectors)
+            if (f.FieldType.IndexOptions != IndexOptions.None && !f.FieldType.StoreTermVectors)
                 Add(notermvector, f);
-            if (f.FieldType().IsStored)
+            if (f.FieldType.IsStored)
                 Add(stored, f);
             else
                 Add(unstored, f);
-            if (f.FieldType().IndexOptions == IndexOptions.Docs)
+            if (f.FieldType.IndexOptions == IndexOptions.Docs)
                 Add(noTf, f);
-            if (f.FieldType().OmitNorms)
+            if (f.FieldType.OmitNorms)
                 Add(noNorms, f);
-            if (f.FieldType().IndexOptions == IndexOptions.Docs)
+            if (f.FieldType.IndexOptions == IndexOptions.Docs)
                 Add(noTf, f);
         }
         nameValues = new Dictionary<string, object>();
@@ -203,7 +203,7 @@ public class DocHelper
 
     private static void Add(Dictionary<string, IIndexableField> map, IIndexableField field)
     {
-        map.Put(field.Name(), field);
+        map.Put(field.Name, field);
     }
 
     /// <summary>
@@ -233,7 +233,7 @@ public class DocHelper
     /// </summary>
     public static SegmentCommitInfo WriteDoc(Directory dir, Analyzer analyzer, Similarity similarity, Document doc)
     {
-        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer).SetSimilarity(similarity == null ? IndexSearcher.GetDefaultSimilarity() : similarity));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer).SetSimilarity(similarity == null ? IndexSearcher.DefaultSimilarity : similarity));
         // writer.setNoCFSRatio(0.0);
         writer.AddDocument(doc);
         writer.Commit();
@@ -244,7 +244,7 @@ public class DocHelper
 
     public static int NumFields(Document doc)
     {
-        return doc.GetFields().Count;
+        return doc.Fields.Count;
     }
 
     public static Document CreateDocument(int n, string indexName, int numFields)

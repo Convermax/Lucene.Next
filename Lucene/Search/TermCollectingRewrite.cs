@@ -24,17 +24,17 @@ public abstract class TermCollectingRewrite<B> : RewriteMethod
     protected abstract void AddClause(B topLevel, Term term, int docCount, float boost, TermStates states);
     internal void CollectTerms(IndexReader reader, MultiTermQuery query, TermCollector collector)
     {
-        IndexReaderContext topReaderContext = reader.GetContext();
-        foreach (LeafReaderContext context in topReaderContext.Leaves())
+        IndexReaderContext topReaderContext = reader.Context;
+        foreach (LeafReaderContext context in topReaderContext.Leaves)
         {
-            Terms terms = context.Reader().Terms(query.field);
+            Terms terms = context.Reader.GetTerms(query.field);
             if (terms == null)
             {
                 // field does not exist
                 continue;
             }
 
-            TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
+            TermsEnum termsEnum = GetTermsEnum(query, terms, collector.Attributes);
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             if (termsEnum == TermsEnum.Empty)
@@ -64,7 +64,7 @@ public abstract class TermCollectingRewrite<B> : RewriteMethod
         /// <summary>
         /// attributes used for communication with the enum
         /// </summary>
-        public readonly AttributeSource attributes = new AttributeSource();
+        public readonly AttributeSource Attributes = new AttributeSource();
         /// <summary>
         /// return false to stop collecting
         /// </summary>

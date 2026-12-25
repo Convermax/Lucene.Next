@@ -151,10 +151,10 @@ public sealed class FlattenGraphFilter : TokenFilter
     {
         // We only need the while loop (retry) if we have a hole (an output node that has no tokens
         // leaving):
-        while (outputFrom < outputNodes.GetMaxPos())
+        while (outputFrom < outputNodes.MaxPos)
         {
             OutputNode output = outputNodes[outputFrom];
-            if (output.inputNodes.IsEmpty())
+            if (output.inputNodes.IsEmpty)
             {
                 // No tokens arrived to this node, which happens for the first node
                 // after a hole:
@@ -179,10 +179,10 @@ public sealed class FlattenGraphFilter : TokenFilter
             {
                 // System.out.println("  output node merged these inputs: " + output.inputNodes);
                 // These tokens are now frozen
-                if (Asserts.Enabled && !(output.nextOut < output.inputNodes.Size()))
-                    throw new InvalidOperationException("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Size());
+                if (Asserts.Enabled && !(output.nextOut < output.inputNodes.Count))
+                    throw new InvalidOperationException("output.nextOut=" + output.nextOut + " vs output.inputNodes.size()=" + output.inputNodes.Count);
                 InputNode inputNode = inputNodes[output.inputNodes[output.nextOut]];
-                if (done && inputNode.tokens.IsEmpty() && outputFrom >= outputNodes.GetMaxPos())
+                if (done && inputNode.tokens.IsEmpty() && outputFrom >= outputNodes.MaxPos)
                 {
                     return false;
                 }
@@ -197,10 +197,10 @@ public sealed class FlattenGraphFilter : TokenFilter
                     // input until all are checked.
                     // Related tests testAltPathLastStepLongHole, testAltPathLastStepHoleFollowedByHole,
                     // testAltPathLastStepHoleWithoutEndToken
-                    if (output.inputNodes.Size() > 1)
+                    if (output.inputNodes.Count > 1)
                     {
                         output.nextOut++;
-                        if (output.nextOut < output.inputNodes.Size())
+                        if (output.nextOut < output.inputNodes.Count)
                         {
                             continue;
                         }
@@ -218,13 +218,13 @@ public sealed class FlattenGraphFilter : TokenFilter
                 // Correct posInc
                 if (Asserts.Enabled && !(outputFrom >= lastOutputFrom))
                     throw new InvalidOperationException("outputFrom>=lastOutputFrom");
-                posIncAtt.SetPositionIncrement(outputFrom - lastOutputFrom);
-                int toInputNodeID = inputNode.node + posLenAtt.GetPositionLength();
+                posIncAtt.PositionIncrement = outputFrom - lastOutputFrom;
+                int toInputNodeID = inputNode.node + posLenAtt.PositionLength;
                 InputNode toInputNode = inputNodes[toInputNodeID];
                 // Correct posLen
                 if (Asserts.Enabled && !(toInputNode.outputNode > outputFrom))
                     throw new InvalidOperationException("toInputNode.outputNode>outputFrom");
-                posLenAtt.SetPositionLength(toInputNode.outputNode - outputFrom);
+                posLenAtt.PositionLength = toInputNode.outputNode - outputFrom;
                 lastOutputFrom = outputFrom;
                 inputNode.nextOut++;
                 OutputNode outputEndNode = outputNodes[toInputNode.outputNode];
@@ -240,7 +240,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                 if (inputNode.nextOut == inputNode.tokens.Count)
                 {
                     output.nextOut++;
-                    if (output.nextOut == output.inputNodes.Size())
+                    if (output.nextOut == output.inputNodes.Count)
                     {
                         FreeBefore(output);
                     }
@@ -288,9 +288,9 @@ public sealed class FlattenGraphFilter : TokenFilter
         {
             if (ReleaseBufferedToken())
             {
-                // retOutputFrom += posIncAtt.getPositionIncrement();
+                // retOutputFrom += posIncAtt.PositionIncrement;
                 // System.out.println("    return buffered: " + termAtt + " " + retOutputFrom + "-" +
-                // (retOutputFrom + posLenAtt.getPositionLength()));
+                // (retOutputFrom + posLenAtt.PositionLength));
                 // printStates();
                 return true;
             }
@@ -303,12 +303,12 @@ public sealed class FlattenGraphFilter : TokenFilter
             if (input.IncrementToken())
             {
                 // Input node this token leaves from:
-                int positionIncrement = posIncAtt.GetPositionIncrement();
+                int positionIncrement = posIncAtt.PositionIncrement;
                 inputFrom += positionIncrement;
-                int startOffset = offsetAtt.StartOffset();
-                int endOffset = offsetAtt.EndOffset();
+                int startOffset = offsetAtt.StartOffset;
+                int endOffset = offsetAtt.EndOffset;
                 // Input node this token goes to:
-                int inputTo = inputFrom + posLenAtt.GetPositionLength();
+                int inputTo = inputFrom + posLenAtt.PositionLength;
                 InputNode src = inputNodes[inputFrom];
                 if (src.node == -1)
                 {
@@ -362,7 +362,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                 src.tokens.Add(CaptureState());
                 src.maxToNode = Math.Max(src.maxToNode, inputTo);
                 src.minToNode = Math.Min(src.minToNode, inputTo);
-                maxLookaheadUsed = Math.Max(maxLookaheadUsed, inputNodes.GetBufferSize());
+                maxLookaheadUsed = Math.Max(maxLookaheadUsed, inputNodes.BufferSize);
                 InputNode dest = inputNodes[inputTo];
                 if (dest.node == -1)
                 {
@@ -404,8 +404,8 @@ public sealed class FlattenGraphFilter : TokenFilter
             {
                 // System.out.println("  got false from input");
                 input.End();
-                finalPosInc = posIncAtt.GetPositionIncrement();
-                finalOffset = offsetAtt.EndOffset();
+                finalPosInc = posIncAtt.PositionIncrement;
+                finalOffset = offsetAtt.EndOffset;
                 done = true; // Don't return false here: we need to force release any buffered tokens now
             }
         }
@@ -445,13 +445,13 @@ public sealed class FlattenGraphFilter : TokenFilter
             {
                 // no information about how the current node was previously connected.
                 // Connect it to the end.
-                outIndex = outputNodes.GetMaxPos();
+                outIndex = outputNodes.MaxPos;
             }
         }
         else
         {
             // in case the first token in the stream is a hole we have no input node to increment from.
-            outIndex = outputNodes.GetMaxPos() + 1;
+            outIndex = outputNodes.MaxPos + 1;
         }
 
         OutputNode outSrc = outputNodes[outIndex];
@@ -485,7 +485,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         if (done)
         {
             // On exc, done is false, and we will not have set these:
-            posIncAtt.SetPositionIncrement(finalPosInc);
+            posIncAtt.PositionIncrement = finalPosInc;
             offsetAtt.SetOffset(finalOffset, finalOffset);
         }
         else
@@ -521,8 +521,5 @@ public sealed class FlattenGraphFilter : TokenFilter
     /// <summary>
     /// For testing
     /// </summary>
-    public int GetMaxLookaheadUsed()
-    {
-        return maxLookaheadUsed;
-    }
+    public int MaxLookaheadUsed => maxLookaheadUsed;
 }

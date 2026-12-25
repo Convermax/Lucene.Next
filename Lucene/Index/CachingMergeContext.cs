@@ -14,7 +14,7 @@ internal class CachingMergeContext : MergePolicy.IMergeContext
         this.mergeContext = mergeContext;
     }
 
-    public int NumDeletesToMerge(SegmentCommitInfo info)
+    public int GetNumDeletesToMerge(SegmentCommitInfo info)
     {
         int? numDeletesToMerge = cachedNumDeletesToMerge.GetValueOrDefaultNullable(info, null);
         if (numDeletesToMerge != null)
@@ -22,23 +22,17 @@ internal class CachingMergeContext : MergePolicy.IMergeContext
             return numDeletesToMerge.Value;
         }
 
-        numDeletesToMerge = mergeContext.NumDeletesToMerge(info);
+        numDeletesToMerge = mergeContext.GetNumDeletesToMerge(info);
         cachedNumDeletesToMerge.Put(info, numDeletesToMerge.Value);
         return numDeletesToMerge.Value;
     }
 
-    public int NumDeletedDocs(SegmentCommitInfo info)
+    public int GetNumDeletedDocs(SegmentCommitInfo info)
     {
-        return mergeContext.NumDeletedDocs(info);
+        return mergeContext.GetNumDeletedDocs(info);
     }
 
-    public InfoStream GetInfoStream()
-    {
-        return mergeContext.GetInfoStream();
-    }
+    public InfoStream InfoStream => mergeContext.InfoStream;
 
-    public ISet<SegmentCommitInfo> GetMergingSegments()
-    {
-        return mergeContext.GetMergingSegments();
-    }
+    public ISet<SegmentCommitInfo> MergingSegments => mergeContext.MergingSegments;
 }

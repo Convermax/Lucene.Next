@@ -45,20 +45,20 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
 
     protected override IQueryNode PostProcessNode(IQueryNode node)
     {
-        if (node is FieldQueryNode && !(node.GetParent() is IRangeQueryNode))
+        if (node is FieldQueryNode && !(node.Parent is IRangeQueryNode))
         {
-            QueryConfigHandler config = GetQueryConfigHandler();
+            QueryConfigHandler config = QueryConfigHandler;
             if (config != null)
             {
                 FieldQueryNode fieldNode = (FieldQueryNode)(node);
-                FieldConfig fieldConfig = config.GetFieldConfig(fieldNode.GetFieldAsString());
+                FieldConfig fieldConfig = config.GetFieldConfig(fieldNode.FieldAsString);
                 if (fieldConfig != null)
                 {
                     PointsConfig numericConfig = fieldConfig[ConfigurationKeys.PointsConfig];
                     if (numericConfig != null)
                     {
-                        NumberFormat numberFormat = numericConfig.GetNumberFormat();
-                        string text = fieldNode.GetTextAsString();
+                        NumberFormat numberFormat = numericConfig.NumberFormat;
+                        string text = fieldNode.TextAsString;
                         Number number = null;
                         if (text.Length() > 0)
                         {
@@ -68,33 +68,33 @@ public class PointQueryNodeProcessor : QueryNodeProcessorImpl
                             }
                             catch (ParseException e)
                             {
-                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, fieldNode.GetTextAsString(), numberFormat.GetType().GetCanonicalName()), e);
+                                throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.CouldNotParseNumber, fieldNode.TextAsString, numberFormat.GetType().GetCanonicalName()), e);
                             }
 
                             if (typeof(int).Equals(numericConfig.GetType()))
                             {
-                                number = number.IntValue();
+                                number = number.IntValue;
                             }
                             else if (typeof(long).Equals(numericConfig.GetType()))
                             {
-                                number = number.LongValue();
+                                number = number.LongValue;
                             }
                             else if (typeof(double).Equals(numericConfig.GetType()))
                             {
-                                number = number.DoubleValue();
+                                number = number.DoubleValue;
                             }
                             else if (typeof(float).Equals(numericConfig.GetType()))
                             {
-                                number = number.FloatValue();
+                                number = number.FloatValue;
                             }
                         }
                         else
                         {
-                            throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.NumericCannotBeEmpty, fieldNode.GetFieldAsString()));
+                            throw new QueryNodeParseException(new MessageImpl(QueryParserMessages.NumericCannotBeEmpty, fieldNode.FieldAsString));
                         }
 
-                        PointQueryNode lowerNode = new PointQueryNode(fieldNode.GetField(), number, numberFormat);
-                        PointQueryNode upperNode = new PointQueryNode(fieldNode.GetField(), number, numberFormat);
+                        PointQueryNode lowerNode = new PointQueryNode(fieldNode.Field, number, numberFormat);
+                        PointQueryNode upperNode = new PointQueryNode(fieldNode.Field, number, numberFormat);
                         return new PointRangeQueryNode(lowerNode, upperNode, true, true, numericConfig);
                     }
                 }

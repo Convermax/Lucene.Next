@@ -64,11 +64,11 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
     }
 
     /// <summary>
-    /// Tests TokenStream.end()
+    /// Tests TokenStream.End
     /// </summary>
     public virtual void TestEnd()
     {
-        // BaseTokenStreamTestCase asserts that end() is set to our StringReader's length for us here.
+        // BaseTokenStreamTestCase asserts that End is set to our StringReader's length for us here.
         // we add some junk whitespace to the end just to test it.
         AssertAnalyzesTo(sentenceAndWord, "John shook his head          ", new string[] { "John", "shook", "his", "head" });
         AssertAnalyzesTo(sentenceAndWord, "John shook his head.          ", new string[] { "John", "shook", "his", "head" });
@@ -240,7 +240,7 @@ public class TestSegmentingTokenizerBase : BaseTokenStreamTestCase
             ClearAttributes();
             termAtt.CopyBuffer(buffer, wordStart, wordEnd - wordStart);
             offsetAtt.SetOffset(CorrectOffset(offset + wordStart), CorrectOffset(offset + wordEnd));
-            posIncAtt.SetPositionIncrement(posIncAtt.GetPositionIncrement() + posBoost);
+            posIncAtt.PositionIncrement = posIncAtt.PositionIncrement + posBoost;
             posBoost = 0;
             return true;
         }

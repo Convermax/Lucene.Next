@@ -124,7 +124,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         AssertEquals("bbb", termAtt.ToString());
         AssertFalse(t.IncrementToken());
         t.End();
-        AssertEquals(6, offsetAtt.EndOffset());
+        AssertEquals(6, offsetAtt.EndOffset);
     }
 
     public virtual void TestFixedToken()
@@ -185,7 +185,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         a.AddTransition(mid1, end, 'b');
         a.AddTransition(mid2, end, 'b');
         a.FinishState();
-        AssertFalse(a.IsDeterministic());
+        AssertFalse(a.IsDeterministic);
         Tokenizer t = new SimplePatternSplitTokenizer(a);
         t.SetReader(new StringReader("1xb2ab3"));
         AssertTokenStreamContents(t, new string[] { "1", "2", "3" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
@@ -193,7 +193,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNonDeterministicRegExp()
     {
-        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic);
         Tokenizer t = new SimplePatternSplitTokenizer("ab|ac");
         t.SetReader(new StringReader("xabyacz"));
         AssertTokenStreamContents(t, new string[] { "x", "y", "z" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
@@ -268,7 +268,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         Analyzer b = new AnonymousAnalyzer1();
         CheckRandomData(Random(), b, 200 * RandomMultiplier);
         b.Dispose();
-        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
+        AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic);
         Analyzer c = new AnonymousAnalyzer2();
         CheckRandomData(Random(), c, 200 * RandomMultiplier);
         c.Dispose();

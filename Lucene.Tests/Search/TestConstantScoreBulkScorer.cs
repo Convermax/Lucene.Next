@@ -21,17 +21,14 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
 
         public override bool Matches()
         {
-            return matchSet[approximation.DocID()];
+            return matchSet[approximation.DocID];
         }
 
-        public override float MatchCost()
-        {
-            return 1F;
-        }
+        public override float MatchCost => 1F;
 
         public override void IntoBitSet(int upTo, FixedBitSet bitSet, int offset)
         {
-            for (int doc = approximation.DocID(); doc < upTo; doc = approximation.NextDoc())
+            for (int doc = approximation.DocID; doc < upTo; doc = approximation.NextDoc())
             {
                 if (matchSet[doc])
                 {
@@ -143,7 +140,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
             result.Set(doc);
         }
 
-        public DocIdSetIterator CompetitiveIterator()
+        public DocIdSetIterator GetCompetitiveIterator()
         {
             return competitiveIt;
         }
@@ -156,7 +153,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         // DenseConjunctionBulkScorer.
         FixedBitSet match = ModBitSet(maxDoc, 1000);
         ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(match.Clone(), match)), 1F, ScoreMode.CompleteNoScores, maxDoc);
-        BulkScorer bulkScorer = supplier.BulkScorer();
+        BulkScorer bulkScorer = supplier.GetBulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(match, Collect(bulkScorer, maxDoc, null));
     }
@@ -166,13 +163,13 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100_000;
         // Matches fewer than 1 doc out of SparseThresholdInverse: collected one doc at a time.
         FixedBitSet sparse = ModBitSet(maxDoc, 1000);
-        BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(sparse, sparse.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).BulkScorer();
+        BulkScorer bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(sparse, sparse.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).GetBulkScorer();
         AssertTrue("expected DefaultBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is Weight.DefaultBulkScorer);
         AssertEquals(sparse, Collect(bulkScorer, maxDoc, null));
 
         // Denser, but below the threshold of DenseConjunctionBulkScorer: collected through bit sets.
         FixedBitSet dense = ModBitSet(maxDoc, 64);
-        bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(dense, dense.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).BulkScorer();
+        bulkScorer = ConstantScoreScorerSupplier.FromIterator(new BitSetIterator(dense, dense.Cardinality()), 1F, ScoreMode.CompleteNoScores, maxDoc).GetBulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(dense, Collect(bulkScorer, maxDoc, null));
     }
@@ -186,7 +183,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         // its default intoBitSet confirms matches one doc at a time, so this is no worse than leap-frog
         // while still batching live-docs masking and collection.
         ConstantScoreScorerSupplier supplier = ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(new RandomTwoPhaseView(Random(), new BitSetIterator(match, match.ApproximateCardinality()))), 1F, ScoreMode.CompleteNoScores, maxDoc);
-        BulkScorer bulkScorer = supplier.BulkScorer();
+        BulkScorer bulkScorer = supplier.GetBulkScorer();
         AssertTrue("expected ConstantScoreBulkScorer but got " + bulkScorer.GetType().GetName(), bulkScorer is ConstantScoreBulkScorer);
         AssertEquals(match, Collect(bulkScorer, maxDoc, null));
     }

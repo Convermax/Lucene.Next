@@ -21,10 +21,7 @@ public class LiteralValueSource : ValueSource
     /// <summary>
     /// returns the literal value
     /// </summary>
-    public virtual string GetValue()
-    {
-        return @string;
-    }
+    public virtual string Value => @string;
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
@@ -56,10 +53,7 @@ public class LiteralValueSource : ValueSource
         }
     }
 
-    public override string Description()
-    {
-        return "literal(" + @string + ")";
-    }
+    public override string Description => "literal(" + @string + ")";
 
     public override bool Equals(object o)
     {
@@ -70,9 +64,9 @@ public class LiteralValueSource : ValueSource
         return @string.Equals(that.@string);
     }
 
-    public static readonly int hash = typeof(LiteralValueSource).GetHashCode();
+    public static readonly int Hash = typeof(LiteralValueSource).GetHashCode();
     public override int GetHashCode()
     {
-        return hash + @string.GetHashCode();
+        return Hash + @string.GetHashCode();
     }
 }

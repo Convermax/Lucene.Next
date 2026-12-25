@@ -35,7 +35,7 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
             merger.Start();
             Await(mergeWarming);
 
-            w.GetConfig().SetRAMBufferSizeMB(0.00001);
+            w.Config.SetRAMBufferSizeMB(0.00001);
             w.UpdateNumericDocValue(new Term("key", "k0"), "n", 1);
             DirectoryReader.Open(w).Dispose();
             ThreadWrapper updater = new ThreadWrapper(() => Run(() => w.UpdateNumericDocValue(new Term("key", "k0"), "n", 2)));
@@ -52,11 +52,11 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
 
             using (DirectoryReader r = DirectoryReader.Open(dir))
             {
-                int doc = new IndexSearcher(r).Search(new TermQuery(new Term("key", "k0")), 1).scoreDocs[0].doc;
+                int doc = new IndexSearcher(r).Search(new TermQuery(new Term("key", "k0")), 1).ScoreDocs[0].Doc;
                 NumericDocValues n = MultiDocValues.GetNumericValues(r, "n");
                 AssertTrue(n.AdvanceExact(doc));
                 // The last acknowledged update to k0 (n=2) must survive the merge.
-                AssertEquals(2, n.LongValue());
+                AssertEquals(2, n.LongValue);
             }
         }
     }

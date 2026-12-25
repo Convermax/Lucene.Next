@@ -71,15 +71,15 @@ public class TestRegexpRandom2 : LuceneTestCase
     private class DumbRegexpQuery : MultiTermQuery
     {
         private readonly Automaton automaton;
-        internal DumbRegexpQuery(Term term, int flags) : base(term.Field(), MultiTermQuery.ConstantScoreBlendedRewrite)
+        internal DumbRegexpQuery(Term term, int flags) : base(term.Field, MultiTermQuery.ConstantScoreBlendedRewrite)
         {
-            RegExp re = new RegExp(term.Text(), flags);
+            RegExp re = new RegExp(term.Text, flags);
             automaton = Operations.Determinize(re.ToAutomaton(), Operations.DefaultDeterminizeWorkLimit);
         }
 
         protected internal override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
-            return new SimpleAutomatonTermsEnum(this, terms.GetEnumerator());
+            return new SimpleAutomatonTermsEnum(this, terms.GetIterator());
         }
 
         private class SimpleAutomatonTermsEnum : FilteredTermsEnum
@@ -95,8 +95,8 @@ public class TestRegexpRandom2 : LuceneTestCase
 
             protected override AcceptStatus Accept(BytesRef term)
             {
-                utf16.CopyUTF8Bytes(term.bytes, term.offset, term.length);
-                return runAutomaton.Run(utf16.Chars(), 0, utf16.Length()) ? AcceptStatus.Yes : AcceptStatus.No;
+                utf16.CopyUTF8Bytes(term.Bytes, term.Offset, term.Length);
+                return runAutomaton.Run(utf16.Chars, 0, utf16.Length) ? AcceptStatus.Yes : AcceptStatus.No;
             }
 
             private readonly DumbRegexpQuery pclass;
@@ -152,7 +152,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         TopDocs smartDocs = searcher1.Search(smart, 25);
         TopDocs dumbDocs = searcher2.Search(dumb, 25);
         TopDocs nfaDocs = searcher3.Search(nfaQuery, 25);
-        CheckHits.CheckEqual(smart, smartDocs.scoreDocs, dumbDocs.scoreDocs);
-        CheckHits.CheckEqual(nfaQuery, nfaDocs.scoreDocs, dumbDocs.scoreDocs);
+        CheckHits.CheckEqual(smart, smartDocs.ScoreDocs, dumbDocs.ScoreDocs);
+        CheckHits.CheckEqual(nfaQuery, nfaDocs.ScoreDocs, dumbDocs.ScoreDocs);
     }
 }

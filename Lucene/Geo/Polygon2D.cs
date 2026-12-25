@@ -48,33 +48,21 @@ internal sealed class Polygon2D : IComponent2D
         this.tree = EdgeTree.CreateTree(x, y);
     }
 
-    private Polygon2D(XYPolygon polygon, IComponent2D holes) : this(polygon.minX, polygon.maxX, polygon.minY, polygon.maxY, XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyX()), XYEncodingUtils.FloatArrayToDoubleArray(polygon.GetPolyY()), holes)
+    private Polygon2D(XYPolygon polygon, IComponent2D holes) : this(polygon.MinX, polygon.MaxX, polygon.MinY, polygon.MaxY, XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyX), XYEncodingUtils.FloatArrayToDoubleArray(polygon.PolyY), holes)
     {
     }
 
-    private Polygon2D(Polygon polygon, IComponent2D holes) : this(polygon.minLon, polygon.maxLon, polygon.minLat, polygon.maxLat, polygon.GetPolyLons(), polygon.GetPolyLats(), holes)
+    private Polygon2D(Polygon polygon, IComponent2D holes) : this(polygon.MinLon, polygon.MaxLon, polygon.MinLat, polygon.MaxLat, polygon.PolyLons, polygon.PolyLats, holes)
     {
     }
 
-    public double GetMinX()
-    {
-        return minX;
-    }
+    public double MinX => minX;
 
-    public double GetMaxX()
-    {
-        return maxX;
-    }
+    public double MaxX => maxX;
 
-    public double GetMinY()
-    {
-        return minY;
-    }
+    public double MinY => minY;
 
-    public double GetMaxY()
-    {
-        return maxY;
-    }
+    public double MaxY => maxY;
 
     /// <summary>
     /// <para>
@@ -346,7 +334,7 @@ internal sealed class Polygon2D : IComponent2D
     /// </summary>
     internal static IComponent2D Create(Polygon polygon)
     {
-        Polygon[] gonHoles = polygon.GetHoles();
+        Polygon[] gonHoles = polygon.Holes;
         IComponent2D holes = null;
         if (gonHoles.Length > 0)
         {
@@ -361,7 +349,7 @@ internal sealed class Polygon2D : IComponent2D
     /// </summary>
     internal static IComponent2D Create(XYPolygon polygon)
     {
-        XYPolygon[] gonHoles = polygon.GetHoles();
+        XYPolygon[] gonHoles = polygon.Holes;
         IComponent2D holes = null;
         if (gonHoles.Length > 0)
         {

@@ -24,22 +24,16 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
             return float.PositiveInfinity;
         }
 
-        public override int DocID()
-        {
-            return doc;
-        }
+        public override int DocID => doc;
 
-        public override DocIdSetIterator GetEnumerator()
+        public override DocIdSetIterator GetIterator()
         {
             return new AnonymousDocIdSetIterator(this);
         }
 
         private sealed class AnonymousDocIdSetIterator : DocIdSetIterator
         {
-            public override int DocID()
-            {
-                return this.pclass.doc;
-            }
+            public override int DocID => this.pclass.doc;
 
             public override int NextDoc()
             {
@@ -52,10 +46,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
                 return this.pclass.doc < scores.Length ? this.pclass.doc : NoMoreDocs;
             }
 
-            public override long Cost()
-            {
-                return scores.Length;
-            }
+            public override long Cost => scores.Length;
 
             private readonly SimpleScorer pclass;
             public AnonymousDocIdSetIterator(SimpleScorer pclass)
@@ -110,10 +101,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
             private readonly ScoreCachingCollector pclass;
         }
 
-        public ScoreMode ScoreMode()
-        {
-            return Lucene.Search.ScoreMode.Complete;
-        }
+        public ScoreMode ScoreMode => Lucene.Search.ScoreMode.Complete;
     }
 
     private static readonly float[] scores = new float[]
@@ -145,7 +133,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
         lc.SetScorer(s);
         // We need to iterate on the scorer so that its doc() advances.
         int doc;
-        while ((doc = s.GetEnumerator().NextDoc()) != DocIdSetIterator.NoMoreDocs)
+        while ((doc = s.GetIterator().NextDoc()) != DocIdSetIterator.NoMoreDocs)
         {
             lc.Collect(doc);
         }

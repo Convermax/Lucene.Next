@@ -28,7 +28,7 @@ public class TestTamilAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclusionSet()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("நண்பர்கள்"), false);
-        Analyzer a = new TamilAnalyzer(TamilAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new TamilAnalyzer(TamilAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "நண்பர்கள்", "நண்பர்கள்");
         a.Dispose();
     }

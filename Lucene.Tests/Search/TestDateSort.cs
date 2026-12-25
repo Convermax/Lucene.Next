@@ -47,11 +47,11 @@ public class TestDateSort : LuceneTestCase
         Query query = new TermQuery(new Term(TextFieldName, "document"));
         // Execute the search and process the search results.
         string[] actualOrder = new string[5];
-        ScoreDoc[] hits = searcher.Search(query, 1000, sort).scoreDocs;
-        StoredFields storedFields = searcher.StoredFields();
+        ScoreDoc[] hits = searcher.Search(query, 1000, sort).ScoreDocs;
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
-            Document document = storedFields.Document(hits[i].doc);
+            Document document = storedFields.GetDocument(hits[i].Doc);
             string text = document[TextFieldName];
             actualOrder[i] = text;
         }

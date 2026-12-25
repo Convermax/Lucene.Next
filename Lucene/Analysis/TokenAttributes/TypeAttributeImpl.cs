@@ -23,14 +23,10 @@ public class TypeAttribute : AttributeImpl, ITypeAttribute
         this.type = type;
     }
 
-    public virtual string Type()
+    public virtual string Type
     {
-        return type;
-    }
-
-    public virtual void SetType(string type)
-    {
-        this.type = type;
+        get => type;
+        set => this.type = value;
     }
 
     public override void Clear()
@@ -61,7 +57,7 @@ public class TypeAttribute : AttributeImpl, ITypeAttribute
     public override void CopyTo(AttributeImpl target)
     {
         ITypeAttribute t = (ITypeAttribute)target;
-        t.SetType(type);
+        t.Type = type;
     }
 
     public override void ReflectWith(AttributeReflector reflector)

@@ -51,10 +51,7 @@ public class NeighborQueue
     /// <summary>
     /// </summary>
     /// <returns>the number of elements in the heap</returns>
-    public virtual int Size()
-    {
-        return heap.Size();
-    }
+    public virtual int Count => heap.Count;
 
     /// <summary>
     /// Adds a new graph arc, extending the storage as needed.
@@ -127,9 +124,9 @@ public class NeighborQueue
         return DecodeNodeId(heap.Pop());
     }
 
-    public virtual int[] Nodes()
+    public virtual int[] GetNodes()
     {
-        int size = Size();
+        int size = Count;
         int[] nodes = new int[size];
         for (int i = 0; i < size; i++)
         {
@@ -142,19 +139,13 @@ public class NeighborQueue
     /// <summary>
     /// Returns the top element's node id.
     /// </summary>
-    public virtual int TopNode()
-    {
-        return DecodeNodeId(heap.Top());
-    }
+    public virtual int TopNode => DecodeNodeId(heap.Top);
 
     /// <summary>
     /// Returns the top element's node score. For the min heap this is the minimum score. For the max
     /// heap this is the maximum score.
     /// </summary>
-    public virtual float TopScore()
-    {
-        return DecodeScore(heap.Top());
-    }
+    public virtual float TopScore => DecodeScore(heap.Top);
 
     public virtual void Clear()
     {
@@ -163,20 +154,13 @@ public class NeighborQueue
         incomplete = false;
     }
 
-    public virtual int VisitedCount()
+    public virtual int VisitedCount
     {
-        return visitedCount;
+        get => visitedCount;
+        set => this.visitedCount = value;
     }
 
-    public virtual void SetVisitedCount(int visitedCount)
-    {
-        this.visitedCount = visitedCount;
-    }
-
-    public virtual bool Incomplete()
-    {
-        return incomplete;
-    }
+    public virtual bool Incomplete => incomplete;
 
     public virtual void MarkIncomplete()
     {
@@ -185,7 +169,7 @@ public class NeighborQueue
 
     public override string ToString()
     {
-        return "Neighbors[" + heap.Size() + "]";
+        return "Neighbors[" + heap.Count + "]";
     }
 }
 

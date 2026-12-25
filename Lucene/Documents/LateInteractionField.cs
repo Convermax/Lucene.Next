@@ -46,10 +46,7 @@ public class LateInteractionField : BinaryDocValuesField
     /// <summary>
     /// Returns the multi-vector value stored in this field
     /// </summary>
-    public virtual float[][] GetValue()
-    {
-        return Decode((BytesRef)fieldsData);
-    }
+    public virtual float[][] Value => Decode((BytesRef)fieldsData);
 
     /// <summary>
     /// <para>
@@ -105,12 +102,12 @@ public class LateInteractionField : BinaryDocValuesField
     /// <returns>decoded multi-vector value</returns>
     public static float[][] Decode(BytesRef payload)
     {
-        ReadOnlySpan<byte> buffer = payload.bytes.AsSpan(payload.offset, payload.length);
+        ReadOnlySpan<byte> buffer = payload.Bytes.AsSpan(payload.Offset, payload.Length);
         int tokenVectorDimension = BinaryPrimitives.ReadInt32LittleEndian(buffer);
-        int numVectors = (payload.length - sizeof(int)) / (tokenVectorDimension * sizeof(float));
-        if (numVectors * tokenVectorDimension * sizeof(float) + sizeof(int) != payload.length)
+        int numVectors = (payload.Length - sizeof(int)) / (tokenVectorDimension * sizeof(float));
+        if (numVectors * tokenVectorDimension * sizeof(float) + sizeof(int) != payload.Length)
         {
-            throw new ArgumentException("Provided payload does not appear to have been encoded via LateInteractionField.encode. " + "Payload length should be equal to 4 + numVectors * tokenVectorDimension, " + "got " + payload.length + " != 4 + " + numVectors + " * " + tokenVectorDimension);
+            throw new ArgumentException("Provided payload does not appear to have been encoded via LateInteractionField.encode. " + "Payload length should be equal to 4 + numVectors * tokenVectorDimension, " + "got " + payload.Length + " != 4 + " + numVectors + " * " + tokenVectorDimension);
         }
 
         ReadOnlySpan<float> floats = MemoryMarshal.Cast<byte, float>(buffer[sizeof(int)..]);

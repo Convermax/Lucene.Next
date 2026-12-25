@@ -60,10 +60,7 @@ public class RandomCodec : AssertingCodec
     private readonly int maxPointsInLeafNode;
     private readonly double maxMBSortInHeap;
     private readonly int bkdSplitRandomSeed;
-    public override PointsFormat PointsFormat()
-    {
-        return new AssertingPointsFormat(new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap, this));
-    }
+    public override PointsFormat PointsFormat => new AssertingPointsFormat(new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap, this));
 
     private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
@@ -94,9 +91,9 @@ public class RandomCodec : AssertingCodec
     {
         public override void WriteField(FieldInfo fieldInfo, PointsReader reader)
         {
-            PointValues.IPointTree values = reader.GetValues(fieldInfo.name).GetPointTree();
-            BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
-            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.HashCode()))
+            PointValues.IPointTree values = reader.GetValues(fieldInfo.Name).GetPointTree();
+            BKDConfig config = new BKDConfig(fieldInfo.PointDimensionCount, fieldInfo.PointIndexDimensionCount, fieldInfo.PointNumBytes, maxPointsInLeafNode);
+            using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.SegmentInfo.MaxDoc, writeState.Directory, writeState.SegmentInfo.Name, config, maxMBSortInHeap, values.Count, this.pclass.bkdSplitRandomSeed ^ fieldInfo.Name.HashCode()))
             {
                 values.VisitDocValues(new AnonymousIntersectVisitor(writer));
                 // We could have 0 points on merge since all docs with dimensional fields may be
@@ -104,7 +101,7 @@ public class RandomCodec : AssertingCodec
                 IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
                 if (finalizer != null)
                 {
-                    metaOut.WriteInt(fieldInfo.number);
+                    metaOut.WriteInt(fieldInfo.Number);
                     finalizer();
                 }
             }
@@ -136,12 +133,12 @@ public class RandomCodec : AssertingCodec
             this.pclass = pclass;
         }
 
-        public override PointsWriter FieldsWriter(SegmentWriteState writeState)
+        public override PointsWriter GetFieldsWriter(SegmentWriteState writeState)
         {
             return new AnonymousLucene90PointsWriter(writeState, maxPointsInLeafNode, maxMBSortInHeap, pclass);
         }
 
-        public override PointsReader FieldsReader(SegmentReadState readState)
+        public override PointsReader GetFieldsReader(SegmentReadState readState)
         {
             return new Lucene90PointsReader(readState);
         }
@@ -204,7 +201,7 @@ public class RandomCodec : AssertingCodec
         Add(avoidCodecs, TestUtil.GetDefaultPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new FSTPostingsFormat(), new DirectPostingsFormat(LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : maxItemsPerBlock), LuceneTestCase.Rarely(random) ? 1 : (LuceneTestCase.Rarely(random) ? int.MaxValue : lowFreqCutoff)), new TestBloomFilteredLucenePostings(), new MockRandomPostingsFormat(random), new BlockTreeOrdsPostingsFormat(minItemsPerBlock, maxItemsPerBlock), new LuceneFixedGap(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapFixedInterval(TestUtil.NextInt(random, 1, 1000)), new LuceneVarGapDocFreqInterval(TestUtil.NextInt(random, 1, 100), TestUtil.NextInt(random, 1, 1000)), TestUtil.GetDefaultPostingsFormat(), new AssertingPostingsFormat());
         AddDocValues(avoidCodecs, TestUtil.GetDefaultDocValuesFormat(), new Lucene90DocValuesFormat(), new AssertingDocValuesFormat());
         bool concurrentKnnMerging = random.NextBoolean();
-        AddKnn(avoidCodecs, TestUtil.GetDefaultKnnVectorsFormat(), new Lucene99HnswVectorsFormat(TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SevenBit, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UnsignedByte, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.PackedNibble, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool() : null, 0), new AssertingKnnVectorsFormat());
+        AddKnn(avoidCodecs, TestUtil.GetDefaultKnnVectorsFormat(), new Lucene99HnswVectorsFormat(TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SevenBit, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UnsignedByte, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool : null, 0), new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.PackedNibble, TestUtil.NextInt(random, 5, 50), TestUtil.NextInt(random, 10, 50), concurrentKnnMerging ? TestUtil.NextInt(random, 2, 8) : 1, concurrentKnnMerging ? ForkJoinPool.CommonPool : null, 0), new AssertingKnnVectorsFormat());
         Collections.Shuffle(formats, random);
         Collections.Shuffle(dvFormats, random);
         Collections.Shuffle(knnFormats, random);
@@ -233,10 +230,10 @@ public class RandomCodec : AssertingCodec
     {
         foreach (PostingsFormat p in postings)
         {
-            if (!avoidCodecs.Contains(p.GetName()))
+            if (!avoidCodecs.Contains(p.Name))
             {
                 formats.Add(p);
-                formatNames.Add(p.GetName());
+                formatNames.Add(p.Name);
             }
         }
     }
@@ -245,10 +242,10 @@ public class RandomCodec : AssertingCodec
     {
         foreach (DocValuesFormat d in docvalues)
         {
-            if (!avoidCodecs.Contains(d.GetName()))
+            if (!avoidCodecs.Contains(d.Name))
             {
                 dvFormats.Add(d);
-                dvFormatNames.Add(d.GetName());
+                dvFormatNames.Add(d.Name);
             }
         }
     }
@@ -257,10 +254,10 @@ public class RandomCodec : AssertingCodec
     {
         foreach (KnnVectorsFormat kf in knnFormat)
         {
-            if (!avoidCodecs.Contains(kf.GetName()))
+            if (!avoidCodecs.Contains(kf.Name))
             {
                 knnFormats.Add(kf);
-                knnFormatNames.Add(kf.GetName());
+                knnFormatNames.Add(kf.Name);
             }
         }
     }
@@ -286,7 +283,7 @@ public class RandomCodec : AssertingCodec
         {
             // BKD normally defaults by the widest dimension, to try to make as squarish cells as
             // possible, but we just pick a random one ;)
-            return random.NextInt(config.numIndexDims);
+            return random.NextInt(config.NumIndexDims);
         }
     }
 }

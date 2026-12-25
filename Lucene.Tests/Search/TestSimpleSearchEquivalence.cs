@@ -87,7 +87,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        PhraseQuery q1 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(t1.Field, t1.Bytes, t2.Bytes);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
         q2.Add(new TermQuery(t1), Occur.Must);
         q2.Add(new TermQuery(t2), Occur.Must);
@@ -118,8 +118,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        PhraseQuery q1 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
-        PhraseQuery q2 = new PhraseQuery(1, t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(t1.Field, t1.Bytes, t2.Bytes);
+        PhraseQuery q2 = new PhraseQuery(1, t1.Field, t1.Bytes, t2.Bytes);
         AssertSubsetOf(q1, q2);
     }
 
@@ -146,7 +146,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        PhraseQuery q1 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(t1.Field, t1.Bytes, t2.Bytes);
         Term t3 = RandomTerm();
         MultiPhraseQuery.Builder q2b = new MultiPhraseQuery.Builder();
         q2b.Add(t1);
@@ -186,7 +186,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
             t2 = RandomTerm();
         }
         while (t1.Equals(t2));
-        PhraseQuery q1 = new PhraseQuery(int.MaxValue, t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(int.MaxValue, t1.Field, t1.Bytes, t2.Bytes);
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
         q2.Add(new TermQuery(t1), Occur.Must);
         q2.Add(new TermQuery(t2), Occur.Must);
@@ -200,7 +200,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        PhraseQuery q1 = new PhraseQuery(t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(t1.Field, t1.Bytes, t2.Bytes);
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(t1, 10000);
         builder.Add(t2, 10001);
@@ -215,7 +215,7 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        PhraseQuery q1 = new PhraseQuery(2, t1.Field(), t1.Bytes(), t2.Bytes());
+        PhraseQuery q1 = new PhraseQuery(2, t1.Field, t1.Bytes, t2.Bytes);
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.Add(t1, 10000);
         builder.Add(t2, 10001);
@@ -251,8 +251,8 @@ public class TestSimpleSearchEquivalence : SearchEquivalenceTestBase
     {
         Term t1 = RandomTerm();
         Term t2 = RandomTerm();
-        AssertEquals(t1.Field(), t2.Field());
-        SynonymQuery q1 = new SynonymQuery.Builder(t1.Field()).AddTerm(t1).AddTerm(t2).Build();
+        AssertEquals(t1.Field, t2.Field);
+        SynonymQuery q1 = new SynonymQuery.Builder(t1.Field).AddTerm(t1).AddTerm(t2).Build();
         BooleanQuery.Builder q2 = new BooleanQuery.Builder();
         q2.Add(new TermQuery(t1), Occur.Should);
         q2.Add(new TermQuery(t2), Occur.Should);

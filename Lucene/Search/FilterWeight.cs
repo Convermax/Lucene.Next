@@ -13,7 +13,7 @@ public abstract class FilterWeight : Weight
     /// <summary>
     /// Default constructor.
     /// </summary>
-    protected FilterWeight(Weight weight) : this(weight.GetQuery(), weight)
+    protected FilterWeight(Weight weight) : this(weight.Query, weight)
     {
     }
 
@@ -36,14 +36,14 @@ public abstract class FilterWeight : Weight
         return @in.Explain(context, doc);
     }
 
-    public override IMatches Matches(LeafReaderContext context, int doc)
+    public override IMatches GetMatches(LeafReaderContext context, int doc)
     {
-        return @in.Matches(context, doc);
+        return @in.GetMatches(context, doc);
     }
 
-    public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+    public override ScorerSupplier GetScorerSupplier(LeafReaderContext context)
     {
-        return @in.ScorerSupplier(context);
+        return @in.GetScorerSupplier(context);
     }
 
     public override int Count(LeafReaderContext context)

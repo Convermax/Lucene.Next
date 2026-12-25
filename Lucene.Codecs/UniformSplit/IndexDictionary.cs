@@ -34,7 +34,7 @@ public interface IIndexDictionary
     /// <summary>
     /// Creates a new <c>IndexDictionary.Browser</c>.
     /// </summary>
-    BrowserInterface Browser();
+    IBrowserInterface GetBrowser();
     /// <summary>
     /// Builds an immutable <see cref="IIndexDictionary"/>.
     /// </summary>
@@ -68,7 +68,7 @@ public interface IIndexDictionary
     /// Stateful <c>IndexDictionary.Browser</c> to seek a term in this <see cref="IIndexDictionary"/> and get
     /// its corresponding block file pointer in the block file.
     /// </summary>
-    public interface BrowserInterface
+    public interface IBrowserInterface
     {
         /// <summary>
         /// Seeks the given term in the <see cref="IIndexDictionary"/> and returns its corresponding block file
@@ -92,7 +92,7 @@ public interface IIndexDictionary
     /// all-terms enumeration).
     /// </para>
     /// </summary>
-    public delegate BrowserInterface BrowserSupplier();
+    public delegate IBrowserInterface BrowserSupplier();
     //public interface BrowserSupplier : IOSupplier<BrowserInterface>
     //{
     //}

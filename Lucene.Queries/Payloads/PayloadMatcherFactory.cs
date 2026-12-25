@@ -65,7 +65,7 @@ public class PayloadMatcherFactory
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
-            return StringCompare(DecodeString(payload.bytes, payload.offset, payload.length), DecodeString(source.bytes, source.offset, source.length));
+            return StringCompare(DecodeString(payload.Bytes, payload.Offset, payload.Length), DecodeString(source.Bytes, source.Offset, source.Length));
         }
 
         private string DecodeString(byte[] bytes, int offset, int length)
@@ -116,7 +116,7 @@ public class PayloadMatcherFactory
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
-            return IntCompare(DecodeInt(payload.bytes, payload.offset), DecodeInt(source.bytes, source.offset));
+            return IntCompare(DecodeInt(payload.Bytes, payload.Offset), DecodeInt(source.Bytes, source.Offset));
         }
 
         private int DecodeInt(byte[] bytes, int offset)
@@ -163,7 +163,7 @@ public class PayloadMatcherFactory
     {
         public virtual bool ComparePayload(BytesRef source, BytesRef payload)
         {
-            return FloatCompare(DecodeFloat(payload.bytes, payload.offset), DecodeFloat(source.bytes, source.offset));
+            return FloatCompare(DecodeFloat(payload.Bytes, payload.Offset), DecodeFloat(source.Bytes, source.Offset));
         }
 
         private float DecodeFloat(byte[] bytes, int offset)

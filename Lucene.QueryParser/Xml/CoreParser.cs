@@ -134,19 +134,13 @@ public class CoreParser : ISpanQueryBuilder
     /// entities (for security reasons). To restore legacy behavior, override this method to return
     /// <c>null</c>.
     /// </summary>
-    protected virtual EntityResolver GetEntityResolver()
-    {
-        return DisallowExternalEntityResolver;
-    }
+    protected virtual EntityResolver EntityResolver => DisallowExternalEntityResolver;
 
     /// <summary>
     /// Subclass and override to return a SAX <c>ErrorHandler</c> to be used by <c>DocumentBuilder</c>. By default this returns <c>null</c> so no error handler is used. This method
     /// can be used to redirect XML parse errors/warnings to a custom logger.
     /// </summary>
-    protected virtual ErrorHandler GetErrorHandler()
-    {
-        return null;
-    }
+    protected virtual ErrorHandler ErrorHandler => null;
 
     private Lucene.Documents.Document ParseXML(System.IO.Stream pXmlFile)
     {
@@ -172,8 +166,8 @@ public class CoreParser : ISpanQueryBuilder
 
         try
         {
-            db.SetEntityResolver(GetEntityResolver());
-            db.SetErrorHandler(GetErrorHandler());
+            db.SetEntityResolver(EntityResolver);
+            db.SetErrorHandler(ErrorHandler);
             return db.Parse(pXmlFile);
         }
         catch (Exception se)

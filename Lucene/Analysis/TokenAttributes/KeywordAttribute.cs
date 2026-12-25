@@ -9,15 +9,8 @@ namespace Lucene.Analysis.TokenAttributes;
 public interface IKeywordAttribute : Lucene.Util.IAttribute
 {
     /// <summary>
-    /// Returns <c>true</c> if the current token is a keyword, otherwise <c>false</c>
-    /// </summary>
-    /// <returns><c>true</c> if the current token is a keyword, otherwise <c>false</c></returns>
-    /// <remarks>See <c>SetKeyword(bool)</c></remarks>
-    bool IsKeyword();
-    /// <summary>
     /// Marks the current token as keyword if set to <c>true</c>.
     /// </summary>
-    /// <param name="isKeyword"><c>true</c> if the current token is a keyword, otherwise <c>false</c>.</param>
-    /// <remarks>See <c>IsKeyword()</c></remarks>
-    void SetKeyword(bool isKeyword);
+    /// <value><c>true</c> if the current token is a keyword, otherwise <c>false</c>.</value>
+    bool IsKeyword { get; set; }
 }

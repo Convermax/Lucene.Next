@@ -97,10 +97,7 @@ internal sealed class StringsToAutomaton
         /// <summary>
         /// Return <c>true</c> if this state has any children (outgoing transitions).
         /// </summary>
-        internal bool HasChildren()
-        {
-            return labels.Length > 0;
-        }
+        internal bool HasChildren => labels.Length > 0;
 
         /// <summary>
         /// Create a new outgoing transition labeled <c>label</c> and return the newly created
@@ -121,7 +118,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State LastChild()
         {
-            if (Asserts.Enabled && !HasChildren())
+            if (Asserts.Enabled && !HasChildren)
                 throw new InvalidOperationException("No outgoing transitions.");
             return states[states.Length - 1];
         }
@@ -148,7 +145,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal void ReplaceLastChild(State state)
         {
-            if (Asserts.Enabled && !HasChildren())
+            if (Asserts.Enabled && !HasChildren)
                 throw new InvalidOperationException("No outgoing transitions.");
             states[states.Length - 1] = state;
         }
@@ -233,7 +230,7 @@ internal sealed class StringsToAutomaton
         // Final minimization:
         if (this.stateRegistry == null)
             throw new InvalidOperationException();
-        if (root.HasChildren())
+        if (root.HasChildren)
             ReplaceOrRegister(root);
         stateRegistry = null;
         // Convert:
@@ -276,7 +273,7 @@ internal sealed class StringsToAutomaton
 
     private void Add(BytesRef current, bool asBinary)
     {
-        if (current.length > Automata.MaxStringUnionTermLength)
+        if (current.Length > Automata.MaxStringUnionTermLength)
         {
             throw new ArgumentException("This builder doesn't allow terms that are larger than " + Automata.MaxStringUnionTermLength + " UTF-8 bytes, got " + current);
         }
@@ -292,8 +289,8 @@ internal sealed class StringsToAutomaton
         // Reusable codepoint information if we're building a non-binary based automaton
         UnicodeUtil.UTF8CodePoint codePoint = null;
         // Descend in the automaton (find matching prefix).
-        byte[] bytes = current.bytes;
-        int pos = current.offset, max = current.offset + current.length;
+        byte[] bytes = current.Bytes;
+        int pos = current.Offset, max = current.Offset + current.Length;
         State next, state = root;
         if (asBinary)
         {
@@ -308,18 +305,18 @@ internal sealed class StringsToAutomaton
             while (pos < max)
             {
                 codePoint = UnicodeUtil.CodePointAt(bytes, pos, codePoint);
-                next = state.LastChild(codePoint.codePoint);
+                next = state.LastChild(codePoint.CodePoint);
                 if (next == null)
                 {
                     break;
                 }
 
                 state = next;
-                pos += codePoint.numBytes;
+                pos += codePoint.NumBytes;
             }
         }
 
-        if (state.HasChildren())
+        if (state.HasChildren)
             ReplaceOrRegister(state);
         // Add suffix
         if (asBinary)
@@ -335,8 +332,8 @@ internal sealed class StringsToAutomaton
             while (pos < max)
             {
                 codePoint = UnicodeUtil.CodePointAt(bytes, pos, codePoint);
-                state = state.NewState(codePoint.codePoint);
-                pos += codePoint.numBytes;
+                state = state.NewState(codePoint.CodePoint);
+                pos += codePoint.NumBytes;
             }
         }
 
@@ -350,7 +347,7 @@ internal sealed class StringsToAutomaton
     private void ReplaceOrRegister(State state)
     {
         State child = state.LastChild();
-        if (child.HasChildren())
+        if (child.HasChildren)
             ReplaceOrRegister(child);
         State? registered = stateRegistry.GetValueOrDefault(child);
         if (registered != null)

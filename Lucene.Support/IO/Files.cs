@@ -6,7 +6,7 @@ public static class Files
 {
     internal static FileSystemProvider Provider(FileSystemInfo path)
     {
-        return path is VirtualFileSystemInfo dfi ? dfi.GetFileSystem().Provider() : FileSystemProvider.Default;
+        return path is VirtualFileSystemInfo dfi ? dfi.FileSystem.Provider : FileSystemProvider.Default;
     }
 
     // .NET reports some failures with types that code translated from Java does not catch: a refused
@@ -316,7 +316,7 @@ public static class Files
         return Provider(realPath).ReadAttributes<BasicFileAttributes>(realPath, type, Array.Empty<LinkOption>());
     }
 
-    public static long Size(FileSystemInfo value)
+    public static long GetSize(FileSystemInfo value)
     {
         var fi = new FileInfo(value.FullName);
         if (fi.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target)

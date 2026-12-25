@@ -349,10 +349,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
     /// internally used to help the JVM make good inlining decisions.
     /// </summary>
     /// <remarks>This API is for internal purposes only and might change in incompatible ways in the next release.</remarks>
-    public static Type GetImpactsEnumImpl()
-    {
-        return typeof(Lucene104PostingsReader.BlockPostingsEnum);
-    }
+    public static Type ImpactsEnumImpl => typeof(Lucene104PostingsReader.BlockPostingsEnum);
 
     internal static readonly string TermsCodec = "Lucene104PostingsWriterTerms";
     internal static readonly string MetaCodec = "Lucene104PostingsWriterMeta";
@@ -395,7 +392,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         this.maxTermBlockSize = maxTermBlockSize;
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state, version);
         try
@@ -409,7 +406,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try
@@ -432,15 +429,15 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         /// <summary>
         /// file pointer to the start of the doc ids enumeration, in <c>DocExtension</c> file
         /// </summary>
-        public long docStartFP;
+        public long DocStartFP;
         /// <summary>
         /// file pointer to the start of the positions enumeration, in <c>PosExtension</c> file
         /// </summary>
-        public long posStartFP;
+        public long PosStartFP;
         /// <summary>
         /// file pointer to the start of the payloads enumeration, in <c>PayExtension</c> file
         /// </summary>
-        public long payStartFP;
+        public long PayStartFP;
         /// <summary>
         /// <para>
         /// file offset for the last position in the last block, if there are more than <see cref="ForUtil.BlockSize"/> positions; otherwise -1
@@ -453,19 +450,19 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         /// positions to skip for that block, without telling us how many positions it has skipped.
         /// </para>
         /// </summary>
-        public long lastPosBlockOffset;
+        public long LastPosBlockOffset;
         /// <summary>
         /// docid when there is a single pulsed posting, otherwise -1. freq is always implicitly
         /// totalTermFreq in this case.
         /// </summary>
-        public int singletonDocID;
+        public int SingletonDocID;
         /// <summary>
         /// Sole constructor.
         /// </summary>
         public IntBlockTermState()
         {
-            lastPosBlockOffset = -1;
-            singletonDocID = -1;
+            LastPosBlockOffset = -1;
+            SingletonDocID = -1;
         }
 
         public override IntBlockTermState Clone()
@@ -479,16 +476,16 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         {
             base.CopyFrom(_other);
             IntBlockTermState other = (IntBlockTermState)_other;
-            docStartFP = other.docStartFP;
-            posStartFP = other.posStartFP;
-            payStartFP = other.payStartFP;
-            lastPosBlockOffset = other.lastPosBlockOffset;
-            singletonDocID = other.singletonDocID;
+            DocStartFP = other.DocStartFP;
+            PosStartFP = other.PosStartFP;
+            PayStartFP = other.PayStartFP;
+            LastPosBlockOffset = other.LastPosBlockOffset;
+            SingletonDocID = other.SingletonDocID;
         }
 
         public override string ToString()
         {
-            return base.ToString() + " docStartFP=" + docStartFP + " posStartFP=" + posStartFP + " payStartFP=" + payStartFP + " lastPosBlockOffset=" + lastPosBlockOffset + " singletonDocID=" + singletonDocID;
+            return base.ToString() + " docStartFP=" + DocStartFP + " posStartFP=" + PosStartFP + " payStartFP=" + PayStartFP + " lastPosBlockOffset=" + LastPosBlockOffset + " singletonDocID=" + SingletonDocID;
         }
     }
 }

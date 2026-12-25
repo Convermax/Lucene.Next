@@ -19,26 +19,26 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         base.Flush(fieldsToFlush, state, sortMap, norms);
         if (tmpDirectory != null)
         {
-            TermVectorsReader reader = TempTermVectorsFormat.VectorsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
+            TermVectorsReader reader = TempTermVectorsFormat.GetVectorsReader(tmpDirectory, state.SegmentInfo, state.FieldInfos, IOContext.ReadonceSinglethread.OverrideHints(DataAccessHint.Random));
             // Don't pull a merge instance, since merge instances optimize for
             // sequential access while term vectors will likely be accessed in random
             // order here.
-            TermVectorsWriter writer = codec.TermVectorsFormat().VectorsWriter(state.directory, state.segmentInfo, state.context);
+            TermVectorsWriter writer = codec.TermVectorsFormat.GetVectorsWriter(state.Directory, state.SegmentInfo, state.Context);
             try
             {
                 reader.CheckIntegrity(null);
-                for (int docID = 0; docID < state.segmentInfo.MaxDoc(); docID++)
+                for (int docID = 0; docID < state.SegmentInfo.MaxDoc; docID++)
                 {
                     Fields vectors = reader[sortMap == null ? docID : sortMap.NewToOld(docID)];
-                    WriteTermVectors(writer, vectors, state.fieldInfos);
+                    WriteTermVectors(writer, vectors, state.FieldInfos);
                 }
 
-                writer.Finish(state.segmentInfo.MaxDoc());
+                writer.Finish(state.SegmentInfo.MaxDoc);
             }
             finally
             {
                 IOUtils.Dispose(reader, writer);
-                IOUtils.DeleteFiles(tmpDirectory, tmpDirectory.GetTemporaryFiles().Values());
+                IOUtils.DeleteFiles(tmpDirectory, tmpDirectory.TemporaryFiles.Values());
             }
         }
     }
@@ -49,7 +49,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         {
             IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
-            writer = TempTermVectorsFormat.VectorsWriter(tmpDirectory, info, context);
+            writer = TempTermVectorsFormat.GetVectorsWriter(tmpDirectory, info, context);
             lastDocID = 0;
         }
     }
@@ -64,7 +64,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         {
             if (tmpDirectory != null)
             {
-                IOUtils.DeleteFilesIgnoringExceptions(tmpDirectory, tmpDirectory.GetTemporaryFiles().Values());
+                IOUtils.DeleteFilesIgnoringExceptions(tmpDirectory, tmpDirectory.TemporaryFiles.Values());
             }
         }
     }
@@ -101,29 +101,29 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
         foreach (string fieldName in vectors)
         {
             fieldCount++;
-            FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldName);
+            FieldInfo fieldInfo = fieldInfos.GetFieldInfo(fieldName);
             if (Asserts.Enabled && !(lastFieldName == null || string.CompareOrdinal(fieldName, lastFieldName) > 0))
                 throw new InvalidOperationException("lastFieldName=" + lastFieldName + " fieldName=" + fieldName);
             lastFieldName = fieldName;
-            Terms terms = vectors.Terms(fieldName);
+            Terms terms = vectors.GetTerms(fieldName);
             if (terms == null)
             {
                 // FieldsEnum shouldn't lie...
                 continue;
             }
 
-            bool hasPositions = terms.HasPositions();
-            bool hasOffsets = terms.HasOffsets();
-            bool hasPayloads = terms.HasPayloads();
+            bool hasPositions = terms.HasPositions;
+            bool hasOffsets = terms.HasOffsets;
+            bool hasPayloads = terms.HasPayloads;
             if (Asserts.Enabled && !(!hasPayloads || hasPositions))
                 throw new InvalidOperationException("!hasPayloads||hasPositions");
-            int numTerms = (int)terms.Size();
+            int numTerms = (int)terms.Count;
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
                 // function
                 numTerms = 0;
-                termsEnum = terms.GetEnumerator();
+                termsEnum = terms.GetIterator();
                 while (termsEnum.Next() != null)
                 {
                     numTerms++;
@@ -131,28 +131,28 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             }
 
             writer.StartField(fieldInfo, numTerms, hasPositions, hasOffsets, hasPayloads);
-            termsEnum = terms.GetEnumerator();
+            termsEnum = terms.GetIterator();
             int termCount = 0;
             while (termsEnum.Next() != null)
             {
                 termCount++;
-                int freq = (int)termsEnum.TotalTermFreq();
-                writer.StartTerm(termsEnum.Term(), freq);
+                int freq = (int)termsEnum.TotalTermFreq;
+                writer.StartTerm(termsEnum.Term, freq);
                 if (hasPositions || hasOffsets)
                 {
-                    docsAndPositionsEnum = termsEnum.Postings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
+                    docsAndPositionsEnum = termsEnum.GetPostings(docsAndPositionsEnum, PostingsEnum.Offsets | PostingsEnum.Payloads);
                     if (Asserts.Enabled && !(docsAndPositionsEnum != null))
                         throw new InvalidOperationException("docsAndPositionsEnum!=null");
                     int docID = docsAndPositionsEnum.NextDoc();
                     if (Asserts.Enabled && !(docID != DocIdSetIterator.NoMoreDocs))
                         throw new InvalidOperationException("docID!=DocIdSetIterator.NO_MORE_DOCS");
-                    if (Asserts.Enabled && !(docsAndPositionsEnum.Freq() == freq))
+                    if (Asserts.Enabled && !(docsAndPositionsEnum.Freq == freq))
                         throw new InvalidOperationException("docsAndPositionsEnum.Freq()==freq");
                     for (int posUpto = 0; posUpto < freq; posUpto++)
                     {
                         int pos = docsAndPositionsEnum.NextPosition();
-                        int startOffset = docsAndPositionsEnum.StartOffset();
-                        int endOffset = docsAndPositionsEnum.EndOffset();
+                        int startOffset = docsAndPositionsEnum.StartOffset;
+                        int endOffset = docsAndPositionsEnum.EndOffset;
                         BytesRef payload = docsAndPositionsEnum.GetPayload();
                         if (Asserts.Enabled && !(!hasPositions || pos >= 0))
                             throw new InvalidOperationException("!hasPositions||pos>=0");

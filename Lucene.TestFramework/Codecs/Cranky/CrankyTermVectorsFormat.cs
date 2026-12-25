@@ -15,19 +15,19 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         this.random = random;
     }
 
-    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
+    public override TermVectorsReader GetVectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
-        return @delegate.VectorsReader(directory, segmentInfo, fieldInfos, context);
+        return @delegate.GetVectorsReader(directory, segmentInfo, fieldInfos, context);
     }
 
-    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
+    public override TermVectorsWriter GetVectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
             throw new IOException("Fake IOException from TermVectorsFormat.vectorsWriter()");
         }
 
-        return new CrankyTermVectorsWriter(@delegate.VectorsWriter(directory, segmentInfo, context), random);
+        return new CrankyTermVectorsWriter(@delegate.GetVectorsWriter(directory, segmentInfo, context), random);
     }
 
     internal class CrankyTermVectorsWriter : TermVectorsWriter
@@ -149,10 +149,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
             base.AddProx(numProx, positions, offsets);
         }
 
-        public override long RamBytesUsed()
-        {
-            return @delegate.RamBytesUsed();
-        }
+        public override long RamBytesUsed => @delegate.RamBytesUsed;
 
         public virtual ICollection<IAccountable> GetChildResources()
         {

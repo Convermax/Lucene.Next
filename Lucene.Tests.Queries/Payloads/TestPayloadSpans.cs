@@ -25,7 +25,7 @@ public class TestPayloadSpans : LuceneTestCase
         base.SetUp();
         helper = new PayloadHelper();
         searcher = helper.SetUp(Random(), similarity, 1000);
-        indexReader = searcher.GetIndexReader();
+        indexReader = searcher.IndexReader;
     }
 
     public override void Dispose()
@@ -39,11 +39,11 @@ public class TestPayloadSpans : LuceneTestCase
         SpanTermQuery stq;
         Lucene.Queries.Spans.Spans spans;
         stq = new SpanTermQuery(new Term(PayloadHelper.FieldName, "seventy"));
-        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 100, 1, 1, 1);
         stq = new SpanTermQuery(new Term(PayloadHelper.NoPayloadField, "seventy"));
-        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 100, 0, 0, 0);
     }
@@ -54,7 +54,7 @@ public class TestPayloadSpans : LuceneTestCase
         SpanFirstQuery sfq;
         match = new SpanTermQuery(new Term(PayloadHelper.FieldName, "one"));
         sfq = new SpanFirstQuery(match, 2);
-        Lucene.Queries.Spans.Spans spans = sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        Lucene.Queries.Spans.Spans spans = sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         CheckSpans(spans, 109, 1, 1, 1);
         // Test more complicated subclause
         SpanQuery[] clauses = new SpanQuery[2];
@@ -62,10 +62,10 @@ public class TestPayloadSpans : LuceneTestCase
         clauses[1] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "hundred"));
         match = new SpanNearQuery(clauses, 0, true);
         sfq = new SpanFirstQuery(match, 2);
-        CheckSpans(sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads), 100, 2, 1, 1);
+        CheckSpans(sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads), 100, 2, 1, 1);
         match = new SpanNearQuery(clauses, 0, false);
         sfq = new SpanFirstQuery(match, 2);
-        CheckSpans(sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads), 100, 2, 1, 1);
+        CheckSpans(sfq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads), 100, 2, 1, 1);
     }
 
     public virtual void TestSpanNot()
@@ -82,7 +82,7 @@ public class TestPayloadSpans : LuceneTestCase
         writer.AddDocument(doc);
         IndexReader reader = GetOnlyLeafReader(writer.GetReader());
         writer.Dispose();
-        CheckSpans(snq.CreateWeight(NewSearcher(reader, false), ScoreMode.CompleteNoScores, 1F).GetSpans(reader.Leaves()[0], SpanWeight.Postings.Payloads), 1, new int[] { 2 });
+        CheckSpans(snq.CreateWeight(NewSearcher(reader, false), ScoreMode.CompleteNoScores, 1F).GetSpans(reader.Leaves[0], SpanWeight.Postings.Payloads), 1, new int[] { 2 });
         reader.Dispose();
         directory.Dispose();
     }
@@ -93,21 +93,21 @@ public class TestPayloadSpans : LuceneTestCase
         Lucene.Queries.Spans.Spans spans;
         IndexSearcher searcher = GetSearcher();
         stq = new SpanTermQuery(new Term(PayloadHelper.FieldName, "mark"));
-        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = stq.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertNull(spans);
         SpanQuery[] clauses = new SpanQuery[3];
         clauses[0] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "rr"));
         clauses[1] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "yy"));
         clauses[2] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "xx"));
         SpanNearQuery spanNearQuery = new SpanNearQuery(clauses, 12, false);
-        spans = spanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = spanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 2, new int[] { 3, 3 });
         clauses[0] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "xx"));
         clauses[1] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "rr"));
         clauses[2] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "yy"));
         spanNearQuery = new SpanNearQuery(clauses, 6, true);
-        spans = spanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = spanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 1, new int[] { 3 });
         clauses = new SpanQuery[2];
@@ -119,7 +119,7 @@ public class TestPayloadSpans : LuceneTestCase
         clauses2[1] = spanNearQuery;
         SpanNearQuery nestedSpanNearQuery = new SpanNearQuery(clauses2, 6, false);
         // yy within 6 of xx within 6 of rr
-        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 2, new int[] { 3, 3 });
         closeIndexReader.Dispose();
@@ -143,7 +143,7 @@ public class TestPayloadSpans : LuceneTestCase
         clauses3[0] = new SpanTermQuery(new Term(PayloadHelper.FieldName, "np"));
         clauses3[1] = snq;
         SpanNearQuery nestedSpanNearQuery = new SpanNearQuery(clauses3, 6, false);
-        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 1, new int[] { 3 });
         closeIndexReader.Dispose();
@@ -173,7 +173,7 @@ public class TestPayloadSpans : LuceneTestCase
         clauses3[1] = spanNearQuery2;
         clauses3[2] = spanNearQuery3;
         SpanNearQuery nestedSpanNearQuery = new SpanNearQuery(clauses3, 6, false);
-        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        spans = nestedSpanNearQuery.CreateWeight(searcher, ScoreMode.CompleteNoScores, 1F).GetSpans(searcher.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         AssertTrue("spans is null and it shouldn't be", spans != null);
         CheckSpans(spans, 2, new int[] { 8, 8 });
         closeIndexReader.Dispose();
@@ -199,10 +199,10 @@ public class TestPayloadSpans : LuceneTestCase
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 1, true);
         VerifyingCollector collector = new VerifyingCollector();
-        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         TopDocs topDocs = @is.Search(snq, 1);
         HashSet<string> payloadSet = new HashSet<string>();
-        for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+        for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
         {
             while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
             {
@@ -244,10 +244,10 @@ public class TestPayloadSpans : LuceneTestCase
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 0, true);
         VerifyingCollector collector = new VerifyingCollector();
-        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         TopDocs topDocs = @is.Search(snq, 1);
         HashSet<string> payloadSet = new HashSet<string>();
-        for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+        for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
         {
             while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
             {
@@ -288,11 +288,11 @@ public class TestPayloadSpans : LuceneTestCase
             stq2
         };
         SpanNearQuery snq = new SpanNearQuery(sqs, 0, true);
-        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.GetIndexReader().Leaves()[0], SpanWeight.Postings.Payloads);
+        Lucene.Queries.Spans.Spans spans = snq.CreateWeight(@is, ScoreMode.CompleteNoScores, 1F).GetSpans(@is.IndexReader.Leaves[0], SpanWeight.Postings.Payloads);
         TopDocs topDocs = @is.Search(snq, 1);
         HashSet<string> payloadSet = new HashSet<string>();
         VerifyingCollector collector = new VerifyingCollector();
-        for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+        for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
         {
             while (spans.NextDoc() != Lucene.Queries.Spans.Spans.NoMoreDocs)
             {
@@ -343,8 +343,8 @@ public class TestPayloadSpans : LuceneTestCase
         {
             foreach (BytesRef payload in payloads)
             {
-                AssertEquals("Incorrect payload length", expectedLength, payload.length);
-                AssertEquals("Incorrect first byte", expectedFirstByte, payload.bytes[0]);
+                AssertEquals("Incorrect payload length", expectedLength, payload.Length);
+                AssertEquals("Incorrect first byte", expectedFirstByte, payload.Bytes[0]);
             }
         }
     }
@@ -469,7 +469,7 @@ public class TestPayloadSpans : LuceneTestCase
                     }
                 }
 
-                pos += posIncrAtt.GetPositionIncrement();
+                pos += posIncrAtt.PositionIncrement;
                 return true;
             }
 

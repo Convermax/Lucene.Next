@@ -15,7 +15,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
-    private static readonly ConcurrentMergeSchedulerAccess concurrentMergeSchedulerAccess = TestSecrets.GetConcurrentMergeSchedulerAccess();
+    private static readonly ConcurrentMergeSchedulerAccess concurrentMergeSchedulerAccess = TestSecrets.ConcurrentMergeSchedulerAccess;
     protected override void AddRandomFields(Document doc)
     {
         int numValues = Random().NextInt(3);
@@ -160,12 +160,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);
-        AssertEquals(1, r.NumDocs());
+        AssertEquals(1, r.NumDocs);
         IBits liveDocs = MultiBits.GetLiveDocs(r);
-        foreach (LeafReaderContext ctx in r.Leaves())
+        foreach (LeafReaderContext ctx in r.Leaves)
         {
-            PointValues values = ctx.Reader().GetPointValues("dim");
-            NumericDocValues idValues = ctx.Reader().GetNumericDocValues("id");
+            PointValues values = ctx.Reader.GetPointValues("dim");
+            NumericDocValues idValues = ctx.Reader.GetNumericDocValues("id");
             if (idValues == null)
             {
                 // this is (surprisingly) OK, because if the random IWC flushes all 10 docs before the 11th
@@ -175,11 +175,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 continue;
             }
 
-            int[] docIDToID = new int[ctx.Reader().MaxDoc()];
+            int[] docIDToID = new int[ctx.Reader.MaxDoc];
             int docID;
             while ((docID = idValues.NextDoc()) != NoMoreDocs)
             {
-                docIDToID[docID] = (int)idValues.LongValue();
+                docIDToID[docID] = (int)idValues.LongValue;
             }
 
             if (values != null)
@@ -504,15 +504,15 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 JavaBitSet hits = new JavaBitSet();
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    PointValues dimValues = ctx.Reader().GetPointValues("field");
+                    PointValues dimValues = ctx.Reader.GetPointValues("field");
                     if (dimValues == null)
                     {
                         continue;
                     }
 
-                    int docBase = ctx.docBase;
+                    int docBase = ctx.DocBase;
                     dimValues.Intersect(new AnonymousIntersectVisitor3(queryMin, queryMax, docBase, hits, numBytesPerDim, numDims));
                 }
 
@@ -623,7 +623,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     [Nightly]
     public virtual void TestRandomBinaryBig()
     {
-        AssumeFalse("too slow with SimpleText", Codec.GetDefault().GetName().Equals("SimpleText"));
+        AssumeFalse("too slow with SimpleText", Codec.Default.Name.Equals("SimpleText"));
         DoTestRandomBinary(200000);
     }
 
@@ -717,7 +717,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         if (expectExceptions)
         {
-            MergeScheduler ms = iwc.GetMergeScheduler();
+            MergeScheduler ms = iwc.MergeScheduler;
             if (ms is ConcurrentMergeScheduler)
             {
                 concurrentMergeSchedulerAccess((ConcurrentMergeScheduler)ms);
@@ -777,7 +777,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
             if (expectExceptions)
             {
-                MergeScheduler ms = iwc.GetMergeScheduler();
+                MergeScheduler ms = iwc.MergeScheduler;
                 if (ms is ConcurrentMergeScheduler)
                 {
                     concurrentMergeSchedulerAccess((ConcurrentMergeScheduler)ms);
@@ -926,12 +926,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             NumericDocValues idValues = MultiDocValues.GetNumericValues(r, "id");
-            int[] docIDToID = new int[r.MaxDoc()];
+            int[] docIDToID = new int[r.MaxDoc];
             {
                 int docID;
                 while ((docID = idValues.NextDoc()) != NoMoreDocs)
                 {
-                    docIDToID[docID] = (int)idValues.LongValue();
+                    docIDToID[docID] = (int)idValues.LongValue;
                 }
             }
 
@@ -940,17 +940,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             byte[] minValues = new byte[numIndexDims * numBytesPerDim];
             Arrays.Fill(minValues, (byte)0xff);
             byte[] maxValues = new byte[numIndexDims * numBytesPerDim];
-            foreach (LeafReaderContext ctx in r.Leaves())
+            foreach (LeafReaderContext ctx in r.Leaves)
             {
-                PointValues dimValues = ctx.Reader().GetPointValues("field");
+                PointValues dimValues = ctx.Reader.GetPointValues("field");
                 if (dimValues == null)
                 {
                     continue;
                 }
 
                 AssertSize(dimValues.GetPointTree());
-                byte[] leafMinValues = dimValues.GetMinPackedValue();
-                byte[] leafMaxValues = dimValues.GetMaxPackedValue();
+                byte[] leafMinValues = dimValues.MinPackedValue;
+                byte[] leafMaxValues = dimValues.MaxPackedValue;
                 for (int dim = 0; dim < numIndexDims; dim++)
                 {
                     if (Arrays.CompareUnsigned(leafMinValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim, minValues, dim * numBytesPerDim, dim * numBytesPerDim + numBytesPerDim) < 0)
@@ -1012,15 +1012,15 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 JavaBitSet hits = new JavaBitSet();
-                foreach (LeafReaderContext ctx in r.Leaves())
+                foreach (LeafReaderContext ctx in r.Leaves)
                 {
-                    PointValues dimValues = ctx.Reader().GetPointValues("field");
+                    PointValues dimValues = ctx.Reader.GetPointValues("field");
                     if (dimValues == null)
                     {
                         continue;
                     }
 
-                    int docBase = ctx.docBase;
+                    int docBase = ctx.DocBase;
                     dimValues.Intersect(new AnonymousIntersectVisitor4(numBytesPerDim, queryMin, liveDocs, docBase, hits, docIDToID, queryMax, numIndexDims));
                 }
 
@@ -1054,7 +1054,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
                 }
 
-                int limit = Math.Max(expected.Count(), hits.Count());
+                int limit = Math.Max(expected.Count, hits.Count);
                 int failCount = 0;
                 int successCount = 0;
                 for (int id = 0; id < limit; id++)
@@ -1072,7 +1072,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                 if (failCount != 0)
                 {
-                    for (int docID = 0; docID < r.MaxDoc(); docID++)
+                    for (int docID = 0; docID < r.MaxDoc; docID++)
                     {
                         JavaSystem.Out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
                     }
@@ -1173,7 +1173,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     private void AssertSize(PointValues.IPointTree tree)
     {
         PointValues.IPointTree clone = tree.Clone();
-        AssertEquals(clone.Size(), tree.Size());
+        AssertEquals(clone.Count, tree.Count);
         // rarely continue with the clone tree
         tree = Rarely() ? clone : tree;
         long[] visitDocIDSize = new long[]
@@ -1197,7 +1197,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         AssertEquals(visitDocIDSize[0], visitDocValuesSize[0]);
-        AssertEquals(visitDocIDSize[0], tree.Size());
+        AssertEquals(visitDocIDSize[0], tree.Count);
         if (tree.MoveToChild())
         {
             do
@@ -1238,9 +1238,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private void RandomPointTreeNavigation(PointValues.IPointTree tree)
     {
-        byte[] minPackedValue = (byte[])tree.GetMinPackedValue().Clone();
-        byte[] maxPackedValue = (byte[])tree.GetMaxPackedValue().Clone();
-        long size = tree.Size();
+        byte[] minPackedValue = (byte[])tree.MinPackedValue.Clone();
+        byte[] maxPackedValue = (byte[])tree.MaxPackedValue.Clone();
+        long size = tree.Count;
         if (Random().NextBoolean() && tree.MoveToChild())
         {
             RandomPointTreeNavigation(tree);
@@ -1253,9 +1253,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         // we always finish on the same node we started
-        AssertArrayEquals(minPackedValue, tree.GetMinPackedValue());
-        AssertArrayEquals(maxPackedValue, tree.GetMaxPackedValue());
-        AssertEquals(size, tree.Size());
+        AssertArrayEquals(minPackedValue, tree.MinPackedValue);
+        AssertArrayEquals(maxPackedValue, tree.MaxPackedValue);
+        AssertEquals(size, tree.Count);
     }
 
     public virtual void TestAddIndexes()
@@ -1305,9 +1305,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     // Add via CodecReaders:
                     IList<CodecReader> subs = new List<CodecReader>();
-                    foreach (LeafReaderContext context in r.Leaves())
+                    foreach (LeafReaderContext context in r.Leaves)
                     {
-                        subs.Add((CodecReader)context.Reader());
+                        subs.Add((CodecReader)context.Reader);
                     }
 
                     if (Verbose)
@@ -1503,20 +1503,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             return false;
         }
 
-        public byte[] GetMinPackedValue()
-        {
-            return new byte[0];
-        }
+        public byte[] MinPackedValue => new byte[0];
 
-        public byte[] GetMaxPackedValue()
-        {
-            return new byte[0];
-        }
+        public byte[] MaxPackedValue => new byte[0];
 
-        public long Size()
-        {
-            return estimatedPointCount;
-        }
+        public long Count => estimatedPointCount;
 
         public void VisitDocIDs(PointValues.IntersectVisitor visitor)
         {
@@ -1541,40 +1532,49 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             return new AnonymousPointTree(estimatedPointCount);
         }
 
-        public override byte[] GetMinPackedValue()
+        public override byte[] MinPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override byte[] GetMaxPackedValue()
+        public override byte[] MaxPackedValue
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumDimensions()
+        public override int NumDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetNumIndexDimensions()
+        public override int NumIndexDimensions
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override int GetBytesPerDimension()
+        public override int BytesPerDimension
         {
-            throw new NotSupportedException();
+            get
+            {
+                throw new NotSupportedException();
+            }
         }
 
-        public override long Size()
-        {
-            return size;
-        }
+        public override long Count => size;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
         private readonly long size;
         private readonly int docCount;
@@ -1608,12 +1608,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         reader = DirectoryReader.Open(w2);
         w2.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        AssertEquals(2, leafReader.MaxDoc());
+        AssertEquals(2, leafReader.MaxDoc);
         PointValues fPoints = leafReader.GetPointValues("f");
-        AssertEquals(2, fPoints.Size());
+        AssertEquals(2, fPoints.Count);
         fPoints.Intersect(new AnonymousIntersectVisitor8());
         PointValues gPoints = leafReader.GetPointValues("g");
-        AssertEquals(2, fPoints.Size());
+        AssertEquals(2, fPoints.Count);
         gPoints.Intersect(new AnonymousIntersectVisitor9());
         IOUtils.Dispose(reader, w2, dir1, dir2);
     }

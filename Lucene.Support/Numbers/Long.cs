@@ -17,8 +17,8 @@ public sealed class Long : IEquatable<Long>, IComparable<Long>
     public static implicit operator Long(long value) => value is >= -128 and < 128 ? Small[value + 128] : new Long(value);
     public static implicit operator long(Long number) => number.value;
 
-    public long LongValue() => value;
-    public int IntValue() => (int)value;
+    public long LongValue => value;
+    public int IntValue => (int)value;
     public bool Equals(Long? other) => other is not null && value == other.value;
     public override bool Equals(object? other) => other is Long number && value == number.value;
     public override int GetHashCode() => value.GetHashCode();

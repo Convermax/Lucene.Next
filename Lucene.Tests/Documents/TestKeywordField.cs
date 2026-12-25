@@ -15,27 +15,27 @@ public class TestKeywordField : LuceneTestCase
         };
         foreach (Field field in fields)
         {
-            AssertEquals(NewBytesRef("value"), field.BinaryValue());
-            AssertNull(field.StringValue());
-            if (field.FieldType().IsStored)
+            AssertEquals(NewBytesRef("value"), field.BinaryValue);
+            AssertNull(field.StringValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(NewBytesRef("value"), field.StoredValue().GetBinaryValue());
+                AssertEquals(NewBytesRef("value"), field.StoredValue.BinaryValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
 
             field.SetBytesValue(NewBytesRef("value2"));
-            AssertEquals(NewBytesRef("value2"), field.BinaryValue());
-            AssertNull(field.StringValue());
-            if (field.FieldType().IsStored)
+            AssertEquals(NewBytesRef("value2"), field.BinaryValue);
+            AssertNull(field.StringValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals(NewBytesRef("value2"), field.StoredValue().GetBinaryValue());
+                AssertEquals(NewBytesRef("value2"), field.StoredValue.BinaryValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -49,27 +49,27 @@ public class TestKeywordField : LuceneTestCase
         };
         foreach (Field field in fields)
         {
-            AssertEquals("value", field.StringValue());
-            AssertEquals(NewBytesRef("value"), field.BinaryValue());
-            if (field.FieldType().IsStored)
+            AssertEquals("value", field.StringValue);
+            AssertEquals(NewBytesRef("value"), field.BinaryValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals("value", field.StoredValue().GetStringValue());
+                AssertEquals("value", field.StoredValue.StringValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
 
             field.SetStringValue("value2");
-            AssertEquals("value2", field.StringValue());
-            AssertEquals(NewBytesRef("value2"), field.BinaryValue());
-            if (field.FieldType().IsStored)
+            AssertEquals("value2", field.StringValue);
+            AssertEquals(NewBytesRef("value2"), field.BinaryValue);
+            if (field.FieldType.IsStored)
             {
-                AssertEquals("value2", field.StoredValue().GetStringValue());
+                AssertEquals("value2", field.StoredValue.StringValue);
             }
             else
             {
-                AssertNull(field.StoredValue());
+                AssertNull(field.StoredValue);
             }
         }
     }
@@ -82,15 +82,15 @@ public class TestKeywordField : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        TermsEnum terms = leaf.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
         AssertTrue(values.AdvanceExact(0));
-        AssertEquals(1, values.DocValueCount());
+        AssertEquals(1, values.DocValueCount);
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Document storedDoc = leaf.StoredFields().Document(0);
+        Document storedDoc = leaf.GetStoredFields().GetDocument(0);
         AssertEquals(new BytesRef("value"), storedDoc.GetBinaryValue("field"));
         reader.Dispose();
         dir.Dispose();
@@ -104,15 +104,15 @@ public class TestKeywordField : LuceneTestCase
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        TermsEnum terms = leaf.GetTerms("field").GetIterator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
         AssertTrue(values.AdvanceExact(0));
-        AssertEquals(1, values.DocValueCount());
+        AssertEquals(1, values.DocValueCount);
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Document storedDoc = leaf.StoredFields().Document(0);
+        Document storedDoc = leaf.GetStoredFields().GetDocument(0);
         AssertEquals("value", storedDoc["field"]);
         reader.Dispose();
         dir.Dispose();

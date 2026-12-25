@@ -129,20 +129,11 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         return Objects.Hash(base.GetHashCode(), seed, seedWeight, @delegate);
     }
 
-    public override string GetField()
-    {
-        return @delegate.GetField();
-    }
+    public override string Field => @delegate.Field;
 
-    public override int GetK()
-    {
-        return @delegate.GetK();
-    }
+    public override int K => @delegate.K;
 
-    public override Query GetFilter()
-    {
-        return @delegate.GetFilter();
-    }
+    public override Query Filter => @delegate.Filter;
 
     internal override IVectorScorer CreateVectorScorer(LeafReaderContext context, FieldInfo fi)
     {
@@ -171,22 +162,22 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                 indexedDISI.Advance(newTarget);
             }
 
-            return DocID();
+            return DocID;
         }
 
-        public override long Cost()
-        {
-            return sourceDISI.Cost();
-        }
+        public override long Cost => sourceDISI.Cost;
 
-        public override int DocID()
+        public override int DocID
         {
-            if (indexedDISI.DocID() == NoMoreDocs || sourceDISI.DocID() == NoMoreDocs)
+            get
             {
-                return NoMoreDocs;
-            }
+                if (indexedDISI.DocID == NoMoreDocs || sourceDISI.DocID == NoMoreDocs)
+                {
+                    return NoMoreDocs;
+                }
 
-            return indexedDISI.Index();
+                return indexedDISI.Index;
+            }
         }
 
         /// <summary>
@@ -200,7 +191,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                 indexedDISI.Advance(newTarget);
             }
 
-            return DocID();
+            return DocID;
         }
     }
 
@@ -210,11 +201,11 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         private int idx = -1;
         internal TopDocsDISI(TopDocs topDocs, LeafReaderContext ctx)
         {
-            sortedDocIds = new int[topDocs.scoreDocs.Length];
-            for (int i = 0; i < topDocs.scoreDocs.Length; i++)
+            sortedDocIds = new int[topDocs.ScoreDocs.Length];
+            for (int i = 0; i < topDocs.ScoreDocs.Length; i++)
             {
                 // Remove the doc base as added by the collector
-                sortedDocIds[i] = topDocs.scoreDocs[i].doc - ctx.docBase;
+                sortedDocIds[i] = topDocs.ScoreDocs[i].Doc - ctx.DocBase;
             }
 
             Arrays.Sort(sortedDocIds);
@@ -225,31 +216,31 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             return SlowAdvance(target);
         }
 
-        public override long Cost()
-        {
-            return sortedDocIds.Length;
-        }
+        public override long Cost => sortedDocIds.Length;
 
-        public override int DocID()
+        public override int DocID
         {
-            if (idx == -1)
+            get
             {
-                return -1;
-            }
-            else if (idx >= sortedDocIds.Length)
-            {
-                return DocIdSetIterator.NoMoreDocs;
-            }
-            else
-            {
-                return sortedDocIds[idx];
+                if (idx == -1)
+                {
+                    return -1;
+                }
+                else if (idx >= sortedDocIds.Length)
+                {
+                    return DocIdSetIterator.NoMoreDocs;
+                }
+                else
+                {
+                    return sortedDocIds[idx];
+                }
             }
         }
 
         public override int NextDoc()
         {
             idx += 1;
-            return DocID();
+            return DocID;
         }
     }
 
@@ -265,16 +256,16 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
         public virtual IKnnCollector NewCollector(int visitLimit, KnnSearchStrategy searchStrategy, LeafReaderContext ctx)
         {
             TopScoreDocCollector seedCollector = new TopScoreDocCollectorManager(this.pclass.k, null, int.MaxValue).NewCollector();
-            LeafReader leafReader = ctx.Reader();
+            LeafReader leafReader = ctx.Reader;
             ILeafCollector leafCollector = seedCollector.GetLeafCollector(ctx);
             if (leafCollector != null)
             {
                 try
                 {
-                    BulkScorer lscorer = this.pclass.seedWeight.BulkScorer(ctx);
+                    BulkScorer lscorer = this.pclass.seedWeight.GetBulkScorer(ctx);
                     if (lscorer != null)
                     {
-                        lscorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NoMoreDocs);
+                        lscorer.Score(leafCollector, leafReader.LiveDocs, 0, DocIdSetIterator.NoMoreDocs);
                     }
                 }
                 catch (CollectionTerminatedException)
@@ -285,14 +276,14 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             }
 
             IKnnCollector delegateCollector = knnCollectorManager.NewCollector(visitLimit, searchStrategy, ctx);
-            TopDocs seedTopDocs = seedCollector.TopDocs();
-            IVectorScorer scorer = this.pclass.@delegate.CreateVectorScorer(ctx, leafReader.GetFieldInfos().FieldInfo(this.pclass.field));
-            if (seedTopDocs.totalHits.value == 0 || scorer == null)
+            TopDocs seedTopDocs = seedCollector.GetTopDocs();
+            IVectorScorer scorer = this.pclass.@delegate.CreateVectorScorer(ctx, leafReader.FieldInfos.GetFieldInfo(this.pclass.field));
+            if (seedTopDocs.TotalHits.Value == 0 || scorer == null)
             {
                 return delegateCollector;
             }
 
-            DocIdSetIterator vectorIterator = scorer.GetEnumerator();
+            DocIdSetIterator vectorIterator = scorer.GetIterator();
             // Handle sparse
             if (vectorIterator is IndexedDISI indexedDISI)
             {
@@ -303,7 +294,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             if (vectorIterator is KnnVectorValues.DocIndexIterator indexIterator)
             {
                 DocIdSetIterator seedDocs = new MappedDISI(indexIterator, new TopDocsDISI(seedTopDocs, ctx));
-                return knnCollectorManager.NewCollector(visitLimit, new KnnSearchStrategy.Seeded(seedDocs, seedTopDocs.scoreDocs.Length, searchStrategy), ctx);
+                return knnCollectorManager.NewCollector(visitLimit, new KnnSearchStrategy.Seeded(seedDocs, seedTopDocs.ScoreDocs.Length, searchStrategy), ctx);
             }
 
             return delegateCollector;

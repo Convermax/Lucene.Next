@@ -20,22 +20,19 @@ public class IDFValueSource : DocFreqValueSource
     {
     }
 
-    public override string Name()
-    {
-        return "idf";
-    }
+    public override string Name => "idf";
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         IndexSearcher searcher = (IndexSearcher)context["searcher"];
-        TFIDFSimilarity sim = AsTFIDF(searcher.GetSimilarity(), field);
+        TFIDFSimilarity sim = AsTFIDF(searcher.Similarity, field);
         if (sim == null)
         {
             throw new NotSupportedException("requires a TFIDFSimilarity (such as ClassicSimilarity)");
         }
 
-        int docfreq = searcher.GetIndexReader().DocFreq(new Term(indexedField, indexedBytes));
-        float idf = sim.Idf(docfreq, searcher.GetIndexReader().MaxDoc());
+        int docfreq = searcher.IndexReader.GetDocFreq(new Term(indexedField, indexedBytes));
+        float idf = sim.Idf(docfreq, searcher.IndexReader.MaxDoc);
         return new DocFreqValueSource.ConstDoubleDocValues(idf, this);
     }
 

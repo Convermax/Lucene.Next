@@ -10,32 +10,32 @@ namespace Lucene.Index;
 public abstract class PostingsEnum : DocIdSetIterator
 {
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you don't require per-document
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> if you don't require per-document
     /// postings in the returned enum.
     /// </summary>
     public static readonly short None = 0;
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term frequencies
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> if you require term frequencies
     /// in the returned enum.
     /// </summary>
     public static readonly short Freqs = 1 << 3;
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require term positions in
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> if you require term positions in
     /// the returned enum.
     /// </summary>
     public static readonly short Positions = (short)(Freqs | 1 << 4);
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require offsets in the
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> if you require offsets in the
     /// returned enum.
     /// </summary>
     public static readonly short Offsets = (short)(Positions | 1 << 5);
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> if you require payloads in the
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> if you require payloads in the
     /// returned enum.
     /// </summary>
     public static readonly short Payloads = (short)(Positions | 1 << 6);
     /// <summary>
-    /// Flag to pass to <see cref="TermsEnum.Postings(PostingsEnum, int)"/> to get positions, payloads and
+    /// Flag to pass to <see cref="TermsEnum.GetPostings(PostingsEnum, int)"/> to get positions, payloads and
     /// offsets in the returned enum
     /// </summary>
     public static new readonly short All = (short)(Offsets | Payloads);
@@ -63,19 +63,19 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// method is undefined.
     /// </para>
     /// </summary>
-    public abstract int Freq();
+    public abstract int Freq { get; }
     /// <summary>
-    /// Returns the next position, or -1 if positions were not indexed. Calling this more than <see cref="Freq()"/> times is undefined.
+    /// Returns the next position, or -1 if positions were not indexed. Calling this more than <see cref="Freq"/> times is undefined.
     /// </summary>
     public abstract int NextPosition();
     /// <summary>
     /// Returns start offset for the current position, or -1 if offsets were not indexed.
     /// </summary>
-    public abstract int StartOffset();
+    public abstract int StartOffset { get; }
     /// <summary>
     /// Returns end offset for the current position, or -1 if offsets were not indexed.
     /// </summary>
-    public abstract int EndOffset();
+    public abstract int EndOffset { get; }
     /// <summary>
     /// Returns the payload at this position, or null if no payload was indexed. You should not modify
     /// anything (neither members of the returned BytesRef nor bytes in the byte[]).
@@ -106,7 +106,7 @@ public abstract class PostingsEnum : DocIdSetIterator
     /// int size = 0;
     /// for (int doc = docID(); doc &lt; upTo &amp; &amp; size &lt; batchSize; doc = nextDoc()) {
     ///   buffer.docs[size] = doc;
-    ///   buffer.freqs[size] = freq();
+    ///   buffer.freqs[size] = Freq;
     ///   ++size;
     /// }
     /// buffer.size = size;
@@ -123,13 +123,13 @@ public abstract class PostingsEnum : DocIdSetIterator
         int batchSize = 16;
         buffer.GrowNoCopy(batchSize);
         int size = 0;
-        for (int doc = DocID(); doc < upTo && size < batchSize; doc = NextDoc())
+        for (int doc = DocID; doc < upTo && size < batchSize; doc = NextDoc())
         {
-            buffer.docs[size] = doc;
-            buffer.features[size] = Freq();
+            buffer.Docs[size] = doc;
+            buffer.Features[size] = Freq;
             ++size;
         }
 
-        buffer.size = size;
+        buffer.Size = size;
     }
 }

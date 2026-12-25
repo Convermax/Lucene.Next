@@ -19,7 +19,7 @@ public abstract class NumericDocValues : DocValuesIterator
     /// <c>AdvanceExact(int)</c> returned <c>false</c>.
     /// </summary>
     /// <returns>numeric value</returns>
-    public abstract long LongValue();
+    public abstract long LongValue { get; }
     /// <summary>
     /// <para>
     /// Bulk retrieval of numeric doc values. This API helps reduce the performance impact of virtual
@@ -50,11 +50,11 @@ public abstract class NumericDocValues : DocValuesIterator
     /// <b>NOTE</b>: This API doesn't allow callers to know which doc IDs have a value or not. If
     /// you need to exclude documents that don't have a value for this field, then you could apply a
     /// <see cref="Lucene.Search.FieldExistsQuery"/> as a <see cref="Lucene.Search.Occur.Filter"/> clause. Another option is to fall back to
-    /// using <c>AdvanceExact</c> and <see cref="LongValue()"/> on ranges of doc IDs that may not be
+    /// using <c>AdvanceExact</c> and <see cref="LongValue"/> on ranges of doc IDs that may not be
     /// dense, e.g.
     /// </para>
     /// <code>
-    /// if (size &gt; 0 &amp; &amp; values.advannceExact(docs[0]) &amp; &amp; values.docIDRunEnd() &gt; docs[size - 1]) {
+    /// if (size &gt; 0 &amp; &amp; values.advannceExact(docs[0]) &amp; &amp; values.DocIDRunEnd &gt; docs[size - 1]) {
     ///   // use values#longValues to retrieve values
     /// } else {
     ///   // some docs may not have a value, use #advanceExact and #longValue
@@ -87,7 +87,7 @@ public abstract class NumericDocValues : DocValuesIterator
             long value;
             if (AdvanceExact(docs[di]))
             {
-                value = LongValue();
+                value = LongValue;
             }
             else
             {
@@ -122,7 +122,7 @@ public abstract class NumericDocValues : DocValuesIterator
         {
             if (AdvanceExact(d))
             {
-                long v = LongValue();
+                long v = LongValue;
                 if (v >= minValue && v <= maxValue)
                 {
                     bitSet.Set(d - offset);

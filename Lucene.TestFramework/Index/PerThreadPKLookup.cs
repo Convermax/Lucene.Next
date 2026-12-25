@@ -20,9 +20,9 @@ public class PerThreadPKLookup
     private PerThreadPKLookup(IndexReader reader, string idFieldName, IDictionary<IndexReader.CacheKey, int> prevEnumIndexes, TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
     {
         this.idFieldName = idFieldName;
-        IList<LeafReaderContext> leaves = new List<LeafReaderContext>(reader.Leaves());
+        IList<LeafReaderContext> leaves = new List<LeafReaderContext>(reader.Leaves);
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
-        leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
+        leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader.NumDocs - c1.Reader.NumDocs));
         termsEnums = new TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new IBits[leaves.Count];
@@ -33,9 +33,9 @@ public class PerThreadPKLookup
         for (int i = 0; i < leaves.Count; i++)
         {
             LeafReaderContext context = leaves[i];
-            LeafReader leafReader = context.Reader();
-            IndexReader.ICacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
-            IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.GetKey();
+            LeafReader leafReader = context.Reader;
+            IndexReader.ICacheHelper cacheHelper = leafReader.CoreCacheHelper;
+            IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.Key;
             if (cacheKey != null && prevEnumIndexes.ContainsKey(cacheKey))
             {
                 // Reuse termsEnum, postingsEnum.
@@ -46,10 +46,10 @@ public class PerThreadPKLookup
             else
             {
                 // New or empty segment.
-                Terms terms = leafReader.Terms(idFieldName);
+                Terms terms = leafReader.GetTerms(idFieldName);
                 if (terms != null)
                 {
-                    termsEnums[numEnums] = terms.GetEnumerator();
+                    termsEnums[numEnums] = terms.GetIterator();
                     if (Asserts.Enabled && !(termsEnums[numEnums] != null))
                         throw new InvalidOperationException("termsEnums[numEnums]!=null");
                 }
@@ -62,9 +62,9 @@ public class PerThreadPKLookup
                     enumIndexes.Put(cacheKey, numEnums);
                 }
 
-                docBases[numEnums] = context.docBase;
-                liveDocs[numEnums] = leafReader.GetLiveDocs();
-                hasDeletions |= leafReader.HasDeletions();
+                docBases[numEnums] = context.DocBase;
+                liveDocs[numEnums] = leafReader.LiveDocs;
+                hasDeletions |= leafReader.HasDeletions;
                 numEnums++;
             }
         }
@@ -82,7 +82,7 @@ public class PerThreadPKLookup
         {
             if (termsEnums[seg].SeekExact(id))
             {
-                postingsEnums[seg] = termsEnums[seg].Postings(postingsEnums[seg], 0);
+                postingsEnums[seg] = termsEnums[seg].GetPostings(postingsEnums[seg], 0);
                 int docID = -1;
                 while ((docID = postingsEnums[seg].NextDoc()) != PostingsEnum.NoMoreDocs)
                 {

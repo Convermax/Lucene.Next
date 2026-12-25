@@ -551,10 +551,10 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 JavaSystem.Out.Println("\nTEST: iter=" + iter + " rect=" + rect);
             }
 
-            Query query = NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY);
-            FixedBitSet hits = SearchIndex(s, query, r.MaxDoc());
+            Query query = NewRectQuery(FieldName, rect.MinX, rect.MaxX, rect.MinY, rect.MaxY);
+            FixedBitSet hits = SearchIndex(s, query, r.MaxDoc);
             bool fail = false;
-            StoredFields storedFields = s.StoredFields();
+            StoredFields storedFields = s.GetStoredFields();
             for (int docID = 0; docID < ys.Length / 2; docID++)
             {
                 float yDoc1 = ys[2 * docID];
@@ -566,7 +566,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 bool expected = result1 || result2;
                 if (hits[docID] != expected)
                 {
-                    string id = storedFields.Document(docID)["id"];
+                    string id = storedFields.GetDocument(docID)["id"];
                     if (expected)
                     {
                         JavaSystem.Out.Println("TEST: id=" + id + " docID=" + docID + " should match but did not");
@@ -704,12 +704,12 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     protected abstract Query NewGeometryQuery(string field, params XYGeometry[] geometries);
     internal static bool RectContainsPoint(XYRectangle rect, double x, double y)
     {
-        if (y < rect.minY || y > rect.maxY)
+        if (y < rect.MinY || y > rect.MaxY)
         {
             return false;
         }
 
-        return x >= rect.minX && x <= rect.maxX;
+        return x >= rect.MinX && x <= rect.MaxX;
     }
 
     internal static double CartesianDistance(double x1, double y1, double x2, double y2)
@@ -734,7 +734,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
             iwc.SetMaxBufferedDocs(xs.Length / 100);
@@ -760,8 +760,8 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; iter++)
         {
             if (Verbose)
@@ -770,7 +770,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             }
 
             XYRectangle rect = NextBox();
-            Query query = NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY);
+            Query query = NewRectQuery(FieldName, rect.MinX, rect.MaxX, rect.MinY, rect.MaxY);
             if (Verbose)
             {
                 JavaSystem.Out.Println("  query=" + query);
@@ -782,7 +782,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -820,7 +820,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
             iwc.SetMaxBufferedDocs(xs.Length / 100);
@@ -846,8 +846,8 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         w.Dispose();
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(25);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; iter++)
         {
             if (Verbose)
@@ -883,7 +883,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -930,7 +930,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
             iwc.SetMaxBufferedDocs(xs.Length / 100);
@@ -957,8 +957,8 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; iter++)
         {
             if (Verbose)
@@ -980,7 +980,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -1018,7 +1018,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
-        int mbd = iwc.GetMaxBufferedDocs();
+        int mbd = iwc.MaxBufferedDocs;
         if (mbd != -1 && mbd < xs.Length / 100)
         {
             iwc.SetMaxBufferedDocs(xs.Length / 100);
@@ -1045,8 +1045,8 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // We can't wrap with "exotic" readers because points needs to work:
         IndexSearcher s = NewSearcher(r);
         int iters = AtLeast(75);
-        IBits liveDocs = MultiBits.GetLiveDocs(s.GetIndexReader());
-        int maxDoc = s.GetIndexReader().MaxDoc();
+        IBits liveDocs = MultiBits.GetLiveDocs(s.IndexReader);
+        int maxDoc = s.IndexReader.MaxDoc;
         for (int iter = 0; iter < iters; iter++)
         {
             if (Verbose)
@@ -1069,7 +1069,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)docIDToID.LongValue();
+                int id = (int)docIDToID.LongValue;
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -1176,15 +1176,15 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             float y;
             if (i == 0)
             {
-                y = rect.minY;
+                y = rect.MinY;
             }
             else if (i == 1)
             {
-                y = (float)(((double)rect.minY + rect.maxY) / 2.0);
+                y = (float)(((double)rect.MinY + rect.MaxY) / 2.0);
             }
             else
             {
-                y = rect.maxY;
+                y = rect.MaxY;
             }
 
             for (int j = 0; j < 3; j++)
@@ -1192,7 +1192,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 float x;
                 if (j == 0)
                 {
-                    x = rect.minX;
+                    x = rect.MinX;
                 }
                 else if (j == 1)
                 {
@@ -1201,11 +1201,11 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                         continue;
                     }
 
-                    x = (float)(((double)rect.minX + rect.maxX) / 2.0);
+                    x = (float)(((double)rect.MinX + rect.MaxX) / 2.0);
                 }
                 else
                 {
-                    x = rect.maxX;
+                    x = rect.MaxX;
                 }
 
                 Document doc = new Document();
@@ -1217,26 +1217,26 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         // exact edge cases
-        AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, rect.maxY)));
+        AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.MinX, rect.MaxX, rect.MinY, rect.MaxY)));
         // expand 1 ulp in each direction if possible and test a slightly larger box!
-        if (rect.minX != -float.MaxValue)
+        if (rect.MinX != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FieldName, MathUtils.NextDown(rect.minX), rect.maxX, rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, MathUtils.NextDown(rect.MinX), rect.MaxX, rect.MinY, rect.MaxY)));
         }
 
-        if (rect.maxX != float.MaxValue)
+        if (rect.MaxX != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, MathUtils.NextUp(rect.maxX), rect.minY, rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.MinX, MathUtils.NextUp(rect.MaxX), rect.MinY, rect.MaxY)));
         }
 
-        if (rect.minY != -float.MaxValue)
+        if (rect.MinY != -float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, MathUtils.NextDown(rect.minY), rect.maxY)));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.MinX, rect.MaxX, MathUtils.NextDown(rect.MinY), rect.MaxY)));
         }
 
-        if (rect.maxY != float.MaxValue)
+        if (rect.MaxY != float.MaxValue)
         {
-            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.minX, rect.maxX, rect.minY, MathUtils.NextUp(rect.maxY))));
+            AssertEquals(8, s.Count(NewRectQuery(FieldName, rect.MinX, rect.MaxX, rect.MinY, MathUtils.NextUp(rect.MaxY))));
         }
 
         r.Dispose();
@@ -1276,7 +1276,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int pointsInLeaf = 2 + Random().NextInt(4);
         Codec @in = TestUtil.GetDefaultCodec();
-        iwc.SetCodec(new AnonymousFilterCodec(@in.GetName(), @in, pointsInLeaf));
+        iwc.SetCodec(new AnonymousFilterCodec(@in.Name, @in, pointsInLeaf));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         for (int i = 0; i < numDocs; i++)
         {
@@ -1291,18 +1291,18 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
 
         IndexReader reader = writer.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
-        StoredFields storedFields = reader.StoredFields();
+        StoredFields storedFields = reader.GetStoredFields();
         for (int i = 0; i < numQueries; i++)
         {
             XYCircle circle = ShapeTestUtil.NextCircle();
-            float x = circle.GetX();
-            float y = circle.GetY();
-            float radius = circle.GetRadius();
+            float x = circle.X;
+            float y = circle.Y;
+            float radius = circle.Radius;
             JavaBitSet expected = new JavaBitSet();
-            for (int doc = 0; doc < reader.MaxDoc(); doc++)
+            for (int doc = 0; doc < reader.MaxDoc; doc++)
             {
-                float docX = storedFields.Document(doc).GetField("x").NumericValue().FloatValue();
-                float docY = storedFields.Document(doc).GetField("y").NumericValue().FloatValue();
+                float docX = storedFields.GetDocument(doc).GetField("x").NumericValue.FloatValue;
+                float docY = storedFields.GetDocument(doc).GetField("y").NumericValue.FloatValue;
                 double distance = CartesianDistance(x, y, docX, docY);
                 if (distance <= radius)
                 {
@@ -1310,11 +1310,11 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                 }
             }
 
-            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", x, y, radius), reader.MaxDoc(), Sort.Indexorder);
+            TopDocs topDocs = searcher.Search(NewDistanceQuery("field", x, y, radius), reader.MaxDoc, Sort.Indexorder);
             JavaBitSet actual = new JavaBitSet();
-            foreach (ScoreDoc doc in topDocs.scoreDocs)
+            foreach (ScoreDoc doc in topDocs.ScoreDocs)
             {
-                actual.Set(doc.doc);
+                actual.Set(doc.Doc);
             }
 
             try
@@ -1324,10 +1324,10 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             catch (InvalidOperationException)
             {
                 JavaSystem.Out.Println("center: (" + x + "," + y + "), radius=" + radius);
-                for (int doc = 0; doc < reader.MaxDoc(); doc++)
+                for (int doc = 0; doc < reader.MaxDoc; doc++)
                 {
-                    float docX = storedFields.Document(doc).GetField("x").NumericValue().FloatValue();
-                    float docY = storedFields.Document(doc).GetField("y").NumericValue().FloatValue();
+                    float docX = storedFields.GetDocument(doc).GetField("x").NumericValue.FloatValue;
+                    float docY = storedFields.GetDocument(doc).GetField("y").NumericValue.FloatValue;
                     double distance = CartesianDistance(x, y, docX, docY);
                     JavaSystem.Out.Println(doc + ": (" + x + "," + y + "), distance=" + distance);
                 }
@@ -1350,12 +1350,12 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             this.pointsInLeaf = pointsInLeaf;
         }
 
-        public override PointsWriter FieldsWriter(SegmentWriteState writeState)
+        public override PointsWriter GetFieldsWriter(SegmentWriteState writeState)
         {
             return new Lucene90PointsWriter(writeState, pointsInLeaf, BKDWriter.DefaultMaxMbSortInHeap);
         }
 
-        public override PointsReader FieldsReader(SegmentReadState readState)
+        public override PointsReader GetFieldsReader(SegmentReadState readState)
         {
             return new Lucene90PointsReader(readState);
         }
@@ -1370,18 +1370,15 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             this.pointsInLeaf = pointsInLeaf;
         }
 
-        public override PointsFormat PointsFormat()
-        {
-            return new AnonymousPointsFormat(pointsInLeaf);
-        }
+        public override PointsFormat PointsFormat => new AnonymousPointsFormat(pointsInLeaf);
     }
 
     public virtual void TestEquals()
     {
         Query q1, q2;
         XYRectangle rect = NextBox();
-        q1 = NewRectQuery("field", rect.minX, rect.maxX, rect.minY, rect.maxY);
-        q2 = NewRectQuery("field", rect.minX, rect.maxX, rect.minY, rect.maxY);
+        q1 = NewRectQuery("field", rect.MinX, rect.MaxX, rect.MinY, rect.MaxY);
+        q2 = NewRectQuery("field", rect.MinX, rect.MaxX, rect.MinY, rect.MaxY);
         AssertEquals(q1, q2);
         float x = NextX();
         float y = NextY();
@@ -1391,16 +1388,16 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         AssertFalse(q1.Equals(NewDistanceQuery("field2", x, y, 10000.0F)));
         float[] xs = new float[5];
         float[] ys = new float[5];
-        xs[0] = rect.minX;
-        ys[0] = rect.minY;
-        xs[1] = rect.maxX;
-        ys[1] = rect.minY;
-        xs[2] = rect.maxX;
-        ys[2] = rect.maxY;
-        xs[3] = rect.minX;
-        ys[3] = rect.maxY;
-        xs[4] = rect.minX;
-        ys[4] = rect.minY;
+        xs[0] = rect.MinX;
+        ys[0] = rect.MinY;
+        xs[1] = rect.MaxX;
+        ys[1] = rect.MinY;
+        xs[2] = rect.MaxX;
+        ys[2] = rect.MaxY;
+        xs[3] = rect.MinX;
+        ys[3] = rect.MaxY;
+        xs[4] = rect.MinX;
+        ys[4] = rect.MinY;
         q1 = NewPolygonQuery("field", new XYPolygon(xs, ys));
         q2 = NewPolygonQuery("field", new XYPolygon(xs, ys));
         AssertEquals(q1, q2);
@@ -1540,50 +1537,50 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     public virtual void TestSmallSetRect()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.778F, 32.779F, -96.778F, -96.777F), 5);
-        AssertEquals(4, td.totalHits.value);
+        AssertEquals(4, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetRect2()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", -45.0F, -44.0F, -180.0F, 180.0F), 20);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetMultiValued()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", 32.755F, 32.776F, -180F, 180.770F), 20);
         // 3 single valued docs + 2 multi-valued docs
-        AssertEquals(5, td.totalHits.value);
+        AssertEquals(5, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetWholeSpace()
     {
         TopDocs td = SearchSmallSet(NewRectQuery("point", -float.MaxValue, float.MaxValue, -float.MaxValue, float.MaxValue), 20);
-        AssertEquals(24, td.totalHits.value);
+        AssertEquals(24, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetPoly()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { 33.073130F, 32.9942669F, 32.938386F, 33.0374494F, 33.1369762F, 33.1162747F, 33.073130F, 33.073130F }, new float[] { -96.7682647F, -96.8280029F, -96.6288757F, -96.4929199F, -96.6041564F, -96.7449188F, -96.76826477F, -96.7682647F })), 5);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetPolyWholeSpace()
     {
         TopDocs td = SearchSmallSet(NewPolygonQuery("point", new XYPolygon(new float[] { -float.MaxValue, float.MaxValue, float.MaxValue, -float.MaxValue, -float.MaxValue }, new float[] { -float.MaxValue, -float.MaxValue, float.MaxValue, float.MaxValue, -float.MaxValue })), 20);
-        AssertEquals("testWholeMap failed", 24, td.totalHits.value);
+        AssertEquals("testWholeMap failed", 24, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.94823588839368F, -96.4538113027811F, 6.0F), 20);
-        AssertEquals(11, td.totalHits.value);
+        AssertEquals(11, td.TotalHits.Value);
     }
 
     public virtual void TestSmallSetTinyDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 40.720611F, -73.998776F, 0.1F), 20);
-        AssertEquals(2, td.totalHits.value);
+        AssertEquals(2, td.TotalHits.Value);
     }
 
     /// <summary>
@@ -1592,6 +1589,6 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     public virtual void TestSmallSetHugeDistance()
     {
         TopDocs td = SearchSmallSet(NewDistanceQuery("point", 32.948235F, -96.45381F, float.MaxValue), 20);
-        AssertEquals(24, td.totalHits.value);
+        AssertEquals(24, td.TotalHits.Value);
     }
 }

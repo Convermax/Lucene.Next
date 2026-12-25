@@ -13,6 +13,6 @@ public abstract class FieldTermIterator : IBytesRefIterator
     /// Returns current field. This method should not be called after iteration is done. Note that you
     /// may use == to detect a change in field.
     /// </summary>
-    internal abstract string Field();
+    internal abstract string Field { get; }
     public abstract BytesRef Next();
 }

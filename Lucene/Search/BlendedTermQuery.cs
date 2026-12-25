@@ -74,7 +74,7 @@ public sealed class BlendedTermQuery : Query
         /// </summary>
         public virtual Builder Add(Term term, float boost, TermStates context)
         {
-            if (numTerms >= IndexSearcher.GetMaxClauseCount())
+            if (numTerms >= IndexSearcher.MaxClauseCount)
             {
                 throw new IndexSearcher.TooManyClauses();
             }
@@ -239,7 +239,7 @@ public sealed class BlendedTermQuery : Query
 
     public override int GetHashCode()
     {
-        int h = ClassHash();
+        int h = ClassHash;
         h = 31 * h + Arrays.GetHashCode(terms);
         h = 31 * h + Arrays.GetHashCode(contexts);
         h = 31 * h + Arrays.GetHashCode(boosts);
@@ -275,7 +275,7 @@ public sealed class BlendedTermQuery : Query
         TermStates[] contexts = ArrayUtil.CopyArray(this.contexts);
         for (int i = 0; i < contexts.Length; ++i)
         {
-            if (contexts[i] == null || contexts[i].WasBuiltFor(indexSearcher.GetTopReaderContext()) == false)
+            if (contexts[i] == null || contexts[i].WasBuiltFor(indexSearcher.TopReaderContext) == false)
             {
                 contexts[i] = TermStates.Build(indexSearcher, terms[i], true);
             }
@@ -288,13 +288,13 @@ public sealed class BlendedTermQuery : Query
         long ttf = 0;
         foreach (TermStates ctx in contexts)
         {
-            df = Math.Max(df, ctx.DocFreq());
-            ttf += ctx.TotalTermFreq();
+            df = Math.Max(df, ctx.DocFreq);
+            ttf += ctx.TotalTermFreq;
         }
 
         for (int i = 0; i < contexts.Length; ++i)
         {
-            contexts[i] = AdjustFrequencies(indexSearcher.GetTopReaderContext(), contexts[i], df, ttf);
+            contexts[i] = AdjustFrequencies(indexSearcher.TopReaderContext, contexts[i], df, ttf);
         }
 
         Query[] termQueries = new Query[terms.Length];
@@ -312,7 +312,7 @@ public sealed class BlendedTermQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] termsToVisit = Arrays.Stream(terms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
+        Term[] termsToVisit = Arrays.Stream(terms).Filter((t) => visitor.AcceptField(t.Field)).ToArray();
         if (termsToVisit.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.Should, this);
@@ -322,7 +322,7 @@ public sealed class BlendedTermQuery : Query
 
     private static TermStates AdjustFrequencies(IndexReaderContext readerContext, TermStates ctx, int artificialDf, long artificialTtf)
     {
-        IList<LeafReaderContext> leaves = readerContext.Leaves();
+        IList<LeafReaderContext> leaves = readerContext.Leaves;
         TermStates newCtx = new TermStates(readerContext);
         for (int i = 0; i < leaves.Count; ++i)
         {

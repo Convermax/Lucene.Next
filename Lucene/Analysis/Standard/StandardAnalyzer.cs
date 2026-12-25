@@ -37,34 +37,26 @@ public sealed class StandardAnalyzer : StopwordAnalyzerBase
     }
 
     /// <summary>
-    /// Set the max allowed token length. Tokens larger than this will be chopped up at this token
+    /// Gets or sets the max allowed token length. Tokens larger than this will be chopped up at this token
     /// length and emitted as multiple tokens. If you need to skip such large tokens, you could
     /// increase this max length, and then use <c>LengthFilter</c> to remove long tokens. The default
     /// is <see cref="Lucene.Analysis.Standard.StandardAnalyzer.DefaultMaxTokenLength"/>.
     /// </summary>
-    public void SetMaxTokenLength(int length)
+    public int MaxTokenLength
     {
-        maxTokenLength = length;
-    }
-
-    /// <summary>
-    /// Returns the current maximum token length
-    /// </summary>
-    /// <seealso cref="SetMaxTokenLength"/>
-    public int GetMaxTokenLength()
-    {
-        return maxTokenLength;
+        get => maxTokenLength;
+        set => maxTokenLength = value;
     }
 
     public override TokenStreamComponents CreateComponents(string fieldName)
     {
         StandardTokenizer src = new StandardTokenizer();
-        src.SetMaxTokenLength(maxTokenLength);
+        src.MaxTokenLength = maxTokenLength;
         TokenStream tok = new LowerCaseFilter(src);
         tok = new StopFilter(tok, stopwords);
         return new TokenStreamComponents((r) =>
         {
-            src.SetMaxTokenLength(this.maxTokenLength);
+            src.MaxTokenLength = this.maxTokenLength;
             src.SetReader(r);
         }, tok);
     }

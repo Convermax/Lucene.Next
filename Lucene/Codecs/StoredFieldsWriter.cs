@@ -60,7 +60,7 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
     /// </summary>
     public virtual void WriteField(FieldInfo info, StoredFieldDataInput value)
     {
-        int length = value.length;
+        int length = value.Length;
         byte[] bytes = new byte[length];
         value.GetDataInput().ReadBytes(bytes, 0, length);
         WriteField(info, new BytesRef(bytes, 0, length));
@@ -116,15 +116,15 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
     public virtual int Merge(MergeState mergeState)
     {
         IList<StoredFieldsMergeSub> subs = new List<StoredFieldsMergeSub>();
-        for (int i = 0; i < mergeState.storedFieldsReaders.Length; i++)
+        for (int i = 0; i < mergeState.StoredFieldsReaders.Length; i++)
         {
-            StoredFieldsReader storedFieldsReader = mergeState.storedFieldsReaders[i];
+            StoredFieldsReader storedFieldsReader = mergeState.StoredFieldsReaders[i];
             mergeState.CheckAborted();
-            storedFieldsReader.CheckIntegrity(mergeState.oneMerge);
-            subs.Add(new StoredFieldsMergeSub(new MergeVisitor(this, mergeState, i), mergeState.docMaps[i], storedFieldsReader, mergeState.maxDocs[i]));
+            storedFieldsReader.CheckIntegrity(mergeState.OneMerge);
+            subs.Add(new StoredFieldsMergeSub(new MergeVisitor(this, mergeState, i), mergeState.DocMaps[i], storedFieldsReader, mergeState.MaxDocs[i]));
         }
 
-        DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger<StoredFieldsMergeSub>.Of(subs, mergeState.needsIndexSort);
+        DocIDMerger<StoredFieldsMergeSub> docIDMerger = DocIDMerger<StoredFieldsMergeSub>.Of(subs, mergeState.NeedsIndexSort);
         int docCount = 0;
         while (true)
         {
@@ -134,10 +134,10 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
                 break;
             }
 
-            if (Asserts.Enabled && !(sub.mappedDocID == docCount))
+            if (Asserts.Enabled && !(sub.MappedDocID == docCount))
                 throw new InvalidOperationException("sub.mappedDocID==docCount");
             StartDocument();
-            sub.reader.Document(sub.docID, sub.visitor);
+            sub.reader.VisitDocument(sub.docID, sub.visitor);
             FinishDocument();
             docCount++;
         }
@@ -176,12 +176,12 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
             // on every field access. Otherwise, we need to lookup
             this.pclass = pclass;
             // fieldname each time, and remap to a new number.
-            foreach (FieldInfo fi in mergeState.fieldInfos[readerIndex])
+            foreach (FieldInfo fi in mergeState.FieldInfos[readerIndex])
             {
-                FieldInfo other = mergeState.mergeFieldInfos.FieldInfo(fi.number);
-                if (other == null || !other.name.Equals(fi.name))
+                FieldInfo other = mergeState.MergeFieldInfos.GetFieldInfo(fi.Number);
+                if (other == null || !other.Name.Equals(fi.Name))
                 {
-                    remapper = mergeState.mergeFieldInfos;
+                    remapper = mergeState.MergeFieldInfos;
                     break;
                 }
             }
@@ -233,7 +233,7 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
             if (remapper != null)
             {
                 // field numbers are not aligned, we need to remap to the new field number
-                return remapper.FieldInfo(field.name);
+                return remapper.GetFieldInfo(field.Name);
             }
             else
             {
@@ -245,5 +245,5 @@ public abstract class StoredFieldsWriter : IDisposable, IAccountable
     }
 
     public abstract void Dispose();
-    public abstract long RamBytesUsed();
+    public abstract long RamBytesUsed { get; }
 }

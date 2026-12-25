@@ -59,7 +59,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     public virtual void VerifyNrHits(Query q, int expected)
     {
         // bs1
-        ScoreDoc[] h = s.Search(q, 1000).scoreDocs;
+        ScoreDoc[] h = s.Search(q, 1000).ScoreDocs;
         if (expected != h.Length)
         {
             PrintHits(GetTestName(), h, s);
@@ -69,7 +69,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         // System.out.println("TEST: now check");
         // bs2
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(1000, int.MaxValue);
-        ScoreDoc[] h2 = s.Search(q, collectorManager).scoreDocs;
+        ScoreDoc[] h2 = s.Search(q, collectorManager).ScoreDocs;
         if (expected != h2.Length)
         {
             PrintHits(GetTestName(), h2, s);
@@ -392,9 +392,9 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         public void PostCreate(BooleanQuery.Builder q)
         {
             int opt = 0;
-            foreach (BooleanClause clause in q.Build().Clauses())
+            foreach (BooleanClause clause in q.Build().Clauses)
             {
-                if (clause.occur == Occur.Should)
+                if (clause.Occur == Occur.Should)
                     opt++;
             }
 
@@ -420,24 +420,24 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     {
         // The constrained query
         // should be a subset to the unconstrained query.
-        if (top2.totalHits.value > top1.totalHits.value)
+        if (top2.TotalHits.Value > top1.TotalHits.Value)
         {
             Fail("Constrained results not a subset:\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString());
         }
 
         int numScoringClauses = q.GetClauses(Occur.Should).Count + q.GetClauses(Occur.Must).Count;
-        for (int hit = 0; hit < top2.totalHits.value; hit++)
+        for (int hit = 0; hit < top2.TotalHits.Value; hit++)
         {
-            int id = top2.scoreDocs[hit].doc;
-            float score = top2.scoreDocs[hit].score;
+            int id = top2.ScoreDocs[hit].Doc;
+            float score = top2.ScoreDocs[hit].Score;
             bool found = false;
             // find this doc in other hits
-            for (int other = 0; other < top1.totalHits.value; other++)
+            for (int other = 0; other < top1.TotalHits.Value; other++)
             {
-                if (top1.scoreDocs[other].doc == id)
+                if (top1.ScoreDocs[other].Doc == id)
                 {
                     found = true;
-                    float otherScore = top1.scoreDocs[other].score;
+                    float otherScore = top1.ScoreDocs[other].Score;
                     // check if scores match
                     AssertEquals("Doc " + id + " scores don't match\n" + CheckHits.TopdocsString(top1, 0, 0) + CheckHits.TopdocsString(top2, 0, 0) + "for query:" + q.ToString(), score, otherScore, MathUtils.Ulp(score) * numScoringClauses);
                 }
@@ -486,11 +486,11 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
     {
         JavaSystem.Err.Println("------- " + test + " -------");
         DecimalFormat f = new DecimalFormat("0.000000", DecimalFormatSymbols.GetInstance(Locale.Root));
-        StoredFields storedFields = searcher.StoredFields();
+        StoredFields storedFields = searcher.GetStoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Document d = storedFields.Document(h[i].doc);
-            float score = h[i].score;
+            Document d = storedFields.GetDocument(h[i].Doc);
+            float score = h[i].Score;
             JavaSystem.Err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
         }
     }

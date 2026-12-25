@@ -27,10 +27,10 @@ public class TestClassloadingDeadlock : JUnitAssert
     {
         // pick random codec names for stress test in separate process:
         Random rnd = RandomizedContext.Current().GetRandom();
-        ISet<string> avail = Codec.AvailableCodecs();
+        ISet<string> avail = Codec.AvailableCodecs;
         string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
-        string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
-        string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
+        string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats)[rnd.NextInt(avail.Count)];
+        string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats)[rnd.NextInt(avail.Count)];
         JavaSystem.Out.Printf(Locale.Root, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
         args.Add(System.IO.Path.Combine(JavaSystem.GetProperty("java.home"), "bin", "java"));
@@ -72,7 +72,7 @@ public class TestClassloadingDeadlock : JUnitAssert
         string pfName = args[1];
         string dvfName = args[2];
         var lookup = MethodHandles.GetLookup();
-        IList<Callable<object>> tasks = ListUtils.Of<Callable<object>>((() => Codec.GetDefault()), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs()), (() => PostingsFormat.AvailablePostingsFormats()), (() => DocValuesFormat.AvailableDocValuesFormats()), (() => TestSecrets.GetIndexWriterAccess()), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
+        IList<Callable<object>> tasks = ListUtils.Of<Callable<object>>((() => Codec.Default), (() => Codec.ForName(codecName)), (() => PostingsFormat.ForName(pfName)), (() => DocValuesFormat.ForName(dvfName)), (() => Codec.AvailableCodecs), (() => PostingsFormat.AvailablePostingsFormats), (() => DocValuesFormat.AvailableDocValuesFormats), (() => TestSecrets.IndexWriterAccess), (() => lookup.EnsureInitialized(typeof(Lucene.Index.IndexWriter))), (() => lookup.EnsureInitialized(typeof(SegmentReader))));
         int numTasks = tasks.Count, numThreads = numTasks * 2;
         CopyOnWriteArrayList<ThreadWrapper> allThreads = new CopyOnWriteArrayList<ThreadWrapper>();
         ExecutorService pool = Executors.NewFixedThreadPool(numThreads, new AnonymousNamedThreadFactory("deadlockchecker", allThreads));
@@ -105,7 +105,7 @@ public class TestClassloadingDeadlock : JUnitAssert
             JavaSystem.Err.Println("Pool didn't return after " + MaxTimeSeconds + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                JavaSystem.Err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
+                JavaSystem.Err.Println("# Thread: " + t + ", " + "state: " + t.State + ", " + "stack:\n\t" + Arrays.Stream(t.StackTrace).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller

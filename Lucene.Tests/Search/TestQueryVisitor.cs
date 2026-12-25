@@ -92,7 +92,7 @@ public class TestQueryVisitor : LuceneTestCase
         {
             if (parent is BoostQuery)
             {
-                return new BoostedTermExtractor(boost * ((BoostQuery)parent).GetBoost(), termsToBoosts);
+                return new BoostedTermExtractor(boost * ((BoostQuery)parent).Boost, termsToBoosts);
             }
 
             return base.GetSubVisitor(occur, parent);
@@ -198,7 +198,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         internal override int GetWeight()
         {
-            return term.Text().Length;
+            return term.Text.Length;
         }
 
         internal override void CollectTerms(HashSet<Term> terms)

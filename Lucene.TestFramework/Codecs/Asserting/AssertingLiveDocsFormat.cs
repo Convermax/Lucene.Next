@@ -10,7 +10,7 @@ namespace Lucene.Tests.Codecs.Asserting;
 public class AssertingLiveDocsFormat : LiveDocsFormat
 {
     private readonly LiveDocsFormat @delegate;
-    public AssertingLiveDocsFormat() : this(TestUtil.GetDefaultCodec().LiveDocsFormat())
+    public AssertingLiveDocsFormat() : this(TestUtil.GetDefaultCodec().LiveDocsFormat)
     {
     }
 
@@ -24,7 +24,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         IBits raw = @delegate.ReadLiveDocs(dir, info, context);
         if (Asserts.Enabled && !(raw != null))
             throw new InvalidOperationException("raw!=null");
-        Check(raw, info.info.MaxDoc(), info.GetDelCount());
+        Check(raw, info.Info.MaxDoc, info.DelCount);
         if (raw is ILiveDocs)
         {
             return new AssertingLiveDocs((ILiveDocs)raw);
@@ -35,16 +35,16 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
 
     public override void WriteLiveDocs(IBits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
-        Check(bits, info.info.MaxDoc(), info.GetDelCount() + newDelCount);
+        Check(bits, info.Info.MaxDoc, info.DelCount + newDelCount);
         @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);
     }
 
     private void Check(IBits bits, int expectedLength, int expectedDeleteCount)
     {
-        if (Asserts.Enabled && !(bits.Length() == expectedLength))
+        if (Asserts.Enabled && !(bits.Length == expectedLength))
             throw new InvalidOperationException("bits.Length()==expectedLength");
         int deletedCount = 0;
-        for (int i = 0; i < bits.Length(); i++)
+        for (int i = 0; i < bits.Length; i++)
         {
             if (!bits[i])
             {
@@ -72,7 +72,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         internal AssertingBits(IBits @in)
         {
             this.@in = @in;
-            if (Asserts.Enabled && !(@in.Length() >= 0))
+            if (Asserts.Enabled && !(@in.Length >= 0))
                 throw new InvalidOperationException("@in.Length()>=0");
         }
 
@@ -80,15 +80,12 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         {
             if (Asserts.Enabled && !(index >= 0))
                 throw new InvalidOperationException("index>=0");
-            if (Asserts.Enabled && !(index < @in.Length()))
-                throw new InvalidOperationException("index=" + index + " vs in.length()=" + @in.Length());
+            if (Asserts.Enabled && !(index < @in.Length))
+                throw new InvalidOperationException("index=" + index + " vs in.length()=" + @in.Length);
             return @in[index];
         }
 
-        public virtual int Length()
-        {
-            return @in.Length();
-        }
+        public virtual int Length => @in.Length;
 
         public virtual void ApplyMask(FixedBitSet bitSet, int offset)
         {
@@ -111,24 +108,27 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
             this.liveDocs = liveDocs;
         }
 
-        public virtual int DeletedCount()
+        public virtual int DeletedCount
         {
-            int count = liveDocs.DeletedCount();
-            if (Asserts.Enabled && !(count >= 0))
-                throw new InvalidOperationException("count>=0");
-            if (Asserts.Enabled && !(count <= Length()))
-                throw new InvalidOperationException("count<=Length()");
-            return count;
+            get
+            {
+                int count = liveDocs.DeletedCount;
+                if (Asserts.Enabled && !(count >= 0))
+                    throw new InvalidOperationException("count>=0");
+                if (Asserts.Enabled && !(count <= Length))
+                    throw new InvalidOperationException("count<=Length()");
+                return count;
+            }
         }
 
-        public virtual DocIdSetIterator LiveDocsIterator()
+        public virtual DocIdSetIterator GetLiveDocsIterator()
         {
-            return liveDocs.LiveDocsIterator();
+            return liveDocs.GetLiveDocsIterator();
         }
 
-        public virtual DocIdSetIterator DeletedDocsIterator()
+        public virtual DocIdSetIterator GetDeletedDocsIterator()
         {
-            return liveDocs.DeletedDocsIterator();
+            return liveDocs.GetDeletedDocsIterator();
         }
     }
 }

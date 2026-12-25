@@ -18,9 +18,9 @@ public sealed class ReaderUtil
     /// </summary>
     public static IndexReaderContext GetTopLevelContext(IndexReaderContext context)
     {
-        while (context.parent != null)
+        while (context.Parent != null)
         {
-            context = context.parent;
+            context = context.Parent;
         }
 
         return context;
@@ -30,7 +30,7 @@ public sealed class ReaderUtil
     /// Returns index of the searcher/reader for document <c>n</c> in the array used to construct
     /// this searcher/reader.
     /// </summary>
-    public static int SubIndex(int n, int[] docStarts)
+    public static int GetSubIndex(int n, int[] docStarts)
     {
         // find searcher/reader for doc n:
         int size = docStarts.Length;
@@ -70,7 +70,7 @@ public sealed class ReaderUtil
     /// Returns index of the searcher/reader for document <c>n</c> in the array used to construct
     /// this searcher/reader.
     /// </summary>
-    public static int SubIndex(int n, IList<LeafReaderContext> leaves)
+    public static int GetSubIndex(int n, IList<LeafReaderContext> leaves)
     {
         // find searcher/reader for doc n:
         int size = leaves.Count;
@@ -81,7 +81,7 @@ public sealed class ReaderUtil
         while (hi >= lo)
         {
             int mid = (lo + hi) >>> 1;
-            int midValue = leaves[mid].docBase;
+            int midValue = leaves[mid].DocBase;
             if (n < midValue)
             {
                 hi = mid - 1;
@@ -93,7 +93,7 @@ public sealed class ReaderUtil
             else
             {
                 // found a match
-                while (mid + 1 < size && leaves[mid + 1].docBase == midValue)
+                while (mid + 1 < size && leaves[mid + 1].DocBase == midValue)
                 {
                     // scan to last match
                     mid++;
@@ -118,11 +118,11 @@ public sealed class ReaderUtil
     /// for every leaf <c>k</c>.
     /// </para>
     /// </summary>
-    /// <param name="docIdsByLeaf">per-leaf sorted global doc IDs; <c>docIdsByLeaf[k]</c> holds the doc IDs
+    /// <param name="DocIdsByLeaf">per-leaf sorted global doc IDs; <c>docIdsByLeaf[k]</c> holds the doc IDs
     /// that fall in leaf <c>k</c> (empty if none)</param>
-    /// <param name="ordinalsByLeaf">per-leaf original input positions; <c>ordinalsByLeaf[k][i]</c> is the
+    /// <param name="OrdinalsByLeaf">per-leaf original input positions; <c>ordinalsByLeaf[k][i]</c> is the
     /// index in the original input array of the doc ID at <c>docIdsByLeaf[k][i]</c></param>
-    public record PartitionedHits(int[][] docIdsByLeaf, int[][] ordinalsByLeaf)
+    public record PartitionedHits(int[][] DocIdsByLeaf, int[][] OrdinalsByLeaf)
     {
     }
 
@@ -175,7 +175,7 @@ public sealed class ReaderUtil
         for (; leafIdx < numLeaves && from < packed.Length; leafIdx++)
         {
             LeafReaderContext leaf = leaves[leafIdx];
-            long leafEndPacked = ((long)(leaf.docBase + leaf.Reader().MaxDoc())) << 32;
+            long leafEndPacked = ((long)(leaf.DocBase + leaf.Reader.MaxDoc)) << 32;
             if (packed[from] >= leafEndPacked)
             {
                 docIdsByLeaf[leafIdx] = EmptyIntArray;

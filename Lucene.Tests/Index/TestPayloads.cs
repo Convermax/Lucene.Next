@@ -16,12 +16,12 @@ public class TestPayloads : LuceneTestCase
     public virtual void TestPayload()
     {
         BytesRef payload = new BytesRef("This is a test!");
-        AssertEquals("Wrong payload length.", "This is a test!".Length, payload.length);
+        AssertEquals("Wrong payload length.", "This is a test!".Length, payload.Length);
         BytesRef clone = payload.Clone();
-        AssertEquals(payload.length, clone.length);
-        for (int i = 0; i < payload.length; i++)
+        AssertEquals(payload.Length, clone.Length);
+        for (int i = 0; i < payload.Length; i++)
         {
-            AssertEquals(payload.bytes[i + payload.offset], clone.bytes[i + clone.offset]);
+            AssertEquals(payload.Bytes[i + payload.Offset], clone.Bytes[i + clone.Offset]);
         }
     }
 
@@ -50,10 +50,10 @@ public class TestPayloads : LuceneTestCase
         // flush
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        FieldInfos fi = reader.GetFieldInfos();
-        AssertFalse("Payload field bit should not be set.", fi.FieldInfo("f1").HasPayloads());
-        AssertTrue("Payload field bit should be set.", fi.FieldInfo("f2").HasPayloads());
-        AssertFalse("Payload field bit should not be set.", fi.FieldInfo("f3").HasPayloads());
+        FieldInfos fi = reader.FieldInfos;
+        AssertFalse("Payload field bit should not be set.", fi.GetFieldInfo("f1").HasPayloads);
+        AssertTrue("Payload field bit should be set.", fi.GetFieldInfo("f2").HasPayloads);
+        AssertFalse("Payload field bit should not be set.", fi.GetFieldInfo("f3").HasPayloads);
         reader.Dispose();
         // now we add another document which has payloads for field f3 and verify if the SegmentMerger
         // enabled payloads for that field
@@ -74,10 +74,10 @@ public class TestPayloads : LuceneTestCase
         // flush
         writer.Dispose();
         reader = GetOnlyLeafReader(DirectoryReader.Open(ram));
-        fi = reader.GetFieldInfos();
-        AssertFalse("Payload field bit should not be set.", fi.FieldInfo("f1").HasPayloads());
-        AssertTrue("Payload field bit should be set.", fi.FieldInfo("f2").HasPayloads());
-        AssertTrue("Payload field bit should be set.", fi.FieldInfo("f3").HasPayloads());
+        fi = reader.FieldInfos;
+        AssertFalse("Payload field bit should not be set.", fi.GetFieldInfo("f1").HasPayloads);
+        AssertTrue("Payload field bit should be set.", fi.GetFieldInfo("f2").HasPayloads);
+        AssertTrue("Payload field bit should be set.", fi.GetFieldInfo("f3").HasPayloads);
         reader.Dispose();
         ram.Dispose();
     }
@@ -106,7 +106,7 @@ public class TestPayloads : LuceneTestCase
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < terms.Length; i++)
         {
-            sb.Append(terms[i].Text());
+            sb.Append(terms[i].Text);
             sb.Append(" ");
         }
 
@@ -148,7 +148,7 @@ public class TestPayloads : LuceneTestCase
         PostingsEnum[] tps = new PostingsEnum[numTerms];
         for (int i = 0; i < numTerms; i++)
         {
-            tps[i] = MultiTerms.GetTermPostingsEnum(reader, terms[i].Field(), new BytesRef(terms[i].Text()));
+            tps[i] = MultiTerms.GetTermPostingsEnum(reader, terms[i].Field, new BytesRef(terms[i].Text));
         }
 
         while (tps[0].NextDoc() != DocIdSetIterator.NoMoreDocs)
@@ -158,7 +158,7 @@ public class TestPayloads : LuceneTestCase
                 tps[i].NextDoc();
             }
 
-            int freq = tps[0].Freq();
+            int freq = tps[0].Freq;
             for (int i = 0; i < freq; i++)
             {
                 for (int j = 0; j < numTerms; j++)
@@ -167,8 +167,8 @@ public class TestPayloads : LuceneTestCase
                     BytesRef subbr = tps[j].GetPayload();
                     if (subbr != null)
                     {
-                        Array.Copy(subbr.bytes, subbr.offset, verifyPayloadData, offset, subbr.length);
-                        offset += subbr.length;
+                        Array.Copy(subbr.Bytes, subbr.Offset, verifyPayloadData, offset, subbr.Length);
+                        offset += subbr.Length;
                     }
                 }
             }
@@ -178,7 +178,7 @@ public class TestPayloads : LuceneTestCase
         /*
          *  test lazy skipping
          */
-        PostingsEnum tp = MultiTerms.GetTermPostingsEnum(reader, terms[0].Field(), new BytesRef(terms[0].Text()));
+        PostingsEnum tp = MultiTerms.GetTermPostingsEnum(reader, terms[0].Field, new BytesRef(terms[0].Text));
         tp.NextDoc();
         tp.NextPosition();
         // NOTE: prior rev of this test was failing to first
@@ -187,32 +187,32 @@ public class TestPayloads : LuceneTestCase
         // now we don't read this payload
         tp.NextPosition();
         BytesRef payload = tp.GetPayload();
-        AssertEquals("Wrong payload length.", 1, payload.length);
-        AssertEquals(payload.bytes[payload.offset], payloadData[numTerms]);
+        AssertEquals("Wrong payload length.", 1, payload.Length);
+        AssertEquals(payload.Bytes[payload.Offset], payloadData[numTerms]);
         tp.NextDoc();
         tp.NextPosition();
         // we don't read this payload and skip to a different document
         tp.Advance(5);
         tp.NextPosition();
         payload = tp.GetPayload();
-        AssertEquals("Wrong payload length.", 1, payload.length);
-        AssertEquals(payload.bytes[payload.offset], payloadData[5 * numTerms]);
+        AssertEquals("Wrong payload length.", 1, payload.Length);
+        AssertEquals(payload.Bytes[payload.Offset], payloadData[5 * numTerms]);
         /*
          * Test different lengths at skip points
          */
-        tp = MultiTerms.GetTermPostingsEnum(reader, terms[1].Field(), new BytesRef(terms[1].Text()));
+        tp = MultiTerms.GetTermPostingsEnum(reader, terms[1].Field, new BytesRef(terms[1].Text));
         tp.NextDoc();
         tp.NextPosition();
-        AssertEquals("Wrong payload length.", 1, tp.GetPayload().length);
+        AssertEquals("Wrong payload length.", 1, tp.GetPayload().Length);
         tp.Advance(skipInterval - 1);
         tp.NextPosition();
-        AssertEquals("Wrong payload length.", 1, tp.GetPayload().length);
+        AssertEquals("Wrong payload length.", 1, tp.GetPayload().Length);
         tp.Advance(2 * skipInterval - 1);
         tp.NextPosition();
-        AssertEquals("Wrong payload length.", 1, tp.GetPayload().length);
+        AssertEquals("Wrong payload length.", 1, tp.GetPayload().Length);
         tp.Advance(3 * skipInterval - 1);
         tp.NextPosition();
-        AssertEquals("Wrong payload length.", 3 * skipInterval - 2 * numDocs - 1, tp.GetPayload().length);
+        AssertEquals("Wrong payload length.", 3 * skipInterval - 2 * numDocs - 1, tp.GetPayload().Length);
         reader.Dispose();
         // test long payload
         analyzer = new PayloadAnalyzer();
@@ -232,10 +232,10 @@ public class TestPayloads : LuceneTestCase
         tp.NextDoc();
         tp.NextPosition();
         BytesRef br = tp.GetPayload();
-        verifyPayloadData = new byte[br.length];
+        verifyPayloadData = new byte[br.Length];
         byte[] portion = new byte[1500];
         Array.Copy(payloadData, 100, portion, 0, 1500);
-        AssertByteArrayEquals(portion, br.bytes, br.offset, br.length);
+        AssertByteArrayEquals(portion, br.Bytes, br.Offset, br.Length);
         reader.Dispose();
     }
 
@@ -419,15 +419,15 @@ public class TestPayloads : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        TermsEnum terms = MultiTerms.GetTerms(reader, field).GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(reader, field).GetIterator();
         PostingsEnum tp = null;
         while (terms.Next() != null)
         {
-            string termText = terms.Term().Utf8ToString();
-            tp = terms.Postings(tp, PostingsEnum.Payloads);
+            string termText = terms.Term.Utf8ToString();
+            tp = terms.GetPostings(tp, PostingsEnum.Payloads);
             while (tp.NextDoc() != DocIdSetIterator.NoMoreDocs)
             {
-                int freq = tp.Freq();
+                int freq = tp.Freq;
                 for (int i = 0; i < freq; i++)
                 {
                     tp.NextPosition();
@@ -597,9 +597,9 @@ public class TestPayloads : LuceneTestCase
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
-        TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(reader, "field").GetIterator();
         AssertTrue(te.SeekExact(new BytesRef("withPayload")));
-        PostingsEnum de = te.Postings(null, PostingsEnum.Payloads);
+        PostingsEnum de = te.GetPostings(null, PostingsEnum.Payloads);
         de.NextDoc();
         de.NextPosition();
         AssertEquals(new BytesRef("test"), de.GetPayload());
@@ -634,7 +634,7 @@ public class TestPayloads : LuceneTestCase
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
         LeafReader sr = GetOnlyLeafReader(reader);
-        PostingsEnum de = sr.Postings(new Term("field", "withPayload"), PostingsEnum.Payloads);
+        PostingsEnum de = sr.GetPostings(new Term("field", "withPayload"), PostingsEnum.Payloads);
         de.NextDoc();
         de.NextPosition();
         AssertEquals(new BytesRef("test"), de.GetPayload());

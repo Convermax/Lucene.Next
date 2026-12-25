@@ -22,31 +22,22 @@ internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
         }
     }
 
-    public override int Size()
-    {
-        return top2 == null ? (top == null ? 0 : 1) : 2;
-    }
+    public override int Count => top2 == null ? (top == null ? 0 : 1) : 2;
 
-    public override DisiWrapper Top()
-    {
-        return top;
-    }
+    public override DisiWrapper Top => top;
 
-    public override DisiWrapper Top2()
-    {
-        return top2;
-    }
+    public override DisiWrapper Top2 => top2;
 
-    public override DisiWrapper TopList()
+    public override DisiWrapper GetTopList()
     {
         DisiWrapper topList = null;
         if (top != null)
         {
-            top.next = null;
+            top.Next = null;
             topList = top;
-            if (top2 != null && top.doc == top2.doc)
+            if (top2 != null && top.Doc == top2.Doc)
             {
-                top2.next = topList;
+                top2.Next = topList;
                 topList = top2;
             }
         }
@@ -81,7 +72,7 @@ internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
 
     public override DisiWrapper UpdateTop()
     {
-        if (top2 != null && top2.doc < top.doc)
+        if (top2 != null && top2.Doc < top.Doc)
         {
             DisiWrapper tmp = top;
             top = top2;

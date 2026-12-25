@@ -38,53 +38,53 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ I
         return @delegate;
     }
 
-    public override FileSystem GetFileSystem()
-    {
-        return fileSystem;
-    }
+    public override FileSystem FileSystem => fileSystem;
 
-    public override bool IsAbsolute()
-    {
-        return @delegate.IsAbsolute();
-    }
+    public override bool IsAbsolute => @delegate.IsAbsolute();
 
-    public override FileSystemInfo GetRoot()
+    public override FileSystemInfo Root
     {
-        FileSystemInfo root = @delegate.GetRoot();
-        if (root == null)
+        get
         {
-            return null;
-        }
+            FileSystemInfo root = @delegate.GetRoot();
+            if (root == null)
+            {
+                return null;
+            }
 
-        return Wrap(root);
+            return Wrap(root);
+        }
     }
 
-    public override FileSystemInfo GetFileName()
+    public override FileSystemInfo FileName
     {
-        FileSystemInfo fileName = @delegate.GetFileName();
-        if (fileName == null)
+        get
         {
-            return null;
-        }
+            FileSystemInfo fileName = @delegate.GetFileName();
+            if (fileName == null)
+            {
+                return null;
+            }
 
-        return Wrap(fileName);
+            return Wrap(fileName);
+        }
     }
 
-    public override FileSystemInfo GetParent()
+    public override FileSystemInfo Parent
     {
-        FileSystemInfo parent = @delegate.GetParent();
-        if (parent == null)
+        get
         {
-            return null;
+            FileSystemInfo parent = @delegate.GetParent();
+            if (parent == null)
+            {
+                return null;
+            }
+
+            return Wrap(parent);
         }
-
-        return Wrap(parent);
     }
 
-    public override int GetNameCount()
-    {
-        return @delegate.GetNameCount();
-    }
+    public override int NameCount => @delegate.GetNameCount();
 
     public override FileSystemInfo GetName(int index)
     {
@@ -277,7 +277,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ I
         {
             if (fp.fileSystem != fileSystem)
             {
-                throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider().GetType() + ", got: " + fp.fileSystem.Provider().GetType());
+                throw new ProviderMismatchException("mismatch, expected: " + fileSystem.Provider.GetType() + ", got: " + fp.fileSystem.Provider.GetType());
             }
 
             return fp.@delegate;

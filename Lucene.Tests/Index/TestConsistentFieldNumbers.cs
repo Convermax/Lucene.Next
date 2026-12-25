@@ -34,25 +34,25 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             writer.AddDocument(d2);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(2, sis.Size());
-            FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-            FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
-            AssertEquals("f1", fis1.FieldInfo(0).name);
-            AssertEquals("f2", fis1.FieldInfo(1).name);
-            AssertEquals("f1", fis2.FieldInfo(0).name);
-            AssertEquals("f2", fis2.FieldInfo(1).name);
-            AssertEquals("f3", fis2.FieldInfo(2).name);
-            AssertEquals("f4", fis2.FieldInfo(3).name);
+            AssertEquals(2, sis.Count);
+            FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.GetInfo(0));
+            FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.GetInfo(1));
+            AssertEquals("f1", fis1.GetFieldInfo(0).Name);
+            AssertEquals("f2", fis1.GetFieldInfo(1).Name);
+            AssertEquals("f1", fis2.GetFieldInfo(0).Name);
+            AssertEquals("f2", fis2.GetFieldInfo(1).Name);
+            AssertEquals("f3", fis2.GetFieldInfo(2).Name);
+            AssertEquals("f4", fis2.GetFieldInfo(3).Name);
             writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
             writer.ForceMerge(1);
             writer.Dispose();
             sis = SegmentInfos.ReadLatestCommit(dir);
-            AssertEquals(1, sis.Size());
-            FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.Info(0));
-            AssertEquals("f1", fis3.FieldInfo(0).name);
-            AssertEquals("f2", fis3.FieldInfo(1).name);
-            AssertEquals("f3", fis3.FieldInfo(2).name);
-            AssertEquals("f4", fis3.FieldInfo(3).name);
+            AssertEquals(1, sis.Count);
+            FieldInfos fis3 = IndexWriter.ReadFieldInfos(sis.GetInfo(0));
+            AssertEquals("f1", fis3.GetFieldInfo(0).Name);
+            AssertEquals("f2", fis3.GetFieldInfo(1).Name);
+            AssertEquals("f3", fis3.GetFieldInfo(2).Name);
+            AssertEquals("f4", fis3.GetFieldInfo(3).Name);
             dir.Dispose();
         }
     }
@@ -79,16 +79,16 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         writer.AddIndexes(dir2);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir1);
-        AssertEquals(2, sis.Size());
-        FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-        FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.Info(1));
-        AssertEquals("f1", fis1.FieldInfo(0).name);
-        AssertEquals("f2", fis1.FieldInfo(1).name);
+        AssertEquals(2, sis.Count);
+        FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.GetInfo(0));
+        FieldInfos fis2 = IndexWriter.ReadFieldInfos(sis.GetInfo(1));
+        AssertEquals("f1", fis1.GetFieldInfo(0).Name);
+        AssertEquals("f2", fis1.GetFieldInfo(1).Name);
         // make sure the ordering of the "external" segment is preserved
-        AssertEquals("f2", fis2.FieldInfo(0).name);
-        AssertEquals("f1", fis2.FieldInfo(1).name);
-        AssertEquals("f3", fis2.FieldInfo(2).name);
-        AssertEquals("f4", fis2.FieldInfo(3).name);
+        AssertEquals("f2", fis2.GetFieldInfo(0).Name);
+        AssertEquals("f1", fis2.GetFieldInfo(1).Name);
+        AssertEquals("f3", fis2.GetFieldInfo(2).Name);
+        AssertEquals("f4", fis2.GetFieldInfo(3).Name);
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -108,9 +108,9 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 subwriter.Dispose();
                 SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(1, subsis.Count());
-                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
-                AssertEquals("f1", subfis1.FieldInfo(0).name);
-                AssertEquals("f2", subfis1.FieldInfo(1).name);
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.GetInfo(0));
+                AssertEquals("f1", subfis1.GetFieldInfo(0).Name);
+                AssertEquals("f2", subfis1.GetFieldInfo(1).Name);
             }
 
             {
@@ -122,13 +122,13 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 subwriter.Dispose();
                 SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(2, subsis.Count());
-                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
-                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.Info(1));
-                AssertEquals("f1", subfis1.FieldInfo(0).name);
-                AssertEquals("f2", subfis1.FieldInfo(1).name);
-                AssertEquals("f1", fis2.FieldInfo(0).name);
-                AssertNull(fis2.FieldInfo(1));
-                AssertEquals("f3", fis2.FieldInfo(2).name);
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.GetInfo(0));
+                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.GetInfo(1));
+                AssertEquals("f1", subfis1.GetFieldInfo(0).Name);
+                AssertEquals("f2", subfis1.GetFieldInfo(1).Name);
+                AssertEquals("f1", fis2.GetFieldInfo(0).Name);
+                AssertNull(fis2.GetFieldInfo(1));
+                AssertEquals("f3", fis2.GetFieldInfo(2).Name);
             }
 
             {
@@ -141,17 +141,17 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 subwriter.Dispose();
                 SegmentInfos subsis = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(3, subsis.Count());
-                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.Info(0));
-                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.Info(1));
-                FieldInfos fis3 = IndexWriter.ReadFieldInfos(subsis.Info(2));
-                AssertEquals("f1", subfis1.FieldInfo(0).name);
-                AssertEquals("f2", subfis1.FieldInfo(1).name);
-                AssertEquals("f1", fis2.FieldInfo(0).name);
-                AssertNull(fis2.FieldInfo(1));
-                AssertEquals("f3", fis2.FieldInfo(2).name);
-                AssertEquals("f1", fis3.FieldInfo(0).name);
-                AssertEquals("f2", fis3.FieldInfo(1).name);
-                AssertEquals("f3", fis3.FieldInfo(2).name);
+                FieldInfos subfis1 = IndexWriter.ReadFieldInfos(subsis.GetInfo(0));
+                FieldInfos fis2 = IndexWriter.ReadFieldInfos(subsis.GetInfo(1));
+                FieldInfos fis3 = IndexWriter.ReadFieldInfos(subsis.GetInfo(2));
+                AssertEquals("f1", subfis1.GetFieldInfo(0).Name);
+                AssertEquals("f2", subfis1.GetFieldInfo(1).Name);
+                AssertEquals("f1", fis2.GetFieldInfo(0).Name);
+                AssertNull(fis2.GetFieldInfo(1));
+                AssertEquals("f3", fis2.GetFieldInfo(2).Name);
+                AssertEquals("f1", fis3.GetFieldInfo(0).Name);
+                AssertEquals("f2", fis3.GetFieldInfo(1).Name);
+                AssertEquals("f3", fis3.GetFieldInfo(2).Name);
             }
 
             {
@@ -168,10 +168,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
             AssertEquals(1, sis.Count());
-            FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.Info(0));
-            AssertEquals("f1", fis1.FieldInfo(0).name);
-            AssertEquals("f2", fis1.FieldInfo(1).name);
-            AssertEquals("f3", fis1.FieldInfo(2).name);
+            FieldInfos fis1 = IndexWriter.ReadFieldInfos(sis.GetInfo(0));
+            AssertEquals("f1", fis1.GetFieldInfo(0).Name);
+            AssertEquals("f2", fis1.GetFieldInfo(1).Name);
+            AssertEquals("f3", fis1.GetFieldInfo(2).Name);
             dir.Dispose();
         }
     }
@@ -211,9 +211,9 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             FieldInfos fis = IndexWriter.ReadFieldInfos(si);
             foreach (FieldInfo fi in fis)
             {
-                Field expected = GetField(int.Parse(fi.name));
-                AssertEquals(expected.FieldType().IndexOptions, fi.GetIndexOptions());
-                AssertEquals(expected.FieldType().StoreTermVectors, fi.HasTermVectors());
+                Field expected = GetField(int.Parse(fi.Name));
+                AssertEquals(expected.FieldType.IndexOptions, fi.IndexOptions);
+                AssertEquals(expected.FieldType.StoreTermVectors, fi.HasTermVectors);
             }
         }
 
@@ -232,18 +232,18 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         FieldType customType4 = new FieldType(TextField.TypeNotStored);
         customType4.SetTokenized(false);
         customType4.SetStoreTermVectors(true);
-        customType4.SetStoreTermVectorOffsets(true);
+        customType4.StoreTermVectorOffsets = true;
         FieldType customType5 = new FieldType(TextField.TypeNotStored);
         customType5.SetStoreTermVectors(true);
-        customType5.SetStoreTermVectorOffsets(true);
+        customType5.StoreTermVectorOffsets = true;
         FieldType customType6 = new FieldType(TextField.TypeStored);
         customType6.SetTokenized(false);
         customType6.SetStoreTermVectors(true);
-        customType6.SetStoreTermVectorOffsets(true);
+        customType6.StoreTermVectorOffsets = true;
         FieldType customType7 = new FieldType(TextField.TypeNotStored);
         customType7.SetTokenized(false);
         customType7.SetStoreTermVectors(true);
-        customType7.SetStoreTermVectorOffsets(true);
+        customType7.StoreTermVectorOffsets = true;
         FieldType customType8 = new FieldType(TextField.TypeStored);
         customType8.SetTokenized(false);
         customType8.SetStoreTermVectors(true);
@@ -261,21 +261,21 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         customType11.SetStoreTermVectorPositions(true);
         FieldType customType12 = new FieldType(TextField.TypeStored);
         customType12.SetStoreTermVectors(true);
-        customType12.SetStoreTermVectorOffsets(true);
+        customType12.StoreTermVectorOffsets = true;
         customType12.SetStoreTermVectorPositions(true);
         FieldType customType13 = new FieldType(TextField.TypeNotStored);
         customType13.SetStoreTermVectors(true);
-        customType13.SetStoreTermVectorOffsets(true);
+        customType13.StoreTermVectorOffsets = true;
         customType13.SetStoreTermVectorPositions(true);
         FieldType customType14 = new FieldType(TextField.TypeStored);
         customType14.SetTokenized(false);
         customType14.SetStoreTermVectors(true);
-        customType14.SetStoreTermVectorOffsets(true);
+        customType14.StoreTermVectorOffsets = true;
         customType14.SetStoreTermVectorPositions(true);
         FieldType customType15 = new FieldType(TextField.TypeNotStored);
         customType15.SetTokenized(false);
         customType15.SetStoreTermVectors(true);
-        customType15.SetStoreTermVectorOffsets(true);
+        customType15.StoreTermVectorOffsets = true;
         customType15.SetStoreTermVectorPositions(true);
         switch (mode)
         {

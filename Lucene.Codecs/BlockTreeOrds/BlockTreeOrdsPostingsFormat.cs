@@ -37,10 +37,10 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
 
     public override string ToString()
     {
-        return GetName() + "(blocksize=" + BlockSize + ")";
+        return Name + "(blocksize=" + BlockSize + ")";
     }
 
-    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    public override FieldsConsumer GetFieldsConsumer(SegmentWriteState state)
     {
         PostingsWriterBase postingsWriter = new Lucene104PostingsWriter(state);
         try
@@ -54,7 +54,7 @@ public class BlockTreeOrdsPostingsFormat : PostingsFormat
         }
     }
 
-    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    public override FieldsProducer GetFieldsProducer(SegmentReadState state)
     {
         PostingsReaderBase postingsReader = new Lucene104PostingsReader(state);
         try

@@ -35,7 +35,7 @@ public class TestTurkishAnalyzer : BaseTokenStreamTestCase
     public virtual void TestExclude()
     {
         CharArraySet exclusionSet = new CharArraySet(AsSet("ağacı"), false);
-        Analyzer a = new TurkishAnalyzer(TurkishAnalyzer.GetDefaultStopSet(), exclusionSet);
+        Analyzer a = new TurkishAnalyzer(TurkishAnalyzer.DefaultStopSet, exclusionSet);
         CheckOneTerm(a, "ağacı", "ağacı");
         CheckOneTerm(a, "ağaç", "ağaç");
         a.Dispose();

@@ -126,18 +126,12 @@ public abstract class RollingBuffer<T>
     /// Returns the maximum position looked up, or -1 if no position has been looked up since
     /// reset/init.
     /// </summary>
-    public virtual int GetMaxPos()
-    {
-        return nextPos - 1;
-    }
+    public virtual int MaxPos => nextPos - 1;
 
     /// <summary>
     /// Returns how many active positions are in the buffer.
     /// </summary>
-    public virtual int GetBufferSize()
-    {
-        return count;
-    }
+    public virtual int BufferSize => count;
 
     public virtual void FreeBefore(int pos)
     {

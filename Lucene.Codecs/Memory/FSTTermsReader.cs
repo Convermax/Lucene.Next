@@ -22,30 +22,30 @@ public class FSTTermsReader : FieldsProducer
     private readonly IndexInput fstTermsInput;
     public FSTTermsReader(SegmentReadState state, PostingsReaderBase postingsReader)
     {
-        string termsFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, FSTTermsWriter.TermsExtension);
+        string termsFileName = IndexFileNames.SegmentFileName(state.SegmentInfo.Name, state.SegmentSuffix, FSTTermsWriter.TermsExtension);
         this.postingsReader = postingsReader;
-        this.fstTermsInput = state.directory.OpenInput(termsFileName, state.context.WithHints(FileTypeHint.Data, PreloadHint.Instance));
+        this.fstTermsInput = state.Directory.OpenInput(termsFileName, state.Context.WithHints(FileTypeHint.Data, PreloadHint.Instance));
         IndexInput @in = this.fstTermsInput;
         try
         {
-            CodecUtil.CheckIndexHeader(@in, FSTTermsWriter.TermsCodecName, FSTTermsWriter.TermsVersionStart, FSTTermsWriter.TermsVersionCurrent, state.segmentInfo.GetId(), state.segmentSuffix);
+            CodecUtil.CheckIndexHeader(@in, FSTTermsWriter.TermsCodecName, FSTTermsWriter.TermsVersionStart, FSTTermsWriter.TermsVersionCurrent, state.SegmentInfo.Id, state.SegmentSuffix);
             CodecUtil.ChecksumEntireFile(@in);
             this.postingsReader.Init(@in, state);
             SeekDir(@in);
-            FieldInfos fieldInfos = state.fieldInfos;
+            FieldInfos fieldInfos = state.FieldInfos;
             int numFields = @in.ReadVInt();
             for (int i = 0; i < numFields; i++)
             {
                 int fieldNumber = @in.ReadVInt();
-                FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
+                FieldInfo fieldInfo = fieldInfos.GetFieldInfo(fieldNumber);
                 long numTerms = @in.ReadVLong();
                 long sumTotalTermFreq = @in.ReadVLong();
                 // if frequencies are omitted, sumTotalTermFreq=sumDocFreq and we only write one value
-                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
+                long sumDocFreq = fieldInfo.IndexOptions == IndexOptions.Docs ? sumTotalTermFreq : @in.ReadVLong();
                 int docCount = @in.ReadVInt();
                 TermsReader current = new TermsReader(fieldInfo, @in, numTerms, sumTotalTermFreq, sumDocFreq, docCount, this);
-                TermsReader previous = fields.Put(fieldInfo.name, current);
-                CheckFieldSummary(state.segmentInfo, @in, current, previous);
+                TermsReader previous = fields.Put(fieldInfo.Name, current);
+                CheckFieldSummary(state.SegmentInfo, @in, current, previous);
             }
         }
         catch (Exception t)
@@ -57,16 +57,16 @@ public class FSTTermsReader : FieldsProducer
 
     private void SeekDir(IndexInput @in)
     {
-        @in.Seek(@in.Length() - CodecUtil.FooterLength() - 8);
+        @in.Seek(@in.Length - CodecUtil.FooterLength - 8);
         @in.Seek(@in.ReadLong());
     }
 
     private void CheckFieldSummary(SegmentInfo info, IndexInput @in, TermsReader field, TermsReader previous)
     {
         // #docs with field must be <= #docs
-        if (field.docCount < 0 || field.docCount > info.MaxDoc())
+        if (field.docCount < 0 || field.docCount > info.MaxDoc)
         {
-            throw new CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc(), @in);
+            throw new CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc, @in);
         }
 
         // #postings must be >= #docs with field
@@ -83,7 +83,7 @@ public class FSTTermsReader : FieldsProducer
 
         if (previous != null)
         {
-            throw new CorruptIndexException("duplicate fields: " + field.fieldInfo.name, @in);
+            throw new CorruptIndexException("duplicate fields: " + field.fieldInfo.Name, @in);
         }
     }
 
@@ -92,17 +92,14 @@ public class FSTTermsReader : FieldsProducer
         return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
     }
 
-    public override Terms Terms(string field)
+    public override Terms GetTerms(string field)
     {
         if (Asserts.Enabled && !(field != null))
             throw new InvalidOperationException("field!=null");
         return fields.GetValueOrDefault(field);
     }
 
-    public override int Size()
-    {
-        return fields.Count();
-    }
+    public override int Count => fields.Count();
 
     public override void Dispose()
     {
@@ -134,9 +131,9 @@ public class FSTTermsReader : FieldsProducer
             this.docCount = docCount;
             FSTTermOutputs outputs = new FSTTermOutputs(fieldInfo);
             var fstMetadata = FST<FSTTermOutputs.TermData>.ReadMetadata(@in, outputs);
-            OffHeapFSTStore<FSTTermOutputs.TermData> offHeapFSTStore = new OffHeapFSTStore<FSTTermOutputs.TermData>(@in, @in.GetFilePointer(), fstMetadata);
+            OffHeapFSTStore<FSTTermOutputs.TermData> offHeapFSTStore = new OffHeapFSTStore<FSTTermOutputs.TermData>(@in, @in.FilePointer, fstMetadata);
             this.dict = FST.FromFSTReader(fstMetadata, offHeapFSTStore);
-            @in.SkipBytes(offHeapFSTStore.Size());
+            @in.SkipBytes(offHeapFSTStore.Count);
         }
 
         public override string ToString()
@@ -144,54 +141,30 @@ public class FSTTermsReader : FieldsProducer
             return "FSTTerms(terms=" + numTerms + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
         }
 
-        public override bool HasFreqs()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqs);
-        }
+        public override bool HasFreqs => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqs);
 
-        public override bool HasOffsets()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
-        }
+        public override bool HasOffsets => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositionsAndOffsets);
 
-        public override bool HasPositions()
-        {
-            return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DocsAndFreqsAndPositions);
-        }
+        public override bool HasPositions => fieldInfo.IndexOptions.Subsumes(IndexOptions.DocsAndFreqsAndPositions);
 
-        public override bool HasPayloads()
-        {
-            return fieldInfo.HasPayloads();
-        }
+        public override bool HasPayloads => fieldInfo.HasPayloads;
 
-        public override long Size()
-        {
-            return numTerms;
-        }
+        public override long Count => numTerms;
 
-        public override long GetSumTotalTermFreq()
-        {
-            return sumTotalTermFreq;
-        }
+        public override long SumTotalTermFreq => sumTotalTermFreq;
 
-        public override long GetSumDocFreq()
-        {
-            return sumDocFreq;
-        }
+        public override long SumDocFreq => sumDocFreq;
 
-        public override int GetDocCount()
-        {
-            return docCount;
-        }
+        public override int DocCount => docCount;
 
-        public override TermsEnum GetEnumerator()
+        public override TermsEnum GetIterator()
         {
             return new SegmentTermsEnum(this);
         }
 
         public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
-            if (compiled.type != CompiledAutomaton.AutomatonType.Normal)
+            if (compiled.Type != CompiledAutomaton.AutomatonType.Normal)
             {
                 throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
             }
@@ -218,32 +191,26 @@ public class FSTTermsReader : FieldsProducer
                 this.bytesReader = new ByteArrayDataInput(); // NOTE: metadata will only be initialized in child class
             }
 
-            public override TermState TermState()
+            public override TermState GetTermState()
             {
                 DecodeMetaData();
                 return state.Clone();
             }
 
-            public override int DocFreq()
-            {
-                return state.docFreq;
-            }
+            public override int DocFreq => state.DocFreq;
 
-            public override long TotalTermFreq()
-            {
-                return state.totalTermFreq == -1 ? state.docFreq : state.totalTermFreq;
-            }
+            public override long TotalTermFreq => state.TotalTermFreq == -1 ? state.DocFreq : state.TotalTermFreq;
 
-            public override PostingsEnum Postings(PostingsEnum reuse, int flags)
+            public override PostingsEnum GetPostings(PostingsEnum reuse, int flags)
             {
                 DecodeMetaData();
-                return this.pclass.pclass.postingsReader.Postings(this.pclass.fieldInfo, state, reuse, flags);
+                return this.pclass.pclass.postingsReader.GetPostings(this.pclass.fieldInfo, state, reuse, flags);
             }
 
-            public override ImpactsEnum Impacts(int flags)
+            public override ImpactsEnum GetImpacts(int flags)
             {
                 DecodeMetaData();
-                return this.pclass.pclass.postingsReader.Impacts(this.pclass.fieldInfo, state, flags);
+                return this.pclass.pclass.postingsReader.GetImpacts(this.pclass.fieldInfo, state, flags);
             }
 
             public override void SeekExact(long ord)
@@ -251,9 +218,12 @@ public class FSTTermsReader : FieldsProducer
                 throw new NotSupportedException();
             }
 
-            public override long Ord()
+            public override long Ord
             {
-                throw new NotSupportedException();
+                get
+                {
+                    throw new NotSupportedException();
+                }
             }
 
             private readonly TermsReader pclass;
@@ -278,10 +248,7 @@ public class FSTTermsReader : FieldsProducer
                 this.meta = null;
             }
 
-            public override BytesRef Term()
-            {
-                return term;
-            }
+            public override BytesRef Term => term;
 
             // Let PBF decode metadata from long[] and byte[]
             internal override void DecodeMetaData()
@@ -307,10 +274,10 @@ public class FSTTermsReader : FieldsProducer
                 }
                 else
                 {
-                    term = pair.input;
-                    meta = pair.output;
-                    state.docFreq = meta.docFreq;
-                    state.totalTermFreq = meta.totalTermFreq;
+                    term = pair.Input;
+                    meta = pair.Output;
+                    state.DocFreq = meta.docFreq;
+                    state.TotalTermFreq = meta.totalTermFreq;
                 }
 
                 decoded = false;
@@ -414,8 +381,8 @@ public class FSTTermsReader : FieldsProducer
                 // if (TEST) System.out.println("Enum init, startTerm=" + startTerm);
                 this.fst = this.pclass.dict;
                 this.fstReader = fst.GetBytesReader();
-                this.fstOutputs = this.pclass.dict.outputs;
-                this.fsa = compiled.GetByteRunnable();
+                this.fstOutputs = this.pclass.dict.Outputs;
+                this.fsa = compiled.ByteRunnable;
                 this.level = -1;
                 this.stack = new Frame[16];
                 for (int i = 0; i < stack.Length; i++)
@@ -441,10 +408,7 @@ public class FSTTermsReader : FieldsProducer
                 }
             }
 
-            public override BytesRef Term()
-            {
-                return term == null ? null : term.Get();
-            }
+            public override BytesRef Term => term == null ? null : term.Get();
 
             internal override void DecodeMetaData()
             {
@@ -477,17 +441,17 @@ public class FSTTermsReader : FieldsProducer
                     last = next;
                 }
 
-                if (last.fstArc.IsFinal())
+                if (last.fstArc.IsFinal)
                 {
-                    meta = fstOutputs.Add(last.output, last.fstArc.NextFinalOutput());
+                    meta = fstOutputs.Add(last.output, last.fstArc.NextFinalOutput);
                 }
                 else
                 {
                     meta = last.output;
                 }
 
-                state.docFreq = meta.docFreq;
-                state.totalTermFreq = meta.totalTermFreq;
+                state.DocFreq = meta.docFreq;
+                state.TotalTermFreq = meta.totalTermFreq;
             }
 
             public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
@@ -512,7 +476,7 @@ public class FSTTermsReader : FieldsProducer
                 {
                     pending = false;
                     LoadMetaData();
-                    return Term();
+                    return Term;
                 }
 
                 decoded = false;
@@ -559,21 +523,21 @@ public class FSTTermsReader : FieldsProducer
             breakDFS:
 
                 LoadMetaData();
-                return Term();
+                return Term;
             }
 
             private BytesRef DoSeekCeil(BytesRef target)
             {
                 // if (TEST) System.out.println("Enum doSeekCeil()");
                 Frame frame = null;
-                int label, upto = 0, limit = target.length;
+                int label, upto = 0, limit = target.Length;
                 while (upto < limit)
                 {
                     // to target prefix, or ceil label (rewind prefix)
                     frame = NewFrame();
-                    label = target.bytes[target.offset + upto] & 0xff;
+                    label = target.Bytes[target.Offset + upto] & 0xff;
                     frame = LoadCeilFrame(label, TopFrame(), frame);
-                    if (frame == null || frame.fstArc.Label() != label)
+                    if (frame == null || frame.fstArc.Label != label)
                     {
                         break;
                     }
@@ -588,14 +552,14 @@ public class FSTTermsReader : FieldsProducer
                 if (upto == limit)
                 {
                     // got target
-                    return Term();
+                    return Term;
                 }
 
                 if (frame != null)
                 {
                     // got larger term('s prefix)
                     PushFrame(frame);
-                    return IsAccept(frame) ? Term() : Next();
+                    return IsAccept(frame) ? Term : Next();
                 }
 
                 while (level > 0)
@@ -610,7 +574,7 @@ public class FSTTermsReader : FieldsProducer
                     if (LoadNextFrame(TopFrame(), frame) != null)
                     {
                         PushFrame(frame);
-                        return IsAccept(frame) ? Term() : Next();
+                        return IsAccept(frame) ? Term : Next();
                     }
                 }
 
@@ -622,7 +586,7 @@ public class FSTTermsReader : FieldsProducer
             /// </summary>
             internal Frame LoadVirtualFrame(Frame frame)
             {
-                frame.output = fstOutputs.GetNoOutput();
+                frame.output = fstOutputs.NoOutput;
                 frame.fsaState = -1;
                 return frame;
             }
@@ -633,7 +597,7 @@ public class FSTTermsReader : FieldsProducer
             internal Frame LoadFirstFrame(Frame frame)
             {
                 frame.fstArc = fst.GetFirstArc(frame.fstArc);
-                frame.output = frame.fstArc.Output();
+                frame.output = frame.fstArc.Output;
                 frame.fsaState = 0;
                 return frame;
             }
@@ -648,15 +612,15 @@ public class FSTTermsReader : FieldsProducer
                     return null;
                 }
 
-                frame.fstArc = fst.ReadFirstRealTargetArc(top.fstArc.Target(), frame.fstArc, fstReader);
-                frame.fsaState = fsa.Step(top.fsaState, frame.fstArc.Label());
+                frame.fstArc = fst.ReadFirstRealTargetArc(top.fstArc.Target, frame.fstArc, fstReader);
+                frame.fsaState = fsa.Step(top.fsaState, frame.fstArc.Label);
                 // if (TEST) System.out.println(" loadExpand frame="+frame);
                 if (frame.fsaState == -1)
                 {
                     return LoadNextFrame(top, frame);
                 }
 
-                frame.output = frame.fstArc.Output();
+                frame.output = frame.fstArc.Output;
                 return frame;
             }
 
@@ -670,10 +634,10 @@ public class FSTTermsReader : FieldsProducer
                     return null;
                 }
 
-                while (!frame.fstArc.IsLast())
+                while (!frame.fstArc.IsLast)
                 {
                     frame.fstArc = fst.ReadNextRealArc(frame.fstArc, fstReader);
-                    frame.fsaState = fsa.Step(top.fsaState, frame.fstArc.Label());
+                    frame.fsaState = fsa.Step(top.fsaState, frame.fstArc.Label);
                     if (frame.fsaState != -1)
                     {
                         break;
@@ -686,7 +650,7 @@ public class FSTTermsReader : FieldsProducer
                     return null;
                 }
 
-                frame.output = frame.fstArc.Output();
+                frame.output = frame.fstArc.Output;
                 return frame;
             }
 
@@ -703,21 +667,21 @@ public class FSTTermsReader : FieldsProducer
                     return null;
                 }
 
-                frame.fsaState = fsa.Step(top.fsaState, arc.Label());
+                frame.fsaState = fsa.Step(top.fsaState, arc.Label);
                 // if (TEST) System.out.println(" loadCeil frame="+frame);
                 if (frame.fsaState == -1)
                 {
                     return LoadNextFrame(top, frame);
                 }
 
-                frame.output = frame.fstArc.Output();
+                frame.output = frame.fstArc.Output;
                 return frame;
             }
 
             internal bool IsAccept(Frame frame)
             {
                 // reach a term both fst&fsa accepts
-                return fsa.IsAccept(frame.fsaState) && frame.fstArc.IsFinal();
+                return fsa.IsAccept(frame.fsaState) && frame.fstArc.IsFinal;
             }
 
             internal bool IsValid(Frame frame)
@@ -735,12 +699,12 @@ public class FSTTermsReader : FieldsProducer
             internal bool CanRewind(Frame frame)
             {
                 // can jump to sibling
-                return !frame.fstArc.IsLast();
+                return !frame.fstArc.IsLast;
             }
 
             internal void PushFrame(Frame frame)
             {
-                term = Grow(frame.fstArc.Label());
+                term = Grow(frame.fstArc.Label);
                 level++; // if (TEST) System.out.println("  term=" + term + " level=" + level);
             }
 
@@ -791,13 +755,13 @@ public class FSTTermsReader : FieldsProducer
 
             internal BytesRefBuilder Shrink()
             {
-                if (term.Length() == 0)
+                if (term.Length == 0)
                 {
                     term = null;
                 }
                 else
                 {
-                    term.SetLength(term.Length() - 1);
+                    term.Length = term.Length - 1;
                 }
 
                 return term;
@@ -820,7 +784,7 @@ public class FSTTermsReader : FieldsProducer
         while (!queue.IsEmpty())
         {
             FST.Arc<T> arc = queue.Remove(0);
-            long node = arc.Target();
+            long node = arc.Target;
             // System.out.println(arc);
             if (FST<T>.TargetHasArcs(arc) && !seen[(int)node])
             {
@@ -829,7 +793,7 @@ public class FSTTermsReader : FieldsProducer
                 while (true)
                 {
                     queue.Add(new FST.Arc<T>().CopyFrom(arc));
-                    if (arc.IsLast())
+                    if (arc.IsLast)
                     {
                         break;
                     }

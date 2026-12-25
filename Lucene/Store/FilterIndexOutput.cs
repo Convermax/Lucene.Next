@@ -34,25 +34,16 @@ public class FilterIndexOutput : IndexOutput
     /// <summary>
     /// Gets the delegate that was passed in on creation
     /// </summary>
-    public IndexOutput GetDelegate()
-    {
-        return @out;
-    }
+    public IndexOutput Delegate => @out;
 
     public override void Dispose()
     {
         @out.Dispose();
     }
 
-    public override long GetFilePointer()
-    {
-        return @out.GetFilePointer();
-    }
+    public override long FilePointer => @out.FilePointer;
 
-    public override long GetChecksum()
-    {
-        return @out.GetChecksum();
-    }
+    public override long Checksum => @out.Checksum;
 
     public override void WriteByte(byte b)
     {

@@ -12,41 +12,38 @@ internal class TermIntervalsSource : IntervalsSource
         this.term = term;
     }
 
-    public override IntervalIterator Intervals(string field, LeafReaderContext ctx)
+    public override IntervalIterator GetIntervals(string field, LeafReaderContext ctx)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
         }
 
-        if (terms.HasPositions() == false)
+        if (terms.HasPositions == false)
         {
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         if (te.SeekExact(term) == false)
         {
             return null;
         }
 
-        return Intervals(term, te);
+        return GetIntervals(term, te);
     }
 
-    internal static IntervalIterator Intervals(BytesRef term, TermsEnum te)
+    internal static IntervalIterator GetIntervals(BytesRef term, TermsEnum te)
     {
-        PostingsEnum pe = te.Postings(null, PostingsEnum.Positions);
-        float cost = TermPositionsCost(te);
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.Positions);
+        float cost = GetTermPositionsCost(te);
         return new AnonymousIntervalIterator(term, pe, cost);
     }
 
     private sealed class AnonymousIntervalIterator : IntervalIterator
     {
-        public override int DocID()
-        {
-            return pe.DocID();
-        }
+        public override int DocID => pe.DocID;
 
         public override int NextDoc()
         {
@@ -62,26 +59,14 @@ internal class TermIntervalsSource : IntervalsSource
             return doc;
         }
 
-        public override long Cost()
-        {
-            return pe.Cost();
-        }
+        public override long Cost => pe.Cost;
 
         internal int pos = -1, upto;
-        public override int Start()
-        {
-            return pos;
-        }
+        public override int Start => pos;
 
-        public override int End()
-        {
-            return pos;
-        }
+        public override int End => pos;
 
-        public override int Gaps()
-        {
-            return 0;
-        }
+        public override int Gaps => 0;
 
         public override int NextInterval()
         {
@@ -94,21 +79,18 @@ internal class TermIntervalsSource : IntervalsSource
             return pos = pe.NextPosition();
         }
 
-        public override float MatchCost()
-        {
-            return cost;
-        }
+        public override float MatchCost => cost;
 
         private void Reset()
         {
-            if (pe.DocID() == NoMoreDocs)
+            if (pe.DocID == NoMoreDocs)
             {
                 upto = -1;
                 pos = NoMoreIntervals;
             }
             else
             {
-                upto = pe.Freq();
+                upto = pe.Freq;
                 pos = -1;
             }
         }
@@ -131,18 +113,18 @@ internal class TermIntervalsSource : IntervalsSource
 
     public override IIntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
     {
-        Terms terms = ctx.Reader().Terms(field);
+        Terms terms = ctx.Reader.GetTerms(field);
         if (terms == null)
         {
             return null;
         }
 
-        if (terms.HasPositions() == false)
+        if (terms.HasPositions == false)
         {
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetIterator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -153,8 +135,8 @@ internal class TermIntervalsSource : IntervalsSource
 
     internal static IIntervalMatchesIterator Matches(TermsEnum te, int doc, string field)
     {
-        TermQuery query = new TermQuery(new Term(field, te.Term()));
-        PostingsEnum pe = te.Postings(null, PostingsEnum.Offsets);
+        TermQuery query = new TermQuery(new Term(field, te.Term));
+        PostingsEnum pe = te.GetPostings(null, PostingsEnum.Offsets);
         if (pe.Advance(doc) != doc)
         {
             return null;
@@ -165,15 +147,9 @@ internal class TermIntervalsSource : IntervalsSource
 
     private sealed class AnonymousIntervalMatchesIterator : IIntervalMatchesIterator
     {
-        public int Gaps()
-        {
-            return 0;
-        }
+        public int Gaps => 0;
 
-        public int Width()
-        {
-            return 1;
-        }
+        public int Width => 1;
 
         internal int upto;
         internal int pos = -1;
@@ -190,35 +166,20 @@ internal class TermIntervalsSource : IntervalsSource
             return true;
         }
 
-        public int StartPosition()
-        {
-            return pos;
-        }
+        public int StartPosition => pos;
 
-        public int EndPosition()
-        {
-            return pos;
-        }
+        public int EndPosition => pos;
 
-        public int StartOffset()
-        {
-            return pe.StartOffset();
-        }
+        public int StartOffset => pe.StartOffset;
 
-        public int EndOffset()
-        {
-            return pe.EndOffset();
-        }
+        public int EndOffset => pe.EndOffset;
 
         public IMatchesIterator GetSubMatches()
         {
             return null;
         }
 
-        public Query GetQuery()
-        {
-            return query;
-        }
+        public Query Query => query;
 
         private readonly PostingsEnum pe;
         private readonly TermQuery query;
@@ -226,19 +187,13 @@ internal class TermIntervalsSource : IntervalsSource
         {
             this.pe = pe;
             this.query = query;
-            upto = pe.Freq();
+            upto = pe.Freq;
         }
     }
 
-    public override int MinExtent()
-    {
-        return 1;
-    }
+    public override int MinExtent => 1;
 
-    public override int MaxExtent()
-    {
-        return 1;
-    }
+    public override int MaxExtent => 1;
 
     public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
     {
@@ -276,7 +231,7 @@ internal class TermIntervalsSource : IntervalsSource
     /// document for the positions of a term. See also <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsReader.BlockPostingsEnum.NextPosition()"/>.
     /// </para>
     /// <para>
-    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq()</c>, <c>TermsEnum.TotalTermFreq()</c>, <c>DocIdSetIterator.Cost()</c> (expected number of matching docs),
+    /// Aside: Instead of being constant this could depend among others on <see cref="Lucene.Codecs.Lucene104.Lucene104PostingsFormat.BlockSize"/>, <c>TermsEnum.DocFreq</c>, <c>TermsEnum.TotalTermFreq</c>, <c>DocIdSetIterator.Cost</c> (expected number of matching docs),
     /// <c>LeafReader.MaxDoc()</c> (total number of docs in the segment), and the seek time and block
     /// size of the device storing the index.
     /// </para>
@@ -293,13 +248,13 @@ internal class TermIntervalsSource : IntervalsSource
     /// implementations.
     /// </summary>
     /// <param name="termsEnum">The term is the term at which this TermsEnum is positioned.</param>
-    internal static float TermPositionsCost(TermsEnum termsEnum)
+    internal static float GetTermPositionsCost(TermsEnum termsEnum)
     {
         // TODO: When intervals move to core, refactor to use the copy of this in PhraseQuery
-        int docFreq = termsEnum.DocFreq();
+        int docFreq = termsEnum.DocFreq;
         if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
-        long totalTermFreq = termsEnum.TotalTermFreq();
+        long totalTermFreq = termsEnum.TotalTermFreq;
         float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
         return TermPosnsSeekOpsPerDoc + expOccurrencesInMatchingDoc * TermOpsPerPos;
     }
