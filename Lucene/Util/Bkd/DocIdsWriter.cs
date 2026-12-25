@@ -1,3 +1,4 @@
+using System.Numerics;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -423,12 +424,25 @@ internal sealed class DocIdsWriter
 
     private static void Decode21(int[] docIds, int[] scratch, int oneThird, int numInts)
     {
-        for (int i = 0; i < numInts; ++i)
+        // Java's compiler vectorizes these loops.
+        int upTo = 0;
+        for (; upTo <= numInts - Vector<int>.Count; upTo += Vector<int>.Count)
+        {
+            (new Vector<int>(scratch, upTo) >>> 11).CopyTo(docIds, upTo);
+        }
+
+        for (int i = upTo; i < numInts; ++i)
         {
             docIds[i] = scratch[i] >>> 11;
         }
 
-        for (int i = 0; i < oneThird; i++)
+        Vector<int> mask = new Vector<int>(0x7FF);
+        for (upTo = 0; upTo <= oneThird - Vector<int>.Count; upTo += Vector<int>.Count)
+        {
+            (new Vector<int>(scratch, upTo) & mask | (new Vector<int>(scratch, upTo + oneThird) & mask) << 11).CopyTo(docIds, upTo + numInts);
+        }
+
+        for (int i = upTo; i < oneThird; i++)
         {
             docIds[i + numInts] = (scratch[i] & 0x7FF) | ((scratch[i + oneThird] & 0x7FF) << 11);
         }
@@ -461,12 +475,26 @@ internal sealed class DocIdsWriter
 
     private static void Decode24(int[] docIDs, int[] scratch, int quarter, int numInts)
     {
-        for (int i = 0; i < numInts; ++i)
+        // Java's compiler vectorizes these loops.
+        int upTo = 0;
+        for (; upTo <= numInts - Vector<int>.Count; upTo += Vector<int>.Count)
+        {
+            (new Vector<int>(scratch, upTo) >>> 8).CopyTo(docIDs, upTo);
+        }
+
+        for (int i = upTo; i < numInts; ++i)
         {
             docIDs[i] = scratch[i] >>> 8;
         }
 
-        for (int i = 0; i < quarter; i++)
+        Vector<int> mask = new Vector<int>(0xFF);
+        for (upTo = 0; upTo <= quarter - Vector<int>.Count; upTo += Vector<int>.Count)
+        {
+            Vector<int> low = new Vector<int>(scratch, upTo) & mask, middle = new Vector<int>(scratch, upTo + quarter) & mask, high = new Vector<int>(scratch, upTo + quarter * 2) & mask;
+            (low | middle << 8 | high << 16).CopyTo(docIDs, upTo + numInts);
+        }
+
+        for (int i = upTo; i < quarter; i++)
         {
             docIDs[i + numInts] = (scratch[i] & 0xFF) | ((scratch[i + quarter] & 0xFF) << 8) | ((scratch[i + quarter * 2] & 0xFF) << 16);
         }
