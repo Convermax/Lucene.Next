@@ -50,7 +50,7 @@ internal class StoredFieldsConsumer
 
     internal virtual void WriteField(FieldInfo info, StoredValue value)
     {
-        switch (value.GetType())
+        switch (value.Type)
         {
             case StoredValueType.Integer:
                 writer.WriteField(info, value.IntValue);

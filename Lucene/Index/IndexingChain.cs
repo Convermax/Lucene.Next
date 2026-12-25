@@ -1615,7 +1615,7 @@ internal sealed class IndexingChain : IAccountable
             {
                 throw new ArgumentException("Cannot store a null value");
             }
-            else if (storedValue.GetType() == StoredValueType.String && storedValue.StringValue.Length > IndexWriter.MaxStoredStringLength)
+            else if (storedValue.Type == StoredValueType.String && storedValue.StringValue.Length > IndexWriter.MaxStoredStringLength)
             {
                 throw new ArgumentException("stored field \"" + field.Name + "\" is too large (" + storedValue.StringValue.Length + " characters) to store");
             }

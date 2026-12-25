@@ -72,8 +72,5 @@ public abstract class Token
     /// <summary>
     /// Returns the type of this token
     /// </summary>
-    public new virtual TokenType GetType()
-    {
-        return type;
-    }
+    public virtual TokenType Type => type;
 }

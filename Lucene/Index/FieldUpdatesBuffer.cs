@@ -103,10 +103,7 @@ internal sealed class FieldUpdatesBuffer
         }
     }
 
-    internal new DocValuesType GetType()
-    {
-        return type;
-    }
+    internal DocValuesType Type => type;
 
     internal long MaxNumeric
     {

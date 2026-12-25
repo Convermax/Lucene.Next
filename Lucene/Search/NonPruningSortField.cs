@@ -20,7 +20,7 @@ public sealed class NonPruningSortField : SortField
 {
     private readonly SortField @delegate;
 
-    internal NonPruningSortField(SortField @delegate) : base(@delegate.Field, @delegate.GetType(), @delegate.Reverse, @delegate.MissingValue, @delegate.ComparatorSource)
+    internal NonPruningSortField(SortField @delegate) : base(@delegate.Field, @delegate.Type, @delegate.Reverse, @delegate.MissingValue, @delegate.ComparatorSource)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);
     }

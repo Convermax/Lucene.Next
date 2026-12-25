@@ -239,7 +239,7 @@ internal sealed class FrozenBufferedUpdates
                     {
                         if (isNumeric)
                         {
-                            DocValuesType dvType = value.GetType();
+                            DocValuesType dvType = value.Type;
                             if (value.HasSingleValue)
                             {
                                 dvUpdates = new NumericDocValuesFieldUpdates.SingleValueNumericDocValuesFieldUpdates(delGen, updateField, dvType, segState.reader.MaxDoc, value.GetNumericValue(0));

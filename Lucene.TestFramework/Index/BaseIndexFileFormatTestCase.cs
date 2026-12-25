@@ -327,7 +327,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
             consumer.StartDocument();
             StoredValue value = customField.StoredValue;
-            switch (value.GetType())
+            switch (value.Type)
             {
                 case StoredValueType.Integer:
                     consumer.WriteField(field, value.IntValue);

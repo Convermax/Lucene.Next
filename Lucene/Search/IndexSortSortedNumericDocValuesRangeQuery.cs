@@ -737,7 +737,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
         else
         {
-            return sortField.GetType();
+            return sortField.Type;
         }
     }
 

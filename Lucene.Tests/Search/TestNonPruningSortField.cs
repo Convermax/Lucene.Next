@@ -19,7 +19,7 @@ public class TestNonPruningSortField : LuceneTestCase
         AssertSame(wrapped, SortField.WithoutPruning(wrapped));
         AssertTrue(wrapped.ToString().Contains("no pruning"));
         AssertEquals("f", wrapped.Field);
-        AssertEquals(SortFieldType.Long, wrapped.GetType());
+        AssertEquals(SortFieldType.Long, wrapped.Type);
         AssertTrue(wrapped.Reverse);
     }
 

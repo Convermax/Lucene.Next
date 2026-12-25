@@ -59,22 +59,22 @@ public class TestSearchAfter : LuceneTestCase
         for (int i = 0; i < limit; i++)
         {
             SortField sf = allSortFields[i];
-            if (sf.GetType() == SortFieldType.Int)
+            if (sf.Type == SortFieldType.Int)
             {
                 SortField sf2 = new SortField(sf.Field, SortFieldType.Int, sf.Reverse, Random().NextInt());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.Long)
+            else if (sf.Type == SortFieldType.Long)
             {
                 SortField sf2 = new SortField(sf.Field, SortFieldType.Long, sf.Reverse, Random().NextLong());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.Float)
+            else if (sf.Type == SortFieldType.Float)
             {
                 SortField sf2 = new SortField(sf.Field, SortFieldType.Float, sf.Reverse, Random().NextFloat());
                 allSortFields.Add(sf2);
             }
-            else if (sf.GetType() == SortFieldType.Double)
+            else if (sf.Type == SortFieldType.Double)
             {
                 SortField sf2 = new SortField(sf.Field, SortFieldType.Double, sf.Reverse, Random().NextDouble());
                 allSortFields.Add(sf2);

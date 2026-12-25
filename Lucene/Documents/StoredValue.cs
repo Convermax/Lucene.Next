@@ -83,10 +83,7 @@ public sealed class StoredValue
     /// <summary>
     /// Retrieve the type of the stored value.
     /// </summary>
-    public new StoredValueType GetType()
-    {
-        return type;
-    }
+    public StoredValueType Type => type;
 
     /// <summary>
     /// Gets or sets an integer value.

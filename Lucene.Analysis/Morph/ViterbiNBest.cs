@@ -101,7 +101,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
 
             // order of Type is KNOWN, UNKNOWN, USER,
             // so we use reversed comparison here.
-            return b.GetType().Ordinal() - a.GetType().Ordinal();
+            return b.Type.Ordinal() - a.Type.Ordinal();
         }));
         // Remove same token.
         for (int i = 1; i < pending.Count; ++i)

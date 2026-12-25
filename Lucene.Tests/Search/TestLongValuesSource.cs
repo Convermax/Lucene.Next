@@ -127,8 +127,8 @@ public class TestLongValuesSource : LuceneTestCase
             if (Random().NextInt(3) > 0)
             {
                 SortField s = original[i];
-                bool reverse = s.GetType() == SortFieldType.Score || s.Reverse;
-                switch (s.GetType())
+                bool reverse = s.Type == SortFieldType.Score || s.Reverse;
+                switch (s.Type)
                 {
                     case SortFieldType.Int:
                         mutated[i] = LongValuesSource.FromIntField(s.Field).GetSortField(reverse);

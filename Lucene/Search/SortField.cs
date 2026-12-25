@@ -329,10 +329,7 @@ public class SortField : IEquatable<object>
     /// Returns the type of contents in the field.
     /// </summary>
     /// <returns>One of the constants SCORE, DOC, STRING, INT or FLOAT.</returns>
-    public new virtual SortFieldType GetType()
-    {
-        return type;
-    }
+    public virtual SortFieldType Type => type;
 
     /// <summary>
     /// Returns whether the sort should be reversed.

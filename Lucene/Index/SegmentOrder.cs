@@ -22,7 +22,7 @@ public abstract class SegmentOrder
     {
         SortField primarySort = sort.GetSort()[0];
         object missingValue = primarySort.MissingValue;
-        SortFieldType type = primarySort.GetType();
+        SortFieldType type = primarySort.Type;
         if (primarySort is SortedNumericSortField snsf)
         {
             type = snsf.NumericType;
