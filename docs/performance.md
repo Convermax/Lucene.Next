@@ -27,6 +27,7 @@ Leave the code that mirrors Java where it is, and put the fast path next to it w
 | --- | --- | --- |
 | A loop with the comment "auto-vectorizes", or a class in `src/java25/.../vectorization` | One element at a time, always | `Vector<T>`, with a plain loop for the rest. See `SimdVectorUtilSupport`, `BM25Similarity` |
 | Small reads in a loop: `readByte` for each token, norm or value | A call for each. A method with `try`/`catch` is never inlined, nor is one behind an interface that several classes implement | Fetch what comes next too, and read from memory: `Lucene90NormsProducer`, `LZ4.Decompress` from a span, `MemorySegment.Decode` |
+| `LongValues.get` for each doc value | Two virtual calls and a protected read for each: four to six times the time of Java | Fetch 64 values at once as soon as several lie close together. From one in ten on that pays: `DirectBlock` |
 | `assert` on every step | Runs always, unless it hangs on a switch the JIT can drop | `if (Asserts.Enabled && ...)`; see [java-to-csharp.md](java-to-csharp.md) |
 | `MemorySegment.get` | `MemoryMappedViewAccessor` counts a reference on the shared handle for each value. With four threads that is seventy times slower | Pointers behind `MemorySegment`, whose arena waits for the readers |
 | `new byte[n]` for a buffer that is filled at once | Clears it first | `GC.AllocateUninitializedArray` |

@@ -1,5 +1,7 @@
+using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using Lucene.Util;
+using Lucene.Util.Packed;
 
 namespace Lucene.Internal.Vectorization;
 
@@ -19,6 +21,11 @@ internal sealed class SimdDocValuesRangeSupport : IDocValuesRangeSupport
         }
 
         ulong range = unchecked((ulong)(maxValue - minValue));
+        if (Vector256.IsHardwareAccelerated && values is DirectBlock.Reader reader)
+        {
+            fromDoc = RangeOfBlocksIntoBitSet(reader, fromDoc, toDoc, minValue, range, bitSet, offset);
+        }
+
         if (toDoc - fromDoc < 16)
         {
             for (int k = fromDoc; k < toDoc; k++)
@@ -33,6 +40,43 @@ internal sealed class SimdDocValuesRangeSupport : IDocValuesRangeSupport
         }
 
         RangeIntoBitSetSimd(values, fromDoc, toDoc, minValue, range, bitSet, offset);
+    }
+
+    /// <summary>
+    /// Compares the numbers by the block, and returns where the blocks end that the file holds as a whole.
+    /// </summary>
+    private static int RangeOfBlocksIntoBitSet(DirectBlock.Reader reader, int doc, int toDoc, long minValue, ulong range, FixedBitSet bitSet, int offset)
+    {
+        Vector256<long> min = Vector256.Create(minValue);
+        Vector256<ulong> ranges = Vector256.Create(range);
+        while (doc < toDoc)
+        {
+            ReadOnlySpan<long> block = reader.Block(doc);
+            if (block.IsEmpty)
+            {
+                break;
+            }
+
+            ref long first = ref MemoryMarshal.GetReference(block);
+            ulong matches = 0;
+            for (int i = 0; i < DirectBlock.Size; i += 4)
+            {
+                Vector256<ulong> distance = (Vector256.LoadUnsafe(ref first, (nuint)i) - min).AsUInt64();
+                matches |= (ulong)Vector256.LessThanOrEqual(distance, ranges).ExtractMostSignificantBits() << i;
+            }
+
+            int skipped = doc & (DirectBlock.Size - 1);
+            int count = Math.Min(DirectBlock.Size - skipped, toDoc - doc);
+            matches = matches >>> skipped & ulong.MaxValue >>> (DirectBlock.Size - count);
+            if (matches != 0)
+            {
+                bitSet.OrMask(doc - offset, (long)matches, count);
+            }
+
+            doc += count;
+        }
+
+        return doc;
     }
 
     private static void RangeIntoBitSetSimd(LongValues values, int fromDoc, int toDoc, long minValue, ulong range, FixedBitSet bitSet, int offset)

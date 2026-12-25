@@ -819,7 +819,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
         else
         {
-            return DirectReader.GetInstance(slice, bitsPerValue, offset);
+            // Values that are read in a row come from the file by the block, see there.
+            return new DirectBlock.Reader(slice, bitsPerValue, offset);
         }
     }
 
