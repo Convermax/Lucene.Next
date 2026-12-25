@@ -4,7 +4,7 @@ A C# port of Apache Lucene, published as the NuGet package `Lucene.Next`. A conv
 
 **That it compiles proves little.** Most bugs here were translated lines, or stand-ins for JDK classes, that compile and quietly do something else than the Java.
 
-**This repository is public.** No file, message or branch says for whom or on which machines the work is done: no program that uses the library, no company, customer, person, server, path or plan. All that is in `internal/` of the main checkout, the first line of `git worktree list`, and git ignores it. If the folder is there, read its `README.md` first.
+**This repository is public.** What concerns one program, company or machine does not belong in a file, a commit message or the name of a branch. `internal/` in the main checkout, the first line of `git worktree list`, is the place for such notes, and git ignores it: if it is there, read its `README.md` first.
 
 ## What it mirrors
 
