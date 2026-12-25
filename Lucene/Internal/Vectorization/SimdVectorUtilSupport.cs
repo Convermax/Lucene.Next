@@ -1,5 +1,6 @@
 using System.Runtime.Intrinsics.Arm;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
@@ -17,8 +18,14 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
 
     public float DotProduct(float[] a, float[] b)
     {
-        var va = MemoryMarshal.Cast<float, Vector<float>>(a.AsSpan());
-        var vb = MemoryMarshal.Cast<float, Vector<float>>(b.AsSpan());
+        return DotProduct(a.AsSpan(), b.AsSpan());
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float DotProduct(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        var va = MemoryMarshal.Cast<float, Vector<float>>(a);
+        var vb = MemoryMarshal.Cast<float, Vector<float>>(b);
         var acc1 = Vector<float>.Zero;
         var acc2 = Vector<float>.Zero;
         var acc3 = Vector<float>.Zero;
@@ -48,8 +55,14 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
 
     public float Cosine(float[] a, float[] b)
     {
-        var va = MemoryMarshal.Cast<float, Vector<float>>(a.AsSpan());
-        var vb = MemoryMarshal.Cast<float, Vector<float>>(b.AsSpan());
+        return Cosine(a.AsSpan(), b.AsSpan());
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float Cosine(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        var va = MemoryMarshal.Cast<float, Vector<float>>(a);
+        var vb = MemoryMarshal.Cast<float, Vector<float>>(b);
         var sum1 = Vector<float>.Zero;
         var sum2 = Vector<float>.Zero;
         var norm1_1 = Vector<float>.Zero;
@@ -95,8 +108,14 @@ internal sealed class SimdVectorUtilSupport : IVectorUtilSupport
 
     public float SquareDistance(float[] a, float[] b)
     {
-        var va = MemoryMarshal.Cast<float, Vector<float>>(a.AsSpan());
-        var vb = MemoryMarshal.Cast<float, Vector<float>>(b.AsSpan());
+        return SquareDistance(a.AsSpan(), b.AsSpan());
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float SquareDistance(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        var va = MemoryMarshal.Cast<float, Vector<float>>(a);
+        var vb = MemoryMarshal.Cast<float, Vector<float>>(b);
         var acc1 = Vector<float>.Zero;
         var acc2 = Vector<float>.Zero;
         var acc3 = Vector<float>.Zero;

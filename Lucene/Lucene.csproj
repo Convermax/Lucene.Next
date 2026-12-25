@@ -9,11 +9,7 @@
   <ItemGroup>
     <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorer.cs" />
     <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentByteVectorScorerSupplier.cs" />
-    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFlatVectorsScorer.cs" />
-    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorer.cs" />
-    <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentFloatVectorScorerSupplier.cs" />
     <Compile Remove="Internal\Vectorization\Lucene99MemorySegmentScalarQuantizedVectorScorer.cs" />
-    <Compile Remove="Internal\Vectorization\MemorySegmentBulkVectorOps.cs" />
     <Compile Remove="Internal\Vectorization\MemorySegmentPostingDecodingUtil.cs" />
     <Compile Remove="Internal\Vectorization\NativeVectorizationProvider.cs" />
     <Compile Remove="Internal\Vectorization\NativeVectorUtilSupport.cs" />

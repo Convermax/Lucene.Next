@@ -2,21 +2,10 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
-internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer
+internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorScorer.AbstractRandomVectorScorer, IRandomVectorScorer
 {
     internal readonly FloatVectorValues values;
     internal readonly int vectorByteSize;
@@ -24,25 +13,24 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
     internal readonly float[] query;
     internal readonly float[] scratchScores = new float[4];
     /// <summary>
-    /// Return an optional whose value, if present, is the scorer. Otherwise, an empty optional is
-    /// returned.
+    /// Returns the scorer, or null if the vectors do not lie in one piece of mapped memory.
     /// </summary>
-    public static Optional<Lucene99MemorySegmentFloatVectorScorer> Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values, float[] query)
+    public static Lucene99MemorySegmentFloatVectorScorer Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values, float[] query)
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         MemorySegment seg;
         if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length)) != null))
         {
-            return Optional.Empty();
+            return null;
         }
 
         CheckInvariants(values.Count, values.VectorByteLength, input);
         return type switch
         {
-            COSINE => Optional.Of(new CosineScorer(seg, values, query)),
-            DOT_PRODUCT => Optional.Of(new DotProductScorer(seg, values, query)),
-            EUCLIDEAN => Optional.Of(new EuclideanScorer(seg, values, query)),
-            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductScorer(seg, values, query))
+            VectorSimilarityFunction.Cosine => new CosineScorer(seg, values, query),
+            VectorSimilarityFunction.DotProduct => new DotProductScorer(seg, values, query),
+            VectorSimilarityFunction.Euclidean => new EuclideanScorer(seg, values, query),
+            VectorSimilarityFunction.MaximumInnerProduct => new MaxInnerProductScorer(seg, values, query)
         };
     }
 
@@ -56,7 +44,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
     {
-        if (input.Length < (long)(vectorByteLength) * maxOrd)
+        if (input.Length < (long)vectorByteLength * maxOrd)
         {
             throw new ArgumentException("input length is less than expected vector data");
         }
@@ -70,17 +58,17 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         }
     }
 
-    public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
+    public float BulkScore(int[] nodes, float[] scores, int numNodes)
     {
         int i = 0;
         int limit = numNodes & ~3;
-        float maxScore = Float.NegativeInfinity;
+        float maxScore = float.NegativeInfinity;
         for (; i < limit; i += 4)
         {
-            long offset1 = (long)(nodes[i]) * vectorByteSize;
-            long offset2 = (long)(nodes[i + 1]) * vectorByteSize;
-            long offset3 = (long)(nodes[i + 2]) * vectorByteSize;
-            long offset4 = (long)(nodes[i + 3]) * vectorByteSize;
+            long offset1 = (long)nodes[i] * vectorByteSize;
+            long offset2 = (long)nodes[i + 1] * vectorByteSize;
+            long offset3 = (long)nodes[i + 2] * vectorByteSize;
+            long offset4 = (long)nodes[i + 3] * vectorByteSize;
             VectorOp(seg, scratchScores, offset1, offset2, offset3, offset4, query.Length);
             scores[i + 0] = NormalizeRawScore(scratchScores[0]);
             maxScore = Math.Max(maxScore, scores[i + 0]);
@@ -96,9 +84,9 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         int remaining = numNodes - i;
         if (remaining > 0)
         {
-            long addr1 = (long)(nodes[i]) * vectorByteSize;
-            long addr2 = (remaining > 1) ? (long)(nodes[i + 1]) * vectorByteSize : addr1;
-            long addr3 = (remaining > 2) ? (long)(nodes[i + 2]) * vectorByteSize : addr1;
+            long addr1 = (long)nodes[i] * vectorByteSize;
+            long addr2 = (remaining > 1) ? (long)nodes[i + 1] * vectorByteSize : addr1;
+            long addr3 = (remaining > 2) ? (long)nodes[i + 2] * vectorByteSize : addr1;
             VectorOp(seg, scratchScores, addr1, addr2, addr3, addr3, query.Length);
             scores[i] = NormalizeRawScore(scratchScores[0]);
             maxScore = Math.Max(maxScore, scores[i]);
@@ -130,8 +118,8 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.Cosine.Compare(query, values.GetVectorValue(node));
+            // Java copies a single vector first, to compare it as any other
+            return NormalizeRawScore(CosOps.DoCosine(seg, query, (long)node * vectorByteSize, query.Length));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -155,8 +143,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.DotProduct.Compare(query, values.GetVectorValue(node));
+            return NormalizeRawScore(DotOps.DoDotProduct(seg, query, (long)node * vectorByteSize, query.Length));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -180,8 +167,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.Euclidean.Compare(query, values.GetVectorValue(node));
+            return NormalizeRawScore(SqrOps.DoSqrDistance(seg, query, (long)node * vectorByteSize, query.Length));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
@@ -205,8 +191,7 @@ internal abstract class Lucene99MemorySegmentFloatVectorScorer : IRandomVectorSc
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            // just delegates to existing scorer that copies on-heap
-            return VectorSimilarityFunction.MaximumInnerProduct.Compare(query, values.GetVectorValue(node));
+            return NormalizeRawScore(DotOps.DoDotProduct(seg, query, (long)node * vectorByteSize, query.Length));
         }
 
         internal override void VectorOp(MemorySegment seg, float[] scores, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)

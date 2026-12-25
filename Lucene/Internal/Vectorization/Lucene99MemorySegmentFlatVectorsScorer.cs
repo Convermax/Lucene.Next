@@ -2,22 +2,13 @@ using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
 using Lucene.Index;
 using Lucene.Util.Hnsw;
-using Lucene.Util.Quantization;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
-public class Lucene99MemorySegmentFlatVectorsScorer : IFlatVectorsScorer
+/// <summary>
+/// Compares float vectors where they are in a mapped file. Those of bytes are still copied out of it first.
+/// </summary>
+internal sealed class Lucene99MemorySegmentFlatVectorsScorer : IFlatVectorsScorer
 {
     public static readonly Lucene99MemorySegmentFlatVectorsScorer Instance = new Lucene99MemorySegmentFlatVectorsScorer(DefaultFlatVectorScorer.Instance);
     private readonly IFlatVectorsScorer @delegate;
@@ -26,12 +17,12 @@ public class Lucene99MemorySegmentFlatVectorsScorer : IFlatVectorsScorer
         this.@delegate = @delegate;
     }
 
-    public virtual IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues)
+    public IRandomVectorScorerSupplier GetRandomVectorScorerSupplier(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues)
     {
         return vectorValues.Encoding switch
         {
-            FLOAT32 => GetFloatScoringSupplier((FloatVectorValues)(vectorValues), similarityType),
-            BYTE => GetByteScorerSupplier((ByteVectorValues)(vectorValues), similarityType)
+            VectorEncoding.Float32 => GetFloatScoringSupplier((FloatVectorValues)vectorValues, similarityType),
+            _ => @delegate.GetRandomVectorScorerSupplier(similarityType, vectorValues)
         };
     }
 
@@ -40,67 +31,37 @@ public class Lucene99MemorySegmentFlatVectorsScorer : IFlatVectorsScorer
         if (vectorValues is IHasIndexSlice sliceableValues && sliceableValues.Slice != null)
         {
             var scorer = Lucene99MemorySegmentFloatVectorScorerSupplier.Create(similarityType, sliceableValues.Slice, vectorValues);
-            if (scorer.IsPresent())
+            if (scorer != null)
             {
-                return scorer.Get();
+                return scorer;
             }
         }
 
         return @delegate.GetRandomVectorScorerSupplier(similarityType, vectorValues);
     }
 
-    private IRandomVectorScorerSupplier GetByteScorerSupplier(ByteVectorValues vectorValues, VectorSimilarityFunction similarityType)
-    {
-        // a quantized values here is a wrapping or delegation issue
-        if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
-            throw new InvalidOperationException("!(vectorValuesisBaseQuantizedByteVectorValues)");
-        if (!(!(vectorValues is QuantizedByteVectorValues)))
-            throw new InvalidOperationException("!(vectorValuesisQuantizedByteVectorValues)");
-        // currently only supports binary vectors
-        if (vectorValues is ByteVectorValues bvv && bvv is IHasIndexSlice byteVectorValues && byteVectorValues.Slice != null)
-        {
-            var scorer = Lucene99MemorySegmentByteVectorScorerSupplier.Create(similarityType, byteVectorValues.Slice, vectorValues);
-            if (scorer.IsPresent())
-            {
-                return scorer.Get();
-            }
-        }
-
-        return @delegate.GetRandomVectorScorerSupplier(similarityType, vectorValues);
-    }
-
-    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, float[] target)
+    public IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, float[] target)
     {
         IFlatVectorsScorer.CheckDimensions(target.Length, vectorValues.Dimension);
         if (vectorValues is FloatVectorValues fvv && fvv is IHasIndexSlice floatVectorValues && floatVectorValues.Slice != null)
         {
             var scorer = Lucene99MemorySegmentFloatVectorScorer.Create(similarityType, floatVectorValues.Slice, fvv, target);
-            if (scorer.IsPresent())
+            if (scorer != null)
             {
-                return scorer.Get();
+                return scorer;
             }
         }
 
         return @delegate.GetRandomVectorScorer(similarityType, vectorValues, target);
     }
 
-    public virtual IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, byte[] queryVector)
+    public IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, short[] target)
     {
-        IFlatVectorsScorer.CheckDimensions(queryVector.Length, vectorValues.Dimension);
-        // a quantized values here is a wrapping or delegation issue
-        if (!(!(vectorValues is QuantizedByteVectorValues)))
-            throw new InvalidOperationException("!(vectorValuesisQuantizedByteVectorValues)");
-        if (!(!(vectorValues is BaseQuantizedByteVectorValues)))
-            throw new InvalidOperationException("!(vectorValuesisBaseQuantizedByteVectorValues)");
-        if (vectorValues is ByteVectorValues bvv && bvv is IHasIndexSlice byteVectorValues && byteVectorValues.Slice != null)
-        {
-            var scorer = Lucene99MemorySegmentByteVectorScorer.Create(similarityType, byteVectorValues.Slice, vectorValues, queryVector);
-            if (scorer.IsPresent())
-            {
-                return scorer.Get();
-            }
-        }
+        return @delegate.GetRandomVectorScorer(similarityType, vectorValues, target);
+    }
 
+    public IRandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityType, KnnVectorValues vectorValues, byte[] queryVector)
+    {
         return @delegate.GetRandomVectorScorer(similarityType, vectorValues, queryVector);
     }
 

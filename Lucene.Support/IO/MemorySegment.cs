@@ -143,6 +143,44 @@ public sealed unsafe class MemorySegment
 
     public delegate int Decoder(ReadOnlySpan<byte> memory, int[] target, int count);
 
+    /// <summary>
+    /// The memory itself, for code that computes with much of it. Its arena is not closed until it is given back. That has to happen soon, and before
+    /// this thread reads anything else that is mapped: a thread can only say of one arena that it reads it.
+    /// </summary>
+    public Access Open()
+    {
+        return new Access(this);
+    }
+
+    public readonly ref struct Access
+    {
+        private readonly byte* address;
+        private readonly long size;
+        private readonly MappedReads.Reader reader;
+
+        internal Access(MemorySegment segment)
+        {
+            address = segment.address;
+            size = segment.size;
+            reader = MappedReads.Enter(segment.arena, ref segment.lastReader);
+        }
+
+        /// <summary>
+        /// Must not be kept longer than this access.
+        /// </summary>
+        public ReadOnlySpan<T> Get<T>(long offset, int count) where T : unmanaged
+        {
+            if ((offset | (long)count) < 0 || offset > size - (long)count * sizeof(T))
+                ThrowOutOfRange();
+            return new ReadOnlySpan<T>(address + offset, count);
+        }
+
+        public void Dispose()
+        {
+            MappedReads.Leave(reader);
+        }
+    }
+
     public bool IsAccessibleBy(Thread currentThread)
     {
         return arena.IsAccessibleBy(currentThread);

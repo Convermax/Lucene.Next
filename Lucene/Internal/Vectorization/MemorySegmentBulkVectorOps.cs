@@ -1,125 +1,89 @@
-using static Lucene.Internal.Vectorization.PanamaVectorConstants;
-using static Lucene.Internal.Vectorization.PanamaVectorUtilSupport;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Lucene.Internal.Vectorization;
 
 /// <summary>
 /// Implementations of bulk vector comparison operations. Currently only supports float32.
+/// <para/>
+/// Java adds up one sum for each of the four vectors. A processor can do twice as much at a time, so here most have two.
 /// </summary>
-public sealed class MemorySegmentBulkVectorOps
+internal static class MemorySegmentBulkVectorOps
 {
-    internal static readonly VectorSpecies<float> FloatSpecies = VectorSpecies.Of(typeof(float), VectorShape.ForBitSize(PreferredVectorBitsize));
-    internal static readonly ByteOrder Le = ByteOrder.LittleEndian;
-    internal static readonly ValueLayout.OfFloat LayoutLeFloat = ValueLayout.JavaFloatUnaligned.WithOrder(Le);
-    public static readonly DotProduct DotInstance = new DotProduct();
-    public static readonly Cosine CosInstance = new Cosine();
-    public static readonly SqrDistance SqrInstance = new SqrDistance();
-    private MemorySegmentBulkVectorOps()
+    internal static readonly DotProduct DotInstance = new DotProduct();
+    internal static readonly Cosine CosInstance = new Cosine();
+    internal static readonly SqrDistance SqrInstance = new SqrDistance();
+
+    internal sealed class DotProduct
     {
-    }
-
-    public sealed class DotProduct
-    {
-        private DotProduct()
+        internal void DotProductBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
         {
+            using MemorySegment.Access data = dataSeg.Open();
+            DotProductBulkImpl(q.AsSpan(0, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void DotProductBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
+        internal void DotProductBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
         {
-            DotProductBulkImpl(dataSeg, scores, q, -1L, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            DotProductBulkImpl(data.Get<float>(q, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void DotProductBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
+        internal float DoDotProduct(MemorySegment seg, float[] q, long d, int elementCount)
         {
-            DotProductBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.DotProduct(q.AsSpan(0, elementCount), data.Get<float>(d, elementCount));
         }
 
-        public float DoDotProduct(MemorySegment seg, long q, long d, int elementCount)
+        internal float DoDotProduct(MemorySegment seg, long q, long d, int elementCount)
         {
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.DotProduct(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
+        }
+
+        private static void DotProductBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        {
+            ref float q0 = ref MemoryMarshal.GetReference(q);
+            ref float d10 = ref MemoryMarshal.GetReference(d1);
+            ref float d20 = ref MemoryMarshal.GetReference(d2);
+            ref float d30 = ref MemoryMarshal.GetReference(d3);
+            ref float d40 = ref MemoryMarshal.GetReference(d4);
+            Vector<float> sv1 = default, sv2 = default, sv3 = default, sv4 = default;
+            Vector<float> tv1 = default, tv2 = default, tv3 = default, tv4 = default;
+            int width = Vector<float>.Count;
             int i = 0;
-            FloatVector sv = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
+            for (; i <= q.Length - 2 * width; i += 2 * width)
             {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector qv = FloatVector.FromMemorySegment(FloatSpecies, seg, q + offset, Le);
-                FloatVector dv = FloatVector.FromMemorySegment(FloatSpecies, seg, d + offset, Le);
-                sv = Fma(qv, dv, sv);
+                nuint s = (nuint)i, t = (nuint)(i + width);
+                Vector<float> qs = Vector.LoadUnsafe(ref q0, s), qt = Vector.LoadUnsafe(ref q0, t);
+                sv1 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d10, s), sv1);
+                tv1 = Vector.MultiplyAddEstimate(qt, Vector.LoadUnsafe(ref d10, t), tv1);
+                sv2 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d20, s), sv2);
+                tv2 = Vector.MultiplyAddEstimate(qt, Vector.LoadUnsafe(ref d20, t), tv2);
+                sv3 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d30, s), sv3);
+                tv3 = Vector.MultiplyAddEstimate(qt, Vector.LoadUnsafe(ref d30, t), tv3);
+                sv4 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d40, s), sv4);
+                tv4 = Vector.MultiplyAddEstimate(qt, Vector.LoadUnsafe(ref d40, t), tv4);
             }
 
-            float score = sv.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
+            for (; i <= q.Length - width; i += width)
             {
-                long offset = (long)(i) * sizeof(float);
-                score += seg.Get(LayoutLeFloat, q + offset) * seg.Get(LayoutLeFloat, d + offset);
+                Vector<float> qs = Vector.LoadUnsafe(ref q0, (nuint)i);
+                sv1 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d10, (nuint)i), sv1);
+                sv2 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d20, (nuint)i), sv2);
+                sv3 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d30, (nuint)i), sv3);
+                sv4 = Vector.MultiplyAddEstimate(qs, Vector.LoadUnsafe(ref d40, (nuint)i), sv4);
             }
 
-            return score;
-        }
-
-        private void DotProductBulkImpl(MemorySegment seg, float[] scores, float[] qArray, long qOffset, long d1, long d2, long d3, long d4, int elementCount)
-        {
-            int i = 0;
-            FloatVector sv1 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv2 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv3 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv4 = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
+            float sum1 = Vector.Sum(sv1 + tv1);
+            float sum2 = Vector.Sum(sv2 + tv2);
+            float sum3 = Vector.Sum(sv3 + tv3);
+            float sum4 = Vector.Sum(sv4 + tv4);
+            for (; i < q.Length; i++)
             {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector dv1 = FloatVector.FromMemorySegment(FloatSpecies, seg, d1 + offset, Le);
-                FloatVector dv2 = FloatVector.FromMemorySegment(FloatSpecies, seg, d2 + offset, Le);
-                FloatVector dv3 = FloatVector.FromMemorySegment(FloatSpecies, seg, d3 + offset, Le);
-                FloatVector dv4 = FloatVector.FromMemorySegment(FloatSpecies, seg, d4 + offset, Le);
-                FloatVector qv;
-                if (qOffset == -1L)
-                {
-                    qv = FloatVector.FromArray(FloatSpecies, qArray, i);
-                }
-                else
-                {
-                    qv = FloatVector.FromMemorySegment(FloatSpecies, seg, qOffset + offset, Le);
-                }
-
-                sv1 = Fma(qv, dv1, sv1);
-                sv2 = Fma(qv, dv2, sv2);
-                sv3 = Fma(qv, dv3, sv3);
-                sv4 = Fma(qv, dv4, sv4);
-            }
-
-            float sum1 = sv1.ReduceLanes(VectorOperators.ADD);
-            float sum2 = sv2.ReduceLanes(VectorOperators.ADD);
-            float sum3 = sv3.ReduceLanes(VectorOperators.ADD);
-            float sum4 = sv4.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
-            {
-                long offset = (long)(i) * sizeof(float);
-                float qValue;
-                if (qOffset == -1L)
-                {
-                    qValue = qArray[i];
-                }
-                else
-                {
-                    qValue = seg.Get(LayoutLeFloat, qOffset + offset);
-                }
-
-                sum1 = Fma(qValue, seg.Get(LayoutLeFloat, d1 + offset), sum1);
-                sum2 = Fma(qValue, seg.Get(LayoutLeFloat, d2 + offset), sum2);
-                sum3 = Fma(qValue, seg.Get(LayoutLeFloat, d3 + offset), sum3);
-                sum4 = Fma(qValue, seg.Get(LayoutLeFloat, d4 + offset), sum4);
+                sum1 = float.MultiplyAddEstimate(q[i], d1[i], sum1);
+                sum2 = float.MultiplyAddEstimate(q[i], d2[i], sum2);
+                sum3 = float.MultiplyAddEstimate(q[i], d3[i], sum3);
+                sum4 = float.MultiplyAddEstimate(q[i], d4[i], sum4);
             }
 
             scores[0] = sum1;
@@ -129,241 +93,178 @@ public sealed class MemorySegmentBulkVectorOps
         }
     }
 
-    public sealed class Cosine
+    // -- cosine
+    internal sealed class Cosine
     {
-        private Cosine()
+        internal void CosineBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
         {
+            using MemorySegment.Access data = dataSeg.Open();
+            CosineBulkImpl(q.AsSpan(0, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void CosineBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
+        internal void CosineBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
         {
-            CosineBulkImpl(dataSeg, scores, q, -1L, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            CosineBulkImpl(data.Get<float>(q, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void CosineBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
+        internal float DoCosine(MemorySegment seg, float[] q, long d, int elementCount)
         {
-            CosineBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.Cosine(q.AsSpan(0, elementCount), data.Get<float>(d, elementCount));
         }
 
-        public float DoCosine(MemorySegment seg, long q, long d, int elementCount)
+        internal float DoCosine(MemorySegment seg, long q, long d, int elementCount)
         {
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.Cosine(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
+        }
+
+        private static void CosineBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        {
+            ref float q0 = ref MemoryMarshal.GetReference(q);
+            ref float d10 = ref MemoryMarshal.GetReference(d1);
+            ref float d20 = ref MemoryMarshal.GetReference(d2);
+            ref float d30 = ref MemoryMarshal.GetReference(d3);
+            ref float d40 = ref MemoryMarshal.GetReference(d4);
+            Vector<float> sv1 = default, sv2 = default, sv3 = default, sv4 = default;
+            Vector<float> qvNorm = default, dv1Norm = default, dv2Norm = default, dv3Norm = default, dv4Norm = default;
+            int width = Vector<float>.Count;
             int i = 0;
-            FloatVector sv = FloatVector.Zero(FloatSpecies);
-            FloatVector qvNorm = FloatVector.Zero(FloatSpecies);
-            FloatVector dvNorm = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
+            for (; i <= q.Length - width; i += width)
             {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector qv = FloatVector.FromMemorySegment(FloatSpecies, seg, q + offset, Le);
-                FloatVector dv = FloatVector.FromMemorySegment(FloatSpecies, seg, d + offset, Le);
-                sv = Fma(qv, dv, sv);
-                qvNorm = Fma(qv, qv, qvNorm);
-                dvNorm = Fma(dv, dv, dvNorm);
+                Vector<float> qv = Vector.LoadUnsafe(ref q0, (nuint)i);
+                Vector<float> dv1 = Vector.LoadUnsafe(ref d10, (nuint)i);
+                Vector<float> dv2 = Vector.LoadUnsafe(ref d20, (nuint)i);
+                Vector<float> dv3 = Vector.LoadUnsafe(ref d30, (nuint)i);
+                Vector<float> dv4 = Vector.LoadUnsafe(ref d40, (nuint)i);
+                qvNorm = Vector.MultiplyAddEstimate(qv, qv, qvNorm);
+                dv1Norm = Vector.MultiplyAddEstimate(dv1, dv1, dv1Norm);
+                sv1 = Vector.MultiplyAddEstimate(qv, dv1, sv1);
+                dv2Norm = Vector.MultiplyAddEstimate(dv2, dv2, dv2Norm);
+                sv2 = Vector.MultiplyAddEstimate(qv, dv2, sv2);
+                dv3Norm = Vector.MultiplyAddEstimate(dv3, dv3, dv3Norm);
+                sv3 = Vector.MultiplyAddEstimate(qv, dv3, sv3);
+                dv4Norm = Vector.MultiplyAddEstimate(dv4, dv4, dv4Norm);
+                sv4 = Vector.MultiplyAddEstimate(qv, dv4, sv4);
             }
 
-            float sum = sv.ReduceLanes(VectorOperators.ADD);
-            float qNorm = qvNorm.ReduceLanes(VectorOperators.ADD);
-            float dNorm = dvNorm.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
+            float sum1 = Vector.Sum(sv1);
+            float sum2 = Vector.Sum(sv2);
+            float sum3 = Vector.Sum(sv3);
+            float sum4 = Vector.Sum(sv4);
+            float qNorm = Vector.Sum(qvNorm);
+            float d1Norm = Vector.Sum(dv1Norm);
+            float d2Norm = Vector.Sum(dv2Norm);
+            float d3Norm = Vector.Sum(dv3Norm);
+            float d4Norm = Vector.Sum(dv4Norm);
+            for (; i < q.Length; i++)
             {
-                long offset = (long)(i) * sizeof(float);
-                float qValue = seg.Get(LayoutLeFloat, q + offset);
-                float dValue = seg.Get(LayoutLeFloat, d + offset);
-                sum = Fma(qValue, dValue, sum);
-                qNorm = Fma(qValue, qValue, qNorm);
-                dNorm = Fma(dValue, dValue, dNorm);
+                sum1 = float.MultiplyAddEstimate(q[i], d1[i], sum1);
+                sum2 = float.MultiplyAddEstimate(q[i], d2[i], sum2);
+                sum3 = float.MultiplyAddEstimate(q[i], d3[i], sum3);
+                sum4 = float.MultiplyAddEstimate(q[i], d4[i], sum4);
+                qNorm = float.MultiplyAddEstimate(q[i], q[i], qNorm);
+                d1Norm = float.MultiplyAddEstimate(d1[i], d1[i], d1Norm);
+                d2Norm = float.MultiplyAddEstimate(d2[i], d2[i], d2Norm);
+                d3Norm = float.MultiplyAddEstimate(d3[i], d3[i], d3Norm);
+                d4Norm = float.MultiplyAddEstimate(d4[i], d4[i], d4Norm);
             }
 
-            return (float)((sum / Math.Sqrt((double)(qNorm) * (double)(dNorm))));
-        }
-
-        private void CosineBulkImpl(MemorySegment seg, float[] scores, float[] qArray, long qOffset, long d1, long d2, long d3, long d4, int elementCount)
-        {
-            int i = 0;
-            FloatVector sv1 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv2 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv3 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv4 = FloatVector.Zero(FloatSpecies);
-            FloatVector qvNorm = FloatVector.Zero(FloatSpecies);
-            FloatVector dv1Norm = FloatVector.Zero(FloatSpecies);
-            FloatVector dv2Norm = FloatVector.Zero(FloatSpecies);
-            FloatVector dv3Norm = FloatVector.Zero(FloatSpecies);
-            FloatVector dv4Norm = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
-            {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector dv1 = FloatVector.FromMemorySegment(FloatSpecies, seg, d1 + offset, Le);
-                FloatVector dv2 = FloatVector.FromMemorySegment(FloatSpecies, seg, d2 + offset, Le);
-                FloatVector dv3 = FloatVector.FromMemorySegment(FloatSpecies, seg, d3 + offset, Le);
-                FloatVector dv4 = FloatVector.FromMemorySegment(FloatSpecies, seg, d4 + offset, Le);
-                FloatVector qv;
-                if (qOffset == -1L)
-                {
-                    qv = FloatVector.FromArray(FloatSpecies, qArray, i);
-                }
-                else
-                {
-                    qv = FloatVector.FromMemorySegment(FloatSpecies, seg, qOffset + offset, Le);
-                }
-
-                qvNorm = Fma(qv, qv, qvNorm);
-                dv1Norm = Fma(dv1, dv1, dv1Norm);
-                sv1 = Fma(qv, dv1, sv1);
-                dv2Norm = Fma(dv2, dv2, dv2Norm);
-                sv2 = Fma(qv, dv2, sv2);
-                dv3Norm = Fma(dv3, dv3, dv3Norm);
-                sv3 = Fma(qv, dv3, sv3);
-                dv4Norm = Fma(dv4, dv4, dv4Norm);
-                sv4 = Fma(qv, dv4, sv4);
-            }
-
-            float sum1 = sv1.ReduceLanes(VectorOperators.ADD);
-            float sum2 = sv2.ReduceLanes(VectorOperators.ADD);
-            float sum3 = sv3.ReduceLanes(VectorOperators.ADD);
-            float sum4 = sv4.ReduceLanes(VectorOperators.ADD);
-            float qNorm = qvNorm.ReduceLanes(VectorOperators.ADD);
-            float d1Norm = dv1Norm.ReduceLanes(VectorOperators.ADD);
-            float d2Norm = dv2Norm.ReduceLanes(VectorOperators.ADD);
-            float d3Norm = dv3Norm.ReduceLanes(VectorOperators.ADD);
-            float d4Norm = dv4Norm.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
-            {
-                long offset = (long)(i) * sizeof(float);
-                float qValue;
-                if (qOffset == -1L)
-                {
-                    qValue = qArray[i];
-                }
-                else
-                {
-                    qValue = seg.Get(LayoutLeFloat, qOffset + offset);
-                }
-
-                float d1Value = seg.Get(LayoutLeFloat, d1 + offset);
-                float d2Value = seg.Get(LayoutLeFloat, d2 + offset);
-                float d3Value = seg.Get(LayoutLeFloat, d3 + offset);
-                float d4Value = seg.Get(LayoutLeFloat, d4 + offset);
-                sum1 = Fma(qValue, d1Value, sum1);
-                sum2 = Fma(qValue, d2Value, sum2);
-                sum3 = Fma(qValue, d3Value, sum3);
-                sum4 = Fma(qValue, d4Value, sum4);
-                qNorm = Fma(qValue, qValue, qNorm);
-                d1Norm = Fma(d1Value, d1Value, d1Norm);
-                d2Norm = Fma(d2Value, d2Value, d2Norm);
-                d3Norm = Fma(d3Value, d3Value, d3Norm);
-                d4Norm = Fma(d4Value, d4Value, d4Norm);
-            }
-
-            scores[0] = (float)((sum1 / Math.Sqrt((double)(qNorm) * (double)(d1Norm))));
-            scores[1] = (float)((sum2 / Math.Sqrt((double)(qNorm) * (double)(d2Norm))));
-            scores[2] = (float)((sum3 / Math.Sqrt((double)(qNorm) * (double)(d3Norm))));
-            scores[3] = (float)((sum4 / Math.Sqrt((double)(qNorm) * (double)(d4Norm))));
+            scores[0] = (float)(sum1 / Math.Sqrt((double)qNorm * (double)d1Norm));
+            scores[1] = (float)(sum2 / Math.Sqrt((double)qNorm * (double)d2Norm));
+            scores[2] = (float)(sum3 / Math.Sqrt((double)qNorm * (double)d3Norm));
+            scores[3] = (float)(sum4 / Math.Sqrt((double)qNorm * (double)d4Norm));
         }
     }
 
-    public sealed class SqrDistance
+    // -- square distance
+    internal sealed class SqrDistance
     {
-        private SqrDistance()
+        internal void SqrDistanceBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
         {
+            using MemorySegment.Access data = dataSeg.Open();
+            SqrDistanceBulkImpl(q.AsSpan(0, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void SqrDistanceBulk(MemorySegment dataSeg, float[] scores, float[] q, long d1, long d2, long d3, long d4, int elementCount)
+        internal void SqrDistanceBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
         {
-            SqrDistanceBulkImpl(dataSeg, scores, q, -1L, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            SqrDistanceBulkImpl(data.Get<float>(q, elementCount), data.Get<float>(d1, elementCount), data.Get<float>(d2, elementCount), data.Get<float>(d3, elementCount), data.Get<float>(d4, elementCount), scores);
         }
 
-        public void SqrDistanceBulk(MemorySegment seg, float[] scores, long q, long d1, long d2, long d3, long d4, int elementCount)
+        internal float DoSqrDistance(MemorySegment seg, float[] q, long d, int elementCount)
         {
-            SqrDistanceBulkImpl(seg, scores, null, q, d1, d2, d3, d4, elementCount);
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.SquareDistance(q.AsSpan(0, elementCount), data.Get<float>(d, elementCount));
         }
 
-        public float DoSqrDistance(MemorySegment seg, long q, long d, int elementCount)
+        internal float DoSqrDistance(MemorySegment seg, long q, long d, int elementCount)
         {
+            using MemorySegment.Access data = seg.Open();
+            return SimdVectorUtilSupport.SquareDistance(data.Get<float>(q, elementCount), data.Get<float>(d, elementCount));
+        }
+
+        private static void SqrDistanceBulkImpl(ReadOnlySpan<float> q, ReadOnlySpan<float> d1, ReadOnlySpan<float> d2, ReadOnlySpan<float> d3, ReadOnlySpan<float> d4, float[] scores)
+        {
+            ref float q0 = ref MemoryMarshal.GetReference(q);
+            ref float d10 = ref MemoryMarshal.GetReference(d1);
+            ref float d20 = ref MemoryMarshal.GetReference(d2);
+            ref float d30 = ref MemoryMarshal.GetReference(d3);
+            ref float d40 = ref MemoryMarshal.GetReference(d4);
+            Vector<float> sv1 = default, sv2 = default, sv3 = default, sv4 = default;
+            Vector<float> tv1 = default, tv2 = default, tv3 = default, tv4 = default;
+            int width = Vector<float>.Count;
             int i = 0;
-            FloatVector sv = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
+            for (; i <= q.Length - 2 * width; i += 2 * width)
             {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector qv = FloatVector.FromMemorySegment(FloatSpecies, seg, q + offset, Le);
-                FloatVector dv = FloatVector.FromMemorySegment(FloatSpecies, seg, d + offset, Le);
-                FloatVector diff = qv.Sub(dv);
-                sv = Fma(diff, diff, sv);
+                nuint s = (nuint)i, t = (nuint)(i + width);
+                Vector<float> qs = Vector.LoadUnsafe(ref q0, s), qt = Vector.LoadUnsafe(ref q0, t);
+                Vector<float> diff = qs - Vector.LoadUnsafe(ref d10, s);
+                sv1 = Vector.MultiplyAddEstimate(diff, diff, sv1);
+                diff = qt - Vector.LoadUnsafe(ref d10, t);
+                tv1 = Vector.MultiplyAddEstimate(diff, diff, tv1);
+                diff = qs - Vector.LoadUnsafe(ref d20, s);
+                sv2 = Vector.MultiplyAddEstimate(diff, diff, sv2);
+                diff = qt - Vector.LoadUnsafe(ref d20, t);
+                tv2 = Vector.MultiplyAddEstimate(diff, diff, tv2);
+                diff = qs - Vector.LoadUnsafe(ref d30, s);
+                sv3 = Vector.MultiplyAddEstimate(diff, diff, sv3);
+                diff = qt - Vector.LoadUnsafe(ref d30, t);
+                tv3 = Vector.MultiplyAddEstimate(diff, diff, tv3);
+                diff = qs - Vector.LoadUnsafe(ref d40, s);
+                sv4 = Vector.MultiplyAddEstimate(diff, diff, sv4);
+                diff = qt - Vector.LoadUnsafe(ref d40, t);
+                tv4 = Vector.MultiplyAddEstimate(diff, diff, tv4);
             }
 
-            float score = sv.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
+            for (; i <= q.Length - width; i += width)
             {
-                long offset = (long)(i) * sizeof(float);
-                float diff = seg.Get(LayoutLeFloat, q + offset) - seg.Get(LayoutLeFloat, d + offset);
-                score = Fma(diff, diff, score);
+                Vector<float> qs = Vector.LoadUnsafe(ref q0, (nuint)i);
+                Vector<float> diff1 = qs - Vector.LoadUnsafe(ref d10, (nuint)i);
+                Vector<float> diff2 = qs - Vector.LoadUnsafe(ref d20, (nuint)i);
+                Vector<float> diff3 = qs - Vector.LoadUnsafe(ref d30, (nuint)i);
+                Vector<float> diff4 = qs - Vector.LoadUnsafe(ref d40, (nuint)i);
+                sv1 = Vector.MultiplyAddEstimate(diff1, diff1, sv1);
+                sv2 = Vector.MultiplyAddEstimate(diff2, diff2, sv2);
+                sv3 = Vector.MultiplyAddEstimate(diff3, diff3, sv3);
+                sv4 = Vector.MultiplyAddEstimate(diff4, diff4, sv4);
             }
 
-            return score;
-        }
-
-        private void SqrDistanceBulkImpl(MemorySegment seg, float[] scores, float[] qArray, long qOffset, long d1, long d2, long d3, long d4, int elementCount)
-        {
-            int i = 0;
-            FloatVector sv1 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv2 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv3 = FloatVector.Zero(FloatSpecies);
-            FloatVector sv4 = FloatVector.Zero(FloatSpecies);
-            int limit = FloatSpecies.LoopBound(elementCount);
-            for (; i < limit; i += FloatSpecies.Length)
+            float sum1 = Vector.Sum(sv1 + tv1);
+            float sum2 = Vector.Sum(sv2 + tv2);
+            float sum3 = Vector.Sum(sv3 + tv3);
+            float sum4 = Vector.Sum(sv4 + tv4);
+            for (; i < q.Length; i++)
             {
-                long offset = (long)(i) * sizeof(float);
-                FloatVector dv1 = FloatVector.FromMemorySegment(FloatSpecies, seg, d1 + offset, Le);
-                FloatVector dv2 = FloatVector.FromMemorySegment(FloatSpecies, seg, d2 + offset, Le);
-                FloatVector dv3 = FloatVector.FromMemorySegment(FloatSpecies, seg, d3 + offset, Le);
-                FloatVector dv4 = FloatVector.FromMemorySegment(FloatSpecies, seg, d4 + offset, Le);
-                FloatVector qv;
-                if (qOffset == -1L)
-                {
-                    qv = FloatVector.FromArray(FloatSpecies, qArray, i);
-                }
-                else
-                {
-                    qv = FloatVector.FromMemorySegment(FloatSpecies, seg, qOffset + offset, Le);
-                }
-
-                FloatVector diff1 = qv.Sub(dv1);
-                FloatVector diff2 = qv.Sub(dv2);
-                FloatVector diff3 = qv.Sub(dv3);
-                FloatVector diff4 = qv.Sub(dv4);
-                sv1 = Fma(diff1, diff1, sv1);
-                sv2 = Fma(diff2, diff2, sv2);
-                sv3 = Fma(diff3, diff3, sv3);
-                sv4 = Fma(diff4, diff4, sv4);
-            }
-
-            float sum1 = sv1.ReduceLanes(VectorOperators.ADD);
-            float sum2 = sv2.ReduceLanes(VectorOperators.ADD);
-            float sum3 = sv3.ReduceLanes(VectorOperators.ADD);
-            float sum4 = sv4.ReduceLanes(VectorOperators.ADD);
-            for (; i < elementCount; i++)
-            {
-                long offset = (long)(i) * sizeof(float);
-                float qValue;
-                if (qOffset == -1L)
-                {
-                    qValue = qArray[i];
-                }
-                else
-                {
-                    qValue = seg.Get(LayoutLeFloat, qOffset + offset);
-                }
-
-                float diff1 = qValue - seg.Get(LayoutLeFloat, d1 + offset);
-                float diff2 = qValue - seg.Get(LayoutLeFloat, d2 + offset);
-                float diff3 = qValue - seg.Get(LayoutLeFloat, d3 + offset);
-                float diff4 = qValue - seg.Get(LayoutLeFloat, d4 + offset);
-                sum1 = Fma(diff1, diff1, sum1);
-                sum2 = Fma(diff2, diff2, sum2);
-                sum3 = Fma(diff3, diff3, sum3);
-                sum4 = Fma(diff4, diff4, sum4);
+                float diff1 = q[i] - d1[i];
+                float diff2 = q[i] - d2[i];
+                float diff3 = q[i] - d3[i];
+                float diff4 = q[i] - d4[i];
+                sum1 = float.MultiplyAddEstimate(diff1, diff1, sum1);
+                sum2 = float.MultiplyAddEstimate(diff2, diff2, sum2);
+                sum3 = float.MultiplyAddEstimate(diff3, diff3, sum3);
+                sum4 = float.MultiplyAddEstimate(diff4, diff4, sum4);
             }
 
             scores[0] = sum1;

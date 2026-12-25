@@ -2,24 +2,13 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Hnsw;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
 
 namespace Lucene.Internal.Vectorization;
 
 /// <summary>
-/// A score supplier of vectors whose element size is byte.
+/// A score supplier of vectors whose element size is float.
 /// </summary>
-public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVectorScorerSupplier
+internal abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVectorScorerSupplier
 {
     internal readonly int vectorByteSize;
     internal readonly int maxOrd;
@@ -28,25 +17,24 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
     // to support ordToDoc/getAcceptOrds
     internal readonly FloatVectorValues values;
     /// <summary>
-    /// Return an optional whose value, if present, is the scorer supplier. Otherwise, an empty
-    /// optional is returned.
+    /// Returns the supplier, or null if the vectors do not lie in one piece of mapped memory.
     /// </summary>
-    internal static Optional<IRandomVectorScorerSupplier> Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values)
+    internal static IRandomVectorScorerSupplier Create(VectorSimilarityFunction type, IndexInput input, FloatVectorValues values)
     {
         input = FilterIndexInput.UnwrapOnlyTest(input);
         MemorySegment seg;
         if (!(input is IMemorySegmentAccessInput msInput && (seg = msInput.SegmentSliceOrNull(0L, msInput.Length)) != null))
         {
-            return Optional.Empty();
+            return null;
         }
 
         CheckInvariants(values.Count, values.VectorByteLength, input);
         return type switch
         {
-            COSINE => Optional.Of(new CosineSupplier(seg, values)),
-            DOT_PRODUCT => Optional.Of(new DotProductSupplier(seg, values)),
-            EUCLIDEAN => Optional.Of(new EuclideanSupplier(seg, values)),
-            MAXIMUM_INNER_PRODUCT => Optional.Of(new MaxInnerProductSupplier(seg, values))
+            VectorSimilarityFunction.Cosine => new CosineSupplier(seg, values),
+            VectorSimilarityFunction.DotProduct => new DotProductSupplier(seg, values),
+            VectorSimilarityFunction.Euclidean => new EuclideanSupplier(seg, values),
+            VectorSimilarityFunction.MaximumInnerProduct => new MaxInnerProductSupplier(seg, values)
         };
     }
 
@@ -55,17 +43,21 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         this.seg = seg;
         this.values = values;
         this.vectorByteSize = values.VectorByteLength;
-        this.maxOrd = values.Count();
+        this.maxOrd = values.Count;
         this.dims = values.Dimension;
     }
 
     internal static void CheckInvariants(int maxOrd, int vectorByteLength, IndexInput input)
     {
-        if (input.Length < (long)(vectorByteLength) * maxOrd)
+        if (input.Length < (long)vectorByteLength * maxOrd)
         {
             throw new ArgumentException("input length is less than expected vector data");
         }
     }
+
+    public abstract IUpdateableRandomVectorScorer GetScorer();
+
+    public abstract IRandomVectorScorerSupplier Copy();
 
     internal sealed class CosineSupplier : Lucene99MemorySegmentFloatVectorScorerSupplier
     {
@@ -76,36 +68,29 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
         public override IUpdateableRandomVectorScorer GetScorer()
         {
-            return new AnonymousAbstractBulkScorer(values, this);
+            return new AnonymousCosineBulkScorer(this);
         }
 
-        private sealed class AnonymousAbstractBulkScorer : AbstractBulkScorer
+        private sealed class AnonymousCosineBulkScorer(CosineSupplier pclass) : AbstractBulkScorer(pclass)
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return CosOps.Cosine(seg, q, d, this.pclass.pclass.dims);
+                return CosOps.DoCosine(seg, q, d, elementCount);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                CosOps.CosineBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                CosOps.CosineBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
             }
 
             internal override float NormalizeRawScore(float rawScore)
             {
                 return VectorUtil.NormalizeToUnitInterval(rawScore);
             }
-
-            private readonly CosineSupplier pclass;
-            public AnonymousAbstractBulkScorer(Lucene.Index.FloatVectorValues values, CosineSupplier pclass) : base(values)
-            {
-                this.pclass = pclass;
-            }
         }
 
         public override CosineSupplier Copy()
         {
-            // TODO: check copy
             return new CosineSupplier(seg, values.Copy());
         }
     }
@@ -119,30 +104,24 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
         public override IUpdateableRandomVectorScorer GetScorer()
         {
-            return new AnonymousAbstractBulkScorer1(values, this);
+            return new AnonymousDotProductBulkScorer(this);
         }
 
-        private sealed class AnonymousAbstractBulkScorer1 : AbstractBulkScorer
+        private sealed class AnonymousDotProductBulkScorer(DotProductSupplier pclass) : AbstractBulkScorer(pclass)
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return DotOps.DotProduct(seg, q, d, this.pclass.pclass.dims);
+                return DotOps.DoDotProduct(seg, q, d, elementCount);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
             }
 
             internal override float NormalizeRawScore(float rawScore)
             {
                 return VectorUtil.NormalizeToUnitInterval(rawScore);
-            }
-
-            private readonly DotProductSupplier pclass;
-            public AnonymousAbstractBulkScorer1(Lucene.Index.FloatVectorValues values, DotProductSupplier pclass) : base(values)
-            {
-                this.pclass = pclass;
             }
         }
 
@@ -161,36 +140,29 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
         public override IUpdateableRandomVectorScorer GetScorer()
         {
-            return new AnonymousAbstractBulkScorer2(values, this);
+            return new AnonymousEuclideanBulkScorer(this);
         }
 
-        private sealed class AnonymousAbstractBulkScorer2 : AbstractBulkScorer
+        private sealed class AnonymousEuclideanBulkScorer(EuclideanSupplier pclass) : AbstractBulkScorer(pclass)
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return SqrOps.SqrDistance(seg, q, d, this.pclass.dims);
+                return SqrOps.DoSqrDistance(seg, q, d, elementCount);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                SqrOps.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.dims);
+                SqrOps.SqrDistanceBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
             }
 
             internal override float NormalizeRawScore(float rawScore)
             {
                 return VectorUtil.NormalizeDistanceToUnitInterval(rawScore);
             }
-
-            private readonly EuclideanSupplier pclass;
-            public AnonymousAbstractBulkScorer2(Lucene.Index.FloatVectorValues values, EuclideanSupplier pclass) : base(values)
-            {
-                this.pclass = pclass;
-            }
         }
 
         public override EuclideanSupplier Copy()
         {
-            // TODO: need to copy ?
             return new EuclideanSupplier(seg, values);
         }
     }
@@ -204,30 +176,24 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
 
         public override IUpdateableRandomVectorScorer GetScorer()
         {
-            return new AnonymousAbstractBulkScorer3(values, this);
+            return new AnonymousMaxInnerProductBulkScorer(this);
         }
 
-        private sealed class AnonymousAbstractBulkScorer3 : AbstractBulkScorer
+        private sealed class AnonymousMaxInnerProductBulkScorer(MaxInnerProductSupplier pclass) : AbstractBulkScorer(pclass)
         {
             internal override float VectorOp(MemorySegment seg, long q, long d, int elementCount)
             {
-                return DotOps.DotProduct(seg, q, d, this.pclass.pclass.dims);
+                return DotOps.DoDotProduct(seg, q, d, elementCount);
             }
 
             internal override void VectorOp(MemorySegment seg, float[] scores, long queryOffset, long node1Offset, long node2Offset, long node3Offset, long node4Offset, int elementCount)
             {
-                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, this.pclass.pclass.dims);
+                DotOps.DotProductBulk(seg, scores, queryOffset, node1Offset, node2Offset, node3Offset, node4Offset, elementCount);
             }
 
             internal override float NormalizeRawScore(float rawScore)
             {
                 return VectorUtil.ScaleMaxInnerProductScore(rawScore);
-            }
-
-            private readonly MaxInnerProductSupplier pclass;
-            public AnonymousAbstractBulkScorer3(Lucene.Index.FloatVectorValues values, MaxInnerProductSupplier pclass) : base(values)
-            {
-                this.pclass = pclass;
             }
         }
 
@@ -235,16 +201,16 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         {
             return new MaxInnerProductSupplier(seg, values);
         }
-
-        private readonly Lucene99MemorySegmentFloatVectorScorerSupplier pclass;
     }
 
-    internal abstract class AbstractBulkScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
+    internal abstract class AbstractBulkScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer, IUpdateableRandomVectorScorer
     {
+        private readonly Lucene99MemorySegmentFloatVectorScorerSupplier pclass;
         private int queryOrd;
         internal readonly float[] scratchScores = new float[4];
-        internal AbstractBulkScorer(FloatVectorValues values) : base(values)
+        internal AbstractBulkScorer(Lucene99MemorySegmentFloatVectorScorerSupplier pclass) : base(pclass.values)
         {
+            this.pclass = pclass;
         }
 
         internal void CheckOrdinal(int ord)
@@ -261,24 +227,24 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
         public override float Score(int node)
         {
             CheckOrdinal(node);
-            long queryAddr = (long)(queryOrd) * this.pclass.vectorByteSize;
-            long addr = (long)(node) * this.pclass.vectorByteSize;
+            long queryAddr = (long)queryOrd * this.pclass.vectorByteSize;
+            long addr = (long)node * this.pclass.vectorByteSize;
             var raw = VectorOp(this.pclass.seg, queryAddr, addr, this.pclass.dims);
             return NormalizeRawScore(raw);
         }
 
-        public virtual float BulkScore(int[] nodes, float[] scores, int numNodes)
+        public float BulkScore(int[] nodes, float[] scores, int numNodes)
         {
             int i = 0;
-            long queryAddr = (long)(queryOrd) * this.pclass.vectorByteSize;
-            float maxScore = Float.NegativeInfinity;
+            long queryAddr = (long)queryOrd * this.pclass.vectorByteSize;
+            float maxScore = float.NegativeInfinity;
             int limit = numNodes & ~3;
             for (; i < limit; i += 4)
             {
-                long offset1 = (long)(nodes[i]) * this.pclass.vectorByteSize;
-                long offset2 = (long)(nodes[i + 1]) * this.pclass.vectorByteSize;
-                long offset3 = (long)(nodes[i + 2]) * this.pclass.vectorByteSize;
-                long offset4 = (long)(nodes[i + 3]) * this.pclass.vectorByteSize;
+                long offset1 = (long)nodes[i] * this.pclass.vectorByteSize;
+                long offset2 = (long)nodes[i + 1] * this.pclass.vectorByteSize;
+                long offset3 = (long)nodes[i + 2] * this.pclass.vectorByteSize;
+                long offset4 = (long)nodes[i + 3] * this.pclass.vectorByteSize;
                 VectorOp(this.pclass.seg, scratchScores, queryAddr, offset1, offset2, offset3, offset4, this.pclass.dims);
                 scores[i + 0] = NormalizeRawScore(scratchScores[0]);
                 maxScore = Math.Max(maxScore, scores[i + 0]);
@@ -294,9 +260,9 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
             int remaining = numNodes - i;
             if (remaining > 0)
             {
-                long addr1 = (long)(nodes[i]) * this.pclass.vectorByteSize;
-                long addr2 = (remaining > 1) ? (long)(nodes[i + 1]) * this.pclass.vectorByteSize : addr1;
-                long addr3 = (remaining > 2) ? (long)(nodes[i + 2]) * this.pclass.vectorByteSize : addr1;
+                long addr1 = (long)nodes[i] * this.pclass.vectorByteSize;
+                long addr2 = (remaining > 1) ? (long)nodes[i + 1] * this.pclass.vectorByteSize : addr1;
+                long addr3 = (remaining > 2) ? (long)nodes[i + 2] * this.pclass.vectorByteSize : addr1;
                 VectorOp(this.pclass.seg, scratchScores, queryAddr, addr1, addr2, addr3, addr1, this.pclass.dims);
                 scores[i] = NormalizeRawScore(scratchScores[0]);
                 maxScore = Math.Max(maxScore, scores[i]);
@@ -321,10 +287,5 @@ public abstract class Lucene99MemorySegmentFloatVectorScorerSupplier : IRandomVe
             CheckOrdinal(node);
             queryOrd = node;
         }
-
-        private readonly Lucene99MemorySegmentFloatVectorScorerSupplier pclass;
     }
-
-    public abstract Lucene.Util.Hnsw.IUpdateableRandomVectorScorer GetScorer();
-    public abstract Lucene.Util.Hnsw.IRandomVectorScorerSupplier Copy();
 }

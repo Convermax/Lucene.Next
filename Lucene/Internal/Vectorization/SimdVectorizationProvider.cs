@@ -10,9 +10,9 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
 
     public override IVectorUtilSupport VectorUtilSupport => vectorUtilSupport;
 
-    public override IFlatVectorsScorer Lucene99FlatVectorsScorer => DefaultFlatVectorScorer.Instance;
+    public override IFlatVectorsScorer Lucene99FlatVectorsScorer => Lucene99MemorySegmentFlatVectorsScorer.Instance;
 
-    public override IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => new Lucene99ScalarQuantizedVectorScorer(DefaultFlatVectorScorer.Instance);
+    public override IFlatVectorsScorer Lucene99ScalarQuantizedVectorsScorer => new Lucene99ScalarQuantizedVectorScorer(Lucene99MemorySegmentFlatVectorsScorer.Instance);
 
     public override PostingDecodingUtil NewPostingDecodingUtil(IndexInput input)
     {

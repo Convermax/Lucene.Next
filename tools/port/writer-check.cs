@@ -4,7 +4,7 @@
 // Uses an index the way a server does: many threads, operations that fail, readers reopened again and again, commits that must last.
 // Each check exists because it once failed. Takes about a minute and a half; exit code 1 when a check fails.
 //
-// usage: dotnet tools/port/writer-check.cs [check]...      all by default: startup, locks, readers, mapped, documents, rejected, cache,
+// usage: dotnet tools/port/writer-check.cs [check]...      all by default: startup, locks, readers, mapped, vectors, documents, rejected, cache,
 //                                                          commits, failures, refused, clock, culture, disk
 
 using System.Collections.Concurrent;
@@ -27,7 +27,7 @@ using Field = Lucene.Documents.Field;
 if (args is ["first-use", string codec, string postings, string docValues]) return FirstUse(codec, postings, docValues);
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;
 int failed = 0;
-(string Name, Action Run)[] checks = [("startup", Startup), ("locks", Locks), ("readers", Readers), ("mapped", Mapped), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
+(string Name, Action Run)[] checks = [("startup", Startup), ("locks", Locks), ("readers", Readers), ("mapped", Mapped), ("vectors", Vectors), ("documents", Documents), ("rejected", Rejected), ("cache", Cache), ("commits", Commits), ("failures", Failures), ("refused", Refused), ("clock", Clock), ("culture", Culture), ("disk", Disk)];
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");
 foreach (string unknown in args.Except(checks.Select(c => c.Name))) { Console.WriteLine($"unknown check: {unknown}"); return 2; }
 foreach ((string name, Action run) in checks) if (args.Length == 0 || args.Contains(name)) run();
@@ -184,6 +184,62 @@ void Mapped()
         }
     });
     Report("mapped", wrong == 0 && errors.Total == 0 && reads > 0, $"{wrong} of {reads} reads wrong, {errors.Total} errors while {closed} mapped files were closed", errors);
+}
+
+// The same for vectors, which are compared where they are in the mapped file, by the graph and one after the other.
+void Vectors()
+{
+    const int count = 2_000, dimensions = 300;
+    DirectoryInfo folder = new(Path.Combine(root, "vectors"));
+    float[][] vectors = [.. Enumerable.Range(0, count).Select(seed => new Random(seed)).Select(random => Enumerable.Range(0, dimensions).Select(_ => random.NextSingle() - 0.5f).ToArray())];
+    using (MMapDirectory directory = new(folder))
+    using (IndexWriter writer = new(directory, new IndexWriterConfig(new StandardAnalyzer()).SetRAMBufferSizeMB(64)))
+    {
+        foreach (float[] vector in vectors)
+        {
+            Document document = new();
+            document.Add(new KnnFloatVectorField("vector", vector, VectorSimilarityFunction.Euclidean));
+            writer.AddDocument(document);
+        }
+    }
+
+    DirectoryReader? open = null;
+    bool done = false;
+    int closed = 0;
+    long searches = 0, wrong = 0;
+    Errors errors = new();
+    InThreads(9, t =>
+    {
+        Random random = new(t);
+        for (Stopwatch clock = Stopwatch.StartNew(); t == 0 && clock.Elapsed.TotalSeconds < 4; closed++)
+        {
+            using MMapDirectory directory = new(folder);
+            DirectoryReader reader = DirectoryReader.Open(directory);
+            Volatile.Write(ref open, reader);
+            Thread.SpinWait(random.Next(200_000));
+            reader.Dispose();
+        }
+
+        if (t == 0) Volatile.Write(ref done, true);
+        while (!Volatile.Read(ref done))
+        {
+            if (Volatile.Read(ref open) is not { } reader) continue;
+            errors.Catch(() =>
+            {
+                try
+                {
+                    float[] asked = vectors[random.Next(count)];
+                    TopKnnCollector collector = new(random.Next(2) == 0 ? 30 : count, int.MaxValue);
+                    reader.Leaves[0].Reader.SearchNearestVectors("vector", asked, collector, AcceptDocs.FromLiveDocs(null, count));
+                    foreach (ScoreDoc hit in collector.GetTopDocs().ScoreDocs)
+                        if (Math.Abs(hit.Score - VectorSimilarityFunction.Euclidean.Compare(asked, vectors[hit.Doc])) > 1e-5) Interlocked.Increment(ref wrong);
+                    Interlocked.Increment(ref searches);
+                }
+                catch (ObjectDisposedException) { }
+            });
+        }
+    });
+    Report("vectors", wrong == 0 && errors.Total == 0 && searches > 0, $"{wrong} hits of {searches} searches wrong, {errors.Total} errors while {closed} indexes were closed", errors);
 }
 
 // Threads that add documents while another one commits, with a buffer small enough to flush all the time.
