@@ -1,0 +1,15 @@
+name: Something is missing
+description: A module, a class or a newer change that Java's Lucene has and Lucene.Next has not
+labels: [enhancement]
+body:
+- type: textarea
+  id: what
+  attributes:
+    label: What is missing
+    description: Its name in Java, or the number of the pull request there.
+  validations:
+    required: true
+- type: textarea
+  id: why
+  attributes:
+    label: What do you need it for

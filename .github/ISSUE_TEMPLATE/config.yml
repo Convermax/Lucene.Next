@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+- name: Lucene.NET, the official port
+  url: https://github.com/apache/lucenenet/issues
+  about: For the packages Lucene.Net.*, the port of Lucene 4.8
+- name: Java Lucene
+  url: https://github.com/apache/lucene/issues
+  about: For how Lucene itself should work

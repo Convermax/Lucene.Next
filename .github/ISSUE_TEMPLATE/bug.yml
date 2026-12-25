@@ -1,0 +1,36 @@
+name: Something is wrong
+description: A wrong result, an error, a crash, lost data, or something that takes too long
+labels: [bug]
+body:
+- type: textarea
+  id: what
+  attributes:
+    label: What happens
+    description: And what you expected. If there is an error, its whole text with the stack.
+  validations:
+    required: true
+- type: textarea
+  id: code
+  attributes:
+    label: A small program that shows it
+    render: csharp
+- type: input
+  id: version
+  attributes:
+    label: Version of the package
+    placeholder: 11.0.0-beta.1
+  validations:
+    required: true
+- type: input
+  id: system
+  attributes:
+    label: Runs on
+    placeholder: .NET 11.0.1, Ubuntu 24.04, x64
+- type: dropdown
+  id: java
+  attributes:
+    label: What does Java's Lucene do there?
+    options:
+    - I do not know
+    - It does it right
+    - The same
