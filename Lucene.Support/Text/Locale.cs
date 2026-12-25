@@ -16,7 +16,8 @@ public class Locale
     public static implicit operator Locale(CultureInfo culture) => new Locale(culture);
 
     public static CultureInfo Root => CultureInfo.InvariantCulture;
-    public static IFormatProvider English => CultureInfo.InvariantCulture;
+    public static CultureInfo English => CultureInfo.InvariantCulture;
+    public static CultureInfo Japanese => CultureInfo.GetCultureInfo("ja");
     // looked up only where it is used: a container without ICU does not have it, and everything else works there
     public static CultureInfo Us => CultureInfo.GetCultureInfo("en-US");
 
@@ -32,6 +33,8 @@ public class Locale
         get => new Locale(CultureInfo.CurrentCulture);
         set => CultureInfo.CurrentCulture = value.currentCulture;
     }
+
+    public string GetLanguage() => currentCulture.TwoLetterISOLanguageName;
 
     public string ToLanguageTag() => currentCulture.Name;
 
@@ -54,4 +57,11 @@ public class Locale
             return this;
         }
     }
+}
+
+public static class LocaleExtensions
+{
+    public static string GetLanguage(this CultureInfo culture) => culture.TwoLetterISOLanguageName;
+
+    public static string ToLanguageTag(this CultureInfo culture) => culture.Name;
 }

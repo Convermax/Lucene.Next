@@ -33,7 +33,7 @@ public class DecimalFormat : NumberFormat
         return count;
     }
 
-    internal static string FormatDouble(double v, string pattern, CultureInfo culture, int maxFracDigits)
+    private static string FormatDouble(double v, string pattern, CultureInfo culture, int maxFracDigits)
     {
         if (double.IsNaN(v))
             return "NaN";
@@ -54,37 +54,26 @@ public class DecimalFormat : NumberFormat
         return Math.Round(v, maxFracDigits, MidpointRounding.ToEven).ToString(pattern, culture);
     }
 
-    public override string Format(double v)
+    internal static string Format(Number number, string pattern, int maxFracDigits, CultureInfo culture)
     {
-        return FormatDouble(v, format, culture, maxFractionDigits);
-    }
-
-    public override string Format(int v)
-    {
-        return v.ToString(format, culture);
-    }
-
-    public string Format(Number delta)
-    {
-        switch (delta.Value)
+        return number.Value switch
         {
-            case int i:
-                return i.ToString(format, culture);
-            case long l:
-                return l.ToString(format, culture);
-            case float f:
-                return FormatDouble(f, format, culture, maxFractionDigits);
-            case double d:
-                return FormatDouble(d, format, culture, maxFractionDigits);
-            case decimal m:
-                return Math.Round(m, maxFractionDigits, MidpointRounding.ToEven).ToString(format, culture);
-            case BigInteger bi:
-                return bi.ToString(format, culture);
-        }
-        throw new NotImplementedException(delta.Value.GetType().Name);
+            int i => i.ToString(pattern, culture),
+            long l => l.ToString(pattern, culture),
+            float f => FormatDouble(f, pattern, culture, maxFracDigits),
+            double d => FormatDouble(d, pattern, culture, maxFracDigits),
+            decimal m => Math.Round(m, maxFracDigits, MidpointRounding.ToEven).ToString(pattern, culture),
+            BigInteger b => b.ToString(pattern, culture),
+            _ => throw new NotImplementedException(number.Value.GetType().Name),
+        };
     }
 
-    public Number Parse(string v)
+    public override string Format(Number number)
+    {
+        return Format(number, format, maxFractionDigits, culture);
+    }
+
+    public override Number Parse(string v)
     {
         if (parseBigDecimal)
         {

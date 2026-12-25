@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Lucene.Support;
 
-public class SimpleDateFormat : ICloneable
+public class SimpleDateFormat : DateFormat
 {
     private readonly string format;
     private readonly IFormatProvider? provider;
@@ -15,20 +15,20 @@ public class SimpleDateFormat : ICloneable
         this.provider = provider;
     }
 
-    public object Clone()
+    public override object Clone()
     {
         var res = new SimpleDateFormat(format, provider);
         res.tz = this.tz;
         return res;
     }
 
-    public string Format(DateTime date)
+    public override string Format(DateTime date)
     {
         DateTime utc = date.Kind == DateTimeKind.Utc ? date : date.ToUniversalTime();
         return TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString(format, provider);
     }
 
-    public DateTime Parse(string dateString)
+    public override DateTime Parse(string dateString)
     {
         try
         {
@@ -41,7 +41,7 @@ public class SimpleDateFormat : ICloneable
         }
     }
 
-    public void SetTimeZone(TimeZoneInfo tz)
+    public override void SetTimeZone(TimeZoneInfo tz)
     {
         this.tz = tz;
     }

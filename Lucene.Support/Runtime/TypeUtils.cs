@@ -316,7 +316,7 @@ public static class TypeUtils
         var nsCandidates = new List<string>(2) { ns };
         if (!string.IsNullOrEmpty(asmName) && !ns.StartsWith(asmName + ".", StringComparison.Ordinal) && !string.Equals(ns, asmName, StringComparison.Ordinal))
         {
-            string[] knownRoots = ["Lucene.Tests.Analysis", "Lucene.Tests.QueryParser", "Lucene.Tests.Queries", "Lucene.Tests.Codecs", "Lucene.Tests.Misc", "Lucene.Tests", "Lucene.Analysis"];
+            string[] knownRoots = ["Lucene.Tests.Analysis", "Lucene.Tests.QueryParser", "Lucene.Tests.Queries", "Lucene.Tests.Codecs", "Lucene.Tests.Misc", "Lucene.Tests", "Lucene.Analysis", "Lucene.QueryParsers"];
             foreach (var root in knownRoots)
             {
                 if (string.Equals(ns, root, StringComparison.Ordinal))
