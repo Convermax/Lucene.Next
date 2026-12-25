@@ -1,4 +1,4 @@
-# Commits that changed only how the code looks. But for the names of namespaces, the compiled assemblies stayed the same.
+# Commits that changed only how the code looks, and what things are called. None of them changes what the library does.
 # git blame --ignore-revs-file .git-blame-ignore-revs <file>
 
 # Remove the using lines that no file needs
@@ -19,3 +19,15 @@ dfe35b8ab518faf791fb282777345b3877c61efa
 790e030e547124315926540d3e0ffd0ee1e3545c
 # Convert and import XML documentation comments in shipped projects
 5f823556127f34efe6404ce3701ea34be9abf348
+# Give interfaces the I of .NET, and types names that stand for themselves
+aac3b342fd9ec25f752fd783bf1b0d77cc91a61a
+# Write constants and the values of enums as .NET does
+80ad0ff15f3c7f3881f62d8675cf9b0f1ffe7c45
+# Turn getters into properties and give public members the names of .NET
+7e936c956875885ac84989d4649a417d88cde505
+# Give enums their getters as properties
+6be9712bed05021935ff37722522eed8957029f1
+# Put the tags of the documentation in order
+e902cc1dd97f6728d1b8c3727fe6c5ce44dfde5d
+# Take out Java that only stood in comments
+221fecd6e5d726d21b9376b1f4050d8843c4f048
