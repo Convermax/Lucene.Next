@@ -8,13 +8,14 @@
     <DebugType>none</DebugType>
     <PackageId>Lucene.Next</PackageId>
     <Authors>Convermax</Authors>
-    <Description>Apache Lucene, the full-text and vector search library, ported from the newest Java to C#. README.md names the Java commit it mirrors.</Description>
-    <PackageTags>lucene;search;full-text;text-analysis;faceted-search;information-retrieval;vector;vector-search;semantic;semantic-search;nearest-neighbor-search;similarity-search</PackageTags>
+    <Description>An unofficial port of the newest Apache Lucene from Java to C#: full-text and vector search as a library. The official port, of version 4.8, is Apache Lucene.NET.</Description>
+    <PackageTags>lucene;search;full-text;text-analysis;information-retrieval;vector;vector-search;semantic;semantic-search;nearest-neighbor-search;similarity-search</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/Convermax/Lucene.Next</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Convermax/Lucene.Next</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/Convermax/Lucene.Next/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <PackageIcon>icon.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
