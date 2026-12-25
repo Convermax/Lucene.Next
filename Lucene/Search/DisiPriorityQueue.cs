@@ -38,6 +38,10 @@ public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// </summary>
     public abstract DisiWrapper Top2 { get; }
     /// <summary>
+    /// The document of <see cref="Top2"/>, or <see cref="DocIdSetIterator.NoMoreDocs"/> if there is none.
+    /// </summary>
+    internal abstract int Top2Doc { get; }
+    /// <summary>
     /// Get the list of scorers which are on the current doc.
     /// </summary>
     public abstract DisiWrapper GetTopList();

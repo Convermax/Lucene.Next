@@ -28,6 +28,8 @@ internal sealed class DisiPriorityQueue2 : DisiPriorityQueue
 
     public override DisiWrapper Top2 => top2;
 
+    internal override int Top2Doc => top2 == null ? DocIdSetIterator.NoMoreDocs : top2.Doc;
+
     public override DisiWrapper GetTopList()
     {
         DisiWrapper topList = null;

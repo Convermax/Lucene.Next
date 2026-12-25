@@ -25,6 +25,9 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     private readonly DisiWrapper[] otherIterators;
     private readonly long cost;
     private DisiWrapper leadTop;
+    // The document of the second in the heap, or -1 if it is not known. As long as leadTop is not behind it, the heap would stay as it is. Java looks
+    // at the heap for every document.
+    private int secondDoc = -1;
     private int minOtherDoc;
     private FixedBitSet window; // lazily allocated by #intoArray
 
@@ -92,11 +95,16 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     {
         if (leadTop.Doc < minOtherDoc)
         {
+            DisiWrapper leadTop = this.leadTop;
             int curDoc = leadTop.Doc;
             do
             {
                 leadTop.Doc = leadTop.Approximation.NextDoc();
-                leadTop = leadIterators.UpdateTop();
+                if (leadTop.Doc > secondDoc)
+                {
+                    this.leadTop = leadTop = leadIterators.UpdateTop();
+                    secondDoc = leadIterators.Top2Doc;
+                }
             }
             while (leadTop.Doc == curDoc);
             return doc = Math.Min(leadTop.Doc, minOtherDoc);
@@ -113,6 +121,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
         {
             leadTop.Doc = leadTop.Approximation.Advance(target);
             leadTop = leadIterators.UpdateTop();
+            secondDoc = -1;
         }
 
         minOtherDoc = int.MaxValue;
@@ -136,6 +145,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
             leadTop.Approximation.IntoBitSet(upTo, bitSet, offset);
             leadTop.Doc = leadTop.Approximation.DocID;
             leadTop = leadIterators.UpdateTop();
+            secondDoc = -1;
         }
 
         minOtherDoc = int.MaxValue;
@@ -190,6 +200,12 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     {
         if (leadTop.Doc < minOtherDoc)
         {
+            if (leadTop.Doc < secondDoc)
+            {
+                leadTop.Next = null;
+                return leadTop;
+            }
+
             return leadIterators.GetTopList();
         }
         else

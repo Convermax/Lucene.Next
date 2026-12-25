@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace Lucene.Search;
 
 internal sealed class DisiPriorityQueueN : DisiPriorityQueue
@@ -17,17 +20,38 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
         return ((node + 1) >>> 1) - 1;
     }
 
-    private readonly DisiWrapper[] heap;
+    // The document of each entry, and behind it the place of the entry itself. Java has the entries here, asks each for its document and moves them.
+    // In .NET every move of a reference costs a call. So only the first entry may move on while it is in the heap, others have to be added anew.
+    private readonly long[] heap;
+    private readonly DisiWrapper[] entries;
     private int size;
     internal DisiPriorityQueueN(int maxSize)
     {
-        heap = new DisiWrapper[maxSize];
-        size = 0;
+        entries = new DisiWrapper[maxSize];
+        heap = new long[maxSize];
+        Clear();
+    }
+
+    private static int Doc(long key)
+    {
+        return (int)(key >> 32);
+    }
+
+    private DisiWrapper Entry(long key)
+    {
+        return entries[(int)key];
+    }
+
+    // Behind the end of the heap are the places that are free.
+    private long Put(DisiWrapper entry, int place)
+    {
+        entries[place] = entry;
+        return (long)entry.Doc << 32 | (uint)place;
     }
 
     public override int Count => size;
 
-    public override DisiWrapper Top => heap[0];
+    public override DisiWrapper Top => size == 0 ? null : Entry(heap[0]);
 
     public override DisiWrapper Top2
     {
@@ -39,34 +63,44 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
                 case 1:
                     return null;
                 case 2:
-                    return heap[1];
+                    return Entry(heap[1]);
                 default:
-                    if (heap[1].Doc <= heap[2].Doc)
+                    if (Doc(heap[1]) <= Doc(heap[2]))
                     {
-                        return heap[1];
+                        return Entry(heap[1]);
                     }
                     else
                     {
-                        return heap[2];
+                        return Entry(heap[2]);
                     }
             }
         }
     }
 
+    internal override int Top2Doc
+    {
+        get
+        {
+            long[] heap = this.heap;
+            return size > 2 ? Math.Min(Doc(heap[1]), Doc(heap[2])) : size == 2 ? Doc(heap[1]) : DocIdSetIterator.NoMoreDocs;
+        }
+    }
+
     public override DisiWrapper GetTopList()
     {
-        DisiWrapper[] heap = this.heap;
+        long[] heap = this.heap;
         int size = this.size;
-        DisiWrapper list = heap[0];
+        DisiWrapper list = Entry(heap[0]);
+        int doc = list.Doc; // it may have moved since the heap was told, see DisjunctionDISIApproximation
         list.Next = null;
         if (size >= 3)
         {
-            list = GetTopList(list, heap, size, 1);
-            list = GetTopList(list, heap, size, 2);
+            list = GetTopList(list, doc, heap, size, 1);
+            list = GetTopList(list, doc, heap, size, 2);
         }
-        else if (size == 2 && heap[1].Doc == list.Doc)
+        else if (size == 2 && Doc(heap[1]) == doc)
         {
-            list = Prepend(heap[1], list);
+            list = Prepend(Entry(heap[1]), list);
         }
 
         return list;
@@ -79,22 +113,22 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
         return w1;
     }
 
-    private DisiWrapper GetTopList(DisiWrapper list, DisiWrapper[] heap, int size, int i)
+    private DisiWrapper GetTopList(DisiWrapper list, int doc, long[] heap, int size, int i)
     {
-        DisiWrapper w = heap[i];
-        if (w.Doc == list.Doc)
+        long w = heap[i];
+        if (Doc(w) == doc)
         {
-            list = Prepend(w, list);
+            list = Prepend(Entry(w), list);
             int left = LeftNode(i);
             int right = RightNode(left);
             if (right < size)
             {
-                list = GetTopList(list, heap, size, left);
-                list = GetTopList(list, heap, size, right);
+                list = GetTopList(list, doc, heap, size, left);
+                list = GetTopList(list, doc, heap, size, right);
             }
-            else if (left < size && heap[left].Doc == list.Doc)
+            else if (left < size && Doc(heap[left]) == doc)
             {
-                list = Prepend(heap[left], list);
+                list = Prepend(Entry(heap[left]), list);
             }
         }
 
@@ -103,12 +137,12 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 
     public override DisiWrapper Add(DisiWrapper entry)
     {
-        DisiWrapper[] heap = this.heap;
+        long[] heap = this.heap;
         int size = this.size;
-        heap[size] = entry;
+        heap[size] = Put(entry, (int)heap[size]);
         UpHeap(size);
         this.size = size + 1;
-        return heap[0];
+        return Entry(heap[0]);
     }
 
     public override void AddAll(DisiWrapper[] entries, int offset, int len)
@@ -126,26 +160,30 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
         }
 
         // Copy the entries over to our heap array:
-        Array.Copy(entries, offset, heap, size, len);
+        for (int i = 0; i < len; i++)
+        {
+            heap[size + i] = Put(entries[offset + i], (int)heap[size + i]);
+        }
+
         size += len;
         // Heapify in bulk:
         int firstLeafIndex = size >>> 1;
         for (int rootIndex = firstLeafIndex - 1; rootIndex >= 0; rootIndex--)
         {
             int parentIndex = rootIndex;
-            DisiWrapper parent = heap[parentIndex];
+            long parent = heap[parentIndex];
             while (parentIndex < firstLeafIndex)
             {
                 int childIndex = LeftNode(parentIndex);
                 int rightChildIndex = RightNode(childIndex);
-                DisiWrapper child = heap[childIndex];
-                if (rightChildIndex < size && heap[rightChildIndex].Doc < child.Doc)
+                long child = heap[childIndex];
+                if (rightChildIndex < size && Doc(heap[rightChildIndex]) < Doc(child))
                 {
                     child = heap[rightChildIndex];
                     childIndex = rightChildIndex;
                 }
 
-                if (child.Doc >= parent.Doc)
+                if (Doc(child) >= Doc(parent))
                 {
                     break;
                 }
@@ -160,39 +198,48 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 
     public override DisiWrapper Pop()
     {
-        DisiWrapper[] heap = this.heap;
-        DisiWrapper result = heap[0];
+        long[] heap = this.heap;
+        int place = (int)heap[0];
+        DisiWrapper result = entries[place];
         int i = --size;
         heap[0] = heap[i];
-        heap[i] = null;
+        heap[i] = place;
+        entries[place] = null;
         DownHeap(i);
         return result;
     }
 
     public override DisiWrapper UpdateTop()
     {
+        int place = (int)heap[0];
+        heap[0] = (long)entries[place].Doc << 32 | (uint)place;
         DownHeap(size);
-        return heap[0];
+        return Entry(heap[0]);
     }
 
     internal override DisiWrapper UpdateTop(DisiWrapper topReplacement)
     {
-        heap[0] = topReplacement;
+        entries[(int)heap[0]] = topReplacement;
         return UpdateTop();
     }
 
     public override void Clear()
     {
-        Arrays.Fill(heap, null);
+        Arrays.Fill(entries, null);
+        for (int i = 0; i < heap.Length; i++)
+        {
+            heap[i] = i;
+        }
+
         size = 0;
     }
 
     internal void UpHeap(int i)
     {
-        DisiWrapper node = heap[i];
-        int nodeDoc = node.Doc;
+        long node = heap[i];
+        int nodeDoc = Doc(node);
         int j = ParentNode(i);
-        while (j >= 0 && nodeDoc < heap[j].Doc)
+        while (j >= 0 && nodeDoc < Doc(heap[j]))
         {
             heap[i] = heap[j];
             i = j;
@@ -204,38 +251,42 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
 
     internal void DownHeap(int size)
     {
+        ref long heap = ref MemoryMarshal.GetArrayDataReference(this.heap);
         int i = 0;
-        DisiWrapper node = heap[0];
+        long node = heap;
         int j = LeftNode(i);
-        if (j < size)
+        while (j < size)
         {
+            long child = Unsafe.Add(ref heap, j);
             int k = RightNode(j);
-            if (k < size && heap[k].Doc < heap[j].Doc)
+            if (k < size)
             {
-                j = k;
+                long right = Unsafe.Add(ref heap, k);
+                if (Doc(right) < Doc(child))
+                {
+                    child = right;
+                    j = k;
+                }
             }
 
-            if (heap[j].Doc < node.Doc)
+            if (Doc(child) >= Doc(node))
             {
-                do
-                {
-                    heap[i] = heap[j];
-                    i = j;
-                    j = LeftNode(i);
-                    k = RightNode(j);
-                    if (k < size && heap[k].Doc < heap[j].Doc)
-                    {
-                        j = k;
-                    }
-                }
-                while (j < size && heap[j].Doc < node.Doc);
-                heap[i] = node;
+                break;
             }
+
+            Unsafe.Add(ref heap, i) = child;
+            i = j;
+            j = LeftNode(i);
         }
+
+        Unsafe.Add(ref heap, i) = node;
     }
 
     public override IEnumerator<DisiWrapper> GetEnumerator()
     {
-        return Arrays.AsList(heap).SubList(0, size).GetEnumerator();
+        for (int i = 0; i < size; i++)
+        {
+            yield return Entry(heap[i]);
+        }
     }
 }
