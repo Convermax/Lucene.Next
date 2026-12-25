@@ -156,7 +156,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
         private sealed class AnonymousAbstractUpdateableRandomVectorScorer : IUpdateableRandomVectorScorer.AbstractUpdateableRandomVectorScorer
         {
-            private OptimizedScalarQuantizer.QuantizationResult queryCorrections = null;
+            private OptimizedScalarQuantizer.QuantizationResult queryCorrections;
             private byte[] vector = null;
             public override void SetScoringOrdinal(int node)
             {
@@ -166,7 +166,7 @@ public class Lucene104ScalarQuantizedVectorScorer : IFlatVectorsScorer
 
             public override float Score(int node)
             {
-                if (vector == null || queryCorrections == null)
+                if (vector == null)
                 {
                     throw new InvalidOperationException("setScoringOrdinal was not called");
                 }

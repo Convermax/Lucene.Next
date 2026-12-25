@@ -111,9 +111,7 @@ public class OptimizedScalarQuantizer
     /// <param name="UpperInterval">the upper interval bound</param>
     /// <param name="AdditionalCorrection">the additional correction</param>
     /// <param name="QuantizedComponentSum">the sum of the quantized components</param>
-    public record QuantizationResult(float LowerInterval, float UpperInterval, float AdditionalCorrection, int QuantizedComponentSum)
-    {
-    }
+    public readonly record struct QuantizationResult(float LowerInterval, float UpperInterval, float AdditionalCorrection, int QuantizedComponentSum);
 
     /// <summary>
     /// Quantize the vector to the multiple bit levels.
