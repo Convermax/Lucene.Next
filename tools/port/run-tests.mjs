@@ -8,6 +8,7 @@ const usage = `usage:
   node run-tests.mjs compare <before.tsv> <after.tsv>
   node run-tests.mjs merge <out.tsv> <run.tsv>...        every test that failed in at least one of the runs
 
+run writes the tests that were skipped, each with its reason, into <out.tsv>.skipped.
 --container runs the classes in a running Linux container that holds the build output in /tests/<test project>.`;
 
 function options(argv) {
@@ -54,6 +55,7 @@ function runClass([exe, ...before], name, seconds, temp) {
         failed: count('Failed') + count('Errors') - slow,
         slow,
         skipped: count('Skipped'),
+        skips: [...text.matchAll(/^\s+(.+) \[SKIP\]\r?\n\s+(.*)/gm)].map((match) => `${match[1]}\t${match[2]}`),
         seconds: ((Date.now() - started) / 1000).toFixed(1),
         names: list(false).join('|'),
         slowNames: list(true).join('|'),
@@ -111,6 +113,7 @@ async function run([checkout, project, out], named) {
     if (better) rows[index] = again;
   }
   save(out, rows);
+  fs.writeFileSync(`${path.resolve(out)}.skipped`, rows.flatMap((row) => row.skips).sort().map((line) => `${line}\n`).join(''));
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
   console.log(`${project}: ${summary(rows)}`);
 }
