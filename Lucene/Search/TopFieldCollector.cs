@@ -1,4 +1,7 @@
+using System.Runtime.CompilerServices;
 using Lucene.Index;
+using Lucene.Search.Comparators;
+using Lucene.Util;
 
 namespace Lucene.Search;
 
@@ -14,9 +17,31 @@ namespace Lucene.Search;
 /// <remarks>This API is experimental and might change in incompatible ways in the next release.</remarks>
 public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.Entry>, IDocCollectorBase
 {
+    /// <summary>
+    /// How a document is compared with the bottom of the queue. HotSpot sees through the calls to the comparator and from there to the values, .NET guesses
+    /// what is behind a call by what the process did first. But it compiles a method anew for every struct that stands for a type, and so the comparator
+    /// becomes a part of the collector.
+    /// </summary>
+    private interface IBottomComparison
+    {
+        static abstract int CompareBottom(TopFieldLeafCollector collector, int doc);
+    }
+
+    private readonly struct TextComparison : IBottomComparison
+    {
+        public static int CompareBottom(TopFieldLeafCollector collector, int doc) => collector.textComparator.CompareBottom(doc);
+    }
+
+    private readonly struct AnyComparison : IBottomComparison
+    {
+        public static int CompareBottom(TopFieldLeafCollector collector, int doc) => collector.compareBottom(doc);
+    }
+
     private abstract class TopFieldLeafCollector : ILeafCollector
     {
         internal readonly ILeafFieldComparator comparator;
+        internal readonly TermOrdValComparator.TermOrdValLeafComparator textComparator;
+        internal readonly Func<int, int> compareBottom; // the interface would look for the class at every document
         internal readonly int reverseMul;
         internal Scorable scorer;
         internal TopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, bool paging, TopFieldCollector pclass)
@@ -26,6 +51,8 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // may combine segments with different index sorts (GITHUB#14399).
 
             this.comparator = queue.GetLeafComparator(context, paging);
+            textComparator = comparator as TermOrdValComparator.TermOrdValLeafComparator;
+            compareBottom = comparator.CompareBottom;
             if (this.pclass.totalHitsRelation == TotalHitsRelation.GreaterThanOrEqualTo)
             {
                 // we only get told when the threshold is crossed, which may have been in a previous segment
@@ -52,9 +79,9 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             }
         }
 
-        internal virtual bool ThresholdCheck(int doc)
+        internal bool ThresholdCheck<TComparison>(int doc) where TComparison : struct, IBottomComparison
         {
-            if (reverseMul * comparator.CompareBottom(doc) <= 0)
+            if (reverseMul * TComparison.CompareBottom(this, doc) <= 0)
             {
                 // since docs are visited in doc Id order, if compare is 0, it means
                 // this document is larger than anything else in the queue, and
@@ -148,14 +175,21 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             return collector;
         }
 
-        private sealed class AnonymousTopFieldLeafCollector : TopFieldLeafCollector
+        private sealed class AnonymousTopFieldLeafCollector : TopFieldLeafCollector, ILeafCollector
         {
-            public override void Collect(int doc)
+            // The class is the same for every sort, because a call that has met one more class takes longer for all of them. What differs is behind this.
+            private readonly IOIntConsumer collect;
+            public override void Collect(int doc) => collect(doc);
+
+            public void Collect(DocIdStream stream) => stream.ForEach(collect);
+
+            [MethodImpl(MethodImplOptions.NoInlining)] // else the one that came first becomes a part of Collect(int), at the cost of the others
+            private void Collect<TComparison>(int doc) where TComparison : struct, IBottomComparison
             {
                 CountHit();
                 if (this.pclass.queueFull)
                 {
-                    if (ThresholdCheck(doc))
+                    if (ThresholdCheck<TComparison>(doc))
                     {
                         return;
                     }
@@ -172,6 +206,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             public AnonymousTopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
             {
                 this.pclass = pclass;
+                collect = textComparator != null ? Collect<TextComparison> : Collect<AnyComparison>;
             }
         }
     }
@@ -223,7 +258,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 CountHit();
                 if (this.pclass.queueFull)
                 {
-                    if (ThresholdCheck(doc))
+                    if (ThresholdCheck<AnyComparison>(doc))
                     {
                         return;
                     }

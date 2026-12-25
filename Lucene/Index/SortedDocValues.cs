@@ -1,5 +1,6 @@
 using Lucene.Util;
 using Lucene.Util.Automaton;
+using Lucene.Util.Packed;
 
 namespace Lucene.Index;
 
@@ -29,6 +30,15 @@ public abstract class SortedDocValues : DocValuesIterator
     /// <returns>ordinal for the document: this is dense, starts at 0, then increments by 1 for the next
     ///     value in sorted order.</returns>
     public abstract int OrdValue { get; }
+
+    /// <summary>
+    /// A way to the ordinals of all documents without a call for each, if every document has one, else null. It does not move this iterator.
+    /// </summary>
+    internal virtual DirectBlock.Reader GetOrdsAhead()
+    {
+        return null;
+    }
+
     /// <summary>
     /// Retrieves the value for the specified ordinal. The returned <see cref="BytesRef"/> may be re-used
     /// across calls to <see cref="LookupOrd(int)"/> so make sure to copy it if you want to keep it around.

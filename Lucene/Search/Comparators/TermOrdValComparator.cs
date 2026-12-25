@@ -1,5 +1,7 @@
+using System.Runtime.CompilerServices;
 using Lucene.Index;
 using Lucene.Util;
+using Lucene.Util.Packed;
 
 namespace Lucene.Search.Comparators;
 
@@ -176,6 +178,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
     {
         /* Current reader's doc ord/values. */
         internal readonly SortedDocValues termsIndex;
+        private readonly DirectBlock.Reader ordsAhead;
         /* True if current bottom slot matches the current reader. */
         internal bool bottomSameReader;
         /* Bottom ord (same as ords[bottomSlot] once bottomSlot is set).  Cached for faster compares. */
@@ -192,6 +195,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         {
             this.pclass = pclass;
             termsIndex = values;
+            ordsAhead = values.GetOrdsAhead();
             if (this.pclass.sortMissingLast)
             {
                 missingOrd = int.MaxValue;
@@ -328,7 +332,14 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             UpdateCompetitiveIterator();
         }
 
-        public virtual int CompareBottom(int doc)
+        // Mostly the ordinal is in memory already, and with a bottom of the same segment nothing has to be called. HotSpot finds this in Java's code.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int CompareBottom(int doc)
+        {
+            return bottomSameReader && ordsAhead != null && ordsAhead.TryGet(doc, out long docOrd) ? bottomOrd - (int)docOrd : CompareBottomSlowly(doc);
+        }
+
+        private int CompareBottomSlowly(int doc)
         {
             if (Asserts.Enabled && !(this.pclass.bottomSlot != -1))
                 throw new InvalidOperationException("bottomSlot!=-1");

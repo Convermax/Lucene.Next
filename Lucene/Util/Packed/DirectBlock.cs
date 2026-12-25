@@ -115,6 +115,19 @@ internal static class DirectBlock
         }
 
         /// <summary>
+        /// The value, if its block is decoded already. If not, <see cref="Get"/> finds it, and decides whether to decode a block.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool TryGet(long index, out long value)
+        {
+            long[] block = this.block;
+            ulong at = (ulong)(index - first);
+            bool found = at < (ulong)block.Length;
+            value = found ? Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(block), (nint)at) : 0;
+            return found;
+        }
+
+        /// <summary>
         /// As the readers of <see cref="DirectReader"/> do it, but without another call for each value.
         /// </summary>
         private long Single(long index)

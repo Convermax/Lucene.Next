@@ -127,7 +127,8 @@ public interface ILeafCollector
     }
     void DefaultCollect(DocIdStream stream)
     {
-        stream.ForEach((v) => this.Collect(v));
+        // Not a lambda: that would look for the class behind the interface at every document. This is bound to its method once.
+        stream.ForEach(Collect);
     }
 
     /// <summary>

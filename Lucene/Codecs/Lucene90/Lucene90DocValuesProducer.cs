@@ -1696,6 +1696,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private int doc = -1;
         public override int OrdValue => (int)values[doc];
 
+        internal override DirectBlock.Reader GetOrdsAhead()
+        {
+            return values as DirectBlock.Reader;
+        }
+
         public override bool AdvanceExact(int target)
         {
             doc = target;
