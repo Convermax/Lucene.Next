@@ -54,7 +54,7 @@ node tools/port/run-tests.mjs compare tools/port/baseline/Lucene.Tests.tsv .tmp/
 
 The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene.Tests` takes about 8 minutes, all seven projects about 12, and twice that beside somebody else's work. The runner prints one line at the end; until then `<out>.tsv.log` grows, which also holds the failure texts. `--filter <regex>` picks classes by name.
 
-**How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release.
+**How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release, and after a change to a stand-in in `Lucene.Support`: they have callers where you do not expect them.
 
 **Hardly any test fails, and one or two do at random.** A total says nothing; `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
 

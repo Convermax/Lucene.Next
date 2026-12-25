@@ -48,6 +48,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method that is not `virtual`: calls through the interface still reach the default | `public virtual`, or the interface named again on the class: `class FixedBitSet : BitSet, Bits`. If the base class has the method itself, `override` |
 | An enum with a field, such as `FLOAT32(4)` | The field as the number of the enum. `ordinal()`, `values()` and the index files then go by the size, not by the place | The numbers as Java counts the places, from 0 on, and the field as an extension method. See `VectorEncoding` |
 | `x instanceof Foo<?>`, `case Foo<?> f`, or the raw `Foo` | `x is Foo<object>`, which is never true for a `Foo<float[]>` | A base class or interface without type arguments under the same name, as `VectorColumn` and `TopTermsRewrite` have |
+| A class overrides one of several overloads, as `DecimalFormat` does with `format` | The same. But C# does not count an override when it looks for an overload: `f.Format(5L)` takes a `Format(long)` of the base class, if there is one, and not the overridden `Format(Number)` | One virtual method that all overloads of the base class end in. See `NumberFormat` |
 | Static fields computed from other static fields | The same fields in another order | Textual order decides in C#: define what is read before what reads it |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | `it => it.End()` |
 
