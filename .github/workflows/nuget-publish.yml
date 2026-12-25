@@ -7,6 +7,7 @@ on:
       version:
         description: 'The version, a number that nuget.org does not have yet: 11.0.0-beta.2'
         required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,9 +27,9 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-dotnet@v4
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 11.x
 
@@ -46,7 +47,7 @@ jobs:
           grep -q "^Lucene $VERSION[+ ]" check/$check.log
         done
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: package
         path: package/
