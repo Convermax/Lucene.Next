@@ -18,7 +18,7 @@ internal abstract class NormsAhead
     private protected int length;
 
     /// <summary>
-    /// The norm of a document, or 1 if it has none. The documents have to come in order, as for <see cref="NumericDocValues.AdvanceExact"/>.
+    /// The norm of a document, or 1 if it has none. The documents have to come in order, as for <see cref="DocValuesIterator.AdvanceExact"/>.
     /// </summary>
     internal byte Get(int doc)
     {
