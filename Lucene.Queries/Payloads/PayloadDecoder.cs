@@ -11,8 +11,9 @@ public interface IPayloadDecoder
     /// Compute a float value for the given payload
     /// </summary>
     public delegate float ComputePayloadFactor(BytesRef payload);
+
     /// <summary>
     /// A <see cref="IPayloadDecoder"/> that interprets the bytes of a payload as a float
     /// </summary>
-    internal static IPayloadDecoder.ComputePayloadFactor FloatDecoder = (bytes) => bytes == null ? 1 : bytes.Bytes[bytes.Offset];
+    public static readonly ComputePayloadFactor FloatDecoder = bytes => bytes == null ? 1 : (sbyte)bytes.Bytes[bytes.Offset];
 }

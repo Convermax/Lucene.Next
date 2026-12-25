@@ -14,6 +14,6 @@ public class BoostingTermBuilder : SpanBuilderBase
     {
         string fieldName = DOMUtils.GetAttributeWithInheritanceOrFail(e, "fieldName");
         string value = DOMUtils.GetNonBlankTextOrFail(e);
-        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), bytes => bytes == null ? 1 : bytes.Bytes[bytes.Offset]);
+        return new PayloadScoreQuery(new SpanTermQuery(new Term(fieldName, value)), new AveragePayloadFunction(), IPayloadDecoder.FloatDecoder);
     }
 }
