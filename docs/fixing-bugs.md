@@ -14,7 +14,7 @@
 | You see | Look at |
 | --- | --- |
 | `InvalidOperationException` whose message is code, like `group==null` | A translated assert. The state went wrong earlier: read what the condition protects, then who breaks it |
-| `this IndexWriter is closed` after some earlier error | The first error, not this one: `GetTragicException()`, or the first failure in the log. Only a fatal error may close a writer |
+| `this IndexWriter is closed` after some earlier error | The first error, not this one: `TragicException`, or the first failure in the log. Only a fatal error may close a writer |
 | `found a stale DWPT`, `flushingBytes has unexpected value`, `pendingNumDocs ... != ...`, a commit that hangs, lost documents | The writer's bookkeeping of its per-thread writers. `Lucene.Index.TestApproximatePriorityQueue`, which takes two seconds, and `writer-check documents rejected` |
 | Another error in every run: `must have exclusive access`, `Index was outside the bounds`, `Destination array was not long enough` | A plain collection shared by threads, behind a stand-in that does not lock |
 | `AggregateException`, or a `TimeoutException` nobody caught | `Task.Result` or `Wait` where Java catches a named exception |

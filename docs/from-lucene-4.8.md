@@ -1,17 +1,17 @@
 # Coming from Lucene 4.8
 
-For programs that move here from Lucene.Net 4.8. What does not compile is easily found. The namespaces are those of Lucene.NET without the `.Net`. This page lists what compiles and then does something else. Most rows were faults in a program that made the move.
+For programs that move here from Lucene.Net 4.8. What does not compile is easily found. The namespaces are those of Lucene.NET without the `.Net`, and since 2026-12-25 most members have the names of Lucene.NET too. Constants do not: `Occur.MUST` is `Occur.Must`, and `DocIdSetIterator.NO_MORE_DOCS` is `NoMoreDocs`. This page lists what compiles and then does something else. Most rows were faults in a program that made the move.
 
 ## Reading an index
 
 | In 4.8 | Now |
 | --- | --- |
 | `NumericDocValues.Get(doc)` takes documents in any order | Doc values only move forward: `AdvanceExact(doc)` for an earlier document finds nothing, or another document's value. Read in document order, or open them again. This also hits sort comparators, which ask for a document twice |
-| `GetTermDocsEnum`, `GetTermPositionsEnum` | `Postings(term, flags)`. Without `PostingsEnum.POSITIONS` or `PAYLOADS` every position is -1 and every payload null, without an error. Deleted documents are included |
-| `TopDocs.TotalHits` is exact | `totalHits.value` is only a lower bound from 1,000 hits on. Use `searcher.Count(query)`, or a collector manager with `int.MaxValue` as its threshold |
-| `FixedBitSet.NextSetBit` ends with -1 | It ends with `NO_MORE_DOCS`, so `>= 0` never ends the loop, and it must not be asked past the last bit |
-| `weight.GetScorer` gives an empty scorer | `weight.Scorer` gives null when nothing matches |
-| `reader.Document(doc)` costs little: documents lie in blocks of 16 KB | They lie in blocks of 80 KB, and every `reader.StoredFields()` starts anew. Get it once per request, and load each document once. A program that loaded one again for every field it missed was up to two and a half times as slow as with 4.8 |
+| `GetTermDocsEnum`, `GetTermPositionsEnum` | `GetPostings(term, flags)`. Without `PostingsEnum.Positions` or `Payloads` every position is -1 and every payload null, without an error. Deleted documents are included |
+| `TopDocs.TotalHits` is exact | `TotalHits.Value` is only a lower bound from 1,000 hits on. Use `searcher.Count(query)`, or a collector manager with `int.MaxValue` as its threshold |
+| `FixedBitSet.NextSetBit` ends with -1 | It ends with `NoMoreDocs`, so `>= 0` never ends the loop, and it must not be asked past the last bit |
+| `weight.GetScorer` gives an empty scorer | It gives null when nothing matches |
+| `reader.Document(doc)` costs little: documents lie in blocks of 16 KB | They lie in blocks of 80 KB, and every `reader.GetStoredFields()` starts anew. Get it once per request, and load each document once. A program that loaded one again for every field it missed was up to two and a half times as slow as with 4.8 |
 | The index of the terms is in memory | It is read from the file, a few reads for each term with `NIOFSDirectory`. It is made for `MMapDirectory` |
 | Indexes of 4.8 | Cannot be opened. Build them again |
 
@@ -19,7 +19,7 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 
 | In 4.8 | Now |
 | --- | --- |
-| `IndexSearcher` scores by TF-IDF | By BM25, unless `SetSimilarity` says otherwise |
+| `IndexSearcher` scores by TF-IDF | By BM25, unless `Similarity` is set to something else |
 | `DefaultSimilarity` | `ClassicSimilarity` is not the same: the idf counts once instead of twice and over the documents that have the field, the share of the clauses that match (`coord`) and the norm of the query are gone, and lengths are kept more exactly. Added boosts weigh much less than before. Who needs the old order has to bring the old formula along |
 | A score may be negative | A negative score counts as 0, so such documents lose their order |
 | `CustomScoreQuery` multiplies by the function | `new FunctionScoreQuery(query, source)` replaces the score. `FunctionScoreQuery.BoostByValue` multiplies |
@@ -29,8 +29,8 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 | In 4.8 | Now |
 | --- | --- |
 | `BooleanQuery` can be changed | It comes from a builder. A clause added after `Build()` is lost |
-| `BooleanQuery.MaxClauseCount` holds for one query | `IndexSearcher.maxClauseCount` holds for all the clauses of the whole tree |
-| The query parser splits the text at spaces before it asks the analyzer | It hands over the whole text and pairs the terms of all fields by their number: `f-150` finds an `f` in one field and a `150` in another. `SetSplitOnWhitespace(true)`, and one query per field for the parts of a word |
+| `BooleanQuery.MaxClauseCount` holds for one query | `IndexSearcher.MaxClauseCount` holds for all the clauses of the whole tree |
+| The query parser splits the text at spaces before it asks the analyzer | It hands over the whole text and pairs the terms of all fields by their number: `f-150` finds an `f` in one field and a `150` in another. `SplitOnWhitespace = true`, and one query per field for the parts of a word |
 | The query parser lower-cases `BREMB*` | It asks `Analyzer.Normalize`, which does nothing unless overridden |
 | Boosts of the fields hold for words and phrases | Also for wildcard, fuzzy and range clauses |
 | `NumericRangeQuery` | `IntPoint.NewRangeQuery` and its like, on fields that were indexed as points. Bounds are inclusive: use `FloatPoint.NextUp` and `NextDown`. `IntRange` is something else, a field that holds ranges |

@@ -49,5 +49,5 @@ Leave the code that mirrors Java where it is, and put the fast path next to it w
 
 - **Use `MMapDirectory`.** Most searches take a fifth to a half less time than with `NIOFSDirectory`, rare terms a third and vectors a tenth of it. Reading doc values one by one takes about the same. On Windows `NIOFSDirectory` also slows down with more threads, because there reads of one file wait for each other.
 - **Get `reader.StoredFields()` once per request**, not per document, and load each document once. Documents that lie next to each other come from the same compressed block, and only the object that decompressed it knows that.
-- **A program that walks the matches itself**, with `weight.Scorer(leaf)`, should give prefix and wildcard queries `MultiTermQuery.CONSTANT_SCORE_REWRITE`. The default keeps sixteen terms apart and merges them for each document: three to four times slower there.
+- **A program that walks the matches itself**, with `weight.GetScorer(leaf)`, should give prefix and wildcard queries `MultiTermQuery.ConstantScoreRewrite`. The default keeps sixteen terms apart and merges them for each document: three to four times slower there.
 - **Let the cheapest iterator lead** when you intersect some of your own, and leave out one that matches everything.

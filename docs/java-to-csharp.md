@@ -9,9 +9,20 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `org.apache.lucene.search.TermQuery` in `lucene/core` | `Lucene.Search.TermQuery` in `Lucene/Search/TermQuery.cs`. Same file name, same members in the same order |
 | The package `analysis.tokenattributes` | The namespace `Lucene.Analysis.TokenAttributes`, in the folder of that name: every word with a capital. The plural where the namespace would hide a class: `CharFilters`, `CharStreams`, `Columns`, `Documents`, `QueryParsers`, `ValueSources`. Lucene.NET has the same names. The list is in `tools/port/shared/Modules.cs`, where the tools take them from |
 | `import org.apache.lucene.store.Directory;` | `using Lucene.Store;`, and in the code the short name, as in the Java. `Directory` and `Version` are Lucene's in every file (`Directory.Build.props`); the others are `System.IO.Directory` and `System.Version`. A full name only where two classes have the same short one |
-| `getFoo()`, `size()` | `GetFoo()`, `Count()` or `Count` |
+| `getFoo()`, `isFoo()`, `maxDoc()`: it tells a value | The property `Foo`, `IsFoo`, `MaxDoc`. `size()` is `Count`, `length()` is `Length` |
+| `getFoo()` with a `setFoo(x)` that returns nothing | One property with both, where the getter stands in the Java. `SetFoo(x)` stays where there is no getter, or where it returns its object for a chain of calls, as in `IndexWriterConfig` |
+| `getNextToken()`, `getMergeInstance()`: it moves on, makes something, or reads | The method `GetNextToken()` |
+| `termsEnum()`, `scorer(context)`, `terms(field)`: a noun that makes something or looks it up | A method with a verb: `GetTermsEnum()`, `GetScorer(context)`, `GetTerms(field)`. Not where the calls are a language of their own: `Intervals.Phrase(...)`, `DocIdStream`, streams, parsers |
+| `iterator()` | `GetEnumerator()` if it gives an `IEnumerator`, `GetIterator()` for a `DocIdSetIterator`, a `TermsEnum` and the like |
+| A public field, `scoreDocs`; the component of a record | `ScoreDocs`. All other fields keep their names, and so do the arrays in `Internal/Hppc` |
+| `MAX_DOCS`, `Occur.MUST` | `MaxDocs`, `Occur.Must`. Between two digits the underscore stays: `Lucene11_0_0`. A constant that is not public gives way when something else has the name: `noOutput`, `FieldName`. The value of an enum always has the enum in front, in `case` too |
+| `"type=" + type`, `Mode.valueOf(text)` | `type.Name()`, `EnumUtils.ValueOf<Mode>(text)`. They keep Java's spelling, which messages and some files of the index have |
+| `interface Collector` | `ICollector`, still in `Collector.cs`. `IOContext` begins with an `I` already |
+| `CharTermAttribute`, `CharTermAttributeImpl` | `ICharTermAttribute`, `CharTermAttribute`. The attribute factory takes the `I` off to find the class |
+| `SortField.Type`, and other types whose name a property of their class needs | Outside of the class: `SortFieldType`, `StoredValueType`, `TotalHitsRelation`, `RegExpKind`, `CheckIndexLevel`, `UsageContext` for `IOContext.Context`; `Occur`, `OpenMode`, `ReuseStrategy`, `RewriteMethod`, `SizeUnit`, `ScalarEncoding`, `Density`, `NumericKind` |
+| `scoreMode.needsScores()`: a method of an enum | An extension in a class called after the enum, `ScoreModeExtensions`: a property if it is a getter |
 | `add_escapes()`, `jj_consume_token()` and the like, from JavaCC and JFlex | `AddEscapes()`, `JjConsumeToken()`. Where digits count something the underscore stays: `Jj_2_1()` |
-| `in`, `out`, `delegate` | `@in`, `@out`, `@delegate` |
+| `in`, `out`, `delegate`; `field` within a property | `@in`, `@out`, `@delegate`; `this.field` or `@field`. `public string Field => field;` compiles, and is always null |
 | An anonymous class | A nested `Anonymous<Base>`, `AnonymousIntersectVisitor` for a `PointValues.IntersectVisitor`, that gets the outer instance as `pclass` |
 | JDK and JUnit classes | `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`) |
 | `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore` |
@@ -118,7 +129,7 @@ Known to do less, and accepted:
 - `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary`.
 - `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
-- `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DBBI_AVAILABLE` is false and `ThaiTokenizer` throws `NotSupportedException`.
+- `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DbbiAvailable` is false and `ThaiTokenizer` throws `NotSupportedException`.
 - `EnumMap` inherits `Dictionary` because callers declare it as one, so it iterates in insertion order rather than enum order (`BooleanQuery` inserts its keys in enum order).
 - `IdentityHashMap` inherits `Dictionary` because callers declare it as one, so it rejects `null` keys.
 - `Collections.NewSetFromMap` returns a detached `HashSet` snapshot because callers declare it as one, so mutations to the map do not reflect in the set and `ConcurrentDictionary` does not yield a thread-safe set.
@@ -145,7 +156,7 @@ Known to do less, and accepted:
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
 - `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six.
 - What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
-- `BufferedIndexInput.BUFFER_SIZE` is 4096, like .NET's own file buffers, not 1024.
+- `BufferedIndexInput.DefaultBufferSize` is 4096, like .NET's own file buffers, not 1024.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
 Not done yet: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.
