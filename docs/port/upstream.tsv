@@ -2609,7 +2609,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16806	commit	speed	no	2026-12-24	2e21f30ef68	a cheaper visited set for graphs of hundreds of thousands of vectors; HnswGraphSearcher gets another constructor	HNSW: track visited nodes of large graphs in a hash set using VisitedSet (#16806)
 16809	issue	bug	taken	2026-12-24	0 comments	by #16810	IndexWriter allows updating index sort fields if the index sort is not set in the config
 16810	pull	bug	taken	2026-12-24	5ade5755	a writer without an index sort of its own accepted them, and the segments were no longer sorted	Reject doc-values updates on fields that existing segments are sorted by
-16811	pull	speed	wait	2026-12-24	b0208508	bulk scorer for exhaustive kNN fallback (Lucene99HnswVectorsReader), common with small filtered indexes; unreviewed, gains measured on the JVM	Faster exhaustive KNN fallback using Bulk scorer
+16811	pull	speed	wait	2026-12-25	b0208508	about sparse fields and filters; unreviewed. Our scan compares 64 vectors at a time already, in the mapped file	Faster exhaustive KNN fallback using Bulk scorer
 16815	pull	memory	no	2026-12-24	507cfd71	off-heap HNSW graph during merges; large rewrite of builders and merger, meant for graphs larger than the heap	Add the ability to keep the graph structures off heap during merges
 16816	pull	feature	wait	2026-12-24	5b05d602	Rewrites ALL/NONE/SINGLE automaton queries and widens FieldExistsQuery; rmuir still shaping the API	Rewrite special case AutomatonQueries (ALL, NONE, SINGLE)
 16817	issue	feature	no	2026-12-24	2 comments	HNSW recall with many identical vectors; only prototype is #16731 in the sandbox, which is not ported	HNSW Graph Connectivity and Recall Degradation with Skewed Duplicate Vectors
